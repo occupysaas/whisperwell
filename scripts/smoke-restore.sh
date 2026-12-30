@@ -6,6 +6,10 @@
 # Without one it builds the image.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# What is exported here wins over .env and could name a real installation.
+for name in $(compgen -e); do
+	case $name in COMPOSE_* | WHISPERWELL_*) unset "$name" ;; esac
+done
 work=$(mktemp -d)
 version=${1:-smoke-restore}
 [ $# != 0 ] || docker build -q --build-arg VERSION="$version" -t "ghcr.io/occupysaas/whisperwell:$version" .
@@ -14,14 +18,19 @@ old=http://127.0.0.1:18591 new=http://127.0.0.1:18592
 mkdir "$work/old" "$work/new"
 cp compose.yaml "$work/old/"
 cp compose.yaml "$work/new/"
-printf 'COMPOSE_PROJECT_NAME=whisperwell-smoke-old\nWHISPERWELL_PORT=18591\nWHISPERWELL_VERSION=%s\n' "$version" >"$work/old/.env"
-printf 'COMPOSE_PROJECT_NAME=whisperwell-smoke-new\nWHISPERWELL_PORT=18592\nWHISPERWELL_VERSION=%s\n' "$version" >"$work/new/.env"
+printf 'WHISPERWELL_PORT=18591\nWHISPERWELL_VERSION=%s\n' "$version" >"$work/old/.env"
+printf 'WHISPERWELL_PORT=18592\nWHISPERWELL_VERSION=%s\n' "$version" >"$work/new/.env"
+# compose <old|new> <arguments> always names the project, also when deleting.
+compose() {
+	local which=$1
+	shift
+	(cd "$work/$which" && docker compose -p "whisperwell-smoke-$which" "$@")
+}
 finish() {
 	status=$?
-	for folder in "$work/old" "$work/new"; do
-		cd "$folder"
-		[ "$status" = 0 ] || docker compose logs --tail 50 || true
-		docker compose down --volumes || status=1
+	for which in old new; do
+		[ "$status" = 0 ] || compose "$which" logs --tail 50 || true
+		compose "$which" down --volumes || status=1
 	done
 	[ "$version" != smoke-restore ] || docker image rm "ghcr.io/occupysaas/whisperwell:$version" || status=1
 	rm -rf "$work"
@@ -44,11 +53,10 @@ ask() {
 }
 
 echo "Fill a server"
-cd "$work/old"
-docker compose up -d
+compose old up -d
 ready "$old"
-printf '%s\n' "$password" | docker compose run --rm -T whisperwell add-user -email ada@example.com -name "Ada Bello" -admin
-openssl rand -hex 16 | docker compose run --rm -T whisperwell add-user -email mei@example.com -name "Mei 田中"
+printf '%s\n' "$password" | compose old run --rm -T whisperwell add-user -email ada@example.com -name "Ada Bello" -admin
+openssl rand -hex 16 | compose old run --rm -T whisperwell add-user -email mei@example.com -name "Mei 田中"
 sign_in "$old"
 curl -sS --fail -o /dev/null -b "$work/cookies" --data-urlencode 'name=Support team' --data-urlencode 'description=Answers "everyone"' \
 	--data-urlencode 'members=[]' "$old/json/user_groups/create"
@@ -57,16 +65,16 @@ grep -q 'Mei 田中' "$work/before"
 grep -q 'Support team' "$work/before"
 
 echo "Copy it"
-docker compose stop whisperwell
-docker compose exec -T db pg_dump -U whisperwell -Fc whisperwell >"$work/whisperwell.dump"
-docker compose up -d
+compose old stop whisperwell
+compose old exec -T db pg_dump -U whisperwell -Fc whisperwell >"$work/whisperwell.dump"
+compose old exec -T db pg_restore --list <"$work/whisperwell.dump" >/dev/null
+compose old up -d
 ready "$old"
 
 echo "Bring it back beside the first"
-cd "$work/new"
-docker compose up -d --wait db
-docker compose exec -T db pg_restore -U whisperwell -d whisperwell --exit-on-error <"$work/whisperwell.dump"
-docker compose up -d
+compose new up -d --wait db
+compose new exec -T db pg_restore -U whisperwell -d whisperwell --exit-on-error <"$work/whisperwell.dump"
+compose new up -d
 ready "$new"
 sign_in "$new"
 ask "$new" >"$work/after"

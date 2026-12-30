@@ -17,6 +17,11 @@ concurrency:
 env:
   MAINTAINER: thomasmeadows
 
+# With pipefail, which GitHub only sets when the shell is named.
+defaults:
+  run:
+    shell: bash
+
 jobs:
   check:
     runs-on: ubuntu-24.04
@@ -65,15 +70,26 @@ jobs:
           if grep -qxF "$GITHUB_REF_NAME" <<<"$releases"; then
             echo "::error::$GITHUB_REF_NAME has a release already"; exit 1
           fi
-          if tags=$(gh api --paginate "orgs/$GITHUB_REPOSITORY_OWNER/packages/container/whisperwell/versions" \
-            --jq '.[].metadata.container.tags[]' 2>"$RUNNER_TEMP/problem"); then
-            if grep -qxF "${GITHUB_REF_NAME#v}" <<<"$tags"; then
-              echo "::error::The registry has this version already"; exit 1
-            fi
-          else
-            # Before the first release there is no package.
-            grep -q 'HTTP 404' "$RUNNER_TEMP/problem" || { cat "$RUNNER_TEMP/problem"; exit 1; }
-          fi
+          # Prints the digest of a version in the registry, or nothing.
+          published() {
+            local token code
+            token=$(curl -sS --fail -u "$GITHUB_ACTOR:$GH_TOKEN" "https://ghcr.io/token?service=ghcr.io&scope=repository:occupysaas/whisperwell:pull" | jq -er .token) || token=
+            code=$(curl -sS -o "$RUNNER_TEMP/manifest" -w '%{http_code}' ${token:+-H "Authorization: Bearer $token"} \
+              -H 'Accept: application/vnd.oci.image.index.v1+json' "https://ghcr.io/v2/occupysaas/whisperwell/manifests/$1")
+            case $code in
+            200) echo "sha256:$(sha256sum <"$RUNNER_TEMP/manifest" | cut -d ' ' -f 1)" ;;
+            404) ;;
+            401 | 403)
+              # Before the first release there is no package, and the registry says no.
+              if gh api "orgs/$GITHUB_REPOSITORY_OWNER/packages/container/whisperwell" >/dev/null 2>"$RUNNER_TEMP/problem"; then
+                echo "The registry refused, but there is a package" >&2; return 1
+              fi
+              grep -q 'HTTP 404' "$RUNNER_TEMP/problem" || { cat "$RUNNER_TEMP/problem" >&2; return 1; } ;;
+            *) echo "The registry gave $code" >&2; return 1 ;;
+            esac
+          }
+          found=$(published "${GITHUB_REF_NAME#v}")
+          [ -z "$found" ] || { echo "::error::The registry has this version already"; exit 1; }
 
   # Pull requests are tested before they are merged, main itself isn't.
   ci:
@@ -171,16 +187,42 @@ jobs:
           if grep -qxF "$GITHUB_REF_NAME" <<<"$releases"; then
             echo "::error::$GITHUB_REF_NAME is out already"; exit 1
           fi
+          # A draft from a try that stopped halfway, or by someone else. Looked at
+          # before anything is public, so other files in it stop the release here.
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq ".[] | select(.draft and .tag_name == \"$GITHUB_REF_NAME\") | .id" >"$RUNNER_TEMP/drafts"
+          [ "$(wc -l <"$RUNNER_TEMP/drafts")" -le 1 ] || { echo "::error::There is more than one draft"; exit 1; }
+          (cd "$RUNNER_TEMP/files/archives" && sha256sum -- * | awk '{print $2, "sha256:" $1}' | sort) >"$RUNNER_TEMP/wanted"
+          if [ -s "$RUNNER_TEMP/drafts" ]; then
+            gh api --paginate "repos/$GITHUB_REPOSITORY/releases/$(cat "$RUNNER_TEMP/drafts")/assets" \
+              --jq '.[] | select(.state == "uploaded") | "\(.name) \(.digest)"' >"$RUNNER_TEMP/there"
+            if grep -vxFf "$RUNNER_TEMP/wanted" "$RUNNER_TEMP/there"; then
+              echo "::error::The draft has other files than the ones that were tried"; exit 1
+            fi
+          fi
       # Only the exact version, never `latest`: previews can break things.
       - name: Push the image
         run: |
           docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin <<<"$GH_TOKEN"
-          if ! found=$(gh api --paginate "orgs/$GITHUB_REPOSITORY_OWNER/packages/container/whisperwell/versions" \
-            --jq ".[] | select(any(.metadata.container.tags[]; . == \"$VERSION\")) | .name" 2>"$RUNNER_TEMP/problem"); then
-            # Before the first release there is no package.
-            grep -q 'HTTP 404' "$RUNNER_TEMP/problem" || { cat "$RUNNER_TEMP/problem"; exit 1; }
-            found=
-          fi
+          # As in the job `check`, because nothing of the repository runs here. If there
+          # were a package that this token can't read, it couldn't write to it either.
+          published() {
+            local token code
+            token=$(curl -sS --fail -u "$GITHUB_ACTOR:$GH_TOKEN" "https://ghcr.io/token?service=ghcr.io&scope=repository:occupysaas/whisperwell:pull" | jq -er .token) || token=
+            code=$(curl -sS -o "$RUNNER_TEMP/manifest" -w '%{http_code}' ${token:+-H "Authorization: Bearer $token"} \
+              -H 'Accept: application/vnd.oci.image.index.v1+json' "https://ghcr.io/v2/occupysaas/whisperwell/manifests/$1")
+            case $code in
+            200) echo "sha256:$(sha256sum <"$RUNNER_TEMP/manifest" | cut -d ' ' -f 1)" ;;
+            404) ;;
+            401 | 403)
+              # Before the first release there is no package, and the registry says no.
+              if gh api "orgs/$GITHUB_REPOSITORY_OWNER/packages/container/whisperwell" >/dev/null 2>"$RUNNER_TEMP/problem"; then
+                echo "The registry refused, but there is a package" >&2; return 1
+              fi
+              grep -q 'HTTP 404' "$RUNNER_TEMP/problem" || { cat "$RUNNER_TEMP/problem" >&2; return 1; } ;;
+            *) echo "The registry gave $code" >&2; return 1 ;;
+            esac
+          }
+          found=$(published "$VERSION")
           if [ -z "$found" ]; then
             skopeo copy --all --preserve-digests --authfile ~/.docker/config.json \
               "oci-archive:$RUNNER_TEMP/files/image/image.tar" "docker://$IMAGE:$VERSION"
@@ -214,19 +256,22 @@ jobs:
               -F "body=@$text" -F draft=true -F "prerelease=$preview" --jq .id)
           fi
           [[ $id =~ ^[0-9]+$ ]] || { echo "::error::There is more than one draft"; exit 1; }
-          assets() { gh api --paginate "repos/$GH_REPO/releases/$id/assets" --jq '.[] | "\(.name) \(.state) \(.digest) \(.id)"'; }
+          list=$RUNNER_TEMP/assets
+          assets() { gh api --paginate "repos/$GH_REPO/releases/$id/assets" --jq '.[] | "\(.name) \(.state) \(.digest) \(.id)"' >"$list"; }
           # What an upload that broke off left behind.
-          assets | while read -r _ state _ asset; do
+          assets
+          while read -r _ state _ asset; do
             [ "$state" = uploaded ] || gh api -X DELETE "repos/$GH_REPO/releases/assets/$asset"
-          done
-          there=$(assets)
+          done <"$list"
+          assets
           for file in "$files"/*; do
-            grep -qF "$(basename "$file") uploaded " <<<"$there" ||
+            grep -qF "$(basename "$file") uploaded " "$list" ||
               curl -sS --fail --retry 3 -o /dev/null -X POST -H "Authorization: Bearer $GH_TOKEN" -H 'Content-Type: application/octet-stream' \
                 --data-binary "@$file" "https://uploads.github.com/repos/$GH_REPO/releases/$id/assets?name=$(basename "$file")"
           done
           # Exactly the files that were tried.
-          diff <(cd "$files" && sha256sum -- * | awk '{print $2, "sha256:" $1}' | sort) <(assets | awk '{print $1, $3}' | sort) ||
-            { echo "::error::The draft has other files"; exit 1; }
+          assets
+          awk '{print $1, $3}' "$list" | sort >"$RUNNER_TEMP/there"
+          diff "$RUNNER_TEMP/wanted" "$RUNNER_TEMP/there" || { echo "::error::The draft has other files"; exit 1; }
           gh api -X PATCH "repos/$GH_REPO/releases/$id" -F "body=@$text" -F "prerelease=$preview" \
             -f "make_latest=$latest" -F draft=false --jq .html_url

@@ -25,6 +25,11 @@ concurrency:
 env:
   VERSION: ${{ inputs.version || '0.0.0-ci' }}
 
+# With pipefail, which GitHub only sets when the shell is named.
+defaults:
+  run:
+    shell: bash
+
 jobs:
   # Runs the code of many packages, so it can't write anything.
   archives:

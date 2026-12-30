@@ -103,10 +103,14 @@ Everything is in the database, unless you keep files in a bucket. In the folder 
 `compose.yaml`:
 
 ```bash
-docker compose exec -T db pg_dump -U whisperwell -Fc whisperwell > whisperwell.dump
+copy=whisperwell-$(date +%Y-%m-%d-%H%M%S).dump
+docker compose exec -T db pg_dump -U whisperwell -Fc whisperwell > "$copy" &&
+  docker compose exec -T db pg_restore --list < "$copy" > /dev/null &&
+  echo "$copy is complete"
 ```
 
-For a database of your own: `pg_dump -Fc "$WHISPERWELL_DATABASE_URL" > whisperwell.dump`.
+Each copy has a name of its own, so a new one that fails leaves the last good one alone. **Without the last line the copy is no good.**
+For a database of your own, use `pg_dump -Fc "$WHISPERWELL_DATABASE_URL"` and `pg_restore --list` in the same way.
 
 The copy has everyone's data, so keep it as safe as the server. It doesn't have your
 settings: copy `.env` or `/etc/whisperwell.env` too. **With a bucket, copy the database first, then the
@@ -121,10 +125,10 @@ write after the copy is lost on the way back:
 
 ```bash
 docker compose stop whisperwell
-docker compose exec -T db pg_dump -U whisperwell -Fc whisperwell > before-upgrade.dump
 ```
 
-Then put the `compose.yaml` of the new release in place, set `WHISPERWELL_VERSION` in
+[Copy the data](#copy-the-data), and go on only if it says that the copy is complete. If not, `docker compose start whisperwell` brings the
+old version back. Then put the `compose.yaml` of the new release in place, set `WHISPERWELL_VERSION` in
 `.env`, and run `docker compose up -d`. For the program: stop the service, copy the database,
 install the new program, and start the service.
 
@@ -136,8 +140,7 @@ This brings a copy back beside the old server, so you can look at it before you
 switch. Use the version that the copy is from, or a newer one.
 
 1. Make a new, empty folder with the `compose.yaml` of that version, and a `.env` with
-   **only** this. Another name keeps it away from the old server's data, and without your other
-   settings it sends no email:
+   **only** this. Without your other settings it sends no email:
 
    ```bash
    COMPOSE_PROJECT_NAME=whisperwell-restored
@@ -147,20 +150,27 @@ switch. Use the version that the copy is from, or a newer one.
 
    With a bucket, add its `WHISPERWELL_S3_` settings, but **for a copy of the bucket, never the same one**: two
    servers on one bucket delete each other's files.
-2. In that folder, fill the empty database before Whisperwell starts:
+2. The name `whisperwell-restored` keeps it away from the old server's data, so every command here says it. This has to print
+   nothing; if it does, choose another name everywhere:
 
    ```bash
-   docker compose up -d --wait db
-   docker compose exec -T db pg_restore -U whisperwell -d whisperwell --exit-on-error < /path/to/whisperwell.dump
-   docker compose up -d
+   docker volume ls -q --filter name=whisperwell-restored
+   ```
+
+   Then, in the new folder, fill the empty database before Whisperwell starts:
+
+   ```bash
+   docker compose -p whisperwell-restored up -d --wait db &&
+     docker compose -p whisperwell-restored exec -T db pg_restore -U whisperwell -d whisperwell --exit-on-error < /path/to/the-copy.dump &&
+     docker compose -p whisperwell-restored up -d
    ```
 3. Look at it: sign in at <http://127.0.0.1:8081> as before. With a bucket,
-   `docker compose run --rm whisperwell check-files` lists files that are missing. Without one they are in the database.
+   `docker compose -p whisperwell-restored run --rm whisperwell check-files` lists files that are missing. Without one they are in the database.
 4. Switch over: run `docker compose stop` in the old folder. In the new one, put your other settings and
-   the old port into `.env`, but keep `COMPOSE_PROJECT_NAME`, and run `docker compose up -d`.
+   the old port into `.env`, but keep `COMPOSE_PROJECT_NAME`, and run `docker compose -p whisperwell-restored up -d`.
 
 The old server stays, stopped, until you delete it. For a database of your own, make a second
-database, run `pg_restore --exit-on-error --no-owner -d "$NEW_DATABASE_URL" whisperwell.dump`, and start
+database, run `pg_restore --exit-on-error --no-owner -d "$NEW_DATABASE_URL" the-copy.dump`, and start
 the program with it on another `WHISPERWELL_ADDR`.
 
 ## Work on the code

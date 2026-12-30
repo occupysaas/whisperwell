@@ -7,7 +7,12 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-export COMPOSE_PROJECT_NAME=whisperwell-smoke WHISPERWELL_PORT=${WHISPERWELL_PORT:-18590}
+# What is exported here could name a real installation or its settings.
+port=${WHISPERWELL_PORT:-18590}
+for name in $(compgen -e); do
+	case $name in COMPOSE_* | WHISPERWELL_*) unset "$name" ;; esac
+done
+export COMPOSE_PROJECT_NAME=whisperwell-smoke WHISPERWELL_PORT=$port
 site=http://127.0.0.1:$WHISPERWELL_PORT
 work=$(mktemp -d)
 start=()
