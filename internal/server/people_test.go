@@ -24,7 +24,7 @@ func TestPeople(t *testing.T) {
 	equal(t, "largest page", ada.want(200, "GET", peoplePath+"?maxResults=5000", "").at("maxResults"), 100.0)
 	equal(t, "nobody", len(ada.want(200, "GET", peoplePath+"?query=nobody", "").at("values").([]any)), 0)
 	ada.want(400, "GET", peoplePath+"?startAt=-1", "")
-	token := mei.want(201, "POST", "/whisperwell/1/tokens", `{"name":"Demo"}`).at("token").(string)
+	token := mei.want(201, "POST", "/whisperwell/1/tokens", `{"name":"Demo","current":"`+password+`"}`).at("token").(string)
 	script := s.withToken("mei@example.com", token)
 	ada.zulip(200, "DELETE", "/users/"+s.mei, "")
 	equal(t, "deactivated", ada.want(200, "GET", peoplePath+"?active=false", "").at("total"), 1.0)

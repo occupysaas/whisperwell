@@ -3,14 +3,14 @@
 Written by `api/extract.mjs`. Don't edit it: `api/built.txt` says what is built.
 
 Whisperwell follows the API of the Zulip version in [upstream.md](../upstream.md).
-61 of the 114 operations planned for 0.1.0 work. The others, and those left out,
+63 of the 114 operations planned for 0.1.0 work. The others, and those left out,
 answer 404 with the code `NOT_SUPPORTED`.
 
 ## Planned for 0.1.0
 
 | Operation | Works | Item | Address |
 |---|---|---|---|
-| `POST /fetch_api_key` | not yet | U2 | `/api/v1` without signing in, `/json` for a session with the password again |
+| `POST /fetch_api_key` | yes | U2 | `/api/v1` without signing in, `/json` for a session with the password again |
 | `GET /events` | yes | M4 | `/api/v1` and `/json` |
 | `DELETE /events` | yes | M4 | `/api/v1` and `/json` |
 | `GET /get_stream_id` | yes | M1 | `/api/v1` and `/json` |
@@ -45,7 +45,7 @@ answer 404 with the code `NOT_SUPPORTED`.
 | `GET /users/{user_id_or_email}/presence` | not yet | U3 | `/api/v1` and `/json` |
 | `GET /users/me` | yes | U1 | `/api/v1` and `/json` |
 | `DELETE /users/me` | yes | U1 | `/api/v1` and `/json` |
-| `POST /users/me/api_key/regenerate` | not yet | U2 | `/api/v1` with an API key |
+| `POST /users/me/api_key/regenerate` | yes | U2 | `/api/v1` with an API key |
 | `GET /users/me/alert_words` | not yet | N1 | `/api/v1` and `/json` |
 | `POST /users/me/alert_words` | not yet | N1 | `/api/v1` and `/json` |
 | `DELETE /users/me/alert_words` | not yet | N1 | `/api/v1` and `/json` |

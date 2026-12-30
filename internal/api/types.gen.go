@@ -4044,6 +4044,7 @@ type ApiToken struct {
 	Id       string     `json:"id"`
 	LastUsed *time.Time `json:"lastUsed"`
 	Name     string     `json:"name"`
+	Program  bool       `json:"program"`
 }
 
 // ArchiveStreamResponse defines model for ArchiveStreamResponse.
@@ -7688,7 +7689,9 @@ type NavigationView struct {
 
 // NewApiToken defines model for NewApiToken.
 type NewApiToken struct {
-	Name string `json:"name"`
+	// Current Current password unless signed in through a provider in the last ten minutes.
+	Current *string `json:"current,omitempty"`
+	Name    string  `json:"name"`
 }
 
 // NonExistingChannelNameError defines model for NonExistingChannelNameError.

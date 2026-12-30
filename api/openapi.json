@@ -11524,9 +11524,48 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         },
         "x-source": "Whisperwell's own operation, from Gidora"
+      },
+      "delete": {
+        "operationId": "endOtherAccess",
+        "responses": {
+          "204": {
+            "description": "Ended all API tokens and all sessions except this one"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-source": "Whisperwell"
       }
     },
     "/whisperwell/1/tokens/{tokenId}": {
@@ -11719,7 +11758,8 @@
           "id",
           "name",
           "created",
-          "lastUsed"
+          "lastUsed",
+          "program"
         ],
         "properties": {
           "id": {
@@ -11736,6 +11776,9 @@
             "type": "string",
             "format": "date-time",
             "nullable": true
+          },
+          "program": {
+            "type": "boolean"
           }
         }
       },
@@ -19259,6 +19302,10 @@
         "properties": {
           "name": {
             "type": "string"
+          },
+          "current": {
+            "type": "string",
+            "description": "Current password unless signed in through a provider in the last ten minutes."
           }
         }
       },

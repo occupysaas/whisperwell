@@ -429,7 +429,7 @@ var (
 func (c cleaner) text(at, value string) (any, error) {
 	if form, ok := rule(secrets, at); ok {
 		if !form.MatchString(value) {
-			return nil, fmt.Errorf("%s: %q has the wrong form", at, value)
+			return nil, fmt.Errorf("%s has the wrong form", at)
 		}
 		return "secret", nil
 	}

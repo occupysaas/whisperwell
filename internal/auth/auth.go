@@ -123,7 +123,7 @@ func (s *Service) SessionUser(r *http.Request) (User, bool, error) {
 	}
 	hash := hashSecret(cookie.Value)
 	user, ok, err := s.one(r.Context(), `SELECT `+Columns+` FROM users u JOIN sessions s USING (user_id)
-		WHERE s.token_hash = $1 AND s.expires_at > now() AND u.active`, hash)
+		WHERE s.token_hash = $1 AND s.expires_at > clock_timestamp() AND u.active`, hash)
 	user.session = hash
 	return user, ok, err
 }
@@ -133,8 +133,8 @@ func (s *Service) SessionUser(r *http.Request) (User, bool, error) {
 // before someone becomes an owner, and finish after.
 func stillIn(ctx context.Context, tx pgx.Tx, u User) error {
 	var in bool
-	err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT FROM sessions WHERE token_hash = $2 AND user_id = $1 AND expires_at > now())
-		OR EXISTS (SELECT FROM api_tokens WHERE token_hash = $3 AND user_id = $1)`, u.ID, u.session, u.key).Scan(&in)
+	err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT FROM sessions WHERE token_hash = $2 AND user_id = $1 AND expires_at > clock_timestamp())
+		OR EXISTS (SELECT FROM api_tokens t WHERE token_hash = $3 AND user_id = $1 AND (NOT program OR key_end(t) > clock_timestamp()))`, u.ID, u.session, u.key).Scan(&in)
 	if err == nil && !in {
 		return errSignIn
 	}
@@ -152,9 +152,9 @@ type Now struct {
 // the other questions of a batch.
 func Still(batch *pgx.Batch, u User) *Now {
 	now := &Now{}
-	batch.Queue(`SELECT u.role, s.expires_at FROM users u
-		LEFT JOIN sessions s ON s.token_hash = $2 AND s.user_id = u.user_id AND s.expires_at > now()
-		LEFT JOIN api_tokens t ON t.token_hash = $3 AND t.user_id = u.user_id
+	batch.Queue(`SELECT u.role, coalesce(s.expires_at, key_end(t)) FROM users u
+		LEFT JOIN sessions s ON s.token_hash = $2 AND s.user_id = u.user_id AND s.expires_at > clock_timestamp()
+		LEFT JOIN api_tokens t ON t.token_hash = $3 AND t.user_id = u.user_id AND (NOT t.program OR key_end(t) > clock_timestamp())
 		WHERE u.user_id = $1 AND u.active AND (s.token_hash IS NOT NULL OR t.token_hash IS NOT NULL)`, u.ID, u.session, u.key).QueryRow(func(row pgx.Row) error {
 		err := row.Scan(&now.Role, &now.Until)
 		now.OK = err == nil
@@ -173,14 +173,14 @@ var ErrKeyForm = errors.New("the API key is malformed")
 // wrong keys from one network give an error with status 429.
 func (s *Service) KeyUser(w http.ResponseWriter, r *http.Request) (User, bool, error) {
 	email, key, ok := r.BasicAuth()
-	email = strings.TrimSpace(email)
+	email, key = strings.TrimSpace(email), strings.TrimSpace(key)
 	if ok && email != "" {
-		if user, ok, err := s.userByToken(r.Context(), email, strings.TrimSpace(key)); ok || err != nil {
+		if user, ok, err := s.userByToken(r.Context(), email, key); ok || err != nil {
 			return user, ok, err
 		}
 	}
 	var refusal error
-	if secret, ok := strings.CutPrefix(strings.TrimSpace(key), tokenPrefix); !ok || len(secret) != len(newSecret()) {
+	if secret, ok := strings.CutPrefix(key, tokenPrefix); (!ok || len(secret) != len(newSecret())) && !programForm(key) {
 		refusal = ErrKeyForm
 	}
 	return User{}, false, s.wrongSecret(w, r, refusal)
@@ -191,7 +191,7 @@ func (s *Service) userByToken(ctx context.Context, email, token string) (User, b
 	var user User
 	var noted bool
 	err := s.DB.QueryRow(ctx, `SELECT `+Columns+`, coalesce(t.last_used_at > now() - interval '1 minute', false) FROM users u JOIN api_tokens t USING (user_id)
-		WHERE t.token_hash = $1 AND ($2 = '' OR email_matches(u.email, $2)) AND u.active`, hash, email).Scan(append(user.Fields(), &noted)...)
+		WHERE t.token_hash = $1 AND (NOT t.program OR key_end(t) > clock_timestamp()) AND ($2 = '' OR email_matches(u.email, $2)) AND u.active`, hash, email).Scan(append(user.Fields(), &noted)...)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return User{}, false, nil
 	}
@@ -206,8 +206,12 @@ func (s *Service) userByToken(ctx context.Context, email, token string) (User, b
 	// batch is one transaction.
 	batch := &pgx.Batch{}
 	batch.Queue("SELECT set_config('synchronous_commit', 'off', true)")
-	batch.Queue("UPDATE api_tokens SET last_used_at = now() WHERE token_hash = $1", hash)
-	return user, true, s.DB.SendBatch(ctx, batch).Close()
+	batch.Queue(`UPDATE api_tokens t SET last_used_at = clock_timestamp()
+		WHERE token_hash = $1 AND (last_used_at IS NULL OR last_used_at <= clock_timestamp() - interval '1 minute')
+		AND (NOT program OR key_end(t) > clock_timestamp())`, hash)
+	now := Still(batch, user)
+	err = s.DB.SendBatch(ctx, batch).Close()
+	return user, now.OK, err
 }
 
 // Columns are the columns of users, as u, that ScanUser reads.

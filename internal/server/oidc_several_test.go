@@ -266,7 +266,7 @@ func TestLinkSecondProvider(t *testing.T) {
 	mei.header.Set("Sec-Fetch-Site", "cross-site")
 	mei.want(403, "POST", ownLink, body)
 	mei.header.Del("Sec-Fetch-Site")
-	token := mei.want(201, "POST", "/whisperwell/1/tokens", `{"name":"Script"}`).at("token").(string)
+	token := mei.want(201, "POST", "/whisperwell/1/tokens", `{"name":"Script","current":"`+password+`"}`).at("token").(string)
 	s.withToken("mei@example.com", token).want(403, "POST", ownLink, body)
 
 	// The address at the provider doesn't matter, not even if it isn't verified.

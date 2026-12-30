@@ -10,6 +10,7 @@ deactivate-own-user
 deactivate-user
 deactivate-user-group
 delete-queue
+fetch-api-key
 get-channel-folders
 get-events
 get-invites
@@ -39,6 +40,7 @@ mark-topic-as-read
 mute-topic
 patch-channel-folders
 reactivate-user
+regenerate-api-key
 register-queue
 remove-default-stream
 resend-email-invite

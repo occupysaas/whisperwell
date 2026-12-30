@@ -28,7 +28,7 @@ func Built(name string) ([]string, error) {
 // leftOut says what each area doesn't ask, and why.
 var leftOut = map[string][]string{
 	"access": {
-		"Rate limits. Ours only count wrong keys so far, and the real Zulip in the tests has none.",
+		"Rate limits. The real Zulip in the tests has none.",
 		"Incoming webhooks and their keys. B1 adds them.",
 	},
 	"events":      {"Everything but one direct message. M4 adds the rest. This case shows that the tool can save events."},
@@ -97,6 +97,11 @@ inside.
 		}
 		if operation := waitsFor(c, built); operation != "" {
 			state = append(state, "not yet: `"+operation+"`")
+		}
+		if _, err := os.Stat(filepath.Join(root, "test", "parity", "answers", filepath.FromSlash(c.ID())+".json")); os.IsNotExist(err) {
+			state = append(state, "awaiting Zulip’s answers")
+		} else if err != nil {
+			return nil, err
 		}
 		if len(state) == 0 {
 			state = append(state, "same")

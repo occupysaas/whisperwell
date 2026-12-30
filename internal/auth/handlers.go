@@ -25,6 +25,7 @@ func (s *Service) Routes(mux *http.ServeMux) {
 	}))
 	mux.HandleFunc("GET /whisperwell/1/tokens", s.Require(signedInOnly(s.listTokens)))
 	mux.HandleFunc("POST /whisperwell/1/tokens", s.Require(signedInOnly(s.createToken)))
+	mux.HandleFunc("DELETE /whisperwell/1/tokens", s.Require(signedInOnly(s.endOthers)))
 	mux.HandleFunc("DELETE /whisperwell/1/tokens/{tokenId}", s.Require(signedInOnly(s.deleteToken)))
 }
 
@@ -55,37 +56,10 @@ func (s *Service) signIn(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
-	// Before the password is checked, so that the answer doesn't say if it was right.
-	if err := passwordsAllowed(r.Context(), s.DB); err != nil {
-		return err
-	}
-	email := strings.TrimSpace(details.Email)
-	attempt, err := s.try(w, r, email, false)
+	user, hash, err := s.checkPassword(w, r, strings.TrimSpace(details.Email), details.Password)
 	if err != nil {
 		return err
 	}
-	user, found, err := s.one(r.Context(), "SELECT "+Columns+" FROM users u WHERE email_matches(u.email, $1) AND u.active", email)
-	if err != nil {
-		return err
-	}
-	hash := noPassword
-	if found {
-		if err := s.DB.QueryRow(r.Context(), "SELECT password_hash FROM users WHERE user_id = $1", user.ID).Scan(&hash); err != nil {
-			return err
-		}
-	}
-	// Invited accounts have no password yet. Do the same work as for an unknown address.
-	if hash == "" {
-		hash, found = noPassword, false
-	}
-	// Older accounts could set passwords of up to 1000 characters.
-	if len(details.Password) > 4*1000 || !passwordMatches(details.Password, hash) || !found {
-		return httpapi.Fail(http.StatusUnauthorized, "The email address or password is wrong.")
-	}
-	if err := attempt.right(r.Context()); err != nil {
-		return err
-	}
-
 	err = s.startSession(w, r, "", func(tx pgx.Tx) (int64, time.Duration, error) {
 		if err := passwordsAllowed(r.Context(), tx); err != nil {
 			return 0, 0, err
@@ -176,12 +150,13 @@ func signedInOnly(h func(http.ResponseWriter, *http.Request, User) error) func(h
 }
 
 func (s *Service) listTokens(w http.ResponseWriter, r *http.Request, u User) error {
-	rows, err := s.DB.Query(r.Context(), "SELECT id::text, name, created_at, last_used_at FROM api_tokens WHERE user_id = $1 ORDER BY id DESC", u.ID)
+	rows, err := s.DB.Query(r.Context(), `SELECT id::text, name, created_at, last_used_at, program FROM api_tokens t
+        WHERE user_id = $1 AND (NOT program OR key_end(t) > clock_timestamp()) ORDER BY id DESC`, u.ID)
 	if err != nil {
 		return err
 	}
 	tokens, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (t api.ApiToken, err error) {
-		err = row.Scan(&t.Id, &t.Name, &t.Created, &t.LastUsed)
+		err = row.Scan(&t.Id, &t.Name, &t.Created, &t.LastUsed, &t.Program)
 		return t, err
 	})
 	if err != nil {
@@ -200,14 +175,32 @@ func (s *Service) createToken(w http.ResponseWriter, r *http.Request, u User) er
 	if name == "" || utf8.RuneCountInString(name) > 100 {
 		return httpapi.Invalid(map[string]string{"name": "Enter a name of up to 100 characters."})
 	}
-	created := api.CreatedApiToken{Name: name, Token: tokenPrefix + newSecret()}
+	created := api.CreatedApiToken{Name: name, Token: newKey(false)}
 	ctx := r.Context()
-	err = s.Begin(ctx, func(tx pgx.Tx) error {
-		if _, err := tx.Exec(ctx, "SELECT FROM users WHERE user_id = $1 FOR SHARE", u.ID); err != nil {
+	current := ""
+	if details.Current != nil {
+		current = *details.Current
+	}
+	err = s.change(w, r, u, current, func(tx pgx.Tx) error {
+		var proof *string
+		if current != "" {
+			proof = &current
+		}
+		hasPassword, err := confirm(ctx, tx, u.ID, u.session, proof)
+		if err != nil {
 			return err
 		}
-		if err := stillIn(ctx, tx, u); err != nil {
+		var recent bool
+		err = tx.QueryRow(ctx, `SELECT coalesce(issuer IS NOT NULL AND signed_in_at > clock_timestamp() - interval '10 minutes', false)
+			FROM sessions WHERE user_id = $1 AND token_hash = $2 AND expires_at > clock_timestamp() FOR SHARE`, u.ID, u.session).Scan(&recent)
+		if err == pgx.ErrNoRows {
+			return errSignIn
+		}
+		if err != nil {
 			return err
+		}
+		if !recent && (!hasPassword || proof == nil) {
+			return errCurrent
 		}
 		return tx.QueryRow(ctx, "INSERT INTO api_tokens (user_id, name, token_hash) VALUES ($1, $2, $3) RETURNING id::text",
 			u.ID, name, hashSecret(created.Token)).Scan(&created.Id)
@@ -216,17 +209,5 @@ func (s *Service) createToken(w http.ResponseWriter, r *http.Request, u User) er
 		return err
 	}
 	httpapi.JSON(w, http.StatusCreated, created)
-	return nil
-}
-
-func (s *Service) deleteToken(w http.ResponseWriter, r *http.Request, u User) error {
-	done, err := s.DB.Exec(r.Context(), "DELETE FROM api_tokens WHERE id = $1 AND user_id = $2", httpapi.ID(r, "tokenId"), u.ID)
-	if err != nil {
-		return err
-	}
-	if done.RowsAffected() == 0 {
-		return httpapi.Fail(http.StatusNotFound, "The API token was not found.")
-	}
-	w.WriteHeader(http.StatusNoContent)
 	return nil
 }

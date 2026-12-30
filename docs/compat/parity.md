@@ -30,6 +30,9 @@ Everywhere:
 
 | Case | State | From |
 |---|---|---|
+| Sign in with a password and use the key | same | `test_auth_backends.py: FetchAPIKeyTest` |
+| A program tries to sign in where passwords are off | same | `test_auth_backends.py: FetchAPIKeyTest` |
+| Only the replacement works | same | `test_auth_backends.py: FetchAPIKeyTest`, `test_decorators.py: TestValidateApiKey` |
 | What the server says about itself, with and without a key | differs on purpose in 4 places | `test_auth_backends.py: FetchAuthBackends` |
 | Requests without a key, and with one that doesn't work | differs on purpose in 1 place | `test_decorators.py: TestValidateApiKey`, `test_decorators.py: RestAPITest` |
 | A session doesn't work for programs, and a key doesn't work for pages | same | `test_decorators.py: RestAPITest` |
@@ -38,7 +41,7 @@ Everywhere:
 
 Not asked:
 
-- Rate limits. Ours only count wrong keys so far, and the real Zulip in the tests has none.
+- Rate limits. The real Zulip in the tests has none.
 - Incoming webhooks and their keys. B1 adds them.
 
 ## Events

@@ -132,5 +132,9 @@
   "topic.mute": "Choice for a topic: its new messages aren’t counted.",
   "topic.unmute": "Choice for a topic in a muted channel: its messages are counted again.",
   "topic.usual": "Choice for a topic: neither followed nor muted.",
-  "unread.count": "For screen readers, beside a name. {n} is a number."
+  "unread.count": "For screen readers, beside a name. {n} is a number.",
+  "tokens.endOthers": "Button on the page of API tokens, and title of the question that follows. It ends all sessions but this one and deletes all API tokens.",
+  "tokens.endWarning": "Text of the question before signing out everywhere else.",
+  "tokens.program": "In a list of API tokens: this one was made when an app signed in, such as the phone app.",
+  "tokens.proof": "Hint below the field for the current password, before an API token is created. Provider: the service through which someone signs in."
 }

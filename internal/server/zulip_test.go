@@ -32,7 +32,7 @@ func readJSON(t *testing.T, name string, into any) {
 // key gives c's person an API key.
 func (c *client) key(email string) *client {
 	c.site.t.Helper()
-	made := c.want(201, "POST", "/whisperwell/1/tokens", `{"name":"zulip"}`)
+	made := c.want(201, "POST", "/whisperwell/1/tokens", `{"name":"zulip","current":"`+password+`"}`)
 	return c.site.withToken(email, made.at("token").(string))
 }
 

@@ -167,6 +167,7 @@ func (c *client) send(method, path, body string) (status int, err error) {
 	if err != nil {
 		return 0, err
 	}
+	req.Header = c.header.Clone()
 	if strings.HasPrefix(path, "/json/") {
 		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	}
@@ -197,13 +198,20 @@ func (c *client) want(status int, method, path, body string) reply {
 	if err != nil {
 		t.Fatal(err)
 	}
+	display := data
+	if strings.HasSuffix(path, "/fetch_api_key") || strings.HasSuffix(path, "/api_key/regenerate") || path == "/whisperwell/1/tokens" {
+		display = []byte("(hidden)")
+		if status == 201 || status == 200 {
+			equal(t, "cache", res.Header.Get("Cache-Control"), "no-store")
+		}
+	}
 	if res.StatusCode != status {
-		t.Fatalf("%s %s = %d %s, want %d", method, path, res.StatusCode, data, status)
+		t.Fatalf("%s %s = %d %s, want %d", method, path, res.StatusCode, display, status)
 	}
 	out := reply{t: t}
 	if len(data) > 0 {
 		if err := json.Unmarshal(data, &out.body); err != nil {
-			t.Fatalf("%s %s: %v in %s", method, path, err, data)
+			t.Fatalf("%s %s: %v in %s", method, path, err, display)
 		}
 	}
 	return out
@@ -322,7 +330,7 @@ func TestAPITokens(t *testing.T) {
 	const tokens, myself = "/whisperwell/1/tokens", "/whisperwell/1/me"
 	mei := s.signIn("mei@example.com")
 	mei.want(400, "POST", tokens, `{"name":" "}`)
-	created := mei.want(201, "POST", tokens, `{"name":"Build server"}`)
+	created := mei.want(201, "POST", tokens, `{"name":"Build server","current":"`+password+`"}`)
 	token := created.at("token").(string)
 
 	script := s.withToken("mei@example.com", token)

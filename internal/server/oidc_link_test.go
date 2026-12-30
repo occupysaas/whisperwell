@@ -24,7 +24,7 @@ func TestOIDCLink(t *testing.T) {
 	mei.want(403, "DELETE", remove, "")
 	ada.want(403, "DELETE", peoplePath+"/"+s.ada+"/oidc-link", "")
 	ada.want(404, "DELETE", peoplePath+"/missing/oidc-link", "")
-	token := ada.want(201, "POST", "/whisperwell/1/tokens", `{"name":"Demo"}`).at("token").(string)
+	token := ada.want(201, "POST", "/whisperwell/1/tokens", `{"name":"Demo","current":"`+password+`"}`).at("token").(string)
 	script := s.withToken("ada@example.com", token)
 	script.want(403, "GET", ownLink, "")
 	script.want(403, "DELETE", ownLink, "{}")

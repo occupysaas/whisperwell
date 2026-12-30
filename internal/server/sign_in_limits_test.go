@@ -155,7 +155,7 @@ func TestSecretLimits(t *testing.T) {
 	s := newProxiedSite(t)
 	mei := s.from("203.0.113.1")
 	mei.want(200, "POST", sessionPath, details("mei@example.com", password))
-	token := mei.want(201, "POST", "/whisperwell/1/tokens", `{"name":"Script"}`).at("token").(string)
+	token := mei.want(201, "POST", "/whisperwell/1/tokens", `{"name":"Script","current":"`+password+`"}`).at("token").(string)
 	with := func(token string) *client {
 		c := s.withToken("mei@example.com", token)
 		c.header.Set("X-Forwarded-For", "203.0.113.1")

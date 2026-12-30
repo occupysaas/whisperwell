@@ -14,6 +14,30 @@ var Cases = slices.Concat(accessCases, peopleCases, groupCases, invitationCases,
 
 var accessCases = []Case{
 	{
+		Area: "access", Name: "fetch key", Shows: "Sign in with a password and use the key",
+		From: []string{"test_auth_backends.py: FetchAPIKeyTest"},
+		Run: func(r *Run) {
+			fetch(r, "mei@example.com", "wrong")
+			fetch(r, "missing@example.com", "wrong")
+			fetch(r, "mei", "wrong")
+			useKey(r, fetch(r, "mei@example.com", "{password}"))
+		},
+	},
+	{
+		Area: "access", Name: "fetch key without passwords", Shows: "A program tries to sign in where passwords are off",
+		From: []string{"test_auth_backends.py: FetchAPIKeyTest"}, PasswordsOff: true,
+		Run: func(r *Run) { fetch(r, "mei@example.com", "{password}") },
+	},
+	{
+		Area: "access", Name: "replace key", Shows: "Only the replacement works",
+		From: []string{"test_auth_backends.py: FetchAPIKeyTest", "test_decorators.py: TestValidateApiKey"},
+		Run: func(r *Run) {
+			replacement := r.Send(Request{Who: Key("Mei"), Method: "POST", Path: "/api/v1/users/me/api_key/regenerate"})
+			r.Send(Request{Who: Key("Mei"), Method: "GET", Path: "/api/v1/users/me"})
+			useKey(r, replacement)
+		},
+	},
+	{
 		Area: "access", Name: "server settings", Shows: "What the server says about itself, with and without a key",
 		From: []string{"test_auth_backends.py: FetchAuthBackends"},
 		Run: func(r *Run) {
@@ -105,4 +129,19 @@ var accessCases = []Case{
 			}
 		},
 	},
+}
+
+func fetch(r *Run, email, password string) Answer {
+	return r.Send(Request{Who: Anyone, Method: "POST", Path: "/api/v1/fetch_api_key", Values: Values{"username": email, "password": password}})
+}
+
+func useKey(r *Run, answer Answer) {
+	a := r.account("Mei")
+	body, _ := answer.body.(map[string]any)
+	a.Key, _ = body["api_key"].(string)
+	if a.Key == "" {
+		r.fail("no API key")
+	}
+	r.org.Accounts["Mei"] = a
+	r.Send(Request{Who: Key("Mei"), Method: "GET", Path: "/api/v1/users/me"})
 }

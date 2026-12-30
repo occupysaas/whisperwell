@@ -1683,7 +1683,7 @@ export interface paths {
         get: operations["getApiTokens"];
         put?: never;
         post: operations["createApiToken"];
-        delete?: never;
+        delete: operations["endOtherAccess"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1749,6 +1749,7 @@ export interface components {
             created: string;
             /** Format: date-time */
             lastUsed: string | null;
+            program: boolean;
         };
         ArchiveStreamResponse: {
             /** @enum {unknown} */
@@ -3619,6 +3620,8 @@ export interface components {
         };
         NewApiToken: {
             name: string;
+            /** @description Current password unless signed in through a provider in the last ten minutes. */
+            current?: string;
         };
         NonExistingChannelNameError: components["schemas"]["CodedErrorBase"] & {
             result?: unknown;
@@ -11099,6 +11102,51 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Error"];
                 };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    endOtherAccess: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Ended all API tokens and all sessions except this one */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Unauthorized */
             401: {

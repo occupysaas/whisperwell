@@ -47,6 +47,6 @@ onMounted(async () => {
         <ChangePassword v-if="passwords" />
       </div>
     </TabPanel>
-    <TabPanel tab="tokens"><ApiTokens class="max-w-3xl" /></TabPanel>
+    <TabPanel tab="tokens"><ApiTokens :passwords class="max-w-3xl" /></TabPanel>
   </AppDialog>
 </template>
