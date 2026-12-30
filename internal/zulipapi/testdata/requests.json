@@ -1,0 +1,27 @@
+[
+  {
+    "id": "get-messages", "method": "GET", "path": "/messages",
+    "values": {"anchor": "newest", "num_before": 20, "apply_markdown": false, "narrow": [{"operator": "channel", "operand": "Café & co; + 100%"}]},
+    "sent": "anchor=newest&num_before=20&apply_markdown=false&narrow=%5B%7B%22operator%22%3A%22channel%22%2C%22operand%22%3A%22Caf%C3%A9+%26+co%3B+%2B+100%25%22%7D%5D"
+  },
+  {
+    "id": "send-message", "method": "POST", "path": "/messages",
+    "values": {"type": "direct", "to": [9, 10], "content": "1 + 1\n= *2* 👋"},
+    "sent": "type=direct&to=%5B9%2C10%5D&content=1+%2B+1%0A%3D+*2*+%F0%9F%91%8B"
+  },
+  {
+    "id": "send-message", "method": "POST", "path": "/messages",
+    "values": {"type": "stream", "to": "7", "topic": "", "content": "true"},
+    "sent": "type=stream&to=%227%22&topic=&content=true"
+  },
+  {
+    "id": "update-subscription-settings", "method": "POST", "path": "/users/me/subscriptions/properties",
+    "values": {"subscription_data": [{"stream_id": 1, "property": "pin_to_top", "value": true}]},
+    "sent": "subscription_data=%5B%7B%22stream_id%22%3A1%2C%22property%22%3A%22pin_to_top%22%2C%22value%22%3Atrue%7D%5D"
+  },
+  {
+    "id": "delete-queue", "method": "DELETE", "path": "/events",
+    "values": {"queue_id": "1:2"},
+    "sent": "queue_id=1%3A2"
+  }
+]

@@ -102,12 +102,30 @@ func (s *Service) user(r *http.Request) (User, bool, error) {
 		}
 		return s.userByToken(r.Context(), email, token)
 	}
+	return s.SessionUser(r)
+}
+
+// SessionUser finds who sent r by the session cookie alone.
+func (s *Service) SessionUser(r *http.Request) (User, bool, error) {
 	cookie, err := r.Cookie(cookieName)
 	if err != nil {
 		return User{}, false, nil
 	}
 	return s.one(r.Context(), `SELECT `+Columns+` FROM users u JOIN sessions s USING (user_id)
 		WHERE s.token_hash = $1 AND s.expires_at > now() AND u.active`, hashSecret(cookie.Value))
+}
+
+// KeyUser finds who sent r by the email address and API key in it alone. Many
+// wrong keys from one network give an error with status 429.
+func (s *Service) KeyUser(w http.ResponseWriter, r *http.Request) (User, bool, error) {
+	email, key, ok := r.BasicAuth()
+	email = strings.TrimSpace(email)
+	if ok && email != "" {
+		if user, ok, err := s.userByToken(r.Context(), email, strings.TrimSpace(key)); ok || err != nil {
+			return user, ok, err
+		}
+	}
+	return User{}, false, s.wrongSecret(w, r, nil)
 }
 
 func (s *Service) userByToken(ctx context.Context, email, token string) (User, bool, error) {

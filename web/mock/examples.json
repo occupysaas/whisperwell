@@ -1,0 +1,1315 @@
+{
+  "fetch-api-key": {
+    "result": "success",
+    "msg": "",
+    "api_key": "whisperwell_example",
+    "email": "mei@example.com",
+    "user_id": 9
+  },
+  "get-events": {
+    "queue_id": "fb67bf8a-c031-47cc-84cf-ed80accacda8",
+    "events": [
+      {
+        "id": 0,
+        "message": {
+          "avatar_url": "https://url/for/othello-bots/avatar",
+          "client": "website",
+          "content": "I come not, friends, to steal away your hearts.",
+          "content_type": "text/x-markdown",
+          "display_recipient": "Denmark",
+          "id": 12345678,
+          "recipient_id": 12314,
+          "sender_email": "othello-bot@example.com",
+          "sender_full_name": "Othello Bot",
+          "sender_id": 13215,
+          "sender_realm_str": "example",
+          "topic_links": [],
+          "timestamp": 1375978403,
+          "type": "stream"
+        },
+        "type": "message"
+      },
+      {
+        "id": 1,
+        "message": {
+          "avatar_url": "https://url/for/othello-bots/avatar",
+          "client": "website",
+          "content": "With mirth and laughter let old wrinkles come.",
+          "content_type": "text/x-markdown",
+          "display_recipient": [
+            {
+              "email": "hamlet@example.com",
+              "full_name": "Hamlet of Denmark",
+              "id": 31572
+            }
+          ],
+          "id": 12345679,
+          "recipient_id": 18391,
+          "sender_email": "othello-bot@example.com",
+          "sender_full_name": "Othello Bot",
+          "sender_id": 13215,
+          "sender_realm_str": "example",
+          "subject": "",
+          "topic_links": [],
+          "timestamp": 1375978404,
+          "type": "private"
+        },
+        "type": "message"
+      }
+    ],
+    "msg": "",
+    "result": "success"
+  },
+  "get-stream-id": {
+    "msg": "",
+    "result": "success",
+    "stream_id": 15
+  },
+  "mark-all-as-read": {
+    "msg": "",
+    "result": "success",
+    "complete": true
+  },
+  "get-attachments": {
+    "result": "success",
+    "msg": "",
+    "attachments": [
+      {
+        "id": 1,
+        "name": "166050.jpg",
+        "path_id": "2/ce/DfOkzwdg_IwlrN3myw3KGtiJ/166050.jpg",
+        "size": 571946,
+        "create_time": 1588145417,
+        "message_ids": [
+          102,
+          103
+        ]
+      }
+    ],
+    "upload_space_used": 571946
+  },
+  "get-messages": {
+    "anchor": 21,
+    "found_newest": true,
+    "found_anchor": true,
+    "result": "success",
+    "msg": "",
+    "messages": [
+      {
+        "subject": "",
+        "sender_realm_str": "zulip",
+        "type": "private",
+        "content": "<p>Security experts agree that relational algorithms are an interesting new topic in the field of networking, and scholars concur.</p>",
+        "flags": [
+          "read"
+        ],
+        "id": 16,
+        "display_recipient": [
+          {
+            "id": 4,
+            "is_mirror_dummy": false,
+            "email": "hamlet@zulip.com",
+            "full_name": "King Hamlet"
+          },
+          {
+            "id": 5,
+            "is_mirror_dummy": false,
+            "email": "iago@zulip.com",
+            "full_name": "Iago"
+          },
+          {
+            "id": 8,
+            "is_mirror_dummy": false,
+            "email": "prospero@zulip.com",
+            "full_name": "Prospero from The Tempest"
+          }
+        ],
+        "content_type": "text/html",
+        "is_me_message": false,
+        "timestamp": 1527921326,
+        "sender_id": 4,
+        "sender_full_name": "King Hamlet",
+        "recipient_id": 27,
+        "topic_links": [],
+        "client": "ZulipDataImport",
+        "avatar_url": "https://secure.gravatar.com/avatar/6d8cad0fd00256e7b40691d27ddfd466?d=identicon&version=1",
+        "submessages": [],
+        "sender_email": "hamlet@zulip.com",
+        "reactions": []
+      },
+      {
+        "subject": "Verona3",
+        "stream_id": 5,
+        "sender_realm_str": "zulip",
+        "type": "stream",
+        "content": "<p>Wait, is this from the frontend js code or backend python code</p>",
+        "flags": [
+          "read"
+        ],
+        "id": 21,
+        "display_recipient": "Verona",
+        "content_type": "text/html",
+        "is_me_message": false,
+        "timestamp": 1527939746,
+        "sender_id": 4,
+        "sender_full_name": "King Hamlet",
+        "recipient_id": 20,
+        "topic_links": [],
+        "client": "ZulipDataImport",
+        "avatar_url": "https://secure.gravatar.com/avatar/6d8cad0fd00256e7b40691d27ddfd466?d=identicon&version=1",
+        "submessages": [],
+        "sender_email": "hamlet@zulip.com",
+        "reactions": []
+      }
+    ]
+  },
+  "send-message": {
+    "msg": "",
+    "id": 42,
+    "message_url": "https://example.zulipchat.com/#narrow/channel/7-test-here/topic/test/near/42",
+    "message_link": "[#test here > test @ 💬](https://example.zulipchat.com/#narrow/channel/7-test-here/topic/test/near/42)",
+    "automatic_new_visibility_policy": 2,
+    "result": "success"
+  },
+  "get-message-history": {
+    "message_history": [
+      {
+        "content": "Hello!",
+        "topic": "party at my houz",
+        "rendered_content": "<p>Hello!</p>",
+        "timestamp": 1530129122,
+        "user_id": 5
+      },
+      {
+        "topic": "party at my house",
+        "content": "Howdy!",
+        "prev_content": "Hello!",
+        "rendered_content": "<p>Howdy!</p>",
+        "user_id": 5,
+        "prev_rendered_content": "<p>Hello!</p>",
+        "content_html_diff": "<div><p><span class=\"highlight_text_inserted\">Howdy!</span></p> <p><span class=\"highlight_text_deleted\">Hello!</span></p></div>",
+        "prev_topic": "party at my houz",
+        "timestamp": 1530129134
+      }
+    ],
+    "msg": "",
+    "result": "success"
+  },
+  "update-message-flags": {
+    "msg": "",
+    "messages": [
+      4,
+      18,
+      15
+    ],
+    "ignored_because_not_subscribed_channels": [
+      12,
+      13,
+      9
+    ],
+    "result": "success"
+  },
+  "update-message-flags-for-narrow": {
+    "result": "success",
+    "msg": "",
+    "processed_count": 11,
+    "updated_count": 8,
+    "first_processed_id": 35,
+    "last_processed_id": 55,
+    "found_oldest": false,
+    "found_newest": true,
+    "ignored_because_not_subscribed_channels": [
+      12,
+      13,
+      9
+    ]
+  },
+  "render-message": {
+    "msg": "",
+    "rendered": "<p><strong>foo</strong></p>",
+    "result": "success"
+  },
+  "get-read-receipts": {
+    "msg": "",
+    "result": "success",
+    "user_ids": [
+      3,
+      7,
+      9
+    ]
+  },
+  "check-messages-match-narrow": {
+    "result": "success",
+    "msg": "",
+    "messages": {
+      "31": {
+        "match_content": "<p><a href=\"http://foo.com\" target=\"_blank\" title=\"http://foo.com\">http://foo.com</a></p>",
+        "match_subject": "test_topic"
+      }
+    }
+  },
+  "get-message": {
+    "raw_content": "**Don't** forget your towel!",
+    "result": "success",
+    "msg": "",
+    "message": {
+      "subject": "",
+      "sender_realm_str": "zulip",
+      "type": "private",
+      "content": "<p>Security experts agree that relational algorithms are an interesting new topic in the field of networking, and scholars concur.</p>",
+      "flags": [
+        "read"
+      ],
+      "id": 16,
+      "display_recipient": [
+        {
+          "id": 4,
+          "is_mirror_dummy": false,
+          "email": "hamlet@zulip.com",
+          "full_name": "King Hamlet"
+        },
+        {
+          "id": 5,
+          "is_mirror_dummy": false,
+          "email": "iago@zulip.com",
+          "full_name": "Iago"
+        },
+        {
+          "id": 8,
+          "is_mirror_dummy": false,
+          "email": "prospero@zulip.com",
+          "full_name": "Prospero from The Tempest"
+        }
+      ],
+      "content_type": "text/html",
+      "is_me_message": false,
+      "timestamp": 1527921326,
+      "sender_id": 4,
+      "sender_full_name": "King Hamlet",
+      "recipient_id": 27,
+      "topic_links": [],
+      "client": "ZulipDataImport",
+      "avatar_url": "https://secure.gravatar.com/avatar/6d8cad0fd00256e7b40691d27ddfd466?d=identicon&version=1",
+      "submessages": [],
+      "sender_email": "hamlet@zulip.com",
+      "reactions": []
+    }
+  },
+  "update-message": {
+    "result": "success",
+    "msg": "",
+    "detached_uploads": [
+      {
+        "id": 3,
+        "name": "1253601-1.jpg",
+        "path_id": "2/5d/BD5NRptFxPDKY3RUKwhhup8r/1253601-1.jpg",
+        "size": 1339060,
+        "create_time": 1687984706,
+        "message_ids": []
+      }
+    ]
+  },
+  "upload-file": {
+    "msg": "",
+    "result": "success",
+    "uri": "/user_uploads/1/4e/m2A3MSqFnWRLUf9SaPzQ0Up_/zulip.txt",
+    "url": "/user_uploads/1/4e/m2A3MSqFnWRLUf9SaPzQ0Up_/zulip.txt",
+    "filename": "zulip.txt"
+  },
+  "check-thumbnail-status": {
+    "msg": "",
+    "result": "success",
+    "has_thumbnail": true
+  },
+  "get-file-temporary-url": {
+    "msg": "",
+    "result": "success",
+    "url": "/user_uploads/temporary/322F32632F39765378464E4C63306D3961396F4970705A4D74424565432F7A756C69702E7478743A316A5053616A3A3938625F44393446466D37357254315F4F414C425A4553464F6A55"
+  },
+  "get-users": {
+    "msg": "",
+    "result": "success",
+    "members": [
+      {
+        "is_active": true,
+        "email": "AARON@zulip.com",
+        "delivery_email": null,
+        "is_admin": false,
+        "is_owner": false,
+        "role": 400,
+        "avatar_url": "https://secure.gravatar.com/avatar/818c212b9f8830dfef491b3f7da99a14?d=identicon&version=1",
+        "bot_type": null,
+        "timezone": "",
+        "is_bot": false,
+        "user_id": 7,
+        "profile_data": {},
+        "is_guest": false,
+        "date_joined": "2019-10-20T07:50:53.728864+00:00",
+        "full_name": "aaron",
+        "is_imported_stub": false
+      },
+      {
+        "date_joined": "2019-10-20T07:50:53.729659+00:00",
+        "full_name": "King Hamlet",
+        "is_guest": false,
+        "profile_data": {
+          "1": {
+            "value": "+0-11-23-456-7890",
+            "rendered_value": "<p>+0-11-23-456-7890</p>"
+          },
+          "2": {
+            "value": "I am:\n* The prince of Denmark\n* Nephew to the usurping Claudius",
+            "rendered_value": "<p>I am:</p>\n<ul>\n<li>The prince of Denmark</li>\n<li>Nephew to the usurping Claudius</li>\n</ul>"
+          },
+          "3": {
+            "rendered_value": "<p>Dark chocolate</p>",
+            "value": "Dark chocolate"
+          },
+          "4": {
+            "value": "0"
+          },
+          "5": {
+            "value": "1900-01-01"
+          },
+          "6": {
+            "value": "https://blog.zulig.org"
+          },
+          "7": {
+            "value": "[11]"
+          },
+          "8": {
+            "value": "zulipbot"
+          }
+        },
+        "user_id": 10,
+        "is_bot": false,
+        "bot_type": null,
+        "timezone": "",
+        "is_admin": false,
+        "is_owner": false,
+        "role": 400,
+        "avatar_url": "https://secure.gravatar.com/avatar/6d8cad0fd00256e7b40691d27ddfd466?d=identicon&version=1",
+        "is_active": true,
+        "email": "hamlet@zulip.com",
+        "delivery_email": null,
+        "is_imported_stub": false
+      },
+      {
+        "bot_owner_id": 11,
+        "is_guest": false,
+        "date_joined": "2019-10-20T12:52:17.862053+00:00",
+        "full_name": "Iago's Bot",
+        "email": "iago-bot@zulipdev.com",
+        "delivery_email": "iago-bot@zulipdev.com",
+        "is_active": true,
+        "avatar_url": "https://secure.gravatar.com/avatar/7328586831cdbb1627649bd857b1ee8c?d=identicon&version=1",
+        "is_admin": false,
+        "is_owner": false,
+        "role": 400,
+        "user_id": 23,
+        "bot_type": 1,
+        "timezone": "",
+        "is_bot": true,
+        "is_imported_stub": false
+      }
+    ]
+  },
+  "create-user": {
+    "msg": "",
+    "result": "success",
+    "user_id": 25
+  },
+  "get-user-status": {
+    "result": "success",
+    "msg": "",
+    "status": {
+      "status_text": "on vacation",
+      "emoji_name": "car",
+      "emoji_code": "1f697",
+      "reaction_type": "unicode_emoji"
+    }
+  },
+  "get-user-presence": {
+    "msg": "",
+    "server_timestamp": 1656958540.123,
+    "presence": {
+      "active_timestamp": 1656958520,
+      "idle_timestamp": 1656958530,
+      "website": {
+        "status": "active",
+        "timestamp": 1656958520
+      },
+      "aggregated": {
+        "status": "active",
+        "timestamp": 1656958520
+      }
+    },
+    "result": "success"
+  },
+  "get-own-user": {
+    "avatar_url": "https://secure.gravatar.com/avatar/af4f06322c177ef4e1e9b2c424986b54?d=identicon&version=1",
+    "avatar_version": 1,
+    "email": "iago@zulip.com",
+    "delivery_email": "iago@zulip.com",
+    "full_name": "Iago",
+    "is_admin": true,
+    "is_owner": false,
+    "role": 200,
+    "is_guest": false,
+    "is_bot": false,
+    "is_active": true,
+    "timezone": "",
+    "date_joined": "2019-10-20T07:50:53.728864+00:00",
+    "max_message_id": 30,
+    "msg": "",
+    "result": "success",
+    "user_id": 5,
+    "is_imported_stub": false,
+    "profile_data": {
+      "1": {
+        "value": "+1-234-567-8901",
+        "rendered_value": "<p>+1-234-567-8901</p>"
+      },
+      "2": {
+        "rendered_value": "<p>Betrayer of Othello.</p>",
+        "value": "Betrayer of Othello."
+      },
+      "3": {
+        "value": "Apples",
+        "rendered_value": "<p>Apples</p>"
+      },
+      "4": {
+        "value": "emacs"
+      },
+      "5": {
+        "value": "2000-01-01"
+      },
+      "6": {
+        "value": "https://zulip.readthedocs.io/en/latest/"
+      },
+      "7": {
+        "value": "[10]"
+      },
+      "8": {
+        "value": "zulip"
+      }
+    }
+  },
+  "regenerate-api-key": {
+    "result": "success",
+    "msg": "",
+    "api_key": "a1b2c3d4e5f6g7h8i9j0"
+  },
+  "get-alert-words": {
+    "result": "success",
+    "msg": "",
+    "alert_words": [
+      "natural",
+      "illustrious"
+    ]
+  },
+  "add-alert-words": {
+    "result": "success",
+    "msg": "",
+    "alert_words": [
+      "foo",
+      "bar",
+      "natural",
+      "illustrious"
+    ]
+  },
+  "remove-alert-words": {
+    "result": "success",
+    "msg": "",
+    "alert_words": [
+      "bar",
+      "natural",
+      "illustrious"
+    ]
+  },
+  "update-presence": {
+    "msg": "",
+    "presences": {
+      "10": {
+        "idle_timestamp": 1656958530,
+        "active_timestamp": 1656958520
+      }
+    },
+    "result": "success",
+    "server_timestamp": 1656958539.6287155,
+    "presence_last_update_id": 1000
+  },
+  "get-stream-topics": {
+    "msg": "",
+    "result": "success",
+    "topics": [
+      {
+        "max_id": 26,
+        "name": "Denmark3"
+      },
+      {
+        "max_id": 23,
+        "name": "Denmark1"
+      },
+      {
+        "max_id": 6,
+        "name": "Denmark2"
+      }
+    ]
+  },
+  "get-subscriptions": {
+    "msg": "",
+    "result": "success",
+    "subscriptions": [
+      {
+        "audible_notifications": true,
+        "color": "#e79ab5",
+        "creator_id": null,
+        "description": "A Scandinavian country",
+        "desktop_notifications": true,
+        "is_archived": false,
+        "is_muted": false,
+        "invite_only": false,
+        "name": "Denmark",
+        "pin_to_top": false,
+        "push_notifications": false,
+        "stream_id": 1,
+        "subscribers": [
+          7,
+          10,
+          11,
+          12,
+          14
+        ]
+      },
+      {
+        "audible_notifications": true,
+        "color": "#e79ab5",
+        "creator_id": 8,
+        "description": "Located in the United Kingdom",
+        "desktop_notifications": true,
+        "is_archived": false,
+        "is_muted": false,
+        "invite_only": false,
+        "name": "Scotland",
+        "pin_to_top": false,
+        "push_notifications": false,
+        "stream_id": 3,
+        "subscribers": [
+          7,
+          11,
+          12,
+          14
+        ]
+      }
+    ]
+  },
+  "subscribe": {
+    "already_subscribed": {
+      "1": [
+        "testing-help"
+      ]
+    },
+    "msg": "",
+    "result": "success",
+    "subscribed": {
+      "2": [
+        "testing-help"
+      ]
+    }
+  },
+  "unsubscribe": {
+    "messages_sent_to_removed_subscribers": true,
+    "msg": "",
+    "not_removed": [],
+    "removed": [
+      "testing-help"
+    ],
+    "result": "success"
+  },
+  "get-subscription-status": {
+    "msg": "",
+    "result": "success",
+    "is_subscribed": false
+  },
+  "get-user-channels": {
+    "msg": "",
+    "result": "success",
+    "subscribed_channel_ids": [
+      3,
+      5,
+      10
+    ]
+  },
+  "get-custom-emoji": {
+    "result": "success",
+    "msg": "",
+    "emoji": {
+      "1": {
+        "id": "1",
+        "name": "green_tick",
+        "source_url": "/user_avatars/1/emoji/images/1.png",
+        "deactivated": false,
+        "author_id": 5
+      }
+    }
+  },
+  "get-presence": {
+    "msg": "",
+    "presences": {
+      "iago@zulip.com": {
+        "website": {
+          "client": "website",
+          "pushable": false,
+          "status": "active",
+          "timestamp": 1656958485
+        },
+        "aggregated": {
+          "client": "website",
+          "status": "active",
+          "timestamp": 1656958485
+        }
+      }
+    },
+    "result": "success",
+    "server_timestamp": 1656958539.6287155
+  },
+  "get-custom-profile-fields": {
+    "result": "success",
+    "msg": "",
+    "custom_fields": [
+      {
+        "id": 1,
+        "name": "Phone number",
+        "type": 1,
+        "hint": "",
+        "field_data": "",
+        "order": 1,
+        "required": true,
+        "editable_by_user": false
+      },
+      {
+        "id": 2,
+        "name": "Biography",
+        "type": 2,
+        "hint": "What are you known for?",
+        "field_data": "",
+        "order": 2,
+        "required": true,
+        "editable_by_user": true
+      },
+      {
+        "id": 3,
+        "name": "Favorite food",
+        "type": 1,
+        "hint": "Or drink, if you'd prefer",
+        "field_data": "",
+        "order": 3,
+        "required": false,
+        "editable_by_user": true
+      },
+      {
+        "id": 4,
+        "name": "Favorite editor",
+        "type": 3,
+        "hint": "",
+        "field_data": "{\"0\":{\"text\":\"Vim\",\"order\":\"1\"},\"1\":{\"text\":\"Emacs\",\"order\":\"2\"}}",
+        "order": 4,
+        "display_in_profile_summary": true,
+        "required": true,
+        "editable_by_user": true
+      },
+      {
+        "id": 5,
+        "name": "Birthday",
+        "type": 4,
+        "hint": "",
+        "field_data": "",
+        "order": 5,
+        "required": false,
+        "editable_by_user": false
+      },
+      {
+        "id": 6,
+        "name": "Favorite website",
+        "type": 5,
+        "hint": "Or your personal blog's URL",
+        "field_data": "",
+        "order": 6,
+        "display_in_profile_summary": true,
+        "required": false,
+        "editable_by_user": true
+      },
+      {
+        "id": 7,
+        "name": "Mentor",
+        "type": 6,
+        "hint": "",
+        "field_data": "",
+        "order": 7,
+        "required": true,
+        "editable_by_user": false
+      },
+      {
+        "id": 8,
+        "name": "GitHub",
+        "type": 7,
+        "hint": "Enter your GitHub username",
+        "field_data": "{\"subtype\":\"github\"}",
+        "order": 8,
+        "required": true,
+        "editable_by_user": true,
+        "use_for_user_matching": true
+      },
+      {
+        "id": 9,
+        "name": "Pronouns",
+        "type": 8,
+        "hint": "What pronouns should people use to refer to you?",
+        "order": 9,
+        "required": false,
+        "editable_by_user": true
+      }
+    ]
+  },
+  "create-custom-profile-field": {
+    "result": "success",
+    "msg": "",
+    "id": 9
+  },
+  "update-realm-user-settings-defaults": {
+    "ignored_parameters_unsupported": [
+      "invalid_param_1",
+      "invalid_param_2"
+    ],
+    "msg": "",
+    "result": "success"
+  },
+  "upload-avatar": {
+    "avatar_url": "/user_avatars/2/c4ce28dde2d44a08b2a72cb371fe78d99cffd7c4.png",
+    "msg": "",
+    "result": "success"
+  },
+  "delete-avatar": {
+    "avatar_url": "/user_avatars/2/3a7bd3e2360a3d29eea436fcfb7e44c735d117c4.png",
+    "msg": "",
+    "result": "success"
+  },
+  "update-subscription-settings": {
+    "ignored_parameters_unsupported": [
+      "invalid_param_1",
+      "invalid_param_2"
+    ],
+    "msg": "",
+    "result": "success"
+  },
+  "get-user-by-email": {
+    "msg": "",
+    "result": "success",
+    "user": {
+      "date_joined": "2019-10-20T07:50:53.729659+00:00",
+      "full_name": "King Hamlet",
+      "is_guest": false,
+      "profile_data": {
+        "1": {
+          "value": "+0-11-23-456-7890",
+          "rendered_value": "<p>+0-11-23-456-7890</p>"
+        },
+        "2": {
+          "value": "I am:\n* The prince of Denmark\n* Nephew to the usurping Claudius",
+          "rendered_value": "<p>I am:</p>\n<ul>\n<li>The prince of Denmark</li>\n<li>Nephew to the usurping Claudius</li>\n</ul>"
+        },
+        "3": {
+          "rendered_value": "<p>Dark chocolate</p>",
+          "value": "Dark chocolate"
+        },
+        "4": {
+          "value": "0"
+        },
+        "5": {
+          "value": "1900-01-01"
+        },
+        "6": {
+          "value": "https://blog.zulig.org"
+        },
+        "7": {
+          "value": "[11]"
+        },
+        "8": {
+          "value": "zulipbot"
+        }
+      },
+      "user_id": 10,
+      "is_bot": false,
+      "bot_type": null,
+      "timezone": "",
+      "is_admin": false,
+      "is_owner": false,
+      "role": 400,
+      "avatar_url": "https://secure.gravatar.com/avatar/6d8cad0fd00256e7b40691d27ddfd466?d=identicon&version=1",
+      "is_active": true,
+      "email": "hamlet@zulip.com",
+      "delivery_email": null,
+      "is_imported_stub": false
+    }
+  },
+  "get-user": {
+    "msg": "",
+    "result": "success",
+    "user": {
+      "date_joined": "2019-10-20T07:50:53.729659+00:00",
+      "full_name": "King Hamlet",
+      "is_guest": false,
+      "profile_data": {
+        "1": {
+          "value": "+0-11-23-456-7890",
+          "rendered_value": "<p>+0-11-23-456-7890</p>"
+        },
+        "2": {
+          "value": "I am:\n* The prince of Denmark\n* Nephew to the usurping Claudius",
+          "rendered_value": "<p>I am:</p>\n<ul>\n<li>The prince of Denmark</li>\n<li>Nephew to the usurping Claudius</li>\n</ul>"
+        },
+        "3": {
+          "rendered_value": "<p>Dark chocolate</p>",
+          "value": "Dark chocolate"
+        },
+        "4": {
+          "value": "0"
+        },
+        "5": {
+          "value": "1900-01-01"
+        },
+        "6": {
+          "value": "https://blog.zulig.org"
+        },
+        "7": {
+          "value": "[11]"
+        },
+        "8": {
+          "value": "zulipbot"
+        }
+      },
+      "user_id": 10,
+      "is_bot": false,
+      "bot_type": null,
+      "timezone": "",
+      "is_admin": false,
+      "is_owner": false,
+      "role": 400,
+      "avatar_url": "https://secure.gravatar.com/avatar/6d8cad0fd00256e7b40691d27ddfd466?d=identicon&version=1",
+      "is_active": true,
+      "email": "hamlet@zulip.com",
+      "delivery_email": null,
+      "is_imported_stub": false
+    }
+  },
+  "get-linkifiers": {
+    "msg": "",
+    "linkifiers": [
+      {
+        "pattern": "#(?P<id>[0-9]+)",
+        "url_template": "https://github.com/zulip/zulip/issues/{id}",
+        "id": 1,
+        "example_input": "#1234",
+        "reverse_template": "#{id}",
+        "alternative_url_templates": [
+          "https://github.com/zulip/zulip/pull/{id}"
+        ]
+      }
+    ],
+    "result": "success"
+  },
+  "add-linkifier": {
+    "id": 42,
+    "result": "success",
+    "msg": ""
+  },
+  "get-realm-exports": {
+    "exports": [
+      {
+        "acting_user_id": 11,
+        "deleted_timestamp": null,
+        "export_type": "public",
+        "export_time": 1722243168.134179,
+        "export_url": "http://example.zulipchat.com/user_avatars/exports/2/FprbwiF0c_sCN0O-rf-ryFtc/zulip-export-example-2024-07-29-10-12-48-p6yuxc45.tar.gz",
+        "id": 323,
+        "failed_timestamp": null,
+        "pending": false,
+        "export_from_prior_server": false
+      }
+    ],
+    "msg": "",
+    "result": "success"
+  },
+  "export-realm": {
+    "id": 1,
+    "result": "success",
+    "msg": ""
+  },
+  "get-realm-export-consents": {
+    "export_consents": [
+      {
+        "user_id": 11,
+        "consented": true,
+        "email_address_visibility": 1
+      },
+      {
+        "user_id": 6,
+        "consented": false,
+        "email_address_visibility": 2
+      }
+    ],
+    "msg": "",
+    "result": "success"
+  },
+  "get-invites": {
+    "result": "success",
+    "msg": "",
+    "invites": [
+      {
+        "email": "example@zulip.com",
+        "expiry_date": null,
+        "id": 1,
+        "invited": 1710606654,
+        "invited_as": 200,
+        "invited_by_user_id": 9,
+        "notify_referrer_on_join": true,
+        "is_multiuse": false
+      },
+      {
+        "expiry_date": 1711463862,
+        "id": 1,
+        "invited": 1710599862,
+        "invited_as": 400,
+        "invited_by_user_id": 9,
+        "is_multiuse": true,
+        "notify_referrer_on_join": true,
+        "link_url": "https://example.zulipchat.com/join/yddhtzk4jgl7rsmazc5fyyyy/"
+      }
+    ]
+  },
+  "send-invites": {
+    "msg": "",
+    "result": "success"
+  },
+  "create-invite-link": {
+    "result": "success",
+    "msg": "",
+    "invite_link": "https://example.zulipchat.com/join/yddhtzk4jgl7rsmazc5fyyyy/"
+  },
+  "register-queue": {
+    "last_event_id": -1,
+    "msg": "",
+    "queue_id": "fb67bf8a-c031-47cc-84cf-ed80accacda8",
+    "idle_queue_timeout_secs": 600,
+    "realm_emoji": {
+      "1": {
+        "author_id": 5,
+        "deactivated": false,
+        "id": "1",
+        "name": "green_tick",
+        "source_url": "/user_avatars/1/emoji/images/1.png"
+      },
+      "2": {
+        "author_id": 3,
+        "deactivated": false,
+        "id": "2",
+        "name": "animated_img",
+        "source_url": "/user_avatars/1/emoji/images/animated_img.gif",
+        "still_url": "/user_avatars/1/emoji/images/still/animated_img.png"
+      }
+    },
+    "result": "success",
+    "zulip_feature_level": 2,
+    "zulip_version": "5.0-dev-1650-gc3fd37755f",
+    "zulip_merge_base": "5.0-dev-1646-gea6b21cd8c"
+  },
+  "get-server-settings": {
+    "authentication_methods": {
+      "password": true,
+      "dev": true,
+      "email": true,
+      "ldap": false,
+      "remoteuser": false,
+      "github": true,
+      "azuread": false,
+      "google": true,
+      "saml": true
+    },
+    "zulip_version": "5.0-dev-1650-gc3fd37755f",
+    "zulip_merge_base": "5.0-dev-1646-gea6b21cd8c",
+    "push_notifications_enabled": false,
+    "msg": "",
+    "is_incompatible": false,
+    "email_auth_enabled": true,
+    "require_email_format_usernames": true,
+    "realm_uri": "http://localhost:9991",
+    "realm_url": "http://localhost:9991",
+    "realm_name": "Zulip Dev",
+    "realm_icon": "https://secure.gravatar.com/avatar/62429d594b6ffc712f54aee976a18b44?d=identicon",
+    "realm_description": "<p>The Zulip development environment default organization.  It's great for testing!</p>",
+    "realm_web_public_access_enabled": false,
+    "result": "success",
+    "external_authentication_methods": [
+      {
+        "name": "saml:idp_name",
+        "display_name": "SAML",
+        "display_icon": null,
+        "login_url": "/accounts/login/social/saml/idp_name",
+        "signup_url": "/accounts/register/social/saml/idp_name"
+      },
+      {
+        "name": "google",
+        "display_name": "Google",
+        "display_icon": "/static/images/authentication_backends/googl_e-icon.png",
+        "login_url": "/accounts/login/social/google",
+        "signup_url": "/accounts/register/social/google"
+      },
+      {
+        "name": "github",
+        "display_name": "GitHub",
+        "display_icon": "/static/images/authentication_backends/github-icon.png",
+        "login_url": "/accounts/login/social/github",
+        "signup_url": "/accounts/register/social/github"
+      }
+    ]
+  },
+  "update-settings": {
+    "ignored_parameters_unsupported": [
+      "invalid_param_1",
+      "invalid_param_2"
+    ],
+    "msg": "",
+    "result": "success"
+  },
+  "get-subscribers": {
+    "result": "success",
+    "msg": "",
+    "subscribers": [
+      11,
+      26
+    ]
+  },
+  "get-streams": {
+    "msg": "",
+    "result": "success",
+    "streams": [
+      {
+        "can_add_subscribers_group": 10,
+        "can_remove_subscribers_group": 10,
+        "can_subscribe_group": 10,
+        "creator_id": null,
+        "date_created": 1691057093,
+        "description": "A private channel",
+        "first_message_id": 18,
+        "folder_id": 1,
+        "is_recently_active": true,
+        "history_public_to_subscribers": false,
+        "invite_only": true,
+        "is_announcement_only": false,
+        "is_archived": false,
+        "is_default": false,
+        "is_web_public": false,
+        "message_retention_days": null,
+        "default_push_notifications": false,
+        "name": "management",
+        "rendered_description": "<p>A private channel</p>",
+        "stream_id": 2,
+        "stream_post_policy": 1,
+        "stream_weekly_traffic": null,
+        "subscriber_count": 20
+      },
+      {
+        "can_add_subscribers_group": 9,
+        "can_remove_subscribers_group": 9,
+        "can_subscribe_group": 10,
+        "creator_id": 12,
+        "date_created": 1691057093,
+        "description": "A default public channel",
+        "first_message_id": 21,
+        "folder_id": null,
+        "is_recently_active": true,
+        "history_public_to_subscribers": true,
+        "invite_only": false,
+        "is_announcement_only": false,
+        "is_archived": false,
+        "is_default": true,
+        "is_web_public": false,
+        "message_retention_days": null,
+        "default_push_notifications": false,
+        "name": "welcome",
+        "rendered_description": "<p>A default public channel</p>",
+        "stream_id": 1,
+        "stream_post_policy": 1,
+        "stream_weekly_traffic": null,
+        "subscriber_count": 10
+      }
+    ]
+  },
+  "get-stream-by-id": {
+    "msg": "",
+    "result": "success",
+    "stream": {
+      "description": "A Scandinavian country",
+      "first_message_id": 1,
+      "folder_id": 1,
+      "is_recently_active": true,
+      "history_public_to_subscribers": true,
+      "date_created": 1691057093,
+      "creator_id": null,
+      "invite_only": false,
+      "is_announcement_only": false,
+      "is_archived": false,
+      "is_web_public": false,
+      "message_retention_days": null,
+      "default_push_notifications": false,
+      "name": "Denmark",
+      "rendered_description": "<p>A Scandinavian country</p>",
+      "stream_id": 7,
+      "stream_post_policy": 1,
+      "can_add_subscribers_group": 2,
+      "can_remove_subscribers_group": 2,
+      "can_subscribe_group": 2,
+      "stream_weekly_traffic": null,
+      "subscriber_count": 12
+    }
+  },
+  "delete-topic": {
+    "msg": "",
+    "result": "success",
+    "complete": true
+  },
+  "create-channel": {
+    "result": "success",
+    "msg": "",
+    "id": 50
+  },
+  "create-user-group": {
+    "msg": "",
+    "result": "success",
+    "group_id": 123
+  },
+  "get-user-group-members": {
+    "msg": "",
+    "result": "success",
+    "members": [
+      10,
+      12
+    ]
+  },
+  "get-user-groups": {
+    "msg": "",
+    "result": "success",
+    "user_groups": [
+      {
+        "description": "Owners of this organization",
+        "id": 1,
+        "creator_id": null,
+        "date_created": null,
+        "name": "role:owners",
+        "members": [
+          1
+        ],
+        "direct_subgroup_ids": [],
+        "is_system_group": true,
+        "can_add_members_group": 16,
+        "can_join_group": 16,
+        "can_leave_group": 15,
+        "can_manage_group": 16,
+        "can_mention_group": 11,
+        "can_remove_members_group": 16
+      },
+      {
+        "description": "Administrators of this organization, including owners",
+        "id": 2,
+        "creator_id": null,
+        "date_created": null,
+        "name": "role:administrators",
+        "members": [
+          2
+        ],
+        "direct_subgroup_ids": [
+          1
+        ],
+        "is_system_group": true,
+        "can_add_members_group": 17,
+        "can_join_group": 17,
+        "can_leave_group": 15,
+        "can_manage_group": 17,
+        "can_mention_group": 12,
+        "can_remove_members_group": 16
+      },
+      {
+        "description": "Characters of Hamlet",
+        "id": 3,
+        "creator_id": null,
+        "date_created": 1717484476,
+        "name": "hamletcharacters",
+        "members": [
+          3,
+          4
+        ],
+        "direct_subgroup_ids": [],
+        "is_system_group": false,
+        "can_add_members_group": 20,
+        "can_join_group": 20,
+        "can_leave_group": 15,
+        "can_manage_group": 20,
+        "can_mention_group": 13,
+        "can_remove_members_group": 16
+      }
+    ]
+  },
+  "get-user-group-subgroups": {
+    "msg": "",
+    "result": "success",
+    "subgroups": [
+      2,
+      3
+    ]
+  },
+  "get-is-user-group-member": {
+    "msg": "",
+    "result": "success",
+    "is_user_group_member": false
+  },
+  "create-channel-folder": {
+    "msg": "",
+    "result": "success",
+    "channel_folder_id": 12
+  },
+  "get-channel-folders": {
+    "msg": "",
+    "result": "success",
+    "channel_folders": [
+      {
+        "description": "Channels for frontend discussions",
+        "rendered_description": "<p>Channels for frontend discussions</p>",
+        "id": 1,
+        "creator_id": 1,
+        "date_created": 1691057093,
+        "name": "Frontend",
+        "is_archived": false
+      },
+      {
+        "description": "Channels for **backend** discussions",
+        "rendered_description": "<p>Channels for <strong>backend</strong> discussions</p>",
+        "id": 2,
+        "creator_id": 1,
+        "date_created": 1791057093,
+        "name": "Backend",
+        "is_archived": false
+      }
+    ]
+  },
+  "get-bot-api-key": {
+    "msg": "",
+    "result": "success",
+    "api_key": "hkA04ZYcqXKalvYMA8OeXSfzUOLrtbZv"
+  },
+  "regenerate-bot-api-key": {
+    "msg": "",
+    "result": "success",
+    "api_key": "hkA04ZYcqXKalvYMA8OeXSfzUOLrtbZv"
+  }
+}

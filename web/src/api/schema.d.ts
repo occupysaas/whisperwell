@@ -4,6 +4,1318 @@
  */
 
 export interface paths {
+    "/api/v1/attachments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get-attachments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/attachments/{attachment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["remove-attachment"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bots/{bot_id}/api_key": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get-bot-api-key"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bots/{bot_id}/api_key/regenerate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["regenerate-bot-api-key"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/channel_folders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get-channel-folders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["patch-channel-folders"];
+        trace?: never;
+    };
+    "/api/v1/channel_folders/create": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["create-channel-folder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/channel_folders/{channel_folder_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["update-channel-folder"];
+        trace?: never;
+    };
+    "/api/v1/channels/create": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["create-channel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/default_streams": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["add-default-stream"];
+        delete: operations["remove-default-stream"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get-events"];
+        put?: never;
+        post?: never;
+        delete: operations["delete-queue"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/export/realm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get-realm-exports"];
+        put?: never;
+        post: operations["export-realm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/export/realm/consents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get-realm-export-consents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/export/realm/{export_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["delete-realm-export"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fetch_api_key": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["fetch-api-key"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/get_stream_id": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get-stream-id"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/invites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get-invites"];
+        put?: never;
+        post: operations["send-invites"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/invites/multiuse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["create-invite-link"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/invites/multiuse/{invite_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["revoke-invite-link"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/invites/{invite_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["revoke-email-invite"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/invites/{invite_id}/resend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["resend-email-invite"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/mark_all_as_read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["mark-all-as-read"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/mark_stream_as_read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["mark-stream-as-read"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/mark_topic_as_read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["mark-topic-as-read"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get-messages"];
+        put?: never;
+        post: operations["send-message"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/messages/flags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["update-message-flags"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/messages/flags/narrow": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["update-message-flags-for-narrow"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/messages/matches_narrow": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["check-messages-match-narrow"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/messages/render": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["render-message"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/messages/{message_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get-message"];
+        put?: never;
+        post?: never;
+        delete: operations["delete-message"];
+        options?: never;
+        head?: never;
+        patch: operations["update-message"];
+        trace?: never;
+    };
+    "/api/v1/messages/{message_id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get-message-history"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/messages/{message_id}/reactions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["add-reaction"];
+        delete: operations["remove-reaction"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/messages/{message_id}/read_receipts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get-read-receipts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/messages/{message_id}/typing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["set-typing-status-for-message-edit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/realm/emoji": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get-custom-emoji"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/realm/emoji/{emoji_name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["upload-custom-emoji"];
+        delete: operations["deactivate-custom-emoji"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/realm/filters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["add-linkifier"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/realm/filters/{filter_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["remove-linkifier"];
+        options?: never;
+        head?: never;
+        patch: operations["update-linkifier"];
+        trace?: never;
+    };
+    "/api/v1/realm/linkifiers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get-linkifiers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["reorder-linkifiers"];
+        trace?: never;
+    };
+    "/api/v1/realm/presence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get-presence"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/realm/profile_fields": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get-custom-profile-fields"];
+        put?: never;
+        post: operations["create-custom-profile-field"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["reorder-custom-profile-fields"];
+        trace?: never;
+    };
+    "/api/v1/realm/profile_fields/{field_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["delete-custom-profile-field"];
+        options?: never;
+        head?: never;
+        patch: operations["update-custom-profile-field"];
+        trace?: never;
+    };
+    "/api/v1/realm/user_settings_defaults": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["update-realm-user-settings-defaults"];
+        trace?: never;
+    };
+    "/api/v1/register": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["register-queue"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/server_settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get-server-settings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["update-settings"];
+        trace?: never;
+    };
+    "/api/v1/streams": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get-streams"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/streams/{stream_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get-stream-by-id"];
+        put?: never;
+        post?: never;
+        delete: operations["archive-stream"];
+        options?: never;
+        head?: never;
+        patch: operations["update-stream"];
+        trace?: never;
+    };
+    "/api/v1/streams/{stream_id}/delete_topic": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["delete-topic"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/streams/{stream_id}/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get-subscribers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/thumbnail/status/{realm_id_str}/{filename}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["check-thumbnail-status"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/typing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["set-typing-status"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/user_groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get-user-groups"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/user_groups/create": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["create-user-group"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/user_groups/{user_group_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["update-user-group"];
+        trace?: never;
+    };
+    "/api/v1/user_groups/{user_group_id}/deactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["deactivate-user-group"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/user_groups/{user_group_id}/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get-user-group-members"];
+        put?: never;
+        post: operations["update-user-group-members"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/user_groups/{user_group_id}/members/{user_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get-is-user-group-member"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/user_groups/{user_group_id}/subgroups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get-user-group-subgroups"];
+        put?: never;
+        post: operations["update-user-group-subgroups"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/user_topics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["update-user-topic"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/user_uploads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["upload-file"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/user_uploads/{realm_id_str}/{filename}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get-file-temporary-url"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get-users"];
+        put?: never;
+        post: operations["create-user"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get-own-user"];
+        put?: never;
+        post?: never;
+        delete: operations["deactivate-own-user"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/me/alert_words": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get-alert-words"];
+        put?: never;
+        post: operations["add-alert-words"];
+        delete: operations["remove-alert-words"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/me/api_key/regenerate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["regenerate-api-key"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/me/avatar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["upload-avatar"];
+        delete: operations["delete-avatar"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/me/muted_users/{muted_user_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["mute-user"];
+        delete: operations["unmute-user"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/me/presence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["update-presence"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/me/profile_data": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["remove-profile-data"];
+        options?: never;
+        head?: never;
+        patch: operations["update-profile-data"];
+        trace?: never;
+    };
+    "/api/v1/users/me/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["update-status"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/me/subscriptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get-subscriptions"];
+        put?: never;
+        post: operations["subscribe"];
+        delete: operations["unsubscribe"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/me/subscriptions/muted_topics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["mute-topic"];
+        trace?: never;
+    };
+    "/api/v1/users/me/subscriptions/properties": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["update-subscription-settings"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/me/subscriptions/{stream_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["update-subscription-property"];
+        trace?: never;
+    };
+    "/api/v1/users/me/{stream_id}/topics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get-stream-topics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/{email}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get-user-by-email"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["update-user-by-email"];
+        trace?: never;
+    };
+    "/api/v1/users/{user_id_or_email}/presence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get-user-presence"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/{user_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get-user"];
+        put?: never;
+        post?: never;
+        delete: operations["deactivate-user"];
+        options?: never;
+        head?: never;
+        patch: operations["update-user"];
+        trace?: never;
+    };
+    "/api/v1/users/{user_id}/channels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get-user-channels"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/{user_id}/reactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["reactivate-user"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/{user_id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get-user-status"];
+        put?: never;
+        post: operations["update-status-for-user"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/{user_id}/subscriptions/{stream_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get-subscription-status"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/whisperwell/1/email": {
         parameters: {
             query?: never;
@@ -368,6 +1680,35 @@ export interface components {
             domain: string;
             provider: string;
         };
+        AddAlertWordsResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            alert_words?: string[];
+        };
+        AddDefaultStreamResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+        };
+        AddLinkifierResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            id?: number;
+        };
+        AddReactionResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+        };
+        /** @default false */
+        AllPublicChannels: boolean;
+        Anchor: string;
         ApiToken: {
             id: string;
             name: string;
@@ -376,11 +1717,320 @@ export interface components {
             /** Format: date-time */
             lastUsed: string | null;
         };
+        ArchiveStreamResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+        };
+        Attachment: {
+            id?: number;
+            name?: string;
+            path_id?: string;
+            size?: number;
+            create_time?: number;
+            message_ids?: number[];
+        };
+        BadEventQueueIdError: components["schemas"]["CodedErrorBase"] & {
+            result?: unknown;
+            msg?: unknown;
+            code?: unknown;
+            queue_id?: string;
+        };
+        BasicBot: components["schemas"]["BasicBotBase"] & {
+            user_id?: unknown;
+            default_sending_stream?: unknown;
+            default_events_register_stream?: unknown;
+            default_all_public_streams?: unknown;
+            services?: unknown;
+        };
+        BasicBotBase: {
+            user_id?: number;
+            default_sending_stream?: string | null;
+            default_events_register_stream?: string | null;
+            default_all_public_streams?: boolean;
+            services?: ({
+                base_url?: string;
+                token?: string;
+                interface?: number;
+            } | {
+                service_name?: string;
+                config_data?: components["schemas"]["BotConfiguration"];
+            })[];
+        };
+        BasicChannel: components["schemas"]["BasicChannelBase"] & {
+            stream_id: unknown;
+            name: unknown;
+            is_archived: unknown;
+            description: unknown;
+            date_created: unknown;
+            creator_id: unknown;
+            invite_only: unknown;
+            rendered_description: unknown;
+            is_web_public: unknown;
+            stream_post_policy: unknown;
+            message_retention_days: unknown;
+            default_push_notifications: unknown;
+            history_public_to_subscribers: unknown;
+            topics_policy?: unknown;
+            first_message_id: unknown;
+            folder_id: unknown;
+            is_recently_active: unknown;
+            is_announcement_only: unknown;
+            can_add_subscribers_group?: unknown;
+            can_remove_subscribers_group: unknown;
+            can_administer_channel_group?: unknown;
+            can_delete_any_message_group?: unknown;
+            can_delete_own_message_group?: unknown;
+            can_move_messages_out_of_channel_group?: unknown;
+            can_move_messages_within_channel_group?: unknown;
+            can_send_message_group?: unknown;
+            can_subscribe_group: unknown;
+            can_resolve_topics_group?: unknown;
+            can_create_topic_group?: unknown;
+            subscriber_count: unknown;
+            stream_weekly_traffic: number | null;
+        };
+        BasicChannelBase: {
+            stream_id?: number;
+            name?: string;
+            is_archived?: boolean;
+            description?: string;
+            date_created?: number;
+            creator_id?: number | null;
+            invite_only?: boolean;
+            rendered_description?: string;
+            is_web_public?: boolean;
+            stream_post_policy?: number;
+            message_retention_days?: number | null;
+            default_push_notifications?: components["schemas"]["DefaultPushNotifications"];
+            history_public_to_subscribers?: boolean;
+            topics_policy?: components["schemas"]["TopicsPolicy"];
+            first_message_id?: number | null;
+            folder_id?: components["schemas"]["FolderId"];
+            is_recently_active?: boolean;
+            is_announcement_only?: boolean;
+            can_add_subscribers_group?: components["schemas"]["ChannelCanAddSubscribersGroup"];
+            can_remove_subscribers_group?: components["schemas"]["CanRemoveSubscribersGroup"];
+            can_administer_channel_group?: components["schemas"]["CanAdministerChannelGroup"];
+            can_delete_any_message_group?: components["schemas"]["CanDeleteAnyMessageGroup"];
+            can_delete_own_message_group?: components["schemas"]["CanDeleteOwnMessageGroup"];
+            can_move_messages_out_of_channel_group?: components["schemas"]["CanMoveMessagesOutOfChannelGroup"];
+            can_move_messages_within_channel_group?: components["schemas"]["CanMoveMessagesWithinChannelGroup"];
+            can_send_message_group?: components["schemas"]["CanSendMessageGroup"];
+            can_subscribe_group?: components["schemas"]["CanSubscribeGroup"];
+            can_resolve_topics_group?: components["schemas"]["CanResolveTopicsGroup"];
+            can_create_topic_group?: components["schemas"]["CanCreateTopicGroup"];
+            subscriber_count?: number;
+        };
+        Bot: components["schemas"]["BasicBotBase"] & {
+            user_id?: unknown;
+            default_sending_stream?: unknown;
+            default_events_register_stream?: unknown;
+            default_all_public_streams?: unknown;
+            services?: unknown;
+        };
+        BotConfiguration: {
+            [key: string]: string;
+        };
+        CanAdministerChannelGroup: components["schemas"]["GroupSettingValue"] & unknown;
+        CanCreateTopicGroup: components["schemas"]["GroupSettingValue"] & unknown;
+        CanDeleteAnyMessageGroup: components["schemas"]["GroupSettingValue"] & unknown;
+        CanDeleteOwnMessageGroup: components["schemas"]["GroupSettingValue"] & unknown;
+        CanMoveMessagesOutOfChannelGroup: components["schemas"]["GroupSettingValue"] & unknown;
+        CanMoveMessagesWithinChannelGroup: components["schemas"]["GroupSettingValue"] & unknown;
+        CanRemoveSubscribersGroup: components["schemas"]["GroupSettingValue"] & unknown;
+        CanResolveTopicsGroup: components["schemas"]["GroupSettingValue"] & unknown;
+        CanSendMessageGroup: components["schemas"]["GroupSettingValue"] & unknown;
+        CanSubscribeGroup: components["schemas"]["GroupSettingValue"] & unknown;
+        ChannelCanAddSubscribersGroup: components["schemas"]["GroupSettingValue"] & unknown;
+        ChannelFolder: {
+            id?: number;
+            name?: string;
+            order?: number;
+            date_created?: number | null;
+            creator_id?: number | null;
+            description?: string;
+            rendered_description?: string;
+            is_archived?: boolean;
+        };
+        CheckMessagesMatchNarrowResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            messages?: {
+                [key: string]: {
+                    match_content?: string;
+                    match_subject?: string;
+                };
+            };
+        };
+        CheckThumbnailStatusResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            has_thumbnail: boolean;
+        };
+        CodedError: components["schemas"]["CodedErrorBase"] & {
+            result?: unknown;
+            msg?: unknown;
+            code?: unknown;
+        };
+        CodedErrorBase: components["schemas"]["JsonResponseBase"] & {
+            /** @enum {unknown} */
+            result: "error";
+            msg: string;
+            code: string;
+        };
+        CreateChannelFolderResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            channel_folder_id: number;
+        };
+        CreateChannelResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            id?: number;
+        };
+        CreateCustomProfileFieldResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            id?: number;
+        };
+        CreateInviteLinkResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            invite_link?: string;
+        };
+        CreateUserGroupResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            group_id: number;
+        };
+        CreateUserResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            user_id?: number;
+        };
         CreatedApiToken: {
             id: string;
             name: string;
             token: string;
         };
+        CustomProfileField: {
+            id: number;
+            type: number;
+            order: number;
+            name: string;
+            hint: string;
+            field_data?: string;
+            /** @default false */
+            display_in_profile_summary: boolean;
+            required: boolean;
+            /** @default true */
+            editable_by_user: boolean;
+            /** @default false */
+            use_for_user_matching: boolean;
+        };
+        CustomProfileFieldDataSchema: Record<string, never>;
+        CustomProfileFieldDisplayInProfileSummarySchema: boolean;
+        CustomProfileFieldEditableByUserSchema: boolean;
+        CustomProfileFieldHintSchema: string;
+        CustomProfileFieldRequiredSchema: boolean;
+        CustomProfileFieldUseForUserMatchingSchema: boolean;
+        DeactivateCustomEmojiResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+        };
+        DeactivateOwnUserResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+        };
+        DeactivateUserGroupResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+        };
+        DeactivateUserResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+        };
+        DefaultChannelGroup: {
+            name?: string;
+            description?: string;
+            id?: number;
+            streams?: number[];
+        };
+        DefaultPushNotifications: boolean;
+        DeleteAvatarResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            avatar_url?: string;
+        };
+        DeleteCustomProfileFieldResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+        };
+        DeleteMessageResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+        };
+        DeleteQueueResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+        };
+        DeleteRealmExportResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+        };
+        DeleteTopicResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            complete: boolean;
+        };
+        Draft: {
+            readonly id?: number;
+            /** @enum {string} */
+            type: "" | "stream" | "private";
+            to: number[];
+            topic: string;
+            content: string;
+            timestamp?: number;
+        };
+        EmailAddressVisibility: number;
         /** @description The server and the sender are empty if email isn't set up. */
         EmailSettings: {
             server: string;
@@ -391,6 +2041,22 @@ export interface components {
              */
             signIn: "none" | "password" | "oauth";
         };
+        EmojiBase: {
+            emoji_name?: string;
+            emoji_code?: string;
+            /** @enum {string} */
+            reaction_type?: "unicode_emoji" | "realm_emoji" | "zulip_extra_emoji";
+        };
+        EmojiCode: string;
+        EmojiReaction: components["schemas"]["EmojiBase"] & {
+            emoji_code?: unknown;
+            emoji_name?: unknown;
+            reaction_type?: unknown;
+            user_id?: number;
+        };
+        EmojiReactionEvent: components["schemas"]["EmojiBase"] & {
+            user_id?: number;
+        };
         /** @description The body of every answer other than success. */
         Error: {
             errorMessages: string[];
@@ -399,19 +2065,1391 @@ export interface components {
                 [key: string]: string;
             };
         };
+        EventIdSchema: number;
+        EventTypeSchema: string;
+        Event_types: string[];
+        ExportRealmResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            id?: number;
+        };
+        FetchApiKeyResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            api_key: string;
+            email: string;
+            user_id?: number;
+        };
+        FolderId: number | null;
         ForgottenPassword: {
             email: string;
             /** @description For the email, if the person hasn't chosen a language, such as pt-BR. */
             language?: string;
         };
+        GetAlertWordsResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            alert_words?: string[];
+        };
+        GetAttachmentsResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            attachments?: components["schemas"]["Attachment"][];
+            upload_space_used?: number;
+        };
+        GetBotApiKeyResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            api_key?: string;
+        };
+        GetChannelFoldersResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            channel_folders?: components["schemas"]["ChannelFolder"][];
+        };
+        GetCustomEmojiResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            emoji?: {
+                [key: string]: components["schemas"]["RealmEmoji"];
+            };
+        };
+        GetCustomProfileFieldsResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            custom_fields?: components["schemas"]["CustomProfileField"][];
+        };
+        GetEventsResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            events?: ({
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "alert_words";
+                alert_words?: string[];
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "user_settings";
+                /** @enum {string} */
+                op?: "update";
+                property?: string;
+                value?: boolean | number | string;
+                language_name?: string;
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "realm_user";
+                /** @enum {string} */
+                op?: "update";
+                person?: {
+                    user_id?: number;
+                    full_name?: string;
+                } | {
+                    user_id?: number;
+                    avatar_url?: string;
+                    avatar_source?: string;
+                    avatar_url_medium?: string;
+                    avatar_version?: number;
+                } | {
+                    user_id?: number;
+                    email?: string;
+                    timezone?: string;
+                } | {
+                    user_id?: number;
+                    bot_owner_id?: number;
+                } | {
+                    user_id?: number;
+                    /** @enum {integer} */
+                    role?: 100 | 200 | 300 | 400 | 600;
+                } | {
+                    user_id?: number;
+                    delivery_email?: string | null;
+                } | {
+                    user_id?: number;
+                    custom_profile_field?: {
+                        id?: number;
+                        value?: string | null;
+                        rendered_value?: string;
+                    };
+                } | {
+                    user_id?: number;
+                    new_email?: string;
+                } | {
+                    user_id?: number;
+                    is_active?: boolean;
+                } | {
+                    user_id?: number;
+                    is_imported_stub?: boolean;
+                } | {
+                    user_id?: number;
+                    date_joined?: string;
+                };
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "subscription";
+                /** @enum {string} */
+                op?: "add";
+                subscriptions?: components["schemas"]["Subscription"][];
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "subscription";
+                /** @enum {string} */
+                op?: "remove";
+                subscriptions?: {
+                    stream_id?: number;
+                    name?: string;
+                }[];
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "subscription";
+                /** @enum {string} */
+                op?: "update";
+                stream_id?: number;
+                property?: string;
+                value?: number | boolean | string;
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "subscription";
+                /** @enum {string} */
+                op?: "peer_add";
+                stream_ids?: number[];
+                user_ids?: number[];
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "subscription";
+                /** @enum {string} */
+                op?: "peer_remove";
+                stream_ids?: number[];
+                user_ids?: number[];
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "message";
+                message?: components["schemas"]["MessagesEvent"];
+                flags?: string[];
+                local_message_id?: string;
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "has_zoom_token";
+                value?: boolean;
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "has_webex_token";
+                value?: boolean;
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "has_google_meet_token";
+                value?: boolean;
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "invites_changed";
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "realm_user";
+                /** @enum {string} */
+                op?: "add";
+                person?: components["schemas"]["ZulipUser"];
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "realm_user";
+                /** @enum {string} */
+                op?: "remove";
+                person?: {
+                    user_id?: number;
+                    full_name?: string;
+                };
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "presence";
+                presences?: {
+                    [key: string]: components["schemas"]["ModernPresenceFormat"];
+                };
+                user_id?: number;
+                email?: string;
+                server_timestamp?: number;
+                presence?: {
+                    [key: string]: {
+                        client?: string;
+                        /** @enum {string} */
+                        status?: "idle" | "active";
+                        timestamp?: number;
+                        pushable?: boolean;
+                    };
+                };
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "stream";
+                /** @enum {string} */
+                op?: "create";
+                streams?: components["schemas"]["BasicChannel"][];
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "stream";
+                /** @enum {string} */
+                op?: "delete";
+                streams?: {
+                    stream_id?: number;
+                }[];
+                stream_ids?: number[];
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "stream";
+                /** @enum {string} */
+                op?: "update";
+                stream_id?: number;
+                name?: string;
+                property?: string;
+                value?: {
+                    direct_members?: number[];
+                    direct_subgroups?: number[];
+                } | number | boolean | (string | null);
+                rendered_description?: string;
+                history_public_to_subscribers?: boolean;
+                is_web_public?: boolean;
+            } | (components["schemas"]["EmojiReactionEvent"] & {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "reaction";
+                /** @enum {string} */
+                op?: "add";
+                message_id?: number;
+                emoji_code?: unknown;
+                emoji_name?: unknown;
+                reaction_type?: unknown;
+                user_id?: unknown;
+            }) | (components["schemas"]["EmojiReactionEvent"] & {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "reaction";
+                /** @enum {string} */
+                op?: "remove";
+                message_id?: number;
+                emoji_code?: unknown;
+                emoji_name?: unknown;
+                reaction_type?: unknown;
+                user_id?: unknown;
+            }) | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "attachment";
+                /** @enum {string} */
+                op?: "add";
+                attachment?: components["schemas"]["Attachment"];
+                upload_space_used?: number;
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "attachment";
+                /** @enum {string} */
+                op?: "update";
+                attachment?: components["schemas"]["Attachment"];
+                upload_space_used?: number;
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "attachment";
+                /** @enum {string} */
+                op?: "remove";
+                attachment?: {
+                    id?: number;
+                };
+                upload_space_used?: number;
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "device";
+                /** @enum {string} */
+                op?: "add";
+                device_id?: number;
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "device";
+                /** @enum {string} */
+                op?: "remove";
+                device_id?: number;
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "device";
+                /** @enum {string} */
+                op?: "update";
+                device_id?: number;
+                push_key_id?: number;
+                push_token_id?: string | null;
+                pending_push_token_id?: string | null;
+                push_token_last_updated_timestamp?: number;
+                push_registration_error_code?: string | null;
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "submessage";
+                msg_type?: string;
+                content?: string;
+                message_id?: number;
+                sender_id?: number;
+                submessage_id?: number;
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "user_status";
+                away?: boolean;
+                status_text?: string;
+                emoji_name?: string;
+                emoji_code?: string;
+                /** @enum {string} */
+                reaction_type?: "unicode_emoji" | "realm_emoji" | "zulip_extra_emoji";
+                user_id?: number;
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "custom_profile_fields";
+                fields?: components["schemas"]["CustomProfileField"][];
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "default_stream_groups";
+                default_stream_groups?: components["schemas"]["DefaultChannelGroup"][];
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "default_streams";
+                default_streams?: number[];
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "delete_message";
+                message_ids?: number[];
+                message_id?: number;
+                /** @enum {string} */
+                message_type?: "private" | "stream";
+                stream_id?: number;
+                topic?: string;
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "muted_topics";
+                muted_topics?: (string | number)[][];
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "user_topic";
+                stream_id?: number;
+                topic_name?: string;
+                last_updated?: number;
+                visibility_policy?: number;
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "muted_users";
+                muted_users?: {
+                    id?: number;
+                    timestamp?: number;
+                }[];
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "heartbeat";
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "onboarding_steps";
+                onboarding_steps?: components["schemas"]["OnboardingStep"][];
+            } | {
+                id: components["schemas"]["EventIdSchema"];
+                type: components["schemas"]["EventTypeSchema"] & "update_message";
+                user_id: number | null;
+                rendering_only: boolean;
+                message_id: number;
+                message_ids: number[];
+                flags: string[];
+                edit_timestamp: number;
+                stream_name?: string;
+                stream_id?: number;
+                new_stream_id?: number;
+                /** @enum {string} */
+                propagate_mode?: "change_one" | "change_later" | "change_all";
+                orig_subject?: string;
+                subject?: string;
+                topic_links?: {
+                    text?: string;
+                    url?: string;
+                }[];
+                orig_content?: string;
+                orig_rendered_content?: string;
+                content?: string;
+                rendered_content?: string;
+                is_me_message?: boolean;
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "typing";
+                /** @enum {string} */
+                op?: "start";
+                /** @enum {string} */
+                message_type?: "direct" | "stream";
+                sender?: {
+                    user_id?: number;
+                    email?: string;
+                };
+                recipients?: {
+                    user_id?: number;
+                    email?: string;
+                }[];
+                stream_id?: number;
+                topic?: string;
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "typing";
+                /** @enum {string} */
+                op?: "stop";
+                /** @enum {string} */
+                message_type?: "direct" | "stream";
+                sender?: {
+                    user_id?: number;
+                    email?: string;
+                };
+                recipients?: {
+                    user_id?: number;
+                    email?: string;
+                }[];
+                stream_id?: number;
+                topic?: string;
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "typing_edit_message";
+                /** @enum {string} */
+                op?: "start";
+                sender_id?: number;
+                message_id?: number;
+                recipient?: {
+                    /** @enum {string} */
+                    type?: "direct" | "channel";
+                    channel_id?: number;
+                    topic?: string;
+                    user_ids?: number[];
+                };
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "typing_edit_message";
+                /** @enum {string} */
+                op?: "stop";
+                sender_id?: number;
+                message_id?: number;
+                recipient?: {
+                    /** @enum {string} */
+                    type?: "direct" | "channel";
+                    channel_id?: number;
+                    topic?: string;
+                    user_ids?: number[];
+                };
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "url_embed_data";
+                content?: string;
+                rendered_content?: string;
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "update_message_flags";
+                /** @enum {string} */
+                op?: "add";
+                /** @enum {string} */
+                operation?: "add";
+                flag?: string;
+                messages?: number[];
+                all?: boolean;
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "update_message_flags";
+                /** @enum {string} */
+                op?: "remove";
+                /** @enum {string} */
+                operation?: "remove";
+                flag?: string;
+                messages?: number[];
+                all?: boolean;
+                message_details?: {
+                    [key: string]: {
+                        /** @enum {string} */
+                        type: "private" | "stream";
+                        mentioned?: boolean;
+                        user_ids?: number[];
+                        stream_id?: number;
+                        topic?: string;
+                        unmuted_stream_msg?: boolean;
+                    };
+                };
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "user_group";
+                /** @enum {string} */
+                op?: "add";
+                group?: components["schemas"]["UserGroup"];
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "user_group";
+                /** @enum {string} */
+                op?: "update";
+                group_id?: number;
+                data?: {
+                    name?: string;
+                    description?: string;
+                    can_add_members_group?: components["schemas"]["GroupSettingValue"] & unknown;
+                    can_join_group?: components["schemas"]["GroupSettingValue"] & unknown;
+                    can_leave_group?: components["schemas"]["GroupSettingValue"] & unknown;
+                    can_manage_group?: components["schemas"]["GroupSettingValue"] & unknown;
+                    can_mention_group?: components["schemas"]["GroupSettingValue"] & unknown;
+                    can_remove_members_group?: components["schemas"]["GroupSettingValue"] & unknown;
+                    deactivated?: boolean;
+                };
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "user_group";
+                /** @enum {string} */
+                op?: "add_members";
+                group_id?: number;
+                user_ids?: number[];
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "user_group";
+                /** @enum {string} */
+                op?: "remove_members";
+                group_id?: number;
+                user_ids?: number[];
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "user_group";
+                /** @enum {string} */
+                op?: "add_subgroups";
+                group_id?: number;
+                direct_subgroup_ids?: number[];
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "user_group";
+                /** @enum {string} */
+                op?: "remove_subgroups";
+                group_id?: number;
+                direct_subgroup_ids?: number[];
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "user_group";
+                /** @enum {string} */
+                op?: "remove";
+                group_id?: number;
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "realm_linkifiers";
+                realm_linkifiers?: {
+                    pattern?: string;
+                    url_template?: string;
+                    id?: number;
+                    example_input?: string | null;
+                    reverse_template?: string | null;
+                    alternative_url_templates?: string[];
+                }[];
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "realm_filters";
+                realm_filters?: (number | string)[][];
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "realm_playgrounds";
+                realm_playgrounds?: components["schemas"]["RealmPlayground"][];
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "realm_emoji";
+                /** @enum {string} */
+                op?: "add";
+                emoji?: components["schemas"]["RealmEmoji"];
+            } | {
+                id: components["schemas"]["EventIdSchema"];
+                type: components["schemas"]["EventTypeSchema"] & "realm_emoji";
+                /** @enum {string} */
+                op: "update_one";
+                emoji_id: string;
+                data: {
+                    deactivated?: boolean;
+                };
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "realm_emoji";
+                /** @enum {string} */
+                op?: "update";
+                realm_emoji?: {
+                    [key: string]: components["schemas"]["RealmEmoji"];
+                };
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "realm_domains";
+                /** @enum {string} */
+                op?: "add";
+                realm_domain?: components["schemas"]["RealmDomain"] & unknown;
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "realm_domains";
+                /** @enum {string} */
+                op?: "change";
+                realm_domain?: components["schemas"]["RealmDomain"] & unknown;
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "realm_domains";
+                /** @enum {string} */
+                op?: "remove";
+                domain?: string;
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "realm_export";
+                exports?: components["schemas"]["RealmExport"][];
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "realm_export_consent";
+                user_id?: number;
+                consented?: boolean;
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "realm_bot";
+                /** @enum {string} */
+                op?: "add";
+                bot?: components["schemas"]["Bot"];
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "realm_bot";
+                /** @enum {string} */
+                op?: "update";
+                bot?: unknown & components["schemas"]["BasicBot"];
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "realm_bot";
+                /** @enum {string} */
+                op?: "remove";
+                bot?: {
+                    user_id?: number;
+                    full_name?: string;
+                };
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "realm_bot";
+                /** @enum {string} */
+                op?: "delete";
+                bot?: {
+                    user_id?: number;
+                };
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "realm";
+                /** @enum {string} */
+                op?: "update";
+                property?: string;
+                value?: string | boolean | (number | null);
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "realm";
+                /** @enum {string} */
+                op?: "deactivated";
+                realm_id?: number;
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "restart";
+                zulip_version?: string;
+                zulip_merge_base?: string;
+                zulip_feature_level?: number;
+                server_generation?: number;
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "web_reload_client";
+                immediate?: boolean;
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "realm";
+                /** @enum {string} */
+                op?: "update_dict";
+                property?: string;
+                data?: {
+                    allow_message_editing?: boolean;
+                    authentication_methods?: {
+                        [key: string]: components["schemas"]["RealmAuthenticationMethod"];
+                    };
+                    can_access_all_users_group?: components["schemas"]["GroupSettingValue"] & unknown;
+                    can_create_groups?: components["schemas"]["GroupSettingValue"] & unknown;
+                    can_create_bots_group?: components["schemas"]["GroupSettingValue"] & unknown;
+                    can_create_write_only_bots_group?: components["schemas"]["GroupSettingValue"] & unknown;
+                    can_create_public_channel_group?: components["schemas"]["GroupSettingValue"] & unknown;
+                    can_create_private_channel_group?: components["schemas"]["GroupSettingValue"] & unknown;
+                    can_create_web_public_channel_group?: components["schemas"]["GroupSettingValue"] & unknown;
+                    can_add_custom_emoji_group?: unknown & components["schemas"]["GroupSettingValue"];
+                    can_add_subscribers_group?: unknown & components["schemas"]["GroupSettingValue"];
+                    can_delete_any_message_group?: unknown & components["schemas"]["GroupSettingValue"];
+                    can_delete_own_message_group?: unknown & components["schemas"]["GroupSettingValue"];
+                    can_set_delete_message_policy_group?: unknown & components["schemas"]["GroupSettingValue"];
+                    can_set_topics_policy_group?: unknown & components["schemas"]["GroupSettingValue"];
+                    can_invite_users_group?: unknown & components["schemas"]["GroupSettingValue"];
+                    can_mention_many_users_group?: unknown & components["schemas"]["GroupSettingValue"];
+                    can_move_messages_between_channels_group?: unknown & components["schemas"]["GroupSettingValue"];
+                    can_move_messages_between_topics_group?: unknown & components["schemas"]["GroupSettingValue"];
+                    can_resolve_topics_group?: unknown & components["schemas"]["GroupSettingValue"];
+                    can_manage_all_groups?: components["schemas"]["GroupSettingValue"] & unknown;
+                    can_manage_billing_group?: unknown & components["schemas"]["GroupSettingValue"];
+                    can_summarize_topics_group?: components["schemas"]["GroupSettingValue"] & unknown;
+                    create_multiuse_invite_group?: components["schemas"]["GroupSettingValue"] & unknown;
+                    default_avatar_source?: string;
+                    default_code_block_language?: string;
+                    default_language?: string;
+                    description?: string;
+                    digest_emails_enabled?: boolean;
+                    digest_weekday?: number;
+                    direct_message_initiator_group?: unknown & components["schemas"]["GroupSettingValue"];
+                    direct_message_permission_group?: unknown & components["schemas"]["GroupSettingValue"];
+                    disallow_disposable_email_addresses?: boolean;
+                    email_changes_disabled?: boolean;
+                    enable_read_receipts?: boolean;
+                    emails_restricted_to_domains?: boolean;
+                    enable_guest_user_dm_warning?: boolean;
+                    enable_guest_user_indicator?: boolean;
+                    enable_spectator_access?: boolean;
+                    gif_rating_policy?: number;
+                    icon_source?: string;
+                    icon_url?: string;
+                    /** @enum {integer} */
+                    media_preview_size?: 100 | 150 | 200;
+                    inline_image_preview?: boolean;
+                    inline_url_embed_preview?: boolean;
+                    invite_required?: boolean;
+                    jitsi_server_url?: string | null;
+                    logo_source?: string;
+                    logo_url?: string;
+                    /** @enum {string} */
+                    topics_policy?: "allow_empty_topic" | "disable_empty_topic";
+                    mandatory_topics?: boolean;
+                    max_file_upload_size_mib?: number;
+                    message_content_allowed_in_email_notifications?: boolean;
+                    message_content_delete_limit_seconds?: number | null;
+                    message_content_edit_limit_seconds?: number | null;
+                    message_edit_history_visibility_policy?: string;
+                    moderation_request_channel_id?: number;
+                    move_messages_within_stream_limit_seconds?: number | null;
+                    move_messages_between_streams_limit_seconds?: number | null;
+                    name?: string;
+                    name_changes_disabled?: boolean;
+                    night_logo_source?: string;
+                    night_logo_url?: string;
+                    new_stream_announcements_stream_id?: number;
+                    org_type?: number;
+                    plan_type?: number;
+                    presence_disabled?: boolean;
+                    push_notifications_enabled?: boolean;
+                    push_notifications_enabled_end_timestamp?: number | null;
+                    rendered_description?: string;
+                    require_e2ee_push_notifications?: boolean;
+                    require_unique_names?: boolean;
+                    send_channel_events_messages?: boolean;
+                    send_welcome_emails?: boolean;
+                    signup_announcements_stream_id?: number;
+                    upload_quota_mib?: number | null;
+                    video_chat_provider?: number;
+                    waiting_period_threshold?: number;
+                    want_advertise_in_communities_directory?: boolean;
+                    welcome_message_custom_text?: string;
+                    workplace_users_group?: unknown & components["schemas"]["GroupSettingValue"];
+                    zulip_update_announcements_stream_id?: number;
+                };
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "realm_user_settings_defaults";
+                /** @enum {string} */
+                op?: "update";
+                property?: string;
+                value?: boolean | number | string;
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "drafts";
+                /** @enum {string} */
+                op?: "add";
+                drafts?: components["schemas"]["Draft"][];
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "drafts";
+                /** @enum {string} */
+                op?: "update";
+                draft?: components["schemas"]["Draft"];
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "drafts";
+                /** @enum {string} */
+                op?: "remove";
+                draft_id?: number;
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "navigation_view";
+                /** @enum {string} */
+                op?: "add";
+                navigation_view?: components["schemas"]["NavigationView"];
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "navigation_view";
+                /** @enum {string} */
+                op?: "update";
+                fragment?: string;
+                data?: {
+                    name?: string | null;
+                    is_pinned?: boolean | null;
+                };
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "navigation_view";
+                /** @enum {string} */
+                op?: "remove";
+                fragment?: string;
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "saved_snippets";
+                /** @enum {string} */
+                op?: "add";
+                saved_snippet?: components["schemas"]["SavedSnippet"];
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "saved_snippets";
+                /** @enum {string} */
+                op?: "update";
+                saved_snippet?: components["schemas"]["SavedSnippet"];
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "saved_snippets";
+                /** @enum {string} */
+                op?: "remove";
+                saved_snippet_id?: number;
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "reminders";
+                /** @enum {string} */
+                op?: "add";
+                reminders?: components["schemas"]["Reminder"][];
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "reminders";
+                /** @enum {string} */
+                op?: "remove";
+                reminder_id?: number;
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "scheduled_messages";
+                /** @enum {string} */
+                op?: "add";
+                scheduled_messages?: components["schemas"]["ScheduledMessage"][];
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "scheduled_messages";
+                /** @enum {string} */
+                op?: "update";
+                scheduled_message?: components["schemas"]["ScheduledMessage"];
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "scheduled_messages";
+                /** @enum {string} */
+                op?: "remove";
+                scheduled_message_id?: number;
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "channel_folder";
+                /** @enum {string} */
+                op?: "add";
+                channel_folder?: components["schemas"]["ChannelFolder"];
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "channel_folder";
+                /** @enum {string} */
+                op?: "update";
+                channel_folder_id?: number;
+                data?: {
+                    name?: string;
+                    description?: string;
+                    rendered_description?: string;
+                    is_archived?: boolean;
+                };
+            } | {
+                id?: components["schemas"]["EventIdSchema"];
+                type?: components["schemas"]["EventTypeSchema"] & "channel_folder";
+                /** @enum {string} */
+                op?: "reorder";
+                order?: number[];
+            })[];
+            queue_id?: string;
+        };
+        GetFileTemporaryUrlResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            url?: string;
+        };
+        GetInvitesResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            invites?: components["schemas"]["Invite"][];
+        };
+        GetIsUserGroupMemberResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            is_user_group_member?: boolean;
+        };
+        GetLinkifiersResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            linkifiers?: {
+                pattern?: string;
+                url_template?: string;
+                id?: number;
+                example_input?: string | null;
+                reverse_template?: string | null;
+                alternative_url_templates?: string[];
+            }[];
+        };
+        GetMessageHistoryResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            message_history?: {
+                topic?: string;
+                prev_topic?: string;
+                stream?: number;
+                prev_stream?: number;
+                content?: string;
+                rendered_content?: string;
+                prev_content?: string;
+                prev_rendered_content?: string;
+                user_id?: number | null;
+                content_html_diff?: string;
+                timestamp?: number;
+            }[];
+        };
+        GetMessageResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            raw_content?: string;
+            message?: components["schemas"]["MessagesBase"] & {
+                avatar_url?: unknown;
+                client?: unknown;
+                content?: unknown;
+                content_type?: unknown;
+                display_recipient?: unknown;
+                edit_history?: unknown;
+                id?: unknown;
+                is_me_message?: unknown;
+                last_edit_timestamp?: unknown;
+                last_moved_timestamp?: unknown;
+                reactions?: unknown;
+                recipient_id?: unknown;
+                sender_email?: unknown;
+                sender_full_name?: unknown;
+                sender_id?: unknown;
+                sender_realm_str?: unknown;
+                stream_id?: unknown;
+                subject?: unknown;
+                submessages?: unknown;
+                timestamp?: unknown;
+                topic_links?: unknown;
+                type?: unknown;
+                flags?: string[];
+            };
+        };
+        GetMessagesResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            anchor?: number;
+            found_newest?: boolean;
+            found_oldest?: boolean;
+            found_anchor?: boolean;
+            history_limited?: boolean;
+            messages: (components["schemas"]["MessagesBase"] & {
+                avatar_url?: unknown;
+                client?: unknown;
+                content?: unknown;
+                content_type?: unknown;
+                display_recipient?: unknown;
+                edit_history?: unknown;
+                id?: unknown;
+                is_me_message?: unknown;
+                last_edit_timestamp?: unknown;
+                last_moved_timestamp?: unknown;
+                reactions?: unknown;
+                recipient_id?: unknown;
+                sender_email?: unknown;
+                sender_full_name?: unknown;
+                sender_id?: unknown;
+                sender_realm_str?: unknown;
+                stream_id?: unknown;
+                subject?: unknown;
+                submessages?: unknown;
+                timestamp?: unknown;
+                topic_links?: unknown;
+                type?: unknown;
+                flags?: string[];
+                match_content?: string;
+                match_subject?: string;
+            })[];
+        };
+        GetOwnUserResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            avatar_url?: string;
+            avatar_version?: number;
+            email?: string;
+            full_name?: string;
+            is_admin?: boolean;
+            is_owner?: boolean;
+            /** @enum {integer} */
+            role?: 100 | 200 | 300 | 400 | 600;
+            is_guest?: boolean;
+            is_bot?: boolean;
+            is_active?: boolean;
+            timezone?: string;
+            date_joined?: string;
+            max_message_id?: number;
+            user_id?: number;
+            delivery_email?: string;
+            is_imported_stub?: boolean;
+            profile_data?: components["schemas"]["ProfileData"];
+        };
+        GetPresenceResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            server_timestamp?: number;
+            presences?: {
+                [key: string]: {
+                    [key: string]: components["schemas"]["LegacyPresenceFormat"];
+                };
+            };
+        };
+        GetReadReceiptsResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            user_ids?: number[];
+        };
+        GetRealmExportConsentsResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            export_consents?: {
+                user_id?: number;
+                consented?: boolean;
+                email_address_visibility?: components["schemas"]["EmailAddressVisibility"];
+            }[];
+        };
+        GetRealmExportsResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            exports?: components["schemas"]["RealmExport"][];
+        };
+        GetServerSettingsResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            authentication_methods?: {
+                password?: boolean;
+                dev?: boolean;
+                email?: boolean;
+                ldap?: boolean;
+                remoteuser?: boolean;
+                github?: boolean;
+                azuread?: boolean;
+                gitlab?: boolean;
+                apple?: boolean;
+                google?: boolean;
+                saml?: boolean;
+                "openid connect"?: boolean;
+                discord?: boolean;
+            };
+            external_authentication_methods?: {
+                name?: string;
+                display_name?: string;
+                display_icon?: string | null;
+                login_url?: string;
+                signup_url?: string;
+            }[];
+            zulip_feature_level?: number;
+            zulip_version?: string;
+            zulip_merge_base?: string;
+            push_notifications_enabled?: boolean;
+            is_incompatible?: boolean;
+            email_auth_enabled?: boolean;
+            require_email_format_usernames?: boolean;
+            realm_uri?: string;
+            realm_url?: string;
+            realm_name?: string;
+            realm_icon?: string;
+            realm_description?: string;
+            realm_web_public_access_enabled?: boolean;
+            whisperwell_version?: string;
+        };
+        GetStreamByIdResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            stream?: components["schemas"]["BasicChannel"];
+        };
+        GetStreamIdResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            stream_id?: number;
+        };
+        GetStreamTopicsResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            topics?: {
+                max_id?: number;
+                name?: string;
+            }[];
+        };
+        GetStreamsResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            streams?: (components["schemas"]["BasicChannelBase"] & {
+                stream_id: unknown;
+                name: unknown;
+                is_archived: unknown;
+                description: unknown;
+                date_created: unknown;
+                creator_id: unknown;
+                invite_only: unknown;
+                rendered_description: unknown;
+                is_web_public: unknown;
+                stream_post_policy: unknown;
+                message_retention_days: unknown;
+                default_push_notifications: unknown;
+                history_public_to_subscribers: unknown;
+                topics_policy?: unknown;
+                first_message_id: unknown;
+                folder_id: unknown;
+                is_recently_active: unknown;
+                is_announcement_only: unknown;
+                can_add_subscribers_group?: unknown;
+                can_remove_subscribers_group: unknown;
+                can_administer_channel_group?: unknown;
+                can_delete_any_message_group?: unknown;
+                can_delete_own_message_group?: unknown;
+                can_move_messages_out_of_channel_group?: unknown;
+                can_move_messages_within_channel_group?: unknown;
+                can_send_message_group?: unknown;
+                can_resolve_topics_group?: unknown;
+                can_subscribe_group: unknown;
+                can_create_topic_group?: unknown;
+                subscriber_count: unknown;
+                stream_weekly_traffic: number | null;
+                is_default?: boolean;
+            })[];
+        };
+        GetSubscribersResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            subscribers?: number[];
+        };
+        GetSubscriptionStatusResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            is_subscribed?: boolean;
+        };
+        GetSubscriptionsResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            subscriptions: components["schemas"]["Subscription"][];
+        };
+        GetUserByEmailResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            user?: components["schemas"]["ZulipUser"];
+        };
+        GetUserChannelsResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            subscribed_channel_ids?: number[];
+        };
+        GetUserGroupMembersResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            members?: number[];
+        };
+        GetUserGroupSubgroupsResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            subgroups?: number[];
+        };
+        GetUserGroupsResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            user_groups?: {
+                description?: string;
+                id?: number;
+                date_created?: number | null;
+                creator_id?: number | null;
+                members?: number[];
+                direct_subgroup_ids?: number[];
+                name?: string;
+                is_system_group?: boolean;
+                can_add_members_group?: components["schemas"]["GroupSettingValue"] & unknown;
+                can_join_group?: components["schemas"]["GroupSettingValue"] & unknown;
+                can_leave_group?: components["schemas"]["GroupSettingValue"] & unknown;
+                can_manage_group?: components["schemas"]["GroupSettingValue"] & unknown;
+                can_mention_group?: components["schemas"]["GroupSettingValue"] & unknown;
+                can_remove_members_group?: components["schemas"]["GroupSettingValue"] & unknown;
+                deactivated?: boolean;
+            }[];
+        };
+        GetUserPresenceResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            server_timestamp?: number;
+            presence?: {
+                active_timestamp?: number;
+                idle_timestamp?: number;
+                website: {
+                    /** @enum {string} */
+                    status?: "idle" | "active";
+                    timestamp?: number;
+                };
+                aggregated: {
+                    /** @enum {string} */
+                    status?: "idle" | "active" | "offline";
+                    timestamp?: number;
+                };
+            };
+        };
+        GetUserResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            user?: components["schemas"]["ZulipUser"];
+        };
+        GetUserStatusResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            status?: unknown & components["schemas"]["UserStatus"];
+        };
+        GetUsersResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            members?: components["schemas"]["ZulipUser"][];
+        };
         GroupChange: {
             name: string;
+        };
+        GroupPermissionSetting: {
+            require_system_group?: boolean;
+            allow_internet_group?: boolean;
+            allow_nobody_group?: boolean;
+            allow_everyone_group?: boolean;
+            default_group_name?: string;
+            default_for_system_groups?: string | null;
+            allowed_system_groups?: string[];
+        };
+        GroupSettingValue: number | {
+            direct_members?: number[];
+            direct_subgroups?: number[];
+        };
+        GroupSettingValueUpdate: {
+            new: unknown & components["schemas"]["GroupSettingValue"];
+            old?: unknown & components["schemas"]["GroupSettingValue"];
+        };
+        HistoryPublicToSubscribers: boolean;
+        IgnoredParametersUnsupported: string[];
+        InvalidChannelError: components["schemas"]["CodedErrorBase"] & {
+            result?: unknown;
+            msg?: unknown;
+            code?: unknown;
+        };
+        InvalidMessageError: components["schemas"]["CodedErrorBase"] & {
+            result?: unknown;
+            msg?: unknown;
+            code?: unknown;
         };
         Invitation: {
             email: string;
             name: string;
             administrator: boolean;
         };
+        InvitationFailedError: components["schemas"]["CodedErrorBase"] & {
+            result?: unknown;
+            msg?: unknown;
+            code?: unknown;
+            errors?: (string | boolean)[][];
+            sent_invitations?: boolean;
+            daily_limit_reached?: boolean;
+            license_limit_reached?: boolean;
+        };
+        Invite: {
+            id?: number;
+            invited_by_user_id?: number;
+            invited?: number;
+            expiry_date?: number | null;
+            /** @enum {integer} */
+            invited_as?: 100 | 200 | 300 | 400 | 600;
+            email?: string;
+            notify_referrer_on_join?: boolean;
+            link_url?: string;
+            is_multiuse?: boolean;
+        };
+        InviteExpirationParameter: number | null;
+        /**
+         * @default 400
+         * @enum {integer}
+         */
+        InviteRoleParameter: 100 | 200 | 300 | 400 | 600;
+        JsonResponseBase: {
+            result?: string;
+        };
+        LegacyPresenceFormat: {
+            client?: string;
+            /** @enum {string} */
+            status?: "idle" | "active";
+            timestamp?: number;
+            pushable?: boolean;
+        };
+        LinkifierPattern: string;
+        LinkifierURLTemplate: string;
         ManagedGroup: {
             /** Format: int64 */
             groupId: number;
@@ -421,9 +3459,141 @@ export interface components {
             managed: boolean;
             members: number;
         };
+        MarkAllAsReadResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            complete: boolean;
+        };
+        MarkStreamAsReadResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+        };
+        MarkTopicAsReadResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+        };
+        MessageRetentionDays: string | number;
+        MessagesBase: {
+            avatar_url?: string | null;
+            client?: string;
+            content?: string;
+            content_type?: string;
+            display_recipient?: string | {
+                id?: number;
+                email?: string;
+                full_name?: string;
+                is_mirror_dummy?: boolean;
+            }[];
+            edit_history?: {
+                prev_content?: string;
+                prev_rendered_content?: string;
+                prev_stream?: number;
+                prev_topic?: string;
+                stream?: number;
+                timestamp: number;
+                topic?: string;
+                user_id: number | null;
+            }[];
+            id?: number;
+            is_me_message?: boolean;
+            last_edit_timestamp?: number;
+            last_moved_timestamp?: number;
+            reactions?: components["schemas"]["EmojiReaction"][];
+            recipient_id?: number;
+            sender_email?: string;
+            sender_full_name?: string;
+            sender_id?: number;
+            sender_realm_str?: string;
+            stream_id?: number;
+            subject?: string;
+            submessages?: {
+                msg_type?: string;
+                content?: string;
+                message_id?: number;
+                sender_id?: number;
+                id?: number;
+            }[];
+            timestamp?: number;
+            topic_links?: {
+                text?: string;
+                url?: string;
+            }[];
+            type?: string;
+        };
+        MessagesEvent: components["schemas"]["MessagesBase"] & {
+            avatar_url?: unknown;
+            client?: unknown;
+            content?: unknown;
+            content_type?: unknown;
+            display_recipient?: unknown;
+            edit_history?: unknown;
+            id?: unknown;
+            is_me_message?: unknown;
+            last_edit_timestamp?: unknown;
+            last_moved_timestamp?: unknown;
+            reactions?: unknown;
+            recipient_id?: unknown;
+            sender_email?: unknown;
+            sender_full_name?: unknown;
+            sender_id?: unknown;
+            sender_realm_str?: unknown;
+            stream_id?: unknown;
+            subject?: unknown;
+            submessages?: unknown;
+            timestamp?: unknown;
+            topic_links?: unknown;
+            type?: unknown;
+        };
+        ModernPresenceFormat: {
+            active_timestamp?: number;
+            idle_timestamp?: number;
+        };
+        MuteTopicResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+        };
+        MuteUserResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+        };
+        /** @default [] */
+        Narrow: string[][];
+        NavigationView: {
+            fragment: string;
+            is_pinned: boolean;
+            name?: string | null;
+        };
         NewApiToken: {
             name: string;
         };
+        NonExistingChannelNameError: components["schemas"]["CodedErrorBase"] & {
+            result?: unknown;
+            msg?: unknown;
+            code?: unknown;
+            stream?: string;
+        };
+        NotSupportedError: {
+            /** @enum {string} */
+            result: "error";
+            msg: string;
+            /** @enum {string} */
+            code: "NOT_SUPPORTED";
+        };
+        OnboardingStep: {
+            type?: string;
+            name?: string;
+        };
+        OptionalContent: string;
         PasswordChange: {
             current: string;
             password: string;
@@ -434,6 +3604,12 @@ export interface components {
         PasswordReset: {
             token: string;
             password: string;
+        };
+        PatchChannelFoldersResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
         };
         PeoplePage: {
             values: components["schemas"]["Person"][];
@@ -447,6 +3623,17 @@ export interface components {
             user: components["schemas"]["User"];
             administrator: boolean;
             oidcLinked: boolean;
+        };
+        Principals: string[] | number[];
+        ProfileData: {
+            [key: string]: {
+                value?: string;
+                rendered_value?: string;
+            };
+        };
+        ProfileDataUpdate: {
+            id: number;
+            value: (string | null) | number[];
         };
         ProviderGroup: {
             providerGroup: string;
@@ -463,6 +3650,714 @@ export interface components {
             /** Format: date-time */
             groupsProblemAt?: string;
         };
+        ReactionType: string;
+        ReactivateUserResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+        };
+        RealmAuthenticationMethod: {
+            enabled?: boolean;
+            available?: boolean;
+            unavailable_reason?: string;
+        };
+        RealmDomain: {
+            domain: string;
+            allow_subdomains: boolean;
+        };
+        RealmEmoji: {
+            id?: string;
+            name?: string;
+            source_url?: string;
+            still_url?: string | null;
+            deactivated?: boolean;
+            author_id?: number | null;
+        };
+        RealmExport: {
+            id?: number;
+            acting_user_id?: number;
+            export_time?: number;
+            deleted_timestamp?: number | null;
+            failed_timestamp?: number | null;
+            export_url?: string | null;
+            pending?: boolean;
+            export_from_prior_server?: boolean;
+            /** @enum {string} */
+            export_type?: "public" | "full_with_consent" | "full_without_consent";
+        };
+        RealmPlayground: {
+            id?: number;
+            name?: string;
+            pygments_language?: string;
+            url_template?: string;
+        };
+        RegenerateApiKeyResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            api_key: string;
+        };
+        RegenerateBotApiKeyResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            api_key?: string;
+        };
+        RegisterQueueResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            queue_id?: string | null;
+            idle_queue_timeout_secs?: number;
+            last_event_id?: number;
+            zulip_feature_level?: number;
+            zulip_version?: string;
+            zulip_merge_base?: string;
+            alert_words?: string[];
+            custom_profile_fields?: components["schemas"]["CustomProfileField"][];
+            custom_profile_field_types?: {
+                [key: string]: {
+                    id?: number;
+                    name?: string;
+                };
+            };
+            realm_date_created?: number;
+            demo_organization_scheduled_deletion_date?: number;
+            drafts?: components["schemas"]["Draft"][];
+            onboarding_steps?: components["schemas"]["OnboardingStep"][];
+            navigation_tour_video_url?: string | null;
+            max_message_id?: number;
+            max_reminder_note_length?: number;
+            max_stream_name_length?: number;
+            max_stream_description_length?: number;
+            max_channel_folder_name_length?: number;
+            max_channel_folder_description_length?: number;
+            max_topic_length?: number;
+            max_message_length?: number;
+            server_min_deactivated_realm_deletion_days?: number | null;
+            server_max_deactivated_realm_deletion_days?: number | null;
+            server_presence_ping_interval_seconds?: number;
+            server_presence_offline_threshold_seconds?: number;
+            server_typing_started_expiry_period_milliseconds?: number;
+            server_typing_stopped_wait_period_milliseconds?: number;
+            server_typing_started_wait_period_milliseconds?: number;
+            scheduled_messages?: components["schemas"]["ScheduledMessage"][];
+            reminders?: components["schemas"]["Reminder"][];
+            muted_topics?: (string | number)[][];
+            muted_users?: {
+                id?: number;
+                timestamp?: number;
+            }[];
+            presences?: {
+                [key: string]: components["schemas"]["ModernPresenceFormat"] | {
+                    [key: string]: components["schemas"]["LegacyPresenceFormat"];
+                };
+            };
+            presence_last_update_id?: number;
+            server_timestamp?: number;
+            realm_domains?: components["schemas"]["RealmDomain"][];
+            realm_emoji?: {
+                [key: string]: components["schemas"]["RealmEmoji"];
+            };
+            realm_linkifiers?: {
+                pattern?: string;
+                url_template?: string;
+                id?: number;
+            }[];
+            realm_filters?: (number | string)[][];
+            realm_playgrounds?: components["schemas"]["RealmPlayground"][];
+            realm_user_groups?: components["schemas"]["UserGroup"][];
+            realm_bots?: components["schemas"]["Bot"][];
+            realm_embedded_bots?: {
+                name?: string;
+                config?: components["schemas"]["BotConfiguration"];
+            }[];
+            realm_incoming_webhook_bots?: {
+                name?: string;
+                display_name?: string;
+                all_event_types?: string[] | null;
+                config_options?: components["schemas"]["WebhookConfigOption"];
+                url_options?: components["schemas"]["WebhookUrlOption"];
+            }[];
+            recent_private_conversations?: {
+                max_message_id?: number;
+                user_ids?: number[];
+            }[];
+            navigation_views?: components["schemas"]["NavigationView"][];
+            saved_snippets?: components["schemas"]["SavedSnippet"][];
+            subscriptions?: components["schemas"]["Subscription"][];
+            unsubscribed?: components["schemas"]["Subscription"][];
+            never_subscribed?: (components["schemas"]["BasicChannelBase"] & {
+                stream_id?: unknown;
+                name?: unknown;
+                is_archived?: unknown;
+                description?: unknown;
+                date_created?: unknown;
+                creator_id?: unknown;
+                invite_only?: unknown;
+                rendered_description?: unknown;
+                is_web_public?: unknown;
+                stream_post_policy?: unknown;
+                message_retention_days?: unknown;
+                default_push_notifications?: unknown;
+                history_public_to_subscribers?: unknown;
+                topics_policy?: unknown;
+                first_message_id?: unknown;
+                folder_id?: unknown;
+                is_recently_active?: unknown;
+                is_announcement_only?: unknown;
+                can_add_subscribers_group?: unknown;
+                can_remove_subscribers_group?: unknown;
+                can_administer_channel_group?: unknown;
+                can_delete_any_message_group?: unknown;
+                can_delete_own_message_group?: unknown;
+                can_move_messages_out_of_channel_group?: unknown;
+                can_move_messages_within_channel_group?: unknown;
+                can_send_message_group?: unknown;
+                can_subscribe_group?: unknown;
+                can_resolve_topics_group?: unknown;
+                can_create_topic_group?: unknown;
+                subscriber_count?: unknown;
+                stream_weekly_traffic?: number | null;
+                subscribers?: number[];
+                partial_subscribers?: number[];
+            })[];
+            channel_folders?: components["schemas"]["ChannelFolder"][];
+            unread_msgs?: {
+                count?: number;
+                pms?: {
+                    other_user_id?: number;
+                    sender_id?: number;
+                    unread_message_ids?: number[];
+                }[];
+                streams?: {
+                    topic?: string;
+                    stream_id?: number;
+                    unread_message_ids?: number[];
+                }[];
+                huddles?: {
+                    user_ids_string?: string;
+                    unread_message_ids?: number[];
+                }[];
+                mentions?: number[];
+                old_unreads_missing?: boolean;
+            };
+            starred_messages?: number[];
+            streams?: components["schemas"]["BasicChannel"][];
+            realm_default_streams?: number[];
+            realm_default_stream_groups?: components["schemas"]["DefaultChannelGroup"][];
+            stop_words?: string[];
+            user_status?: {
+                [key: string]: unknown & components["schemas"]["UserStatus"];
+            };
+            user_settings?: {
+                twenty_four_hour_time?: boolean | null;
+                web_mark_read_on_scroll_policy?: number;
+                web_channel_default_view?: number;
+                starred_message_counts?: boolean;
+                receives_typing_notifications?: boolean;
+                web_suggest_update_timezone?: boolean;
+                fluid_layout_width?: boolean;
+                high_contrast_mode?: boolean;
+                web_font_size_px?: number;
+                web_line_height_percent?: number;
+                color_scheme?: number;
+                translate_emoticons?: boolean;
+                display_emoji_reaction_users?: boolean;
+                default_language?: string;
+                web_home_view?: string;
+                web_escape_navigates_to_home_view?: boolean;
+                left_side_userlist?: boolean;
+                emojiset?: string;
+                demote_inactive_streams?: number;
+                user_list_style?: number;
+                web_animate_image_previews?: string;
+                web_stream_unreads_count_display_policy?: number;
+                hide_ai_features?: boolean;
+                web_inbox_show_channel_folders?: boolean;
+                web_left_sidebar_show_channel_folders?: boolean;
+                web_left_sidebar_unreads_count_summary?: boolean;
+                timezone?: string;
+                enter_sends?: boolean;
+                enable_drafts_synchronization?: boolean;
+                enable_stream_desktop_notifications?: boolean;
+                enable_stream_email_notifications?: boolean;
+                enable_stream_push_notifications?: boolean;
+                enable_stream_audible_notifications?: boolean;
+                notification_sound?: string;
+                enable_desktop_notifications?: boolean;
+                enable_sounds?: boolean;
+                enable_followed_topic_desktop_notifications?: boolean;
+                enable_followed_topic_email_notifications?: boolean;
+                enable_followed_topic_push_notifications?: boolean;
+                enable_followed_topic_audible_notifications?: boolean;
+                email_notifications_batching_period_seconds?: number;
+                enable_offline_email_notifications?: boolean;
+                enable_offline_push_notifications?: boolean;
+                enable_online_push_notifications?: boolean;
+                enable_digest_emails?: boolean;
+                enable_marketing_emails?: boolean;
+                enable_login_emails?: boolean;
+                message_content_in_email_notifications?: boolean;
+                pm_content_in_desktop_notifications?: boolean;
+                wildcard_mentions_notify?: boolean;
+                enable_followed_topic_wildcard_mentions_notify?: boolean;
+                desktop_icon_count_display?: number;
+                realm_name_in_email_notifications_policy?: number;
+                automatically_follow_topics_policy?: number;
+                automatically_unmute_topics_in_muted_streams_policy?: number;
+                automatically_follow_topics_where_mentioned?: boolean;
+                resolved_topic_notice_auto_read_policy?: string;
+                presence_enabled?: boolean;
+                available_notification_sounds?: string[];
+                emojiset_choices?: {
+                    key?: string;
+                    text?: string;
+                }[];
+                send_private_typing_notifications?: boolean;
+                send_stream_typing_notifications?: boolean;
+                send_read_receipts?: boolean;
+                allow_private_data_export?: boolean;
+                email_address_visibility?: components["schemas"]["EmailAddressVisibility"];
+                web_navigate_to_sent_message?: boolean;
+            };
+            user_topics?: {
+                stream_id?: number;
+                topic_name?: string;
+                last_updated?: number;
+                visibility_policy?: number;
+            }[];
+            has_zoom_token?: boolean;
+            has_webex_token?: boolean;
+            has_google_meet_token?: boolean;
+            giphy_api_key?: string;
+            tenor_api_key?: string;
+            klipy_api_key?: string;
+            devices?: {
+                [key: string]: {
+                    push_key_id?: number | null;
+                    push_token_id?: string | null;
+                    pending_push_token_id?: string | null;
+                    push_token_last_updated_timestamp?: number | null;
+                    push_registration_error_code?: string | null;
+                };
+            };
+            receives_typing_notifications?: boolean;
+            realm_message_edit_history_visibility_policy?: string;
+            realm_allow_edit_history?: boolean;
+            realm_can_add_custom_emoji_group?: unknown & components["schemas"]["GroupSettingValue"];
+            realm_can_add_subscribers_group?: unknown & components["schemas"]["GroupSettingValue"];
+            realm_can_delete_any_message_group?: unknown & components["schemas"]["GroupSettingValue"];
+            realm_can_delete_own_message_group?: unknown & components["schemas"]["GroupSettingValue"];
+            realm_can_set_delete_message_policy_group?: unknown & components["schemas"]["GroupSettingValue"];
+            realm_can_set_topics_policy_group?: unknown & components["schemas"]["GroupSettingValue"];
+            realm_can_invite_users_group?: unknown & components["schemas"]["GroupSettingValue"];
+            realm_can_mention_many_users_group?: unknown & components["schemas"]["GroupSettingValue"];
+            realm_can_move_messages_between_channels_group?: unknown & components["schemas"]["GroupSettingValue"];
+            realm_can_move_messages_between_topics_group?: unknown & components["schemas"]["GroupSettingValue"];
+            realm_can_create_groups?: components["schemas"]["GroupSettingValue"] & unknown;
+            realm_can_create_bots_group?: components["schemas"]["GroupSettingValue"] & unknown;
+            realm_can_create_write_only_bots_group?: components["schemas"]["GroupSettingValue"] & unknown;
+            realm_can_manage_all_groups?: components["schemas"]["GroupSettingValue"] & unknown;
+            realm_can_manage_billing_group?: components["schemas"]["GroupSettingValue"] & unknown;
+            realm_can_create_public_channel_group?: components["schemas"]["GroupSettingValue"] & unknown;
+            realm_can_create_private_channel_group?: components["schemas"]["GroupSettingValue"] & unknown;
+            realm_can_create_web_public_channel_group?: components["schemas"]["GroupSettingValue"] & unknown;
+            realm_can_resolve_topics_group?: unknown & components["schemas"]["GroupSettingValue"];
+            realm_create_public_stream_policy?: number;
+            realm_create_private_stream_policy?: number;
+            realm_create_web_public_stream_policy?: number;
+            realm_wildcard_mention_policy?: number;
+            realm_default_language?: string;
+            realm_welcome_message_custom_text?: string;
+            realm_description?: string;
+            realm_digest_emails_enabled?: boolean;
+            realm_disallow_disposable_email_addresses?: boolean;
+            realm_email_changes_disabled?: boolean;
+            realm_invite_required?: boolean;
+            realm_create_multiuse_invite_group?: components["schemas"]["GroupSettingValue"] & unknown;
+            /** @enum {integer} */
+            realm_media_preview_size?: 100 | 150 | 200;
+            realm_inline_image_preview?: boolean;
+            realm_inline_url_embed_preview?: boolean;
+            /** @enum {string} */
+            realm_topics_policy?: "allow_empty_topic" | "disable_empty_topic";
+            realm_mandatory_topics?: boolean;
+            realm_message_retention_days?: number;
+            realm_name?: string;
+            realm_require_e2ee_push_notifications?: boolean;
+            realm_require_unique_names?: boolean;
+            realm_name_changes_disabled?: boolean;
+            realm_avatar_changes_disabled?: boolean;
+            realm_emails_restricted_to_domains?: boolean;
+            realm_send_channel_events_messages?: boolean;
+            realm_send_welcome_emails?: boolean;
+            realm_message_content_allowed_in_email_notifications?: boolean;
+            realm_enable_spectator_access?: boolean;
+            realm_want_advertise_in_communities_directory?: boolean;
+            realm_video_chat_provider?: number;
+            realm_jitsi_server_url?: string | null;
+            realm_gif_rating_policy?: number;
+            realm_waiting_period_threshold?: number;
+            realm_digest_weekday?: number;
+            realm_direct_message_initiator_group?: unknown & components["schemas"]["GroupSettingValue"];
+            realm_direct_message_permission_group?: unknown & components["schemas"]["GroupSettingValue"];
+            realm_default_code_block_language?: string;
+            realm_message_content_delete_limit_seconds?: number | null;
+            realm_authentication_methods?: {
+                [key: string]: components["schemas"]["RealmAuthenticationMethod"];
+            };
+            realm_allow_message_editing?: boolean;
+            realm_message_content_edit_limit_seconds?: number | null;
+            realm_move_messages_within_stream_limit_seconds?: number | null;
+            realm_move_messages_between_streams_limit_seconds?: number | null;
+            realm_enable_read_receipts?: boolean;
+            realm_icon_url?: string;
+            realm_icon_source?: string;
+            realm_workplace_users_group?: components["schemas"]["GroupSettingValue"] & unknown;
+            max_icon_file_size_mib?: number;
+            realm_logo_url?: string;
+            realm_logo_source?: string;
+            realm_night_logo_url?: string;
+            realm_night_logo_source?: string;
+            max_logo_file_size_mib?: number;
+            realm_bot_domain?: string;
+            realm_uri?: string;
+            realm_url?: string;
+            realm_uuid?: string;
+            realm_available_video_chat_providers?: {
+                [key: string]: {
+                    name?: string;
+                    id?: number;
+                };
+            };
+            realm_presence_disabled?: boolean;
+            settings_send_digest_emails?: boolean;
+            realm_email_auth_enabled?: boolean;
+            realm_password_auth_enabled?: boolean;
+            realm_push_notifications_enabled?: boolean;
+            realm_push_notifications_enabled_end_timestamp?: number | null;
+            realm_upload_quota_mib?: number | null;
+            realm_org_type?: number;
+            realm_owner_full_content_access?: boolean;
+            realm_plan_type?: number;
+            realm_enable_guest_user_dm_warning?: boolean;
+            realm_enable_guest_user_indicator?: boolean;
+            realm_can_access_all_users_group?: components["schemas"]["GroupSettingValue"] & unknown;
+            realm_can_summarize_topics_group?: components["schemas"]["GroupSettingValue"] & unknown;
+            zulip_plan_is_not_limited?: boolean;
+            upgrade_text_for_wide_organization_logo?: string;
+            realm_default_external_accounts?: {
+                [key: string]: {
+                    name?: string;
+                    text?: string;
+                    hint?: string;
+                    url_pattern?: string;
+                };
+            };
+            realm_default_avatar_source?: string;
+            jitsi_server_url?: string;
+            development_environment?: boolean;
+            server_generation?: number;
+            password_min_length?: number;
+            password_max_length?: number;
+            password_min_guesses?: number;
+            gif_rating_policy_options?: {
+                [key: string]: {
+                    name?: string;
+                    id?: number;
+                };
+            };
+            max_file_upload_size_mib?: number;
+            max_avatar_file_size_mib?: number;
+            server_inline_image_preview?: boolean;
+            server_inline_url_embed_preview?: boolean;
+            server_thumbnail_formats?: {
+                name?: string;
+                max_width?: number;
+                max_height?: number;
+                format?: string;
+                animated?: boolean;
+            }[];
+            server_avatar_changes_disabled?: boolean;
+            server_name_changes_disabled?: boolean;
+            server_needs_upgrade?: boolean;
+            server_web_public_streams_enabled?: boolean;
+            server_emoji_data_url?: string;
+            server_google_meet_app_internal?: boolean;
+            server_jitsi_server_url?: string | null;
+            server_can_summarize_topics?: boolean;
+            event_queue_longpoll_timeout_seconds?: number;
+            realm_billing?: {
+                has_pending_sponsorship_request?: boolean;
+            };
+            realm_moderation_request_channel_id?: number;
+            realm_new_stream_announcements_stream_id?: number;
+            realm_signup_announcements_stream_id?: number;
+            realm_zulip_update_announcements_stream_id?: number;
+            realm_empty_topic_display_name?: string;
+            realm_user_settings_defaults?: {
+                twenty_four_hour_time?: boolean | null;
+                web_mark_read_on_scroll_policy?: number;
+                web_channel_default_view?: number;
+                starred_message_counts?: boolean;
+                receives_typing_notifications?: boolean;
+                web_suggest_update_timezone?: boolean;
+                fluid_layout_width?: boolean;
+                high_contrast_mode?: boolean;
+                web_font_size_px?: number;
+                web_line_height_percent?: number;
+                color_scheme?: number;
+                translate_emoticons?: boolean;
+                display_emoji_reaction_users?: boolean;
+                default_language?: string;
+                web_home_view?: string;
+                web_escape_navigates_to_home_view?: boolean;
+                left_side_userlist?: boolean;
+                emojiset?: string;
+                demote_inactive_streams?: number;
+                user_list_style?: number;
+                web_animate_image_previews?: string;
+                web_stream_unreads_count_display_policy?: number;
+                hide_ai_features?: boolean;
+                web_inbox_show_channel_folders?: boolean;
+                web_left_sidebar_show_channel_folders?: boolean;
+                web_left_sidebar_unreads_count_summary?: boolean;
+                enable_stream_desktop_notifications?: boolean;
+                enable_stream_email_notifications?: boolean;
+                enable_stream_push_notifications?: boolean;
+                enable_stream_audible_notifications?: boolean;
+                notification_sound?: string;
+                enable_desktop_notifications?: boolean;
+                enable_sounds?: boolean;
+                enable_offline_email_notifications?: boolean;
+                enable_offline_push_notifications?: boolean;
+                enable_online_push_notifications?: boolean;
+                enable_followed_topic_desktop_notifications?: boolean;
+                enable_followed_topic_email_notifications?: boolean;
+                enable_followed_topic_push_notifications?: boolean;
+                enable_followed_topic_audible_notifications?: boolean;
+                enable_digest_emails?: boolean;
+                enable_marketing_emails?: boolean;
+                enable_login_emails?: boolean;
+                message_content_in_email_notifications?: boolean;
+                pm_content_in_desktop_notifications?: boolean;
+                wildcard_mentions_notify?: boolean;
+                enable_followed_topic_wildcard_mentions_notify?: boolean;
+                desktop_icon_count_display?: number;
+                realm_name_in_email_notifications_policy?: number;
+                automatically_follow_topics_policy?: number;
+                automatically_unmute_topics_in_muted_streams_policy?: number;
+                automatically_follow_topics_where_mentioned?: boolean;
+                resolved_topic_notice_auto_read_policy?: string;
+                presence_enabled?: boolean;
+                enter_sends?: boolean;
+                enable_drafts_synchronization?: boolean;
+                email_notifications_batching_period_seconds?: number;
+                available_notification_sounds?: string[];
+                emojiset_choices?: {
+                    key?: string;
+                    text?: string;
+                }[];
+                send_private_typing_notifications?: boolean;
+                send_stream_typing_notifications?: boolean;
+                send_read_receipts?: boolean;
+                allow_private_data_export?: boolean;
+                email_address_visibility?: components["schemas"]["EmailAddressVisibility"];
+                web_navigate_to_sent_message?: boolean;
+            };
+            realm_users?: components["schemas"]["ZulipUser"][];
+            realm_non_active_users?: components["schemas"]["ZulipUser"][];
+            avatar_source?: string;
+            avatar_url_medium?: string;
+            avatar_url?: string;
+            can_create_streams?: boolean;
+            can_create_public_streams?: boolean;
+            can_create_private_streams?: boolean;
+            can_create_web_public_streams?: boolean;
+            can_subscribe_other_users?: boolean;
+            can_invite_others_to_realm?: boolean;
+            is_admin?: boolean;
+            is_owner?: boolean;
+            is_moderator?: boolean;
+            is_guest?: boolean;
+            user_id?: number;
+            email?: string;
+            delivery_email?: string;
+            full_name?: string;
+            cross_realm_bots?: (components["schemas"]["UserBase"] & {
+                user_id?: unknown;
+                delivery_email?: unknown;
+                email?: unknown;
+                full_name?: unknown;
+                date_joined?: unknown;
+                is_active?: unknown;
+                is_owner?: unknown;
+                is_admin?: unknown;
+                is_guest?: unknown;
+                is_bot?: unknown;
+                is_system_bot?: boolean;
+                bot_type?: unknown;
+                bot_owner_id?: unknown;
+                role?: unknown;
+                timezone?: unknown;
+                avatar_url?: unknown;
+                avatar_version?: unknown;
+                is_imported_stub?: unknown;
+            })[];
+            server_report_message_types?: {
+                key?: string;
+                name?: string;
+            }[];
+            server_supported_permission_settings?: {
+                realm?: {
+                    [key: string]: components["schemas"]["GroupPermissionSetting"];
+                };
+                stream?: {
+                    [key: string]: components["schemas"]["GroupPermissionSetting"];
+                };
+                group?: {
+                    [key: string]: components["schemas"]["GroupPermissionSetting"];
+                };
+            };
+            max_bulk_subscription_messages?: number;
+        };
+        Reminder: {
+            reminder_id: number;
+            /** @enum {string} */
+            type: "private";
+            to: number[];
+            content: string;
+            rendered_content: string;
+            scheduled_delivery_timestamp: number;
+            failed: boolean;
+            reminder_target_message_id: number;
+        };
+        RemoveAlertWordsResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            alert_words?: string[];
+        };
+        RemoveAttachmentResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+        };
+        RemoveDefaultStreamResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+        };
+        RemoveLinkifierResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+        };
+        RemoveProfileDataResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+        };
+        RemoveReactionResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+        };
+        RenderMessageResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            rendered?: string;
+        };
+        ReorderCustomProfileFieldsResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+        };
+        ReorderLinkifiersResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+        };
+        RequiredContent: string;
+        ResendEmailInviteResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+        };
+        RevokeEmailInviteResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+        };
+        RevokeInviteLinkResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+        };
+        SavedSnippet: {
+            id?: number;
+            title?: string;
+            content?: string;
+            date_created?: number;
+        };
+        ScheduledMessage: components["schemas"]["ScheduledMessageBase"] & {
+            scheduled_message_id?: unknown;
+            type?: unknown;
+            to?: unknown;
+            topic?: unknown;
+            content?: unknown;
+            rendered_content?: unknown;
+            scheduled_delivery_timestamp?: unknown;
+            failed?: unknown;
+        };
+        ScheduledMessageBase: {
+            scheduled_message_id: number;
+            /** @enum {string} */
+            type: "stream" | "private";
+            to: number | number[];
+            topic?: string;
+            content: string;
+            rendered_content: string;
+            scheduled_delivery_timestamp: number;
+            failed: boolean;
+        };
+        SendInvitesResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+        };
+        SendMessageResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            id: number;
+            message_url: string;
+            message_link: string;
+            /** @enum {integer} */
+            automatic_new_visibility_policy?: 2 | 3;
+        };
+        /** @default true */
+        SendNewSubscriptionMessages: boolean;
         Session: {
             signedIn: boolean;
             administrator: boolean;
@@ -471,6 +4366,18 @@ export interface components {
             language?: string;
             /** @description Whether this server can send email. */
             email?: boolean;
+        };
+        SetTypingStatusForMessageEditResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+        };
+        SetTypingStatusResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
         };
         SignInChange: {
             passwords: boolean;
@@ -509,6 +4416,249 @@ export interface components {
         SignedOut: {
             url: string;
         };
+        SubscribeResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            subscribed?: {
+                [key: string]: string[];
+            };
+            already_subscribed?: {
+                [key: string]: string[];
+            };
+            unauthorized?: string[];
+            new_subscription_messages_sent?: boolean;
+        };
+        Subscription: {
+            stream_id?: number;
+            name?: string;
+            description?: string;
+            rendered_description?: string;
+            date_created?: number;
+            creator_id?: number | null;
+            invite_only?: boolean;
+            subscribers?: number[];
+            partial_subscribers?: number[];
+            desktop_notifications?: boolean | null;
+            email_notifications?: boolean | null;
+            wildcard_mentions_notify?: boolean | null;
+            push_notifications?: boolean | null;
+            audible_notifications?: boolean | null;
+            pin_to_top?: boolean;
+            is_muted?: boolean;
+            in_home_view?: boolean;
+            is_announcement_only?: boolean;
+            is_web_public?: boolean;
+            color?: string;
+            stream_post_policy?: number;
+            message_retention_days?: number | null;
+            default_push_notifications?: components["schemas"]["DefaultPushNotifications"];
+            history_public_to_subscribers?: boolean;
+            first_message_id?: number | null;
+            folder_id?: components["schemas"]["FolderId"];
+            topics_policy?: components["schemas"]["TopicsPolicy"];
+            is_recently_active?: boolean;
+            stream_weekly_traffic?: number | null;
+            can_add_subscribers_group?: components["schemas"]["ChannelCanAddSubscribersGroup"];
+            can_remove_subscribers_group?: components["schemas"]["CanRemoveSubscribersGroup"];
+            can_administer_channel_group?: components["schemas"]["CanAdministerChannelGroup"];
+            can_delete_any_message_group?: components["schemas"]["CanDeleteAnyMessageGroup"];
+            can_delete_own_message_group?: components["schemas"]["CanDeleteOwnMessageGroup"];
+            can_move_messages_out_of_channel_group?: components["schemas"]["CanMoveMessagesOutOfChannelGroup"];
+            can_move_messages_within_channel_group?: components["schemas"]["CanMoveMessagesWithinChannelGroup"];
+            can_send_message_group?: components["schemas"]["CanSendMessageGroup"];
+            can_subscribe_group?: components["schemas"]["CanSubscribeGroup"];
+            can_resolve_topics_group?: components["schemas"]["CanResolveTopicsGroup"];
+            can_create_topic_group?: components["schemas"]["CanCreateTopicGroup"];
+            is_archived?: boolean;
+            subscriber_count?: number;
+        };
+        /** @enum {string} */
+        SubscriptionProperty: "color" | "is_muted" | "in_home_view" | "pin_to_top" | "desktop_notifications" | "audible_notifications" | "push_notifications" | "email_notifications" | "wildcard_mentions_notify";
+        SubscriptionPropertyValue: boolean | string;
+        /** @enum {string} */
+        TopicsPolicy: "inherit" | "allow_empty_topic" | "disable_empty_topic" | "empty_topic_only";
+        UnmuteUserResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+        };
+        UnsubscribeResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            not_removed?: string[];
+            removed?: string[];
+            messages_sent_to_removed_subscribers?: boolean;
+        };
+        UpdateChannelFolderResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+        };
+        UpdateCustomProfileFieldResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+        };
+        UpdateLinkifierResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+        };
+        UpdateMessageFlagsForNarrowResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            processed_count: number;
+            updated_count: number;
+            first_processed_id: number | null;
+            last_processed_id: number | null;
+            found_oldest: boolean;
+            found_newest: boolean;
+            ignored_because_not_subscribed_channels?: number[];
+        };
+        UpdateMessageFlagsResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            messages?: number[];
+            ignored_because_not_subscribed_channels?: number[];
+        };
+        UpdateMessageResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            detached_uploads?: components["schemas"]["Attachment"][];
+        };
+        UpdatePresenceResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            presence_last_update_id?: number;
+            server_timestamp?: number;
+            presences?: {
+                [key: string]: components["schemas"]["ModernPresenceFormat"] | {
+                    [key: string]: components["schemas"]["LegacyPresenceFormat"];
+                };
+            };
+        };
+        UpdateProfileDataResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+        };
+        UpdateRealmUserSettingsDefaultsResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+        };
+        UpdateSettingsResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+        };
+        UpdateStatusForUserResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+        };
+        UpdateStatusResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+        };
+        UpdateStreamResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+        };
+        UpdateSubscriptionPropertyResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+        };
+        UpdateSubscriptionSettingsResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+        };
+        UpdateUserByEmailResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+        };
+        UpdateUserGroupMembersResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+        };
+        UpdateUserGroupResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+        };
+        UpdateUserGroupSubgroupsResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+        };
+        UpdateUserResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+        };
+        UpdateUserTopicResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+        };
+        UploadAvatarResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            avatar_url?: string;
+        };
+        UploadCustomEmojiResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+        };
+        UploadFileResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            uri?: string;
+            url?: string;
+            filename?: string;
+        };
         User: {
             /** Format: int64 */
             userId: number;
@@ -519,15 +4669,4854 @@ export interface components {
             /** @description Only for the person and for administrators. */
             timeZone?: string;
         };
+        UserBase: {
+            user_id?: number;
+            delivery_email?: string | null;
+            email?: string;
+            full_name?: string;
+            date_joined?: string;
+            is_active?: boolean;
+            is_owner?: boolean;
+            is_admin?: boolean;
+            is_guest?: boolean;
+            is_bot?: boolean;
+            bot_type?: number | null;
+            bot_owner_id?: number | null;
+            /** @enum {integer} */
+            role?: 100 | 200 | 300 | 400 | 600;
+            timezone?: string;
+            avatar_url?: string | null;
+            avatar_version?: number;
+            is_imported_stub?: boolean;
+            is_deleted?: boolean;
+        };
+        UserGroup: {
+            name?: string;
+            date_created?: number | null;
+            creator_id?: number | null;
+            description?: string;
+            members?: number[];
+            direct_subgroup_ids?: number[];
+            id?: number;
+            is_system_group?: boolean;
+            can_add_members_group?: components["schemas"]["GroupSettingValue"] & unknown;
+            can_join_group?: components["schemas"]["GroupSettingValue"] & unknown;
+            can_leave_group?: components["schemas"]["GroupSettingValue"] & unknown;
+            can_manage_group?: components["schemas"]["GroupSettingValue"] & unknown;
+            can_mention_group?: components["schemas"]["GroupSettingValue"] & unknown;
+            can_remove_members_group?: components["schemas"]["GroupSettingValue"] & unknown;
+            deactivated?: boolean;
+        };
+        UserStatus: {
+            away?: boolean;
+            status_text?: string;
+            emoji_name?: string;
+            emoji_code?: string;
+            /** @enum {string} */
+            reaction_type?: "unicode_emoji" | "realm_emoji" | "zulip_extra_emoji";
+        };
+        WebhookConfigOption: {
+            key?: string;
+            label?: string;
+            validator?: string;
+        }[];
+        WebhookUrlOption: {
+            key?: string;
+            label?: string;
+            input_type?: string;
+        }[];
+        ZulipUser: components["schemas"]["UserBase"] & {
+            user_id?: unknown;
+            delivery_email?: unknown;
+            email?: unknown;
+            full_name?: unknown;
+            date_joined?: unknown;
+            is_active?: unknown;
+            is_owner?: unknown;
+            is_admin?: unknown;
+            is_guest?: unknown;
+            is_bot?: unknown;
+            bot_type?: unknown;
+            bot_owner_id?: unknown;
+            role?: unknown;
+            timezone?: unknown;
+            avatar_url?: unknown;
+            avatar_version?: unknown;
+            is_imported_stub?: unknown;
+            is_deleted?: unknown;
+            profile_data?: components["schemas"]["ProfileData"];
+        };
     };
     responses: never;
     parameters: never;
-    requestBodies: never;
+    requestBodies: {
+        UpdateUser: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    full_name?: string;
+                    role?: number;
+                    profile_data?: components["schemas"]["ProfileDataUpdate"][];
+                    new_email?: string;
+                };
+            };
+        };
+    };
     headers: never;
     pathItems: never;
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    "get-attachments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetAttachmentsResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "remove-attachment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                attachment_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RemoveAttachmentResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodedError"] & unknown;
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodedError"] & unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "get-bot-api-key": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bot_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetBotApiKeyResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodedError"] & unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "regenerate-bot-api-key": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bot_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegenerateBotApiKeyResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodedError"] & unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "get-channel-folders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    /** @default false */
+                    include_archived?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetChannelFoldersResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "patch-channel-folders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    order: number[];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatchChannelFoldersResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodedError"] & unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "create-channel-folder": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    name: string;
+                    description?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreateChannelFolderResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodedError"] & unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "update-channel-folder": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                channel_folder_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    name?: string;
+                    description?: string;
+                    is_archived?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UpdateChannelFolderResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodedError"] & unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "create-channel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    name: string;
+                    description?: string;
+                    subscribers: number[];
+                    /** @default false */
+                    announce?: boolean;
+                    /** @default false */
+                    invite_only?: boolean;
+                    /** @default false */
+                    is_web_public?: boolean;
+                    /** @default false */
+                    is_default_stream?: boolean;
+                    folder_id?: number;
+                    topics_policy?: components["schemas"]["TopicsPolicy"];
+                    history_public_to_subscribers?: components["schemas"]["HistoryPublicToSubscribers"];
+                    message_retention_days?: components["schemas"]["MessageRetentionDays"];
+                    can_add_subscribers_group?: components["schemas"]["ChannelCanAddSubscribersGroup"];
+                    can_create_topic_group?: components["schemas"]["CanCreateTopicGroup"];
+                    can_delete_any_message_group?: components["schemas"]["CanDeleteAnyMessageGroup"];
+                    can_delete_own_message_group?: components["schemas"]["CanDeleteOwnMessageGroup"];
+                    can_remove_subscribers_group?: components["schemas"]["CanRemoveSubscribersGroup"];
+                    can_administer_channel_group?: components["schemas"]["CanAdministerChannelGroup"];
+                    can_move_messages_out_of_channel_group?: components["schemas"]["CanMoveMessagesOutOfChannelGroup"];
+                    can_move_messages_within_channel_group?: components["schemas"]["CanMoveMessagesWithinChannelGroup"];
+                    can_send_message_group?: components["schemas"]["CanSendMessageGroup"];
+                    can_subscribe_group?: components["schemas"]["CanSubscribeGroup"];
+                    can_resolve_topics_group?: components["schemas"]["CanResolveTopicsGroup"];
+                    default_push_notifications?: components["schemas"]["DefaultPushNotifications"];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreateChannelResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodedError"] & unknown;
+                };
+            };
+        };
+    };
+    "add-default-stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    stream_id: number;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AddDefaultStreamResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": (components["schemas"]["InvalidChannelError"] & unknown) | (components["schemas"]["CodedError"] & unknown);
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "remove-default-stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    stream_id: number;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RemoveDefaultStreamResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvalidChannelError"] & unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "get-events": {
+        parameters: {
+            query: {
+                queue_id: string;
+                last_event_id?: number;
+                dont_block?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetEventsResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BadEventQueueIdError"] & unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "delete-queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    queue_id: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeleteQueueResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BadEventQueueIdError"] & unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "get-realm-exports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetRealmExportsResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "export-realm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    /**
+                     * @default public
+                     * @enum {string}
+                     */
+                    export_type?: "public" | "full_with_consent" | "full_without_consent";
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExportRealmResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodedError"] & unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "get-realm-export-consents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetRealmExportConsentsResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "delete-realm-export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                export_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeleteRealmExportResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodedError"] & unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "fetch-api-key": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    username: string;
+                    password: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FetchApiKeyResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "get-stream-id": {
+        parameters: {
+            query: {
+                stream: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetStreamIdResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodedError"] & unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "get-invites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetInvitesResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "send-invites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    invitee_emails: string;
+                    invite_expires_in_minutes?: components["schemas"]["InviteExpirationParameter"];
+                    invite_as?: components["schemas"]["InviteRoleParameter"];
+                    stream_ids: number[];
+                    group_ids?: number[];
+                    /** @default false */
+                    include_realm_default_subscriptions?: boolean;
+                    /** @default true */
+                    notify_referrer_on_join?: boolean;
+                    welcome_message_custom_text?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SendInvitesResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": (components["schemas"]["InvitationFailedError"] & unknown) | (components["schemas"]["CodedError"] & unknown) | (components["schemas"]["CodedError"] & unknown) | (components["schemas"]["CodedError"] & unknown) | (components["schemas"]["CodedError"] & unknown);
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "create-invite-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    invite_expires_in_minutes?: components["schemas"]["InviteExpirationParameter"];
+                    invite_as?: components["schemas"]["InviteRoleParameter"];
+                    /** @default [] */
+                    stream_ids?: number[];
+                    /** @default [] */
+                    group_ids?: number[];
+                    /** @default false */
+                    include_realm_default_subscriptions?: boolean;
+                    welcome_message_custom_text?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreateInviteLinkResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": (components["schemas"]["CodedError"] & unknown) | (components["schemas"]["CodedError"] & unknown) | (components["schemas"]["CodedError"] & unknown);
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "revoke-invite-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invite_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevokeInviteLinkResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": (components["schemas"]["CodedError"] & unknown) | (components["schemas"]["CodedError"] & unknown);
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "revoke-email-invite": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invite_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevokeEmailInviteResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodedError"] & unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "resend-email-invite": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invite_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResendEmailInviteResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodedError"] & unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "mark-all-as-read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarkAllAsReadResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "mark-stream-as-read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    stream_id: number;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarkStreamAsReadResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "mark-topic-as-read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    stream_id: number;
+                    topic_name: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarkTopicAsReadResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "get-messages": {
+        parameters: {
+            query?: {
+                anchor?: components["schemas"]["Anchor"];
+                include_anchor?: boolean;
+                anchor_date?: string;
+                num_before?: number;
+                num_after?: number;
+                narrow?: ({
+                    operator: string;
+                    operand: string | number | number[];
+                    negated?: boolean;
+                } | string[])[];
+                client_gravatar?: boolean;
+                apply_markdown?: boolean;
+                use_first_unread_anchor?: boolean;
+                message_ids?: number[];
+                allow_empty_topic_name?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetMessagesResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "send-message": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    /** @enum {string} */
+                    type: "direct" | "channel" | "stream" | "private";
+                    to: string | number | string[] | number[];
+                    content: components["schemas"]["RequiredContent"];
+                    topic?: string;
+                    queue_id?: string;
+                    local_id?: string;
+                    read_by_sender?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SendMessageResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": (components["schemas"]["NonExistingChannelNameError"] & unknown) | (components["schemas"]["CodedError"] & unknown) | (components["schemas"]["CodedError"] & unknown) | (components["schemas"]["CodedError"] & unknown);
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "update-message-flags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    messages: number[];
+                    /** @enum {string} */
+                    op: "add" | "remove";
+                    flag: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UpdateMessageFlagsResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "update-message-flags-for-narrow": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    anchor: components["schemas"]["Anchor"] & unknown;
+                    /** @default true */
+                    include_anchor?: boolean;
+                    num_before: number;
+                    num_after: number;
+                    /** @default [] */
+                    narrow: ({
+                        operator: string;
+                        operand: string | number | number[];
+                        negated?: boolean;
+                    } | string[])[];
+                    /** @enum {string} */
+                    op: "add" | "remove";
+                    flag: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UpdateMessageFlagsForNarrowResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "check-messages-match-narrow": {
+        parameters: {
+            query: {
+                msg_ids: number[];
+                narrow: Record<string, never>[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckMessagesMatchNarrowResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "render-message": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    content: components["schemas"]["RequiredContent"];
+                    /** @default false */
+                    populate_url_embed_data?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RenderMessageResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "get-message": {
+        parameters: {
+            query?: {
+                apply_markdown?: boolean;
+                allow_empty_topic_name?: boolean;
+            };
+            header?: never;
+            path: {
+                message_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetMessageResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvalidMessageError"] & unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "delete-message": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                message_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeleteMessageResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": (components["schemas"]["InvalidMessageError"] & unknown) | (components["schemas"]["CodedError"] & unknown);
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "update-message": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                message_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    topic?: string;
+                    /**
+                     * @default change_one
+                     * @enum {string}
+                     */
+                    propagate_mode?: "change_one" | "change_later" | "change_all";
+                    /** @default false */
+                    send_notification_to_old_thread?: boolean;
+                    /** @default true */
+                    send_notification_to_new_thread?: boolean;
+                    content?: components["schemas"]["OptionalContent"];
+                    prev_content_sha256?: string;
+                    stream_id?: number;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UpdateMessageResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": (components["schemas"]["CodedError"] & {
+                        /** @enum {unknown} */
+                        msg?: "Your organization has turned off message editing" | "You don't have permission to edit this message" | "The time limit for editing this message has past" | "Nothing to change" | "Topic can't be empty";
+                    }) | (components["schemas"]["CodedError"] & unknown) | (components["schemas"]["CodedError"] & unknown) | (components["schemas"]["CodedError"] & unknown);
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "get-message-history": {
+        parameters: {
+            query?: {
+                allow_empty_topic_name?: boolean;
+            };
+            header?: never;
+            path: {
+                message_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetMessageHistoryResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvalidMessageError"] & unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "add-reaction": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                message_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    emoji_name: string;
+                    emoji_code?: components["schemas"]["EmojiCode"];
+                    reaction_type?: components["schemas"]["ReactionType"];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AddReactionResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": (components["schemas"]["CodedError"] & unknown) | (components["schemas"]["CodedError"] & unknown);
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "remove-reaction": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                message_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    emoji_name?: string;
+                    emoji_code?: components["schemas"]["EmojiCode"];
+                    reaction_type?: components["schemas"]["ReactionType"];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RemoveReactionResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": (components["schemas"]["CodedError"] & unknown) | (components["schemas"]["CodedError"] & unknown);
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "get-read-receipts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                message_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetReadReceiptsResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvalidMessageError"] & unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "set-typing-status-for-message-edit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                message_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    /** @enum {string} */
+                    op: "start" | "stop";
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SetTypingStatusForMessageEditResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "get-custom-emoji": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetCustomEmojiResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "upload-custom-emoji": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                emoji_name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    filename?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UploadCustomEmojiResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "deactivate-custom-emoji": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                emoji_name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeactivateCustomEmojiResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodedError"] & unknown;
+                };
+            };
+        };
+    };
+    "add-linkifier": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    pattern: components["schemas"]["LinkifierPattern"];
+                    url_template: components["schemas"]["LinkifierURLTemplate"];
+                    example_input?: string | null;
+                    reverse_template?: string | null;
+                    alternative_url_templates?: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AddLinkifierResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "remove-linkifier": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                filter_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RemoveLinkifierResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "update-linkifier": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                filter_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    pattern: components["schemas"]["LinkifierPattern"];
+                    url_template: components["schemas"]["LinkifierURLTemplate"];
+                    example_input?: string | null;
+                    reverse_template?: string | null;
+                    alternative_url_templates?: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UpdateLinkifierResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "get-linkifiers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetLinkifiersResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "reorder-linkifiers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    ordered_linkifier_ids: number[];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReorderLinkifiersResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "get-presence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetPresenceResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "get-custom-profile-fields": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetCustomProfileFieldsResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "create-custom-profile-field": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    name?: string;
+                    field_type: number;
+                    hint?: components["schemas"]["CustomProfileFieldHintSchema"];
+                    field_data?: components["schemas"]["CustomProfileFieldDataSchema"];
+                    display_in_profile_summary?: components["schemas"]["CustomProfileFieldDisplayInProfileSummarySchema"];
+                    required?: components["schemas"]["CustomProfileFieldRequiredSchema"];
+                    editable_by_user?: components["schemas"]["CustomProfileFieldEditableByUserSchema"];
+                    use_for_user_matching?: components["schemas"]["CustomProfileFieldUseForUserMatchingSchema"];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreateCustomProfileFieldResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "reorder-custom-profile-fields": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    order: number[];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReorderCustomProfileFieldsResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "delete-custom-profile-field": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                field_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeleteCustomProfileFieldResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodedError"] & unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "update-custom-profile-field": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                field_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    name?: string;
+                    hint?: components["schemas"]["CustomProfileFieldHintSchema"];
+                    field_data?: components["schemas"]["CustomProfileFieldDataSchema"];
+                    display_in_profile_summary?: components["schemas"]["CustomProfileFieldDisplayInProfileSummarySchema"];
+                    required?: components["schemas"]["CustomProfileFieldRequiredSchema"];
+                    editable_by_user?: components["schemas"]["CustomProfileFieldEditableByUserSchema"];
+                    use_for_user_matching?: components["schemas"]["CustomProfileFieldUseForUserMatchingSchema"];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UpdateCustomProfileFieldResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": (components["schemas"]["CodedError"] & unknown) | (components["schemas"]["CodedError"] & unknown) | (components["schemas"]["CodedError"] & unknown) | (components["schemas"]["CodedError"] & unknown);
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "update-realm-user-settings-defaults": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    starred_message_counts?: boolean;
+                    receives_typing_notifications?: boolean;
+                    web_suggest_update_timezone?: boolean;
+                    fluid_layout_width?: boolean;
+                    high_contrast_mode?: boolean;
+                    /** @enum {integer} */
+                    web_mark_read_on_scroll_policy?: 1 | 2 | 3;
+                    /** @enum {integer} */
+                    web_channel_default_view?: 1 | 2 | 3 | 4;
+                    web_font_size_px?: number;
+                    web_line_height_percent?: number;
+                    /** @enum {integer} */
+                    color_scheme?: 1 | 2 | 3;
+                    enable_drafts_synchronization?: boolean;
+                    translate_emoticons?: boolean;
+                    display_emoji_reaction_users?: boolean;
+                    web_home_view?: string;
+                    web_escape_navigates_to_home_view?: boolean;
+                    left_side_userlist?: boolean;
+                    emojiset?: string;
+                    /** @enum {integer} */
+                    demote_inactive_streams?: 1 | 2 | 3;
+                    /** @enum {integer} */
+                    user_list_style?: 1 | 2 | 3;
+                    /** @enum {string} */
+                    web_animate_image_previews?: "always" | "on_hover" | "never";
+                    /** @enum {integer} */
+                    web_stream_unreads_count_display_policy?: 1 | 2 | 3;
+                    hide_ai_features?: boolean;
+                    web_inbox_show_channel_folders?: boolean;
+                    web_left_sidebar_show_channel_folders?: boolean;
+                    web_left_sidebar_unreads_count_summary?: boolean;
+                    enable_stream_desktop_notifications?: boolean;
+                    enable_stream_email_notifications?: boolean;
+                    enable_stream_push_notifications?: boolean;
+                    enable_stream_audible_notifications?: boolean;
+                    notification_sound?: string;
+                    enable_desktop_notifications?: boolean;
+                    enable_sounds?: boolean;
+                    enable_followed_topic_desktop_notifications?: boolean;
+                    enable_followed_topic_email_notifications?: boolean;
+                    enable_followed_topic_push_notifications?: boolean;
+                    enable_followed_topic_audible_notifications?: boolean;
+                    email_notifications_batching_period_seconds?: number;
+                    enable_offline_email_notifications?: boolean;
+                    enable_offline_push_notifications?: boolean;
+                    enable_online_push_notifications?: boolean;
+                    enable_digest_emails?: boolean;
+                    message_content_in_email_notifications?: boolean;
+                    pm_content_in_desktop_notifications?: boolean;
+                    wildcard_mentions_notify?: boolean;
+                    enable_followed_topic_wildcard_mentions_notify?: boolean;
+                    /** @enum {integer} */
+                    desktop_icon_count_display?: 1 | 2 | 3 | 4;
+                    /** @enum {integer} */
+                    realm_name_in_email_notifications_policy?: 1 | 2 | 3;
+                    /** @enum {integer} */
+                    automatically_follow_topics_policy?: 1 | 2 | 3 | 4;
+                    /** @enum {integer} */
+                    automatically_unmute_topics_in_muted_streams_policy?: 1 | 2 | 3 | 4;
+                    automatically_follow_topics_where_mentioned?: boolean;
+                    /** @enum {string} */
+                    resolved_topic_notice_auto_read_policy?: "always" | "except_followed" | "never";
+                    presence_enabled?: boolean;
+                    enter_sends?: boolean;
+                    twenty_four_hour_time?: boolean;
+                    send_private_typing_notifications?: boolean;
+                    send_stream_typing_notifications?: boolean;
+                    send_read_receipts?: boolean;
+                    /** @enum {integer} */
+                    email_address_visibility?: 1 | 2 | 3 | 4 | 5;
+                    web_navigate_to_sent_message?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UpdateRealmUserSettingsDefaultsResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "register-queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    /** @default false */
+                    apply_markdown?: boolean;
+                    client_gravatar?: boolean;
+                    /**
+                     * @default false
+                     * @enum {string}
+                     */
+                    include_subscribers?: "true" | "false" | "partial";
+                    /** @default false */
+                    slim_presence?: boolean;
+                    presence_history_limit_days?: number;
+                    event_types?: components["schemas"]["Event_types"];
+                    all_public_streams?: components["schemas"]["AllPublicChannels"];
+                    client_capabilities?: Record<string, never>;
+                    fetch_event_types?: string[];
+                    narrow?: components["schemas"]["Narrow"];
+                    idle_queue_timeout?: number | "mobile";
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegisterQueueResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "get-server-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetServerSettingsResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "update-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    target_users?: {
+                        user_ids?: number[];
+                        group_ids?: number[];
+                        skip_if_already_edited?: boolean;
+                    };
+                    full_name?: string;
+                    email?: string;
+                    old_password?: string;
+                    new_password?: string;
+                    twenty_four_hour_time?: boolean;
+                    /** @enum {integer} */
+                    web_mark_read_on_scroll_policy?: 1 | 2 | 3;
+                    /** @enum {integer} */
+                    web_channel_default_view?: 1 | 2 | 4;
+                    starred_message_counts?: boolean;
+                    receives_typing_notifications?: boolean;
+                    web_suggest_update_timezone?: boolean;
+                    fluid_layout_width?: boolean;
+                    high_contrast_mode?: boolean;
+                    web_font_size_px?: number;
+                    web_line_height_percent?: number;
+                    /** @enum {integer} */
+                    color_scheme?: 1 | 2 | 3;
+                    enable_drafts_synchronization?: boolean;
+                    translate_emoticons?: boolean;
+                    display_emoji_reaction_users?: boolean;
+                    default_language?: string;
+                    web_home_view?: string;
+                    web_escape_navigates_to_home_view?: boolean;
+                    left_side_userlist?: boolean;
+                    emojiset?: string;
+                    /** @enum {integer} */
+                    demote_inactive_streams?: 1 | 2 | 3;
+                    /** @enum {integer} */
+                    user_list_style?: 1 | 2 | 3;
+                    /** @enum {string} */
+                    web_animate_image_previews?: "always" | "on_hover" | "never";
+                    /** @enum {integer} */
+                    web_stream_unreads_count_display_policy?: 1 | 2 | 3;
+                    hide_ai_features?: boolean;
+                    web_inbox_show_channel_folders?: boolean;
+                    web_left_sidebar_show_channel_folders?: boolean;
+                    web_left_sidebar_unreads_count_summary?: boolean;
+                    timezone?: string;
+                    enable_stream_desktop_notifications?: boolean;
+                    enable_stream_email_notifications?: boolean;
+                    enable_stream_push_notifications?: boolean;
+                    enable_stream_audible_notifications?: boolean;
+                    notification_sound?: string;
+                    enable_desktop_notifications?: boolean;
+                    enable_sounds?: boolean;
+                    email_notifications_batching_period_seconds?: number;
+                    enable_offline_email_notifications?: boolean;
+                    enable_offline_push_notifications?: boolean;
+                    enable_online_push_notifications?: boolean;
+                    enable_followed_topic_desktop_notifications?: boolean;
+                    enable_followed_topic_email_notifications?: boolean;
+                    enable_followed_topic_push_notifications?: boolean;
+                    enable_followed_topic_audible_notifications?: boolean;
+                    enable_digest_emails?: boolean;
+                    enable_marketing_emails?: boolean;
+                    enable_login_emails?: boolean;
+                    message_content_in_email_notifications?: boolean;
+                    pm_content_in_desktop_notifications?: boolean;
+                    wildcard_mentions_notify?: boolean;
+                    enable_followed_topic_wildcard_mentions_notify?: boolean;
+                    /** @enum {integer} */
+                    desktop_icon_count_display?: 1 | 2 | 3 | 4;
+                    /** @enum {integer} */
+                    realm_name_in_email_notifications_policy?: 1 | 2 | 3;
+                    /** @enum {integer} */
+                    automatically_follow_topics_policy?: 1 | 2 | 3 | 4;
+                    /** @enum {integer} */
+                    automatically_unmute_topics_in_muted_streams_policy?: 1 | 2 | 3 | 4;
+                    automatically_follow_topics_where_mentioned?: boolean;
+                    /** @enum {string} */
+                    resolved_topic_notice_auto_read_policy?: "always" | "except_followed" | "never";
+                    presence_enabled?: boolean;
+                    enter_sends?: boolean;
+                    send_private_typing_notifications?: boolean;
+                    send_stream_typing_notifications?: boolean;
+                    send_read_receipts?: boolean;
+                    allow_private_data_export?: boolean;
+                    /** @enum {integer} */
+                    email_address_visibility?: 1 | 2 | 3 | 4 | 5;
+                    web_navigate_to_sent_message?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UpdateSettingsResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "get-streams": {
+        parameters: {
+            query?: {
+                include_public?: boolean;
+                include_web_public?: boolean;
+                include_subscribed?: boolean;
+                exclude_archived?: boolean;
+                include_all_active?: boolean;
+                include_all?: boolean;
+                include_default?: boolean;
+                include_owner_subscribed?: boolean;
+                include_can_access_content?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetStreamsResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "get-stream-by-id": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stream_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetStreamByIdResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvalidChannelError"] & unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "archive-stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stream_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ArchiveStreamResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvalidChannelError"] & unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "update-stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stream_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    description?: string;
+                    new_name?: string;
+                    is_private?: boolean;
+                    is_web_public?: boolean;
+                    history_public_to_subscribers?: boolean;
+                    is_default_stream?: boolean;
+                    message_retention_days?: components["schemas"]["MessageRetentionDays"];
+                    default_push_notifications?: components["schemas"]["DefaultPushNotifications"];
+                    is_archived?: boolean;
+                    folder_id?: number | null;
+                    topics_policy?: components["schemas"]["TopicsPolicy"];
+                    can_add_subscribers_group?: unknown & components["schemas"]["GroupSettingValueUpdate"];
+                    can_remove_subscribers_group?: unknown & components["schemas"]["GroupSettingValueUpdate"];
+                    can_administer_channel_group?: unknown & components["schemas"]["GroupSettingValueUpdate"];
+                    can_delete_any_message_group?: unknown & components["schemas"]["GroupSettingValueUpdate"];
+                    can_delete_own_message_group?: unknown & components["schemas"]["GroupSettingValueUpdate"];
+                    can_move_messages_out_of_channel_group?: unknown & components["schemas"]["GroupSettingValueUpdate"];
+                    can_move_messages_within_channel_group?: unknown & components["schemas"]["GroupSettingValueUpdate"];
+                    can_send_message_group?: unknown & components["schemas"]["GroupSettingValueUpdate"];
+                    can_subscribe_group?: unknown & components["schemas"]["GroupSettingValueUpdate"];
+                    can_resolve_topics_group?: unknown & components["schemas"]["GroupSettingValueUpdate"];
+                    can_create_topic_group?: unknown & components["schemas"]["GroupSettingValueUpdate"];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UpdateStreamResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": (components["schemas"]["InvalidChannelError"] & unknown) | (components["schemas"]["CodedError"] & unknown) | (components["schemas"]["CodedError"] & unknown);
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "delete-topic": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stream_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    topic_name: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeleteTopicResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodedError"] & unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "get-subscribers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stream_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetSubscribersResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvalidChannelError"] & unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "check-thumbnail-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                realm_id_str: number;
+                filename: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckThumbnailStatusResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "set-typing-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    /**
+                     * @default direct
+                     * @enum {string}
+                     */
+                    type?: "direct" | "stream" | "channel";
+                    /** @enum {string} */
+                    op: "start" | "stop";
+                    to?: number[];
+                    stream_id?: number;
+                    topic?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SetTypingStatusResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodedError"] & unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "get-user-groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    /** @default false */
+                    include_deactivated_groups?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetUserGroupsResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "create-user-group": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    name: string;
+                    description: string;
+                    members: number[];
+                    subgroups?: number[];
+                    can_add_members_group?: unknown & components["schemas"]["GroupSettingValue"];
+                    can_join_group?: unknown & components["schemas"]["GroupSettingValue"];
+                    can_leave_group?: unknown & components["schemas"]["GroupSettingValue"];
+                    can_manage_group?: unknown & components["schemas"]["GroupSettingValue"];
+                    can_mention_group?: unknown & components["schemas"]["GroupSettingValue"];
+                    can_remove_members_group?: unknown & components["schemas"]["GroupSettingValue"];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreateUserGroupResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodedError"] & unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "update-user-group": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_group_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    name?: string;
+                    description?: string;
+                    can_add_members_group?: unknown & components["schemas"]["GroupSettingValueUpdate"];
+                    can_join_group?: unknown & components["schemas"]["GroupSettingValueUpdate"];
+                    can_leave_group?: unknown & components["schemas"]["GroupSettingValueUpdate"];
+                    can_manage_group?: unknown & components["schemas"]["GroupSettingValueUpdate"];
+                    can_mention_group?: unknown & components["schemas"]["GroupSettingValueUpdate"];
+                    can_remove_members_group?: unknown & components["schemas"]["GroupSettingValueUpdate"];
+                    deactivated?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UpdateUserGroupResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodedError"] & unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "deactivate-user-group": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_group_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeactivateUserGroupResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": (components["schemas"]["CodedError"] & unknown) | (components["schemas"]["CodedError"] & unknown);
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "get-user-group-members": {
+        parameters: {
+            query?: {
+                direct_member_only?: boolean;
+            };
+            header?: never;
+            path: {
+                user_group_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetUserGroupMembersResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "update-user-group-members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_group_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    delete?: number[];
+                    add?: number[];
+                    delete_subgroups?: number[];
+                    add_subgroups?: number[];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UpdateUserGroupMembersResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "get-is-user-group-member": {
+        parameters: {
+            query?: {
+                direct_member_only?: boolean;
+            };
+            header?: never;
+            path: {
+                user_group_id: number;
+                user_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetIsUserGroupMemberResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "get-user-group-subgroups": {
+        parameters: {
+            query?: {
+                direct_subgroup_only?: boolean;
+            };
+            header?: never;
+            path: {
+                user_group_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetUserGroupSubgroupsResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "update-user-group-subgroups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_group_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    delete?: number[];
+                    add?: number[];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UpdateUserGroupSubgroupsResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "update-user-topic": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    stream_id: number;
+                    topic: string;
+                    /** @enum {integer} */
+                    visibility_policy: 0 | 1 | 2 | 3;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UpdateUserTopicResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "upload-file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    filename?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UploadFileResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "get-file-temporary-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                realm_id_str: number;
+                filename: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetFileTemporaryUrlResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "get-users": {
+        parameters: {
+            query?: {
+                client_gravatar?: boolean;
+                include_custom_profile_fields?: boolean;
+                user_ids?: number[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetUsersResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "create-user": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    email: string;
+                    password: string;
+                    full_name: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreateUserResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodedError"] & unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "get-own-user": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetOwnUserResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "deactivate-own-user": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeactivateOwnUserResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodedErrorBase"] & {
+                        result?: unknown;
+                        msg?: unknown;
+                        code?: unknown;
+                        entity: string;
+                        is_last_owner: boolean;
+                    };
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "get-alert-words": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetAlertWordsResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "add-alert-words": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    alert_words: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AddAlertWordsResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodedError"] & unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "remove-alert-words": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    alert_words: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RemoveAlertWordsResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "regenerate-api-key": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegenerateApiKeyResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "upload-avatar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UploadAvatarResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": (components["schemas"]["CodedError"] & unknown) | (components["schemas"]["CodedError"] & unknown) | (components["schemas"]["CodedError"] & unknown) | (components["schemas"]["CodedError"] & unknown);
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "delete-avatar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeleteAvatarResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodedError"] & unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "mute-user": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                muted_user_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MuteUserResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": (components["schemas"]["CodedError"] & unknown) | (components["schemas"]["CodedError"] & unknown) | (components["schemas"]["CodedError"] & unknown);
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "unmute-user": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                muted_user_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnmuteUserResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": (components["schemas"]["CodedError"] & unknown) | (components["schemas"]["CodedError"] & unknown);
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "update-presence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    last_update_id?: number;
+                    history_limit_days?: number;
+                    /** @default false */
+                    new_user_input?: boolean;
+                    /** @default false */
+                    ping_only?: boolean;
+                    /** @default false */
+                    slim_presence?: boolean;
+                    /** @enum {string} */
+                    status: "idle" | "active";
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UpdatePresenceResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "remove-profile-data": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    data: number[];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RemoveProfileDataResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": (components["schemas"]["CodedError"] & unknown) | (components["schemas"]["CodedError"] & unknown);
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "update-profile-data": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    data: components["schemas"]["ProfileDataUpdate"][];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UpdateProfileDataResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": (components["schemas"]["CodedError"] & unknown) | (components["schemas"]["CodedError"] & unknown);
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "update-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    status_text?: string;
+                    away?: boolean;
+                    emoji_name?: string;
+                    emoji_code?: string;
+                    reaction_type?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UpdateStatusResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": (components["schemas"]["CodedError"] & unknown) | (components["schemas"]["CodedError"] & unknown) | (components["schemas"]["CodedError"] & unknown) | (components["schemas"]["CodedError"] & unknown) | (components["schemas"]["CodedError"] & unknown) | (components["schemas"]["CodedError"] & unknown);
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "get-subscriptions": {
+        parameters: {
+            query?: {
+                include_subscribers?: "true" | "false" | "partial";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetSubscriptionsResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    subscribe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    subscriptions: {
+                        name: string;
+                        description?: string;
+                        color?: string;
+                    }[];
+                    principals?: components["schemas"]["Principals"];
+                    /** @default true */
+                    authorization_errors_fatal?: boolean;
+                    /** @default false */
+                    announce?: boolean;
+                    /** @default false */
+                    invite_only?: boolean;
+                    /** @default false */
+                    is_web_public?: boolean;
+                    /** @default false */
+                    is_default_stream?: boolean;
+                    history_public_to_subscribers?: components["schemas"]["HistoryPublicToSubscribers"];
+                    message_retention_days?: components["schemas"]["MessageRetentionDays"];
+                    default_push_notifications?: components["schemas"]["DefaultPushNotifications"];
+                    topics_policy?: components["schemas"]["TopicsPolicy"];
+                    can_add_subscribers_group?: components["schemas"]["ChannelCanAddSubscribersGroup"];
+                    can_remove_subscribers_group?: components["schemas"]["CanRemoveSubscribersGroup"];
+                    can_administer_channel_group?: components["schemas"]["CanAdministerChannelGroup"];
+                    can_delete_any_message_group?: components["schemas"]["CanDeleteAnyMessageGroup"];
+                    can_delete_own_message_group?: components["schemas"]["CanDeleteOwnMessageGroup"];
+                    can_move_messages_out_of_channel_group?: components["schemas"]["CanMoveMessagesOutOfChannelGroup"];
+                    can_move_messages_within_channel_group?: components["schemas"]["CanMoveMessagesWithinChannelGroup"];
+                    can_send_message_group?: components["schemas"]["CanSendMessageGroup"];
+                    can_subscribe_group?: components["schemas"]["CanSubscribeGroup"];
+                    can_resolve_topics_group?: components["schemas"]["CanResolveTopicsGroup"];
+                    can_create_topic_group?: components["schemas"]["CanCreateTopicGroup"];
+                    folder_id?: number;
+                    send_new_subscription_messages?: components["schemas"]["SendNewSubscriptionMessages"];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubscribeResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodedError"] & unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    unsubscribe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    subscriptions: string[];
+                    principals?: components["schemas"]["Principals"];
+                    /** @default true */
+                    send_messages_to_removed_subscribers?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnsubscribeResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NonExistingChannelNameError"] & unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "mute-topic": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    stream_id?: number;
+                    stream?: string;
+                    topic: string;
+                    /** @enum {string} */
+                    op: "add" | "remove";
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MuteTopicResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "update-subscription-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    subscription_data: {
+                        stream_id: number;
+                        property: components["schemas"]["SubscriptionProperty"];
+                        value: components["schemas"]["SubscriptionPropertyValue"];
+                    }[];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UpdateSubscriptionSettingsResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "update-subscription-property": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stream_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    property: components["schemas"]["SubscriptionProperty"];
+                    value: components["schemas"]["SubscriptionPropertyValue"];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UpdateSubscriptionPropertyResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "get-stream-topics": {
+        parameters: {
+            query?: {
+                allow_empty_topic_name?: boolean;
+            };
+            header?: never;
+            path: {
+                stream_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetStreamTopicsResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvalidChannelError"] & unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "get-user-by-email": {
+        parameters: {
+            query?: {
+                client_gravatar?: boolean;
+                include_custom_profile_fields?: boolean;
+            };
+            header?: never;
+            path: {
+                email: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetUserByEmailResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "update-user-by-email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                email: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: components["requestBodies"]["UpdateUser"];
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UpdateUserByEmailResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodedError"] & unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "get-user-presence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id_or_email: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetUserPresenceResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "get-user": {
+        parameters: {
+            query?: {
+                client_gravatar?: boolean;
+                include_custom_profile_fields?: boolean;
+            };
+            header?: never;
+            path: {
+                user_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetUserResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "deactivate-user": {
+        parameters: {
+            query?: {
+                actions?: {
+                    delete_profile?: boolean;
+                    delete_public_channel_messages?: boolean;
+                    delete_private_channel_messages?: boolean;
+                    delete_direct_messages?: boolean;
+                };
+            };
+            header?: never;
+            path: {
+                user_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    deactivation_notification_comment?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeactivateUserResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodedError"] & unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "update-user": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: components["requestBodies"]["UpdateUser"];
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UpdateUserResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodedError"] & unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "get-user-channels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetUserChannelsResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "reactivate-user": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReactivateUserResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "get-user-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetUserStatusResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodedError"] & unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "update-status-for-user": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    status_text?: string;
+                    emoji_name?: string;
+                    emoji_code?: string;
+                    reaction_type?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UpdateStatusForUserResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": (components["schemas"]["CodedError"] & unknown) | (components["schemas"]["CodedError"] & unknown) | (components["schemas"]["CodedError"] & unknown) | (components["schemas"]["CodedError"] & unknown) | (components["schemas"]["CodedError"] & unknown) | (components["schemas"]["CodedError"] & unknown) | (components["schemas"]["CodedError"] & unknown);
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "get-subscription-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: number;
+                stream_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetSubscriptionStatusResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
     getEmailSettings: {
         parameters: {
             query?: never;

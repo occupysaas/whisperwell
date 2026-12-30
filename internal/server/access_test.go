@@ -42,6 +42,9 @@ func TestWhoMayUseOperations(t *testing.T) {
 	stranger := s.anonymous()
 	seen := 0
 	for path, methods := range contract.Paths {
+		if !strings.HasPrefix(path, "/whisperwell/") {
+			continue // TestZulipAccess checks these
+		}
 		for method := range methods {
 			op := strings.ToUpper(method) + " " + path
 			if slices.Contains(open, op) {

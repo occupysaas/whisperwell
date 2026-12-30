@@ -220,7 +220,7 @@ func run(ctx context.Context, ready func(address string)) error {
 	defer db.Close()
 	stored := &files.Service{DB: db, Store: bucket, KeepDays: keep}
 	handler, err := server.New(server.Config{
-		App: web.Dist(), DB: db, URL: site, Mail: sender, OIDC: providers, S3: bucket, Proxies: proxies,
+		App: web.Dist(), DB: db, URL: site, Mail: sender, OIDC: providers, S3: bucket, Proxies: proxies, Version: version,
 	})
 	if err != nil {
 		return err

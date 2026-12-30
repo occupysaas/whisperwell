@@ -1,0 +1,4370 @@
+[
+  {
+    "id": "fetch-api-key",
+    "method": "POST",
+    "path": "/fetch_api_key",
+    "who": "anyone",
+    "browser": true,
+    "items": [
+      "U2"
+    ],
+    "fields": {
+      "username": {
+        "in": "form",
+        "types": [
+          "string"
+        ],
+        "required": true
+      },
+      "password": {
+        "in": "form",
+        "types": [
+          "string"
+        ],
+        "required": true
+      }
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/jwt/fetch_api_key",
+    "leftOut": true
+  },
+  {
+    "method": "POST",
+    "path": "/dev_fetch_api_key",
+    "leftOut": true
+  },
+  {
+    "method": "GET",
+    "path": "/dev_list_users",
+    "leftOut": true
+  },
+  {
+    "id": "get-events",
+    "method": "GET",
+    "path": "/events",
+    "who": "both",
+    "items": [
+      "M4"
+    ],
+    "fields": {
+      "queue_id": {
+        "in": "query",
+        "types": [
+          "string"
+        ],
+        "required": true
+      },
+      "last_event_id": {
+        "in": "query",
+        "types": [
+          "integer"
+        ]
+      },
+      "dont_block": {
+        "in": "query",
+        "types": [
+          "boolean"
+        ]
+      }
+    }
+  },
+  {
+    "id": "delete-queue",
+    "method": "DELETE",
+    "path": "/events",
+    "who": "both",
+    "items": [
+      "M4"
+    ],
+    "fields": {
+      "queue_id": {
+        "in": "form",
+        "types": [
+          "string"
+        ],
+        "required": true
+      }
+    }
+  },
+  {
+    "id": "get-stream-id",
+    "method": "GET",
+    "path": "/get_stream_id",
+    "who": "both",
+    "items": [
+      "M1"
+    ],
+    "fields": {
+      "stream": {
+        "in": "query",
+        "types": [
+          "string"
+        ],
+        "required": true
+      }
+    }
+  },
+  {
+    "id": "mark-all-as-read",
+    "method": "POST",
+    "path": "/mark_all_as_read",
+    "who": "both",
+    "items": [
+      "M5"
+    ]
+  },
+  {
+    "id": "mark-stream-as-read",
+    "method": "POST",
+    "path": "/mark_stream_as_read",
+    "who": "both",
+    "items": [
+      "M5"
+    ],
+    "fields": {
+      "stream_id": {
+        "in": "form",
+        "types": [
+          "integer"
+        ],
+        "json": true,
+        "required": true
+      }
+    }
+  },
+  {
+    "id": "mark-topic-as-read",
+    "method": "POST",
+    "path": "/mark_topic_as_read",
+    "who": "both",
+    "items": [
+      "M5"
+    ],
+    "fields": {
+      "stream_id": {
+        "in": "form",
+        "types": [
+          "integer"
+        ],
+        "json": true,
+        "required": true
+      },
+      "topic_name": {
+        "in": "form",
+        "types": [
+          "string"
+        ],
+        "required": true
+      }
+    }
+  },
+  {
+    "id": "get-attachments",
+    "method": "GET",
+    "path": "/attachments",
+    "who": "both",
+    "items": [
+      "M8",
+      "W4"
+    ]
+  },
+  {
+    "id": "remove-attachment",
+    "method": "DELETE",
+    "path": "/attachments/{attachment_id}",
+    "who": "both",
+    "items": [
+      "M8"
+    ],
+    "numbers": [
+      "attachment_id"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/bot_storage",
+    "leftOut": true
+  },
+  {
+    "method": "PUT",
+    "path": "/bot_storage",
+    "leftOut": true
+  },
+  {
+    "method": "DELETE",
+    "path": "/bot_storage",
+    "leftOut": true
+  },
+  {
+    "method": "GET",
+    "path": "/drafts",
+    "leftOut": true
+  },
+  {
+    "method": "POST",
+    "path": "/drafts",
+    "leftOut": true
+  },
+  {
+    "method": "PATCH",
+    "path": "/drafts/{draft_id}",
+    "leftOut": true,
+    "numbers": [
+      "draft_id"
+    ]
+  },
+  {
+    "method": "DELETE",
+    "path": "/drafts/{draft_id}",
+    "leftOut": true,
+    "numbers": [
+      "draft_id"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/navigation_views",
+    "leftOut": true
+  },
+  {
+    "method": "POST",
+    "path": "/navigation_views",
+    "leftOut": true
+  },
+  {
+    "method": "PATCH",
+    "path": "/navigation_views/{fragment}",
+    "leftOut": true
+  },
+  {
+    "method": "DELETE",
+    "path": "/navigation_views/{fragment}",
+    "leftOut": true
+  },
+  {
+    "method": "GET",
+    "path": "/saved_snippets",
+    "leftOut": true
+  },
+  {
+    "method": "POST",
+    "path": "/saved_snippets",
+    "leftOut": true
+  },
+  {
+    "method": "PATCH",
+    "path": "/saved_snippets/{saved_snippet_id}",
+    "leftOut": true,
+    "numbers": [
+      "saved_snippet_id"
+    ]
+  },
+  {
+    "method": "DELETE",
+    "path": "/saved_snippets/{saved_snippet_id}",
+    "leftOut": true,
+    "numbers": [
+      "saved_snippet_id"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/reminders",
+    "leftOut": true
+  },
+  {
+    "method": "POST",
+    "path": "/reminders",
+    "leftOut": true
+  },
+  {
+    "method": "DELETE",
+    "path": "/reminders/{reminder_id}",
+    "leftOut": true,
+    "numbers": [
+      "reminder_id"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/scheduled_messages",
+    "leftOut": true
+  },
+  {
+    "method": "POST",
+    "path": "/scheduled_messages",
+    "leftOut": true
+  },
+  {
+    "method": "PATCH",
+    "path": "/scheduled_messages/{scheduled_message_id}",
+    "leftOut": true,
+    "numbers": [
+      "scheduled_message_id"
+    ]
+  },
+  {
+    "method": "DELETE",
+    "path": "/scheduled_messages/{scheduled_message_id}",
+    "leftOut": true,
+    "numbers": [
+      "scheduled_message_id"
+    ]
+  },
+  {
+    "id": "add-default-stream",
+    "method": "POST",
+    "path": "/default_streams",
+    "who": "both",
+    "items": [
+      "M1"
+    ],
+    "fields": {
+      "stream_id": {
+        "in": "form",
+        "types": [
+          "integer"
+        ],
+        "json": true,
+        "required": true
+      }
+    }
+  },
+  {
+    "id": "remove-default-stream",
+    "method": "DELETE",
+    "path": "/default_streams",
+    "who": "both",
+    "items": [
+      "M1"
+    ],
+    "fields": {
+      "stream_id": {
+        "in": "form",
+        "types": [
+          "integer"
+        ],
+        "json": true,
+        "required": true
+      }
+    }
+  },
+  {
+    "id": "get-messages",
+    "method": "GET",
+    "path": "/messages",
+    "who": "both",
+    "items": [
+      "M2",
+      "M7"
+    ],
+    "fields": {
+      "anchor": {
+        "in": "query",
+        "types": [
+          "string"
+        ]
+      },
+      "include_anchor": {
+        "in": "query",
+        "types": [
+          "boolean"
+        ]
+      },
+      "anchor_date": {
+        "in": "query",
+        "types": [
+          "string"
+        ]
+      },
+      "num_before": {
+        "in": "query",
+        "types": [
+          "integer"
+        ]
+      },
+      "num_after": {
+        "in": "query",
+        "types": [
+          "integer"
+        ]
+      },
+      "narrow": {
+        "in": "query",
+        "types": [
+          "array"
+        ],
+        "json": true
+      },
+      "client_gravatar": {
+        "in": "query",
+        "types": [
+          "boolean"
+        ]
+      },
+      "apply_markdown": {
+        "in": "query",
+        "types": [
+          "boolean"
+        ]
+      },
+      "use_first_unread_anchor": {
+        "in": "query",
+        "types": [
+          "boolean"
+        ]
+      },
+      "message_ids": {
+        "in": "query",
+        "types": [
+          "array"
+        ],
+        "json": true
+      },
+      "allow_empty_topic_name": {
+        "in": "query",
+        "types": [
+          "boolean"
+        ]
+      }
+    }
+  },
+  {
+    "id": "send-message",
+    "method": "POST",
+    "path": "/messages",
+    "who": "both",
+    "items": [
+      "M2"
+    ],
+    "fields": {
+      "type": {
+        "in": "form",
+        "types": [
+          "string"
+        ],
+        "required": true
+      },
+      "to": {
+        "in": "form",
+        "types": [
+          "array",
+          "integer",
+          "string"
+        ],
+        "json": true,
+        "required": true
+      },
+      "content": {
+        "in": "form",
+        "types": [
+          "string"
+        ],
+        "required": true
+      },
+      "topic": {
+        "in": "form",
+        "types": [
+          "string"
+        ]
+      },
+      "queue_id": {
+        "in": "form",
+        "types": [
+          "string"
+        ]
+      },
+      "local_id": {
+        "in": "form",
+        "types": [
+          "string"
+        ]
+      },
+      "read_by_sender": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      }
+    }
+  },
+  {
+    "id": "get-message-history",
+    "method": "GET",
+    "path": "/messages/{message_id}/history",
+    "who": "both",
+    "items": [
+      "M6"
+    ],
+    "numbers": [
+      "message_id"
+    ],
+    "fields": {
+      "allow_empty_topic_name": {
+        "in": "query",
+        "types": [
+          "boolean"
+        ]
+      }
+    }
+  },
+  {
+    "id": "update-message-flags",
+    "method": "POST",
+    "path": "/messages/flags",
+    "who": "both",
+    "items": [
+      "M5"
+    ],
+    "fields": {
+      "messages": {
+        "in": "form",
+        "types": [
+          "array"
+        ],
+        "json": true,
+        "required": true
+      },
+      "op": {
+        "in": "form",
+        "types": [
+          "string"
+        ],
+        "required": true
+      },
+      "flag": {
+        "in": "form",
+        "types": [
+          "string"
+        ],
+        "required": true
+      }
+    }
+  },
+  {
+    "id": "update-message-flags-for-narrow",
+    "method": "POST",
+    "path": "/messages/flags/narrow",
+    "who": "both",
+    "items": [
+      "M5"
+    ],
+    "fields": {
+      "anchor": {
+        "in": "form",
+        "types": [],
+        "required": true
+      },
+      "include_anchor": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "num_before": {
+        "in": "form",
+        "types": [
+          "integer"
+        ],
+        "json": true,
+        "required": true
+      },
+      "num_after": {
+        "in": "form",
+        "types": [
+          "integer"
+        ],
+        "json": true,
+        "required": true
+      },
+      "narrow": {
+        "in": "form",
+        "types": [
+          "array"
+        ],
+        "json": true,
+        "required": true
+      },
+      "op": {
+        "in": "form",
+        "types": [
+          "string"
+        ],
+        "required": true
+      },
+      "flag": {
+        "in": "form",
+        "types": [
+          "string"
+        ],
+        "required": true
+      }
+    }
+  },
+  {
+    "id": "render-message",
+    "method": "POST",
+    "path": "/messages/render",
+    "who": "both",
+    "items": [
+      "M3",
+      "W2"
+    ],
+    "fields": {
+      "content": {
+        "in": "form",
+        "types": [
+          "string"
+        ],
+        "required": true
+      },
+      "populate_url_embed_data": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      }
+    }
+  },
+  {
+    "id": "add-reaction",
+    "method": "POST",
+    "path": "/messages/{message_id}/reactions",
+    "who": "both",
+    "items": [
+      "M8"
+    ],
+    "numbers": [
+      "message_id"
+    ],
+    "fields": {
+      "emoji_name": {
+        "in": "form",
+        "types": [
+          "string"
+        ],
+        "required": true
+      },
+      "emoji_code": {
+        "in": "form",
+        "types": [
+          "string"
+        ]
+      },
+      "reaction_type": {
+        "in": "form",
+        "types": [
+          "string"
+        ]
+      }
+    }
+  },
+  {
+    "id": "remove-reaction",
+    "method": "DELETE",
+    "path": "/messages/{message_id}/reactions",
+    "who": "both",
+    "items": [
+      "M8"
+    ],
+    "numbers": [
+      "message_id"
+    ],
+    "fields": {
+      "emoji_name": {
+        "in": "form",
+        "types": [
+          "string"
+        ]
+      },
+      "emoji_code": {
+        "in": "form",
+        "types": [
+          "string"
+        ]
+      },
+      "reaction_type": {
+        "in": "form",
+        "types": [
+          "string"
+        ]
+      }
+    }
+  },
+  {
+    "id": "get-read-receipts",
+    "method": "GET",
+    "path": "/messages/{message_id}/read_receipts",
+    "who": "both",
+    "items": [
+      "M5"
+    ],
+    "numbers": [
+      "message_id"
+    ]
+  },
+  {
+    "id": "check-messages-match-narrow",
+    "method": "GET",
+    "path": "/messages/matches_narrow",
+    "who": "both",
+    "items": [
+      "M7"
+    ],
+    "fields": {
+      "msg_ids": {
+        "in": "query",
+        "types": [
+          "array"
+        ],
+        "json": true,
+        "required": true
+      },
+      "narrow": {
+        "in": "query",
+        "types": [
+          "array"
+        ],
+        "json": true,
+        "required": true
+      }
+    }
+  },
+  {
+    "id": "get-message",
+    "method": "GET",
+    "path": "/messages/{message_id}",
+    "who": "both",
+    "items": [
+      "M2"
+    ],
+    "numbers": [
+      "message_id"
+    ],
+    "fields": {
+      "apply_markdown": {
+        "in": "query",
+        "types": [
+          "boolean"
+        ]
+      },
+      "allow_empty_topic_name": {
+        "in": "query",
+        "types": [
+          "boolean"
+        ]
+      }
+    }
+  },
+  {
+    "id": "update-message",
+    "method": "PATCH",
+    "path": "/messages/{message_id}",
+    "who": "both",
+    "items": [
+      "M6"
+    ],
+    "numbers": [
+      "message_id"
+    ],
+    "fields": {
+      "topic": {
+        "in": "form",
+        "types": [
+          "string"
+        ]
+      },
+      "propagate_mode": {
+        "in": "form",
+        "types": [
+          "string"
+        ]
+      },
+      "send_notification_to_old_thread": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "send_notification_to_new_thread": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "content": {
+        "in": "form",
+        "types": [
+          "string"
+        ]
+      },
+      "prev_content_sha256": {
+        "in": "form",
+        "types": [
+          "string"
+        ]
+      },
+      "stream_id": {
+        "in": "form",
+        "types": [
+          "integer"
+        ],
+        "json": true
+      }
+    }
+  },
+  {
+    "id": "delete-message",
+    "method": "DELETE",
+    "path": "/messages/{message_id}",
+    "who": "both",
+    "items": [
+      "M6"
+    ],
+    "numbers": [
+      "message_id"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/messages/{message_id}/report",
+    "leftOut": true,
+    "numbers": [
+      "message_id"
+    ]
+  },
+  {
+    "id": "upload-file",
+    "method": "POST",
+    "path": "/user_uploads",
+    "who": "both",
+    "items": [
+      "M8"
+    ],
+    "fields": {
+      "filename": {
+        "in": "multipart",
+        "types": [
+          "string"
+        ],
+        "file": true
+      }
+    }
+  },
+  {
+    "id": "check-thumbnail-status",
+    "method": "GET",
+    "path": "/thumbnail/status/{realm_id_str}/{filename}",
+    "who": "both",
+    "items": [
+      "M8"
+    ],
+    "numbers": [
+      "realm_id_str"
+    ]
+  },
+  {
+    "id": "get-file-temporary-url",
+    "method": "GET",
+    "path": "/user_uploads/{realm_id_str}/{filename}",
+    "who": "both",
+    "items": [
+      "M8"
+    ],
+    "numbers": [
+      "realm_id_str"
+    ]
+  },
+  {
+    "id": "get-users",
+    "method": "GET",
+    "path": "/users",
+    "who": "both",
+    "items": [
+      "U1"
+    ],
+    "fields": {
+      "client_gravatar": {
+        "in": "query",
+        "types": [
+          "boolean"
+        ]
+      },
+      "include_custom_profile_fields": {
+        "in": "query",
+        "types": [
+          "boolean"
+        ]
+      },
+      "user_ids": {
+        "in": "query",
+        "types": [
+          "array"
+        ],
+        "json": true
+      }
+    }
+  },
+  {
+    "id": "create-user",
+    "method": "POST",
+    "path": "/users",
+    "who": "both",
+    "items": [
+      "U1"
+    ],
+    "fields": {
+      "email": {
+        "in": "form",
+        "types": [
+          "string"
+        ],
+        "required": true
+      },
+      "password": {
+        "in": "form",
+        "types": [
+          "string"
+        ],
+        "required": true
+      },
+      "full_name": {
+        "in": "form",
+        "types": [
+          "string"
+        ],
+        "required": true
+      }
+    }
+  },
+  {
+    "id": "reactivate-user",
+    "method": "POST",
+    "path": "/users/{user_id}/reactivate",
+    "who": "both",
+    "items": [
+      "U1"
+    ],
+    "numbers": [
+      "user_id"
+    ]
+  },
+  {
+    "id": "update-status-for-user",
+    "method": "POST",
+    "path": "/users/{user_id}/status",
+    "who": "both",
+    "items": [
+      "U3"
+    ],
+    "numbers": [
+      "user_id"
+    ],
+    "fields": {
+      "status_text": {
+        "in": "form",
+        "types": [
+          "string"
+        ]
+      },
+      "emoji_name": {
+        "in": "form",
+        "types": [
+          "string"
+        ]
+      },
+      "emoji_code": {
+        "in": "form",
+        "types": [
+          "string"
+        ]
+      },
+      "reaction_type": {
+        "in": "form",
+        "types": [
+          "string"
+        ]
+      }
+    }
+  },
+  {
+    "id": "get-user-status",
+    "method": "GET",
+    "path": "/users/{user_id}/status",
+    "who": "both",
+    "items": [
+      "U3"
+    ],
+    "numbers": [
+      "user_id"
+    ]
+  },
+  {
+    "id": "get-user-presence",
+    "method": "GET",
+    "path": "/users/{user_id_or_email}/presence",
+    "who": "both",
+    "items": [
+      "U3"
+    ]
+  },
+  {
+    "id": "get-own-user",
+    "method": "GET",
+    "path": "/users/me",
+    "who": "both",
+    "items": [
+      "U1"
+    ]
+  },
+  {
+    "id": "deactivate-own-user",
+    "method": "DELETE",
+    "path": "/users/me",
+    "who": "both",
+    "items": [
+      "U1"
+    ]
+  },
+  {
+    "id": "regenerate-api-key",
+    "method": "POST",
+    "path": "/users/me/api_key/regenerate",
+    "who": "key",
+    "items": [
+      "U2"
+    ]
+  },
+  {
+    "id": "get-alert-words",
+    "method": "GET",
+    "path": "/users/me/alert_words",
+    "who": "both",
+    "items": [
+      "N1"
+    ]
+  },
+  {
+    "id": "add-alert-words",
+    "method": "POST",
+    "path": "/users/me/alert_words",
+    "who": "both",
+    "items": [
+      "N1"
+    ],
+    "fields": {
+      "alert_words": {
+        "in": "form",
+        "types": [
+          "array"
+        ],
+        "json": true,
+        "required": true
+      }
+    }
+  },
+  {
+    "id": "remove-alert-words",
+    "method": "DELETE",
+    "path": "/users/me/alert_words",
+    "who": "both",
+    "items": [
+      "N1"
+    ],
+    "fields": {
+      "alert_words": {
+        "in": "form",
+        "types": [
+          "array"
+        ],
+        "json": true,
+        "required": true
+      }
+    }
+  },
+  {
+    "id": "update-presence",
+    "method": "POST",
+    "path": "/users/me/presence",
+    "who": "both",
+    "items": [
+      "U3"
+    ],
+    "fields": {
+      "last_update_id": {
+        "in": "form",
+        "types": [
+          "integer"
+        ]
+      },
+      "history_limit_days": {
+        "in": "form",
+        "types": [
+          "integer"
+        ]
+      },
+      "new_user_input": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ]
+      },
+      "ping_only": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ]
+      },
+      "slim_presence": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ]
+      },
+      "status": {
+        "in": "form",
+        "types": [
+          "string"
+        ],
+        "required": true
+      }
+    }
+  },
+  {
+    "id": "update-profile-data",
+    "method": "PATCH",
+    "path": "/users/me/profile_data",
+    "who": "both",
+    "items": [
+      "U3"
+    ],
+    "fields": {
+      "data": {
+        "in": "form",
+        "types": [
+          "array"
+        ],
+        "json": true,
+        "required": true
+      }
+    }
+  },
+  {
+    "id": "remove-profile-data",
+    "method": "DELETE",
+    "path": "/users/me/profile_data",
+    "who": "both",
+    "items": [
+      "U3"
+    ],
+    "fields": {
+      "data": {
+        "in": "form",
+        "types": [
+          "array"
+        ],
+        "json": true,
+        "required": true
+      }
+    }
+  },
+  {
+    "id": "update-status",
+    "method": "POST",
+    "path": "/users/me/status",
+    "who": "both",
+    "items": [
+      "U3"
+    ],
+    "fields": {
+      "status_text": {
+        "in": "form",
+        "types": [
+          "string"
+        ]
+      },
+      "away": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "emoji_name": {
+        "in": "form",
+        "types": [
+          "string"
+        ]
+      },
+      "emoji_code": {
+        "in": "form",
+        "types": [
+          "string"
+        ]
+      },
+      "reaction_type": {
+        "in": "form",
+        "types": [
+          "string"
+        ]
+      }
+    }
+  },
+  {
+    "id": "get-stream-topics",
+    "method": "GET",
+    "path": "/users/me/{stream_id}/topics",
+    "who": "both",
+    "items": [
+      "M2"
+    ],
+    "numbers": [
+      "stream_id"
+    ],
+    "fields": {
+      "allow_empty_topic_name": {
+        "in": "query",
+        "types": [
+          "boolean"
+        ]
+      }
+    }
+  },
+  {
+    "id": "get-subscriptions",
+    "method": "GET",
+    "path": "/users/me/subscriptions",
+    "who": "both",
+    "items": [
+      "M1"
+    ],
+    "fields": {
+      "include_subscribers": {
+        "in": "query",
+        "types": [
+          "string"
+        ]
+      }
+    }
+  },
+  {
+    "id": "subscribe",
+    "method": "POST",
+    "path": "/users/me/subscriptions",
+    "who": "both",
+    "items": [
+      "M1"
+    ],
+    "fields": {
+      "subscriptions": {
+        "in": "form",
+        "types": [
+          "array"
+        ],
+        "json": true,
+        "required": true
+      },
+      "principals": {
+        "in": "form",
+        "types": [
+          "array"
+        ],
+        "json": true
+      },
+      "authorization_errors_fatal": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "announce": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "invite_only": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "is_web_public": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "is_default_stream": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "history_public_to_subscribers": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "message_retention_days": {
+        "in": "form",
+        "types": [
+          "integer",
+          "string"
+        ]
+      },
+      "default_push_notifications": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "topics_policy": {
+        "in": "form",
+        "types": [
+          "string"
+        ],
+        "json": true
+      },
+      "can_add_subscribers_group": {
+        "in": "form",
+        "types": [],
+        "json": true
+      },
+      "can_remove_subscribers_group": {
+        "in": "form",
+        "types": [],
+        "json": true
+      },
+      "can_administer_channel_group": {
+        "in": "form",
+        "types": [],
+        "json": true
+      },
+      "can_delete_any_message_group": {
+        "in": "form",
+        "types": [],
+        "json": true
+      },
+      "can_delete_own_message_group": {
+        "in": "form",
+        "types": [],
+        "json": true
+      },
+      "can_move_messages_out_of_channel_group": {
+        "in": "form",
+        "types": [],
+        "json": true
+      },
+      "can_move_messages_within_channel_group": {
+        "in": "form",
+        "types": [],
+        "json": true
+      },
+      "can_send_message_group": {
+        "in": "form",
+        "types": [],
+        "json": true
+      },
+      "can_subscribe_group": {
+        "in": "form",
+        "types": [],
+        "json": true
+      },
+      "can_resolve_topics_group": {
+        "in": "form",
+        "types": [],
+        "json": true
+      },
+      "can_create_topic_group": {
+        "in": "form",
+        "types": [],
+        "json": true
+      },
+      "folder_id": {
+        "in": "form",
+        "types": [
+          "integer"
+        ],
+        "json": true
+      },
+      "send_new_subscription_messages": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ]
+      }
+    }
+  },
+  {
+    "id": "unsubscribe",
+    "method": "DELETE",
+    "path": "/users/me/subscriptions",
+    "who": "both",
+    "items": [
+      "M1"
+    ],
+    "fields": {
+      "subscriptions": {
+        "in": "form",
+        "types": [
+          "array"
+        ],
+        "json": true,
+        "required": true
+      },
+      "principals": {
+        "in": "form",
+        "types": [
+          "array"
+        ],
+        "json": true
+      },
+      "send_messages_to_removed_subscribers": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      }
+    }
+  },
+  {
+    "id": "mute-topic",
+    "method": "PATCH",
+    "path": "/users/me/subscriptions/muted_topics",
+    "who": "both",
+    "items": [
+      "M5"
+    ],
+    "fields": {
+      "stream_id": {
+        "in": "form",
+        "types": [
+          "integer"
+        ],
+        "json": true
+      },
+      "stream": {
+        "in": "form",
+        "types": [
+          "string"
+        ]
+      },
+      "topic": {
+        "in": "form",
+        "types": [
+          "string"
+        ],
+        "required": true
+      },
+      "op": {
+        "in": "form",
+        "types": [
+          "string"
+        ],
+        "required": true
+      }
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/mobile_push/test_notification",
+    "leftOut": true
+  },
+  {
+    "method": "POST",
+    "path": "/mobile_push/e2ee/test_notification",
+    "leftOut": true
+  },
+  {
+    "method": "POST",
+    "path": "/mobile_push/register",
+    "leftOut": true
+  },
+  {
+    "method": "POST",
+    "path": "/remotes/push/e2ee/register",
+    "leftOut": true
+  },
+  {
+    "method": "POST",
+    "path": "/register_client_device",
+    "leftOut": true
+  },
+  {
+    "method": "POST",
+    "path": "/remove_client_device",
+    "leftOut": true
+  },
+  {
+    "id": "update-user-topic",
+    "method": "POST",
+    "path": "/user_topics",
+    "who": "both",
+    "items": [
+      "M5"
+    ],
+    "fields": {
+      "stream_id": {
+        "in": "form",
+        "types": [
+          "integer"
+        ],
+        "json": true,
+        "required": true
+      },
+      "topic": {
+        "in": "form",
+        "types": [
+          "string"
+        ],
+        "required": true
+      },
+      "visibility_policy": {
+        "in": "form",
+        "types": [
+          "integer"
+        ],
+        "json": true,
+        "required": true
+      }
+    }
+  },
+  {
+    "id": "mute-user",
+    "method": "POST",
+    "path": "/users/me/muted_users/{muted_user_id}",
+    "who": "both",
+    "items": [
+      "U3"
+    ],
+    "numbers": [
+      "muted_user_id"
+    ]
+  },
+  {
+    "id": "unmute-user",
+    "method": "DELETE",
+    "path": "/users/me/muted_users/{muted_user_id}",
+    "who": "both",
+    "items": [
+      "U3"
+    ],
+    "numbers": [
+      "muted_user_id"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/users/me/apns_device_token",
+    "leftOut": true
+  },
+  {
+    "method": "DELETE",
+    "path": "/users/me/apns_device_token",
+    "leftOut": true
+  },
+  {
+    "method": "POST",
+    "path": "/users/me/android_gcm_reg_id",
+    "leftOut": true
+  },
+  {
+    "method": "DELETE",
+    "path": "/users/me/android_gcm_reg_id",
+    "leftOut": true
+  },
+  {
+    "id": "get-subscription-status",
+    "method": "GET",
+    "path": "/users/{user_id}/subscriptions/{stream_id}",
+    "who": "both",
+    "items": [
+      "M1"
+    ],
+    "numbers": [
+      "user_id",
+      "stream_id"
+    ]
+  },
+  {
+    "id": "get-user-channels",
+    "method": "GET",
+    "path": "/users/{user_id}/channels",
+    "who": "both",
+    "items": [
+      "M1"
+    ],
+    "numbers": [
+      "user_id"
+    ]
+  },
+  {
+    "id": "upload-custom-emoji",
+    "method": "POST",
+    "path": "/realm/emoji/{emoji_name}",
+    "who": "both",
+    "items": [
+      "M8"
+    ],
+    "fields": {
+      "filename": {
+        "in": "multipart",
+        "types": [
+          "string"
+        ],
+        "file": true
+      }
+    }
+  },
+  {
+    "id": "deactivate-custom-emoji",
+    "method": "DELETE",
+    "path": "/realm/emoji/{emoji_name}",
+    "who": "both",
+    "items": [
+      "M8"
+    ]
+  },
+  {
+    "id": "get-custom-emoji",
+    "method": "GET",
+    "path": "/realm/emoji",
+    "who": "both",
+    "items": [
+      "M8"
+    ]
+  },
+  {
+    "id": "get-presence",
+    "method": "GET",
+    "path": "/realm/presence",
+    "who": "both",
+    "items": [
+      "U3"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/realm/domains",
+    "leftOut": true
+  },
+  {
+    "method": "POST",
+    "path": "/realm/domains",
+    "leftOut": true
+  },
+  {
+    "method": "PATCH",
+    "path": "/realm/domains/{domain}",
+    "leftOut": true
+  },
+  {
+    "method": "DELETE",
+    "path": "/realm/domains/{domain}",
+    "leftOut": true
+  },
+  {
+    "method": "POST",
+    "path": "/realm/deactivate",
+    "leftOut": true
+  },
+  {
+    "id": "get-custom-profile-fields",
+    "method": "GET",
+    "path": "/realm/profile_fields",
+    "who": "both",
+    "items": [
+      "U3"
+    ]
+  },
+  {
+    "id": "reorder-custom-profile-fields",
+    "method": "PATCH",
+    "path": "/realm/profile_fields",
+    "who": "both",
+    "items": [
+      "U3"
+    ],
+    "fields": {
+      "order": {
+        "in": "form",
+        "types": [
+          "array"
+        ],
+        "json": true,
+        "required": true
+      }
+    }
+  },
+  {
+    "id": "create-custom-profile-field",
+    "method": "POST",
+    "path": "/realm/profile_fields",
+    "who": "both",
+    "items": [
+      "U3"
+    ],
+    "fields": {
+      "name": {
+        "in": "form",
+        "types": [
+          "string"
+        ]
+      },
+      "field_type": {
+        "in": "form",
+        "types": [
+          "integer"
+        ],
+        "json": true,
+        "required": true
+      },
+      "hint": {
+        "in": "form",
+        "types": [
+          "string"
+        ]
+      },
+      "field_data": {
+        "in": "form",
+        "types": [
+          "object"
+        ],
+        "json": true
+      },
+      "display_in_profile_summary": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "required": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "editable_by_user": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "use_for_user_matching": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      }
+    }
+  },
+  {
+    "id": "update-custom-profile-field",
+    "method": "PATCH",
+    "path": "/realm/profile_fields/{field_id}",
+    "who": "both",
+    "items": [
+      "U3"
+    ],
+    "numbers": [
+      "field_id"
+    ],
+    "fields": {
+      "name": {
+        "in": "form",
+        "types": [
+          "string"
+        ]
+      },
+      "hint": {
+        "in": "form",
+        "types": [
+          "string"
+        ]
+      },
+      "field_data": {
+        "in": "form",
+        "types": [
+          "object"
+        ],
+        "json": true
+      },
+      "display_in_profile_summary": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "required": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "editable_by_user": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "use_for_user_matching": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      }
+    }
+  },
+  {
+    "id": "delete-custom-profile-field",
+    "method": "DELETE",
+    "path": "/realm/profile_fields/{field_id}",
+    "who": "both",
+    "items": [
+      "U3"
+    ],
+    "numbers": [
+      "field_id"
+    ]
+  },
+  {
+    "id": "update-realm-user-settings-defaults",
+    "method": "PATCH",
+    "path": "/realm/user_settings_defaults",
+    "who": "both",
+    "items": [
+      "U3"
+    ],
+    "fields": {
+      "starred_message_counts": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "receives_typing_notifications": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "web_suggest_update_timezone": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "fluid_layout_width": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "high_contrast_mode": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "web_mark_read_on_scroll_policy": {
+        "in": "form",
+        "types": [
+          "integer"
+        ],
+        "json": true
+      },
+      "web_channel_default_view": {
+        "in": "form",
+        "types": [
+          "integer"
+        ],
+        "json": true
+      },
+      "web_font_size_px": {
+        "in": "form",
+        "types": [
+          "integer"
+        ],
+        "json": true
+      },
+      "web_line_height_percent": {
+        "in": "form",
+        "types": [
+          "integer"
+        ],
+        "json": true
+      },
+      "color_scheme": {
+        "in": "form",
+        "types": [
+          "integer"
+        ],
+        "json": true
+      },
+      "enable_drafts_synchronization": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "translate_emoticons": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "display_emoji_reaction_users": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "web_home_view": {
+        "in": "form",
+        "types": [
+          "string"
+        ]
+      },
+      "web_escape_navigates_to_home_view": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "left_side_userlist": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "emojiset": {
+        "in": "form",
+        "types": [
+          "string"
+        ]
+      },
+      "demote_inactive_streams": {
+        "in": "form",
+        "types": [
+          "integer"
+        ],
+        "json": true
+      },
+      "user_list_style": {
+        "in": "form",
+        "types": [
+          "integer"
+        ],
+        "json": true
+      },
+      "web_animate_image_previews": {
+        "in": "form",
+        "types": [
+          "string"
+        ]
+      },
+      "web_stream_unreads_count_display_policy": {
+        "in": "form",
+        "types": [
+          "integer"
+        ],
+        "json": true
+      },
+      "hide_ai_features": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "web_inbox_show_channel_folders": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "web_left_sidebar_show_channel_folders": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "web_left_sidebar_unreads_count_summary": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "enable_stream_desktop_notifications": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "enable_stream_email_notifications": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "enable_stream_push_notifications": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "enable_stream_audible_notifications": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "notification_sound": {
+        "in": "form",
+        "types": [
+          "string"
+        ]
+      },
+      "enable_desktop_notifications": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "enable_sounds": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "enable_followed_topic_desktop_notifications": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "enable_followed_topic_email_notifications": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "enable_followed_topic_push_notifications": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "enable_followed_topic_audible_notifications": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "email_notifications_batching_period_seconds": {
+        "in": "form",
+        "types": [
+          "integer"
+        ],
+        "json": true
+      },
+      "enable_offline_email_notifications": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "enable_offline_push_notifications": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "enable_online_push_notifications": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "enable_digest_emails": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "message_content_in_email_notifications": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "pm_content_in_desktop_notifications": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "wildcard_mentions_notify": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "enable_followed_topic_wildcard_mentions_notify": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "desktop_icon_count_display": {
+        "in": "form",
+        "types": [
+          "integer"
+        ],
+        "json": true
+      },
+      "realm_name_in_email_notifications_policy": {
+        "in": "form",
+        "types": [
+          "integer"
+        ],
+        "json": true
+      },
+      "automatically_follow_topics_policy": {
+        "in": "form",
+        "types": [
+          "integer"
+        ],
+        "json": true
+      },
+      "automatically_unmute_topics_in_muted_streams_policy": {
+        "in": "form",
+        "types": [
+          "integer"
+        ],
+        "json": true
+      },
+      "automatically_follow_topics_where_mentioned": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "resolved_topic_notice_auto_read_policy": {
+        "in": "form",
+        "types": [
+          "string"
+        ]
+      },
+      "presence_enabled": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "enter_sends": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "twenty_four_hour_time": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "send_private_typing_notifications": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "send_stream_typing_notifications": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "send_read_receipts": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "email_address_visibility": {
+        "in": "form",
+        "types": [
+          "integer"
+        ],
+        "json": true
+      },
+      "web_navigate_to_sent_message": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      }
+    }
+  },
+  {
+    "id": "upload-avatar",
+    "method": "POST",
+    "path": "/users/me/avatar",
+    "who": "both",
+    "items": [
+      "U3"
+    ],
+    "fields": {
+      "file": {
+        "in": "multipart",
+        "types": [
+          "string"
+        ],
+        "file": true,
+        "required": true
+      }
+    }
+  },
+  {
+    "id": "delete-avatar",
+    "method": "DELETE",
+    "path": "/users/me/avatar",
+    "who": "both",
+    "items": [
+      "U3"
+    ]
+  },
+  {
+    "id": "update-subscription-settings",
+    "method": "POST",
+    "path": "/users/me/subscriptions/properties",
+    "who": "both",
+    "items": [
+      "M1"
+    ],
+    "fields": {
+      "subscription_data": {
+        "in": "form",
+        "types": [
+          "array"
+        ],
+        "json": true,
+        "required": true
+      }
+    }
+  },
+  {
+    "id": "update-subscription-property",
+    "method": "PATCH",
+    "path": "/users/me/subscriptions/{stream_id}",
+    "who": "both",
+    "items": [
+      "M1"
+    ],
+    "numbers": [
+      "stream_id"
+    ],
+    "fields": {
+      "property": {
+        "in": "form",
+        "types": [
+          "string"
+        ],
+        "required": true
+      },
+      "value": {
+        "in": "form",
+        "types": [
+          "boolean",
+          "string"
+        ],
+        "required": true
+      }
+    }
+  },
+  {
+    "id": "get-user-by-email",
+    "method": "GET",
+    "path": "/users/{email}",
+    "who": "both",
+    "items": [
+      "U1"
+    ],
+    "fields": {
+      "client_gravatar": {
+        "in": "query",
+        "types": [
+          "boolean"
+        ]
+      },
+      "include_custom_profile_fields": {
+        "in": "query",
+        "types": [
+          "boolean"
+        ]
+      }
+    }
+  },
+  {
+    "id": "update-user-by-email",
+    "method": "PATCH",
+    "path": "/users/{email}",
+    "who": "both",
+    "items": [
+      "U1"
+    ],
+    "fields": {
+      "full_name": {
+        "in": "form",
+        "types": [
+          "string"
+        ]
+      },
+      "role": {
+        "in": "form",
+        "types": [
+          "integer"
+        ],
+        "json": true
+      },
+      "profile_data": {
+        "in": "form",
+        "types": [
+          "array"
+        ],
+        "json": true
+      },
+      "new_email": {
+        "in": "form",
+        "types": [
+          "string"
+        ]
+      }
+    }
+  },
+  {
+    "id": "get-user",
+    "method": "GET",
+    "path": "/users/{user_id}",
+    "who": "both",
+    "items": [
+      "U1"
+    ],
+    "numbers": [
+      "user_id"
+    ],
+    "fields": {
+      "client_gravatar": {
+        "in": "query",
+        "types": [
+          "boolean"
+        ]
+      },
+      "include_custom_profile_fields": {
+        "in": "query",
+        "types": [
+          "boolean"
+        ]
+      }
+    }
+  },
+  {
+    "id": "update-user",
+    "method": "PATCH",
+    "path": "/users/{user_id}",
+    "who": "both",
+    "items": [
+      "U1"
+    ],
+    "numbers": [
+      "user_id"
+    ],
+    "fields": {
+      "full_name": {
+        "in": "form",
+        "types": [
+          "string"
+        ]
+      },
+      "role": {
+        "in": "form",
+        "types": [
+          "integer"
+        ],
+        "json": true
+      },
+      "profile_data": {
+        "in": "form",
+        "types": [
+          "array"
+        ],
+        "json": true
+      },
+      "new_email": {
+        "in": "form",
+        "types": [
+          "string"
+        ]
+      }
+    }
+  },
+  {
+    "id": "deactivate-user",
+    "method": "DELETE",
+    "path": "/users/{user_id}",
+    "who": "both",
+    "items": [
+      "U1"
+    ],
+    "numbers": [
+      "user_id"
+    ],
+    "fields": {
+      "actions": {
+        "in": "query",
+        "types": [
+          "object"
+        ],
+        "json": true
+      },
+      "deactivation_notification_comment": {
+        "in": "form",
+        "types": [
+          "string"
+        ]
+      }
+    }
+  },
+  {
+    "id": "get-linkifiers",
+    "method": "GET",
+    "path": "/realm/linkifiers",
+    "who": "both",
+    "items": [
+      "M3"
+    ]
+  },
+  {
+    "id": "reorder-linkifiers",
+    "method": "PATCH",
+    "path": "/realm/linkifiers",
+    "who": "both",
+    "items": [
+      "M3"
+    ],
+    "fields": {
+      "ordered_linkifier_ids": {
+        "in": "form",
+        "types": [
+          "array"
+        ],
+        "json": true,
+        "required": true
+      }
+    }
+  },
+  {
+    "id": "add-linkifier",
+    "method": "POST",
+    "path": "/realm/filters",
+    "who": "both",
+    "items": [
+      "M3"
+    ],
+    "fields": {
+      "pattern": {
+        "in": "form",
+        "types": [
+          "string"
+        ],
+        "required": true
+      },
+      "url_template": {
+        "in": "form",
+        "types": [
+          "string"
+        ],
+        "required": true
+      },
+      "example_input": {
+        "in": "form",
+        "types": [
+          "null",
+          "string"
+        ]
+      },
+      "reverse_template": {
+        "in": "form",
+        "types": [
+          "null",
+          "string"
+        ]
+      },
+      "alternative_url_templates": {
+        "in": "form",
+        "types": [
+          "array"
+        ],
+        "json": true
+      }
+    }
+  },
+  {
+    "id": "remove-linkifier",
+    "method": "DELETE",
+    "path": "/realm/filters/{filter_id}",
+    "who": "both",
+    "items": [
+      "M3"
+    ],
+    "numbers": [
+      "filter_id"
+    ]
+  },
+  {
+    "id": "update-linkifier",
+    "method": "PATCH",
+    "path": "/realm/filters/{filter_id}",
+    "who": "both",
+    "items": [
+      "M3"
+    ],
+    "numbers": [
+      "filter_id"
+    ],
+    "fields": {
+      "pattern": {
+        "in": "form",
+        "types": [
+          "string"
+        ],
+        "required": true
+      },
+      "url_template": {
+        "in": "form",
+        "types": [
+          "string"
+        ],
+        "required": true
+      },
+      "example_input": {
+        "in": "form",
+        "types": [
+          "null",
+          "string"
+        ]
+      },
+      "reverse_template": {
+        "in": "form",
+        "types": [
+          "null",
+          "string"
+        ]
+      },
+      "alternative_url_templates": {
+        "in": "form",
+        "types": [
+          "array"
+        ],
+        "json": true
+      }
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/realm/playgrounds",
+    "leftOut": true
+  },
+  {
+    "method": "DELETE",
+    "path": "/realm/playgrounds/{playground_id}",
+    "leftOut": true,
+    "numbers": [
+      "playground_id"
+    ]
+  },
+  {
+    "id": "delete-realm-export",
+    "method": "DELETE",
+    "path": "/export/realm/{export_id}",
+    "who": "both",
+    "items": [
+      "D1"
+    ],
+    "numbers": [
+      "export_id"
+    ]
+  },
+  {
+    "id": "get-realm-exports",
+    "method": "GET",
+    "path": "/export/realm",
+    "who": "both",
+    "items": [
+      "D1"
+    ]
+  },
+  {
+    "id": "export-realm",
+    "method": "POST",
+    "path": "/export/realm",
+    "who": "both",
+    "items": [
+      "D1"
+    ],
+    "fields": {
+      "export_type": {
+        "in": "form",
+        "types": [
+          "string"
+        ]
+      }
+    }
+  },
+  {
+    "id": "get-realm-export-consents",
+    "method": "GET",
+    "path": "/export/realm/consents",
+    "who": "both",
+    "items": [
+      "D1"
+    ]
+  },
+  {
+    "id": "get-invites",
+    "method": "GET",
+    "path": "/invites",
+    "who": "both",
+    "items": [
+      "U1"
+    ]
+  },
+  {
+    "id": "send-invites",
+    "method": "POST",
+    "path": "/invites",
+    "who": "both",
+    "items": [
+      "U1"
+    ],
+    "fields": {
+      "invitee_emails": {
+        "in": "form",
+        "types": [
+          "string"
+        ],
+        "required": true
+      },
+      "invite_expires_in_minutes": {
+        "in": "form",
+        "types": [
+          "integer",
+          "null"
+        ],
+        "json": true
+      },
+      "invite_as": {
+        "in": "form",
+        "types": [
+          "integer"
+        ]
+      },
+      "stream_ids": {
+        "in": "form",
+        "types": [
+          "array"
+        ],
+        "json": true,
+        "required": true
+      },
+      "group_ids": {
+        "in": "form",
+        "types": [
+          "array"
+        ],
+        "json": true
+      },
+      "include_realm_default_subscriptions": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ]
+      },
+      "notify_referrer_on_join": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ]
+      },
+      "welcome_message_custom_text": {
+        "in": "form",
+        "types": [
+          "null",
+          "string"
+        ]
+      }
+    }
+  },
+  {
+    "id": "create-invite-link",
+    "method": "POST",
+    "path": "/invites/multiuse",
+    "who": "both",
+    "items": [
+      "U1"
+    ],
+    "fields": {
+      "invite_expires_in_minutes": {
+        "in": "form",
+        "types": [
+          "integer",
+          "null"
+        ],
+        "json": true
+      },
+      "invite_as": {
+        "in": "form",
+        "types": [
+          "integer"
+        ]
+      },
+      "stream_ids": {
+        "in": "form",
+        "types": [
+          "array"
+        ],
+        "json": true
+      },
+      "group_ids": {
+        "in": "form",
+        "types": [
+          "array"
+        ],
+        "json": true
+      },
+      "include_realm_default_subscriptions": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ]
+      },
+      "welcome_message_custom_text": {
+        "in": "form",
+        "types": [
+          "null",
+          "string"
+        ]
+      }
+    }
+  },
+  {
+    "id": "revoke-email-invite",
+    "method": "DELETE",
+    "path": "/invites/{invite_id}",
+    "who": "both",
+    "items": [
+      "U1"
+    ],
+    "numbers": [
+      "invite_id"
+    ]
+  },
+  {
+    "id": "revoke-invite-link",
+    "method": "DELETE",
+    "path": "/invites/multiuse/{invite_id}",
+    "who": "both",
+    "items": [
+      "U1"
+    ],
+    "numbers": [
+      "invite_id"
+    ]
+  },
+  {
+    "id": "resend-email-invite",
+    "method": "POST",
+    "path": "/invites/{invite_id}/resend",
+    "who": "both",
+    "items": [
+      "U1"
+    ],
+    "numbers": [
+      "invite_id"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/realm/test_welcome_bot_custom_message",
+    "leftOut": true
+  },
+  {
+    "id": "register-queue",
+    "method": "POST",
+    "path": "/register",
+    "who": "both",
+    "items": [
+      "M4",
+      "W1"
+    ],
+    "fields": {
+      "apply_markdown": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "client_gravatar": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "include_subscribers": {
+        "in": "form",
+        "types": [
+          "string"
+        ]
+      },
+      "slim_presence": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "presence_history_limit_days": {
+        "in": "form",
+        "types": [
+          "integer"
+        ]
+      },
+      "event_types": {
+        "in": "form",
+        "types": [
+          "array"
+        ],
+        "json": true
+      },
+      "all_public_streams": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "client_capabilities": {
+        "in": "form",
+        "types": [
+          "object"
+        ],
+        "json": true
+      },
+      "fetch_event_types": {
+        "in": "form",
+        "types": [
+          "array"
+        ],
+        "json": true
+      },
+      "narrow": {
+        "in": "form",
+        "types": [
+          "array"
+        ],
+        "json": true
+      },
+      "idle_queue_timeout": {
+        "in": "form",
+        "types": [
+          "integer",
+          "string"
+        ],
+        "json": true
+      }
+    }
+  },
+  {
+    "id": "get-server-settings",
+    "method": "GET",
+    "path": "/server_settings",
+    "who": "anyone",
+    "items": [
+      "F4"
+    ]
+  },
+  {
+    "id": "update-settings",
+    "method": "PATCH",
+    "path": "/settings",
+    "who": "both",
+    "items": [
+      "U3",
+      "W4"
+    ],
+    "fields": {
+      "target_users": {
+        "in": "form",
+        "types": [
+          "object"
+        ],
+        "json": true
+      },
+      "full_name": {
+        "in": "form",
+        "types": [
+          "string"
+        ]
+      },
+      "email": {
+        "in": "form",
+        "types": [
+          "string"
+        ]
+      },
+      "old_password": {
+        "in": "form",
+        "types": [
+          "string"
+        ]
+      },
+      "new_password": {
+        "in": "form",
+        "types": [
+          "string"
+        ]
+      },
+      "twenty_four_hour_time": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "web_mark_read_on_scroll_policy": {
+        "in": "form",
+        "types": [
+          "integer"
+        ],
+        "json": true
+      },
+      "web_channel_default_view": {
+        "in": "form",
+        "types": [
+          "integer"
+        ],
+        "json": true
+      },
+      "starred_message_counts": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "receives_typing_notifications": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "web_suggest_update_timezone": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "fluid_layout_width": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "high_contrast_mode": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "web_font_size_px": {
+        "in": "form",
+        "types": [
+          "integer"
+        ],
+        "json": true
+      },
+      "web_line_height_percent": {
+        "in": "form",
+        "types": [
+          "integer"
+        ],
+        "json": true
+      },
+      "color_scheme": {
+        "in": "form",
+        "types": [
+          "integer"
+        ],
+        "json": true
+      },
+      "enable_drafts_synchronization": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "translate_emoticons": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "display_emoji_reaction_users": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "default_language": {
+        "in": "form",
+        "types": [
+          "string"
+        ]
+      },
+      "web_home_view": {
+        "in": "form",
+        "types": [
+          "string"
+        ]
+      },
+      "web_escape_navigates_to_home_view": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "left_side_userlist": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "emojiset": {
+        "in": "form",
+        "types": [
+          "string"
+        ]
+      },
+      "demote_inactive_streams": {
+        "in": "form",
+        "types": [
+          "integer"
+        ],
+        "json": true
+      },
+      "user_list_style": {
+        "in": "form",
+        "types": [
+          "integer"
+        ],
+        "json": true
+      },
+      "web_animate_image_previews": {
+        "in": "form",
+        "types": [
+          "string"
+        ]
+      },
+      "web_stream_unreads_count_display_policy": {
+        "in": "form",
+        "types": [
+          "integer"
+        ],
+        "json": true
+      },
+      "hide_ai_features": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "web_inbox_show_channel_folders": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "web_left_sidebar_show_channel_folders": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "web_left_sidebar_unreads_count_summary": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "timezone": {
+        "in": "form",
+        "types": [
+          "string"
+        ]
+      },
+      "enable_stream_desktop_notifications": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "enable_stream_email_notifications": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "enable_stream_push_notifications": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "enable_stream_audible_notifications": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "notification_sound": {
+        "in": "form",
+        "types": [
+          "string"
+        ]
+      },
+      "enable_desktop_notifications": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "enable_sounds": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "email_notifications_batching_period_seconds": {
+        "in": "form",
+        "types": [
+          "integer"
+        ],
+        "json": true
+      },
+      "enable_offline_email_notifications": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "enable_offline_push_notifications": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "enable_online_push_notifications": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "enable_followed_topic_desktop_notifications": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "enable_followed_topic_email_notifications": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "enable_followed_topic_push_notifications": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "enable_followed_topic_audible_notifications": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "enable_digest_emails": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "enable_marketing_emails": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "enable_login_emails": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "message_content_in_email_notifications": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "pm_content_in_desktop_notifications": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "wildcard_mentions_notify": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "enable_followed_topic_wildcard_mentions_notify": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "desktop_icon_count_display": {
+        "in": "form",
+        "types": [
+          "integer"
+        ],
+        "json": true
+      },
+      "realm_name_in_email_notifications_policy": {
+        "in": "form",
+        "types": [
+          "integer"
+        ],
+        "json": true
+      },
+      "automatically_follow_topics_policy": {
+        "in": "form",
+        "types": [
+          "integer"
+        ],
+        "json": true
+      },
+      "automatically_unmute_topics_in_muted_streams_policy": {
+        "in": "form",
+        "types": [
+          "integer"
+        ],
+        "json": true
+      },
+      "automatically_follow_topics_where_mentioned": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "resolved_topic_notice_auto_read_policy": {
+        "in": "form",
+        "types": [
+          "string"
+        ]
+      },
+      "presence_enabled": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "enter_sends": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "send_private_typing_notifications": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "send_stream_typing_notifications": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "send_read_receipts": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "allow_private_data_export": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "email_address_visibility": {
+        "in": "form",
+        "types": [
+          "integer"
+        ],
+        "json": true
+      },
+      "web_navigate_to_sent_message": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      }
+    }
+  },
+  {
+    "id": "get-subscribers",
+    "method": "GET",
+    "path": "/streams/{stream_id}/members",
+    "who": "both",
+    "items": [
+      "M1"
+    ],
+    "numbers": [
+      "stream_id"
+    ]
+  },
+  {
+    "id": "get-streams",
+    "method": "GET",
+    "path": "/streams",
+    "who": "both",
+    "items": [
+      "M1"
+    ],
+    "fields": {
+      "include_public": {
+        "in": "query",
+        "types": [
+          "boolean"
+        ]
+      },
+      "include_web_public": {
+        "in": "query",
+        "types": [
+          "boolean"
+        ]
+      },
+      "include_subscribed": {
+        "in": "query",
+        "types": [
+          "boolean"
+        ]
+      },
+      "exclude_archived": {
+        "in": "query",
+        "types": [
+          "boolean"
+        ]
+      },
+      "include_all_active": {
+        "in": "query",
+        "types": [
+          "boolean"
+        ]
+      },
+      "include_all": {
+        "in": "query",
+        "types": [
+          "boolean"
+        ]
+      },
+      "include_default": {
+        "in": "query",
+        "types": [
+          "boolean"
+        ]
+      },
+      "include_owner_subscribed": {
+        "in": "query",
+        "types": [
+          "boolean"
+        ]
+      },
+      "include_can_access_content": {
+        "in": "query",
+        "types": [
+          "boolean"
+        ]
+      }
+    }
+  },
+  {
+    "id": "get-stream-by-id",
+    "method": "GET",
+    "path": "/streams/{stream_id}",
+    "who": "both",
+    "items": [
+      "M1"
+    ],
+    "numbers": [
+      "stream_id"
+    ]
+  },
+  {
+    "id": "archive-stream",
+    "method": "DELETE",
+    "path": "/streams/{stream_id}",
+    "who": "both",
+    "items": [
+      "M1"
+    ],
+    "numbers": [
+      "stream_id"
+    ]
+  },
+  {
+    "id": "update-stream",
+    "method": "PATCH",
+    "path": "/streams/{stream_id}",
+    "who": "both",
+    "items": [
+      "M1"
+    ],
+    "numbers": [
+      "stream_id"
+    ],
+    "fields": {
+      "description": {
+        "in": "form",
+        "types": [
+          "string"
+        ]
+      },
+      "new_name": {
+        "in": "form",
+        "types": [
+          "string"
+        ]
+      },
+      "is_private": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "is_web_public": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "history_public_to_subscribers": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "is_default_stream": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "message_retention_days": {
+        "in": "form",
+        "types": [
+          "integer",
+          "string"
+        ]
+      },
+      "default_push_notifications": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ]
+      },
+      "is_archived": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ]
+      },
+      "folder_id": {
+        "in": "form",
+        "types": [
+          "integer",
+          "null"
+        ],
+        "json": true
+      },
+      "topics_policy": {
+        "in": "form",
+        "types": [
+          "string"
+        ]
+      },
+      "can_add_subscribers_group": {
+        "in": "form",
+        "types": [],
+        "json": true
+      },
+      "can_remove_subscribers_group": {
+        "in": "form",
+        "types": [],
+        "json": true
+      },
+      "can_administer_channel_group": {
+        "in": "form",
+        "types": [],
+        "json": true
+      },
+      "can_delete_any_message_group": {
+        "in": "form",
+        "types": [],
+        "json": true
+      },
+      "can_delete_own_message_group": {
+        "in": "form",
+        "types": [],
+        "json": true
+      },
+      "can_move_messages_out_of_channel_group": {
+        "in": "form",
+        "types": [],
+        "json": true
+      },
+      "can_move_messages_within_channel_group": {
+        "in": "form",
+        "types": [],
+        "json": true
+      },
+      "can_send_message_group": {
+        "in": "form",
+        "types": [],
+        "json": true
+      },
+      "can_subscribe_group": {
+        "in": "form",
+        "types": [],
+        "json": true
+      },
+      "can_resolve_topics_group": {
+        "in": "form",
+        "types": [],
+        "json": true
+      },
+      "can_create_topic_group": {
+        "in": "form",
+        "types": [],
+        "json": true
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/streams/{stream_id}/email_address",
+    "leftOut": true,
+    "numbers": [
+      "stream_id"
+    ]
+  },
+  {
+    "id": "delete-topic",
+    "method": "POST",
+    "path": "/streams/{stream_id}/delete_topic",
+    "who": "both",
+    "items": [
+      "M6"
+    ],
+    "numbers": [
+      "stream_id"
+    ],
+    "fields": {
+      "topic_name": {
+        "in": "form",
+        "types": [
+          "string"
+        ],
+        "required": true
+      }
+    }
+  },
+  {
+    "id": "set-typing-status",
+    "method": "POST",
+    "path": "/typing",
+    "who": "both",
+    "items": [
+      "M4"
+    ],
+    "fields": {
+      "type": {
+        "in": "form",
+        "types": [
+          "string"
+        ]
+      },
+      "op": {
+        "in": "form",
+        "types": [
+          "string"
+        ],
+        "required": true
+      },
+      "to": {
+        "in": "form",
+        "types": [
+          "array"
+        ],
+        "json": true
+      },
+      "stream_id": {
+        "in": "form",
+        "types": [
+          "integer"
+        ],
+        "json": true
+      },
+      "topic": {
+        "in": "form",
+        "types": [
+          "string"
+        ]
+      }
+    }
+  },
+  {
+    "id": "set-typing-status-for-message-edit",
+    "method": "POST",
+    "path": "/messages/{message_id}/typing",
+    "who": "both",
+    "items": [
+      "M4"
+    ],
+    "numbers": [
+      "message_id"
+    ],
+    "fields": {
+      "op": {
+        "in": "form",
+        "types": [
+          "string"
+        ],
+        "required": true
+      }
+    }
+  },
+  {
+    "id": "create-channel",
+    "method": "POST",
+    "path": "/channels/create",
+    "who": "both",
+    "items": [
+      "M1"
+    ],
+    "fields": {
+      "name": {
+        "in": "form",
+        "types": [
+          "string"
+        ],
+        "required": true
+      },
+      "description": {
+        "in": "form",
+        "types": [
+          "string"
+        ]
+      },
+      "subscribers": {
+        "in": "form",
+        "types": [
+          "array"
+        ],
+        "json": true,
+        "required": true
+      },
+      "announce": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "invite_only": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "is_web_public": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "is_default_stream": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "folder_id": {
+        "in": "form",
+        "types": [
+          "integer"
+        ],
+        "json": true
+      },
+      "topics_policy": {
+        "in": "form",
+        "types": [
+          "string"
+        ],
+        "json": true
+      },
+      "history_public_to_subscribers": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "message_retention_days": {
+        "in": "form",
+        "types": [
+          "integer",
+          "string"
+        ]
+      },
+      "can_add_subscribers_group": {
+        "in": "form",
+        "types": [],
+        "json": true
+      },
+      "can_create_topic_group": {
+        "in": "form",
+        "types": [],
+        "json": true
+      },
+      "can_delete_any_message_group": {
+        "in": "form",
+        "types": [],
+        "json": true
+      },
+      "can_delete_own_message_group": {
+        "in": "form",
+        "types": [],
+        "json": true
+      },
+      "can_remove_subscribers_group": {
+        "in": "form",
+        "types": [],
+        "json": true
+      },
+      "can_administer_channel_group": {
+        "in": "form",
+        "types": [],
+        "json": true
+      },
+      "can_move_messages_out_of_channel_group": {
+        "in": "form",
+        "types": [],
+        "json": true
+      },
+      "can_move_messages_within_channel_group": {
+        "in": "form",
+        "types": [],
+        "json": true
+      },
+      "can_send_message_group": {
+        "in": "form",
+        "types": [],
+        "json": true
+      },
+      "can_subscribe_group": {
+        "in": "form",
+        "types": [],
+        "json": true
+      },
+      "can_resolve_topics_group": {
+        "in": "form",
+        "types": [],
+        "json": true
+      },
+      "default_push_notifications": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      }
+    }
+  },
+  {
+    "id": "create-user-group",
+    "method": "POST",
+    "path": "/user_groups/create",
+    "who": "both",
+    "items": [
+      "U1"
+    ],
+    "fields": {
+      "name": {
+        "in": "form",
+        "types": [
+          "string"
+        ],
+        "required": true
+      },
+      "description": {
+        "in": "form",
+        "types": [
+          "string"
+        ],
+        "required": true
+      },
+      "members": {
+        "in": "form",
+        "types": [
+          "array"
+        ],
+        "json": true,
+        "required": true
+      },
+      "subgroups": {
+        "in": "form",
+        "types": [
+          "array"
+        ],
+        "json": true
+      },
+      "can_add_members_group": {
+        "in": "form",
+        "types": [],
+        "json": true
+      },
+      "can_join_group": {
+        "in": "form",
+        "types": [],
+        "json": true
+      },
+      "can_leave_group": {
+        "in": "form",
+        "types": [],
+        "json": true
+      },
+      "can_manage_group": {
+        "in": "form",
+        "types": [],
+        "json": true
+      },
+      "can_mention_group": {
+        "in": "form",
+        "types": [],
+        "json": true
+      },
+      "can_remove_members_group": {
+        "in": "form",
+        "types": [],
+        "json": true
+      }
+    }
+  },
+  {
+    "id": "update-user-group-members",
+    "method": "POST",
+    "path": "/user_groups/{user_group_id}/members",
+    "who": "both",
+    "items": [
+      "U1"
+    ],
+    "numbers": [
+      "user_group_id"
+    ],
+    "fields": {
+      "delete": {
+        "in": "form",
+        "types": [
+          "array"
+        ],
+        "json": true
+      },
+      "add": {
+        "in": "form",
+        "types": [
+          "array"
+        ],
+        "json": true
+      },
+      "delete_subgroups": {
+        "in": "form",
+        "types": [
+          "array"
+        ],
+        "json": true
+      },
+      "add_subgroups": {
+        "in": "form",
+        "types": [
+          "array"
+        ],
+        "json": true
+      }
+    }
+  },
+  {
+    "id": "get-user-group-members",
+    "method": "GET",
+    "path": "/user_groups/{user_group_id}/members",
+    "who": "both",
+    "items": [
+      "U1"
+    ],
+    "numbers": [
+      "user_group_id"
+    ],
+    "fields": {
+      "direct_member_only": {
+        "in": "query",
+        "types": [
+          "boolean"
+        ]
+      }
+    }
+  },
+  {
+    "id": "update-user-group",
+    "method": "PATCH",
+    "path": "/user_groups/{user_group_id}",
+    "who": "both",
+    "items": [
+      "U1"
+    ],
+    "numbers": [
+      "user_group_id"
+    ],
+    "fields": {
+      "name": {
+        "in": "form",
+        "types": [
+          "string"
+        ]
+      },
+      "description": {
+        "in": "form",
+        "types": [
+          "string"
+        ]
+      },
+      "can_add_members_group": {
+        "in": "form",
+        "types": [],
+        "json": true
+      },
+      "can_join_group": {
+        "in": "form",
+        "types": [],
+        "json": true
+      },
+      "can_leave_group": {
+        "in": "form",
+        "types": [],
+        "json": true
+      },
+      "can_manage_group": {
+        "in": "form",
+        "types": [],
+        "json": true
+      },
+      "can_mention_group": {
+        "in": "form",
+        "types": [],
+        "json": true
+      },
+      "can_remove_members_group": {
+        "in": "form",
+        "types": [],
+        "json": true
+      },
+      "deactivated": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      }
+    }
+  },
+  {
+    "id": "get-user-groups",
+    "method": "GET",
+    "path": "/user_groups",
+    "who": "both",
+    "items": [
+      "U1"
+    ],
+    "fields": {
+      "include_deactivated_groups": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      }
+    }
+  },
+  {
+    "id": "update-user-group-subgroups",
+    "method": "POST",
+    "path": "/user_groups/{user_group_id}/subgroups",
+    "who": "both",
+    "items": [
+      "U1"
+    ],
+    "numbers": [
+      "user_group_id"
+    ],
+    "fields": {
+      "delete": {
+        "in": "form",
+        "types": [
+          "array"
+        ],
+        "json": true
+      },
+      "add": {
+        "in": "form",
+        "types": [
+          "array"
+        ],
+        "json": true
+      }
+    }
+  },
+  {
+    "id": "get-user-group-subgroups",
+    "method": "GET",
+    "path": "/user_groups/{user_group_id}/subgroups",
+    "who": "both",
+    "items": [
+      "U1"
+    ],
+    "numbers": [
+      "user_group_id"
+    ],
+    "fields": {
+      "direct_subgroup_only": {
+        "in": "query",
+        "types": [
+          "boolean"
+        ]
+      }
+    }
+  },
+  {
+    "id": "get-is-user-group-member",
+    "method": "GET",
+    "path": "/user_groups/{user_group_id}/members/{user_id}",
+    "who": "both",
+    "items": [
+      "U1"
+    ],
+    "numbers": [
+      "user_group_id",
+      "user_id"
+    ],
+    "fields": {
+      "direct_member_only": {
+        "in": "query",
+        "types": [
+          "boolean"
+        ]
+      }
+    }
+  },
+  {
+    "id": "deactivate-user-group",
+    "method": "POST",
+    "path": "/user_groups/{user_group_id}/deactivate",
+    "who": "both",
+    "items": [
+      "U1"
+    ],
+    "numbers": [
+      "user_group_id"
+    ]
+  },
+  {
+    "id": "create-channel-folder",
+    "method": "POST",
+    "path": "/channel_folders/create",
+    "who": "both",
+    "items": [
+      "M1"
+    ],
+    "fields": {
+      "name": {
+        "in": "form",
+        "types": [
+          "string"
+        ],
+        "required": true
+      },
+      "description": {
+        "in": "form",
+        "types": [
+          "string"
+        ]
+      }
+    }
+  },
+  {
+    "id": "get-channel-folders",
+    "method": "GET",
+    "path": "/channel_folders",
+    "who": "both",
+    "items": [
+      "M1"
+    ],
+    "fields": {
+      "include_archived": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      }
+    }
+  },
+  {
+    "id": "patch-channel-folders",
+    "method": "PATCH",
+    "path": "/channel_folders",
+    "who": "both",
+    "items": [
+      "M1"
+    ],
+    "fields": {
+      "order": {
+        "in": "form",
+        "types": [
+          "array"
+        ],
+        "json": true,
+        "required": true
+      }
+    }
+  },
+  {
+    "id": "update-channel-folder",
+    "method": "PATCH",
+    "path": "/channel_folders/{channel_folder_id}",
+    "who": "both",
+    "items": [
+      "M1"
+    ],
+    "numbers": [
+      "channel_folder_id"
+    ],
+    "fields": {
+      "name": {
+        "in": "form",
+        "types": [
+          "string"
+        ]
+      },
+      "description": {
+        "in": "form",
+        "types": [
+          "string"
+        ]
+      },
+      "is_archived": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ]
+      }
+    }
+  },
+  {
+    "id": "get-bot-api-key",
+    "method": "GET",
+    "path": "/bots/{bot_id}/api_key",
+    "who": "both",
+    "items": [
+      "B1"
+    ],
+    "numbers": [
+      "bot_id"
+    ]
+  },
+  {
+    "id": "regenerate-bot-api-key",
+    "method": "POST",
+    "path": "/bots/{bot_id}/api_key/regenerate",
+    "who": "both",
+    "items": [
+      "B1"
+    ],
+    "numbers": [
+      "bot_id"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/calls/bigbluebutton/create",
+    "leftOut": true
+  },
+  {
+    "method": "POST",
+    "path": "/calls/nextcloud_talk/create",
+    "leftOut": true
+  },
+  {
+    "method": "POST",
+    "path": "/calls/webex/create",
+    "leftOut": true
+  },
+  {
+    "method": "POST",
+    "path": "/calls/google_meet/create",
+    "leftOut": true
+  },
+  {
+    "method": "POST",
+    "path": "/calls/constructorgroups/create",
+    "leftOut": true
+  }
+]
