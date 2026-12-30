@@ -7,6 +7,7 @@ import { useDates } from '../app/dates'
 import { lower } from '../i18n'
 import { loadGroups, may, type Group } from '../people/groups'
 import { problemOf, type Invite } from '../people/invitations'
+import { held, loadPermissions } from '../people/permissions'
 import { groupsConnected } from '../people/provider'
 import { roleName } from '../people/roles'
 import { useSessionStore } from '../stores/session'
@@ -31,6 +32,9 @@ const size = 25
 const all = ref<Invite[]>()
 const groups = ref<Group[]>([])
 const names = ref<Record<number, string>>({})
+const permissions = ref<string[]>([])
+const invites = computed(() => permissions.value.includes('can_invite_users_group'))
+const shares = computed(() => permissions.value.includes('create_multiuse_invite_group'))
 /** Whether links for several people work: they need passwords and email. */
 const sharing = ref(false)
 const failed = ref(false)
@@ -61,17 +65,30 @@ async function load() {
     if (mine === latest) failed.value = true
   }
 }
-async function loadChoices() {
+async function loadRights() {
   try {
-    const [found, connected, { data }] = await Promise.all([loadGroups(), groupsConnected(), api.GET('/whisperwell/1/oidc')])
-    const user = { id: session.user?.userId, owner: session.owner }
+    const [found, rights] = await Promise.all([loadGroups(), loadPermissions()])
+    permissions.value = held(rights, found, session.user?.userId)
+    void loadChoices(found)
+  } catch {
+    failed.value = true
+  }
+}
+async function loadChoices(found: Group[]) {
+  try {
+    const [connected, { data }] = await Promise.all([groupsConnected(), api.GET('/whisperwell/1/oidc')])
+    const user = { id: session.user?.userId, permissions: permissions.value }
     groups.value = found.filter((g) => !g.deactivated && !connected.groups.includes(g.id) && may(found, g, user, 'can_add_members_group'))
     sharing.value = session.email && !!data?.passwords
   } catch {
     // People can be invited without them.
   }
 }
-onMounted(() => Promise.all([load(), loadChoices()]))
+async function loadAll() {
+  await load()
+  if (!failed.value) await loadRights()
+}
+onMounted(loadAll)
 
 function saved(skipped: string) {
   message.value = t('invitations.done') + (skipped ? ' ' + t('invitations.skipped', { addresses: skipped }) : '')
@@ -88,7 +105,10 @@ const error = ref('')
 const about = ref('')
 const shared = computed(() => !!chosen.value?.is_multiuse)
 const texts: Record<Action, string> = { 'invitations.again': 'invitations.newLink', 'invitations.copy': 'invitations.newLink', 'invitations.revoke': 'invitations.revokeText' }
-const actions = (i: Invite): Action[] => [...(i.is_multiuse || !session.email ? [] : ['invitations.again' as const]), 'invitations.copy', 'invitations.revoke']
+const actions = (i: Invite): Action[] => [
+  ...(i.is_multiuse || !session.email || !invites.value ? [] : ['invitations.again' as const]),
+  ...((i.is_multiuse ? shares.value : invites.value) ? ['invitations.copy' as const] : []), 'invitations.revoke',
+]
 
 function begin(key: Action, of: Invite) {
   if (busy.value) return
@@ -145,12 +165,12 @@ async function run() {
   <FormRow>
     <FormField :label="t('invitations.find')"><TextInput v-model="query" type="search" dir="auto" /></FormField>
     <FormActions>
-      <AppButton v-if="sharing" @click="editor?.begin(true)">{{ t('invitations.makeLink') }}</AppButton>
-      <AppButton variant="primary" @click="editor?.begin(false)">{{ t('invitations.invite') }}</AppButton>
+      <AppButton v-if="sharing && shares" @click="editor?.begin(true)">{{ t('invitations.makeLink') }}</AppButton>
+      <AppButton v-if="invites" variant="primary" @click="editor?.begin(false)">{{ t('invitations.invite') }}</AppButton>
     </FormActions>
   </FormRow>
   <p role="status" class="wrap-anywhere" :class="{ 'mb-3': message }">{{ message }}</p>
-  <EmptyState v-if="failed" :title="t('error.title')" :text="t('error.text')"><AppButton @click="load">{{ t('error.retry') }}</AppButton></EmptyState>
+  <EmptyState v-if="failed" :title="t('error.title')" :text="t('error.text')"><AppButton @click="loadAll">{{ t('error.retry') }}</AppButton></EmptyState>
   <LoadingSpinner v-else-if="!all" />
   <EmptyState v-else-if="!list.length" :title="t(all.length ? 'picker.none' : 'invitations.empty')" />
   <ul v-else>

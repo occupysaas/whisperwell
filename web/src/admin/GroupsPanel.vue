@@ -4,6 +4,8 @@ import { useI18n } from 'vue-i18n'
 import { groupsConnected } from '../people/provider'
 import { groupName, loadGroups, matches, peopleIn, sorted, useful, type Group } from '../people/groups'
 import ManagedBy from '../people/ManagedBy.vue'
+import { held, loadPermissions } from '../people/permissions'
+import { useSessionStore } from '../stores/session'
 import AppButton from '../ui/AppButton.vue'
 import EmptyState from '../ui/EmptyState.vue'
 import FormActions from '../ui/FormActions.vue'
@@ -16,9 +18,11 @@ import GroupDialog from './GroupDialog.vue'
 import GroupForm from './GroupForm.vue'
 
 const { t, locale } = useI18n()
+const session = useSessionStore()
 const editor = useTemplateRef<InstanceType<typeof GroupForm>>('editor')
 const all = ref<Group[]>()
 const connected = ref<{ provider: string; groups: number[] }>({ provider: '', groups: [] })
+const permissions = ref<string[]>([])
 const failed = ref(false)
 const query = ref('')
 const shown = ref('active')
@@ -30,7 +34,10 @@ const list = computed(() => sorted((all.value ?? []).filter((g) => useful(g) && 
 async function load() {
   failed.value = false
   try {
-    [all.value, connected.value] = await Promise.all([loadGroups(), groupsConnected()])
+    const [groups, managed, rights] = await Promise.all([loadGroups(), groupsConnected(), loadPermissions()])
+    permissions.value = held(rights, groups, session.user?.userId)
+    connected.value = managed
+    all.value = groups
   } catch {
     failed.value = true
   }
@@ -51,7 +58,7 @@ async function made(id: number) {
   <FormRow>
     <FormField :label="t('groups.find')"><TextInput v-model="query" type="search" dir="auto" /></FormField>
     <FormField :label="t('people.show')"><SelectInput v-model="shown" :options="[{ value: 'active', label: t('people.active') }, { value: 'inactive', label: t('people.inactive') }, { value: 'all', label: t('people.all') }]" /></FormField>
-    <FormActions><AppButton variant="primary" :disabled="!all" @click="editor?.begin()">{{ t('groups.add') }}</AppButton></FormActions>
+    <FormActions v-if="!all || permissions.includes('can_create_groups')"><AppButton variant="primary" :disabled="!all" @click="editor?.begin()">{{ t('groups.add') }}</AppButton></FormActions>
   </FormRow>
   <EmptyState v-if="failed" :title="t('error.title')" :text="t('error.text')"><AppButton @click="load">{{ t('error.retry') }}</AppButton></EmptyState>
   <LoadingSpinner v-else-if="!all" />
@@ -67,6 +74,6 @@ async function made(id: number) {
       <AppButton :aria-describedby="`group-${g.id}`" @click="show(g.id)">{{ t('groups.open') }}</AppButton>
     </li>
   </ul>
-  <GroupDialog v-if="group && all" :key="group.id" v-model:open="open" :group="group" :all="all" :managed="connected.groups.includes(group.id)" :provider="connected.provider" @changed="load" />
+  <GroupDialog v-if="group && all" :key="group.id" v-model:open="open" :group="group" :all="all" :permissions="permissions" :managed="connected.groups.includes(group.id)" :provider="connected.provider" @changed="load" />
   <GroupForm ref="editor" :all="all ?? []" @saved="made" />
 </template>

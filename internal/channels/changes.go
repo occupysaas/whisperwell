@@ -16,6 +16,7 @@ import (
 	"strings"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/occupysaas/whisperwell/internal/access"
 	"github.com/occupysaas/whisperwell/internal/auth"
 	"github.com/occupysaas/whisperwell/internal/people"
 	"github.com/occupysaas/whisperwell/internal/zulipapi"
@@ -50,19 +51,14 @@ func (o *options) settings() []*people.Value {
 	return []*people.Value{o.Add, o.Administer, o.CreateTopic, o.DeleteAny, o.DeleteOwn, o.MoveOut, o.MoveWithin, o.Remove, o.Resolve, o.Send, o.Subscribe}
 }
 
-// The groups of the organization's settings, with Zulip's defaults until W4.
 const (
-	createsPublic  = "role:members"
-	createsPrivate = "role:members"
-	setsTopics     = "role:members"
-	setsDeleting   = "role:moderators"
-	everyone       = "role:everyone"
-	nobody         = "role:nobody"
+	everyone = "role:everyone"
+	nobody   = "role:nobody"
 )
 
-// need fails unless u is in the group of a setting of the organization.
-func need(ctx context.Context, tx pgx.Tx, u auth.User, group string) error {
-	ok, err := people.MayInOrganization(ctx, tx, u, group)
+// need fails unless u has the permission.
+func need(ctx context.Context, tx pgx.Tx, u auth.User, p access.Permission) error {
+	ok, err := access.May(ctx, tx, u.ID, p)
 	if err == nil && !ok {
 		err = people.ErrNotAllowed
 	}
@@ -71,11 +67,11 @@ func need(ctx context.Context, tx pgx.Tx, u auth.User, group string) error {
 
 // check says whether u may make a channel like this.
 func (o *options) check(ctx context.Context, tx pgx.Tx, u auth.User) error {
-	group := createsPublic
+	kind := access.CreatePublicChannel
 	if o.Private {
-		group = createsPrivate
+		kind = access.CreatePrivateChannel
 	}
-	if err := need(ctx, tx, u, group); err != nil {
+	if err := need(ctx, tx, u, kind); err != nil {
 		return err
 	}
 	switch {
@@ -104,7 +100,7 @@ func (o *options) checkAlways(ctx context.Context, tx pgx.Tx, u auth.User) error
 		return people.ErrNotAllowed
 	}
 	if o.TopicsPolicy != "" && o.TopicsPolicy != "inherit" {
-		return need(ctx, tx, u, setsTopics)
+		return need(ctx, tx, u, access.SetTopicsPolicy)
 	}
 	return nil
 }
@@ -169,7 +165,7 @@ func checkSetting(ctx context.Context, tx pgx.Tx, u auth.User, setting people.Se
 		if err != nil || is {
 			return err
 		}
-		return need(ctx, tx, u, setsDeleting)
+		return need(ctx, tx, u, access.SetDeletePolicy)
 	}
 	return nil
 }
@@ -239,6 +235,11 @@ func (s *Service) create(c *zulipapi.Call) (any, error) {
 		if err := checkName(name); err != nil {
 			return err
 		}
+		// Before the name, or someone who can't make channels could find out the names
+		// of private ones.
+		if err := in.check(ctx, tx, u); err != nil {
+			return err
+		}
 		taken, err := findByName(ctx, tx, u, []string{name})
 		if err != nil {
 			return err
@@ -247,9 +248,6 @@ func (s *Service) create(c *zulipapi.Call) (any, error) {
 			return nameTaken(name)
 		}
 		if err := in.checkAlways(ctx, tx, u); err != nil {
-			return err
-		}
-		if err := in.check(ctx, tx, u); err != nil {
 			return err
 		}
 		if id, err = in.newChannel(ctx, tx, u, name, description); err != nil {

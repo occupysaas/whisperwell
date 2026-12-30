@@ -1,0 +1,29 @@
+import { api, type Schemas } from '../api/client'
+import { allows, type Group } from './groups'
+
+export type Permission = Schemas['Permission']
+
+/** What each permission of the server allows, as a message key. */
+export const permissionLabels: Record<string, string> = {
+  can_create_public_channel_group: 'permissions.createPublic',
+  can_create_private_channel_group: 'permissions.createPrivate',
+  can_add_subscribers_group: 'permissions.addToChannels',
+  can_set_topics_policy_group: 'permissions.setTopics',
+  can_set_delete_message_policy_group: 'permissions.setDeleting',
+  can_invite_users_group: 'permissions.invite',
+  create_multiuse_invite_group: 'permissions.inviteSeveral',
+  can_create_groups: 'permissions.createGroups',
+  can_manage_all_groups: 'permissions.manageGroups',
+}
+/** Administrators have these whatever the value says. */
+export const always = ['can_set_topics_policy_group', 'can_set_delete_message_policy_group']
+
+export async function loadPermissions() {
+  const { data } = await api.GET('/whisperwell/1/permissions')
+  if (!data) throw new Error()
+  return data.permissions
+}
+
+/** The permissions that someone who isn't a guest has. */
+export const held = (all: readonly Permission[], groups: readonly Group[], user?: number) =>
+  user === undefined ? [] : all.filter((p) => allows(groups, p.value, user)).map((p) => p.name)

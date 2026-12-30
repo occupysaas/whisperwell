@@ -7753,6 +7753,50 @@ type PeoplePage struct {
 	Values     []Person `json:"values"`
 }
 
+// Permission defines model for Permission.
+type Permission struct {
+	// Everyone Whether guests can have it.
+	Everyone bool   `json:"everyone"`
+	Name     string `json:"name"`
+
+	// Nobody Whether it can be nobody.
+	Nobody bool `json:"nobody"`
+
+	// Owners Whether only owners change it.
+	Owners bool `json:"owners"`
+
+	// Value The number of a group, or people and groups.
+	Value PermissionValue `json:"value"`
+}
+
+// PermissionChange defines model for PermissionChange.
+type PermissionChange struct {
+	// New The number of a group, or people and groups.
+	New PermissionValue `json:"new"`
+
+	// Old The number of a group, or people and groups.
+	Old PermissionValue `json:"old"`
+}
+
+// PermissionValue The number of a group, or people and groups.
+type PermissionValue struct {
+	union json.RawMessage
+}
+
+// PermissionValue0 defines model for PermissionValue.0.
+type PermissionValue0 = int64
+
+// PermissionValue1 defines model for PermissionValue.1.
+type PermissionValue1 struct {
+	DirectMembers   []int64 `json:"direct_members"`
+	DirectSubgroups []int64 `json:"direct_subgroups"`
+}
+
+// Permissions defines model for Permissions.
+type Permissions struct {
+	Permissions []Permission `json:"permissions"`
+}
+
 // Person defines model for Person.
 type Person struct {
 	// Providers The names of the sign-in providers that the account is linked to.
@@ -11875,6 +11919,9 @@ type ChangePasswordJSONRequestBody = PasswordChange
 
 // ForgottenPasswordJSONRequestBody defines body for ForgottenPassword for application/json ContentType.
 type ForgottenPasswordJSONRequestBody = ForgottenPassword
+
+// ChangePermissionJSONRequestBody defines body for ChangePermission for application/json ContentType.
+type ChangePermissionJSONRequestBody = PermissionChange
 
 // SignInJSONRequestBody defines body for SignIn for application/json ContentType.
 type SignInJSONRequestBody = SignInDetails
@@ -18791,6 +18838,68 @@ func (t MessagesBase_DisplayRecipient) MarshalJSON() ([]byte, error) {
 }
 
 func (t *MessagesBase_DisplayRecipient) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsPermissionValue0 returns the union data inside the PermissionValue as a PermissionValue0
+func (t PermissionValue) AsPermissionValue0() (PermissionValue0, error) {
+	var body PermissionValue0
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromPermissionValue0 overwrites any union data inside the PermissionValue as the provided PermissionValue0
+func (t *PermissionValue) FromPermissionValue0(v PermissionValue0) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergePermissionValue0 performs a merge with any union data inside the PermissionValue, using the provided PermissionValue0
+func (t *PermissionValue) MergePermissionValue0(v PermissionValue0) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsPermissionValue1 returns the union data inside the PermissionValue as a PermissionValue1
+func (t PermissionValue) AsPermissionValue1() (PermissionValue1, error) {
+	var body PermissionValue1
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromPermissionValue1 overwrites any union data inside the PermissionValue as the provided PermissionValue1
+func (t *PermissionValue) FromPermissionValue1(v PermissionValue1) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergePermissionValue1 performs a merge with any union data inside the PermissionValue, using the provided PermissionValue1
+func (t *PermissionValue) MergePermissionValue1(v PermissionValue1) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t PermissionValue) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *PermissionValue) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }

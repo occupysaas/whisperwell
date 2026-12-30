@@ -1663,6 +1663,125 @@
         "x-source": "Whisperwell's own operation",
         "security": []
       }
+    },
+    "/whisperwell/1/permissions": {
+      "get": {
+        "operationId": "getPermissions",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Permissions"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-source": "Whisperwell's own operation"
+      }
+    },
+    "/whisperwell/1/permissions/{name}": {
+      "put": {
+        "operationId": "changePermission",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PermissionChange"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-source": "Whisperwell's own operation"
+      }
     }
   },
   "components": {
@@ -2279,6 +2398,97 @@
         "properties": {
           "url": {
             "type": "string"
+          }
+        }
+      },
+      "PermissionValue": {
+        "description": "The number of a group, or people and groups.",
+        "oneOf": [
+          {
+            "type": "integer",
+            "format": "int64"
+          },
+          {
+            "type": "object",
+            "required": [
+              "direct_members",
+              "direct_subgroups"
+            ],
+            "properties": {
+              "direct_members": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "format": "int64"
+                }
+              },
+              "direct_subgroups": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "format": "int64"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "Permission": {
+        "type": "object",
+        "required": [
+          "name",
+          "value",
+          "owners",
+          "everyone",
+          "nobody"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "value": {
+            "$ref": "#/components/schemas/PermissionValue"
+          },
+          "owners": {
+            "type": "boolean",
+            "description": "Whether only owners change it."
+          },
+          "everyone": {
+            "type": "boolean",
+            "description": "Whether guests can have it."
+          },
+          "nobody": {
+            "type": "boolean",
+            "description": "Whether it can be nobody."
+          }
+        }
+      },
+      "Permissions": {
+        "type": "object",
+        "required": [
+          "permissions"
+        ],
+        "properties": {
+          "permissions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Permission"
+            }
+          }
+        }
+      },
+      "PermissionChange": {
+        "type": "object",
+        "required": [
+          "new",
+          "old"
+        ],
+        "properties": {
+          "new": {
+            "$ref": "#/components/schemas/PermissionValue"
+          },
+          "old": {
+            "$ref": "#/components/schemas/PermissionValue"
           }
         }
       }

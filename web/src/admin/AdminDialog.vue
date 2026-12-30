@@ -9,14 +9,15 @@ import EmailSettings from './EmailSettings.vue'
 import GroupsPanel from './GroupsPanel.vue'
 import InvitationsPanel from './InvitationsPanel.vue'
 import PeoplePanel from './PeoplePanel.vue'
+import PermissionsPanel from './PermissionsPanel.vue'
 import SignInSettings from './SignInSettings.vue'
 
 const emit = defineEmits<{ close: [] }>()
 const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
-const names = { people: 'people.title', invitations: 'invitations.title', groups: 'groups.title', 'sign-in': 'signIn.settings', email: 'email.title' }
-const panels = { people: PeoplePanel, invitations: InvitationsPanel, groups: GroupsPanel, 'sign-in': SignInSettings, email: EmailSettings }
+const names = { people: 'people.title', invitations: 'invitations.title', groups: 'groups.title', permissions: 'groups.permissions', 'sign-in': 'signIn.settings', email: 'email.title' }
+const panels = { people: PeoplePanel, invitations: InvitationsPanel, groups: GroupsPanel, permissions: PermissionsPanel, 'sign-in': SignInSettings, email: EmailSettings }
 const tabs = computed(() => adminTabs.map((key) => ({ key, label: t(names[key]) })))
 // The open tab is in the address. The dialog empties it when it closes.
 const tab = computed({

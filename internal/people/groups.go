@@ -26,6 +26,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/occupysaas/whisperwell/internal/access"
 	"github.com/occupysaas/whisperwell/internal/auth"
 	"github.com/occupysaas/whisperwell/internal/httpapi"
 	"github.com/occupysaas/whisperwell/internal/zulipapi"
@@ -37,9 +38,12 @@ type Service struct {
 	Auth *auth.Service
 }
 
-// Routes adds our own operation: Zulip's list of members has no pages and no names.
+// Routes adds our own operations: Zulip's list of members has no pages and no names,
+// and its documented API has no permissions.
 func (s *Service) Routes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /whisperwell/1/group/{groupId}/member", s.Auth.Require(s.members))
+	mux.HandleFunc("GET /whisperwell/1/permissions", s.Auth.Require(s.permissions))
+	mux.HandleFunc("PUT /whisperwell/1/permissions/{name}", s.Auth.Require(s.changePermission))
 }
 
 // Groups adds Zulip's operations for groups.
@@ -58,7 +62,6 @@ func (s *Service) Groups(a *zulipapi.API) {
 // The system groups that the code asks for by name.
 const (
 	nobodyGroup   = "role:nobody"
-	membersGroup  = "role:members"
 	everyoneGroup = "role:everyone"
 	internetGroup = "role:internet"
 )
@@ -86,6 +89,8 @@ type setting struct {
 	name string
 	// everyone says whether guests can have it.
 	everyone bool
+	// somebody says that it can't be nobody.
+	somebody bool
 	// usual is the system group that has it in a new group. Without one it's
 	// whoever makes the group.
 	usual string
@@ -107,18 +112,7 @@ func may(ctx context.Context, tx pgx.Tx, u auth.User, s setting, value int64) (o
 	if !s.everyone && u.Role == auth.Guest {
 		return false, nil
 	}
-	err = tx.QueryRow(ctx, "SELECT is_in_group($1, $2)", u.ID, value).Scan(&ok)
-	return ok, err
-}
-
-// mayInOrganization asks for a setting of the organization, which W4 lets owners
-// change. Until then each has Zulip's default.
-func mayInOrganization(ctx context.Context, tx pgx.Tx, u auth.User, group string) (ok bool, err error) {
-	if u.Role == auth.Guest {
-		return false, nil
-	}
-	err = tx.QueryRow(ctx, "SELECT is_in_group($1, system_group($2))", u.ID, group).Scan(&ok)
-	return ok, err
+	return access.InGroup(ctx, tx, u.ID, value)
 }
 
 // group is a group with a name.
@@ -295,7 +289,7 @@ func saveValue(ctx context.Context, tx pgx.Tx, s setting, v value) (int64, error
 		if err != nil {
 			return 0, err
 		}
-		if g.name == internetGroup || g.name == everyoneGroup && !s.everyone {
+		if g.name == internetGroup || g.name == everyoneGroup && !s.everyone || g.name == nobodyGroup && s.somebody {
 			return 0, zulipapi.Fail(fmt.Sprintf("'%s' setting cannot be set to '%s' group.", s.name, g.name))
 		}
 		return g.id, nil
@@ -429,7 +423,7 @@ func (s *Service) createGroup(c *zulipapi.Call) (any, error) {
 	}
 	var id int64
 	err := s.Auth.Change(ctx, c.User, func(tx pgx.Tx, u auth.User) error {
-		if ok, err := mayInOrganization(ctx, tx, u, membersGroup); err != nil || !ok {
+		if ok, err := access.May(ctx, tx, u.ID, access.CreateGroups); err != nil || !ok {
 			return cmpError(err, errNotAllowed)
 		}
 		if err := checkPeople(ctx, tx, in.Members); err != nil {
@@ -626,8 +620,7 @@ func (s *Service) deactivateGroup(c *zulipapi.Call) (any, error) {
 }
 
 // usesOf says whether a group is used, and what for, in Zulip's words. Channels that
-// u doesn't know of are left out of the list, but they count. W4 adds the settings
-// of the organization.
+// u doesn't know of are left out of the list, but they count.
 func usesOf(ctx context.Context, tx pgx.Tx, u auth.User, id int64) (out []map[string]any, used bool, err error) {
 	out = []map[string]any{}
 	var around []int64
@@ -645,6 +638,7 @@ func usesOf(ctx context.Context, tx pgx.Tx, u auth.User, id int64) (out []map[st
 		settings              []setting
 	}{
 		{"channel", "channel_id", "channels t WHERE NOT t.archived", "t.channel_id IN (SELECT channel_id FROM channels_for($2))", ChannelSettings},
+		{"realm", "id", "permissions t", "$2::bigint IS NOT NULL", permissionSettings()},
 		{"user_group", "group_id", "groups t WHERE NOT t.deactivated AND t.name IS NOT NULL", "$2::bigint IS NOT NULL", groupSettings},
 	} {
 		names, columns := []string{}, []string{}
@@ -667,7 +661,11 @@ func usesOf(ctx context.Context, tx pgx.Tx, u auth.User, id int64) (out []map[st
 			if !seen {
 				return nil
 			}
-			out = append(out, map[string]any{"type": use.kind, use.key: user, "settings": slices.Clone(settings)})
+			found := map[string]any{"type": use.kind, "settings": slices.Clone(settings)}
+			if use.kind != "realm" {
+				found[use.key] = user
+			}
+			out = append(out, found)
 			return nil
 		}); err != nil {
 			return nil, false, err

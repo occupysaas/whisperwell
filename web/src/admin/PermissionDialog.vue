@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { zulip } from '../api/zulip'
-import { groupName, sorted, useful, type Group, type Setting, type Value } from '../people/groups'
+import { groupName, sorted, useful, type Group, type Value } from '../people/groups'
 import AppButton from '../ui/AppButton.vue'
 import AppDialog from '../ui/AppDialog.vue'
 import FormField from '../ui/FormField.vue'
@@ -10,12 +9,16 @@ import SearchInput from '../ui/SearchInput.vue'
 import SelectInput from '../ui/SelectInput.vue'
 import { people } from '../ui/sources'
 
-// Changes who may do one thing in a group.
-const props = defineProps<{ group: Group; all: readonly Group[]; names: Record<number, string>; label: (setting: Setting) => string }>()
+type Choice = { key: string; label: string; value: Value; everyone: boolean; nobody: boolean }
+
+// Changes who may do one thing, in a group or on the whole server.
+const props = defineProps<{ all: readonly Group[]; names: Record<number, string>; save: (key: string, now: Value, old: Value) => Promise<unknown> }>()
 const emit = defineEmits<{ changed: [] }>()
 const { t, locale } = useI18n()
 const open = ref(false)
-const setting = ref<Setting>('can_manage_group')
+// The dialog of a group has one of these too, on the same page.
+const form = useId()
+const chosen = ref<Choice>()
 const who = ref('')
 const members = ref<{ id: number; name: string }[]>([])
 const groups = ref<number[]>([])
@@ -29,20 +32,20 @@ const state = () => JSON.stringify([who.value, members.value.map((m) => m.id), g
 const dirty = computed(() => state() !== before.value)
 
 const system = computed(() => props.all.filter((g) => g.is_system_group && g.name !== 'role:internet'
-  && (g.name !== 'role:everyone' || setting.value === 'can_leave_group')
+  && (g.name !== 'role:everyone' || chosen.value?.everyone) && (g.name !== 'role:nobody' || chosen.value?.nobody)
   // It means the same as all members until there is a waiting time for new ones.
   && (g.name !== 'role:fullmembers' || String(g.id) === who.value)))
 const options = computed(() => [...system.value.map((g) => ({ value: String(g.id), label: groupName(g, t) })), { value: 'some', label: t('groups.chosen') }])
-const choices = computed(() => sorted(props.all.filter((g) => useful(g) && (g.name !== 'role:everyone' || setting.value === 'can_leave_group') && !g.deactivated && !groups.value.includes(g.id)), locale.value).map((g) => ({ value: String(g.id), label: groupName(g, t) })))
+const choices = computed(() => sorted(props.all.filter((g) => useful(g) && (g.name !== 'role:everyone' || chosen.value?.everyone) && !g.deactivated && !groups.value.includes(g.id)), locale.value).map((g) => ({ value: String(g.id), label: groupName(g, t) })))
 const nameOf = (id: number) => {
   const found = props.all.find((g) => g.id === id)
   return found ? groupName(found, t) : String(id)
 }
 
-function begin(which: Setting) {
+function begin(which: Choice) {
   if (busy.value) return
-  const value = props.group[which]
-  setting.value = which
+  const value = which.value
+  chosen.value = which
   old.value = value
   const isSystem = typeof value === 'number' && props.all.some((g) => g.id === value && g.is_system_group)
   who.value = isSystem ? String(value) : 'some'
@@ -63,13 +66,13 @@ function addGroup(id: string) {
   inside.value = ''
 }
 
-async function save() {
-  if (busy.value) return
+async function submit() {
+  if (busy.value || !chosen.value) return
   busy.value = true
   error.value = ''
   const value: Value = who.value === 'some' ? { direct_members: members.value.map((m) => m.id), direct_subgroups: groups.value } : Number(who.value)
   try {
-    await zulip('patch', '/user_groups/{user_group_id}', { path: { user_group_id: props.group.id }, values: { [setting.value]: { new: value, old: old.value } } })
+    await props.save(chosen.value.key, value, old.value)
     open.value = false
     emit('changed')
   } catch {
@@ -81,8 +84,8 @@ async function save() {
 </script>
 
 <template>
-  <AppDialog v-model:open="open" :title="label(setting)" :dirty="dirty">
-    <form id="group-permission" novalidate @submit.prevent="save">
+  <AppDialog v-model:open="open" :title="chosen?.label ?? ''" :dirty="dirty">
+    <form :id="form" novalidate @submit.prevent="submit">
       <FormField :label="t('groups.who')"><SelectInput v-model="who" :options="options" /></FormField>
       <template v-if="who === 'some'">
         <FormField :label="t('field.person')"><SearchInput v-model="person" people :search="people" @choose="addPerson($event.value, $event.name ?? $event.label)" /></FormField>
@@ -98,12 +101,13 @@ async function save() {
           </li>
         </ul>
         <p v-if="!members.length && !groups.length">{{ t('groups.nobody') }}</p>
+        <p v-if="groups.length" class="text-muted">{{ t('permissions.handsOn') }}</p>
       </template>
       <p role="alert" class="text-accent wrap-anywhere">{{ error && t(error) }}</p>
     </form>
     <template #footer="{ close }">
       <AppButton @click="close">{{ t('action.cancel') }}</AppButton>
-      <AppButton type="submit" form="group-permission" variant="primary" :busy="busy">{{ t('action.save') }}</AppButton>
+      <AppButton type="submit" :form="form" variant="primary" :disabled="who === 'some' && !members.length && !groups.length && !chosen?.nobody" :busy="busy">{{ t('action.save') }}</AppButton>
     </template>
   </AppDialog>
 </template>

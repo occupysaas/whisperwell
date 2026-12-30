@@ -20,15 +20,15 @@ it('finds groups and people at any depth', () => {
 
 it('knows who may do what', () => {
   const crew = all[4]!
-  const can = (id: number, ...by: Parameters<typeof may>[3][]) => may(all, crew, { id, owner: false }, ...by)
+  const can = (id: number, ...by: Parameters<typeof may>[3][]) => may(all, crew, { id, permissions: [] }, ...by)
   expect(can(12)).toBe(true) // through a group inside the one that manages
   expect(can(13)).toBe(false)
   const without = all.map((g) => (g.id === 4 ? { ...g, deactivated: true } : g))
-  expect(may(without, crew, { id: 12, owner: false })).toBe(false)
+  expect(may(without, crew, { id: 12, permissions: [] })).toBe(false)
   expect(can(13, 'can_add_members_group')).toBe(true)
   expect(can(13, 'can_remove_members_group')).toBe(false)
-  expect(may(all, crew, { id: 99, owner: true })).toBe(true)
-  expect(may(all, all[0]!, { id: 99, owner: true })).toBe(false)
+  expect(may(all, crew, { id: 99, permissions: ['can_manage_all_groups'] })).toBe(true)
+  expect(may(all, all[0]!, { id: 99, permissions: ['can_manage_all_groups'] })).toBe(false)
 })
 
 it('checks names like the server', () => {
