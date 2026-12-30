@@ -169,6 +169,17 @@ With 5,000 people, 1,000 channels and a busy computer, a change of one channel o
 
 **State:** `subscriptions`, `unsubscribed` and `never_subscribed`, `streams`, `channel_folders` and `realm_default_streams`. `include_subscribers` works, and `partial` gives everyone, as in `get-subscriptions`. Marking messages as read when somebody leaves is for M5.
 
+### People, groups and the organization, in detail
+
+- **People:** a trigger on accounts saves the events at once: `realm_user` add, and update for a name, address, role, time zone, owner of a bot, and for accounts that end or come back. The row is locked by then, so the order for one person is right. Everyone hears them, guests too, because guests see everyone.
+- **Addresses:** each program gets an address only if its person may see it when the event is sent, and `null` otherwise. If a role changes what somebody sees, they get events with the addresses that they see now, or with `null` for those that are hidden again. Up to 200 people are in one saved event. Zulip sends nothing there. Changes of a role and of who may see an address wait for each other, because the answer needs both.
+- **Groups** are compared at the commit, as channels are, and before them, because a channel can name a new group. A new group is one event with everyone who was in it then, saved with the event, because programs also hear what changed later. If an account ends, programs take the person out of all groups and settings by themselves, as in Zulip. If it comes back, they hear of its groups, and of settings that name it.
+- **Groups that are turned off:** programs that know them hear `deactivated`. Others hear remove, and add when it comes back.
+- **Permissions:** `realm` update_dict for each. **Invitations:** `invites_changed` to administrators and to whoever made it, once for each transaction.
+- **Signing in:** `realm` events if passwords are turned on or off, and if the domains that need no invitation change. Providers are in the server's configuration.
+- **`restart`:** queues stay through a restart, so programs miss nothing. They are only told if the server has another version than before. `server_generation` is since when that version runs.
+- **State:** `docs/compat/register.md` has a row for each of the 217 fields: 73 with a value, 64 where nobody can have or set the thing yet and Zulip's own word for none is true, 66 that a later item brings, and 14 left out. A test holds the page to the API's description and to a real answer.
+
 ## Load
 
 - One request that waits is a goroutine and a connection, about 30 kB. 5,000 are 150 MB, more or less.

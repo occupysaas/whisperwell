@@ -262,6 +262,8 @@ type Request struct {
 	// Waits is the ID of the operation in the contract, if Whisperwell may not
 	// have it yet. Requests about signing in and addresses never wait.
 	Waits string
+	// Only keeps these fields of the answer, if there are any.
+	Only []string
 }
 
 // Answer is what came back.
@@ -365,6 +367,13 @@ func (r *Run) send(q Request) (Step, Answer) {
 		}
 	default:
 		step.Body = "a page"
+	}
+	if body, ok := step.Body.(map[string]any); ok && len(q.Only) > 0 {
+		for name := range body {
+			if !slices.Contains(q.Only, name) {
+				delete(body, name)
+			}
+		}
 	}
 	return step, Answer{run: r, body: step.Body}
 }

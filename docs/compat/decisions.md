@@ -51,7 +51,11 @@ answers differently on purpose. Each roadmap item adds its own differences.
 | A number from another queue as `last_event_id` | Refused | Only refused if it's larger than any number given out, or smaller than what was confirmed | A queue is a place in one log, and has no list of its own |
 | Losing access to a channel | What is already in the queue still arrives | Whatever hasn't been sent is left out | Rights count when an event is sent |
 | `GET /events` without `queue_id`, with `dont_block` | Makes a queue | Refused | Zulip's documentation doesn't have it |
-| What `POST /register` answers | Everything about the organization | `max_message_id` and everything about channels, until the last part of M4 and the items that bring the rest | Not built yet |
+| What `POST /register` answers | Everything about the organization | [register.md](register.md) lists all fields, and which item brings those that are missing | Nothing is made up |
+| Someone who can see more or fewer addresses because of a new role | Programs hear nothing | `realm_user` events with those addresses, or with `null` | An address that they may not see any more shouldn't stay on the screen |
+| A new group with other groups inside | `user_group` add without them, and then `add_subgroups` | One `user_group` add with everything | Programs end up with the same |
+| `restart` | After every start of the server | Only if the server has another version than before | Queues stay through a restart, so programs miss nothing |
+| Changes to a group that is turned off, for programs that don't know such groups | They hear of some | They hear of none | They don't know the group |
 | Channels that come back from the archive, for programs that don't know archived channels | They hear of the channel, and not that they are in it until they register again | They also hear who is in it, and their own settings of it | Otherwise it would look as if they had left |
 | Default channels when someone becomes a guest, or isn't one any more | Programs hear nothing | `default_streams`, empty for guests | It's what they would get if they registered |
 | Joining several channels at once | One `subscription` event with all of them | One event for each channel | Programs end up with the same |

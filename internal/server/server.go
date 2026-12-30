@@ -114,7 +114,7 @@ func New(c Config) (http.Handler, error) {
 	if live == nil {
 		live = &events.Service{DB: c.DB}
 	}
-	live.People = everyone
+	live.Auth, live.Domain = accounts, everyone.Domain
 	accounts.Committed = live.Saved
 	zulip := zulipapi.New(accounts)
 	registerZulip(zulip, everyone, &channels.Service{DB: c.DB, People: everyone}, &messages.Service{DB: c.DB, People: everyone}, live, c.Version)
@@ -131,10 +131,12 @@ func registerZulip(a *zulipapi.API, everyone *people.Service, places *channels.S
 	everyone.Users(a)
 	everyone.Groups(a)
 	everyone.Invitations(a)
+	everyone.Live(live)
 	places.Channels(a)
 	places.Live(live)
 	posts.Messages(a)
 	posts.Live(live)
+	organization(a, everyone, live)
 	live.Events(a)
 }
 

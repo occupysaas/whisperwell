@@ -1,0 +1,1861 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/user_groups/create as Ada",
+      "values": {
+        "description": "About Team",
+        "members": "[{{Mei}}, {{Gus}}]",
+        "name": "Team"
+      },
+      "status": 200,
+      "body": {
+        "group_id": "group Team",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/create as Ada",
+      "values": {
+        "description": "About Old",
+        "members": "[{{Mei}}]",
+        "name": "Old"
+      },
+      "status": 200,
+      "body": {
+        "group_id": "group Old",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/{Old}/deactivate as Ada",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Ada",
+      "values": {
+        "client_capabilities": "{\"notification_settings_null\": true}",
+        "event_types": "[]",
+        "fetch_event_types": "[\"realm_user\"]"
+      },
+      "status": 200,
+      "body": {
+        "can_create_private_streams": true,
+        "can_create_public_streams": true,
+        "can_create_streams": true,
+        "can_invite_others_to_realm": true,
+        "delivery_email": "ada@example.com",
+        "email": "user(Ada)@site-name",
+        "full_name": "Ada Bello",
+        "is_admin": true,
+        "is_guest": false,
+        "is_moderator": true,
+        "is_owner": true,
+        "realm_non_active_users": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "avatar_version": 1,
+            "date_joined": "time in minutes",
+            "delivery_email": "dora@example.com",
+            "email": "user(Dora)@site-name",
+            "full_name": "Dora Lind",
+            "is_admin": false,
+            "is_bot": false,
+            "is_guest": false,
+            "is_imported_stub": false,
+            "is_owner": false,
+            "profile_data": {},
+            "role": 400,
+            "timezone": "",
+            "user_id": "person Dora"
+          }
+        ],
+        "realm_users": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "avatar_version": 1,
+            "date_joined": "time in minutes",
+            "delivery_email": "ada@example.com",
+            "email": "user(Ada)@site-name",
+            "full_name": "Ada Bello",
+            "is_admin": true,
+            "is_bot": false,
+            "is_guest": false,
+            "is_imported_stub": false,
+            "is_owner": true,
+            "profile_data": {},
+            "role": 100,
+            "timezone": "",
+            "user_id": "person Ada"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "avatar_version": 1,
+            "date_joined": "time in minutes",
+            "delivery_email": "gus@example.com",
+            "email": "user(Gus)@site-name",
+            "full_name": "Gus Okafor",
+            "is_admin": false,
+            "is_bot": false,
+            "is_guest": true,
+            "is_imported_stub": false,
+            "is_owner": false,
+            "profile_data": {},
+            "role": 600,
+            "timezone": "",
+            "user_id": "person Gus"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "avatar_version": 1,
+            "date_joined": "time in minutes",
+            "delivery_email": "ines@example.com",
+            "email": "user(Ines)@site-name",
+            "full_name": "Ines Prado",
+            "is_admin": true,
+            "is_bot": false,
+            "is_guest": false,
+            "is_imported_stub": false,
+            "is_owner": false,
+            "profile_data": {},
+            "role": 200,
+            "timezone": "",
+            "user_id": "person Ines"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "avatar_version": 1,
+            "date_joined": "time in minutes",
+            "delivery_email": "mei@example.com",
+            "email": "user(Mei)@site-name",
+            "full_name": "Mei Tanaka",
+            "is_admin": false,
+            "is_bot": false,
+            "is_guest": false,
+            "is_imported_stub": false,
+            "is_owner": false,
+            "profile_data": {},
+            "role": 400,
+            "timezone": "",
+            "user_id": "person Mei"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "avatar_version": 1,
+            "date_joined": "time in minutes",
+            "delivery_email": "noam@example.com",
+            "email": "user(Noam)@site-name",
+            "full_name": "Noam Levy",
+            "is_admin": false,
+            "is_bot": false,
+            "is_guest": false,
+            "is_imported_stub": false,
+            "is_owner": false,
+            "profile_data": {},
+            "role": 400,
+            "timezone": "",
+            "user_id": "person Noam"
+          }
+        ],
+        "user_id": "person Ada"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Ada",
+      "values": {
+        "client_capabilities": "{\"notification_settings_null\": true}",
+        "event_types": "[]",
+        "fetch_event_types": "[\"realm_user_groups\"]"
+      },
+      "status": 200,
+      "body": {
+        "realm_user_groups": [
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Nobody",
+            "direct_subgroup_ids": [],
+            "id": "group role:nobody",
+            "is_system_group": true,
+            "members": [],
+            "name": "role:nobody"
+          },
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Owners of this organization",
+            "direct_subgroup_ids": [],
+            "id": "group role:owners",
+            "is_system_group": true,
+            "members": [
+              "person Ada"
+            ],
+            "name": "role:owners"
+          },
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Administrators of this organization, including owners",
+            "direct_subgroup_ids": [
+              "group role:owners"
+            ],
+            "id": "group role:administrators",
+            "is_system_group": true,
+            "members": [
+              "person Ines"
+            ],
+            "name": "role:administrators"
+          },
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Moderators of this organization, including administrators",
+            "direct_subgroup_ids": [
+              "group role:administrators"
+            ],
+            "id": "group role:moderators",
+            "is_system_group": true,
+            "members": [],
+            "name": "role:moderators"
+          },
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Members of this organization, not including new accounts and guests",
+            "direct_subgroup_ids": [
+              "group role:moderators"
+            ],
+            "id": "group role:fullmembers",
+            "is_system_group": true,
+            "members": [
+              "person Mei",
+              "person Noam"
+            ],
+            "name": "role:fullmembers"
+          },
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Members of this organization, not including guests",
+            "direct_subgroup_ids": [
+              "group role:fullmembers"
+            ],
+            "id": "group role:members",
+            "is_system_group": true,
+            "members": [
+              "person Mei",
+              "person Noam"
+            ],
+            "name": "role:members"
+          },
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Everyone in this organization, including guests",
+            "direct_subgroup_ids": [
+              "group role:members"
+            ],
+            "id": "group role:everyone",
+            "is_system_group": true,
+            "members": [
+              "person Gus"
+            ],
+            "name": "role:everyone"
+          },
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Everyone on the Internet",
+            "direct_subgroup_ids": [
+              "group role:everyone"
+            ],
+            "id": "group role:internet",
+            "is_system_group": true,
+            "members": [],
+            "name": "role:internet"
+          },
+          {
+            "can_add_members_group": {
+              "direct_members": [
+                "person Ada"
+              ],
+              "direct_subgroups": []
+            },
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:everyone",
+            "can_manage_group": {
+              "direct_members": [
+                "person Ada"
+              ],
+              "direct_subgroups": []
+            },
+            "can_mention_group": "group role:everyone",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": "person Ada",
+            "date_created": "time",
+            "deactivated": false,
+            "description": "About Team",
+            "direct_subgroup_ids": [],
+            "id": "group Team",
+            "is_system_group": false,
+            "members": [
+              "person Gus",
+              "person Mei"
+            ],
+            "name": "Team"
+          }
+        ]
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Ada",
+      "values": {
+        "client_capabilities": "{\"notification_settings_null\": true, \"include_deactivated_groups\": true}",
+        "event_types": "[]",
+        "fetch_event_types": "[\"realm_user_groups\"]"
+      },
+      "status": 200,
+      "body": {
+        "realm_user_groups": [
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Nobody",
+            "direct_subgroup_ids": [],
+            "id": "group role:nobody",
+            "is_system_group": true,
+            "members": [],
+            "name": "role:nobody"
+          },
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Owners of this organization",
+            "direct_subgroup_ids": [],
+            "id": "group role:owners",
+            "is_system_group": true,
+            "members": [
+              "person Ada"
+            ],
+            "name": "role:owners"
+          },
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Administrators of this organization, including owners",
+            "direct_subgroup_ids": [
+              "group role:owners"
+            ],
+            "id": "group role:administrators",
+            "is_system_group": true,
+            "members": [
+              "person Ines"
+            ],
+            "name": "role:administrators"
+          },
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Moderators of this organization, including administrators",
+            "direct_subgroup_ids": [
+              "group role:administrators"
+            ],
+            "id": "group role:moderators",
+            "is_system_group": true,
+            "members": [],
+            "name": "role:moderators"
+          },
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Members of this organization, not including new accounts and guests",
+            "direct_subgroup_ids": [
+              "group role:moderators"
+            ],
+            "id": "group role:fullmembers",
+            "is_system_group": true,
+            "members": [
+              "person Mei",
+              "person Noam"
+            ],
+            "name": "role:fullmembers"
+          },
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Members of this organization, not including guests",
+            "direct_subgroup_ids": [
+              "group role:fullmembers"
+            ],
+            "id": "group role:members",
+            "is_system_group": true,
+            "members": [
+              "person Mei",
+              "person Noam"
+            ],
+            "name": "role:members"
+          },
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Everyone in this organization, including guests",
+            "direct_subgroup_ids": [
+              "group role:members"
+            ],
+            "id": "group role:everyone",
+            "is_system_group": true,
+            "members": [
+              "person Gus"
+            ],
+            "name": "role:everyone"
+          },
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Everyone on the Internet",
+            "direct_subgroup_ids": [
+              "group role:everyone"
+            ],
+            "id": "group role:internet",
+            "is_system_group": true,
+            "members": [],
+            "name": "role:internet"
+          },
+          {
+            "can_add_members_group": {
+              "direct_members": [
+                "person Ada"
+              ],
+              "direct_subgroups": []
+            },
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:everyone",
+            "can_manage_group": {
+              "direct_members": [
+                "person Ada"
+              ],
+              "direct_subgroups": []
+            },
+            "can_mention_group": "group role:everyone",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": "person Ada",
+            "date_created": "time",
+            "deactivated": false,
+            "description": "About Team",
+            "direct_subgroup_ids": [],
+            "id": "group Team",
+            "is_system_group": false,
+            "members": [
+              "person Gus",
+              "person Mei"
+            ],
+            "name": "Team"
+          },
+          {
+            "can_add_members_group": {
+              "direct_members": [
+                "person Ada"
+              ],
+              "direct_subgroups": []
+            },
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:everyone",
+            "can_manage_group": {
+              "direct_members": [
+                "person Ada"
+              ],
+              "direct_subgroups": []
+            },
+            "can_mention_group": "group role:everyone",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": "person Ada",
+            "date_created": "time",
+            "deactivated": true,
+            "description": "About Old",
+            "direct_subgroup_ids": [],
+            "id": "group Old",
+            "is_system_group": false,
+            "members": [
+              "person Mei"
+            ],
+            "name": "Old"
+          }
+        ]
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Ada",
+      "values": {
+        "client_capabilities": "{\"notification_settings_null\": true}",
+        "event_types": "[]",
+        "fetch_event_types": "[\"realm\"]"
+      },
+      "status": 200,
+      "body": {
+        "event_queue_longpoll_timeout_seconds": 90,
+        "max_channel_folder_description_length": 1024,
+        "max_channel_folder_name_length": 60,
+        "max_message_length": 10000,
+        "max_stream_description_length": 1024,
+        "max_stream_name_length": 60,
+        "max_topic_length": 60,
+        "realm_can_access_all_users_group": "group role:everyone",
+        "realm_can_add_subscribers_group": "group role:members",
+        "realm_can_create_groups": "group role:members",
+        "realm_can_create_private_channel_group": "group role:members",
+        "realm_can_create_public_channel_group": "group role:members",
+        "realm_can_invite_users_group": "group role:members",
+        "realm_can_manage_all_groups": "group role:owners",
+        "realm_can_set_delete_message_policy_group": "group role:moderators",
+        "realm_can_set_topics_policy_group": "group role:members",
+        "realm_create_multiuse_invite_group": "group role:administrators",
+        "realm_create_private_stream_policy": 1,
+        "realm_create_public_stream_policy": 1,
+        "realm_direct_message_initiator_group": "group role:everyone",
+        "realm_direct_message_permission_group": "group role:everyone",
+        "realm_email_auth_enabled": true,
+        "realm_empty_topic_display_name": "general chat",
+        "realm_invite_required": true,
+        "realm_mandatory_topics": false,
+        "realm_message_retention_days": -1,
+        "realm_org_type": 0,
+        "realm_owner_full_content_access": false,
+        "realm_password_auth_enabled": true,
+        "realm_plan_type": 1,
+        "realm_topics_policy": "allow_empty_topic",
+        "realm_waiting_period_threshold": 0
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Mei",
+      "values": {
+        "client_capabilities": "{\"notification_settings_null\": true}",
+        "event_types": "[]",
+        "fetch_event_types": "[\"realm_user\"]"
+      },
+      "status": 200,
+      "body": {
+        "can_create_private_streams": true,
+        "can_create_public_streams": true,
+        "can_create_streams": true,
+        "can_invite_others_to_realm": true,
+        "delivery_email": "mei@example.com",
+        "email": "user(Mei)@site-name",
+        "full_name": "Mei Tanaka",
+        "is_admin": false,
+        "is_guest": false,
+        "is_moderator": false,
+        "is_owner": false,
+        "realm_non_active_users": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "avatar_version": 1,
+            "date_joined": "time in minutes",
+            "delivery_email": null,
+            "email": "user(Dora)@site-name",
+            "full_name": "Dora Lind",
+            "is_admin": false,
+            "is_bot": false,
+            "is_guest": false,
+            "is_imported_stub": false,
+            "is_owner": false,
+            "profile_data": {},
+            "role": 400,
+            "timezone": "",
+            "user_id": "person Dora"
+          }
+        ],
+        "realm_users": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "avatar_version": 1,
+            "date_joined": "time in minutes",
+            "delivery_email": "mei@example.com",
+            "email": "user(Mei)@site-name",
+            "full_name": "Mei Tanaka",
+            "is_admin": false,
+            "is_bot": false,
+            "is_guest": false,
+            "is_imported_stub": false,
+            "is_owner": false,
+            "profile_data": {},
+            "role": 400,
+            "timezone": "",
+            "user_id": "person Mei"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "avatar_version": 1,
+            "date_joined": "time in minutes",
+            "delivery_email": null,
+            "email": "user(Ada)@site-name",
+            "full_name": "Ada Bello",
+            "is_admin": true,
+            "is_bot": false,
+            "is_guest": false,
+            "is_imported_stub": false,
+            "is_owner": true,
+            "profile_data": {},
+            "role": 100,
+            "timezone": "",
+            "user_id": "person Ada"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "avatar_version": 1,
+            "date_joined": "time in minutes",
+            "delivery_email": null,
+            "email": "user(Gus)@site-name",
+            "full_name": "Gus Okafor",
+            "is_admin": false,
+            "is_bot": false,
+            "is_guest": true,
+            "is_imported_stub": false,
+            "is_owner": false,
+            "profile_data": {},
+            "role": 600,
+            "timezone": "",
+            "user_id": "person Gus"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "avatar_version": 1,
+            "date_joined": "time in minutes",
+            "delivery_email": null,
+            "email": "user(Ines)@site-name",
+            "full_name": "Ines Prado",
+            "is_admin": true,
+            "is_bot": false,
+            "is_guest": false,
+            "is_imported_stub": false,
+            "is_owner": false,
+            "profile_data": {},
+            "role": 200,
+            "timezone": "",
+            "user_id": "person Ines"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "avatar_version": 1,
+            "date_joined": "time in minutes",
+            "delivery_email": null,
+            "email": "user(Noam)@site-name",
+            "full_name": "Noam Levy",
+            "is_admin": false,
+            "is_bot": false,
+            "is_guest": false,
+            "is_imported_stub": false,
+            "is_owner": false,
+            "profile_data": {},
+            "role": 400,
+            "timezone": "",
+            "user_id": "person Noam"
+          }
+        ],
+        "user_id": "person Mei"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Mei",
+      "values": {
+        "client_capabilities": "{\"notification_settings_null\": true}",
+        "event_types": "[]",
+        "fetch_event_types": "[\"realm_user_groups\"]"
+      },
+      "status": 200,
+      "body": {
+        "realm_user_groups": [
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Nobody",
+            "direct_subgroup_ids": [],
+            "id": "group role:nobody",
+            "is_system_group": true,
+            "members": [],
+            "name": "role:nobody"
+          },
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Owners of this organization",
+            "direct_subgroup_ids": [],
+            "id": "group role:owners",
+            "is_system_group": true,
+            "members": [
+              "person Ada"
+            ],
+            "name": "role:owners"
+          },
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Administrators of this organization, including owners",
+            "direct_subgroup_ids": [
+              "group role:owners"
+            ],
+            "id": "group role:administrators",
+            "is_system_group": true,
+            "members": [
+              "person Ines"
+            ],
+            "name": "role:administrators"
+          },
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Moderators of this organization, including administrators",
+            "direct_subgroup_ids": [
+              "group role:administrators"
+            ],
+            "id": "group role:moderators",
+            "is_system_group": true,
+            "members": [],
+            "name": "role:moderators"
+          },
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Members of this organization, not including new accounts and guests",
+            "direct_subgroup_ids": [
+              "group role:moderators"
+            ],
+            "id": "group role:fullmembers",
+            "is_system_group": true,
+            "members": [
+              "person Mei",
+              "person Noam"
+            ],
+            "name": "role:fullmembers"
+          },
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Members of this organization, not including guests",
+            "direct_subgroup_ids": [
+              "group role:fullmembers"
+            ],
+            "id": "group role:members",
+            "is_system_group": true,
+            "members": [
+              "person Mei",
+              "person Noam"
+            ],
+            "name": "role:members"
+          },
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Everyone in this organization, including guests",
+            "direct_subgroup_ids": [
+              "group role:members"
+            ],
+            "id": "group role:everyone",
+            "is_system_group": true,
+            "members": [
+              "person Gus"
+            ],
+            "name": "role:everyone"
+          },
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Everyone on the Internet",
+            "direct_subgroup_ids": [
+              "group role:everyone"
+            ],
+            "id": "group role:internet",
+            "is_system_group": true,
+            "members": [],
+            "name": "role:internet"
+          },
+          {
+            "can_add_members_group": {
+              "direct_members": [
+                "person Ada"
+              ],
+              "direct_subgroups": []
+            },
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:everyone",
+            "can_manage_group": {
+              "direct_members": [
+                "person Ada"
+              ],
+              "direct_subgroups": []
+            },
+            "can_mention_group": "group role:everyone",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": "person Ada",
+            "date_created": "time",
+            "deactivated": false,
+            "description": "About Team",
+            "direct_subgroup_ids": [],
+            "id": "group Team",
+            "is_system_group": false,
+            "members": [
+              "person Gus",
+              "person Mei"
+            ],
+            "name": "Team"
+          }
+        ]
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Mei",
+      "values": {
+        "client_capabilities": "{\"notification_settings_null\": true, \"include_deactivated_groups\": true}",
+        "event_types": "[]",
+        "fetch_event_types": "[\"realm_user_groups\"]"
+      },
+      "status": 200,
+      "body": {
+        "realm_user_groups": [
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Nobody",
+            "direct_subgroup_ids": [],
+            "id": "group role:nobody",
+            "is_system_group": true,
+            "members": [],
+            "name": "role:nobody"
+          },
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Owners of this organization",
+            "direct_subgroup_ids": [],
+            "id": "group role:owners",
+            "is_system_group": true,
+            "members": [
+              "person Ada"
+            ],
+            "name": "role:owners"
+          },
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Administrators of this organization, including owners",
+            "direct_subgroup_ids": [
+              "group role:owners"
+            ],
+            "id": "group role:administrators",
+            "is_system_group": true,
+            "members": [
+              "person Ines"
+            ],
+            "name": "role:administrators"
+          },
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Moderators of this organization, including administrators",
+            "direct_subgroup_ids": [
+              "group role:administrators"
+            ],
+            "id": "group role:moderators",
+            "is_system_group": true,
+            "members": [],
+            "name": "role:moderators"
+          },
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Members of this organization, not including new accounts and guests",
+            "direct_subgroup_ids": [
+              "group role:moderators"
+            ],
+            "id": "group role:fullmembers",
+            "is_system_group": true,
+            "members": [
+              "person Mei",
+              "person Noam"
+            ],
+            "name": "role:fullmembers"
+          },
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Members of this organization, not including guests",
+            "direct_subgroup_ids": [
+              "group role:fullmembers"
+            ],
+            "id": "group role:members",
+            "is_system_group": true,
+            "members": [
+              "person Mei",
+              "person Noam"
+            ],
+            "name": "role:members"
+          },
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Everyone in this organization, including guests",
+            "direct_subgroup_ids": [
+              "group role:members"
+            ],
+            "id": "group role:everyone",
+            "is_system_group": true,
+            "members": [
+              "person Gus"
+            ],
+            "name": "role:everyone"
+          },
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Everyone on the Internet",
+            "direct_subgroup_ids": [
+              "group role:everyone"
+            ],
+            "id": "group role:internet",
+            "is_system_group": true,
+            "members": [],
+            "name": "role:internet"
+          },
+          {
+            "can_add_members_group": {
+              "direct_members": [
+                "person Ada"
+              ],
+              "direct_subgroups": []
+            },
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:everyone",
+            "can_manage_group": {
+              "direct_members": [
+                "person Ada"
+              ],
+              "direct_subgroups": []
+            },
+            "can_mention_group": "group role:everyone",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": "person Ada",
+            "date_created": "time",
+            "deactivated": false,
+            "description": "About Team",
+            "direct_subgroup_ids": [],
+            "id": "group Team",
+            "is_system_group": false,
+            "members": [
+              "person Gus",
+              "person Mei"
+            ],
+            "name": "Team"
+          },
+          {
+            "can_add_members_group": {
+              "direct_members": [
+                "person Ada"
+              ],
+              "direct_subgroups": []
+            },
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:everyone",
+            "can_manage_group": {
+              "direct_members": [
+                "person Ada"
+              ],
+              "direct_subgroups": []
+            },
+            "can_mention_group": "group role:everyone",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": "person Ada",
+            "date_created": "time",
+            "deactivated": true,
+            "description": "About Old",
+            "direct_subgroup_ids": [],
+            "id": "group Old",
+            "is_system_group": false,
+            "members": [
+              "person Mei"
+            ],
+            "name": "Old"
+          }
+        ]
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Mei",
+      "values": {
+        "client_capabilities": "{\"notification_settings_null\": true}",
+        "event_types": "[]",
+        "fetch_event_types": "[\"realm\"]"
+      },
+      "status": 200,
+      "body": {
+        "event_queue_longpoll_timeout_seconds": 90,
+        "max_channel_folder_description_length": 1024,
+        "max_channel_folder_name_length": 60,
+        "max_message_length": 10000,
+        "max_stream_description_length": 1024,
+        "max_stream_name_length": 60,
+        "max_topic_length": 60,
+        "realm_can_access_all_users_group": "group role:everyone",
+        "realm_can_add_subscribers_group": "group role:members",
+        "realm_can_create_groups": "group role:members",
+        "realm_can_create_private_channel_group": "group role:members",
+        "realm_can_create_public_channel_group": "group role:members",
+        "realm_can_invite_users_group": "group role:members",
+        "realm_can_manage_all_groups": "group role:owners",
+        "realm_can_set_delete_message_policy_group": "group role:moderators",
+        "realm_can_set_topics_policy_group": "group role:members",
+        "realm_create_multiuse_invite_group": "group role:administrators",
+        "realm_create_private_stream_policy": 1,
+        "realm_create_public_stream_policy": 1,
+        "realm_direct_message_initiator_group": "group role:everyone",
+        "realm_direct_message_permission_group": "group role:everyone",
+        "realm_email_auth_enabled": true,
+        "realm_empty_topic_display_name": "general chat",
+        "realm_invite_required": true,
+        "realm_mandatory_topics": false,
+        "realm_message_retention_days": -1,
+        "realm_org_type": 0,
+        "realm_owner_full_content_access": false,
+        "realm_password_auth_enabled": true,
+        "realm_plan_type": 1,
+        "realm_topics_policy": "allow_empty_topic",
+        "realm_waiting_period_threshold": 0
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Gus",
+      "values": {
+        "client_capabilities": "{\"notification_settings_null\": true}",
+        "event_types": "[]",
+        "fetch_event_types": "[\"realm_user\"]"
+      },
+      "status": 200,
+      "body": {
+        "can_create_private_streams": false,
+        "can_create_public_streams": false,
+        "can_create_streams": false,
+        "can_invite_others_to_realm": false,
+        "delivery_email": "gus@example.com",
+        "email": "user(Gus)@site-name",
+        "full_name": "Gus Okafor",
+        "is_admin": false,
+        "is_guest": true,
+        "is_moderator": false,
+        "is_owner": false,
+        "realm_non_active_users": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "avatar_version": 1,
+            "date_joined": "time in minutes",
+            "delivery_email": null,
+            "email": "user(Dora)@site-name",
+            "full_name": "Dora Lind",
+            "is_admin": false,
+            "is_bot": false,
+            "is_guest": false,
+            "is_imported_stub": false,
+            "is_owner": false,
+            "profile_data": {},
+            "role": 400,
+            "timezone": "",
+            "user_id": "person Dora"
+          }
+        ],
+        "realm_users": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "avatar_version": 1,
+            "date_joined": "time in minutes",
+            "delivery_email": "gus@example.com",
+            "email": "user(Gus)@site-name",
+            "full_name": "Gus Okafor",
+            "is_admin": false,
+            "is_bot": false,
+            "is_guest": true,
+            "is_imported_stub": false,
+            "is_owner": false,
+            "profile_data": {},
+            "role": 600,
+            "timezone": "",
+            "user_id": "person Gus"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "avatar_version": 1,
+            "date_joined": "time in minutes",
+            "delivery_email": null,
+            "email": "user(Ada)@site-name",
+            "full_name": "Ada Bello",
+            "is_admin": true,
+            "is_bot": false,
+            "is_guest": false,
+            "is_imported_stub": false,
+            "is_owner": true,
+            "profile_data": {},
+            "role": 100,
+            "timezone": "",
+            "user_id": "person Ada"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "avatar_version": 1,
+            "date_joined": "time in minutes",
+            "delivery_email": null,
+            "email": "user(Ines)@site-name",
+            "full_name": "Ines Prado",
+            "is_admin": true,
+            "is_bot": false,
+            "is_guest": false,
+            "is_imported_stub": false,
+            "is_owner": false,
+            "profile_data": {},
+            "role": 200,
+            "timezone": "",
+            "user_id": "person Ines"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "avatar_version": 1,
+            "date_joined": "time in minutes",
+            "delivery_email": null,
+            "email": "user(Mei)@site-name",
+            "full_name": "Mei Tanaka",
+            "is_admin": false,
+            "is_bot": false,
+            "is_guest": false,
+            "is_imported_stub": false,
+            "is_owner": false,
+            "profile_data": {},
+            "role": 400,
+            "timezone": "",
+            "user_id": "person Mei"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "avatar_version": 1,
+            "date_joined": "time in minutes",
+            "delivery_email": null,
+            "email": "user(Noam)@site-name",
+            "full_name": "Noam Levy",
+            "is_admin": false,
+            "is_bot": false,
+            "is_guest": false,
+            "is_imported_stub": false,
+            "is_owner": false,
+            "profile_data": {},
+            "role": 400,
+            "timezone": "",
+            "user_id": "person Noam"
+          }
+        ],
+        "user_id": "person Gus"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Gus",
+      "values": {
+        "client_capabilities": "{\"notification_settings_null\": true}",
+        "event_types": "[]",
+        "fetch_event_types": "[\"realm_user_groups\"]"
+      },
+      "status": 200,
+      "body": {
+        "realm_user_groups": [
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Nobody",
+            "direct_subgroup_ids": [],
+            "id": "group role:nobody",
+            "is_system_group": true,
+            "members": [],
+            "name": "role:nobody"
+          },
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Owners of this organization",
+            "direct_subgroup_ids": [],
+            "id": "group role:owners",
+            "is_system_group": true,
+            "members": [
+              "person Ada"
+            ],
+            "name": "role:owners"
+          },
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Administrators of this organization, including owners",
+            "direct_subgroup_ids": [
+              "group role:owners"
+            ],
+            "id": "group role:administrators",
+            "is_system_group": true,
+            "members": [
+              "person Ines"
+            ],
+            "name": "role:administrators"
+          },
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Moderators of this organization, including administrators",
+            "direct_subgroup_ids": [
+              "group role:administrators"
+            ],
+            "id": "group role:moderators",
+            "is_system_group": true,
+            "members": [],
+            "name": "role:moderators"
+          },
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Members of this organization, not including new accounts and guests",
+            "direct_subgroup_ids": [
+              "group role:moderators"
+            ],
+            "id": "group role:fullmembers",
+            "is_system_group": true,
+            "members": [
+              "person Mei",
+              "person Noam"
+            ],
+            "name": "role:fullmembers"
+          },
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Members of this organization, not including guests",
+            "direct_subgroup_ids": [
+              "group role:fullmembers"
+            ],
+            "id": "group role:members",
+            "is_system_group": true,
+            "members": [
+              "person Mei",
+              "person Noam"
+            ],
+            "name": "role:members"
+          },
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Everyone in this organization, including guests",
+            "direct_subgroup_ids": [
+              "group role:members"
+            ],
+            "id": "group role:everyone",
+            "is_system_group": true,
+            "members": [
+              "person Gus"
+            ],
+            "name": "role:everyone"
+          },
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Everyone on the Internet",
+            "direct_subgroup_ids": [
+              "group role:everyone"
+            ],
+            "id": "group role:internet",
+            "is_system_group": true,
+            "members": [],
+            "name": "role:internet"
+          },
+          {
+            "can_add_members_group": {
+              "direct_members": [
+                "person Ada"
+              ],
+              "direct_subgroups": []
+            },
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:everyone",
+            "can_manage_group": {
+              "direct_members": [
+                "person Ada"
+              ],
+              "direct_subgroups": []
+            },
+            "can_mention_group": "group role:everyone",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": "person Ada",
+            "date_created": "time",
+            "deactivated": false,
+            "description": "About Team",
+            "direct_subgroup_ids": [],
+            "id": "group Team",
+            "is_system_group": false,
+            "members": [
+              "person Gus",
+              "person Mei"
+            ],
+            "name": "Team"
+          }
+        ]
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Gus",
+      "values": {
+        "client_capabilities": "{\"notification_settings_null\": true, \"include_deactivated_groups\": true}",
+        "event_types": "[]",
+        "fetch_event_types": "[\"realm_user_groups\"]"
+      },
+      "status": 200,
+      "body": {
+        "realm_user_groups": [
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Nobody",
+            "direct_subgroup_ids": [],
+            "id": "group role:nobody",
+            "is_system_group": true,
+            "members": [],
+            "name": "role:nobody"
+          },
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Owners of this organization",
+            "direct_subgroup_ids": [],
+            "id": "group role:owners",
+            "is_system_group": true,
+            "members": [
+              "person Ada"
+            ],
+            "name": "role:owners"
+          },
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Administrators of this organization, including owners",
+            "direct_subgroup_ids": [
+              "group role:owners"
+            ],
+            "id": "group role:administrators",
+            "is_system_group": true,
+            "members": [
+              "person Ines"
+            ],
+            "name": "role:administrators"
+          },
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Moderators of this organization, including administrators",
+            "direct_subgroup_ids": [
+              "group role:administrators"
+            ],
+            "id": "group role:moderators",
+            "is_system_group": true,
+            "members": [],
+            "name": "role:moderators"
+          },
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Members of this organization, not including new accounts and guests",
+            "direct_subgroup_ids": [
+              "group role:moderators"
+            ],
+            "id": "group role:fullmembers",
+            "is_system_group": true,
+            "members": [
+              "person Mei",
+              "person Noam"
+            ],
+            "name": "role:fullmembers"
+          },
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Members of this organization, not including guests",
+            "direct_subgroup_ids": [
+              "group role:fullmembers"
+            ],
+            "id": "group role:members",
+            "is_system_group": true,
+            "members": [
+              "person Mei",
+              "person Noam"
+            ],
+            "name": "role:members"
+          },
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Everyone in this organization, including guests",
+            "direct_subgroup_ids": [
+              "group role:members"
+            ],
+            "id": "group role:everyone",
+            "is_system_group": true,
+            "members": [
+              "person Gus"
+            ],
+            "name": "role:everyone"
+          },
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Everyone on the Internet",
+            "direct_subgroup_ids": [
+              "group role:everyone"
+            ],
+            "id": "group role:internet",
+            "is_system_group": true,
+            "members": [],
+            "name": "role:internet"
+          },
+          {
+            "can_add_members_group": {
+              "direct_members": [
+                "person Ada"
+              ],
+              "direct_subgroups": []
+            },
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:everyone",
+            "can_manage_group": {
+              "direct_members": [
+                "person Ada"
+              ],
+              "direct_subgroups": []
+            },
+            "can_mention_group": "group role:everyone",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": "person Ada",
+            "date_created": "time",
+            "deactivated": false,
+            "description": "About Team",
+            "direct_subgroup_ids": [],
+            "id": "group Team",
+            "is_system_group": false,
+            "members": [
+              "person Gus",
+              "person Mei"
+            ],
+            "name": "Team"
+          },
+          {
+            "can_add_members_group": {
+              "direct_members": [
+                "person Ada"
+              ],
+              "direct_subgroups": []
+            },
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:everyone",
+            "can_manage_group": {
+              "direct_members": [
+                "person Ada"
+              ],
+              "direct_subgroups": []
+            },
+            "can_mention_group": "group role:everyone",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": "person Ada",
+            "date_created": "time",
+            "deactivated": true,
+            "description": "About Old",
+            "direct_subgroup_ids": [],
+            "id": "group Old",
+            "is_system_group": false,
+            "members": [
+              "person Mei"
+            ],
+            "name": "Old"
+          }
+        ]
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Gus",
+      "values": {
+        "client_capabilities": "{\"notification_settings_null\": true}",
+        "event_types": "[]",
+        "fetch_event_types": "[\"realm\"]"
+      },
+      "status": 200,
+      "body": {
+        "event_queue_longpoll_timeout_seconds": 90,
+        "max_channel_folder_description_length": 1024,
+        "max_channel_folder_name_length": 60,
+        "max_message_length": 10000,
+        "max_stream_description_length": 1024,
+        "max_stream_name_length": 60,
+        "max_topic_length": 60,
+        "realm_can_access_all_users_group": "group role:everyone",
+        "realm_can_add_subscribers_group": "group role:members",
+        "realm_can_create_groups": "group role:members",
+        "realm_can_create_private_channel_group": "group role:members",
+        "realm_can_create_public_channel_group": "group role:members",
+        "realm_can_invite_users_group": "group role:members",
+        "realm_can_manage_all_groups": "group role:owners",
+        "realm_can_set_delete_message_policy_group": "group role:moderators",
+        "realm_can_set_topics_policy_group": "group role:members",
+        "realm_create_multiuse_invite_group": "group role:administrators",
+        "realm_create_private_stream_policy": 1,
+        "realm_create_public_stream_policy": 1,
+        "realm_direct_message_initiator_group": "group role:everyone",
+        "realm_direct_message_permission_group": "group role:everyone",
+        "realm_email_auth_enabled": true,
+        "realm_empty_topic_display_name": "general chat",
+        "realm_invite_required": true,
+        "realm_mandatory_topics": false,
+        "realm_message_retention_days": -1,
+        "realm_org_type": 0,
+        "realm_owner_full_content_access": false,
+        "realm_password_auth_enabled": true,
+        "realm_plan_type": 1,
+        "realm_topics_policy": "allow_empty_topic",
+        "realm_waiting_period_threshold": 0
+      }
+    }
+  ]
+}

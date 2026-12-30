@@ -72,19 +72,23 @@ type program struct {
 	known           map[int64]object // each with "inside" and "subscribers"
 	folders         map[int64]object
 	order, defaults []int64
+	people, groups  map[int64]object
+	permissions     object
+	deactivated     bool // it knows groups that are turned off
 	seen            []string
 }
 
-var channelKinds = []string{"stream", "subscription", "channel_folder", "channel_folders", "default_streams"}
+var allKinds = []string{"stream", "subscription", "channel_folder", "channel_folders", "default_streams", "realm_user", "realm_user_groups", "user_group", "realm", "invites_changed"}
 
 // begin registers and takes the state.
 func begin(t *testing.T, n *node, db *pgxpool.Pool, who person, archived bool) *program {
 	t.Helper()
-	status, state := who.call(t, n, "POST", "register", object{"event_types": channelKinds, "include_subscribers": true, "client_capabilities": object{"archived_channels": archived, "notification_settings_null": true}})
+	status, state := who.call(t, n, "POST", "register", object{"event_types": allKinds, "include_subscribers": true, "client_capabilities": object{"archived_channels": archived, "include_deactivated_groups": archived, "notification_settings_null": true}})
 	if status != 200 {
 		t.Fatal(state)
 	}
-	p := &program{who: who, db: db, archived: archived, queue: state["queue_id"].(string), last: number(state["last_event_id"]), known: map[int64]object{}, folders: map[int64]object{}}
+	p := &program{who: who, db: db, archived: archived, queue: state["queue_id"].(string), last: number(state["last_event_id"]), known: map[int64]object{}, folders: map[int64]object{},
+		people: map[int64]object{}, groups: map[int64]object{}, permissions: object{}, deactivated: archived}
 	for _, name := range []string{"subscriptions", "unsubscribed", "never_subscribed"} {
 		for _, one := range state[name].([]any) {
 			p.learn(one.(object), name == "subscriptions")
@@ -94,7 +98,138 @@ func begin(t *testing.T, n *node, db *pgxpool.Pool, who person, archived bool) *
 		p.folder(one.(object))
 	}
 	p.defaults = numbers(state["realm_default_streams"])
+	for _, name := range []string{"realm_users", "realm_non_active_users"} {
+		for _, one := range state[name].([]any) {
+			one.(object)["is_active"] = name == "realm_users"
+			p.people[number(one.(object)["user_id"])] = one.(object)
+			delete(one.(object), "profile_data")
+		}
+	}
+	for _, one := range state["realm_user_groups"].([]any) {
+		p.group(one.(object))
+	}
+	for name, value := range state {
+		if name = strings.TrimPrefix(name, "realm_"); strings.HasPrefix(name, "can_") && strings.HasSuffix(name, "_group") || slices.Contains([]string{"can_create_groups", "can_manage_all_groups", "authentication_methods", "invite_required"}, name) {
+			p.permissions[name] = value
+		}
+	}
 	return p
+}
+
+func (p *program) group(one object) {
+	one = maps.Clone(one)
+	for _, list := range []string{"members", "direct_subgroup_ids"} {
+		set := map[int64]bool{}
+		for _, id := range numbers(one[list]) {
+			set[id] = true
+		}
+		one[list] = set
+	}
+	p.groups[number(one["id"])] = one
+}
+
+// without takes someone whose account is off out of a setting that names people.
+func without(setting any, id int64) any {
+	some, _ := setting.(object)
+	named, ok := some["direct_members"].([]any)
+	if !ok {
+		return setting // a group, or no permission at all
+	}
+	some = maps.Clone(some)
+	some["direct_members"] = slices.DeleteFunc(slices.Clone(named), func(one any) bool { return number(one) == id })
+	return some
+}
+
+// hearPeople is hear for everything but channels.
+func (p *program) hearPeople(e object) error {
+	switch what := fmt.Sprint(e["type"], " ", e["op"]); what {
+	case "realm_user add":
+		one := e["person"].(object)
+		p.people[number(one["user_id"])] = one
+	case "realm_user update":
+		change := e["person"].(object)
+		id := number(change["user_id"])
+		one := p.people[id]
+		if one == nil {
+			return fmt.Errorf("%v about someone who isn't known", e)
+		}
+		for name, value := range change {
+			switch name {
+			case "new_email":
+				one["email"] = value
+			case "role":
+				one["role"], one["is_owner"], one["is_admin"], one["is_guest"] = value, number(value) == 100, number(value) <= 200, number(value) == 600
+			default:
+				one[name] = value
+			}
+		}
+		if change["is_active"] == false {
+			for _, group := range p.groups {
+				delete(group["members"].(map[int64]bool), id)
+				for name, value := range group {
+					group[name] = without(value, id)
+				}
+			}
+			for name, value := range p.permissions {
+				p.permissions[name] = without(value, id)
+			}
+		}
+	case "user_group add":
+		p.group(e["group"].(object))
+	case "user_group remove":
+		delete(p.groups, number(e["group_id"]))
+	case "user_group update", "user_group add_members", "user_group remove_members", "user_group add_subgroups", "user_group remove_subgroups":
+		one := p.groups[number(e["group_id"])]
+		if one == nil {
+			if p.deactivated {
+				return fmt.Errorf("%v about a group that isn't known", e)
+			}
+			return nil // it's turned off
+		}
+		for name, value := range map[string]any{"members": e["user_ids"], "direct_subgroup_ids": e["direct_subgroup_ids"]} {
+			if value == nil {
+				continue
+			}
+			for _, id := range numbers(value) {
+				if strings.HasPrefix(e["op"].(string), "add") {
+					if one[name].(map[int64]bool)[id] {
+						return fmt.Errorf("%v: %d is in it already", e, id) // some programs would have it twice
+					}
+					one[name].(map[int64]bool)[id] = true
+				} else {
+					delete(one[name].(map[int64]bool), id)
+				}
+			}
+		}
+		if data, ok := e["data"].(object); ok {
+			maps.Copy(one, data)
+		}
+	case "realm update_dict":
+		maps.Copy(p.permissions, e["data"].(object))
+	case "realm update":
+		p.permissions[e["property"].(string)] = e["value"]
+	case "invites_changed <nil>", "heartbeat <nil>":
+	default:
+		return fmt.Errorf("an event of another kind: %v", e)
+	}
+	return nil
+}
+
+// invite saves a link for several people. The operation for it needs email.
+func invite(t *testing.T, db *pgxpool.Pool, by int64) {
+	t.Helper()
+	exec(t, db, `INSERT INTO invitations (several, role, invited_by, token_hash, token, channels, default_channels)
+		VALUES (true, 400, $1, sha256(gen_random_uuid()::text::bytea), 'x', '{}', false)`, by)
+}
+
+// blocked waits until something waits for the lock on the administration.
+func blocked(t *testing.T, db *pgxpool.Pool) {
+	t.Helper()
+	for end := time.Now().Add(10 * time.Second); ids(t, db, "SELECT count(*) FROM pg_stat_activity WHERE datname = current_database() AND wait_event = 'advisory'")[0] == 0; time.Sleep(5 * time.Millisecond) {
+		if time.Now().After(end) {
+			t.Fatal("the other one doesn't wait")
+		}
+	}
 }
 
 // Changes that random ones rarely meet.
@@ -138,6 +273,142 @@ func TestChannelChanges(t *testing.T) {
 		settled(t, db)
 		p.same(t, n, nil)
 	})
+	t.Run("a role that sees other addresses", func(t *testing.T) {
+		p := begin(t, n, db, mei, true)
+		seen := func() any { return p.people[ada.id]["delivery_email"] }
+		equal(t, "before", seen(), any(nil))
+		did(ada.call(t, n, "PATCH", fmt.Sprint("users/", mei.id), object{"role": 200}))
+		settled(t, db)
+		p.same(t, n, nil)
+		equal(t, "as an administrator", seen(), any(ada.email))
+		did(ada.call(t, n, "PATCH", fmt.Sprint("users/", mei.id), object{"role": 400}))
+		settled(t, db)
+		p.same(t, n, nil)
+		equal(t, "afterwards", seen(), any(nil))
+	})
+	t.Run("a role that ends before its addresses are sent", func(t *testing.T) {
+		p := begin(t, n, db, mei, true)
+		for _, role := range []int{200, 400} {
+			exec(t, db, "UPDATE users SET role = $2 WHERE user_id = $1", mei.id, role)
+		}
+		settled(t, db)
+		p.same(t, n, nil)
+		if heard := strings.Join(p.seen, " "); strings.Contains(heard, ada.email) {
+			t.Error("Mei heard an address that she may not see:", heard)
+		}
+	})
+	t.Run("an account that ends, leaves a group and comes back meanwhile", func(t *testing.T) {
+		exec(t, db, "UPDATE users SET active = true WHERE user_id = $1", zoe.id)
+		group := number(did(ada.call(t, n, "POST", "user_groups/create", object{"name": "Crew", "description": "", "members": []int64{zoe.id, ada.id}}))["group_id"])
+		settled(t, db)
+		p := begin(t, n, db, mei, true)
+		exec(t, db, "UPDATE users SET active = false WHERE user_id = $1", zoe.id)
+		exec(t, db, "DELETE FROM group_members WHERE user_id = $1 AND group_id = $2", zoe.id, group)
+		exec(t, db, "UPDATE users SET active = true WHERE user_id = $1", zoe.id)
+		settled(t, db)
+		p.same(t, n, nil)
+	})
+	t.Run("an account that ends and comes back at once", func(t *testing.T) {
+		group := number(did(ada.call(t, n, "POST", "user_groups/create", object{"name": "Deck", "description": "", "members": []int64{zoe.id, ada.id},
+			"can_mention_group": object{"direct_members": []int64{zoe.id}, "direct_subgroups": []int64{}}}))["group_id"])
+		settled(t, db)
+		p := begin(t, n, db, mei, true)
+		exec(t, db, fmt.Sprintf(`DO $$ BEGIN
+			UPDATE users SET active = false WHERE user_id = %[1]d;
+			UPDATE users SET active = true WHERE user_id = %[1]d;
+		END $$`, zoe.id))
+		settled(t, db)
+		p.same(t, n, nil)
+		exec(t, db, fmt.Sprintf(`DO $$ BEGIN
+			UPDATE users SET active = false WHERE user_id = %[1]d;
+			DELETE FROM group_members WHERE user_id = %[1]d AND group_id = %[2]d;
+			UPDATE users SET active = true WHERE user_id = %[1]d;
+		END $$`, zoe.id, group))
+		settled(t, db)
+		p.same(t, n, nil)
+	})
+	t.Run("a group that comes back with other people", func(t *testing.T) {
+		inner := number(did(ada.call(t, n, "POST", "user_groups/create", object{"name": "Inner", "description": "", "members": []int64{}}))["group_id"])
+		group := number(did(ada.call(t, n, "POST", "user_groups/create", object{"name": "Back", "description": "", "members": []int64{zoe.id, ada.id}}))["group_id"])
+		did(ada.call(t, n, "POST", fmt.Sprint("user_groups/", group, "/deactivate"), object{}))
+		settled(t, db)
+		knows, forgets := begin(t, n, db, mei, true), begin(t, n, db, mei, false)
+		exec(t, db, fmt.Sprintf(`DO $$ BEGIN
+			UPDATE groups SET deactivated = false WHERE group_id = %[1]d;
+			INSERT INTO group_members (group_id, user_id) VALUES (%[1]d, %[2]d);
+			DELETE FROM group_members WHERE group_id = %[1]d AND user_id = %[3]d;
+			INSERT INTO group_groups (group_id, inside) VALUES (%[1]d, %[4]d);
+		END $$`, group, mei.id, zoe.id, inner))
+		settled(t, db)
+		knows.same(t, n, nil)
+		forgets.same(t, n, nil)
+	})
+	t.Run("a new group that changes at once", func(t *testing.T) {
+		p := begin(t, n, db, mei, true)
+		group := number(did(ada.call(t, n, "POST", "user_groups/create", object{"name": "New", "description": "", "members": []int64{ada.id}}))["group_id"])
+		did(ada.call(t, n, "POST", fmt.Sprint("user_groups/", group, "/members"), object{"add": []int64{mei.id}, "delete": []int64{ada.id}}))
+		settled(t, db)
+		p.same(t, n, nil)
+	})
+	t.Run("other ways to sign in", func(t *testing.T) {
+		p := begin(t, n, db, mei, true)
+		for _, change := range []string{"INSERT INTO account_domains (domain, provider) VALUES ('example.com', 'main')", "DELETE FROM account_domains"} {
+			exec(t, db, "UPDATE sign_in_settings SET passwords = NOT passwords")
+			exec(t, db, change)
+			settled(t, db)
+			p.same(t, n, nil)
+		}
+	})
+	t.Run("a role and an address at the same moment", func(t *testing.T) {
+		exec(t, db, "UPDATE users SET email_visibility = 2 WHERE user_id = $1", zoe.id)
+		settled(t, db)
+		p := begin(t, n, db, mei, true)
+		tx, err := db.Begin(t.Context())
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer func() { _ = tx.Rollback(t.Context()) }()
+		if _, err := tx.Exec(t.Context(), "UPDATE users SET role = 600 WHERE user_id = $1", mei.id); err != nil {
+			t.Fatal(err)
+		}
+		other := make(chan error, 1)
+		go func() {
+			_, err := db.Exec(t.Context(), "UPDATE users SET email_visibility = 3 WHERE user_id = $1", zoe.id)
+			other <- err
+		}()
+		blocked(t, db)
+		if err := tx.Commit(t.Context()); err != nil {
+			t.Fatal(err)
+		}
+		if err := <-other; err != nil {
+			t.Fatal(err)
+		}
+		settled(t, db)
+		p.same(t, n, nil)
+		exec(t, db, "UPDATE users SET role = 400 WHERE user_id = $1", mei.id)
+	})
+	t.Run("who hears of invitations", func(t *testing.T) {
+		mine, others := begin(t, n, db, ada, true), begin(t, n, db, mei, true)
+		invite(t, db, ada.id)
+		settled(t, db)
+		mine.same(t, n, nil)
+		others.same(t, n, nil)
+		equal(t, "Ada and Mei", []bool{strings.Contains(fmt.Sprint(mine.seen), "invites_changed"), strings.Contains(fmt.Sprint(others.seen), "invites_changed")}, []bool{true, false})
+	})
+	t.Run("another version of the server", func(t *testing.T) {
+		said := func() int64 { return ids(t, db, "SELECT count(*) FROM events WHERE kind = 'restart'")[0] }
+		exec(t, db, "SELECT tell_version('1.0')")
+		equal(t, "the first one", said(), 0)
+		q := mei.register(t, n, "event_types", `["restart"]`)
+		exec(t, db, "SELECT tell_version('1.0')")
+		equal(t, "the same", said(), 0)
+		exec(t, db, "SELECT tell_version('1.1')")
+		equal(t, "another", said(), 1)
+		settled(t, db)
+		if r := mei.events(t, n, q.Queue, q.Last); len(r.Events) != 1 || r.Events[0].Type != "restart" {
+			t.Errorf("after the change: %+v", r)
+		}
+	})
 	t.Run("an account that comes back", func(t *testing.T) {
 		exec(t, db, "UPDATE users SET active = true WHERE user_id = $1", zoe.id)
 		exec(t, db, "INSERT INTO event_queues (name, user_id, options, started, place, known, lifetime) VALUES ('hers', $1, '{}', 0, 0, '{}', '1 hour')", zoe.id)
@@ -158,11 +429,7 @@ func TestChannelChanges(t *testing.T) {
 			_, err := db.Exec(t.Context(), "UPDATE channels SET description = 'second' WHERE channel_id = $1", id)
 			other <- err
 		}()
-		for end := time.Now().Add(10 * time.Second); ids(t, db, "SELECT count(*) FROM pg_stat_activity WHERE datname = current_database() AND wait_event = 'advisory'")[0] == 0; time.Sleep(5 * time.Millisecond) {
-			if time.Now().After(end) {
-				t.Fatal("the other one doesn't wait")
-			}
-		}
+		blocked(t, db)
 		if _, err := tx.Exec(t.Context(), "UPDATE channels SET description = 'first' WHERE channel_id = $1", id); err != nil {
 			t.Fatal(err)
 		}
@@ -295,9 +562,8 @@ func (p *program) hear(e object) error {
 		p.order = numbers(e["order"])
 	case "default_streams <nil>":
 		p.defaults = numbers(e["default_streams"])
-	case "heartbeat <nil>":
 	default:
-		return fmt.Errorf("an event of another kind: %v", e)
+		return p.hearPeople(e)
 	}
 	return nil
 }
@@ -345,7 +611,7 @@ func (p *program) same(t *testing.T, n *node, changes []string) {
 	for _, part := range []struct {
 		name      string
 		got, want any
-	}{{"channels", p.known, fresh.known}, {"folders", p.folders, fresh.folders}, {"order", p.order, fresh.order}, {"defaults", p.defaults, fresh.defaults}} {
+	}{{"channels", p.known, fresh.known}, {"folders", p.folders, fresh.folders}, {"order", p.order, fresh.order}, {"defaults", p.defaults, fresh.defaults}, {"people", p.people, fresh.people}, {"groups", p.groups, fresh.groups}, {"permissions", p.permissions, fresh.permissions}} {
 		if reflect.DeepEqual(part.got, part.want) {
 			continue
 		}
@@ -379,8 +645,8 @@ func (p *program) same(t *testing.T, n *node, changes []string) {
 // TestChannelsStayTrue makes random changes. Programs that only listen, some all the
 // time and some with long breaks, always know the same as a new one.
 func TestChannelsStayTrue(t *testing.T) {
-	for _, half := range []string{"one", "two"} {
-		t.Run(half, func(t *testing.T) {
+	for _, part := range []string{"one", "two", "three", "four"} { // at the same time
+		t.Run(part, func(t *testing.T) {
 			t.Parallel()
 			stayTrue(t)
 		})
@@ -429,7 +695,7 @@ func stayTrue(t *testing.T) {
 		return all[r.IntN(len(all))]
 	}
 	folders := []int64{}
-	const steps = 150
+	const steps = 100
 	for step := range steps {
 		all := ids(t, db, "SELECT channel_id FROM channels ORDER BY channel_id")
 		id := all[r.IntN(len(all))]
@@ -439,7 +705,7 @@ func stayTrue(t *testing.T) {
 		if err := db.QueryRow(t.Context(), "SELECT name FROM channels WHERE channel_id = $1", id).Scan(&text); err != nil {
 			t.Fatal(err)
 		}
-		switch r.IntN(17) {
+		switch r.IntN(25) {
 		case 0:
 			if len(all) < 8 {
 				do("create", "POST", "channels/create", object{"name": name(), "subscribers": []int64{ada.id, someone()}, "invite_only": r.IntN(2) == 0, setting(): allowed()})
@@ -490,12 +756,45 @@ func stayTrue(t *testing.T) {
 				do("into folder", "PATCH", path, object{"folder_id": folders[r.IntN(3)]})
 			}
 		}
+		group := groups[r.IntN(len(groups))]
+		switch r.IntN(12) {
+		case 0:
+			do("person", "PATCH", fmt.Sprint("users/", someone()), object{"full_name": fmt.Sprintf("Person %d", step)})
+		case 1:
+			do("group name", "PATCH", fmt.Sprint("user_groups/", group), object{"name": fmt.Sprint("team ", step+10), "description": name()})
+		case 2:
+			do("group setting", "PATCH", fmt.Sprint("user_groups/", group), object{[]string{"can_mention_group", "can_join_group", "can_manage_group"}[r.IntN(3)]: object{"new": allowed()}})
+		case 3:
+			do("group off", "POST", fmt.Sprint("user_groups/", group, "/deactivate"), nil)
+		case 4:
+			do("group on", "PATCH", fmt.Sprint("user_groups/", group), object{"deactivated": false})
+		case 5:
+			if len(groups) < 6 {
+				answer := do("group", "POST", "user_groups/create", object{"name": fmt.Sprint("team ", step+10), "description": "", "members": []int64{someone()}, "can_mention_group": allowed()})
+				if answer["group_id"] != nil {
+					groups = append(groups, number(answer["group_id"]))
+				}
+			}
+		case 6:
+			// There is no operation of Zulip's for these yet.
+			changes = append(changes, "a permission")
+			exec(t, db, "UPDATE permissions SET can_create_groups = $1, can_add_subscribers_group = $2", group, groups[0])
+		case 7:
+			changes = append(changes, "who sees an address, and the address")
+			exec(t, db, "UPDATE users SET email_visibility = $2, email = $3 WHERE user_id = $1", away.id, 1+r.IntN(5), fmt.Sprintf("zoe%d@example.com", step/2*2))
+		case 8:
+			status, answer := ada.call(t, n, "POST", "users", object{"email": fmt.Sprintf("new%d@example.com", step), "password": "correct horse battery", "full_name": "Somebody New"})
+			changes = append(changes, fmt.Sprint(status, " a new person ", answer))
+		case 9:
+			invite(t, db, ada.id)
+		}
 		settled(t, db)
 		// The two ways to ask who knows a channel agree, and nothing is left of the comparison.
 		if wrong := ids(t, db, `WITH a AS (SELECT u.user_id, f.channel_id, f.subscribed FROM users u CROSS JOIN LATERAL channels_for(u.user_id) f),
 				b AS (SELECT person, channel, inside FROM who_knows(ARRAY(SELECT user_id FROM users), ARRAY(SELECT channel_id FROM channels)))
 			SELECT (SELECT count(*) FROM (TABLE a EXCEPT TABLE b) x) + (SELECT count(*) FROM (TABLE b EXCEPT TABLE a) y)
-				+ (SELECT count(*) FROM watch) + (SELECT count(*) FROM watched_pairs) + (SELECT count(*) FROM watched_channels) + (SELECT count(*) FROM watched_people)`)[0]; wrong != 0 {
+				+ (SELECT count(*) FROM watch) + (SELECT count(*) FROM watched_pairs) + (SELECT count(*) FROM watched_channels) + (SELECT count(*) FROM watched_people)
+				+ (SELECT count(*) FROM watched_groups) + (SELECT count(*) FROM watched_members) + (SELECT count(*) FROM watched_inside) + (SELECT count(*) FROM watched_inviters)`)[0]; wrong != 0 {
 			t.Fatalf("%d differences after %s", wrong, changes[len(changes)-1])
 		}
 		var looking sync.WaitGroup
@@ -510,7 +809,7 @@ func stayTrue(t *testing.T) {
 		}
 	}
 	t.Log(done)
-	for _, what := range []string{"create", "join", "leave", "privacy", "name", "setting", "archive", "back", "default", "role", "off", "on", "member", "own", "folder", "into folder"} {
+	for _, what := range []string{"create", "join", "leave", "privacy", "name", "setting", "archive", "back", "default", "role", "off", "on", "member", "own", "folder", "into folder", "person", "group name", "group setting", "group off", "group on"} {
 		if done[what] == 0 {
 			t.Logf("no change of this kind worked: %s", what)
 		}

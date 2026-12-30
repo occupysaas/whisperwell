@@ -45,7 +45,7 @@ func (s *Service) OIDCRoutes(mux *http.ServeMux, origin string, configs []OIDCCo
 		o.providers = append(o.providers, &provider{OIDCConfig: c, redirect: redirect})
 	}
 	mux.HandleFunc("GET "+oidcPath, httpapi.Handle(func(w http.ResponseWriter, r *http.Request) error {
-		passwords, providers, err := s.SignInMethods(r.Context())
+		passwords, providers, err := s.SignInMethods(r.Context(), s.DB)
 		if err != nil {
 			return err
 		}
@@ -73,8 +73,8 @@ func (s *Service) OIDCRoutes(mux *http.ServeMux, origin string, configs []OIDCCo
 }
 
 // SignInMethods says whether people may use passwords, and which providers there are.
-func (s *Service) SignInMethods(ctx context.Context) (passwords bool, providers []api.SignInProvider, err error) {
-	err = s.DB.QueryRow(ctx, "SELECT passwords FROM sign_in_settings").Scan(&passwords)
+func (s *Service) SignInMethods(ctx context.Context, db querier) (passwords bool, providers []api.SignInProvider, err error) {
+	err = db.QueryRow(ctx, "SELECT passwords FROM sign_in_settings").Scan(&passwords)
 	return passwords, s.openID.names(), err
 }
 

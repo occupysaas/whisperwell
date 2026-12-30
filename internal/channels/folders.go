@@ -73,12 +73,12 @@ func (s *Service) changeFolders(c *zulipapi.Call, change func(ctx context.Contex
 }
 
 func checkFolderTexts(name, description *string) error {
-	if name != nil && len([]rune(*name)) > maxName {
-		return zulipapi.Fail(fmt.Sprintf("name is too long (limit: %d characters)", maxName))
+	if name != nil && len([]rune(*name)) > MaxName {
+		return zulipapi.Fail(fmt.Sprintf("name is too long (limit: %d characters)", MaxName))
 	}
 	if description != nil {
-		if len([]rune(*description)) > maxDescription {
-			return zulipapi.Fail(fmt.Sprintf("description is too long (limit: %d characters)", maxDescription))
+		if len([]rune(*description)) > MaxDescription {
+			return zulipapi.Fail(fmt.Sprintf("description is too long (limit: %d characters)", MaxDescription))
 		}
 		if strings.ContainsRune(*description, 0) {
 			return errDescription

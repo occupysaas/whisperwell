@@ -30,7 +30,7 @@ func Versions() map[string]any {
 // ServerSettings adds the operation that tells programs what they are talking to.
 func (a *API) ServerSettings(version string) {
 	a.Handle("get-server-settings", func(c *Call) (any, error) {
-		passwords, providers, err := a.Auth.SignInMethods(c.Request.Context())
+		passwords, providers, err := a.Auth.SignInMethods(c.Request.Context(), a.Auth.DB)
 		if err != nil {
 			return nil, err
 		}

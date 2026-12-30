@@ -227,7 +227,7 @@ func run(ctx context.Context, ready func(address string)) error {
 	}
 	defer db.Close()
 	stored := &files.Service{DB: db, Store: bucket, KeepDays: keep}
-	live := &events.Service{DB: db}
+	live := &events.Service{DB: db, Version: version}
 	handler, err := server.New(server.Config{
 		Live: live,
 		App:  web.Dist(), DB: db, URL: site, Mail: sender, OIDC: providers, S3: bucket, Proxies: proxies, Version: version,

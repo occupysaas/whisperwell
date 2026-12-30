@@ -1,0 +1,729 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/user_groups/create as Ada",
+      "values": {
+        "description": "About Inner",
+        "members": "[{{Gus}}]",
+        "name": "Inner"
+      },
+      "status": 200,
+      "body": {
+        "group_id": "group Inner",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Mei",
+      "values": {
+        "client_capabilities": "{\"notification_settings_null\": true, \"include_deactivated_groups\": true}",
+        "event_types": "[\"user_group\",\"message\"]",
+        "fetch_event_types": "[]"
+      },
+      "status": 200,
+      "body": {
+        "idle_queue_timeout_secs": 600,
+        "last_event_id": "a place",
+        "msg": "",
+        "queue_id": "secret",
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Gus",
+      "values": {
+        "client_capabilities": "{\"notification_settings_null\": true}",
+        "event_types": "[\"user_group\",\"message\"]",
+        "fetch_event_types": "[]"
+      },
+      "status": 200,
+      "body": {
+        "idle_queue_timeout_secs": 600,
+        "last_event_id": "a place",
+        "msg": "",
+        "queue_id": "secret",
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/create as Ada",
+      "values": {
+        "description": "About Team",
+        "members": "[{{Mei}}, {{Noam}}]",
+        "name": "Team"
+      },
+      "status": 200,
+      "body": {
+        "group_id": "group Team",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "group": {
+              "can_add_members_group": {
+                "direct_members": [
+                  "person Ada"
+                ],
+                "direct_subgroups": []
+              },
+              "can_join_group": "group role:nobody",
+              "can_leave_group": "group role:everyone",
+              "can_manage_group": {
+                "direct_members": [
+                  "person Ada"
+                ],
+                "direct_subgroups": []
+              },
+              "can_mention_group": "group role:everyone",
+              "can_remove_members_group": "group role:nobody",
+              "creator_id": "person Ada",
+              "date_created": "time",
+              "deactivated": false,
+              "description": "About Team",
+              "direct_subgroup_ids": [],
+              "id": "group Team",
+              "is_system_group": false,
+              "members": [
+                "person Mei",
+                "person Noam"
+              ],
+              "name": "Team"
+            },
+            "id": "a place",
+            "op": "add",
+            "type": "user_group"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Gus",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "group": {
+              "can_add_members_group": {
+                "direct_members": [
+                  "person Ada"
+                ],
+                "direct_subgroups": []
+              },
+              "can_join_group": "group role:nobody",
+              "can_leave_group": "group role:everyone",
+              "can_manage_group": {
+                "direct_members": [
+                  "person Ada"
+                ],
+                "direct_subgroups": []
+              },
+              "can_mention_group": "group role:everyone",
+              "can_remove_members_group": "group role:nobody",
+              "creator_id": "person Ada",
+              "date_created": "time",
+              "deactivated": false,
+              "description": "About Team",
+              "direct_subgroup_ids": [],
+              "id": "group Team",
+              "is_system_group": false,
+              "members": [
+                "person Mei",
+                "person Noam"
+              ],
+              "name": "Team"
+            },
+            "id": "a place",
+            "op": "add",
+            "type": "user_group"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/{Team}/subgroups as Ada",
+      "values": {
+        "add": "[{{Inner}}]"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "direct_subgroup_ids": [
+              "group Inner"
+            ],
+            "group_id": "group Team",
+            "id": "a place",
+            "op": "add_subgroups",
+            "type": "user_group"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Gus",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "direct_subgroup_ids": [
+              "group Inner"
+            ],
+            "group_id": "group Team",
+            "id": "a place",
+            "op": "add_subgroups",
+            "type": "user_group"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/user_groups/{Team} as Ada",
+      "values": {
+        "description": "Everyone on board",
+        "name": "Crew"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "data": {
+              "name": "Crew"
+            },
+            "group_id": "group Team",
+            "id": "a place",
+            "op": "update",
+            "type": "user_group"
+          },
+          {
+            "data": {
+              "description": "Everyone on board"
+            },
+            "group_id": "group Team",
+            "id": "a place",
+            "op": "update",
+            "type": "user_group"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Gus",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "data": {
+              "name": "Crew"
+            },
+            "group_id": "group Team",
+            "id": "a place",
+            "op": "update",
+            "type": "user_group"
+          },
+          {
+            "data": {
+              "description": "Everyone on board"
+            },
+            "group_id": "group Team",
+            "id": "a place",
+            "op": "update",
+            "type": "user_group"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/user_groups/{Team} as Ada",
+      "values": {
+        "can_mention_group": "{\"new\": {\"direct_members\": [{{Mei}}], \"direct_subgroups\": []}}"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "data": {
+              "can_mention_group": {
+                "direct_members": [
+                  "person Mei"
+                ],
+                "direct_subgroups": []
+              }
+            },
+            "group_id": "group Team",
+            "id": "a place",
+            "op": "update",
+            "type": "user_group"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Gus",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "data": {
+              "can_mention_group": {
+                "direct_members": [
+                  "person Mei"
+                ],
+                "direct_subgroups": []
+              }
+            },
+            "group_id": "group Team",
+            "id": "a place",
+            "op": "update",
+            "type": "user_group"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/{Team}/members as Ada",
+      "values": {
+        "add": "[{{Ada}}, {{Gus}}]",
+        "delete": "[{{Mei}}]"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "group_id": "group Team",
+            "id": "a place",
+            "op": "add_members",
+            "type": "user_group",
+            "user_ids": [
+              "person Ada",
+              "person Gus"
+            ]
+          },
+          {
+            "group_id": "group Team",
+            "id": "a place",
+            "op": "remove_members",
+            "type": "user_group",
+            "user_ids": [
+              "person Mei"
+            ]
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Gus",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "group_id": "group Team",
+            "id": "a place",
+            "op": "add_members",
+            "type": "user_group",
+            "user_ids": [
+              "person Ada",
+              "person Gus"
+            ]
+          },
+          {
+            "group_id": "group Team",
+            "id": "a place",
+            "op": "remove_members",
+            "type": "user_group",
+            "user_ids": [
+              "person Mei"
+            ]
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/{Team}/subgroups as Ada",
+      "values": {
+        "delete": "[{{Inner}}]"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "direct_subgroup_ids": [
+              "group Inner"
+            ],
+            "group_id": "group Team",
+            "id": "a place",
+            "op": "remove_subgroups",
+            "type": "user_group"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Gus",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "direct_subgroup_ids": [
+              "group Inner"
+            ],
+            "group_id": "group Team",
+            "id": "a place",
+            "op": "remove_subgroups",
+            "type": "user_group"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/{Team}/subgroups as Ada",
+      "values": {
+        "add": "[{{Inner}}]"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "direct_subgroup_ids": [
+              "group Inner"
+            ],
+            "group_id": "group Team",
+            "id": "a place",
+            "op": "add_subgroups",
+            "type": "user_group"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Gus",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "direct_subgroup_ids": [
+              "group Inner"
+            ],
+            "group_id": "group Team",
+            "id": "a place",
+            "op": "add_subgroups",
+            "type": "user_group"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/{Team}/deactivate as Ada",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "data": {
+              "deactivated": true
+            },
+            "group_id": "group Team",
+            "id": "a place",
+            "op": "update",
+            "type": "user_group"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Gus",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "group_id": "group Team",
+            "id": "a place",
+            "op": "remove",
+            "type": "user_group"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/user_groups/{Team} as Ada",
+      "values": {
+        "name": "Old crew"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "data": {
+              "name": "Old crew"
+            },
+            "group_id": "group Team",
+            "id": "a place",
+            "op": "update",
+            "type": "user_group"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Gus",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/user_groups/{Team} as Ada",
+      "values": {
+        "deactivated": "false"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "data": {
+              "deactivated": false
+            },
+            "group_id": "group Team",
+            "id": "a place",
+            "op": "update",
+            "type": "user_group"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Gus",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "group": {
+              "can_add_members_group": {
+                "direct_members": [
+                  "person Ada"
+                ],
+                "direct_subgroups": []
+              },
+              "can_join_group": "group role:nobody",
+              "can_leave_group": "group role:everyone",
+              "can_manage_group": {
+                "direct_members": [
+                  "person Ada"
+                ],
+                "direct_subgroups": []
+              },
+              "can_mention_group": {
+                "direct_members": [
+                  "person Mei"
+                ],
+                "direct_subgroups": []
+              },
+              "can_remove_members_group": "group role:nobody",
+              "creator_id": "person Ada",
+              "date_created": "time",
+              "deactivated": false,
+              "description": "Everyone on board",
+              "direct_subgroup_ids": [
+                "group Inner"
+              ],
+              "id": "group Team",
+              "is_system_group": false,
+              "members": [
+                "person Ada",
+                "person Gus",
+                "person Noam"
+              ],
+              "name": "Old crew"
+            },
+            "id": "a place",
+            "op": "add",
+            "type": "user_group"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    }
+  ]
+}

@@ -66,11 +66,12 @@ func (s *Service) Live(live *events.Service) {
 }
 
 const (
-	maxTopic  = 60
+	// MaxTopic is how many characters a topic can have.
+	MaxTopic  = 60
 	maxPeople = 100
 
-	// emptyTopic stands for the topic without a name, for programs that don't know it.
-	emptyTopic = "general chat"
+	// EmptyTopic stands for the topic without a name, for programs that don't know it.
+	EmptyTopic = "general chat"
 )
 
 func (s *Service) send(c *zulipapi.Call) (any, error) {
@@ -143,13 +144,13 @@ func cleanContent(text string) (string, error) {
 // without a name.
 func cleanTopic(text string) (string, error) {
 	text = strings.TrimSpace(text)
-	if text == emptyTopic || text == "(no topic)" {
+	if text == EmptyTopic || text == "(no topic)" {
 		return "", nil
 	}
 	if at := people.InvalidCharacter(text); at > 0 {
 		return "", zulipapi.Fail(fmt.Sprintf("Invalid character in topic, at position %d!", at))
 	}
-	return markup.Cut(text, maxTopic, "..."), nil
+	return markup.Cut(text, MaxTopic, "..."), nil
 }
 
 // channelName is a channel in a request: its number, or its name with or without
@@ -228,7 +229,7 @@ func (s *Service) toChannel(c *zulipapi.Call, tx pgx.Tx, m *message, raw json.Ra
 		return "", "", err
 	}
 	about := func(text string) error {
-		return &zulipapi.Error{Code: "BAD_REQUEST", Message: text, Data: map[string]any{"empty_topic_display_name": emptyTopic}}
+		return &zulipapi.Error{Code: "BAD_REQUEST", Message: text, Data: map[string]any{"empty_topic_display_name": EmptyTopic}}
 	}
 	switch why {
 	case "":
@@ -239,9 +240,9 @@ func (s *Service) toChannel(c *zulipapi.Call, tx pgx.Tx, m *message, raw json.Ra
 	case "topic":
 		return "", "", zulipapi.Fail("You do not have permission to create new topics in this channel.")
 	case "no empty topic":
-		return "", "", about("Sending messages to the " + emptyTopic + " is not allowed in this channel.")
+		return "", "", about("Sending messages to the " + EmptyTopic + " is not allowed in this channel.")
 	case "only empty topic":
-		return "", "", about("Only the " + emptyTopic + " topic is allowed in this channel.")
+		return "", "", about("Only the " + EmptyTopic + " topic is allowed in this channel.")
 	default:
 		// A bot whose owner is in the channel may not know its name.
 		if !knows && to.name == "" {
@@ -263,7 +264,7 @@ func (s *Service) toChannel(c *zulipapi.Call, tx pgx.Tx, m *message, raw json.Ra
 	}
 	shown := topic
 	if shown == "" {
-		shown = emptyTopic
+		shown = EmptyTopic
 	}
 	return url, fmt.Sprintf("[#%s > %s @ 💬](%s)", markup.Label(name), markup.Label(shown), url), nil
 }

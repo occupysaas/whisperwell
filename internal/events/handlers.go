@@ -107,7 +107,7 @@ func (s *Service) register(c *zulipapi.Call) (any, error) {
 	if in.Public && guest(c.User.Role) {
 		return nil, zulipapi.Fail("User not authorized for this query")
 	}
-	o := options{Public: in.Public, Markdown: in.Markdown, Gravatar: in.Gravatar == nil || *in.Gravatar, EmptyTopic: in.Capabilities["empty_topic_name"], Archived: in.Capabilities["archived_channels"], Client: c.Client()}
+	o := options{Public: in.Public, Markdown: in.Markdown, Gravatar: in.Gravatar == nil || *in.Gravatar, EmptyTopic: in.Capabilities["empty_topic_name"], Archived: in.Capabilities["archived_channels"], Deactivated: in.Capabilities["include_deactivated_groups"], Client: c.Client()}
 	if in.Types != nil {
 		o.Types = append([]string{}, *in.Types...)
 	}
@@ -128,7 +128,7 @@ func (s *Service) register(c *zulipapi.Call) (any, error) {
 		fetch = in.Fetch
 	}
 	// "partial" lets a server leave out people in large channels. This one doesn't.
-	wishes := Wishes{Archived: o.Archived, Subscribers: in.Subscribers == "true" || in.Subscribers == "partial", Unset: in.Capabilities["notification_settings_null"]}
+	wishes := Wishes{Archived: o.Archived, Subscribers: in.Subscribers == "true" || in.Subscribers == "partial", Unset: in.Capabilities["notification_settings_null"], Deactivated: o.Deactivated}
 	name := newName()
 	life := time.Duration(in.Life)
 	state := zulipapi.Versions()
@@ -172,7 +172,7 @@ func (s *Service) remove(c *zulipapi.Call) (any, error) {
 	if err := c.Read(&in); err != nil {
 		return nil, err
 	}
-	return nil, s.People.Auth.Begin(c.Request.Context(), func(tx pgx.Tx) error {
+	return nil, s.Auth.Begin(c.Request.Context(), func(tx pgx.Tx) error {
 		done, err := tx.Exec(c.Request.Context(), "DELETE FROM event_queues WHERE name = $1 AND user_id = $2", savable(in.Queue), c.User.ID)
 		if err == nil && done.RowsAffected() == 0 {
 			err = badQueue(in.Queue)
@@ -184,7 +184,7 @@ func (s *Service) remove(c *zulipapi.Call) (any, error) {
 // find returns a person's queue, after it has made sure that they still have access.
 // last is the newest place in the log.
 func (s *Service) find(c *zulipapi.Call, db sender, name string) (q *queue, until *time.Time, last int64, err error) {
-	q = &queue{person: c.User.ID, domain: s.People.Domain(c)}
+	q = &queue{person: c.User.ID, domain: s.Domain(c)}
 	batch := &pgx.Batch{}
 	now := auth.Still(batch, c.User)
 	var removed int64

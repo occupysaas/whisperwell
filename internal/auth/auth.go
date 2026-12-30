@@ -28,8 +28,9 @@ const (
 	sessionLife = 30 * 24 * time.Hour
 	tokenPrefix = "whisperwell_"
 
-	minPassword = 12
-	maxPassword = 128
+	// MinPassword and MaxPassword are for the number of characters.
+	MinPassword = 12
+	MaxPassword = 128
 )
 
 // User is a person with an account.
@@ -272,7 +273,7 @@ func AddUser(ctx context.Context, db *pgxpool.Pool, u User, password string) (in
 // GoodPassword says whether a new password is allowed.
 func GoodPassword(password string) bool {
 	n := utf8.RuneCountInString(password)
-	return n >= minPassword && n <= maxPassword
+	return n >= MinPassword && n <= MaxPassword
 }
 
 // CreateUser adds an account whose details have been checked, puts it in the default

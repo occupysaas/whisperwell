@@ -14,14 +14,17 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/occupysaas/whisperwell/internal/auth"
-	"github.com/occupysaas/whisperwell/internal/people"
 	"github.com/occupysaas/whisperwell/internal/zulipapi"
 )
 
 // Service answers the operations for events. Run has to run for them to arrive.
 type Service struct {
-	DB     *pgxpool.Pool
-	People *people.Service
+	DB   *pgxpool.Pool
+	Auth *auth.Service
+	// Domain is for addresses that stand in for hidden ones.
+	Domain func(*zulipapi.Call) string
+	// Version is what runs. Programs hear when it's another one than before.
+	Version string
 	// Messages reads messages that events are about. One that is gone is left out.
 	Messages func(ctx context.Context, tx pgx.Tx, ids []int64) ([]*Message, error)
 
@@ -132,6 +135,12 @@ func (s *Service) Run(ctx context.Context) {
 		started := false
 		s.repeat(ctx, s.placed, look, "read events", func(ctx context.Context) error {
 			if !started {
+				if s.Version != "" {
+					if _, err := s.DB.Exec(ctx, "SELECT tell_version($1)", s.Version); err != nil {
+						return err
+					}
+					poke(s.saved)
+				}
 				if err := s.start(ctx); err != nil {
 					return err
 				}
@@ -556,6 +565,7 @@ var patience = func() time.Duration { return 45*time.Second + rand.N(10*time.Sec
 type Wishes struct {
 	Archived    bool // archived channels too
 	Subscribers bool // who is in which channel
+	Deactivated bool // groups that are turned off too
 	Unset       bool // it knows that a setting for one channel can have no value
 }
 
