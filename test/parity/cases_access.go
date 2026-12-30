@@ -14,6 +14,14 @@ var Cases = slices.Concat(accessCases, peopleCases, groupCases, invitationCases,
 
 var accessCases = []Case{
 	{
+		Area: "access", Name: "phone sign-in methods", Shows: "Which sign-in methods a phone sees",
+		From: []string{"test_auth_backends.py: FetchAuthBackends"}, Run: phoneMethods,
+	},
+	{
+		Area: "access", Name: "phone without passwords", Shows: "Which sign-in methods a phone sees with passwords off",
+		From: []string{"test_auth_backends.py: FetchAuthBackends"}, PasswordsOff: true, Run: phoneMethods,
+	},
+	{
 		Area: "access", Name: "fetch key", Shows: "Sign in with a password and use the key",
 		From: []string{"test_auth_backends.py: FetchAPIKeyTest"},
 		Run: func(r *Run) {
@@ -129,6 +137,14 @@ var accessCases = []Case{
 			}
 		},
 	},
+}
+
+func phoneMethods(r *Run) {
+	r.Send(Request{
+		Who: Anyone, Method: "GET", Path: "/api/v1/server_settings",
+		Values: Values{"client": "ZulipMobile"},
+		Only:   []string{"authentication_methods", "external_authentication_methods", "email_auth_enabled"},
+	})
 }
 
 func fetch(r *Run, email, password string) Answer {

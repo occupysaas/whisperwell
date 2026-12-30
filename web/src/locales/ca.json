@@ -192,6 +192,7 @@
   "notice.welcome": "Una nota de {actor}:",
   "oidc.about": "Quan el compte estigui vinculat, també podreu iniciar la sessió amb aquest proveïdor.",
   "oidc.adminWarning": "Això suprimeix les vinculacions del compte amb tots els proveïdors d’inici de sessió i tanca totes les sessions d’aquesta persona. És possible que necessiti un enllaç per definir la contrasenya. El pròxim inici de sessió amb un proveïdor pot tornar a vincular el compte mitjançant el correu electrònic.",
+  "oidc.desktop": "Aquest servidor no admet iniciar la sessió des d’un navegador extern. Inicieu la sessió a l’aplicació d’escriptori.",
   "oidc.expired": "Aquest intent d’inici de sessió ha caducat. Torneu a començar en aquesta pàgina.",
   "oidc.failed": "No hem pogut iniciar la vostra sessió. Torneu-ho a provar o useu la contrasenya.",
   "oidc.failedOnly": "No hem pogut iniciar la vostra sessió. Torneu-ho a provar més tard o consulteu un administrador.",

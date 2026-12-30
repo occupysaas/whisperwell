@@ -192,6 +192,7 @@
   "notice.welcome": "Viesti käyttäjältä {actor}:",
   "oidc.about": "Kun tili on yhdistetty, voit kirjautua sisään myös tämän palvelun kautta.",
   "oidc.adminWarning": "Tämä poistaa tilin yhteydet kaikkiin kirjautumispalveluihin ja päättää kaikki tämän henkilön istunnot. Hän voi tarvita salasanalinkin. Seuraava kirjautuminen kirjautumispalvelun kautta voi yhdistää tilin uudelleen sähköpostiosoitteen perusteella.",
+  "oidc.desktop": "Tämä palvelin ei tue kirjautumista ulkoisella selaimella. Kirjaudu työpöytäsovelluksessa.",
   "oidc.expired": "Tämä kirjautumisyritys on vanhentunut. Aloita uudelleen tällä sivulla.",
   "oidc.failed": "Sisäänkirjautuminen ei onnistunut. Yritä uudelleen tai käytä salasanaasi.",
   "oidc.failedOnly": "Sisäänkirjautuminen ei onnistunut. Yritä myöhemmin uudelleen tai kysy ylläpitäjältä.",

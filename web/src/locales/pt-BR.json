@@ -192,6 +192,7 @@
   "notice.welcome": "Uma mensagem de {actor}:",
   "oidc.about": "Depois de vincular a conta, você também poderá entrar por este provedor.",
   "oidc.adminWarning": "A conta será desvinculada de todos os provedores de acesso e todas as sessões dessa pessoa serão encerradas. Ela pode precisar de um link para definir a senha. No próximo acesso por um provedor, a conta poderá ser vinculada novamente pelo e-mail.",
+  "oidc.desktop": "Este servidor não permite entrar por um navegador externo. Entre pelo aplicativo para computador.",
   "oidc.expired": "Esta tentativa de acesso expirou. Comece de novo nesta página.",
   "oidc.failed": "Não foi possível entrar. Tente novamente ou use sua senha.",
   "oidc.failedOnly": "Não foi possível entrar. Tente novamente mais tarde ou fale com um administrador.",

@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"strings"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/occupysaas/whisperwell/internal/httpapi"
@@ -95,17 +96,22 @@ func (s *Service) FetchKey(w http.ResponseWriter, r *http.Request, email, passwo
 				return err
 			}
 		}
-		_, err = tx.Exec(ctx, `DELETE FROM api_tokens WHERE id IN (
-			SELECT id FROM api_tokens WHERE user_id = $1 AND program
-			ORDER BY coalesce(last_used_at, created_at) DESC, id DESC OFFSET 49)`, u.ID)
-		if err != nil {
-			return err
-		}
-		_, err = tx.Exec(ctx, `INSERT INTO api_tokens (user_id, name, token_hash, program, created_at)
-			VALUES ($1, $2, $3, true, clock_timestamp())`, u.ID, name, hashSecret(key))
-		return err
+		return saveProgram(ctx, tx, u.ID, name, key, false, false)
 	})
 	return u, key, err
+}
+
+// The caller holds the account lock.
+func saveProgram(ctx context.Context, tx pgx.Tx, id int64, name, key string, provider, limited bool) error {
+	_, err := tx.Exec(ctx, `DELETE FROM api_tokens WHERE id IN (
+			SELECT id FROM api_tokens WHERE user_id = $1 AND program
+			ORDER BY coalesce(last_used_at, created_at) DESC, id DESC OFFSET 49)`, id)
+	if err != nil {
+		return err
+	}
+	_, err = tx.Exec(ctx, `INSERT INTO api_tokens (user_id, name, token_hash, program, created_at, provider_signed_in_at, group_limited)
+			VALUES ($1, $2, $3, true, clock_timestamp(), CASE WHEN $4 THEN clock_timestamp() END, $5)`, id, name, hashSecret(key), provider, limited)
+	return err
 }
 
 // ReplaceKey deletes the old hash so that live requests wake up. Keep the
@@ -113,14 +119,19 @@ func (s *Service) FetchKey(w http.ResponseWriter, r *http.Request, email, passwo
 func (s *Service) ReplaceKey(ctx context.Context, u User) (string, error) {
 	var key string
 	err := s.Begin(ctx, func(tx pgx.Tx) error {
+		// A change to provider groups must see either the old row or its replacement.
+		if err := lockAdministration(ctx, tx); err != nil {
+			return err
+		}
 		if err := lockActive(ctx, tx, u); err != nil {
 			return err
 		}
 		var id int64
 		var name string
-		var program bool
+		var program, limited bool
+		var signedIn *time.Time
 		err := tx.QueryRow(ctx, `DELETE FROM api_tokens t WHERE user_id = $1 AND token_hash = $2
-			AND (NOT program OR key_end(t) > clock_timestamp()) RETURNING id, name, program`, u.ID, u.key).Scan(&id, &name, &program)
+			AND (NOT program OR key_end(t) > clock_timestamp()) RETURNING id, name, program, provider_signed_in_at, group_limited`, u.ID, u.key).Scan(&id, &name, &program, &signedIn, &limited)
 		if err == pgx.ErrNoRows {
 			return errSignIn
 		}
@@ -128,8 +139,8 @@ func (s *Service) ReplaceKey(ctx context.Context, u User) (string, error) {
 			return err
 		}
 		key = newKey(program)
-		_, err = tx.Exec(ctx, `INSERT INTO api_tokens (id, user_id, name, program, token_hash, created_at)
-			OVERRIDING SYSTEM VALUE VALUES ($1, $2, $3, $4, $5, clock_timestamp())`, id, u.ID, name, program, hashSecret(key))
+		_, err = tx.Exec(ctx, `INSERT INTO api_tokens (id, user_id, name, program, token_hash, created_at, provider_signed_in_at, group_limited)
+			OVERRIDING SYSTEM VALUE VALUES ($1, $2, $3, $4, $5, clock_timestamp(), $6, $7)`, id, u.ID, name, program, hashSecret(key), signedIn, limited)
 		return err
 	})
 	return key, err

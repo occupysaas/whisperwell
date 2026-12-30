@@ -192,6 +192,7 @@
   "notice.welcome": "Sporočilo, ki ga pošilja {actor}:",
   "oidc.about": "Ko je račun povezan, se lahko prijavite tudi prek tega ponudnika.",
   "oidc.adminWarning": "S tem odstranite povezave računa z vsemi ponudniki prijave in končate vse seje te osebe. Oseba bo morda potrebovala povezavo za nastavitev gesla. Ob naslednji prijavi prek ponudnika se lahko račun znova poveže na podlagi e-poštnega naslova.",
+  "oidc.desktop": "Ta strežnik ne podpira prijave prek zunanjega brskalnika. Prijavite se v namizni aplikaciji.",
   "oidc.expired": "Čas za prijavo je potekel. Začnite znova na tej strani.",
   "oidc.failed": "Prijava ni uspela. Poskusite znova ali uporabite geslo.",
   "oidc.failedOnly": "Prijava ni uspela. Poskusite znova pozneje ali se obrnite na skrbnika.",

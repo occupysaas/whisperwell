@@ -192,6 +192,7 @@
   "notice.welcome": "En besked fra {actor}:",
   "oidc.about": "Når kontoen er tilknyttet, kan du også logge ind via denne udbyder.",
   "oidc.adminWarning": "Dette fjerner kontoens tilknytninger til alle loginudbydere og afslutter alle sessioner for denne person. Vedkommende kan få brug for et adgangskodelink. Næste login via en udbyder kan tilknytte kontoen igen ud fra e-mailadressen.",
+  "oidc.desktop": "Denne server understøtter ikke login via en ekstern browser. Log ind i skrivebordsappen.",
   "oidc.expired": "Dette loginforsøg er udløbet. Start forfra på denne side.",
   "oidc.failed": "Vi kunne ikke logge dig ind. Prøv igen, eller brug din adgangskode.",
   "oidc.failedOnly": "Vi kunne ikke logge dig ind. Prøv igen senere, eller spørg en administrator.",

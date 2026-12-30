@@ -192,6 +192,7 @@
   "notice.welcome": "En melding fra {actor}:",
   "oidc.about": "Når kontoen er koblet til, kan du også logge inn via denne leverandøren.",
   "oidc.adminWarning": "Dette fjerner kontoens koblinger til alle innloggingsleverandører og avslutter alle øktene til denne personen. Det kan hende at personen trenger en passordlenke. Neste gang personen logger inn via en leverandør, kan kontoen bli koblet til igjen ved hjelp av e-postadressen.",
+  "oidc.desktop": "Denne serveren støtter ikke innlogging via en ekstern nettleser. Logg inn i skrivebordsappen.",
   "oidc.expired": "Dette innloggingsforsøket er utløpt. Start på nytt på denne siden.",
   "oidc.failed": "Vi kunne ikke logge deg inn. Prøv igjen eller bruk passordet ditt.",
   "oidc.failedOnly": "Vi kunne ikke logge deg inn. Prøv igjen senere eller spør en administrator.",

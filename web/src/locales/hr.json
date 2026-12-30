@@ -192,6 +192,7 @@
   "notice.welcome": "Poruka koju šalje {actor}:",
   "oidc.about": "Kad se račun poveže, moći ćete se prijaviti i putem ovog pružatelja.",
   "oidc.adminWarning": "Time se uklanjaju veze računa sa svim pružateljima prijave i prekidaju sve sesije ove osobe. Možda će joj trebati poveznica za postavljanje lozinke. Sljedeća prijava putem pružatelja može ponovno povezati račun na temelju adrese e-pošte.",
+  "oidc.desktop": "Ovaj poslužitelj ne podržava prijavu putem vanjskog preglednika. Prijavite se u aplikaciji za računalo.",
   "oidc.expired": "Ovaj je pokušaj prijave istekao. Počnite ponovno na ovoj stranici.",
   "oidc.failed": "Prijava nije uspjela. Pokušajte ponovno ili upotrijebite lozinku.",
   "oidc.failedOnly": "Prijava nije uspjela. Pokušajte ponovno kasnije ili se obratite administratoru.",

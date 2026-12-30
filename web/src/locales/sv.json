@@ -192,6 +192,7 @@
   "notice.welcome": "Ett meddelande från {actor}:",
   "oidc.about": "När kontot är kopplat kan du även logga in via den här inloggningstjänsten.",
   "oidc.adminWarning": "Detta tar bort kontots kopplingar till alla inloggningstjänster och avslutar personens alla sessioner. Personen kan behöva en lösenordslänk. Vid nästa inloggning via en inloggningstjänst kan kontot kopplas igen med hjälp av e-postadressen.",
+  "oidc.desktop": "Den här servern stöder inte inloggning via en extern webbläsare. Logga in i skrivbordsappen.",
   "oidc.expired": "Inloggningsförsöket har gått ut. Börja om på den här sidan.",
   "oidc.failed": "Det gick inte att logga in dig. Försök igen eller använd ditt lösenord.",
   "oidc.failedOnly": "Det gick inte att logga in dig. Försök igen senare eller fråga en administratör.",

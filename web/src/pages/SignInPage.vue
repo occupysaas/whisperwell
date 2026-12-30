@@ -31,6 +31,7 @@ const destination = computed(() => afterSignIn(route.query.to))
 const messages = new Map([
   ['oidc-unavailable', 'oidc.unavailable'],
   ['oidc-refused', 'oidc.refused'],
+  ['oidc-desktop', 'oidc.desktop'],
   ['oidc-expired', 'oidc.expired'],
   ['oidc-unverified', 'oidc.unverified'],
   ['oidc-no-account', 'oidc.noAccount'],
@@ -93,7 +94,7 @@ async function submit() {
       <AppButton type="submit" variant="primary" class="w-full">{{ t('signIn.submit') }}</AppButton>
       <RouterLink v-if="forgotten" to="/forgotten-password" class="mt-1 inline-flex min-h-11 items-center font-bold text-accent underline">{{ t('signIn.forgotten') }}</RouterLink>
     </form>
-    <AppButton v-for="p in providers" :key="p.id" class="mt-3 w-full text-center wrap-anywhere" :href="`/whisperwell/1/oidc/start?provider=${p.id}&return=${encodeURIComponent(destination)}`" @click="rememberOidcReturn(destination)">
+    <AppButton v-for="p in providers" :key="p.id" class="mt-3 w-full text-center wrap-anywhere" :href="`/whisperwell/1/oidc/start/${p.id}?return=${encodeURIComponent(destination)}`" @click="rememberOidcReturn(destination)">
       <i18n-t keypath="oidc.signIn" tag="span" class="min-w-0"><template #name><bdi>{{ p.name }}</bdi></template></i18n-t>
     </AppButton>
   </div>

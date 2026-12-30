@@ -19,6 +19,7 @@ get-message
 get-messages
 get-own-user
 get-read-receipts
+# Includes phone sign-in URLs for OpenID Connect providers.
 get-server-settings
 get-stream-by-id
 get-stream-id

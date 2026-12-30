@@ -192,6 +192,7 @@
   "notice.welcome": "Odkaz, ktorý píše {actor}:",
   "oidc.about": "Po prepojení účtu sa môžete prihlasovať aj cez tohto poskytovateľa.",
   "oidc.adminWarning": "Odstránia sa tým prepojenia účtu so všetkými poskytovateľmi prihlásenia a ukončia sa všetky relácie tejto osoby. Možno bude potrebovať odkaz na nastavenie hesla. Pri ďalšom prihlásení cez poskytovateľa sa účet môže znova prepojiť podľa e-mailu.",
+  "oidc.desktop": "Tento server nepodporuje prihlásenie cez externý prehliadač. Prihláste sa v počítačovej aplikácii.",
   "oidc.expired": "Platnosť tohto pokusu o prihlásenie vypršala. Začnite znova na tejto stránke.",
   "oidc.failed": "Prihlásenie sa nepodarilo. Skúste to znova alebo použite svoje heslo.",
   "oidc.failedOnly": "Prihlásenie sa nepodarilo. Skúste to neskôr alebo sa obráťte na správcu.",

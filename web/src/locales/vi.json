@@ -192,6 +192,7 @@
   "notice.welcome": "Lời nhắn từ {actor}:",
   "oidc.about": "Sau khi liên kết tài khoản, bạn cũng có thể đăng nhập qua nhà cung cấp này.",
   "oidc.adminWarning": "Thao tác này xóa liên kết của tài khoản với tất cả nhà cung cấp dịch vụ đăng nhập và kết thúc mọi phiên đăng nhập của người này. Họ có thể cần một liên kết đặt mật khẩu. Lần đăng nhập tiếp theo qua nhà cung cấp có thể liên kết lại tài khoản theo email.",
+  "oidc.desktop": "Máy chủ này không hỗ trợ đăng nhập qua trình duyệt bên ngoài. Hãy đăng nhập trong ứng dụng dành cho máy tính.",
   "oidc.expired": "Lần đăng nhập này đã hết hạn. Hãy bắt đầu lại trên trang này.",
   "oidc.failed": "Không thể đăng nhập. Hãy thử lại hoặc dùng mật khẩu.",
   "oidc.failedOnly": "Không thể đăng nhập. Hãy thử lại sau hoặc liên hệ với quản trị viên.",

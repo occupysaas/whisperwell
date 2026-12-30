@@ -192,6 +192,7 @@
   "notice.welcome": "Una nota de {actor}:",
   "oidc.about": "Una vez vinculada la cuenta, también podrá iniciar sesión a través de este proveedor.",
   "oidc.adminWarning": "Esto elimina los vínculos de la cuenta con todos los proveedores de inicio de sesión y cierra todas las sesiones de esta persona. Es posible que necesite un enlace para establecer una contraseña. El próximo inicio de sesión a través de un proveedor puede volver a vincular la cuenta mediante la dirección de correo electrónico.",
+  "oidc.desktop": "Este servidor no permite iniciar sesión desde un navegador externo. Inicie sesión en la aplicación de escritorio.",
   "oidc.expired": "Este intento de inicio de sesión caducó. Vuelva a empezar en esta página.",
   "oidc.failed": "No se pudo iniciar sesión. Inténtelo de nuevo o use su contraseña.",
   "oidc.failedOnly": "No se pudo iniciar sesión. Inténtelo más tarde o consulte a un administrador.",

@@ -192,6 +192,7 @@
   "notice.welcome": "Una nota da {actor}:",
   "oidc.about": "Una volta collegato l’account, è possibile accedere anche tramite questo provider.",
   "oidc.adminWarning": "Verranno rimossi i collegamenti dell’account a tutti i provider di accesso e terminate tutte le sessioni di questa persona. Potrebbe essere necessario un link per la password. Al prossimo accesso tramite provider, l’account potrà essere ricollegato in base all’email.",
+  "oidc.desktop": "Questo server non supporta l’accesso tramite un browser esterno. Accedere dall’app desktop.",
   "oidc.expired": "Questo tentativo di accesso è scaduto. Ricominciare da questa pagina.",
   "oidc.failed": "Accesso non riuscito. Riprovare o usare la password.",
   "oidc.failedOnly": "Accesso non riuscito. Riprovare più tardi o rivolgersi a un amministratore.",

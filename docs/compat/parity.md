@@ -30,6 +30,8 @@ Everywhere:
 
 | Case | State | From |
 |---|---|---|
+| Which sign-in methods a phone sees | same | `test_auth_backends.py: FetchAuthBackends` |
+| Which sign-in methods a phone sees with passwords off | same | `test_auth_backends.py: FetchAuthBackends` |
 | Sign in with a password and use the key | same | `test_auth_backends.py: FetchAPIKeyTest` |
 | A program tries to sign in where passwords are off | same | `test_auth_backends.py: FetchAPIKeyTest` |
 | Only the replacement works | same | `test_auth_backends.py: FetchAPIKeyTest`, `test_decorators.py: TestValidateApiKey` |

@@ -192,6 +192,7 @@
   "notice.welcome": "Un mesaj de la {actor}:",
   "oidc.about": "După asocierea contului, vă puteți conecta și prin acest furnizor.",
   "oidc.adminWarning": "Se elimină asocierile contului cu toți furnizorii de conectare și se încheie toate sesiunile acestei persoane. Este posibil să aibă nevoie de un link pentru setarea parolei. La următoarea conectare printr-un furnizor, contul poate fi asociat din nou pe baza adresei de e-mail.",
+  "oidc.desktop": "Acest server nu acceptă autentificarea printr-un browser extern. Autentificați-vă din aplicația desktop.",
   "oidc.expired": "Această încercare de conectare a expirat. Începeți din nou pe această pagină.",
   "oidc.failed": "Conectarea nu a reușit. Încercați din nou sau folosiți parola.",
   "oidc.failedOnly": "Conectarea nu a reușit. Încercați din nou mai târziu sau adresați-vă unui administrator.",

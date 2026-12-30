@@ -192,6 +192,7 @@
   "notice.welcome": "Eine Nachricht von {actor}:",
   "oidc.about": "Sobald das Konto verknüpft ist, können Sie sich auch über diesen Anbieter anmelden.",
   "oidc.adminWarning": "Die Verknüpfungen dieses Kontos mit allen Anmeldeanbietern werden entfernt und alle Sitzungen dieser Person beendet. Sie benötigt eventuell einen Passwortlink. Bei der nächsten Anmeldung über einen Anbieter kann das Konto anhand der E-Mail-Adresse erneut verknüpft werden.",
+  "oidc.desktop": "Dieser Server unterstützt die Anmeldung über einen externen Browser nicht. Melden Sie sich direkt in der Desktop-App an.",
   "oidc.expired": "Dieser Anmeldeversuch ist abgelaufen. Beginnen Sie auf dieser Seite von vorn.",
   "oidc.failed": "Die Anmeldung ist fehlgeschlagen. Versuchen Sie es erneut oder verwenden Sie Ihr Passwort.",
   "oidc.failedOnly": "Die Anmeldung ist fehlgeschlagen. Versuchen Sie es später erneut oder wenden Sie sich an die Administration.",

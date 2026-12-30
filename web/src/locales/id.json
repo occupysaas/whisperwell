@@ -192,6 +192,7 @@
   "notice.welcome": "Catatan dari {actor}:",
   "oidc.about": "Setelah akun ditautkan, Anda juga dapat masuk melalui penyedia ini.",
   "oidc.adminWarning": "Tindakan ini memutus tautan akun ke semua penyedia layanan masuk dan mengakhiri semua sesi pengguna ini. Pengguna mungkin memerlukan tautan untuk mengatur kata sandi. Saat pengguna masuk lagi melalui penyedia, akun dapat ditautkan kembali berdasarkan alamat email.",
+  "oidc.desktop": "Server ini tidak mendukung proses masuk melalui browser eksternal. Silakan masuk melalui aplikasi desktop.",
   "oidc.expired": "Upaya masuk ini telah kedaluwarsa. Mulai lagi di halaman ini.",
   "oidc.failed": "Gagal masuk ke akun Anda. Coba lagi atau gunakan kata sandi Anda.",
   "oidc.failedOnly": "Gagal masuk ke akun Anda. Coba lagi nanti atau hubungi administrator.",

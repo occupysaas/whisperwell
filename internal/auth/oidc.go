@@ -53,6 +53,7 @@ func (s *Service) OIDCRoutes(mux *http.ServeMux, origin string, configs []OIDCCo
 		return nil
 	}))
 	mux.HandleFunc("GET "+oidcPath+"/start", httpapi.Handle(o.start))
+	mux.HandleFunc("GET "+oidcPath+"/start/{provider}", httpapi.Handle(o.start))
 	mux.HandleFunc("GET "+signedOutPath, httpapi.Handle(o.signedOut))
 	mux.HandleFunc("GET "+oidcPath+"/link", s.Require(signedInOnly(o.linkInfo)))
 	mux.HandleFunc("POST "+oidcPath+"/link", s.Require(signedInOnly(o.startLink)))
@@ -80,7 +81,7 @@ func (s *Service) SignInMethods(ctx context.Context, db querier) (passwords bool
 
 // StartAddress is where signing in through a provider begins.
 func StartAddress(provider string) string {
-	return oidcPath + "/start?provider=" + url.QueryEscape(provider)
+	return oidcPath + "/start/" + url.PathEscape(provider)
 }
 
 func (o *openID) names() []api.SignInProvider {
@@ -122,8 +123,18 @@ func localReturn(path string) bool {
 
 func (o *openID) start(w http.ResponseWriter, r *http.Request) error {
 	w.Header().Set("Cache-Control", "no-store")
+	w.Header().Set("Referrer-Policy", "no-referrer")
 	q, err := url.ParseQuery(r.URL.RawQuery)
-	p := o.provider(q.Get("provider"))
+	id := r.PathValue("provider")
+	if id == "" {
+		id = q.Get("provider")
+	} else if q.Has("provider") {
+		return oidcFailure(w, r, "refused", "two providers")
+	}
+	if q.Has("desktop_flow_otp") {
+		return oidcFailure(w, r, "desktop", "desktop flow")
+	}
+	p := o.provider(id)
 	if p == nil {
 		return oidcFailure(w, r, "unavailable", "disabled")
 	}
@@ -134,11 +145,21 @@ func (o *openID) start(w http.ResponseWriter, r *http.Request) error {
 	if err != nil || len(q["provider"]) > 1 || len(q["return"]) > 1 || !localReturn(dest) {
 		return oidcFailure(w, r, "refused", "invalid return path")
 	}
+	var options []oauth2.AuthCodeOption
+	if q.Has("mobile_flow_otp") {
+		pad := q.Get("mobile_flow_otp")
+		if len(q["mobile_flow_otp"]) != 1 || !validPad(pad) || q.Has("return") {
+			return oidcFailure(w, r, "refused", "invalid phone request")
+		}
+		// A link from someone else must not silently issue a key.
+		options = append(options, oauth2.SetAuthURLParam("prompt", "login"))
+		dest = "phone:" + pad
+	}
 	about, err := p.discover(oidc.ClientContext(r.Context(), providerHTTP))
 	if err != nil {
 		return oidcFailure(w, r, "unavailable", "discovery")
 	}
-	a := p.newAttempt(about, dest)
+	a := p.newAttempt(about, dest, options...)
 	batch := &pgx.Batch{}
 	batch.Queue("DELETE FROM oidc_attempts WHERE expires_at <= now()")
 	batch.Queue("INSERT INTO oidc_attempts (cookie_hash, expires_at) VALUES ($1, $2)", p.attemptHash(a.cookie), time.Now().Add(attemptLife))
@@ -214,7 +235,8 @@ func (o *openID) callback(w http.ResponseWriter, r *http.Request, id string) err
 	}
 	state, nonce, verifier := parts[0], parts[1], parts[2]
 	dest, err := base64.RawURLEncoding.DecodeString(parts[3])
-	if err != nil || linking != (session != nil) || !linking && !localReturn(string(dest)) {
+	pad, phone := strings.CutPrefix(string(dest), "phone:")
+	if err != nil || linking != (session != nil) || phone && !validPad(pad) || !phone && !linking && !localReturn(string(dest)) {
 		return fail(w, r, "refused", "invalid return path")
 	}
 	q, err := url.ParseQuery(r.URL.RawQuery)
@@ -255,7 +277,7 @@ func (o *openID) callback(w http.ResponseWriter, r *http.Request, id string) err
 			about.askGroups(ctx, person, tokens.AccessToken, p.GroupsClaim)
 		}
 	}
-	err = o.accounts.startSession(w, r, person.issuer, func(tx pgx.Tx) (int64, time.Duration, error) {
+	identify := func(tx pgx.Tx) (int64, time.Duration, error) {
 		// Another administrator may be signing in and losing the rights too.
 		if err := lockAdministration(ctx, tx); err != nil {
 			return 0, 0, err
@@ -266,7 +288,15 @@ func (o *openID) callback(w http.ResponseWriter, r *http.Request, id string) err
 		}
 		life, err := o.followGroups(ctx, tx, id, p, person)
 		return id, life, err
-	})
+	}
+	if phone {
+		err = o.finishPhone(w, r, pad, identify)
+		if err == nil {
+			return nil
+		}
+	} else {
+		err = o.accounts.startSession(w, r, person.issuer, identify)
+	}
 	switch err {
 	case nil:
 		http.Redirect(w, r, string(dest), http.StatusFound)

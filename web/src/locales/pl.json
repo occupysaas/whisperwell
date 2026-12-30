@@ -192,6 +192,7 @@
   "notice.welcome": "Wiadomość, którą przesyła {actor}:",
   "oidc.about": "Po połączeniu konta możesz logować się także przez tego dostawcę.",
   "oidc.adminWarning": "Spowoduje to usunięcie powiązań konta ze wszystkimi dostawcami logowania i zakończenie wszystkich sesji tej osoby. Może ona potrzebować linku do ustawienia hasła. Następne logowanie przez dostawcę może ponownie powiązać konto na podstawie adresu e-mail.",
+  "oidc.desktop": "Ten serwer nie obsługuje logowania przez zewnętrzną przeglądarkę. Zaloguj się w aplikacji komputerowej.",
   "oidc.expired": "Ta próba logowania wygasła. Zacznij ponownie na tej stronie.",
   "oidc.failed": "Nie udało się zalogować. Spróbuj ponownie lub użyj hasła.",
   "oidc.failedOnly": "Nie udało się zalogować. Spróbuj ponownie później lub zwróć się do administratora.",

@@ -192,6 +192,7 @@
   "notice.welcome": "{actor} şöyle yazdı:",
   "oidc.about": "Hesabınızı bağladıktan sonra bu sağlayıcı aracılığıyla da oturum açabilirsiniz.",
   "oidc.adminWarning": "Bu işlem, hesabın tüm oturum açma sağlayıcılarıyla bağlantısını kaldırır ve bu kişinin tüm oturumlarını sonlandırır. Kişinin parola belirleme bağlantısına ihtiyacı olabilir. Sağlayıcı aracılığıyla bir sonraki oturum açma işleminde hesap, e-posta adresine göre yeniden bağlanabilir.",
+  "oidc.desktop": "Bu sunucu harici tarayıcı üzerinden oturum açmayı desteklemiyor. Masaüstü uygulamasında oturum açın.",
   "oidc.expired": "Bu oturum açma girişiminin süresi doldu. İşlemi bu sayfadan yeniden başlatın.",
   "oidc.failed": "Oturum açılamadı. Tekrar deneyin veya parolanızı kullanın.",
   "oidc.failedOnly": "Oturum açılamadı. Daha sonra tekrar deneyin veya bir yöneticiye başvurun.",
