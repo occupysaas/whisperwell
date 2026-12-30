@@ -137,9 +137,11 @@ To *know* a channel is to see its name and settings, as `channels_for` in the da
 | 2. A table of everyone and every channel that they know | The old state is always there | Millions of rows, and one more truth that can be wrong |
 | **3. Whoever changes something says before it what the change is about** | Only looks at what is concerned | Can be forgotten |
 
-**3.** `watch_channels(channels)`, `watch_people(people)` and `watch_groups(groups)` save the state before the change, for this transaction only: the channels, who is in them, and who knows them. A trigger that waits until the commit compares it with the state then, and saves the events. So a change can call them more than once, and what is undone in the same transaction makes no event. For a group, only private channels count whose settings lead to it, and most groups have none. All these changes already run one at a time.
+**3.** `watch_channels(channels)`, `watch_people(people)` and `watch_groups(groups)` save the state before the change, for this transaction only: the channels, who is in them, and who knows them. A trigger that waits until the commit compares it with the state then, and saves the events. So a change can call them more than once, and what is undone in the same transaction makes no event. For a group, only private channels count whose settings lead to it, and most groups have none. All these changes run one at a time, under the lock on the administration. Making an account on the command line doesn't take it yet, and has to. The watch refuses to work without the lock, or if the transaction isn't `READ COMMITTED`.
 
-Against forgetting: a trigger on the tables refuses a change to a channel, to who is in it or to a role if nobody has said it before. New accounts are the exception, because no program can wait for them yet.
+The first watch of a transaction adds one row, and the trigger at the commit is on that row. So it compares once, however much was watched. It looks at pairs of people and channels only where something can differ: private channels, guests, and people whose role changed.
+
+Against forgetting: a trigger on the tables refuses a change to a channel, to who is in it or to a role if nobody has said it before. A new account is the exception for its own events, because no program can wait for it yet. The others in its channels still get `peer_add`.
 
 **Order at the commit**, for each person: `stream` create, `subscription` add, `peer_add`, updates, `peer_remove`, `subscription` remove, `stream` delete. So a program always knows a channel before it hears of anything in it.
 
@@ -150,12 +152,15 @@ Against forgetting: a trigger on the tables refuses a change to a channel, to wh
 | Is in it, or isn't any more | They | `subscription` add or remove |
 | The same | All others who know it | `peer_add` or `peer_remove` |
 | Name, description, privacy, folder, settings and so on | All who know it and did before | `stream` update, one for each. A new group that may send also changes the two old fields for that |
-| Archived, or back | All who know it | `stream` update for programs that know archived channels, and for others delete or create |
+| Archived, or back | All who know it | `stream` update for programs that know archived channels. For others delete, or create, `peer_add` and, for those in it, `subscription` add: they forgot all of that |
 | Default channels | All but guests | `default_streams` with the new list |
+| Becomes a guest, or isn't one any more | They | `default_streams`, empty for guests |
 | Own settings, such as muted | They | `subscription` update. Muting also sends the old `in_home_view` |
 | Folders | Everyone | `channel_folder` add, update, reorder |
 
-**Who gets it is asked twice**, as for messages. The first two and `subscription` have a list of people. The others go to all who know the channel now and did then: whoever got to know it later has a `create` with the newest values after it. `delete` and `remove` are always sent, also to someone who is back since then, because a new `create` follows.
+**Who gets it is asked twice**, as for messages. Each event saves who knew the channel when it happened: for a private channel a list, and for a public one "all but guests" and a list of the guests. Whoever was away, lost the channel and is back doesn't hear who came and went in between. They get a `create` and everyone who is in it now. When an event is sent, they must still know the channel. Only `delete` and `remove` are always sent.
+
+**The name of a channel that somebody left** is saved with `remove`, as it was then. They may not see a later one.
 
 **What is read when it's sent:** the newest values. Once for everyone, but for each person alone what depends on them: their own settings of a channel, and the first message that they may read.
 
@@ -210,4 +215,4 @@ Against forgetting: a trigger on the tables refuses a change to a channel, to wh
 
 ## Review
 
-Codex reviewed it twice. In the first version it found 16 problems. 14 changed the design, most of all the numbers, `register`, content and access. Two are answered here instead: numbers of another queue (above, at the numbers), and queues made by `GET /events`, which Zulip doesn't document. In the second it found five smaller ones, and all are changed.
+Codex reviewed it twice. In the first version it found 16 problems. 14 changed the design, most of all the numbers, `register`, content and access. Two are answered here instead: numbers of another queue (above, at the numbers), and queues made by `GET /events`, which Zulip doesn't document. In the second it found five smaller ones, and all are changed. In the details for channels it found six, among them two ways to see something of a private channel, and all are changed.
