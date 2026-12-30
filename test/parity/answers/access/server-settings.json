@@ -1,0 +1,164 @@
+{
+  "steps": [
+    {
+      "request": "GET /api/v1/server_settings without signing in",
+      "status": 200,
+      "body": {
+        "authentication_methods": {
+          "apple": false,
+          "azuread": false,
+          "dev": false,
+          "discord": false,
+          "email": true,
+          "github": false,
+          "gitlab": false,
+          "google": false,
+          "ldap": false,
+          "openid connect": false,
+          "password": true,
+          "remoteuser": false,
+          "saml": false
+        },
+        "email_auth_enabled": true,
+        "external_authentication_methods": [],
+        "is_incompatible": false,
+        "msg": "",
+        "push_notifications_enabled": false,
+        "realm_description": "<p>The coolest place in the universe.</p>",
+        "realm_icon": "https://secure.gravatar.com/avatar/(secret)?d=identicon",
+        "realm_name": "Whisperwell",
+        "realm_uri": "site",
+        "realm_url": "site",
+        "realm_web_public_access_enabled": false,
+        "require_email_format_usernames": true,
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "GET /api/v1/server_settings as Mei",
+      "status": 200,
+      "body": {
+        "authentication_methods": {
+          "apple": false,
+          "azuread": false,
+          "dev": false,
+          "discord": false,
+          "email": true,
+          "github": false,
+          "gitlab": false,
+          "google": false,
+          "ldap": false,
+          "openid connect": false,
+          "password": true,
+          "remoteuser": false,
+          "saml": false
+        },
+        "email_auth_enabled": true,
+        "external_authentication_methods": [],
+        "is_incompatible": false,
+        "msg": "",
+        "push_notifications_enabled": false,
+        "realm_description": "<p>The coolest place in the universe.</p>",
+        "realm_icon": "https://secure.gravatar.com/avatar/(secret)?d=identicon",
+        "realm_name": "Whisperwell",
+        "realm_uri": "site",
+        "realm_url": "site",
+        "realm_web_public_access_enabled": false,
+        "require_email_format_usernames": true,
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "GET /api/v1/server_settings as Mei with a wrong key",
+      "status": 200,
+      "body": {
+        "authentication_methods": {
+          "apple": false,
+          "azuread": false,
+          "dev": false,
+          "discord": false,
+          "email": true,
+          "github": false,
+          "gitlab": false,
+          "google": false,
+          "ldap": false,
+          "openid connect": false,
+          "password": true,
+          "remoteuser": false,
+          "saml": false
+        },
+        "email_auth_enabled": true,
+        "external_authentication_methods": [],
+        "is_incompatible": false,
+        "msg": "",
+        "push_notifications_enabled": false,
+        "realm_description": "<p>The coolest place in the universe.</p>",
+        "realm_icon": "https://secure.gravatar.com/avatar/(secret)?d=identicon",
+        "realm_name": "Whisperwell",
+        "realm_uri": "site",
+        "realm_url": "site",
+        "realm_web_public_access_enabled": false,
+        "require_email_format_usernames": true,
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "GET /api/v1/server_settings without signing in",
+      "values": {
+        "client": "Parity",
+        "colour": "green"
+      },
+      "status": 200,
+      "body": {
+        "authentication_methods": {
+          "apple": false,
+          "azuread": false,
+          "dev": false,
+          "discord": false,
+          "email": true,
+          "github": false,
+          "gitlab": false,
+          "google": false,
+          "ldap": false,
+          "openid connect": false,
+          "password": true,
+          "remoteuser": false,
+          "saml": false
+        },
+        "email_auth_enabled": true,
+        "external_authentication_methods": [],
+        "is_incompatible": false,
+        "msg": "",
+        "push_notifications_enabled": false,
+        "realm_description": "<p>The coolest place in the universe.</p>",
+        "realm_icon": "https://secure.gravatar.com/avatar/(secret)?d=identicon",
+        "realm_name": "Whisperwell",
+        "realm_uri": "site",
+        "realm_url": "site",
+        "realm_web_public_access_enabled": false,
+        "require_email_format_usernames": true,
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "POST /api/v1/server_settings without signing in",
+      "status": 405,
+      "headers": {
+        "Allow": "GET, HEAD"
+      },
+      "body": null
+    }
+  ]
+}

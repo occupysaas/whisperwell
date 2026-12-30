@@ -42,7 +42,7 @@ func (a *API) ServerSettings(version string) {
 			"authentication_methods":          methods,
 			"external_authentication_methods": external,
 			"zulip_version":                   zulipVersion,
-			"zulip_merge_base":                zulipVersion,
+			"zulip_merge_base":                "", // as in Zulip's releases
 			"zulip_feature_level":             featureLevel,
 			"whisperwell_version":             version,
 			"push_notifications_enabled":      false,

@@ -26,7 +26,7 @@
     }
   ],
   "zulip_version": "13.5",
-  "zulip_merge_base": "13.5",
+  "zulip_merge_base": "",
   "zulip_feature_level": 517,
   "whisperwell_version": "0.1.0",
   "push_notifications_enabled": false,

@@ -76,6 +76,26 @@ To build an operation, register its ID in `registerZulip` in
 `internal/server/server.go`, read its values with `Call.Read`, and add the ID to
 `built.txt`. The web app calls it with `zulip()` from `web/src/api/zulip.ts`.
 
+## Comparing with a real Zulip
+
+`test/parity` asks Whisperwell and a real Zulip the same questions.
+[The page](docs/compat/parity.md) shows the result. Zulip's answers are saved in
+`test/parity/answers`, so `go test ./test/parity` needs only PostgreSQL.
+
+Each item adds the cases for its area **before** it builds the answers:
+
+1. Read Zulip's own tests for the area, and write cases like those in
+   `test/parity/cases_access.go`. A new file starts with [the notice](#ported-files).
+2. Start Zulip with `test/parity/zulip.sh start`. It needs Docker, or Podman with
+   `CONTAINERS=podman`, and 4 GB of memory.
+3. Save its answers with `go run ./test/parity/record`, and read them.
+4. Run `go generate ./test/parity`, then stop Zulip with `test/parity/zulip.sh stop`.
+
+If an answer has an identifier, a time or a secret that the tool doesn't know, the
+case fails and says where. Add it to the tables in `test/parity/clean.go`. A
+difference that we want goes in `test/parity/differences.json`, with its reason,
+and in [decisions.md](docs/compat/decisions.md).
+
 ## Licence and sign-off
 
 Whisperwell is licensed under the [Apache License 2.0](LICENSE), and
