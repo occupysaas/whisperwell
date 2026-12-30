@@ -251,7 +251,7 @@ func (p *parser) loosen(li *node) {
 	li.children = nil
 	p.text(li, "\n")
 	i := 0
-	for i < len(old) && !has("ul ol blockquote div p", old[i].tag) {
+	for i < len(old) && !has("ul ol blockquote div p h1 h2 h3 h4 h5 h6 hr table", old[i].tag) {
 		i++
 	}
 	p.add(li, "p").children = old[:i]
@@ -265,18 +265,40 @@ func (p *parser) loosen(li *node) {
 
 var divider = regexp.MustCompile(`^[-: |]+$`)
 
+// closing is where code that began with this many backticks ends, or 0.
+func closing(s string, ticks int) int {
+	for i := 0; i < len(s); {
+		k := strings.IndexByte(s[i:], '`')
+		if k < 0 {
+			break
+		}
+		i += k
+		end := len(s) - len(strings.TrimLeft(s[i:], "`"))
+		if end-i == ticks {
+			return end
+		}
+		i = end
+	}
+	return 0
+}
+
 func cells(s string) []string {
 	s = strings.TrimSuffix(strings.TrimPrefix(strings.TrimSpace(s), "|"), "|")
 	start := 0
 	var row []string
-	code := false
-	for i, r := range s {
-		if r == '`' {
-			code = !code
-		}
-		if r == '|' && !code && (i == 0 || s[i-1] != '\\') {
-			row = append(row, s[start:i])
-			start = i + 1
+	for i := 0; i < len(s); i++ {
+		switch s[i] {
+		case '`': // nothing in code separates cells
+			w := len(s[i:]) - len(strings.TrimLeft(s[i:], "`"))
+			i += w - 1
+			if end := closing(s[i+1:], w); end > 0 {
+				i += end
+			}
+		case '|':
+			if i == 0 || s[i-1] != '\\' {
+				row = append(row, s[start:i])
+				start = i + 1
+			}
 		}
 	}
 	return append(row, s[start:])

@@ -57,8 +57,11 @@ func (p *parser) explicit(s string) (label, address, title string, size int) {
 	start := j + 2
 	depth = 0
 	var quote byte
+	single := false
 	for i := start; i < len(s); i++ {
 		c := s[i]
+		p.work++
+		single = single || c == '\''
 		if c == '\n' {
 			break
 		}
@@ -78,9 +81,17 @@ func (p *parser) explicit(s string) (label, address, title string, size int) {
 		case '(':
 			depth++
 		case ')':
-			if depth > 0 && !titleRE.MatchString(s[start:i]) && !strings.Contains(s[start:i], "'") {
-				depth--
-				continue
+			if depth > 0 && !single {
+				titled := false
+				if s[i-1] == '"' {
+					p.work += i - start
+					p.check(0)
+					titled = titleRE.MatchString(s[start:i])
+				}
+				if !titled {
+					depth--
+					continue
+				}
 			}
 			address = strings.TrimSpace(s[start:i])
 			if m := titleRE.FindStringSubmatch(address); m != nil {
@@ -99,6 +110,9 @@ func (p *parser) explicit(s string) (label, address, title string, size int) {
 // complete adds what is missing at the start of an address.
 func complete(s string) string {
 	s = strings.ReplaceAll(html.UnescapeString(s), " ", "%20")
+	if len(s) > 1 {
+		s = strings.TrimSuffix(s, "#")
+	}
 	path, _, _ := strings.Cut(s, "?")
 	path, _, _ = strings.Cut(path, "#")
 	switch {
@@ -298,6 +312,9 @@ func (p *parser) matches(s string) map[int]match {
 				panic(ErrLimit)
 			}
 			start, end := loc[0], loc[1]
+			if strings.ContainsAny(s[start:end], "\x02\x03") {
+				continue // a finished piece isn't text
+			}
 			if end == start {
 				panic(ErrInvalid)
 			}

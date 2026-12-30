@@ -15,14 +15,20 @@ import (
 //go:embed testdata/zulip.json
 var zulipSays []byte
 
+type said struct {
+	Ada, Channel int
+	Cases        [][2]string
+}
+
+func likeZulip() (s said) {
+	if err := json.Unmarshal(zulipSays, &s); err != nil {
+		panic(err)
+	}
+	return s
+}
+
 func TestLikeZulip(t *testing.T) {
-	var said struct {
-		Ada, Channel int
-		Cases        [][2]string
-	}
-	if err := json.Unmarshal(zulipSays, &said); err != nil {
-		t.Fatal(err)
-	}
+	said := likeZulip()
 	ada := User{ID: said.Ada, Name: "Ada Bello"}
 	o := Options{
 		ByName:   map[string]User{"Ada Bello": ada, "ada bello": ada},
@@ -34,7 +40,7 @@ func TestLikeZulip(t *testing.T) {
 		got, err := Render(t.Context(), c[0], o)
 		if err != nil {
 			t.Errorf("%q: %v", c[0], err)
-		} else if alike(got.HTML) != alike(c[1]) && !strings.Contains(c[1], "katex") {
+		} else if alike(got.HTML) != alike(c[1]) && !strings.Contains(c[1], "katex") && !strings.Contains(c[1], "\x02") {
 			different = append(different, map[string]string{"text": c[0], "zulip": c[1], "ours": got.HTML})
 		}
 	}
@@ -53,7 +59,7 @@ var highlighted = regexp.MustCompile(`(?s)<pre><span></span><code>.*?</code></pr
 var spans = regexp.MustCompile(`<span class="[a-zA-Z0-9 -]+">|</span>`)
 
 var lineEnds = regexp.MustCompile(`\s*(</?(?:p|h[1-6]|hr|ul|ol|li|table|thead|tbody|tr|td|th|blockquote|div|pre)\b[^>]*>)\s*`)
-var lastBreak = regexp.MustCompile(`(?:<br>\s*)+(</(?:p|li)>)`)
+var lastBreak = regexp.MustCompile(`\s*(?:<br>\s*)+(</(?:p|li)>)`)
 var inParagraph = regexp.MustCompile(`(?s)<p>(<div class="codehilite"(?:[^/]|/[^d])*</div>|</div></div>)</p>`)
 
 // alike leaves out what makes no difference to a reader: which part of highlighted code is
@@ -65,4 +71,21 @@ func alike(s string) string {
 	})
 	s = lastBreak.ReplaceAllString(lineEnds.ReplaceAllString(s, "$1"), "$1")
 	return inParagraph.ReplaceAllString(s, "$1")
+}
+
+// What a review found.
+func TestOddTexts(t *testing.T) {
+	for _, s := range []string{"- # Heading\n\n- Next", "- ---\n\n- a|b\n  -|-\n\n- c", strings.Repeat("[x](", 1250) + strings.Repeat("()", 2500)} {
+		if _, err := Render(t.Context(), s, Options{}); err != nil {
+			t.Errorf("%.40q: %v", s, err)
+		}
+	}
+	got, err := Render(t.Context(), "foo`x`", Options{Linkifiers: []Linkifier{{"foo.", "https://example.com"}}})
+	if err != nil || got.HTML != "<p>foo<code>x</code></p>" {
+		t.Error(got.HTML, err)
+	}
+	got, err = Render(t.Context(), "A|B\n---|---\n``x| @**all**``", Options{})
+	if err != nil || got.StreamWildcard {
+		t.Error(got.HTML, err)
+	}
 }

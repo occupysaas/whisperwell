@@ -291,25 +291,13 @@ func (p *parser) pattern(n *node, all string, pos, d int, link bool, pass int, c
 		}
 		// If nothing closes all of them, the first ones belong to the code.
 		for w := ticks; w > 0; w-- {
-			for j := ticks; j < len(s); {
-				k := strings.IndexByte(s[j:], '`')
-				if k < 0 {
-					break
-				}
-				j += k
-				end := j + 1
-				for end < len(s) && s[end] == '`' {
-					end++
-				}
-				p.work += end - j
-				if end-j == w {
-					p.text(p.add(n, "code"), s[w:j])
-					return end
-				}
-				j = end
+			p.work += len(s) / 16
+			p.check(d)
+			if end := closing(s[ticks:], w); end > 0 {
+				p.text(p.add(n, "code"), s[w:ticks+end-w])
+				return ticks + end
 			}
 		}
-		p.check(d)
 	case 1, 9, 10, 11:
 		if s[0] != '*' && s[0] != '~' {
 			return 0

@@ -217,6 +217,9 @@ func FuzzRender(f *testing.F) {
 	for _, x := range samples() {
 		f.Add(x.Input)
 	}
+	for _, x := range likeZulip().Cases {
+		f.Add(x[0])
+	}
 	for _, s := range []string{"```js\n</code>", "[x](JaVaScRiPt&#58;alert(1))", `<span class="emoji" onload="x">`, strings.Repeat(">", 40), "@**Ada** #123 #**Tea**", "```python hl_lines=\"1\"\nx=1\n```"} {
 		f.Add(s)
 	}
