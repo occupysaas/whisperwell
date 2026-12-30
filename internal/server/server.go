@@ -5,11 +5,13 @@ package server
 import (
 	"context"
 	"errors"
+	"fmt"
 	"io/fs"
 	"net/http"
 	"net/netip"
 	"path"
 	"strings"
+	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/occupysaas/whisperwell/internal/auth"
@@ -84,17 +86,25 @@ func New(c Config) (http.Handler, error) {
 	if err := accounts.OIDCRoutes(mux, c.URL, c.OIDC); err != nil {
 		return nil, err
 	}
+	if c.DB != nil { // tests of the web app have none
+		starting, cancel := context.WithTimeout(context.Background(), time.Minute)
+		defer cancel()
+		if err := accounts.FirstOwner(starting); err != nil {
+			return nil, fmt.Errorf("choose the first owner: %w", err)
+		}
+	}
 	accounts.PeopleRoutes(mux)
 	accounts.OIDCAdminRoutes(mux)
 	accounts.EmailRoutes(mux)
-	(&people.Service{DB: c.DB, Auth: accounts}).Routes(mux)
+	everyone := &people.Service{DB: c.DB, Auth: accounts}
+	everyone.Routes(mux)
 	// API paths never fall back to the web app: a client that asks for a
 	// missing endpoint must not get a page with status 200.
 	mux.HandleFunc("/whisperwell/", httpapi.Handle(func(http.ResponseWriter, *http.Request) error {
 		return httpapi.Fail(http.StatusNotFound, "There is nothing at this address.")
 	}))
 	zulip := zulipapi.New(accounts)
-	registerZulip(zulip, c.Version)
+	registerZulip(zulip, everyone, c.Version)
 	mux.Handle("/api/", zulip)
 	mux.Handle("/json/", zulip)
 	mux.Handle("/", webApp(c.App))
@@ -103,8 +113,10 @@ func New(c Config) (http.Handler, error) {
 
 // registerZulip adds the operations of Zulip's API that work. api/built.txt names
 // the same ones.
-func registerZulip(a *zulipapi.API, version string) {
+func registerZulip(a *zulipapi.API, everyone *people.Service, version string) {
 	a.ServerSettings(version)
+	everyone.Users(a)
+	everyone.Groups(a)
 }
 
 // webApp serves the built files. Any other path gets index.html, because the

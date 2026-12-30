@@ -6,6 +6,8 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
+
+	"github.com/occupysaas/whisperwell/internal/auth"
 )
 
 // answers gives p a userinfo endpoint and returns how often it was asked.
@@ -114,7 +116,7 @@ func TestGroupsFromUserinfo(t *testing.T) {
 
 func TestUserinfoAtABadAddress(t *testing.T) {
 	s := newSite(t)
-	s.addUser("noam@example.com", "Noam Levy", false)
+	s.addUser("noam@example.com", "Noam Levy", auth.Member)
 	for _, address := range []any{"http://login.example.org/userinfo", "https://user@login.example.org/userinfo", ""} {
 		p := fakeProvider(t, "")
 		p.more = map[string]any{"userinfo_endpoint": address}

@@ -47,7 +47,7 @@ func TestPasswordLinkEmail(t *testing.T) {
 	equal(t, "email", ada.want(200, "GET", "/whisperwell/1/session", "").at("email"), true)
 	ada.want(204, "PUT", "/whisperwell/1/language", `"fr"`)
 	equal(t, "language", ada.want(200, "GET", "/whisperwell/1/session", "").at("language"), "fr")
-	token := ada.want(200, "POST", peoplePath, `{"name":"Noam","email":"noam@example.com","administrator":false}`).at("token").(string)
+	token := ada.want(200, "POST", peoplePath, `{"name":"Noam","email":"noam@example.com"}`).at("token").(string)
 	for _, path := range []string{send, test} {
 		mei.want(403, "POST", path, `{"token":"`+token+`"}`)
 		s.anonymous().want(401, "POST", path, `{"token":"`+token+`"}`)

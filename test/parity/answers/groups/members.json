@@ -1,0 +1,336 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/user_groups/create as Mei",
+      "values": {
+        "description": "About Crew",
+        "members": "[{{Mei}}]",
+        "name": "Crew"
+      },
+      "status": 200,
+      "body": {
+        "group_id": "group Crew",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/{Crew}/members as Mei",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Nothing to do. Specify at least one of \"add\", \"delete\", \"add_subgroups\" or \"delete_subgroups\".",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/{Crew}/members as Mei",
+      "values": {
+        "add": "[]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Nothing to do. Specify at least one of \"add\", \"delete\", \"add_subgroups\" or \"delete_subgroups\".",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/{Crew}/members as Noam",
+      "values": {
+        "add": "[{{Noam}}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Insufficient permission",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/{Crew}/members as Noam",
+      "values": {
+        "delete": "[{{Mei}}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Insufficient permission",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/{Crew}/members as Ines",
+      "values": {
+        "add": "[{{Ines}}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Insufficient permission",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/{Crew}/members as Ines",
+      "values": {
+        "delete": "[{{Mei}}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Insufficient permission",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/{Crew}/members as Gus",
+      "values": {
+        "add": "[{{Gus}}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Not allowed for guest users",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/{Crew}/members as Gus",
+      "values": {
+        "delete": "[{{Mei}}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Not allowed for guest users",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/{Crew}/members as Mei",
+      "values": {
+        "add": "[{{Noam}}, {{Gus}}]"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/{Crew}/members as Mei",
+      "values": {
+        "add": "[{{Ada}}, {{Noam}}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "User (Noam) is already a member of this group",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/{Crew}/members as Mei",
+      "values": {
+        "add": "[{{Dora}}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid user ID: (Dora)",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/{Crew}/members as Mei",
+      "values": {
+        "add": "[999999999]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid user ID: 999999999",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/{Crew}/members as Mei",
+      "values": {
+        "delete": "[{{Ada}}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "There is no member '(Ada)' in this user group",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/{Crew}/members as Mei",
+      "values": {
+        "delete": "[999999999]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid user ID: 999999999",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/{Crew}/members as Mei",
+      "values": {
+        "add": "[{{Ada}}]",
+        "delete": "[{{Ines}}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "There is no member '(Ines)' in this user group",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/user_groups/{Crew}/members as Mei",
+      "status": 200,
+      "body": {
+        "members": [
+          "person Gus",
+          "person Mei",
+          "person Noam"
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/{Crew}/members as Gus",
+      "values": {
+        "delete": "[{{Gus}}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Not allowed for guest users",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/{Crew}/members as Noam",
+      "values": {
+        "delete": "[{{Noam}}]"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/{Crew}/members as Noam",
+      "values": {
+        "add": "[{{Noam}}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Insufficient permission",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/user_groups/{Crew} as Mei",
+      "values": {
+        "can_join_group": "{\"new\": {{role:members}}}",
+        "can_leave_group": "{\"new\": {{role:nobody}}}"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/{Crew}/members as Noam",
+      "values": {
+        "add": "[{{Noam}}, {{Ada}}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Insufficient permission",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/{Crew}/members as Noam",
+      "values": {
+        "add": "[{{Noam}}]"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/{Crew}/members as Noam",
+      "values": {
+        "delete": "[{{Noam}}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Insufficient permission",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/user_groups/{Crew} as Mei",
+      "values": {
+        "can_remove_members_group": "{\"new\": {\"direct_members\": [{{Noam}}], \"direct_subgroups\": []}}"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/{Crew}/members as Noam",
+      "values": {
+        "delete": "[{{Gus}}, {{Noam}}]"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/{Crew}/members as Ada",
+      "values": {
+        "add": "[{{Ada}}, {{Gus}}]"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/user_groups/{Crew}/members as Mei",
+      "status": 200,
+      "body": {
+        "members": [
+          "person Ada",
+          "person Gus",
+          "person Mei"
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    }
+  ]
+}

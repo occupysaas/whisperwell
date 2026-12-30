@@ -9990,235 +9990,6 @@
         "x-source": "Whisperwell's own operation, from Gidora"
       }
     },
-    "/whisperwell/1/group": {
-      "get": {
-        "operationId": "getManagedGroups",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/ManagedGroup"
-                  }
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        },
-        "x-source": "Whisperwell's own operation, from Gidora"
-      },
-      "post": {
-        "operationId": "createGroup",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/GroupChange"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ManagedGroup"
-                }
-              }
-            },
-            "description": "Created"
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        },
-        "x-source": "Whisperwell's own operation, from Gidora"
-      }
-    },
-    "/whisperwell/1/group/{groupId}": {
-      "put": {
-        "operationId": "renameGroup",
-        "parameters": [
-          {
-            "name": "groupId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int64"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/GroupChange"
-              }
-            }
-          }
-        },
-        "responses": {
-          "204": {
-            "description": "No Content"
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        },
-        "x-source": "Whisperwell's own operation, from Gidora"
-      },
-      "delete": {
-        "operationId": "deleteGroup",
-        "parameters": [
-          {
-            "name": "groupId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int64"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "No Content"
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        },
-        "x-source": "Whisperwell's own operation, from Gidora"
-      }
-    },
     "/whisperwell/1/group/{groupId}/member": {
       "get": {
         "operationId": "listGroupMembers",
@@ -10264,146 +10035,6 @@
               }
             },
             "description": "OK"
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        },
-        "x-source": "Whisperwell's own operation, from Gidora"
-      }
-    },
-    "/whisperwell/1/group/{groupId}/member/{userId}": {
-      "put": {
-        "operationId": "addGroupMember",
-        "parameters": [
-          {
-            "name": "groupId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int64"
-            }
-          },
-          {
-            "name": "userId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int64"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "No Content"
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        },
-        "x-source": "Whisperwell's own operation, from Gidora"
-      },
-      "delete": {
-        "operationId": "removeGroupMember",
-        "parameters": [
-          {
-            "name": "groupId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int64"
-            }
-          },
-          {
-            "name": "userId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int64"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "No Content"
           },
           "400": {
             "description": "Bad Request",
@@ -10980,6 +10611,14 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "name": "active",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Only active people, or only deactivated ones."
           }
         ],
         "responses": {
@@ -11071,88 +10710,6 @@
           },
           "403": {
             "description": "Forbidden",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        },
-        "x-source": "Whisperwell's own operation, from Gidora"
-      }
-    },
-    "/whisperwell/1/people/{userId}": {
-      "put": {
-        "operationId": "changeAccount",
-        "parameters": [
-          {
-            "name": "userId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int64"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AccountChange"
-              }
-            }
-          }
-        },
-        "responses": {
-          "204": {
-            "description": "No Content"
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
             "content": {
               "application/json": {
                 "schema": {
@@ -11714,17 +11271,6 @@
       }
     },
     "schemas": {
-      "AccountChange": {
-        "type": "object",
-        "properties": {
-          "administrator": {
-            "type": "boolean"
-          },
-          "active": {
-            "type": "boolean"
-          }
-        }
-      },
       "AccountDomain": {
         "type": "object",
         "required": [
@@ -18667,17 +18213,6 @@
           }
         }
       },
-      "GroupChange": {
-        "type": "object",
-        "required": [
-          "name"
-        ],
-        "properties": {
-          "name": {
-            "type": "string"
-          }
-        }
-      },
       "GroupPermissionSetting": {
         "additionalProperties": false,
         "type": "object",
@@ -18802,8 +18337,7 @@
         "type": "object",
         "required": [
           "email",
-          "name",
-          "administrator"
+          "name"
         ],
         "properties": {
           "email": {
@@ -18812,8 +18346,9 @@
           "name": {
             "type": "string"
           },
-          "administrator": {
-            "type": "boolean"
+          "role": {
+            "type": "integer",
+            "description": "100 owner, 200 administrator, 300 moderator, 400 member, 600 guest. The numbers are Zulip's. 400 if it's left out. Only an owner can add an owner."
           }
         }
       },
@@ -18948,35 +18483,6 @@
       },
       "LinkifierURLTemplate": {
         "type": "string"
-      },
-      "ManagedGroup": {
-        "type": "object",
-        "required": [
-          "groupId",
-          "name",
-          "builtIn",
-          "managed",
-          "members"
-        ],
-        "properties": {
-          "groupId": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "name": {
-            "type": "string"
-          },
-          "builtIn": {
-            "type": "boolean"
-          },
-          "managed": {
-            "type": "boolean",
-            "description": "Whether a sign-in provider decides who is in it."
-          },
-          "members": {
-            "type": "integer"
-          }
-        }
       },
       "MarkAllAsReadResponse": {
         "type": "object",
@@ -19507,18 +19013,23 @@
         "type": "object",
         "required": [
           "user",
-          "administrator",
-          "oidcLinked"
+          "role",
+          "providers"
         ],
         "properties": {
           "user": {
             "$ref": "#/components/schemas/User"
           },
-          "administrator": {
-            "type": "boolean"
+          "role": {
+            "type": "integer",
+            "description": "100 owner, 200 administrator, 300 moderator, 400 member, 600 guest. The numbers are Zulip's."
           },
-          "oidcLinked": {
-            "type": "boolean"
+          "providers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The names of the sign-in providers that the account is linked to."
           }
         }
       },
@@ -22095,6 +21606,10 @@
           "email": {
             "type": "boolean",
             "description": "Whether this server can send email."
+          },
+          "role": {
+            "type": "integer",
+            "description": "100 owner, 200 administrator, 300 moderator, 400 member, 600 guest. The numbers are Zulip's."
           }
         }
       },
@@ -22170,6 +21685,15 @@
             "items": {
               "type": "string"
             }
+          },
+          "emptiedGroups": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "maxItems": 500,
+            "description": "The groups that the person was told would lose their people. A group does when a provider begins to decide about it, when another provider does, or when one of its names at the provider is taken away. If one with people is missing here, nothing is saved."
           }
         }
       },

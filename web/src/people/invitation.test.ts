@@ -5,7 +5,7 @@ import { personByEmail } from './invitation'
 vi.mock('../api/client', () => ({ api: { GET: vi.fn() } }))
 
 const person = (n: number, emailAddress = `p${n}@example.com`) => ({
-  user: { userId: n, displayName: `Person ${n}`, emailAddress, active: true }, administrator: false, oidcLinked: false,
+  user: { userId: n, displayName: `Person ${n}`, emailAddress, active: true }, role: 400, providers: [],
 })
 type Asked = { params: { query: { startAt: number; maxResults: number } } }
 /** Answers with these people, a page at a time, as the server does. */

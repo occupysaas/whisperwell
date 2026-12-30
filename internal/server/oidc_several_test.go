@@ -156,8 +156,8 @@ func TestTakeoverByAddress(t *testing.T) {
 	s := newSite(t)
 	main, partners := twoProviders(t, s)
 	ada := s.signIn("ada@example.com")
-	ada.want(200, "POST", peoplePath, `{"name":"Kim","email":"kim@example.com","administrator":false}`)
-	ada.want(200, "POST", peoplePath, `{"name":"Root","email":"root@example.com","administrator":true}`)
+	ada.want(200, "POST", peoplePath, `{"name":"Kim","email":"kim@example.com"}`)
+	ada.want(200, "POST", peoplePath, `{"name":"Root","email":"root@example.com","role":200}`)
 
 	// Mei has a password, so only the main provider links her by address.
 	partners.signIn(t, s, asMei, noAccount)
@@ -191,7 +191,7 @@ func TestTakeoverByAddress(t *testing.T) {
 func TestFirstLinkThroughBothAtOnce(t *testing.T) {
 	s := newSite(t)
 	main, partners := twoProviders(t, s)
-	s.signIn("ada@example.com").want(200, "POST", peoplePath, `{"name":"Kim","email":"kim@example.com","administrator":false}`)
+	s.signIn("ada@example.com").want(200, "POST", peoplePath, `{"name":"Kim","email":"kim@example.com"}`)
 	results := make(chan string, 2)
 	for _, p := range []*fakeIssuer{main, partners} {
 		c := s.anonymous()
@@ -215,7 +215,7 @@ func TestDomainsNameProviders(t *testing.T) {
 	s := newSite(t)
 	main, partners := twoProviders(t, s)
 	ada := s.signIn("ada@example.com")
-	ada.want(200, "POST", peoplePath, `{"name":"Kim","email":"kim@example.com","administrator":false}`)
+	ada.want(200, "POST", peoplePath, `{"name":"Kim","email":"kim@example.com"}`)
 	domains := func(pairs string) string { return `{"passwords":true,"accountDomains":[` + pairs + `]}` }
 	const own, theirs = `{"domain":"example.com","provider":"main"}`, `{"domain":"example.org","provider":"partners"}`
 	ada.want(400, "PUT", settingsPath, domains(`{"domain":"example.com","provider":"other"}`))
@@ -326,7 +326,7 @@ func TestLinkNeedsTheSameSession(t *testing.T) {
 func TestUnlinkOneOfSeveral(t *testing.T) {
 	s := newSite(t)
 	main, partners := twoProviders(t, s)
-	s.signIn("ada@example.com").want(200, "POST", peoplePath, `{"name":"Kim","email":"kim@example.com","administrator":false}`)
+	s.signIn("ada@example.com").want(200, "POST", peoplePath, `{"name":"Kim","email":"kim@example.com"}`)
 	kim := main.signIn(t, s, `{"sub":"kim","email":"kim@example.com"}`, oidcDest)
 	id := number(kim.want(200, "GET", "/whisperwell/1/me", "").at("userId"))
 	const first, second = `{"provider":"main"}`, `{"provider":"partners"}`
@@ -387,7 +387,7 @@ func TestUnlinkWithPasswordsOff(t *testing.T) {
 
 	// Administrators remove all links of someone else.
 	s.exec("INSERT INTO oidc_links VALUES ($1, 'mei', $2), ($3, 'm', $2)", main.url, s.mei, partners.url)
-	equal(t, "flag", ada.want(200, "GET", peoplePath+"?query=Mei", "").at("values", 0, "oidcLinked"), true)
+	equal(t, "flag", ada.want(200, "GET", peoplePath+"?query=Mei", "").at("values", 0, "providers", 0) != nil, true)
 	ada.want(204, "DELETE", peoplePath+"/"+s.mei+"/oidc-link", "")
 	equal(t, "removed", s.links(s.mei), "")
 
@@ -450,9 +450,13 @@ func TestOneProviderDecidesGroups(t *testing.T) {
 	}
 	ada.want(400, "PUT", settingsPath, choose("other"))
 	ada.want(400, "PUT", settingsPath, choose(""))
-	ada.want(204, "PUT", settingsPath, choose("partners"))
+	ada.want(400, "PUT", settingsPath, choose("partners")) // the group has people
+	ada.want(204, "PUT", settingsPath, strings.TrimSuffix(choose("partners"), "}")+`,"emptiedGroups":[`+id+`]}`)
 	main.signIn(t, s, none, oidcDest)
-	equal(t, "main no longer removes", in() && admin(), true)
+	equal(t, "another provider empties the group", in(), false)
+	equal(t, "main no longer removes", admin(), true)
+	partners.signIn(t, s, all, oidcDest)
+	equal(t, "partners adds", in() && admin(), true)
 	partners.signIn(t, s, none, oidcDest)
 	equal(t, "partners removes", in() || admin(), false)
 
@@ -464,27 +468,4 @@ func TestOneProviderDecidesGroups(t *testing.T) {
 	ada = s.signIn("ada@example.com")
 	equal(t, "still chosen", ada.want(200, "GET", settingsPath, "").at("groupsProvider"), "partners")
 	ada.want(204, "PUT", settingsPath, choose("partners"))
-}
-
-func TestLastAdministratorWithSeveralProviders(t *testing.T) {
-	s := newSite(t)
-	noam := s.addUser("noam@example.com", "Noam Levy", true)
-	main, partners := twoProviders(t, s)
-	s.signIn("ada@example.com").want(204, "PUT", settingsPath, admins(`"Root"`))
-	s.exec("UPDATE users SET password_hash = '' WHERE user_id = $1", s.ada)
-	is := func() (admin bool) {
-		t.Helper()
-		if err := s.db.QueryRow(t.Context(), "SELECT administrator FROM users WHERE user_id = $1", noam).Scan(&admin); err != nil {
-			t.Fatal(err)
-		}
-		return admin
-	}
-	s.exec("INSERT INTO oidc_links VALUES ($1, 'ada', $2)", partners.url, s.ada)
-	// Ada can only come through partners, which isn't set up for a moment.
-	s.serve(main)
-	main.signIn(t, s, `{"groups":[]}`, oidcDest)
-	equal(t, "Ada can't sign in", is(), true)
-	s.serve(main, partners)
-	main.signIn(t, s, `{"groups":[]}`, oidcDest)
-	equal(t, "Ada can", is(), false)
 }

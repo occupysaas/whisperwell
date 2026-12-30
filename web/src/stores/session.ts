@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, watch } from 'vue'
 import { api, type Schemas } from '../api/client'
+import { roles } from '../people/roles'
 import { useLocaleStore } from './locale'
 
 const PATH = '/whisperwell/1/session'
@@ -31,6 +32,7 @@ export const useSessionStore = defineStore('session', () => {
   const user = ref<Schemas['User']>()
   /** Only decides what to show. The server checks every request itself. */
   const administrator = ref(false)
+  const owner = ref(false)
   /** Whether this server can send email. */
   const email = ref(false)
   const locale = useLocaleStore()
@@ -40,6 +42,7 @@ export const useSessionStore = defineStore('session', () => {
     if (session.signedIn) takeOidcReturn()
     user.value = session.user
     administrator.value = session.administrator
+    owner.value = session.role === roles.owner
     email.value = !!session.email
     if (session.language === '') void saveLanguage()
   }
@@ -94,5 +97,5 @@ export const useSessionStore = defineStore('session', () => {
     }
   }
 
-  return { status, user, administrator, email, load, signIn, signOut }
+  return { status, user, administrator, owner, email, load, signIn, signOut }
 })

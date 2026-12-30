@@ -1,0 +1,114 @@
+{
+  "steps": [
+    {
+      "request": "DELETE /api/v1/users/me as Ada",
+      "status": 400,
+      "body": {
+        "code": "CANNOT_DEACTIVATE_LAST_USER",
+        "entity": "organization owner",
+        "is_last_owner": true,
+        "msg": "Cannot deactivate the only organization owner.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/users/me as Mei",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/users/me as Gus",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/users/me as Ines",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/{Mei} as Ada",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "user": {
+          "avatar_url": "/user_avatars/(secret).png",
+          "avatar_version": 1,
+          "date_joined": "time in minutes",
+          "delivery_email": "mei@example.com",
+          "email": "user(Mei)@site-name",
+          "full_name": "Mei Tanaka",
+          "is_active": false,
+          "is_admin": false,
+          "is_bot": false,
+          "is_guest": false,
+          "is_imported_stub": false,
+          "is_owner": false,
+          "role": 400,
+          "timezone": "",
+          "user_id": "person Mei"
+        }
+      }
+    },
+    {
+      "request": "GET /api/v1/users/{Gus} as Ada",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "user": {
+          "avatar_url": "/user_avatars/(secret).png",
+          "avatar_version": 1,
+          "date_joined": "time in minutes",
+          "delivery_email": "gus@example.com",
+          "email": "user(Gus)@site-name",
+          "full_name": "Gus Okafor",
+          "is_active": false,
+          "is_admin": false,
+          "is_bot": false,
+          "is_guest": true,
+          "is_imported_stub": false,
+          "is_owner": false,
+          "role": 600,
+          "timezone": "",
+          "user_id": "person Gus"
+        }
+      }
+    },
+    {
+      "request": "GET /api/v1/users/{Ines} as Ada",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "user": {
+          "avatar_url": "/user_avatars/(secret).png",
+          "avatar_version": 1,
+          "date_joined": "time in minutes",
+          "delivery_email": "ines@example.com",
+          "email": "user(Ines)@site-name",
+          "full_name": "Ines Prado",
+          "is_active": false,
+          "is_admin": true,
+          "is_bot": false,
+          "is_guest": false,
+          "is_imported_stub": false,
+          "is_owner": false,
+          "role": 200,
+          "timezone": "",
+          "user_id": "person Ines"
+        }
+      }
+    }
+  ]
+}

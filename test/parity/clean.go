@@ -68,6 +68,22 @@ var identifiers = map[string]string{
 	"message_id":             "message",
 	"messages[].id":          "message",
 	"recipient_id":           "conversation",
+
+	"user_groups[].id":         "group",
+	"group_id":                 "group",
+	"creator_id":               "person",
+	"members[]":                "person",
+	"direct_members[]":         "person",
+	"subgroups[]":              "group",
+	"direct_subgroups[]":       "group",
+	"direct_subgroup_ids[]":    "group",
+	"supergroup_ids[]":         "group",
+	"can_add_members_group":    "group",
+	"can_join_group":           "group",
+	"can_leave_group":          "group",
+	"can_manage_group":         "group",
+	"can_mention_group":        "group",
+	"can_remove_members_group": "group",
 }
 
 // created says what the id at the top of an answer is.
@@ -92,6 +108,7 @@ var times = map[string]when{
 	"server_timestamp":  during,
 	"server_generation": before,
 	"date_joined":       before,
+	"date_created":      during,
 }
 
 // secrets have to have one of these forms.
@@ -101,7 +118,7 @@ var secrets = map[string]*regexp.Regexp{
 }
 
 // sets are lists whose order means nothing.
-var sets = []string{"allowed_methods"}
+var sets = []string{"allowed_methods", "members", "subgroups", "direct_members", "direct_subgroups", "direct_subgroup_ids", "supergroup_ids"}
 
 // ours are fields that only Whisperwell has.
 var ours = []string{"whisperwell_version"}
@@ -199,6 +216,13 @@ func (c cleaner) number(at string, value json.Number) (any, error) {
 		path, _, _ := strings.Cut(rest, " ")
 		kind, ok = created[method+" "+path]
 	}
+	if at == "max_message_id" {
+		// Someone's newest message. Cases about other things don't name it.
+		if value.String() == "-1" {
+			return "no message", nil
+		}
+		return "a message", nil
+	}
 	last := strings.TrimSuffix(at[strings.LastIndex(at, ".")+1:], "[]")
 	if !ok && !slices.Contains(counters, at) && (last == "id" || last == "ids" || strings.HasSuffix(last, "_id") || strings.HasSuffix(last, "_ids")) {
 		return nil, fmt.Errorf("%s looks like an identifier. Add it to a table in clean.go", at)
@@ -235,6 +259,8 @@ var (
 	linkPeople  = regexp.MustCompile(`#narrow/dm/([\d,]+)`)
 	linkMessage = regexp.MustCompile(`/near/(\d+)`)
 	digits      = regexp.MustCompile(`\d+`)
+	// Refusals name the person or group. The number that belongs to nobody stays.
+	inRefusal = regexp.MustCompile(`(User group|user group ID:) \d+|(User|user ID:|member) '?\d+`)
 	// Names of pictures come from the person or organization and a secret.
 	picture = regexp.MustCompile(`(/user_avatars/)\d+/[0-9a-f]{40,64}(\.png)|(gravatar\.com/avatar/)[0-9a-f]{32,64}`)
 )
@@ -252,9 +278,19 @@ func (c cleaner) text(at, value string) (any, error) {
 		}
 		return "realm", nil
 	}
+	if last := at[strings.LastIndex(at, ".")+1:]; last == "date_joined" {
+		// About people it's text, in whole minutes.
+		joined, err := time.Parse("2006-01-02T15:04-07:00", value)
+		if err != nil || joined.After(c.ended) || joined.Before(c.began.Add(-366*24*time.Hour)) {
+			return nil, fmt.Errorf("%s: %q isn't a time in minutes within its limits", at, value)
+		}
+		return "time in minutes", nil
+	}
 	value = strings.ReplaceAll(value, c.org.URL, "site")
 	_, host, _ := strings.Cut(c.org.URL, "://")
 	value = strings.ReplaceAll(value, host, "site-name")
+	name, _, _ := strings.Cut(host, ":")
+	value = strings.ReplaceAll(value, "@"+name, "@site-name") // an address has no port
 	value = picture.ReplaceAllString(value, "$1$3(secret)$2")
 	var err error
 	named := func(pattern *regexp.Regexp, kind string) {
@@ -267,6 +303,15 @@ func (c cleaner) text(at, value string) (any, error) {
 				return "(" + name + ")"
 			})
 		})
+	}
+	if at == "msg" && !strings.Contains(value, "999999999") {
+		for _, found := range inRefusal.FindAllString(value, -1) {
+			kind := "person"
+			if strings.Contains(strings.ToLower(found), "group") {
+				kind = "group"
+			}
+			named(regexp.MustCompile(regexp.QuoteMeta(found)), kind)
+		}
 	}
 	named(hiddenEmail, "person")
 	named(linkPeople, "person")
