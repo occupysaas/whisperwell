@@ -132,7 +132,7 @@
   "invitations.never": "Fără limită de timp",
   "invitations.newLink": "Se creează un link nou. Linkul trimis anterior nu va mai funcționa.",
   "invitations.noEmail": "Acest server nu poate trimite e-mailuri. După salvare, obțineți din listă linkul fiecărei persoane și trimiteți-l personal.",
-  "invitations.noLink": "Nu puteți adăuga persoane în toate grupurile din această invitație, așa că nu puteți obține linkul ei.",
+  "invitations.noLink": "Nu puteți adăuga persoane în toate grupurile și canalele din această invitație, așa că nu puteți obține linkul ei.",
   "invitations.recent": "Aceste adrese au primit o invitație în ultimele 5 minute: {addresses}. Încercați din nou mai târziu.",
   "invitations.refused": "Nu a reușit. Este posibil ca invitația sau drepturile dvs. să se fi modificat. Reîncărcați pagina, apoi încercați din nou.",
   "invitations.revoke": "Revocare",

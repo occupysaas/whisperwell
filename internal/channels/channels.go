@@ -43,6 +43,16 @@ func (s *Service) Channels(a *zulipapi.API) {
 	a.Handle("unsubscribe", s.unsubscribe)
 	a.Handle("get-subscription-status", s.isSubscribed)
 	a.Handle("get-user-channels", s.channelsOf)
+	a.Handle("update-stream", s.update)
+	a.Handle("archive-stream", s.archive)
+	a.Handle("add-default-stream", s.setDefault(true))
+	a.Handle("remove-default-stream", s.setDefault(false))
+	a.Handle("update-subscription-settings", s.changeSubscriptions)
+	a.Handle("update-subscription-property", s.changeSubscription)
+	a.Handle("get-channel-folders", s.folders)
+	a.Handle("create-channel-folder", s.createFolder)
+	a.Handle("update-channel-folder", s.updateFolder)
+	a.Handle("patch-channel-folders", s.sortFolders)
 }
 
 const (
@@ -136,9 +146,15 @@ func (c *channel) fields() []any {
 func (c *channel) complete() {
 	c.AnnouncementOnly = c.PostPolicy == 2
 	c.RecentlyActive = true
-	if c.Description != "" {
-		c.RenderedDescription = "<p>" + html.EscapeString(c.Description) + "</p>" // M3 brings the formatting
+	c.RenderedDescription = rendered(c.Description)
+}
+
+// rendered is a description as HTML. M3 brings the formatting.
+func rendered(text string) string {
+	if text == "" {
+		return ""
 	}
+	return "<p>" + html.EscapeString(text) + "</p>"
 }
 
 func (s *Service) list(c *zulipapi.Call) (any, error) {
@@ -320,10 +336,15 @@ func cleanDescription(where, text string) (string, error) {
 		return "", zulipapi.Fail(fmt.Sprintf("%s is too long (limit: %d characters)", where, maxDescription))
 	}
 	if strings.ContainsRune(text, 0) {
-		return "", zulipapi.Fail("Invalid characters in description.")
+		return "", errDescription
 	}
 	return strings.ReplaceAll(text, "\n", " "), nil
 }
+
+var (
+	errDescription = zulipapi.Fail("Invalid characters in description.")
+	errWebPublic   = zulipapi.Fail("Web-public channels are not enabled.")
+)
 
 var errRetention = zulipapi.Fail("Whisperwell doesn't delete old messages yet, so message_retention_days can only be \"realm_default\".")
 

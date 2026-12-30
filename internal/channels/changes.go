@@ -82,9 +82,9 @@ func (o *options) check(ctx context.Context, tx pgx.Tx, u auth.User) error {
 	case o.Default && !u.Administrator():
 		return people.ErrNotAllowed
 	case o.Default && o.Private:
-		return zulipapi.Fail("A default channel cannot be private.")
+		return errDefaultPrivate
 	case o.WebPublic:
-		return zulipapi.Fail("Web-public channels are not enabled.")
+		return errWebPublic
 	case o.Retention.wanted && u.Role != auth.Owner:
 		return people.ErrOwnerOnly
 	case o.Retention.wanted:
@@ -113,7 +113,7 @@ func checkFolder(ctx context.Context, tx pgx.Tx, id int64) error {
 	var there bool
 	err := tx.QueryRow(ctx, "SELECT EXISTS (SELECT FROM channel_folders WHERE folder_id = $1)", id).Scan(&there)
 	if err == nil && !there {
-		err = zulipapi.Fail("Invalid channel folder ID")
+		err = errNoFolder
 	}
 	return err
 }

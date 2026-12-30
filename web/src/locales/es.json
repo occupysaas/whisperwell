@@ -132,7 +132,7 @@
   "invitations.never": "Sin límite de tiempo",
   "invitations.newLink": "Se creará un enlace nuevo. El enlace enviado antes dejará de funcionar.",
   "invitations.noEmail": "Este servidor no puede enviar correo electrónico. Después de guardar, obtenga el enlace de cada persona en la lista y compártalo usted.",
-  "invitations.noLink": "No puede añadir personas a todos los grupos de esta invitación, así que no puede obtener su enlace.",
+  "invitations.noLink": "No puede añadir personas a todos los grupos y canales de esta invitación, así que no puede obtener su enlace.",
   "invitations.recent": "Estas direcciones recibieron una invitación en los últimos 5 minutos: {addresses}. Vuelva a intentarlo más tarde.",
   "invitations.refused": "No ha funcionado. Es posible que la invitación o sus derechos hayan cambiado. Recargue la página y vuelva a intentarlo.",
   "invitations.revoke": "Revocar",

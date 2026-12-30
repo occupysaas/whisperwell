@@ -95,10 +95,10 @@ func lockAdministration(ctx context.Context, tx pgx.Tx) error {
 	return err
 }
 
-// begin runs change in a transaction, and again if PostgreSQL ended it to
+// Begin runs change in a transaction, and again if PostgreSQL ended it to
 // resolve a deadlock. Changing several groups at once can cause one, because a
 // change in a project locks the groups of two people one after the other.
-func (s *Service) begin(ctx context.Context, change func(pgx.Tx) error) error {
+func (s *Service) Begin(ctx context.Context, change func(pgx.Tx) error) error {
 	for try := 1; ; try++ {
 		err := pgx.BeginFunc(ctx, s.DB, change)
 		var pg *pgconn.PgError

@@ -1,0 +1,417 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/channel_folders/create as Mei",
+      "values": {
+        "description": "",
+        "name": "Hers"
+      },
+      "status": 400,
+      "body": {
+        "code": "UNAUTHORIZED_PRINCIPAL",
+        "msg": "Must be an organization administrator",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/channel_folders/create as Ada",
+      "values": {
+        "description": "The first",
+        "name": "One"
+      },
+      "status": 200,
+      "body": {
+        "channel_folder_id": "folder One",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/channel_folders/create as Ines",
+      "values": {
+        "description": "",
+        "name": "Two"
+      },
+      "status": 200,
+      "body": {
+        "channel_folder_id": "folder Two",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/channel_folders/create as Ada",
+      "values": {
+        "description": "",
+        "name": "one"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Channel folder name already in use",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/channel_folders/create as Ada",
+      "values": {
+        "description": "",
+        "name": ""
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Channel folder name can't be empty.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/channel_folders/create as Ada",
+      "values": {
+        "description": "",
+        "name": " "
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Channel folder name can't be empty.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/channel_folders/create as Ada",
+      "values": {
+        "description": "",
+        "name": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "name is too long (limit: 60 characters)",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/channel_folders/create as Ada",
+      "values": {
+        "description": "",
+        "name": "a\nb"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid character in channel folder name, at position 2.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/channel_folders/create as Ada",
+      "values": {
+        "description": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "name": "Long"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "description is too long (limit: 1024 characters)",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/channel_folders as Gus",
+      "status": 200,
+      "body": {
+        "channel_folders": [
+          {
+            "creator_id": "person Ada",
+            "date_created": "time",
+            "description": "The first",
+            "id": "folder One",
+            "is_archived": false,
+            "name": "One",
+            "order": "as they were made",
+            "rendered_description": "<p>The first</p>"
+          },
+          {
+            "creator_id": "person Ines",
+            "date_created": "time",
+            "description": "",
+            "id": "folder Two",
+            "is_archived": false,
+            "name": "Two",
+            "order": "as they were made",
+            "rendered_description": ""
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/channel_folders as Ada",
+      "values": {
+        "order": "[{{Two}}, {{One}}]"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/channel_folders as Ada",
+      "values": {
+        "order": "[{{Two}}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid order mapping.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/channel_folders as Ada",
+      "values": {
+        "order": "[{{Two}}, {{Two}}, {{One}}]"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/channel_folders as Mei",
+      "values": {
+        "order": "[{{One}}, {{Two}}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "UNAUTHORIZED_PRINCIPAL",
+        "msg": "Must be an organization administrator",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/channel_folders as Mei",
+      "status": 200,
+      "body": {
+        "channel_folders": [
+          {
+            "creator_id": "person Ines",
+            "date_created": "time",
+            "description": "",
+            "id": "folder Two",
+            "is_archived": false,
+            "name": "Two",
+            "order": 1,
+            "rendered_description": ""
+          },
+          {
+            "creator_id": "person Ada",
+            "date_created": "time",
+            "description": "The first",
+            "id": "folder One",
+            "is_archived": false,
+            "name": "One",
+            "order": 2,
+            "rendered_description": "<p>The first</p>"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/channel_folders/{One} as Mei",
+      "values": {
+        "name": "Hers"
+      },
+      "status": 400,
+      "body": {
+        "code": "UNAUTHORIZED_PRINCIPAL",
+        "msg": "Must be an organization administrator",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/channel_folders/{One} as Ada",
+      "values": {
+        "name": "two"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Channel folder name already in use",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/channel_folders/{One} as Ada",
+      "values": {
+        "description": "New",
+        "name": "First"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/channel_folders/999999999 as Ada",
+      "values": {
+        "name": "x"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid channel folder ID",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "folder_id": "{{One}}",
+        "name": "Lunch",
+        "subscribers": "[]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Lunch",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/channel_folders/{One} as Ada",
+      "values": {
+        "is_archived": "true"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "You need to remove all the channels from this folder to archive it.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Lunch} as Ada",
+      "values": {
+        "folder_id": "null"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/channel_folders/{One} as Ada",
+      "values": {
+        "is_archived": "true"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/channel_folders as Mei",
+      "status": 200,
+      "body": {
+        "channel_folders": [
+          {
+            "creator_id": "person Ines",
+            "date_created": "time",
+            "description": "",
+            "id": "folder Two",
+            "is_archived": false,
+            "name": "Two",
+            "order": 1,
+            "rendered_description": ""
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/channel_folders as Mei",
+      "values": {
+        "include_archived": "true"
+      },
+      "status": 200,
+      "body": {
+        "channel_folders": [
+          {
+            "creator_id": "person Ines",
+            "date_created": "time",
+            "description": "",
+            "id": "folder Two",
+            "is_archived": false,
+            "name": "Two",
+            "order": 1,
+            "rendered_description": ""
+          },
+          {
+            "creator_id": "person Ada",
+            "date_created": "time",
+            "description": "New",
+            "id": "folder One",
+            "is_archived": true,
+            "name": "First",
+            "order": 2,
+            "rendered_description": "<p>New</p>"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/channel_folders/{One} as Ada",
+      "values": {
+        "is_archived": "false"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/channel_folders as Mei",
+      "status": 200,
+      "body": {
+        "channel_folders": [
+          {
+            "creator_id": "person Ines",
+            "date_created": "time",
+            "description": "",
+            "id": "folder Two",
+            "is_archived": false,
+            "name": "Two",
+            "order": 1,
+            "rendered_description": ""
+          },
+          {
+            "creator_id": "person Ada",
+            "date_created": "time",
+            "description": "New",
+            "id": "folder One",
+            "is_archived": false,
+            "name": "First",
+            "order": 2,
+            "rendered_description": "<p>New</p>"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    }
+  ]
+}

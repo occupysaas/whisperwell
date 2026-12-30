@@ -132,7 +132,7 @@
   "invitations.never": "Süre sınırı yok",
   "invitations.newLink": "Yeni bir bağlantı oluşturulur. Daha önce gönderilen bağlantı çalışmaz hâle gelir.",
   "invitations.noEmail": "Bu sunucu e-posta gönderemiyor. Kaydettikten sonra her kişinin bağlantısını listeden alın ve kendiniz paylaşın.",
-  "invitations.noLink": "Bu davetteki tüm gruplara kişi ekleyemediğiniz için bağlantısını alamazsınız.",
+  "invitations.noLink": "Bu davetteki tüm gruplara ve kanallara kişi ekleyemediğiniz için bağlantısını alamazsınız.",
   "invitations.recent": "Bu adreslere son 5 dakika içinde davet gönderildi: {addresses}. Daha sonra tekrar deneyin.",
   "invitations.refused": "İşlem başarısız oldu. Davet veya haklarınız değişmiş olabilir. Sayfayı yeniden yükleyip tekrar deneyin.",
   "invitations.revoke": "İptal et",

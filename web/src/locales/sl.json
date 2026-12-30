@@ -132,7 +132,7 @@
   "invitations.never": "Brez časovne omejitve",
   "invitations.newLink": "Ustvarjena bo nova povezava. Prej poslana povezava ne bo več delovala.",
   "invitations.noEmail": "Ta strežnik ne more pošiljati e-pošte. Ko shranite, na seznamu pridobite povezavo vsake osebe in jo posredujte sami.",
-  "invitations.noLink": "Oseb ne morete dodati v vse skupine tega povabila, zato ne morete pridobiti njegove povezave.",
+  "invitations.noLink": "Oseb ne morete dodati v vse skupine in kanale tega povabila, zato ne morete pridobiti njegove povezave.",
   "invitations.recent": "Ti naslovi so v zadnjih 5 minutah prejeli povabilo: {addresses}. Poskusite znova pozneje.",
   "invitations.refused": "To ni uspelo. Povabilo ali vaše pravice so se morda spremenile. Znova naložite stran in poskusite še enkrat.",
   "invitations.revoke": "Prekliči povabilo",

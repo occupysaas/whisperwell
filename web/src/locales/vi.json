@@ -132,7 +132,7 @@
   "invitations.never": "Không giới hạn thời gian",
   "invitations.newLink": "Một liên kết mới sẽ được tạo. Liên kết đã gửi trước đó sẽ ngừng hoạt động.",
   "invitations.noEmail": "Máy chủ này không thể gửi email. Sau khi lưu, hãy lấy liên kết của từng người trong danh sách và tự chia sẻ.",
-  "invitations.noLink": "Bạn không thể thêm người dùng vào mọi nhóm của lời mời này, nên bạn không thể lấy liên kết của nó.",
+  "invitations.noLink": "Bạn không thể thêm người dùng vào mọi nhóm và kênh của lời mời này, nên bạn không thể lấy liên kết của nó.",
   "invitations.recent": "Các địa chỉ này đã nhận lời mời trong 5 phút qua: {addresses}. Hãy thử lại sau.",
   "invitations.refused": "Không thực hiện được. Lời mời hoặc quyền của bạn có thể đã thay đổi. Hãy tải lại trang rồi thử lại.",
   "invitations.revoke": "Thu hồi",

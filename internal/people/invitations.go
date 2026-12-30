@@ -130,8 +130,23 @@ func checkRole(u auth.User, role auth.Role) error {
 
 // check says whether u may give people the channels and groups that in names.
 func (in *wanted) check(ctx context.Context, tx pgx.Tx, u auth.User) error {
-	if len(in.Channels) > 0 {
-		return zulipapi.Fail(fmt.Sprintf("Invalid channel ID %d. No invites were sent.", in.Channels[0]))
+	in.Channels = distinct(in.Channels)
+	for _, id := range in.Channels {
+		var open bool
+		if err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT FROM channels_for($1) f JOIN channels c USING (channel_id)
+			WHERE f.channel_id = $2 AND f.can_open AND NOT c.archived)`, u.ID, id).Scan(&open); err != nil {
+			return err
+		}
+		if !open {
+			return zulipapi.Fail(fmt.Sprintf("Invalid channel ID %d. No invites were sent.", id))
+		}
+	}
+	var may bool
+	if err := tx.QueryRow(ctx, "SELECT may_invite_to_channels($1, $2)", u.ID, in.Channels).Scan(&may); err != nil {
+		return err
+	}
+	if !may {
+		return zulipapi.Fail("You do not have permission to subscribe other users to channels.")
 	}
 	in.Groups = distinct(in.Groups)
 	for _, id := range in.Groups {
@@ -149,13 +164,10 @@ func (in *wanted) check(ctx context.Context, tx pgx.Tx, u auth.User) error {
 	return nil
 }
 
-// ignore names what does nothing until there are channels and messages.
+// ignore names what does nothing until there are messages.
 func (in *wanted) ignore(c *zulipapi.Call) {
 	if in.Welcome != nil {
 		c.Ignore("welcome_message_custom_text")
-	}
-	if in.Defaults {
-		c.Ignore("include_realm_default_subscriptions")
 	}
 }
 
@@ -230,7 +242,7 @@ func (s *Service) sendInvitations(c *zulipapi.Call) (any, error) {
 			}
 		}
 		for _, p := range people {
-			token, err := auth.Invite(ctx, tx, u, auth.Invitation{Email: p.Address, Name: p.Name, Role: *in.Role, Groups: in.Groups, Ends: in.ends, Notify: in.Notify == nil || *in.Notify})
+			token, err := auth.Invite(ctx, tx, u, auth.Invitation{Email: p.Address, Name: p.Name, Role: *in.Role, Groups: in.Groups, Channels: in.Channels, Defaults: in.Defaults, Ends: in.ends, Notify: in.Notify == nil || *in.Notify})
 			if err != nil {
 				return err
 			}
@@ -343,7 +355,7 @@ func (s *Service) makeInvitationLink(c *zulipapi.Call) (any, error) {
 			return err
 		}
 		var err error
-		token, err = auth.Invite(ctx, tx, u, auth.Invitation{Role: *in.Role, Groups: in.Groups, Ends: in.ends})
+		token, err = auth.Invite(ctx, tx, u, auth.Invitation{Role: *in.Role, Groups: in.Groups, Channels: in.Channels, Defaults: in.Defaults, Ends: in.ends})
 		return err
 	})
 	if err != nil {
@@ -356,12 +368,13 @@ func (s *Service) makeInvitationLink(c *zulipapi.Call) (any, error) {
 
 // getInvitations lists what u can change: their own, and all for administrators.
 // Those for owners are only for owners. A link for several people is only for
-// someone who could give its role and all of its groups, as when copying it.
+// someone who could give its role and all of its groups and channels, as when
+// copying it.
 func (s *Service) getInvitations(c *zulipapi.Call) (any, error) {
 	site := s.Auth.Origin(c.Request)
 	rows, err := s.DB.Query(c.Request.Context(), `SELECT invitation_id, several, coalesce(email::text, ''), role, invited_by, created_at, expires_at, notify,
-			CASE WHEN may_invite_as($4, role) AND NOT EXISTS (SELECT FROM unnest(groups) AS wanted WHERE NOT can_add_to_group($1, wanted)) THEN coalesce(token, '') ELSE '' END
-		FROM invitations WHERE status = 'open' AND (expires_at IS NULL OR expires_at > clock_timestamp())
+			CASE WHEN may_invite_as($4, role) AND may_give_all($1, i) THEN coalesce(token, '') ELSE '' END
+		FROM invitations i WHERE status = 'open' AND (expires_at IS NULL OR expires_at > clock_timestamp())
 			AND ($2 OR invited_by = $1) AND (role <> 100 OR $3) ORDER BY several, invitation_id`, c.User.ID, c.User.Administrator(), c.User.Role == auth.Owner, c.User.Role)
 	if err != nil {
 		return nil, err

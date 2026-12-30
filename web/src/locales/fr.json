@@ -132,7 +132,7 @@
   "invitations.never": "Sans limite de durée",
   "invitations.newLink": "Un nouveau lien va être créé. Le lien envoyé auparavant ne fonctionnera plus.",
   "invitations.noEmail": "Ce serveur ne peut pas envoyer d’e-mails. Après l’enregistrement, récupérez le lien de chaque personne dans la liste et transmettez-le vous-même.",
-  "invitations.noLink": "Vous ne pouvez pas ajouter de personnes à tous les groupes de cette invitation. Vous ne pouvez donc pas obtenir son lien.",
+  "invitations.noLink": "Vous ne pouvez pas ajouter de personnes à tous les groupes et canaux de cette invitation. Vous ne pouvez donc pas obtenir son lien.",
   "invitations.recent": "Ces adresses ont reçu une invitation au cours des 5 dernières minutes : {addresses}. Réessayez plus tard.",
   "invitations.refused": "L’opération a échoué. L’invitation ou vos droits ont peut-être changé. Actualisez la page, puis réessayez.",
   "invitations.revoke": "Révoquer",

@@ -235,23 +235,29 @@ func GoodPassword(password string) bool {
 	return n >= minPassword && n <= maxPassword
 }
 
-// CreateUser adds an account whose details have been checked, and returns its ID.
-// The password can be empty: then there is none.
+// CreateUser adds an account whose details have been checked, puts it in the default
+// channels, and returns its ID. The password can be empty: then there is none.
 func CreateUser(ctx context.Context, tx pgx.Tx, email, name, password string, role Role) (id int64, err error) {
+	if id, err = addAccount(ctx, tx, email, name, password, role); err == nil {
+		err = startAccount(ctx, tx, id)
+	}
+	return id, err
+}
+
+// addAccount only saves the account. An invitation says itself which channels it
+// starts in.
+func addAccount(ctx context.Context, tx pgx.Tx, email, name, password string, role Role) (id int64, err error) {
 	hash := ""
 	if password != "" {
 		hash = hashPassword(password)
 	}
 	err = tx.QueryRow(ctx, `INSERT INTO users (email, display_name, password_hash, role)
 		VALUES ($1, $2, $3, $4) RETURNING user_id`, email, name, hash, role).Scan(&id)
-	if err != nil {
-		return id, EmailTaken(err)
-	}
-	return id, startAccount(ctx, tx, id)
+	return id, EmailTaken(err)
 }
 
 // startAccount puts a new account where everyone starts. Whatever makes accounts
-// calls it.
+// calls it, except for invitations.
 func startAccount(ctx context.Context, tx pgx.Tx, id int64) error {
 	_, err := tx.Exec(ctx, "SELECT join_default_channels(ARRAY[$1::bigint])", id)
 	return err

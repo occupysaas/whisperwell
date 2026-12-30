@@ -86,6 +86,9 @@ var identifiers = map[string]string{
 	"can_remove_members_group": "group",
 
 	"stream_id":                              "channel",
+	"folder_id":                              "folder",
+	"channel_folder_id":                      "folder",
+	"channel_folders[].id":                   "folder",
 	"subscribed_channel_ids[]":               "channel",
 	"subscribers[]":                          "person",
 	"can_add_subscribers_group":              "group",
@@ -217,6 +220,11 @@ func (c cleaner) value(at string, value any) (any, error) {
 		}
 		return out, nil
 	case []any:
+		if at == "channel_folders" && !slices.ContainsFunc(value, moved) {
+			for _, folder := range value {
+				folder.(map[string]any)["order"] = "as they were made"
+			}
+		}
 		out := []any{}
 		for _, item := range value {
 			clean, err := c.value(at+"[]", item)
@@ -237,6 +245,13 @@ func (c cleaner) value(at string, value any) (any, error) {
 		return c.text(at, value)
 	}
 	return value, nil
+}
+
+// moved says whether a folder has another place than its first, which is its own
+// number. One that was sorted can have that place by chance, but not all of them.
+func moved(folder any) bool {
+	f, ok := folder.(map[string]any)
+	return !ok || f["order"] != f["id"]
 }
 
 func text(value any) string {
@@ -304,7 +319,7 @@ var (
 	linkMessage = regexp.MustCompile(`/near/(\d+)`)
 	digits      = regexp.MustCompile(`\d+`)
 	// Refusals name the person or group. The number that belongs to nobody stays.
-	inRefusal = regexp.MustCompile(`(User group|user group ID:) \d+|(User|user ID:|member) '?\d+`)
+	inRefusal = regexp.MustCompile(`(User group|user group ID:|channel ID) \d+|(User|user ID:|member) '?\d+`)
 	// Names of pictures come from the person or organization and a secret.
 	picture = regexp.MustCompile(`(/user_avatars/)\d+/[0-9a-f]{40,64}(\.png)|(gravatar\.com/avatar/)[0-9a-f]{32,64}`)
 )
@@ -353,6 +368,8 @@ func (c cleaner) text(at, value string) (any, error) {
 			kind := "person"
 			if strings.Contains(strings.ToLower(found), "group") {
 				kind = "group"
+			} else if strings.HasPrefix(found, "channel") {
+				kind = "channel"
 			}
 			named(regexp.MustCompile(regexp.QuoteMeta(found)), kind)
 		}

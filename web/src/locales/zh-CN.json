@@ -132,7 +132,7 @@
   "invitations.never": "无期限",
   "invitations.newLink": "这将创建一个新链接。之前发送的链接将失效。",
   "invitations.noEmail": "此服务器无法发送邮件。保存后，请从列表中获取每个人的链接并自行发送。",
-  "invitations.noLink": "您无权向此邀请中的所有用户组添加人员，因此无法获取其链接。",
+  "invitations.noLink": "您无权向此邀请中的所有用户组和频道添加人员，因此无法获取其链接。",
   "invitations.recent": "以下地址在过去 5 分钟内已收到邀请：{addresses}。请稍后再试。",
   "invitations.refused": "操作失败。邀请或您的权限可能已更改。请重新加载页面，然后重试。",
   "invitations.revoke": "撤销邀请",

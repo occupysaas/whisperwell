@@ -132,7 +132,7 @@
   "invitations.never": "Bez vremenskog ograničenja",
   "invitations.newLink": "Stvorit će se nova poveznica. Prije poslana poveznica prestat će raditi.",
   "invitations.noEmail": "Ovaj poslužitelj ne može slati e-poštu. Nakon spremanja dohvatite poveznicu svake osobe s popisa i sami je podijelite.",
-  "invitations.noLink": "Ne možete dodavati osobe u sve grupe iz ove pozivnice, pa ne možete dohvatiti njezinu poveznicu.",
+  "invitations.noLink": "Ne možete dodavati osobe u sve grupe i kanale iz ove pozivnice, pa ne možete dohvatiti njezinu poveznicu.",
   "invitations.recent": "Ove su adrese dobile pozivnicu u posljednjih 5 minuta: {addresses}. Pokušajte ponovno poslije.",
   "invitations.refused": "Nije uspjelo. Pozivnica ili vaša prava možda su se promijenili. Ponovno učitajte stranicu, a zatim pokušajte opet.",
   "invitations.revoke": "Opozovi",

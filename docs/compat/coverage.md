@@ -3,7 +3,7 @@
 Written by `api/extract.mjs`. Don't edit it: `api/built.txt` says what is built.
 
 Whisperwell follows the API of the Zulip version in [upstream.md](../upstream.md).
-36 of the 114 operations planned for 0.1.0 work. The others, and those left out,
+46 of the 114 operations planned for 0.1.0 work. The others, and those left out,
 answer 404 with the code `NOT_SUPPORTED`.
 
 ## Planned for 0.1.0
@@ -19,8 +19,8 @@ answer 404 with the code `NOT_SUPPORTED`.
 | `POST /mark_topic_as_read` | not yet | M5 | `/api/v1` and `/json` |
 | `GET /attachments` | not yet | M8, W4 | `/api/v1` and `/json` |
 | `DELETE /attachments/{attachment_id}` | not yet | M8 | `/api/v1` and `/json` |
-| `POST /default_streams` | not yet | M1 | `/api/v1` and `/json` |
-| `DELETE /default_streams` | not yet | M1 | `/api/v1` and `/json` |
+| `POST /default_streams` | yes | M1 | `/api/v1` and `/json` |
+| `DELETE /default_streams` | yes | M1 | `/api/v1` and `/json` |
 | `GET /messages` | not yet | M2, M7 | `/api/v1` and `/json` |
 | `POST /messages` | not yet | M2 | `/api/v1` and `/json` |
 | `GET /messages/{message_id}/history` | not yet | M6 | `/api/v1` and `/json` |
@@ -75,8 +75,8 @@ answer 404 with the code `NOT_SUPPORTED`.
 | `PATCH /realm/user_settings_defaults` | not yet | U3 | `/api/v1` and `/json` |
 | `POST /users/me/avatar` | not yet | U3 | `/api/v1` and `/json` |
 | `DELETE /users/me/avatar` | not yet | U3 | `/api/v1` and `/json` |
-| `POST /users/me/subscriptions/properties` | not yet | M1 | `/api/v1` and `/json` |
-| `PATCH /users/me/subscriptions/{stream_id}` | not yet | M1 | `/api/v1` and `/json` |
+| `POST /users/me/subscriptions/properties` | yes | M1 | `/api/v1` and `/json` |
+| `PATCH /users/me/subscriptions/{stream_id}` | yes | M1 | `/api/v1` and `/json` |
 | `GET /users/{email}` | yes | U1 | `/api/v1` and `/json` |
 | `PATCH /users/{email}` | yes | U1 | `/api/v1` and `/json` |
 | `GET /users/{user_id}` | yes | U1 | `/api/v1` and `/json` |
@@ -103,8 +103,8 @@ answer 404 with the code `NOT_SUPPORTED`.
 | `GET /streams/{stream_id}/members` | yes | M1 | `/api/v1` and `/json` |
 | `GET /streams` | yes | M1 | `/api/v1` and `/json` |
 | `GET /streams/{stream_id}` | yes | M1 | `/api/v1` and `/json` |
-| `DELETE /streams/{stream_id}` | not yet | M1 | `/api/v1` and `/json` |
-| `PATCH /streams/{stream_id}` | not yet | M1 | `/api/v1` and `/json` |
+| `DELETE /streams/{stream_id}` | yes | M1 | `/api/v1` and `/json` |
+| `PATCH /streams/{stream_id}` | yes | M1 | `/api/v1` and `/json` |
 | `POST /streams/{stream_id}/delete_topic` | not yet | M6 | `/api/v1` and `/json` |
 | `POST /typing` | not yet | M4 | `/api/v1` and `/json` |
 | `POST /messages/{message_id}/typing` | not yet | M4 | `/api/v1` and `/json` |
@@ -118,10 +118,10 @@ answer 404 with the code `NOT_SUPPORTED`.
 | `GET /user_groups/{user_group_id}/subgroups` | yes | U1 | `/api/v1` and `/json` |
 | `GET /user_groups/{user_group_id}/members/{user_id}` | yes | U1 | `/api/v1` and `/json` |
 | `POST /user_groups/{user_group_id}/deactivate` | yes | U1 | `/api/v1` and `/json` |
-| `POST /channel_folders/create` | not yet | M1 | `/api/v1` and `/json` |
-| `GET /channel_folders` | not yet | M1 | `/api/v1` and `/json` |
-| `PATCH /channel_folders` | not yet | M1 | `/api/v1` and `/json` |
-| `PATCH /channel_folders/{channel_folder_id}` | not yet | M1 | `/api/v1` and `/json` |
+| `POST /channel_folders/create` | yes | M1 | `/api/v1` and `/json` |
+| `GET /channel_folders` | yes | M1 | `/api/v1` and `/json` |
+| `PATCH /channel_folders` | yes | M1 | `/api/v1` and `/json` |
+| `PATCH /channel_folders/{channel_folder_id}` | yes | M1 | `/api/v1` and `/json` |
 | `GET /bots/{bot_id}/api_key` | not yet | B1 | `/api/v1` and `/json` |
 | `POST /bots/{bot_id}/api_key/regenerate` | not yet | B1 | `/api/v1` and `/json` |
 

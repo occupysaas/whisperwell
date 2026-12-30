@@ -132,7 +132,7 @@
   "invitations.never": "Bez limitu czasu",
   "invitations.newLink": "Zostanie utworzony nowy link. Link wysłany wcześniej przestanie działać.",
   "invitations.noEmail": "Ten serwer nie może wysyłać e-maili. Po zapisaniu pobierz z listy link każdej osoby i przekaż go samodzielnie.",
-  "invitations.noLink": "Nie możesz dodawać osób do wszystkich grup z tego zaproszenia, więc nie możesz pobrać jego linku.",
+  "invitations.noLink": "Nie możesz dodawać osób do wszystkich grup i kanałów z tego zaproszenia, więc nie możesz pobrać jego linku.",
   "invitations.recent": "Na te adresy wysłano zaproszenie w ciągu ostatnich 5 minut: {addresses}. Spróbuj ponownie później.",
   "invitations.refused": "Nie udało się. Zaproszenie lub Twoje uprawnienia mogły się zmienić. Odśwież stronę i spróbuj ponownie.",
   "invitations.revoke": "Unieważnij",

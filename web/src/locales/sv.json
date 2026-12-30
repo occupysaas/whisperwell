@@ -132,7 +132,7 @@
   "invitations.never": "Ingen tidsgräns",
   "invitations.newLink": "En ny länk skapas. Länken som skickades tidigare slutar att fungera.",
   "invitations.noEmail": "Den här servern kan inte skicka e-post. När du har sparat kan du hämta varje persons länk i listan och dela den själv.",
-  "invitations.noLink": "Du kan inte lägga till personer i alla grupper i den här inbjudan, så du kan inte hämta länken.",
+  "invitations.noLink": "Du kan inte lägga till personer i alla grupper och kanaler i den här inbjudan, så du kan inte hämta länken.",
   "invitations.recent": "De här adresserna har fått en inbjudan under de senaste 5 minuterna: {addresses}. Försök igen senare.",
   "invitations.refused": "Det fungerade inte. Inbjudan eller dina rättigheter kan ha ändrats. Ladda om sidan och försök igen.",
   "invitations.revoke": "Återkalla",
