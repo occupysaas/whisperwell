@@ -22,6 +22,7 @@ import (
 	"github.com/occupysaas/whisperwell/internal/access"
 	"github.com/occupysaas/whisperwell/internal/auth"
 	"github.com/occupysaas/whisperwell/internal/mail"
+	"github.com/occupysaas/whisperwell/internal/markup"
 	"github.com/occupysaas/whisperwell/internal/zulipapi"
 )
 
@@ -107,7 +108,8 @@ func readWanted(c *zulipapi.Call) (wanted, error) {
 	if err := c.Read(&in); err != nil {
 		return in, err
 	}
-	if n := utf8.RuneCountInString(in.welcome()); n > maxWelcome {
+	// Many backticks need a long line around the quotation, which must fit too.
+	if text := in.welcome(); utf8.RuneCountInString(text) > maxWelcome || utf8.RuneCountInString(markup.Quote(text)) > maxWelcome+1000 {
 		return in, zulipapi.Fail(fmt.Sprintf("welcome_message_custom_text is too long (limit: %d characters)", maxWelcome))
 	}
 	if strings.ContainsRune(in.welcome(), 0) {

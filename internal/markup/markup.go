@@ -68,6 +68,8 @@ var fences = regexp.MustCompile("(?m)^ {0,3}(`{3,})")
 
 // Quote puts text in a quotation that it can't end by itself.
 func Quote(text string) string {
+	// Markdown takes these for the end of a line too.
+	text = strings.NewReplacer("\r\n", "\n", "\r", "\n").Replace(text)
 	length := 3
 	for _, found := range fences.FindAllStringSubmatch(text, -1) {
 		length = max(length, len(found[1])+1)

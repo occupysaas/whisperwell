@@ -10,6 +10,7 @@ func TestMarkup(t *testing.T) {
 		{Channel(7, "Tea & cake"), "[#Tea &amp; cake](#narrow/channel/7-Tea-.26-cake)"},
 		{Channel(7, "Plan"), "#**Plan**"},
 		{Quote("a\n   ````b"), "`````quote\na\n   ````b\n`````"},
+		{Quote("a\r```\r\nb"), "````quote\na\n```\nb\n````"},
 		{Quote("a"), "```quote\na\n```"},
 		{Cut("éééé", 3, "."), "éé."},
 	} {

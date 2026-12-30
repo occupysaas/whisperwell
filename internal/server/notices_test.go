@@ -111,6 +111,7 @@ func TestServerBot(t *testing.T) {
 	ada.refused("No such user", "PATCH", "/users/"+bot, "role=100")
 	ada.refused("No such user", "DELETE", "/users/"+bot, "")
 	ada.refused("No such user", "POST", "/users/"+bot+"/reactivate", "")
+	ada.want(404, "POST", peoplePath+"/"+bot+"/link", "")
 	for _, who := range []string{bot, `"` + address + `"`} {
 		ada.refused("No such user", "POST", mySubscriptions, form("subscriptions", named("general"), "principals", "["+who+"]"))
 	}

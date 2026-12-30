@@ -129,6 +129,7 @@ func TestWhoInvitesAsWhat(t *testing.T) {
 	ada.invite(200, "x@example.com", "welcome_message_custom_text="+strings.Repeat("é", 8000))
 	ada.invite(400, "y@example.com", "welcome_message_custom_text="+strings.Repeat("é", 8001))
 	ada.invite(400, "y@example.com", "welcome_message_custom_text=a%00b")
+	ada.invite(400, "y@example.com", "welcome_message_custom_text="+strings.Repeat("`", 4000))
 	s.signIn("gus@example.com").zulip(400, "GET", invites, "")
 }
 
