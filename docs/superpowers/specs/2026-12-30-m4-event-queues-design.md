@@ -48,7 +48,7 @@ A second server waits for the lock and then finds nothing left, or what came sin
 It's `place × 65,536`, plus a small number. That fits into the 53 bits that JavaScript has, for 137 billion events.
 
 - The small number is 0 for most events. If one change becomes two events for a program, such as an archived channel for older ones, they are 0 and 1.
-- **A heartbeat** comes after everything that this request has looked through, whether it was for this queue or not: that place, and a small number from 256 on, one more than the last. If a program goes on from there, it goes on from that place, so nothing between is lost.
+- **A heartbeat** comes after everything that this request has looked through, whether it was for this queue or not: that place, and a small number from 256 on, one more than the last. If a program goes on from there, it goes on from that place, so nothing between is lost. After 65,279 heartbeats without any event on the server, which takes five weeks, the number stays the same. It never reaches the next place.
 
 The server can read the place from the number, so it saves nothing when it delivers, and any server can go on. Two things follow, and both are fine:
 
@@ -65,10 +65,10 @@ After numbering, a second `NOTIFY` tells every server to read on. The look every
 
 ## Tables
 
-- **`events`**: number (null until given), kind, time, what it concerns, who gets it, and content.
-- **`event_queues`**: number (random, 128 bits), person, what they asked for, how long it lives, the last number that the program has confirmed, and when it last asked.
+- **`events`**: place (null until given), kind, time, what it concerns, and who gets it.
+- **`event_queues`**: name (random, 128 bits), person, what they asked for, how long it lives, the last number that the program has confirmed, and when it last asked.
 
-**An event names what changed, and has no content**: message 7, or the name of channel 3. The content is read when it's sent, with the rights and values of that moment, so an old address or name never reaches someone who may not see it now. After a break, a program can get the newest value twice instead of two values, and ends up with the same. What somebody loses is the exception: the event that a channel is gone has the name that they knew.
+**An event names what changed, and has no content**: message 7, or the name of channel 3. The content is read when it's sent, with the rights and values of that moment, so an old address or name never reaches someone who may not see it now. After a break, a program can get the newest value twice instead of two values, and ends up with the same. Two things are saved with the event, because nobody can read them later: the name of a channel that somebody loses, and the old and new name when a channel is renamed. Zulip's programs find channels by the old one.
 
 **What is shared:** the text of a message is made once for each combination of options. Flags, `local_message_id` and what depends on the reader are added for each queue.
 
@@ -78,7 +78,7 @@ After numbering, a second `NOTIFY` tells every server to read on. The look every
 
 - A queue ends after 10 minutes without a request, or what was asked for: up to 7 days, and 12 hours for `mobile`. Servers write once a minute, together, which queues were used or have a request waiting. A queue ends two minutes later than promised, so it never ends too early because of that.
 - An event stays while a queue needs it, and at least for 15 minutes. `register` may take one minute, so it can't lose an event to the clean-up.
-- After 7 days, or if there are more than 5 million, the oldest go in any case. A queue that needed one of them has ended: the program gets `BAD_EVENT_QUEUE_ID` and registers again, as after a long break. So a program that never confirms anything can't fill the disk.
+- After 7 days, or if there are more than 5 million, the oldest go in any case. A queue that needed one of them has ended: the program gets `BAD_EVENT_QUEUE_ID` and registers again, as after a long break. So a program that never confirms anything can't fill the disk. `register` looks at the end whether the log still begins before the place of the new queue, and otherwise starts again.
 
 ## Who may see an event
 
@@ -87,7 +87,7 @@ Two questions, and both must be answered with yes:
 1. **Was it for them when it happened?** Someone who joins a channel doesn't get its older messages as if they were new.
 2. **May they see it when it's sent?** Someone who has lost the right in the meantime gets nothing. Zulip has already put it in their queue.
 
-- **A message** goes to those who are in the channel now, were in it when it arrived there (the times from A1), and may read it. Queues with `all_public_streams`, or with a filter, also get the messages of public channels that the person may open, as in Zulip.
+- **A message** goes to those who are in the channel now, were in it when it arrived there (the times from A1), and may read it. Queues with `all_public_streams`, or with a filter, also get the messages of public channels that the person may open, as in Zulip. The event says whether the channel was public when the message arrived. A channel that becomes public later doesn't send its older messages to them.
 - **After a break** the same two questions are asked for that person and the log.
 - **A queue belongs to its person.** For anyone else it answers like one that doesn't exist, with `BAD_EVENT_QUEUE_ID`.
 - **Losing access** is in the log too: an account that was deactivated, a key or session that ended, a queue that was deleted. It's saved with the change, so it comes before all that happens later. Every server then checks the waiting requests of that person again, each with its own key or session, and ends those that aren't valid. Nobody else notices.
@@ -128,7 +128,7 @@ A channel appears and disappears for people when they're let in or taken out, be
 
 - One request that waits is a goroutine and a connection, about 30 kB. 5,000 are 150 MB, more or less.
 - An event for a channel of 5,000 people wakes 5,000 requests. That is one question to the database about who gets it, not 5,000, and nothing is written.
-- **Asking again** needs a check of the key or session, as every request does. That is the most work: 5,000 people and 20 messages a second for all of them would be 100,000 checks a second. A server remembers a check for the queue until the log says that access ended, but never longer than a minute.
+- **Asking again** needs a check of the key or session, as every request does. That is the most work: 5,000 people and 20 messages a second for all of them would be 100,000 checks a second. A server remembers a check for the queue until the log says that access ended, but never longer than a minute, and never beyond the end of the session. A waiting request ends when its session does.
 - **Test, by hand:** 5,000 people online on this computer, on a database that waits for the disk. For ten minutes, 20 messages a second to channels of 10 to 500 people, and one every five seconds to all. The aim: 99 of 100 events arrive within 500 ms, and none is missing or comes twice.
 - **Bad cases**, also by hand: one of two servers is killed and all of its people come back at once; programs that read slowly or never confirm; going on from before what is in memory. Written down: times, memory, connections, questions to the database, and how much it writes.
 - CI has a small one with 200 people, which measures no times.
@@ -157,4 +157,4 @@ A channel appears and disappears for people when they're let in or taken out, be
 
 ## Review
 
-Codex reviewed the first version and found 16 problems. 14 changed the design, most of all the numbers, `register`, content and access. Two are answered here instead: numbers of another queue (above, at the numbers), and queues made by `GET /events`, which Zulip doesn't document.
+Codex reviewed it twice. In the first version it found 16 problems. 14 changed the design, most of all the numbers, `register`, content and access. Two are answered here instead: numbers of another queue (above, at the numbers), and queues made by `GET /events`, which Zulip doesn't document. In the second it found five smaller ones, and all are changed.
