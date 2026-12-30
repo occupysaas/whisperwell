@@ -137,6 +137,7 @@ func registerZulip(a *zulipapi.API, everyone *people.Service, places *channels.S
 	posts.Messages(a)
 	posts.Live(live)
 	organization(a, everyone, live)
+	linkifiers(a, everyone, live)
 	live.Events(a)
 }
 

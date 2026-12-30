@@ -1,5 +1,6 @@
 # Zulip's operations that work, one ID on each line. Each roadmap item adds its own.
 add-default-stream
+add-linkifier
 archive-stream
 create-channel
 create-channel-folder
@@ -14,6 +15,7 @@ get-channel-folders
 get-events
 get-invites
 get-is-user-group-member
+get-linkifiers
 get-message
 get-messages
 get-own-user
@@ -41,8 +43,10 @@ mute-user
 patch-channel-folders
 reactivate-user
 register-queue
-render-message
 remove-default-stream
+remove-linkifier
+render-message
+reorder-linkifiers
 resend-email-invite
 revoke-email-invite
 revoke-invite-link
@@ -52,6 +56,7 @@ subscribe
 unmute-user
 unsubscribe
 update-channel-folder
+update-linkifier
 update-message-flags
 update-message-flags-for-narrow
 update-realm-user-settings-defaults

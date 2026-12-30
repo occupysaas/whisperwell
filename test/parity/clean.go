@@ -94,6 +94,8 @@ var identifiers = map[string]string{
 	"max_id":                 "message",
 	"anchor":                 "message",
 
+	"linkifiers[].id":          "linkifier",
+	"realm_linkifiers[].id":    "linkifier",
 	"user_groups[].id":         "group",
 	"group_id":                 "group",
 	"creator_id":               "person",
@@ -166,6 +168,7 @@ var identifiers = map[string]string{
 
 // created says what the id at the top of an answer is.
 var created = map[string]string{
+	"POST /api/v1/realm/filters":   "linkifier",
 	"POST /api/v1/messages":        "message",
 	"POST /api/v1/channels/create": "channel",
 }

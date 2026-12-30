@@ -42,7 +42,6 @@ var absent = map[string]object{
 	"realm_emoji":                 {"realm_emoji": object{}},
 	"realm_filters":               {"realm_filters": []any{}},
 	"realm_incoming_webhook_bots": {"realm_incoming_webhook_bots": []any{}},
-	"realm_linkifiers":            {"realm_linkifiers": []any{}},
 	"realm_playgrounds":           {"realm_playgrounds": []any{}},
 	"reminders":                   {"reminders": []any{}},
 	"saved_snippets":              {"saved_snippets": []any{}},

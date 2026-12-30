@@ -3,7 +3,7 @@
 Written by `api/extract.mjs`. Don't edit it: `api/built.txt` says what is built.
 
 Whisperwell follows the API of the Zulip version in [upstream.md](../upstream.md).
-66 of the 114 operations planned for 0.1.0 work. The others, and those left out,
+71 of the 114 operations planned for 0.1.0 work. The others, and those left out,
 answer 404 with the code `NOT_SUPPORTED`.
 
 ## Planned for 0.1.0
@@ -82,11 +82,11 @@ answer 404 with the code `NOT_SUPPORTED`.
 | `GET /users/{user_id}` | yes | U1 | `/api/v1` and `/json` |
 | `PATCH /users/{user_id}` | yes | U1 | `/api/v1` and `/json` |
 | `DELETE /users/{user_id}` | yes | U1 | `/api/v1` and `/json` |
-| `GET /realm/linkifiers` | not yet | M3 | `/api/v1` and `/json` |
-| `PATCH /realm/linkifiers` | not yet | M3 | `/api/v1` and `/json` |
-| `POST /realm/filters` | not yet | M3 | `/api/v1` and `/json` |
-| `DELETE /realm/filters/{filter_id}` | not yet | M3 | `/api/v1` and `/json` |
-| `PATCH /realm/filters/{filter_id}` | not yet | M3 | `/api/v1` and `/json` |
+| `GET /realm/linkifiers` | yes | M3 | `/api/v1` and `/json` |
+| `PATCH /realm/linkifiers` | yes | M3 | `/api/v1` and `/json` |
+| `POST /realm/filters` | yes | M3 | `/api/v1` and `/json` |
+| `DELETE /realm/filters/{filter_id}` | yes | M3 | `/api/v1` and `/json` |
+| `PATCH /realm/filters/{filter_id}` | yes | M3 | `/api/v1` and `/json` |
 | `DELETE /export/realm/{export_id}` | not yet | D1 | `/api/v1` and `/json` |
 | `GET /export/realm` | not yet | D1 | `/api/v1` and `/json` |
 | `POST /export/realm` | not yet | D1 | `/api/v1` and `/json` |

@@ -24,6 +24,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/occupysaas/whisperwell/internal/access"
 	"github.com/occupysaas/whisperwell/internal/events"
+	"github.com/occupysaas/whisperwell/internal/markup"
 	"github.com/occupysaas/whisperwell/internal/people"
 	"github.com/occupysaas/whisperwell/internal/zulipapi"
 )
@@ -281,26 +282,26 @@ type format = events.Format
 
 // shown is a message in Zulip's format.
 type shown struct {
-	ID          int64    `json:"id"`
-	SenderID    int64    `json:"sender_id"`
-	SenderName  string   `json:"sender_full_name"`
-	SenderEmail string   `json:"sender_email"`
-	SenderRealm string   `json:"sender_realm_str"`
-	Avatar      *string  `json:"avatar_url"`
-	Type        string   `json:"type"`
-	ChannelID   *int64   `json:"stream_id,omitempty"`
-	To          any      `json:"display_recipient"`
-	RecipientID int64    `json:"recipient_id"`
-	Topic       string   `json:"subject"`
-	Content     string   `json:"content"`
-	ContentType string   `json:"content_type"`
-	IsMe        bool     `json:"is_me_message"`
-	Timestamp   int64    `json:"timestamp"`
-	Client      string   `json:"client"`
-	Flags       []string `json:"flags,omitzero"` // an event has them beside the message
-	Reactions   []any    `json:"reactions"`      // M8
-	Submessages []any    `json:"submessages"`    // none are planned
-	TopicLinks  []any    `json:"topic_links"`    // M3
+	ID          int64              `json:"id"`
+	SenderID    int64              `json:"sender_id"`
+	SenderName  string             `json:"sender_full_name"`
+	SenderEmail string             `json:"sender_email"`
+	SenderRealm string             `json:"sender_realm_str"`
+	Avatar      *string            `json:"avatar_url"`
+	Type        string             `json:"type"`
+	ChannelID   *int64             `json:"stream_id,omitempty"`
+	To          any                `json:"display_recipient"`
+	RecipientID int64              `json:"recipient_id"`
+	Topic       string             `json:"subject"`
+	Content     string             `json:"content"`
+	ContentType string             `json:"content_type"`
+	IsMe        bool               `json:"is_me_message"`
+	Timestamp   int64              `json:"timestamp"`
+	Client      string             `json:"client"`
+	Flags       []string           `json:"flags,omitzero"` // an event has them beside the message
+	Reactions   []any              `json:"reactions"`      // M8
+	Submessages []any              `json:"submessages"`    // none are planned
+	TopicLinks  []markup.TopicLink `json:"topic_links"`
 
 	raw string
 }
@@ -322,6 +323,7 @@ type someone struct {
 
 // post is a message as it is in the database. It's the same for everyone.
 type post struct {
+	links                 []markup.TopicLink
 	id                    int64
 	sender                someone
 	server                bool // the sender is the server's own bot
@@ -356,6 +358,9 @@ func fetch(ctx context.Context, tx pgx.Tx, ids []int64) ([]post, error) {
 		}
 		return p, err
 	})
+	if err == nil {
+		err = topicLinks(ctx, tx, all)
+	}
 	if err != nil || len(conversations) == 0 {
 		return all, err
 	}
@@ -383,7 +388,7 @@ func (p *post) show(f format) shown {
 	m := shown{
 		ID: p.id, SenderID: p.sender.id, SenderName: p.sender.name, SenderEmail: people.Address(f.Domain, p.sender.id, p.sender.email, p.sender.everyone),
 		Type: "private", ChannelID: p.channel, Topic: p.topic, Content: p.content, ContentType: "text/x-markdown", IsMe: strings.HasPrefix(p.content, "/me "),
-		Timestamp: p.sent, Client: p.client, Reactions: []any{}, Submessages: []any{}, TopicLinks: []any{}, raw: p.content,
+		Timestamp: p.sent, Client: p.client, Reactions: []any{}, Submessages: []any{}, TopicLinks: p.links, raw: p.content,
 	}
 	if picture := people.Picture; !f.Gravatar || !p.sender.everyone || p.server {
 		m.Avatar = &picture
@@ -517,4 +522,32 @@ func (s *Service) topics(c *zulipapi.Call) (any, error) {
 		return err
 	})
 	return map[string]any{"topics": all}, err
+}
+
+func topicLinks(ctx context.Context, tx pgx.Tx, posts []post) error {
+	byTopic := map[string][]markup.TopicLink{"": {}}
+	var rules markup.Rules
+	for i, p := range posts {
+		links, ok := byTopic[p.topic]
+		if !ok {
+			if rules == nil {
+				list, err := access.Linkifiers(ctx, tx)
+				if err != nil {
+					return err
+				}
+				rules, err = markup.CompileRules(list)
+				if err != nil {
+					return err
+				}
+			}
+			var err error
+			links, err = rules.TopicLinks(ctx, p.topic)
+			if err != nil {
+				return err
+			}
+			byTopic[p.topic] = links
+		}
+		posts[i].links = links
+	}
+	return nil
 }

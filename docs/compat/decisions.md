@@ -113,6 +113,23 @@ The formatter gives the HTML of Zulip's own
 - A message with more than 32 levels of quotes or lists, or with thousands of cells or
   emoji, is refused.
 
+### Linkifiers
+
+- Go's regexp package rejects a few RE2 constructs, including `\C`. We reject
+  those patterns, duplicate group names and patterns that can match empty text.
+  The error text can differ. We limit work across searches, including repeated
+  searches of the same suffix. There are at most 32 rules, 512 bytes per
+  pattern, 16 captures and 2,000 matches per render.
+- Templates expand scalar captures. We require a safe address both when checking
+  the template and after expansion, including in topics. For example, a rule
+  that expands to a scheme-relative address leaves the text alone. Examples,
+  reverse templates and each address have a 2,048 byte limit. A rule can have
+  up to 16 alternative templates. Edits validate the resulting rule including
+  optional fields kept from the previous version.
+- Message bodies keep the HTML from when they were sent. Topic links use the
+  current order on each read. Like the pinned server, we return an empty
+  `realm_filters` at registration and send changes only as `realm_linkifiers`.
+
 ## Personal settings
 
 The server applies `email_address_visibility` (initially administrators only),

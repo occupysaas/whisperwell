@@ -139,7 +139,7 @@ A field comes if the program asks for its type in `fetch_event_types`, or for no
 | `realm_inline_url_embed_preview` | `realm` | Missing until M9 |
 | `realm_invite_required` | `realm` | The value |
 | `realm_jitsi_server_url` | `realm` | None: `null` |
-| `realm_linkifiers` | `realm_linkifiers` | None: `[]` |
+| `realm_linkifiers` | `realm_linkifiers` | The value |
 | `realm_logo_source` | `realm` | Missing until W4 |
 | `realm_logo_url` | `realm` | Missing until W4 |
 | `realm_mandatory_topics` | `realm` | None: `false` |

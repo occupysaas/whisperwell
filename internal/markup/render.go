@@ -76,7 +76,7 @@ type parser struct {
 	requests            *Requests
 	count, work, quoted int
 	matchCount          int
-	rules               []*regexp.Regexp
+	rules               Rules
 }
 
 var ErrLimit = errors.New("markup limit exceeded")
@@ -138,18 +138,9 @@ func render(ctx context.Context, s string, o Options, q *Requests) (out Result, 
 	}
 	p := parser{ctx: ctx, Options: o, requests: q, result: Result{People: map[int]bool{}, Groups: map[int]bool{}, Channels: map[int]bool{}}}
 	p.check(0)
-	for _, r := range o.Linkifiers {
-		if len(r.Pattern) > 512 || len(r.Template) > 2048 {
-			return Result{}, ErrLimit
-		}
-		re, e := regexp.Compile(r.Pattern)
-		if e != nil || re.NumSubexp() > 16 || re.MatchString("") {
-			return Result{}, ErrInvalid
-		}
-		if !templateOK(re, r.Template) {
-			return Result{}, ErrInvalid
-		}
-		p.rules = append(p.rules, re)
+	p.rules, err = CompileRules(o.Linkifiers)
+	if err != nil {
+		return Result{}, err
 	}
 	root := &node{tag: "root"}
 	s = strings.NewReplacer("\r\n", "\n", "\r", "\n", "\x00", "�").Replace(strings.ToValidUTF8(s, "�"))

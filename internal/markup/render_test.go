@@ -273,7 +273,7 @@ func TestBudgets(t *testing.T) {
 		rules []Linkifier
 	}{
 		{strings.Repeat("😄", 6000), nil},
-		{strings.Repeat("x", 2001), []Linkifier{{"x", "https://example.com"}}},
+		{strings.Repeat("x ", 2001), []Linkifier{{"x", "https://example.com"}}},
 		{"x", []Linkifier{{strings.Repeat("a", 513), "https://example.com"}}},
 		{"x", make([]Linkifier, 33)},
 	} {
