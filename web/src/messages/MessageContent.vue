@@ -58,7 +58,7 @@ function follow(event: MouseEvent) {
 </template>
 
 <style scoped>
-.content :deep(p + p) { margin-block-start: 0.5rem; }
+.content :deep(> * + *) { margin-block-start: 0.5rem; }
 .content :deep(a) { color: var(--accent-hover); text-decoration: underline; }
 .content :deep(:is(.stream, .stream-topic, .message-link)) { font-weight: 600; }
 .content :deep(:is(.user-mention, .user-group-mention, .topic-mention, code, time)) {
@@ -71,7 +71,8 @@ function follow(event: MouseEvent) {
 .content :deep(ul) { list-style: disc; padding-inline-start: 1.5rem; }
 .content :deep(ol) { list-style: decimal; padding-inline-start: 1.5rem; }
 .content :deep(table) { display: block; overflow-x: auto; }
-.content :deep(:is(th, td)) { padding: 0.25rem 0.5rem; border: 1px solid var(--muted); }
+/* A table scrolls before its words break. */
+.content :deep(:is(th, td)) { overflow-wrap: break-word; padding: 0.25rem 0.5rem; border: 1px solid var(--muted); }
 .content :deep(pre) { overflow-x: auto; background: var(--tag); padding: 0.75rem; }
 .content :deep(.codehilite :is(.k, .kd, .kn, .kt, .kc, .o)) { color: light-dark(#762085, #efabff); }
 .content :deep(.codehilite :is(.s, .s1, .s2, .mi, .mf)) { color: light-dark(#005934, #89e6af); }

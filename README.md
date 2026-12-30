@@ -9,10 +9,22 @@ Kandra Labs or Slack.
 
 ## Status
 
-You can sign in, and manage people and groups. There are no channels or messages
-yet. The [roadmap](docs/paths/README.md) lists what is planned and
+![A conversation about onboarding, with a list, a table and a mention](docs/screenshots/conversation.png)
+
+| Inbox | Dark | Phone |
+|---|---|---|
+| ![Unread conversations by channel and topic](docs/screenshots/inbox.png) | ![A channel with its topics and highlighted code](docs/screenshots/dark.png) | ![The same conversation in a narrow window](docs/screenshots/phone.png) |
+
+The people in the pictures are made up.
+
+There is no release yet. You can sign in, manage people and groups, and read channels,
+topics and direct messages as they arrive. Programs can send messages, files and reactions
+through the API. **Writing in the web app comes next.** The [roadmap](docs/paths/README.md) lists what is planned and
 what you can build, and the [design](docs/superpowers/specs/2026-12-29-whisperwell-roadmap-design.md)
 says why.
+
+**We would like to hear what you think of it:** what is hard to find, what surprised you,
+what you missed. [Open a suggestion](https://github.com/occupysaas/whisperwell/issues/new?template=suggestion.yml).
 
 ## Try it
 
