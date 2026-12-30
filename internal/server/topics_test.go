@@ -157,6 +157,13 @@ func TestTopicSettings(t *testing.T) {
 		t.Error("the old list comes beside the new one")
 	}
 
+	mei.zulip(200, "PATCH", "/users/me/subscriptions/muted_topics", form("stream", "lobby", "topic", "Old", "op", "add"))
+	s.exec("UPDATE channels SET archived = true WHERE channel_id = $1", lobby)
+	equal(t, "names of archived ones", names(mei), "")
+	equal(t, "topics of archived ones", topics(mei), lobby+" Plan 3, "+lobby+" Old 1")
+	equal(t, "a list for each change", s.one("SELECT (count(*) - (SELECT count(*) FROM events WHERE kind = 'user_topic'))::text FROM events WHERE kind = 'muted_topics'"), "1")
+	s.exec("UPDATE channels SET archived = false WHERE channel_id = $1", lobby)
+
 	// A private channel is like one that doesn't exist.
 	for _, channel := range []string{secret, "999999"} {
 		for _, policy := range []string{"0", "1"} {
@@ -175,6 +182,13 @@ func TestTopicSettings(t *testing.T) {
 	equal(t, "names", names(noam), "Secret x")
 	s.exec("UPDATE subscriptions SET active = false WHERE channel_id = $1 AND user_id = $2", secret, noamID)
 	equal(t, "names", names(noam), "")
+	heard := func() string {
+		return s.one("SELECT count(*)::text FROM events WHERE kind = 'muted_topics' AND $1 = ANY(people)", noamID)
+	}
+	before := heard()
+	s.exec("UPDATE channels SET name = 'Hidden' WHERE channel_id = $1", secret)
+	equal(t, "what someone who left hears", heard(), before)
+	s.exec("UPDATE channels SET name = 'Secret' WHERE channel_id = $1", secret)
 	equal(t, "not another", fmt.Sprint(set(noam, 400, secret, "y", "1")["msg"]), "Invalid channel ID")
 	noam.refused("Topic is not muted", "PATCH", "/users/me/subscriptions/muted_topics", form("stream", "Secret", "topic", "x", "op", "remove")) // nor what it's called
 	set(noam, 200, secret, "x", "0")

@@ -81,17 +81,12 @@ BEGIN
 END;
 $$;
 
--- New programs don't get topics of archived channels, so those that began while a
--- channel was archived hear of them when it's back. The older list has names of channels.
+-- The older list of muted topics has names of channels, and none that are archived. Only
+-- those who know the channel hear that it has changed.
 CREATE FUNCTION tell_topics_of_channel() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
-    INSERT INTO events (kind, people) SELECT 'muted_topics', array_agg(DISTINCT t.user_id ORDER BY t.user_id) FROM user_topics t
-    WHERE t.channel_id = NEW.channel_id AND t.policy = 1 HAVING count(*) > 0;
-    IF OLD.archived AND NOT NEW.archived THEN
-        INSERT INTO events (kind, object_id, property, about, people)
-        SELECT 'user_topic', t.channel_id, t.topic, ARRAY[t.policy, extract(epoch FROM t.updated_at)::bigint], ARRAY[t.user_id] FROM user_topics t
-        WHERE t.channel_id = NEW.channel_id ORDER BY t.user_id, t.updated_at;
-    END IF;
+    INSERT INTO events (kind, people) SELECT 'muted_topics', array_agg(k.person ORDER BY k.person)
+    FROM who_knows(ARRAY(SELECT DISTINCT t.user_id FROM user_topics t WHERE t.channel_id = NEW.channel_id AND t.policy = 1), ARRAY[NEW.channel_id]) k HAVING count(*) > 0;
     RETURN NULL;
 END;
 $$;

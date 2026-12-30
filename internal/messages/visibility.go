@@ -144,9 +144,11 @@ func (s *Service) liveTopics(live *events.Service) {
 		state["muted_topics"], err = mutedTopics(ctx, tx, c.User.ID)
 		return err
 	})
+	// Also topics of archived channels: a program that begins now would miss them when the
+	// channel comes back.
 	live.State("user_topic", func(ctx context.Context, tx pgx.Tx, c *zulipapi.Call, w events.Wishes, state map[string]any) error {
-		rows, err := tx.Query(ctx, `SELECT t.channel_id, t.topic, t.policy, extract(epoch FROM t.updated_at)::bigint FROM user_topics t JOIN channels c USING (channel_id)
-			WHERE t.user_id = $1 AND NOT c.archived ORDER BY t.updated_at, t.channel_id, t.topic`, c.User.ID)
+		rows, err := tx.Query(ctx, `SELECT t.channel_id, t.topic, t.policy, extract(epoch FROM t.updated_at)::bigint FROM user_topics t
+			WHERE t.user_id = $1 ORDER BY t.updated_at, t.channel_id, t.topic`, c.User.ID)
 		if err != nil {
 			return err
 		}

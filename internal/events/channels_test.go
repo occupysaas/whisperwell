@@ -457,10 +457,6 @@ func TestChannelChanges(t *testing.T) {
 		if p.same(t, n, nil); len(p.topics) != 1 {
 			t.Fatal(p.topics)
 		}
-		created := slices.IndexFunc(p.seen, func(e string) bool { return strings.Contains(e, "op:create") })
-		if told := slices.IndexFunc(p.seen, func(e string) bool { return strings.Contains(e, "type:user_topic") }); created < 0 || told < created {
-			t.Fatal("the topic comes before its channel", p.seen)
-		}
 	})
 	t.Run("a history closes over unread messages", func(t *testing.T) {
 		_, made := ada.call(t, n, "POST", "channels/create", object{"name": "closing", "subscribers": []int64{ada.id}})
@@ -764,15 +760,10 @@ func (p *program) same(t *testing.T, n *node, changes []string) {
 	for _, id := range ids(t, p.db, "SELECT may_read($1, $2)", p.who.id, slices.Collect(maps.Keys(p.starred))) {
 		readable[id] = true
 	}
-	// A new program doesn't hear of topics in archived channels.
-	topics := maps.Clone(p.topics)
-	for _, id := range ids(t, p.db, "SELECT channel_id FROM channels WHERE archived") {
-		maps.DeleteFunc(topics, func(name string, _ int64) bool { return strings.HasPrefix(name, fmt.Sprint(id, " ")) })
-	}
 	for _, part := range []struct {
 		name      string
 		got, want any
-	}{{"channels", p.known, fresh.known}, {"folders", p.folders, fresh.folders}, {"order", p.order, fresh.order}, {"defaults", p.defaults, fresh.defaults}, {"people", p.people, fresh.people}, {"groups", p.groups, fresh.groups}, {"permissions", p.permissions, fresh.permissions}, {"unread messages", p.unread, fresh.unread}, {"stars", readable, fresh.starred}, {"topics", topics, fresh.topics}} {
+	}{{"channels", p.known, fresh.known}, {"folders", p.folders, fresh.folders}, {"order", p.order, fresh.order}, {"defaults", p.defaults, fresh.defaults}, {"people", p.people, fresh.people}, {"groups", p.groups, fresh.groups}, {"permissions", p.permissions, fresh.permissions}, {"unread messages", p.unread, fresh.unread}, {"stars", readable, fresh.starred}, {"topics", p.topics, fresh.topics}} {
 		if reflect.DeepEqual(part.got, part.want) {
 			continue
 		}
