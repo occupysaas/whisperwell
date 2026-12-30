@@ -14,7 +14,7 @@ export interface Conversation { people: number[]; last: number }
 export const policies = { usual: 0, muted: 1, unmuted: 2, followed: 3 } as const
 export type Policy = (typeof policies)[keyof typeof policies]
 interface RawChannel { stream_id: number; name: string; is_muted?: boolean; pin_to_top?: boolean }
-interface RawPerson { user_id: number; full_name?: string; is_active?: boolean }
+interface RawPerson { role?: number; user_id: number; full_name?: string; is_active?: boolean }
 interface RawTopic { stream_id: number; topic_name: string; visibility_policy: Policy }
 interface RawUnread {
   pms: { other_user_id: number; unread_message_ids: number[] }[]
@@ -40,7 +40,7 @@ export interface Listener {
   restarted: () => void
 }
 
-const kinds = ['message', 'update_message_flags', 'subscription', 'stream', 'realm_user', 'user_topic', 'recent_private_conversations']
+const kinds = ['realm', 'user_group', 'message', 'update_message_flags', 'subscription', 'stream', 'realm_user', 'user_topic', 'recent_private_conversations']
 
 /** What the server says as it happens, for the whole app. */
 export const useLiveStore = defineStore('live', () => {
@@ -62,9 +62,13 @@ export const useLiveStore = defineStore('live', () => {
   /** The channels whose topics are all known. */
   const complete = ref(new Set<number>())
   const me = computed(() => session.user?.userId ?? 0)
+  const role = ref<number>()
+  const realm = ref<Record<string, unknown>>({})
   const listeners = new Set<Listener>()
 
   function start(state: State) {
+    role.value = state.realm_users.find(p => p.user_id === me.value)?.role
+    realm.value = Object.fromEntries(Object.entries(state).filter(([key]) => key.startsWith('realm_can_')).map(([key, value]) => [key.slice(6), value]))
     const sorted = (list: RawChannel[], subscribed: boolean) => list.map((c) => [c.stream_id, { id: c.stream_id, name: c.name, subscribed, muted: !!c.is_muted, pinned: !!c.pin_to_top }] as const)
     channels.value = new Map([...sorted(state.never_subscribed, false), ...sorted(state.unsubscribed, false), ...sorted(state.subscriptions, true)])
     people.value = new Map([...state.cross_realm_bots, ...state.realm_non_active_users, ...state.realm_users].map((p) => [p.user_id, p.full_name ?? '']))
@@ -155,6 +159,7 @@ export const useLiveStore = defineStore('live', () => {
   }
   function apply(event: LiveEvent) {
     const kind = `${event.type} ${event.op}`
+    if (kind === 'realm update_dict') Object.assign(realm.value, event.data)
     if (kind === 'subscription add') put(event.subscriptions as RawChannel[], true)
     else if (kind === 'subscription remove') {
       put(event.subscriptions as RawChannel[], false)
@@ -177,6 +182,7 @@ export const useLiveStore = defineStore('live', () => {
       if (channel) channel.name = event.value as string
     } else if (kind === 'realm_user add' || kind === 'realm_user update') {
       const person = event.person as RawPerson
+      if (person.user_id === me.value && person.role !== undefined) role.value = person.role
       if (person.full_name !== undefined) people.value.set(person.user_id, person.full_name)
       if (person.is_active ?? event.op === 'add') active.value.add(person.user_id)
       else if (person.is_active === false) active.value.delete(person.user_id)
@@ -232,5 +238,5 @@ export const useLiveStore = defineStore('live', () => {
     onScopeDispose(() => listeners.delete(listener))
   }
 
-  return { ready, connected, channels, people, active, me, unread, unreadMissing, conversations, topics, complete, policyOf, isMuted, loadTopics, listen }
+  return { role, realm, ready, connected, channels, people, active, me, unread, unreadMissing, conversations, topics, complete, policyOf, isMuted, loadTopics, listen }
 })

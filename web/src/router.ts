@@ -14,7 +14,7 @@ declare module 'vue-router' {
     /** Can be opened without signing in. */
     public?: boolean
     /** Opens this large dialog over the page. App.vue shows it. */
-    dialog?: 'account' | 'administration'
+    dialog?: 'account' | 'administration' | 'channels'
     /** Fills the window and scrolls inside. It names the tab itself. */
     fills?: boolean
   }
@@ -27,6 +27,7 @@ export const router = createRouter({
   history: createWebHistory(),
   routes: [
     { path: '/', meta: { title: 'nav.inbox' }, component: HomePage },
+    { path: '/channels/:id([0-9]+)?', meta: { title: 'nav.channels', dialog: 'channels' }, component: HomePage },
     { path: '/account', meta: { title: 'account.title', dialog: 'account' }, component: HomePage },
     { path: `/administration/:tab(${adminTabs.join('|')})?`, meta: { title: 'admin.title', dialog: 'administration' }, component: HomePage },
     { path: '/channel/:channel', name: 'channel', meta: { title: 'messages.title', fills: true }, component: MessageView },

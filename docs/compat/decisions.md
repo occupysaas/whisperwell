@@ -87,6 +87,7 @@ answers differently on purpose. Each roadmap item adds its own differences.
 | Making an archived channel a default one while changing it | Works | Refused | New accounts would start in a channel that is closed |
 | A folder with other capitals, or one that comes back while another has its name | The first is refused, the second works | The first works, the second is refused | Two folders with one name can't be told apart |
 | `include_subscribers=partial` | May leave people out of large channels | Always has everyone | Nothing here needs it |
+| Channel membership in the web app | The subscription API takes names and can create missing channels | The dialog checks the name by ID before sending a change | Avoid acting on an old name after a rename. The check and the write are separate requests, so a simultaneous rename can still race the write |
 | The Notification Bot | In an organization of its own, as `notification-bot@zulip.com` | An account of this server that nobody can change, sign in as, or find in a list of people | There is one organization |
 | Messages about channels and invitations | In Zulip's words | In our words, in the reader's language. A link to a channel with `*` and the like in its name works | |
 | How long an invitation works | Any number of minutes | From one minute to ten years, or without an end | A number outside that is a mistake |

@@ -1,6 +1,6 @@
 # W4, first part: Channels in the web app
 
-Item: [W4](../../paths/w4-search-settings-admin.md). Settled by Claude on the maintainer's standing instruction, not read by them yet. This part comes first so that people can try the app. Search and the other settings follow.
+Item: [W4](../../paths/w4-search-settings.md). Settled by Claude on the maintainer's standing instruction, not read by them yet. This part comes first so that people can try the app. Search and the other settings follow.
 
 - **Channels** in the sidebar, beside the list of channels, opens a large dialog with an address of its own (`/channels`, `/channels/12`). It lists the channels that someone may see, with a search field,
   and tabs for all and mine. Each has its name, what it is about, how many people, whether it is private, and **Join** or **Leave**.

@@ -772,6 +772,42 @@
       "pl",
       "sk",
       "uk"
+    ],
+    "Join": [
+      "ca",
+      "cs",
+      "da",
+      "fi",
+      "hi",
+      "hr",
+      "id",
+      "it",
+      "nl",
+      "pl",
+      "pt-BR",
+      "ro",
+      "sl",
+      "tr",
+      "uk"
+    ],
+    "Leave": [
+      "ca",
+      "cs",
+      "da",
+      "fi",
+      "hi",
+      "hr",
+      "nb",
+      "pl",
+      "ro",
+      "sk",
+      "sl",
+      "sv",
+      "th",
+      "tr",
+      "uk",
+      "vi",
+      "zh-CN"
     ]
   }
 }

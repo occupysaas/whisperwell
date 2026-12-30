@@ -15,6 +15,7 @@ import EmptyState from './ui/EmptyState.vue'
 import IconButton from './ui/IconButton.vue'
 
 const AccountDialog = defineAsyncComponent(() => import('./account/AccountDialog.vue'))
+const ChannelsDialog = defineAsyncComponent(() => import('./channels/ChannelsDialog.vue'))
 const AdminDialog = defineAsyncComponent(() => import('./admin/AdminDialog.vue'))
 
 const SwitchDialog = defineAsyncComponent(() => import('./navigation/SwitchDialog.vue'))
@@ -136,6 +137,7 @@ router.afterEach(async (to, from, failure) => {
     <template v-if="signedIn">
       <SwitchDialog v-model:open="switching" />
       <AccountDialog v-if="route.meta.dialog === 'account'" @close="closeDialog" />
+      <ChannelsDialog v-if="route.meta.dialog === 'channels'" @close="closeDialog" />
       <AdminDialog v-if="route.meta.dialog === 'administration'" @close="closeDialog" />
     </template>
     <AppDialog v-model:open="leaving" :title="t('dialog.discardQuestion')">
