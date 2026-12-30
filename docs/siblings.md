@@ -22,3 +22,14 @@ Copied from commit `761cc5bc9863c8d383eccb28ec3ac216fa83b85d` of
 | `web/` | `web/` | Components, languages, sign-in and the settings of accounts |
 | `compat/`, `web/provider` | the same | Only the check with ZeroAuthy |
 | `Dockerfile`, `compose.yaml`, `scripts/`, `.github/` | the same | Only what is needed here |
+
+Copied from commit `8df7ac78`:
+
+| Here | In Gidora | Changes |
+|---|---|---|
+| `release.yml` | the same | Publishes what it tried, without building again. The approval is on the job that publishes, which runs nothing from the repository. It checks the settings, and can finish a release that stopped halfway |
+| `package.yml` | part of `release.yml` | A file of its own, so that pull requests try it |
+| `security.yml` | the same | Without random input |
+| `scripts/build-release.sh`, `scripts/release-text.sh`, `.github/release-docker.md` | the same | Linux only, with `compose.yaml`. No demo |
+| `scripts/smoke-restore.sh` | | New |
+| `RELEASING.md`, `CHANGELOG.md`, `SECURITY.md` | the same | A tag is never moved |

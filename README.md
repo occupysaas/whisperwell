@@ -16,7 +16,7 @@ says why.
 
 ## Try it
 
-You need Docker or Podman with Compose.
+You need Docker or Podman with Compose. In a copy of this repository:
 
 ```bash
 docker compose up -d --build
@@ -26,6 +26,160 @@ docker compose run --rm whisperwell add-user -email you@example.com -name "Your 
 The second command asks for a password. Then open <http://127.0.0.1:8080>. If
 something else uses that port, set `WHISPERWELL_PORT`. `whisperwell help` lists
 every setting, and [compose.yaml](compose.yaml) passes on the usual ones.
+
+## Install a release
+
+There is no release yet, so for now these steps only say how it will be. We support
+Docker Compose, which we recommend, and the program for Linux.
+
+### With Docker Compose
+
+The text of each release has the commands: they fetch its `compose.yaml` into an empty
+folder, write the version into `.env`, start it and add your account. Other settings
+go into `.env` too. For others to reach it, put a proxy with HTTPS in front, and set
+`WHISPERWELL_URL` to the public address and `WHISPERWELL_PROXIES` to the proxy's network.
+
+### Install the program for Linux
+
+For amd64 and arm64, with a PostgreSQL 18 of your own. The archive has one program,
+with the web app in it, and the licences of everything in it. Check it and unpack it:
+
+```bash
+gh attestation verify whisperwell_0.1.0_linux_amd64.tar.gz --repo occupysaas/whisperwell \
+  --signer-workflow occupysaas/whisperwell/.github/workflows/release.yml
+tar -xzf whisperwell_0.1.0_linux_amd64.tar.gz
+sudo install whisperwell_0.1.0_linux_amd64/whisperwell /usr/local/bin/
+```
+
+Make a database. The first command asks for a password for it:
+
+```bash
+sudo -u postgres createuser --pwprompt whisperwell
+sudo -u postgres createdb --owner whisperwell whisperwell
+```
+
+Put the settings into `/etc/whisperwell.env`, which only root may read
+(`sudo chmod 600 /etc/whisperwell.env`):
+
+```bash
+WHISPERWELL_DATABASE_URL=postgres://whisperwell:PASSWORD@127.0.0.1:5432/whisperwell
+WHISPERWELL_URL=https://chat.example.com
+```
+
+With systemd, `/etc/systemd/system/whisperwell.service` runs it:
+
+```ini
+[Unit]
+Description=Whisperwell
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+EnvironmentFile=/etc/whisperwell.env
+ExecStart=/usr/local/bin/whisperwell
+DynamicUser=yes
+ProtectSystem=strict
+ProtectHome=yes
+NoNewPrivileges=yes
+Restart=on-failure
+TimeoutStopSec=50
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Start it, then add your account. This asks for a password:
+
+```bash
+sudo systemctl enable --now whisperwell
+sudo sh -c 'set -a; . /etc/whisperwell.env; whisperwell add-user -email you@example.com -name "Your name" -admin'
+```
+
+It listens on `127.0.0.1:8080`. Put a proxy with HTTPS in front.
+
+## Copy the data
+
+Everything is in the database, unless you keep files in a bucket. In the folder with
+`compose.yaml`:
+
+```bash
+copy=$(mktemp "whisperwell-$(date +%Y-%m-%d)-XXXXXX")
+docker compose exec -T db pg_dump -U whisperwell -Fc whisperwell > "$copy" &&
+  docker compose exec -T db pg_restore --list < "$copy" > /dev/null &&
+  echo "$copy is complete"
+```
+
+Each copy has a name of its own, so a new one that fails leaves the last good one alone. **Without the last line the copy is no good.**
+For a database of your own, use `pg_dump -Fc "$WHISPERWELL_DATABASE_URL"` and `pg_restore --list` in the same way.
+
+The copy has everyone's data, so keep it as safe as the server. It doesn't have your
+settings: copy `.env` or `/etc/whisperwell.env` too. **With a bucket, copy the database first, then the
+bucket.** Objects never change, and one stays for 7 days after its file is deleted
+(`WHISPERWELL_S3_KEEP_DAYS`). So a bucket that is copied within that time has every file that the database names.
+
+## Upgrade
+
+The new version changes the database when it starts, and an older version then refuses
+it. So the only way back is a copy. **Stop Whisperwell before making it**, or what people
+write after the copy is lost on the way back:
+
+```bash
+docker compose stop whisperwell
+```
+
+[Copy the data](#copy-the-data), and go on only if it says that the copy is complete. If not, `docker compose start whisperwell` brings the
+old version back. Then put the `compose.yaml` of the new release in place, set `WHISPERWELL_VERSION` in
+`.env`, and run `docker compose up -d`. For the program: stop the service, copy the database,
+install the new program, and start the service.
+
+To go back, [restore the copy](#restore-a-copy) with the old version.
+
+## Restore a copy
+
+This brings a copy back beside the old server, so you can look at it before you
+switch. Use the version that the copy is from, or a newer one. **It has nothing that people
+wrote after the copy was made.** To move without losing anything, stop Whisperwell before you copy, and don't start the old one again.
+
+Settings that are exported in your terminal win over `.env`, and could connect the restored server to the real
+bucket or mail server. So this has to print nothing. If it prints something, use a new terminal without them:
+
+```bash
+env | grep -E '^(WHISPERWELL|COMPOSE)_'
+```
+
+1. Make a new, empty folder with the `compose.yaml` of that version, and a `.env` with
+   **only** this. Without your other settings it sends no email:
+
+   ```bash
+   COMPOSE_PROJECT_NAME=whisperwell-restored
+   WHISPERWELL_PORT=8081
+   WHISPERWELL_VERSION=0.1.0
+   ```
+
+   With a bucket, add its `WHISPERWELL_S3_` settings, but **for a copy of the bucket, never the same one**: two
+   servers on one bucket delete each other's files.
+2. The name `whisperwell-restored` keeps it away from the old server's data, so every command here says it. This has to print
+   nothing; if it does, choose another name everywhere:
+
+   ```bash
+   docker volume ls -q --filter name=whisperwell-restored
+   ```
+
+   Then, in the new folder, fill the empty database before Whisperwell starts:
+
+   ```bash
+   docker compose -p whisperwell-restored up -d --wait db &&
+     docker compose -p whisperwell-restored exec -T db pg_restore -U whisperwell -d whisperwell --exit-on-error < /path/to/the-copy.dump &&
+     docker compose -p whisperwell-restored up -d
+   ```
+3. Look at it: sign in at <http://127.0.0.1:8081> as before. With a bucket,
+   `docker compose -p whisperwell-restored run --rm whisperwell check-files` lists files that are missing. Without one they are in the database.
+4. Switch over: run `docker compose stop` in the old folder. In the new one, put your other settings and
+   the old port into `.env`, but keep `COMPOSE_PROJECT_NAME`, and run `docker compose -p whisperwell-restored up -d`.
+
+The old server stays, stopped, until you delete it. For a database of your own, make a second
+database, run `pg_restore --exit-on-error --no-owner -d "$NEW_DATABASE_URL" the-copy.dump`, and start
+the program with it on another `WHISPERWELL_ADDR`.
 
 ## Work on the code
 

@@ -13,6 +13,8 @@ Issue: [#47](https://github.com/occupysaas/whisperwell/issues/47)
 If this seems to need more, raise it on the issue rather than widening the item.
 
 - Known gaps, install guide, release notes and the announcement.
+- `scripts/smoke-upgrade.sh`, which starts a published release, fills it and upgrades it. It is written right after
+  `v0.1.0-rc.1`, the first release to start from. 0.1.0 isn't approved without it. L1 left it, because it needs a release.
 
 ## Out of scope
 
