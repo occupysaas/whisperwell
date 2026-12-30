@@ -1,21 +1,6 @@
-import { expect, request, test, type Page } from '@playwright/test'
-import { checkPage, open } from './helpers'
-
-const unique = () => Math.random().toString(36).slice(2, 10)
-const password = 'correct horse battery'
-
-/** Invites someone, and accepts in their place. */
-async function join(page: Page, name: string, email: string) {
-  const asked = await page.request.post('/json/invites', { form: { invitee_emails: email, stream_ids: '[]' } })
-  expect(await asked.json()).toMatchObject({ result: 'success' })
-  const { invites } = await (await page.request.get('/json/invites')).json() as { invites: { id: number; email?: string }[] }
-  const made = await page.request.post(`/whisperwell/1/invitation/${invites.find((i) => i.email === email)!.id}/link`)
-  const { token } = await made.json() as { token: string }
-  // Without the session of this page, which joining would replace.
-  const other = await request.newContext({ baseURL: new URL(page.url()).origin, storageState: { cookies: [], origins: [] } })
-  expect((await other.post('/whisperwell/1/join', { data: { token, name, password } })).status()).toBe(204)
-  await other.dispose()
-}
+import { expect, test } from '@playwright/test'
+import { checkPage, join, open, unique } from './helpers'
+import { password } from './setup'
 
 test('only the X, Escape and actions close a dialog', async ({ page }) => {
   await open(page, '/')

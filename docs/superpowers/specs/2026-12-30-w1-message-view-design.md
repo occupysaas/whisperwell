@@ -16,11 +16,11 @@ Not here: writing (W2), counts, topics and direct messages in the sidebar, an in
 |---|---|---|
 | Channels, topics and conversations as separate views | Yes | The same |
 | Start at the first unread message | Yes | The same, with a line above it |
-| One name above several messages of a person on the same day | Yes | The same, but the name is repeated after ten minutes, so that times are easy to see |
+| One name above several messages of a person on the same day | Yes | The same, but the name is repeated every ten minutes by the clock, so that times are easy to see |
 | A bar with channel and topic, where the topic changes | Yes | The same. It stays at the top while scrolling |
 | A blue box marks one message, and moves while scrolling | Yes | No box. W5 decides how the keyboard chooses a message |
 | Messages count as read when the box passes them | Yes | They count when their end was on the screen, while the window is in use |
-| Addresses | `#narrow/channel/12-lobby/topic/Plan` | `/channel/12-lobby/topic/Plan`. Zulip's addresses lead there, so old links work |
+| Addresses | `#narrow/channel/12-lobby/topic/Plan` | `/channel/12-lobby?topic=Plan`. Zulip's addresses lead there, so old links work |
 | History kept in the browser | Up to 25,000 messages, loaded at the start | Only what is near the reader. The server answers in milliseconds |
 
 ## Ways to scroll through long histories
@@ -33,19 +33,19 @@ Not here: writing (W2), counts, topics and direct messages in the sidebar, an in
 
 Scrolling near an end loads 100 more there, and drops as many at the other end once there are more than 400. The scrollbar shows the place in the window, not in the whole history, as in Zulip.
 
-**Keeping the place.** The view remembers the first message on the screen and how far it is from the top. Whenever anything changes the height (messages added or dropped, a picture that loads, a narrower window), it puts that message back before the browser paints. Browsers can do part of this themselves, but Safari can't, so that is turned off and there is one way for all.
+**Keeping the place.** The view remembers the first message that begins on the screen and how far it is from the top. Whenever anything changes the height (messages added or dropped, a picture that loads, a narrower window), it puts that message back before the browser paints. Browsers can do part of this themselves, but Safari can't, so that is turned off and there is one way for all.
 
 **New messages** at the end follow one rule: if the end was on the screen, scroll to the new end, but never so far that the first unread message leaves the top. So somebody who comes back to a window finds what they missed, and not only the end. Otherwise the place stays, and a button says how many new messages are below.
 
 ## Marking as read
 
-A message counts as read when its end was on the screen while the page is visible and has the focus. Numbers are sent together, at most once a second, and again after a failure. In a topic opened by a link to one message, nothing changes: what was on the screen was read.
+A message counts as read when its end was on the screen, or was passed while scrolling down, while the page is visible and has the focus. Jumping to the end passes nothing. Numbers are sent together, at most once a second, and again after a failure. In a topic opened by a link to one message, nothing changes: what was on the screen was read.
 
 ## Staying up to date
 
 One event queue for each tab, for the whole app (`web/src/live`). It starts after signing in with the state that is needed now, and other items add theirs. Events are applied in order. If the queue is gone, or the computer slept, it starts again: the state is replaced, and the open view asks for what it missed while keeping its place. Waits grow after failures up to a minute, with some chance in them, and a line says that there is no connection.
 
-A message is in the store once, whoever shows it. An event changes it there, and each view decides whether a new message belongs to it.
+A tab shows one view at a time, which holds its messages. It decides whether a new message belongs to it, and events change its messages.
 
 ## Safety
 
@@ -53,7 +53,7 @@ Message content is HTML from our server, which M3 has to make safe. Only one com
 
 ## Addresses
 
-- `/channel/12-lobby`, `/channel/12-lobby/topic/Plan`, `/direct/3,5`, each optionally with `/near/123`. The name after the number is only for people.
+- `/channel/12-lobby`, `/channel/12-lobby?topic=Plan` and `/direct/3,5`, each optionally with `near=123`. The name after the number is only for people. Topics aren't in the path, because browsers change paths with `.`, `..` or nothing between slashes, and topics can be all of these.
 - `/#narrow/…` in Zulip's forms for these leads to them. Others say that the page doesn't exist until W4 has filters.
 - Someone who may not read a channel sees the same as if it didn't exist.
 

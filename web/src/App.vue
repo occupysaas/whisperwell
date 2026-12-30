@@ -24,6 +24,8 @@ const locale = useLocaleStore()
 const theme = useThemeStore()
 const session = useSessionStore()
 const signedIn = computed(() => session.status === 'signedIn')
+/** The page takes the whole window, and scrolls inside. */
+const fills = computed(() => !!route.meta.fills && session.status !== 'failed')
 const reload = () => location.reload()
 const language = computed<Locale>({ get: () => locale.locale, set: locale.choose })
 const languageOptions = computed(() => languages.map((l) => ({ value: l.code, label: l.name, lang: l.code }))
@@ -34,6 +36,7 @@ const menuOpen = ref(false)
 const skip = () => document.getElementById('main')?.focus()
 
 watch([() => route.meta.title, language], ([title]) => {
+  if (route.meta.fills) return // the view names the tab
   document.title = title ? `${t(title)} · Whisperwell` : 'Whisperwell'
 }, { immediate: true, flush: 'post' })
 
@@ -92,7 +95,7 @@ router.afterEach(async (to, from, failure) => {
 </script>
 
 <template>
-  <div class="flex min-h-dvh flex-col">
+  <div class="flex flex-col" :class="fills ? 'h-dvh' : 'min-h-dvh'">
     <!-- Not through the address, which may hold a password link's secret. -->
     <a href="#main" class="sr-only z-20 bg-bg font-bold text-accent focus:not-sr-only focus:absolute focus:p-3" @click.prevent="skip">{{ t('nav.skip') }}</a>
     <header class="flex min-h-14 items-center gap-2 border-b-4 border-rule bg-black px-2 text-white sm:px-4">
@@ -106,9 +109,9 @@ router.afterEach(async (to, from, failure) => {
     </header>
     <p v-if="locale.failed" role="alert" class="p-4 font-bold text-accent">{{ t('language.failed') }}</p>
     <p v-if="signOutFailed" role="alert" class="p-4 font-bold text-accent">{{ t('error.connection') }}</p>
-    <div class="flex grow">
-      <nav v-if="signedIn" :aria-label="t('nav.label')" class="hidden w-60 shrink-0 border-e-4 border-rule py-4 lg:block"><AppSidebar /></nav>
-      <main id="main" tabindex="-1" class="min-w-0 grow px-4 py-6 outline-none sm:px-8">
+    <div class="flex grow" :class="{ 'min-h-0': fills }">
+      <nav v-if="signedIn" :aria-label="t('nav.label')" class="hidden w-60 shrink-0 border-e-4 border-rule py-4 lg:block" :class="{ 'overflow-y-auto': fills }"><AppSidebar /></nav>
+      <main id="main" tabindex="-1" class="min-w-0 grow outline-none" :class="fills ? 'flex flex-col' : 'px-4 py-6 sm:px-8'">
         <EmptyState v-if="session.status === 'failed' && !route.meta.public" :title="t('error.title')" :text="t('error.text')"><AppButton @click="reload">{{ t('error.retry') }}</AppButton></EmptyState>
         <RouterView v-else />
       </main>

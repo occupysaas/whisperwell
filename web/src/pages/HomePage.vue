@@ -7,5 +7,5 @@ const { t } = useI18n()
 
 <template>
   <h1 tabindex="-1" class="sr-only">{{ t('nav.home') }}</h1>
-  <EmptyState quiet :title="t('home.title')" :text="t('home.text')" />
+  <EmptyState quiet :title="t('home.text')" />
 </template>
