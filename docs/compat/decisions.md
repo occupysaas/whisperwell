@@ -48,6 +48,8 @@ answers differently on purpose. Each roadmap item adds its own differences.
 | `rendered_description` | Has formatting | The text without it, until M3 | Not built yet |
 | `announce` and the messages to people who were added to a channel or taken out | Sent | Named in `ignored_parameters_unsupported` when a program asks for them, and the answer says that none were sent, until M2 | There are no messages yet |
 | `include_owner_subscribed` for a bot | Also the owner's channels | Named in `ignored_parameters_unsupported`, until B1 | Someone who gave a bot away could use it to see the new owner's channels |
+| Why a group can't be deactivated | Names every channel that uses it | Leaves out channels that the person doesn't know of | It would tell them about private channels |
+| Taking others out of several channels at once | Refused if someone administers one and may only remove people from another | Works if each alone would | The same two requests one after the other work in Zulip too |
 | `include_subscribers=partial` | May leave people out of large channels | Always has everyone | Nothing here needs it |
 | `notify_referrer_on_join` | The inviter gets a message | Saved, but nobody gets a message until M2 | Not built yet |
 | How long an invitation works | Any number of minutes | From one minute to ten years, or without an end | A number outside that is a mistake |

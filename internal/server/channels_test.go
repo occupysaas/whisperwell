@@ -22,7 +22,7 @@ func (s *site) newChannel(c *client, name string, more ...string) string {
 func (s *site) putIn(channel string, people ...string) {
 	s.t.Helper()
 	for _, id := range people {
-		s.exec("SELECT join_channel($1, $2, NULL)", id, channel)
+		s.exec("SELECT join_channels(ARRAY[$1::bigint], ARRAY[$2::bigint], NULL)", id, channel)
 	}
 }
 
@@ -308,7 +308,7 @@ func TestNewAccountsStartInGeneral(t *testing.T) {
 // A group that says who may do something in a channel stays.
 func TestGroupUsedByAChannel(t *testing.T) {
 	t.Parallel()
-	s, ada, _, _, _ := newPeopleSite(t)
+	s, ada, mei, _, _ := newPeopleSite(t)
 	group := s.newGroup(ada, "Writers")
 	channel := s.newChannel(ada, "News", "can_send_message_group", `{"direct_members":[],"direct_subgroups":[`+group+`]}`)
 	r := ada.zulip(400, "POST", userGroups+"/"+group+"/deactivate", "")
@@ -316,4 +316,12 @@ func TestGroupUsedByAChannel(t *testing.T) {
 	equal(t, "channel", number(r.at("objections", 0, "channel_id")), channel)
 	s.exec("UPDATE channels SET archived = true WHERE channel_id = $1", channel)
 	ada.zulip(200, "POST", userGroups+"/"+group+"/deactivate", "")
+
+	// The refusal doesn't tell about a private channel, but it stays one.
+	mine := s.newGroup(mei, "Mine")
+	s.newChannel(ada, "Secret", "invite_only", "true", "can_send_message_group", mine)
+	r = mei.zulip(400, "POST", userGroups+"/"+mine+"/deactivate", "")
+	equal(t, "code", r.at("code"), "CANNOT_DEACTIVATE_GROUP_IN_USE")
+	equal(t, "objections", fmt.Sprint(r.at("objections")), "[]")
+	equal(t, "objections for an administrator", fmt.Sprint(len(ada.zulip(400, "POST", userGroups+"/"+mine+"/deactivate", "").at("objections").([]any))), "1")
 }

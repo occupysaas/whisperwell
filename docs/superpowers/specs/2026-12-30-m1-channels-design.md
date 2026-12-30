@@ -88,7 +88,7 @@ A new server has one, **`general`**, public and default, with everyone in it. Zu
   (`CreateUser`, and the sign-in through a provider whose domain is trusted), so both call one new function that says which channels the account starts with.
 - **An invitation decides for itself.** Its account gets the default channels only if it says so, and its own channels. So a guest can be invited to one channel and nothing else.
 - Only public channels can be default ones, and only administrators choose them.
-- An existing database gets `general` too, with everyone who is active in it. It can be renamed or archived like any other.
+- An existing database gets `general` too, with everyone in it, also those whose accounts are turned off now. It can be renamed or archived like any other.
 
 ## Invitations
 
@@ -101,7 +101,8 @@ A new server has one, **`general`**, public and default, with everyone in it. Zu
 
 ## Groups
 
-A group that a channel's setting names can't be deactivated, and the answer names the channel by its number, as in Zulip.
+A group that a channel's setting names can't be deactivated, and the answer names the channel by its number, as in Zulip. It leaves out a
+channel that the person doesn't know of, which Zulip doesn't.
 
 ## Folders
 

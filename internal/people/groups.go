@@ -599,11 +599,11 @@ func (s *Service) deactivateGroup(c *zulipapi.Call) (any, error) {
 			// People would go on joining it when they sign in.
 			return zulipapi.Fail("A sign-in provider manages this group. End that in the sign-in settings first.")
 		}
-		objections, err := usesOf(ctx, tx, g.id)
+		objections, used, err := usesOf(ctx, tx, u, g.id)
 		if err != nil {
 			return err
 		}
-		if len(objections) > 0 {
+		if used {
 			return &zulipapi.Error{Code: "CANNOT_DEACTIVATE_GROUP_IN_USE", Message: "Cannot deactivate user group in use.", Data: map[string]any{"objections": objections}}
 		}
 		_, err = tx.Exec(ctx, "UPDATE groups SET deactivated = true WHERE group_id = $1", g.id)
@@ -611,48 +611,55 @@ func (s *Service) deactivateGroup(c *zulipapi.Call) (any, error) {
 	})
 }
 
-// usesOf says what a group is used for, in Zulip's words. W4 adds the settings of
-// the organization.
-func usesOf(ctx context.Context, tx pgx.Tx, id int64) ([]map[string]any, error) {
-	out := []map[string]any{}
+// usesOf says whether a group is used, and what for, in Zulip's words. Channels that
+// u doesn't know of are left out of the list, but they count. W4 adds the settings
+// of the organization.
+func usesOf(ctx context.Context, tx pgx.Tx, u auth.User, id int64) (out []map[string]any, used bool, err error) {
+	out = []map[string]any{}
 	var around []int64
-	err := tx.QueryRow(ctx, `SELECT ARRAY(SELECT group_id FROM group_groups JOIN groups USING (group_id)
+	err = tx.QueryRow(ctx, `SELECT ARRAY(SELECT group_id FROM group_groups JOIN groups USING (group_id)
 		WHERE inside = $1 AND name IS NOT NULL AND NOT deactivated ORDER BY group_id)`, id).Scan(&around)
 	if err != nil {
-		return nil, err
+		return nil, false, err
 	}
 	if len(around) > 0 {
 		out = append(out, map[string]any{"type": "subgroup", "supergroup_ids": around})
+		used = true
 	}
 	for _, use := range []struct {
-		kind, key, from string
-		settings        []setting
+		kind, key, from, seen string
+		settings              []setting
 	}{
-		{"channel", "channel_id", "channels t WHERE NOT t.archived", ChannelSettings},
-		{"user_group", "group_id", "groups t WHERE NOT t.deactivated AND t.name IS NOT NULL", groupSettings},
+		{"channel", "channel_id", "channels t WHERE NOT t.archived", "t.channel_id IN (SELECT channel_id FROM channels_for($2))", ChannelSettings},
+		{"user_group", "group_id", "groups t WHERE NOT t.deactivated AND t.name IS NOT NULL", "$2::bigint IS NOT NULL", groupSettings},
 	} {
 		names, columns := []string{}, []string{}
 		for _, s := range use.settings {
 			names, columns = append(names, "'"+s.name+"'"), append(columns, s.name)
 		}
-		rows, err := tx.Query(ctx, `SELECT t.`+use.key+`, array_agg(v.setting ORDER BY v.n) FROM (SELECT * FROM `+use.from+`) t
+		rows, err := tx.Query(ctx, `SELECT t.`+use.key+`, array_agg(v.setting ORDER BY v.n), `+use.seen+` FROM (SELECT * FROM `+use.from+`) t
 			CROSS JOIN LATERAL unnest(ARRAY[`+strings.Join(names, ", ")+`], ARRAY[`+strings.Join(columns, ", ")+`]) WITH ORDINALITY AS v(setting, value, n)
 			WHERE v.value = $1 OR v.value IN (
 				SELECT i.group_id FROM group_groups i JOIN groups n USING (group_id) WHERE i.inside = $1 AND n.name IS NULL)
-			GROUP BY t.`+use.key+` ORDER BY t.`+use.key, id)
+			GROUP BY t.`+use.key+` ORDER BY t.`+use.key, id, u.ID)
 		if err != nil {
-			return nil, err
+			return nil, false, err
 		}
 		var user int64
 		var settings []string
-		if _, err = pgx.ForEachRow(rows, []any{&user, &settings}, func() error {
+		var seen bool
+		if _, err = pgx.ForEachRow(rows, []any{&user, &settings, &seen}, func() error {
+			used = true
+			if !seen {
+				return nil
+			}
 			out = append(out, map[string]any{"type": use.kind, use.key: user, "settings": slices.Clone(settings)})
 			return nil
 		}); err != nil {
-			return nil, err
+			return nil, false, err
 		}
 	}
-	return out, nil
+	return out, used, nil
 }
 
 func (s *Service) updateMembers(c *zulipapi.Call) (any, error) {

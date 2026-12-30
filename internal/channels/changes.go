@@ -259,13 +259,26 @@ func (s *Service) create(c *zulipapi.Call) (any, error) {
 		if err != nil {
 			return err
 		}
-		_, err = tx.Exec(ctx, "SELECT join_channel(person, $2, NULL) FROM unnest($1::bigint[]) AS person", ids, id)
+		_, err = tx.Exec(ctx, "SELECT join_channels($1, ARRAY[$2::bigint], NULL)", ids, id)
 		return err
 	})
 	if in.Announce {
 		c.Ignore("announce") // M2
 	}
 	return map[string]any{"id": id}, err
+}
+
+// pair is someone and a channel.
+type pair struct{ person, channel int64 }
+
+func collectPairs(rows pgx.Rows) (map[pair]bool, error) {
+	all := map[pair]bool{}
+	var one pair
+	_, err := pgx.ForEachRow(rows, []any{&one.person, &one.channel}, func() error {
+		all[one] = true
+		return nil
+	})
+	return all, err
 }
 
 var colorForm = regexp.MustCompile(`^#[a-fA-F0-9]{3,6}$`)
@@ -378,20 +391,29 @@ func (s *Service) subscribe(c *zulipapi.Call) (any, error) {
 				return err
 			}
 		}
+		var into []*found
+		var numbers []int64
+		var wanted []*string
 		for i, one := range channels {
-			if !one.isNew && !one.canOpen {
-				continue
+			if one.isNew || one.canOpen {
+				into, numbers, wanted = append(into, one), append(numbers, one.id), append(wanted, colors[i])
 			}
-			for _, id := range ids {
-				var isNew bool
-				if err := tx.QueryRow(ctx, "SELECT join_channel($1, $2, $3)", id, one.id, colors[i]).Scan(&isNew); err != nil {
-					return err
-				}
+		}
+		rows, err := tx.Query(ctx, "SELECT person, channel FROM join_channels($1, $2, $3)", ids, numbers, wanted)
+		if err != nil {
+			return err
+		}
+		isNew, err := collectPairs(rows)
+		if err != nil {
+			return err
+		}
+		for _, id := range ids {
+			person := strconv.FormatInt(id, 10)
+			for _, one := range into {
 				list := already
-				if isNew {
+				if isNew[pair{id, one.id}] {
 					list = joined
 				}
-				person := strconv.FormatInt(id, 10)
 				list[person] = append(list[person], one.name)
 			}
 		}
@@ -476,13 +498,21 @@ func (s *Service) unsubscribe(c *zulipapi.Call) (any, error) {
 		if len(missing) > 0 {
 			return zulipapi.Fail("Channel(s) (" + strings.Join(missing, ", ") + ") do not exist")
 		}
+		var numbers []int64
+		for _, one := range channels {
+			numbers = append(numbers, one.id)
+		}
+		rows, err := tx.Query(ctx, "UPDATE subscriptions SET active = false WHERE user_id = ANY($1) AND channel_id = ANY($2) AND active RETURNING user_id, channel_id", ids, numbers)
+		if err != nil {
+			return err
+		}
+		were, err := collectPairs(rows)
+		if err != nil {
+			return err
+		}
 		for _, id := range ids {
 			for _, one := range channels {
-				tag, err := tx.Exec(ctx, "UPDATE subscriptions SET active = false WHERE user_id = $1 AND channel_id = $2 AND active", id, one.id)
-				if err != nil {
-					return err
-				}
-				if tag.RowsAffected() > 0 {
+				if were[pair{id, one.id}] {
 					removed = append(removed, one.name)
 				} else {
 					not = append(not, one.name)

@@ -114,39 +114,53 @@ CREATE FUNCTION can_remove_from_channel(person bigint, wanted bigint) RETURNS bo
         WHERE f.channel_id = wanted AND u.role <> 600 AND (f.administers OR is_in_group(person, c.can_remove_subscribers_group)))
 $$;
 
--- Puts someone in a channel, and says whether they weren't in it. The color is the
--- first that they don't use yet.
-CREATE FUNCTION join_channel(person bigint, wanted bigint, wanted_color text) RETURNS boolean LANGUAGE plpgsql AS $$
-DECLARE
-    colors text[] := ARRAY[
+-- Puts each of the people in each of the channels, and returns who wasn't in which.
+-- colors belong to the channels, and are for those who weren't in one before. The
+-- others get the first ones that they don't use yet.
+CREATE FUNCTION join_channels(people bigint[], channels bigint[], colors text[])
+RETURNS TABLE (person bigint, channel bigint) LANGUAGE sql AS $$
+    WITH wanted AS (
+        SELECT channel_id, min(color) AS color FROM unnest(channels, colors) AS w(channel_id, color) GROUP BY channel_id
+    ), returned AS (
+        UPDATE subscriptions s SET active = true FROM wanted w
+        WHERE s.user_id = ANY(people) AND s.channel_id = w.channel_id AND NOT s.active
+        RETURNING s.user_id, s.channel_id
+    ), palette AS (
+        SELECT color, n FROM unnest(ARRAY[
         '#76ce90', '#fae589', '#a6c7e5', '#e79ab5', '#bfd56f', '#f4ae55', '#b0a5fd', '#addfe5',
         '#f5ce6e', '#c2726a', '#94c849', '#bd86e5', '#ee7e4a', '#a6dcbf', '#95a5fd', '#53a063',
-        '#9987e1', '#e4523d', '#c2c2c2', '#4f8de4', '#c6a8ad', '#e7cc4d', '#c8bebf', '#a47462'];
-BEGIN
-    UPDATE subscriptions SET active = true WHERE user_id = person AND channel_id = wanted AND NOT active;
-    IF FOUND THEN RETURN true; END IF;
-    INSERT INTO subscriptions (user_id, channel_id, color, push_notifications)
-        SELECT person, wanted, coalesce(wanted_color,
-            (SELECT color FROM unnest(colors) WITH ORDINALITY AS o(color, n)
-                WHERE color NOT IN (SELECT s.color FROM subscriptions s WHERE s.user_id = person) ORDER BY n LIMIT 1),
-            colors[wanted % 24 + 1]), CASE WHEN c.default_push THEN true END
-        FROM channels c WHERE c.channel_id = wanted
-        ON CONFLICT DO NOTHING;
-    RETURN FOUND;
-END;
+        '#9987e1', '#e4523d', '#c2c2c2', '#4f8de4', '#c6a8ad', '#e7cc4d', '#c8bebf', '#a47462']) WITH ORDINALITY AS p(color, n)
+    ), persons AS (
+        SELECT DISTINCT user_id FROM unnest(people) AS user_id
+    ), free AS (
+        SELECT p.user_id, c.color, row_number() OVER (PARTITION BY p.user_id ORDER BY c.n) AS place
+        FROM persons p CROSS JOIN palette c
+        WHERE NOT EXISTS (SELECT FROM subscriptions s WHERE s.user_id = p.user_id AND s.color = c.color)
+            AND NOT EXISTS (SELECT FROM wanted w WHERE w.color = c.color)
+    ), missing AS (
+        SELECT p.user_id, w.channel_id, w.color, row_number() OVER (PARTITION BY p.user_id, w.color IS NULL ORDER BY w.channel_id) AS place
+        FROM persons p CROSS JOIN wanted w
+        WHERE NOT EXISTS (SELECT FROM subscriptions s WHERE s.user_id = p.user_id AND s.channel_id = w.channel_id)
+    ), added AS (
+        INSERT INTO subscriptions (user_id, channel_id, color, push_notifications)
+        SELECT m.user_id, m.channel_id, coalesce(m.color, f.color, (SELECT color FROM palette WHERE n = m.channel_id % 24 + 1)), CASE WHEN c.default_push THEN true END
+        FROM missing m JOIN channels c USING (channel_id) LEFT JOIN free f ON f.user_id = m.user_id AND f.place = m.place
+        ON CONFLICT DO NOTHING RETURNING user_id, channel_id
+    ) SELECT * FROM returned UNION ALL SELECT * FROM added
 $$;
 
 -- Every new account goes through this.
-CREATE FUNCTION join_default_channels(person bigint) RETURNS void LANGUAGE sql AS $$
-    SELECT join_channel(person, channel_id, NULL) FROM (SELECT channel_id FROM channels WHERE is_default ORDER BY channel_id) AS d
+CREATE FUNCTION join_default_channels(people bigint[]) RETURNS void LANGUAGE sql AS $$
+    SELECT join_channels(people, (SELECT array_agg(channel_id) FROM channels WHERE is_default), NULL)
 $$;
 
--- The first channel, with everyone who has an account.
+-- The first channel, with everyone who has an account. Someone whose account is
+-- turned off is in it when they come back, as if it had always been there.
 INSERT INTO channels (name, description, is_default,
     can_add_subscribers_group, can_administer_channel_group, can_create_topic_group, can_delete_any_message_group, can_delete_own_message_group, can_move_messages_out_of_channel_group, can_move_messages_within_channel_group, can_remove_subscribers_group, can_resolve_topics_group, can_send_message_group, can_subscribe_group)
 SELECT 'general', 'For everyone', true,
     system_group('role:nobody'), system_group('role:nobody'), system_group('role:everyone'), system_group('role:nobody'), system_group('role:nobody'), system_group('role:nobody'), system_group('role:nobody'), system_group('role:administrators'), system_group('role:nobody'), system_group('role:everyone'), system_group('role:nobody');
-SELECT join_default_channels(user_id) FROM users WHERE bot_type IS NULL ORDER BY user_id;
+SELECT join_default_channels(ARRAY(SELECT user_id FROM users WHERE bot_type IS NULL));
 
 CREATE OR REPLACE FUNCTION append_audit(section text, kind text, operation text, previous jsonb, current_values jsonb, hidden text[], joined text)
 RETURNS void LANGUAGE plpgsql AS $$

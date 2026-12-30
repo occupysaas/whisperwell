@@ -253,7 +253,7 @@ func CreateUser(ctx context.Context, tx pgx.Tx, email, name, password string, ro
 // startAccount puts a new account where everyone starts. Whatever makes accounts
 // calls it.
 func startAccount(ctx context.Context, tx pgx.Tx, id int64) error {
-	_, err := tx.Exec(ctx, "SELECT join_default_channels($1)", id)
+	_, err := tx.Exec(ctx, "SELECT join_default_channels(ARRAY[$1::bigint])", id)
 	return err
 }
 
