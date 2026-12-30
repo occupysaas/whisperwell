@@ -34,19 +34,24 @@ const (
 
 // User is a person with an account.
 type User struct {
-	ID            int64
-	Email         string
-	DisplayName   string
-	Administrator bool
-	Active        bool
-	TimeZone      string
+	ID          int64
+	Email       string
+	DisplayName string
+	// Role is Member if AddUser gets none.
+	Role     Role
+	Active   bool
+	TimeZone string
+	Created  time.Time
+	// The rest is about bots, whose type isn't 0, and what the server allows someone.
+	BotType, BotOwner               int64
+	CanCreateUsers, CanChangeEmails bool
 }
 
 // API returns u in the API's format. The email address and the time zone are
 // only for u and for administrators.
 func (u User) API(viewer User) api.User {
 	out := api.User{UserId: u.ID, DisplayName: u.DisplayName, Active: u.Active}
-	if u.ID == viewer.ID || viewer.Administrator {
+	if u.ID == viewer.ID || viewer.Administrator() {
 		out.EmailAddress, out.TimeZone = &u.Email, &u.TimeZone
 	}
 	return out
@@ -149,13 +154,18 @@ func (s *Service) userByToken(ctx context.Context, email, token string) (User, b
 }
 
 // Columns are the columns of users, as u, that ScanUser reads.
-const Columns = "u.user_id, u.email::text, u.display_name, u.administrator, u.active, u.time_zone"
+const Columns = `u.user_id, u.email::text, u.display_name, u.role, u.active, u.time_zone,
+	u.created_at, coalesce(u.bot_type, 0), coalesce(u.bot_owner_id, 0), u.can_create_users, u.can_change_emails`
+
+// Fields are where a row of Columns goes.
+func (u *User) Fields() []any {
+	return []any{&u.ID, &u.Email, &u.DisplayName, &u.Role, &u.Active, &u.TimeZone, &u.Created, &u.BotType, &u.BotOwner, &u.CanCreateUsers, &u.CanChangeEmails}
+}
 
 // ScanUser reads a row of Columns.
 func ScanUser(row pgx.CollectableRow) (User, error) {
 	var u User
-	err := row.Scan(&u.ID, &u.Email, &u.DisplayName, &u.Administrator, &u.Active, &u.TimeZone)
-	return u, err
+	return u, row.Scan(u.Fields()...)
 }
 
 func (s *Service) one(ctx context.Context, sql string, args ...any) (User, bool, error) {
@@ -178,26 +188,54 @@ func AddUser(ctx context.Context, db *pgxpool.Pool, u User, password string) (in
 	if a, err := netmail.ParseAddress(u.Email); err != nil || a.Address != u.Email {
 		return 0, errors.New("the email address is not valid")
 	}
-	u.DisplayName = strings.TrimSpace(u.DisplayName)
-	if u.DisplayName == "" {
-		return 0, errors.New("the name is empty")
+	name, problem := CheckName(u.DisplayName)
+	if problem != "" {
+		return 0, errors.New(problem)
 	}
-	if n := utf8.RuneCountInString(password); n < minPassword || n > maxPassword {
+	if !GoodPassword(password) {
 		return 0, errors.New("the password must have at least 12 and at most 128 characters")
+	}
+	if u.Role == 0 {
+		u.Role = Member
 	}
 	var id int64
 	err := pgx.BeginFunc(ctx, db, func(tx pgx.Tx) error {
 		if err := audit.Record(ctx, tx, 0, "cli"); err != nil {
 			return err
 		}
-		return tx.QueryRow(ctx, `INSERT INTO users (email, display_name, password_hash, administrator)
-		VALUES ($1, $2, $3, $4) RETURNING user_id`, u.Email, u.DisplayName, hashPassword(password), u.Administrator).Scan(&id)
+		var err error
+		id, err = CreateUser(ctx, tx, u.Email, name, password, u.Role)
+		return err
 	})
+	return id, err
+}
+
+// GoodPassword says whether a new password is allowed.
+func GoodPassword(password string) bool {
+	n := utf8.RuneCountInString(password)
+	return n >= minPassword && n <= maxPassword
+}
+
+// CreateUser adds an account whose details have been checked, and returns its ID.
+// The password can be empty: then there is none.
+func CreateUser(ctx context.Context, tx pgx.Tx, email, name, password string, role Role) (id int64, err error) {
+	hash := ""
+	if password != "" {
+		hash = hashPassword(password)
+	}
+	err = tx.QueryRow(ctx, `INSERT INTO users (email, display_name, password_hash, role)
+		VALUES ($1, $2, $3, $4) RETURNING user_id`, email, name, hash, role).Scan(&id)
+	return id, EmailTaken(err)
+}
+
+// EmailTaken returns ErrEmailTaken if that is why saving an account failed, and
+// err otherwise.
+func EmailTaken(err error) error {
 	var pg *pgconn.PgError
 	if errors.As(err, &pg) && pg.ConstraintName == "users_email" {
-		return 0, ErrEmailTaken
+		return ErrEmailTaken
 	}
-	return id, err
+	return err
 }
 
 // Secrets have 130 random bits or more, so a fast hash is enough for them.

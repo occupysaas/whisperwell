@@ -101,7 +101,7 @@ var secrets = map[string]*regexp.Regexp{
 }
 
 // sets are lists whose order means nothing.
-var sets = []string{"allowed_methods"}
+var sets = []string{"allowed_methods", "members"}
 
 // ours are fields that only Whisperwell has.
 var ours = []string{"whisperwell_version"}
@@ -199,6 +199,13 @@ func (c cleaner) number(at string, value json.Number) (any, error) {
 		path, _, _ := strings.Cut(rest, " ")
 		kind, ok = created[method+" "+path]
 	}
+	if at == "max_message_id" {
+		// Someone's newest message. Cases about other things don't name it.
+		if value.String() == "-1" {
+			return "no message", nil
+		}
+		return "a message", nil
+	}
 	last := strings.TrimSuffix(at[strings.LastIndex(at, ".")+1:], "[]")
 	if !ok && !slices.Contains(counters, at) && (last == "id" || last == "ids" || strings.HasSuffix(last, "_id") || strings.HasSuffix(last, "_ids")) {
 		return nil, fmt.Errorf("%s looks like an identifier. Add it to a table in clean.go", at)
@@ -252,9 +259,19 @@ func (c cleaner) text(at, value string) (any, error) {
 		}
 		return "realm", nil
 	}
+	if last := at[strings.LastIndex(at, ".")+1:]; last == "date_joined" {
+		// About people it's text, in whole minutes.
+		joined, err := time.Parse("2006-01-02T15:04-07:00", value)
+		if err != nil || joined.After(c.ended) || joined.Before(c.began.Add(-366*24*time.Hour)) {
+			return nil, fmt.Errorf("%s: %q isn't a time in minutes within its limits", at, value)
+		}
+		return "time in minutes", nil
+	}
 	value = strings.ReplaceAll(value, c.org.URL, "site")
 	_, host, _ := strings.Cut(c.org.URL, "://")
 	value = strings.ReplaceAll(value, host, "site-name")
+	name, _, _ := strings.Cut(host, ":")
+	value = strings.ReplaceAll(value, "@"+name, "@site-name") // an address has no port
 	value = picture.ReplaceAllString(value, "$1$3(secret)$2")
 	var err error
 	named := func(pattern *regexp.Regexp, kind string) {

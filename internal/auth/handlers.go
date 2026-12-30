@@ -33,8 +33,8 @@ func (s *Service) session(w http.ResponseWriter, r *http.Request, u User) error 
 	if err != nil {
 		return err
 	}
-	user, email := u.API(u), s.Mail != nil
-	httpapi.JSON(w, http.StatusOK, api.Session{SignedIn: true, Administrator: u.Administrator, User: &user, Language: &language, Email: &email})
+	user, role, email := u.API(u), int(u.Role), s.Mail != nil
+	httpapi.JSON(w, http.StatusOK, api.Session{SignedIn: true, Administrator: u.Administrator(), Role: &role, User: &user, Language: &language, Email: &email})
 	return nil
 }
 

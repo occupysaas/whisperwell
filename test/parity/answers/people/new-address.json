@@ -1,0 +1,146 @@
+{
+  "steps": [
+    {
+      "request": "PATCH /api/v1/users/{Noam} as Ada",
+      "values": {
+        "new_email": "new@example.com"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "User not authorized to change user emails",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/{Noam} as Mei",
+      "values": {
+        "new_email": "new@example.com"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Insufficient permission",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/{Noam} as Ines",
+      "values": {
+        "new_email": "new"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid new email address.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/{Noam} as Ines",
+      "values": {
+        "new_email": ""
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid new email address.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/{Noam} as Ines",
+      "values": {
+        "new_email": "mei@example.com"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "New email value error: Already has an account.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/{Noam} as Ines",
+      "values": {
+        "new_email": "MEI@example.com"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "New email value error: Already has an account.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/{Noam} as Ines",
+      "values": {
+        "new_email": "dora@example.com"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "New email value error: Account has been deactivated.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/{Noam} as Ines",
+      "values": {
+        "new_email": "new@example.com"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/{Noam} as Ines",
+      "values": {
+        "new_email": "new@example.com"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/{Noam} as Ines",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "user": {
+          "avatar_url": "/user_avatars/(secret).png",
+          "avatar_version": 1,
+          "date_joined": "time in minutes",
+          "delivery_email": "new@example.com",
+          "email": "user(Noam)@site-name",
+          "full_name": "Noam Levy",
+          "is_active": true,
+          "is_admin": false,
+          "is_bot": false,
+          "is_guest": false,
+          "is_imported_stub": false,
+          "is_owner": false,
+          "role": 400,
+          "timezone": "",
+          "user_id": "person Noam"
+        }
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/{Ada} as Ines",
+      "values": {
+        "new_email": "other@example.com"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    }
+  ]
+}

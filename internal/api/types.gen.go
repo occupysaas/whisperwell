@@ -3996,12 +3996,6 @@ func (e MuteTopicFormdataBodyOp) Valid() bool {
 	}
 }
 
-// AccountChange defines model for AccountChange.
-type AccountChange struct {
-	Active        *bool `json:"active,omitempty"`
-	Administrator *bool `json:"administrator,omitempty"`
-}
-
 // AccountDomain defines model for AccountDomain.
 type AccountDomain struct {
 	Domain   string `json:"domain"`
@@ -7444,9 +7438,11 @@ type InvalidMessageError struct {
 
 // Invitation defines model for Invitation.
 type Invitation struct {
-	Administrator bool   `json:"administrator"`
-	Email         string `json:"email"`
-	Name          string `json:"name"`
+	Email string `json:"email"`
+	Name  string `json:"name"`
+
+	// Role 100 owner, 200 administrator, 300 moderator, 400 member, 600 guest. The numbers are Zulip's. 400 if it's left out. Only an owner can add an owner.
+	Role *int `json:"role,omitempty"`
 }
 
 // InvitationFailedError defines model for InvitationFailedError.
@@ -7744,9 +7740,12 @@ type PeoplePage struct {
 
 // Person defines model for Person.
 type Person struct {
-	Administrator bool `json:"administrator"`
-	OidcLinked    bool `json:"oidcLinked"`
-	User          User `json:"user"`
+	// Providers The names of the sign-in providers that the account is linked to.
+	Providers []string `json:"providers"`
+
+	// Role 100 owner, 200 administrator, 300 moderator, 400 member, 600 guest. The numbers are Zulip's.
+	Role int  `json:"role"`
+	User User `json:"user"`
 }
 
 // Principals defines model for Principals.
@@ -8947,8 +8946,11 @@ type Session struct {
 
 	// Language The language of emails to this person. Empty until it is set.
 	Language *string `json:"language,omitempty"`
-	SignedIn bool    `json:"signedIn"`
-	User     *User   `json:"user,omitempty"`
+
+	// Role 100 owner, 200 administrator, 300 moderator, 400 member, 600 guest. The numbers are Zulip's.
+	Role     *int  `json:"role,omitempty"`
+	SignedIn bool  `json:"signedIn"`
+	User     *User `json:"user,omitempty"`
 }
 
 // SetTypingStatusForMessageEditResponse defines model for SetTypingStatusForMessageEditResponse.
@@ -11641,6 +11643,9 @@ type ListPeopleParams struct {
 	Query      *string `form:"query,omitempty" json:"query,omitempty"`
 	StartAt    *int    `form:"startAt,omitempty" json:"startAt,omitempty"`
 	MaxResults *int    `form:"maxResults,omitempty" json:"maxResults,omitempty"`
+
+	// Active Only active people, or only deactivated ones.
+	Active *bool `form:"active,omitempty" json:"active,omitempty"`
 }
 
 // GetChannelFoldersFormdataRequestBody defines body for GetChannelFolders for application/x-www-form-urlencoded ContentType.
@@ -11849,9 +11854,6 @@ type ForgottenPasswordJSONRequestBody = ForgottenPassword
 
 // InvitePersonJSONRequestBody defines body for InvitePerson for application/json ContentType.
 type InvitePersonJSONRequestBody = Invitation
-
-// ChangeAccountJSONRequestBody defines body for ChangeAccount for application/json ContentType.
-type ChangeAccountJSONRequestBody = AccountChange
 
 // SignInJSONRequestBody defines body for SignIn for application/json ContentType.
 type SignInJSONRequestBody = SignInDetails

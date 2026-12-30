@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"regexp"
 	"slices"
 	"strings"
 )
@@ -133,12 +134,15 @@ func compare(at string, a, b any, found func(at string, a, b any)) {
 	}
 }
 
+// index is a place in a list. In differences.json, [] means any of them.
+var index = regexp.MustCompile(`\[\d+\]`)
+
 // Unwanted leaves out the differences that are in the list. used counts how
 // often each of them was found.
 func Unwanted(found, wanted []Difference, used map[int]int) []Difference {
 	return slices.DeleteFunc(found, func(d Difference) bool {
 		for i, w := range wanted {
-			if (w.Case == "any" || w.Case == d.Case) && (w.Request == "any" || w.Request == d.Request) && w.At == d.At && text(w.Zulip) == text(d.Zulip) && text(w.Ours) == text(d.Ours) {
+			if (w.Case == "any" || w.Case == d.Case) && (w.Request == "any" || w.Request == d.Request) && (w.At == d.At || w.At == index.ReplaceAllString(d.At, "[]")) && text(w.Zulip) == text(d.Zulip) && text(w.Ours) == text(d.Ours) {
 				used[i]++
 				return true
 			}

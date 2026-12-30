@@ -3,8 +3,10 @@ import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { api, type Schemas } from '../api/client'
+import { zulip, ZulipError } from '../api/zulip'
 import { catchFocus, focusError } from '../app/focus'
 import { personByEmail } from '../people/invitation'
+import { roleName, roles } from '../people/roles'
 import SendEmail from '../people/SendEmail.vue'
 import { useSessionStore } from '../stores/session'
 import AppButton from '../ui/AppButton.vue'
@@ -19,7 +21,7 @@ import SelectInput from '../ui/SelectInput.vue'
 import TextInput from '../ui/TextInput.vue'
 
 type Person = Schemas['Person']
-type Action = 'people.add' | 'people.activate' | 'people.deactivate' | 'people.promote' | 'people.demote' | 'people.reset' | 'people.invite' | 'oidc.remove'
+type Action = 'people.add' | 'people.activate' | 'people.deactivate' | 'people.changeRole' | 'people.reset' | 'people.invite' | 'oidc.remove'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -27,6 +29,7 @@ const session = useSessionStore()
 const path = '/whisperwell/1/people'
 const size = 25
 const query = ref('')
+const shown = ref('active')
 const start = ref(0)
 const found = ref<Schemas['PeoplePage']>()
 const loading = ref(false)
@@ -50,7 +53,7 @@ async function load() {
   failed.value = false
   loading.value = true
   try {
-    const { data } = await api.GET(path, { params: { query: { query: query.value, startAt: start.value, maxResults: size } } })
+    const { data } = await api.GET(path, { params: { query: { query: query.value, active: shown.value === 'all' ? undefined : shown.value === 'active', startAt: start.value, maxResults: size } } })
     // A row offers a password link or an invitation, so it waits to know which.
     await passwordsRead
     if (mine !== latest) return
@@ -62,7 +65,7 @@ async function load() {
   if (mine === latest) loading.value = false
 }
 watch(start, load, { immediate: true })
-watch(query, (_, __, cleanup) => {
+watch([query, shown], (_, __, cleanup) => {
   const timer = setTimeout(() => {
     if (start.value) start.value = 0
     else void load()
@@ -73,24 +76,28 @@ watch(query, (_, __, cleanup) => {
 const open = ref(false)
 const name = ref('')
 const email = ref('')
-const level = ref('user')
+const role = ref(String(roles.member))
 const link = ref('')
 const address = computed(() => chosen.value?.user.emailAddress ?? email.value)
 const busy = ref(false)
 const error = ref('')
 const chosen = ref<Person>()
 const action = ref<Action>('people.add')
-const dirty = computed(() => action.value === 'people.add' && !link.value && !!(name.value || email.value || level.value !== 'user'))
+const roleChanged = computed(() => !!chosen.value && Number(role.value) !== chosen.value.role)
+const dirty = computed(() => action.value === 'people.changeRole' ? roleChanged.value : action.value === 'people.add' && !link.value && !!(name.value || email.value || role.value !== String(roles.member)))
 
 // Without passwords the account is all that someone needs. An invitation takes the link's place.
 const offer = computed<Action>(() => (!passwords.value && session.email ? 'people.invite' : 'people.reset'))
 /** The account that the dialog offers to invite. */
 const invited = computed(() => (action.value === 'people.invite' ? chosen.value?.user.userId : undefined))
-const actions = (p: Person): Action[] => [
+// Only owners change owners, and make others one.
+const roleOptions = computed(() => Object.values(roles).filter((r) => session.owner || r !== roles.owner).map((r) => ({ value: String(r), label: t(roleName(r)) })))
+const becomesOwner = computed(() => action.value === 'people.changeRole' && roleChanged.value && Number(role.value) === roles.owner)
+const actions = (p: Person): Action[] => p.role === roles.owner && !session.owner ? [] : [
   p.user.active ? 'people.deactivate' : 'people.activate',
-  p.administrator ? 'people.demote' : 'people.promote',
+  'people.changeRole',
   ...(p.user.active ? [offer.value] : []),
-  ...(p.oidcLinked && p.user.userId !== session.user?.userId ? ['oidc.remove' as const] : []),
+  ...(p.providers.length && p.user.userId !== session.user?.userId ? ['oidc.remove' as const] : []),
 ]
 
 function begin(key: Action, person?: Person) {
@@ -98,7 +105,7 @@ function begin(key: Action, person?: Person) {
   action.value = key
   chosen.value = person
   name.value = email.value = link.value = error.value = ''
-  level.value = 'user'
+  role.value = String(person?.role ?? roles.member)
   open.value = true
 }
 
@@ -117,6 +124,12 @@ async function offerInvitation() {
   document.querySelector<HTMLElement>('[data-invitation]')?.focus()
 }
 
+/** Changes someone in place, so the list stays and the button keeps the focus.
+ * The list may have been read again while the dialog was open. */
+function change(person: Person, now: Partial<Person>) {
+  Object.assign(found.value?.values.find((p) => p.user.userId === person.user.userId) ?? person, now)
+}
+
 async function submit() {
   if (busy.value) return
   const person = chosen.value
@@ -132,7 +145,7 @@ async function submit() {
     if (!person || action.value === 'people.reset') {
       const { data, response } = person
         ? await api.POST('/whisperwell/1/people/{userId}/link', { params })
-        : await api.POST(path, { body: { name: name.value, email: email.value, administrator: level.value === 'admin' } })
+        : await api.POST(path, { body: { name: name.value, email: email.value, role: Number(role.value) } })
       if (data) {
         if (!person) void load()
         if (!open.value) return
@@ -145,28 +158,24 @@ async function submit() {
     } else if (action.value === 'oidc.remove') {
       const { response } = await api.DELETE('/whisperwell/1/people/{userId}/oidc-link', { params })
       if (response.ok || response.status === 404) {
-        person.oidcLinked = false
+        change(person, { providers: [] })
         open.value = false
         void catchFocus(() => document.getElementById('person-' + userId))
       } else error.value = 'error.save'
     } else {
-      const body = ['people.activate', 'people.deactivate'].includes(action.value)
-        ? { active: !person.user.active }
-        : { administrator: !person.administrator }
-      const { response } = await api.PUT('/whisperwell/1/people/{userId}', { params, body })
-      if (response.ok) {
-        open.value = false
-        // Changed in place, so the list stays and the button keeps the focus.
-        if (body.active !== undefined) person.user = { ...person.user, active: body.active }
-        else person.administrator = !!body.administrator
-        if (session.user?.userId === userId) {
-          await session.load()
-          if (!session.administrator) await router.replace('/')
-        }
-      } else error.value = response.status === 400 ? 'people.last' : 'error.save'
+      const path = { user_id: userId }
+      if (action.value === 'people.changeRole') await zulip('patch', '/users/{user_id}', { path, values: { role: Number(role.value) } })
+      else if (action.value === 'people.deactivate') await zulip('delete', '/users/{user_id}', { path })
+      else await zulip('post', '/users/{user_id}/reactivate', { path })
+      open.value = false
+      change(person, action.value === 'people.changeRole' ? { role: Number(role.value) } : { user: { ...person.user, active: action.value === 'people.activate' } })
+      if (session.user?.userId === userId) {
+        await session.load()
+        if (!session.administrator) await router.replace('/')
+      }
     }
-  } catch {
-    error.value = 'error.save'
+  } catch (e) {
+    error.value = person?.role === roles.owner && e instanceof ZulipError && e.status === 400 ? 'people.lastOwner' : 'error.save'
   } finally {
     busy.value = false
   }
@@ -178,6 +187,7 @@ const fieldErrors = ['people.nameError', 'people.emailError']
 <template>
   <FormRow>
     <FormField :label="t('people.find')"><TextInput v-model="query" type="search" dir="auto" /></FormField>
+    <FormField :label="t('people.show')"><SelectInput v-model="shown" :options="[{ value: 'active', label: t('people.active') }, { value: 'inactive', label: t('people.inactive') }, { value: 'all', label: t('people.all') }]" /></FormField>
     <FormActions><AppButton variant="primary" @click="begin('people.add')">{{ t('people.add') }}</AppButton></FormActions>
   </FormRow>
   <EmptyState v-if="failed" :title="t('error.title')" :text="t('error.text')"><AppButton @click="load">{{ t('error.retry') }}</AppButton></EmptyState>
@@ -186,7 +196,7 @@ const fieldErrors = ['people.nameError', 'people.emailError']
   <ul v-else>
     <li v-for="p in found.values" :key="p.user.userId" class="flex flex-wrap items-center gap-2 border-t border-hair py-3 wrap-anywhere">
       <div class="min-w-0 grow basis-64">
-        <p class="font-bold"><bdi :id="`person-${p.user.userId}`" tabindex="-1">{{ p.user.displayName }}</bdi> · {{ t(p.administrator ? 'people.admin' : 'people.user') }}<template v-if="!p.user.active"> · {{ t('people.inactive') }}</template></p>
+        <p class="font-bold"><bdi :id="`person-${p.user.userId}`" tabindex="-1">{{ p.user.displayName }}</bdi> · {{ t(roleName(p.role)) }}<template v-if="!p.user.active"> · {{ t('people.inactive') }}</template></p>
         <p class="text-muted"><bdi :id="`email-${p.user.userId}`">{{ p.user.emailAddress }}</bdi></p>
       </div>
       <AppButton v-for="(key, n) in actions(p)" :key="n" :aria-describedby="`person-${p.user.userId} email-${p.user.userId}`" @click="begin(key, p)">{{ t(key) }}</AppButton>
@@ -208,8 +218,13 @@ const fieldErrors = ['people.nameError', 'people.emailError']
       <template v-else>
         <FormField :label="t('field.name')" :error="error === 'people.nameError' ? t(error) : ''"><TextInput v-model="name" dir="auto" autocomplete="off" /></FormField>
         <FormField :label="t('signIn.email')" :error="error === 'people.emailError' ? t(error) : ''"><TextInput v-model="email" type="email" dir="ltr" autocomplete="off" /></FormField>
-        <FormField :label="t('people.level')"><SelectInput v-model="level" :options="[{ value: 'user', label: t('people.user') }, { value: 'admin', label: t('people.admin') }]" /></FormField>
       </template>
+      <FormField v-if="!chosen || action === 'people.changeRole'" :class="{ 'mt-3': chosen }" :label="t('people.role')"><SelectInput v-model="role" :options="roleOptions" /></FormField>
+      <div v-if="becomesOwner && chosen" class="mt-3 grid gap-3 wrap-anywhere">
+        <p>{{ t('people.ownerWarning') }}</p>
+        <p v-if="chosen.providers.length">{{ t('people.linkedTo') }} <bdi class="font-bold">{{ chosen.providers.join(', ') }}</bdi></p>
+        <p v-else>{{ t('people.notLinked') }}</p>
+      </div>
       <p v-if="action === 'oidc.remove'" class="mt-3">{{ t('oidc.adminWarning') }}</p>
       <p role="alert" class="text-accent">{{ error && !fieldErrors.includes(error) ? t(error) : '' }}</p>
     </form>

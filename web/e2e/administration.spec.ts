@@ -71,11 +71,43 @@ test('add a person, put them in a group and take them out', async ({ page }) => 
   await expect(members.getByText('Nobody is in this group yet')).toBeVisible()
 })
 
+test('an owner changes roles and deactivates someone', async ({ page }) => {
+  const id = unique()
+  await open(page, '/')
+  const made = await page.request.post('/whisperwell/1/people', { data: { name: `Bo ${id}`, email: `bo-${id}@example.com` } })
+  expect(made.ok()).toBe(true)
+  await open(page, '/administration/people')
+  await page.getByLabel('Find by name or email').fill(id)
+  const row = page.getByRole('tabpanel').getByRole('listitem').filter({ hasText: `Bo ${id}` })
+  await expect(row).toContainText('· Member')
+
+  await row.getByRole('button', { name: 'Change role' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Change role' })
+  await dialog.getByLabel('Role').selectOption({ label: 'Owner' })
+  await expect(dialog.getByText('This ends their password, sessions and API keys.')).toBeVisible()
+  await expect(dialog.getByText('This account isn’t linked to a sign-in provider.')).toBeVisible()
+  await checkPage(page)
+  await dialog.getByLabel('Role').selectOption({ label: 'Moderator' })
+  await expect(dialog.getByText('This ends their password')).toHaveCount(0)
+  await dialog.getByRole('button', { name: 'Change role' }).click()
+  await expect(dialog).toHaveCount(0)
+  await expect(row).toContainText('· Moderator')
+
+  await row.getByRole('button', { name: 'Deactivate' }).click()
+  await page.getByRole('dialog', { name: 'Deactivate' }).getByRole('button', { name: 'Deactivate' }).click()
+  await expect(row).toContainText('· Inactive')
+  await page.getByLabel('Show').selectOption({ label: 'Inactive' })
+  await expect(row).toBeVisible()
+  await page.getByLabel('Show').selectOption({ label: 'Active' })
+  await expect(row).toHaveCount(0)
+  await checkPage(page)
+})
+
 test('long lists have pages', async ({ page }) => {
   const id = unique()
   await open(page, '/')
   for (let n = 0; n < 27; n++) {
-    const reply = await page.request.post('/whisperwell/1/people', { data: { name: `Pager ${id} ${String(n).padStart(2, '0')}`, email: `pager-${id}-${n}@example.com`, administrator: false } })
+    const reply = await page.request.post('/whisperwell/1/people', { data: { name: `Pager ${id} ${String(n).padStart(2, '0')}`, email: `pager-${id}-${n}@example.com` } })
     expect(reply.ok()).toBe(true)
   }
   await open(page, '/administration/people')

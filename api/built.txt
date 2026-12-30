@@ -1,2 +1,12 @@
 # Zulip's operations that work, one ID on each line. Each roadmap item adds its own.
 get-server-settings
+create-user
+deactivate-own-user
+deactivate-user
+get-own-user
+get-user
+get-user-by-email
+get-users
+reactivate-user
+update-user
+update-user-by-email

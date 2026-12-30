@@ -20,6 +20,16 @@ answers differently on purpose. Each roadmap item adds its own differences.
 | `WWW-Authenticate` | `realm="zulip"` | `realm="whisperwell"` | Zulip's name isn't our brand |
 | A wrong method | JSON that is sent as HTML, or nothing | JSON, sent as JSON | A program can always read the answer |
 | A value that the server settings don't know | Says nothing | Named in `ignored_parameters_unsupported` | As for every other operation |
+| Making someone an owner | They keep their password, sessions and keys | Becoming an owner ends the account's password, password links, sessions and keys | An administrator may have got into the account before, for example with a password link |
+| The last owner | Only counts owners | Counts those who can sign in: with a password while they are on, or through a provider that is set up | An owner who can't sign in can't help anybody |
+| An owner's email address, and bringing an owner back | An administrator can change it with the permission, and bring them back | Only an owner can | Whoever has the address can get into the account |
+| `avatar_url` | A picture that is made for each person | `/avatar.png` for everyone, until U3 | Not built yet |
+| `max_message_id` | The newest message | Always -1, until M2 | There are no messages yet |
+| Email addresses with capitals | Kept as they were typed | Saved in small letters | One address belongs to one account |
+| "The password is too weak." | A guess of how hard it is to find, from 6 characters | Fewer than 12 or more than 128 characters | The rule of the rest of the server |
+| Deactivating someone and deleting their messages or profile at the same time | Does it | Refused, until M6 | Leaving it out silently would look as if it was done |
+| Deactivating someone with an email to them, when email isn't set up | The email is lost | Refused | The administrator would think that it was sent |
+| Several missing values | Names the first in Zulip's order | Names the first in the alphabet | It only decides which one is named first |
 
 [parity.md](parity.md) shows the comparison with a real Zulip. `test/parity/differences.json` lists each
 place where an answer may differ.

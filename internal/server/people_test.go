@@ -13,13 +13,11 @@ func TestPeople(t *testing.T) {
 	t.Parallel()
 	s, ada, mei, _, _ := newPeopleSite(t)
 	account := peoplePath + "/" + s.mei
-	for _, op := range [][2]string{{"GET", peoplePath}, {"POST", peoplePath}, {"PUT", account}, {"POST", account + "/link"}} {
+	for _, op := range [][2]string{{"GET", peoplePath}, {"POST", peoplePath}, {"POST", account + "/link"}} {
 		mei.want(403, op[0], op[1], "{}")
 	}
 	ada.want(400, "POST", peoplePath, `{"name":"Ada","email":"bad"}`)
 	ada.want(400, "POST", peoplePath, `{"name":"Ada","email":"ADA@example.com"}`)
-	ada.want(400, "PUT", account, "{}")
-	ada.want(404, "PUT", peoplePath+"/missing", `{"active":false}`)
 	page := ada.want(200, "GET", peoplePath+"?startAt=1&maxResults=1", "")
 	equal(t, "page", page.at("values", 0, "user", "userId"), s.mei)
 	equal(t, "total", page.at("total"), 3.0)
@@ -28,10 +26,14 @@ func TestPeople(t *testing.T) {
 	ada.want(400, "GET", peoplePath+"?startAt=-1", "")
 	token := mei.want(201, "POST", "/whisperwell/1/tokens", `{"name":"Demo"}`).at("token").(string)
 	script := s.withToken("mei@example.com", token)
-	ada.want(204, "PUT", account, `{"active":false}`)
+	ada.zulip(200, "DELETE", "/users/"+s.mei, "")
+	equal(t, "deactivated", ada.want(200, "GET", peoplePath+"?active=false", "").at("total"), 1.0)
+	equal(t, "active", ada.want(200, "GET", peoplePath+"?active=true", "").at("total"), 2.0)
+	ada.want(400, "GET", peoplePath+"?active=perhaps", "")
 	equal(t, "inactive", ada.want(200, "GET", peoplePath+"?query=MEI", "").at("values", 0, "user", "active"), false)
 	ada.want(404, "POST", account+"/link", "")
-	ada.want(204, "PUT", account, `{"active":true,"administrator":true}`)
+	ada.zulip(200, "POST", "/users/"+s.mei+"/reactivate", "")
+	ada.zulip(200, "PATCH", "/users/"+s.mei, "role=200")
 	for _, c := range []*client{mei, script} {
 		c.want(401, "GET", "/whisperwell/1/me", "")
 	}
@@ -45,7 +47,7 @@ func TestPasswordLinks(t *testing.T) {
 	reset := func(status int, token, value string) {
 		s.anonymous().want(status, "POST", passwordPath, fmt.Sprintf(`{"token":%q,"password":%q}`, token, value))
 	}
-	token := ada.want(200, "POST", peoplePath, `{"name":"Noam Levy","email":"noam@example.com","administrator":false}`).at("token").(string)
+	token := ada.want(200, "POST", peoplePath, `{"name":"Noam Levy","email":"noam@example.com"}`).at("token").(string)
 	reset(400, token, strings.Repeat("a", 11))
 	reset(400, token, strings.Repeat("a", 129))
 	reset(204, token, password)
@@ -82,27 +84,4 @@ func TestPasswordLinks(t *testing.T) {
 	reset(400, old, password)
 	mei.want(200, "GET", "/whisperwell/1/me", "")
 	other.want(401, "GET", "/whisperwell/1/me", "")
-}
-
-func TestLastAdministrator(t *testing.T) {
-	t.Parallel()
-	s := newSite(t)
-	ada, mei := s.signIn("ada@example.com"), s.signIn("mei@example.com")
-	ada.want(400, "PUT", peoplePath+"/"+s.ada, `{"active":false}`)
-	ada.want(400, "PUT", peoplePath+"/"+s.ada, `{"administrator":false}`)
-	ada.want(204, "PUT", peoplePath+"/"+s.mei, `{"administrator":true}`)
-	results := make(chan int, 2)
-	change := func(c *client, id, body string) {
-		status, err := c.send("PUT", peoplePath+"/"+id, body)
-		if err != nil {
-			t.Error(err)
-		}
-		results <- status
-	}
-	go change(ada, s.ada, `{"administrator":false}`)
-	go change(mei, s.mei, `{"active":false}`)
-	a, b := <-results, <-results
-	if !(a == 204 && b == 400 || a == 400 && b == 204) {
-		t.Fatalf("got %d and %d, want one success and one refusal", a, b)
-	}
 }

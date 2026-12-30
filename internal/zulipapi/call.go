@@ -18,6 +18,7 @@ import (
 	"mime/multipart"
 	"net/http"
 	"net/url"
+	"reflect"
 	"slices"
 	"strconv"
 	"strings"
@@ -259,8 +260,15 @@ func typeError(wrong *json.UnmarshalTypeError) error {
 	name, rest, inside := strings.Cut(wrong.Field, ".")
 	if inside {
 		for part := range strings.SplitSeq(rest, ".") {
-			name += fmt.Sprintf("[%q]", part)
+			if _, err := strconv.Atoi(part); err == nil {
+				name += "[" + part + "]"
+			} else {
+				name += fmt.Sprintf("[%q]", part)
+			}
 		}
+	}
+	if strings.HasSuffix(name, "]") && wrong.Type.Kind() == reflect.Int64 && !strings.HasPrefix(wrong.Value, "number ") {
+		return Fail(name + " is not an integer")
 	}
 	if strings.HasPrefix(wrong.Value, "number ") {
 		if n, err := strconv.ParseFloat(strings.TrimPrefix(wrong.Value, "number "), 64); err == nil && math.Abs(n) > math.MaxInt32 && n == math.Trunc(n) {

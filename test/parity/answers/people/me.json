@@ -1,0 +1,104 @@
+{
+  "steps": [
+    {
+      "request": "GET /api/v1/users/me as Ada",
+      "status": 200,
+      "body": {
+        "avatar_url": "/user_avatars/(secret).png",
+        "avatar_version": 1,
+        "date_joined": "time in minutes",
+        "delivery_email": "ada@example.com",
+        "email": "user(Ada)@site-name",
+        "full_name": "Ada Bello",
+        "is_active": true,
+        "is_admin": true,
+        "is_bot": false,
+        "is_guest": false,
+        "is_imported_stub": false,
+        "is_owner": true,
+        "max_message_id": "a message",
+        "msg": "",
+        "profile_data": {},
+        "result": "success",
+        "role": 100,
+        "timezone": "",
+        "user_id": "person Ada"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/me as Ines",
+      "status": 200,
+      "body": {
+        "avatar_url": "/user_avatars/(secret).png",
+        "avatar_version": 1,
+        "date_joined": "time in minutes",
+        "delivery_email": "ines@example.com",
+        "email": "user(Ines)@site-name",
+        "full_name": "Ines Prado",
+        "is_active": true,
+        "is_admin": true,
+        "is_bot": false,
+        "is_guest": false,
+        "is_imported_stub": false,
+        "is_owner": false,
+        "max_message_id": "a message",
+        "msg": "",
+        "profile_data": {},
+        "result": "success",
+        "role": 200,
+        "timezone": "",
+        "user_id": "person Ines"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/me as Mei",
+      "status": 200,
+      "body": {
+        "avatar_url": "/user_avatars/(secret).png",
+        "avatar_version": 1,
+        "date_joined": "time in minutes",
+        "delivery_email": "mei@example.com",
+        "email": "user(Mei)@site-name",
+        "full_name": "Mei Tanaka",
+        "is_active": true,
+        "is_admin": false,
+        "is_bot": false,
+        "is_guest": false,
+        "is_imported_stub": false,
+        "is_owner": false,
+        "max_message_id": "a message",
+        "msg": "",
+        "profile_data": {},
+        "result": "success",
+        "role": 400,
+        "timezone": "",
+        "user_id": "person Mei"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/me as Gus",
+      "status": 200,
+      "body": {
+        "avatar_url": "/user_avatars/(secret).png",
+        "avatar_version": 1,
+        "date_joined": "time in minutes",
+        "delivery_email": "gus@example.com",
+        "email": "user(Gus)@site-name",
+        "full_name": "Gus Okafor",
+        "is_active": true,
+        "is_admin": false,
+        "is_bot": false,
+        "is_guest": true,
+        "is_imported_stub": false,
+        "is_owner": false,
+        "max_message_id": "a message",
+        "msg": "",
+        "profile_data": {},
+        "result": "success",
+        "role": 600,
+        "timezone": "",
+        "user_id": "person Gus"
+      }
+    }
+  ]
+}

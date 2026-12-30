@@ -126,9 +126,11 @@ all groups, and everyone, guests included, sees everyone.
 
 ## People
 
-- **Everyone sees everyone's email address**, guests included, which is Zulip's default. Today only
-  administrators do. U3 adds the personal setting that hides it. The column for
-  it comes now.
+- **Only administrators see email addresses**, as today, and people their own. The approved design said that everyone, guests
+  included, sees them because that is Zulip's default. **That was wrong:** the comparison with a real Zulip showed it, and
+  `zerver/actions/create_realm.py` has the rule. Everyone sees them only in organizations of the type "business", and in most others only
+  administrators do. So the build keeps the careful one until the maintainer decides. U3 adds the personal setting. The column for
+  it comes now, and the operations already follow it. Others see `user5@` and the site's name instead, as in Zulip.
 - **`avatar_url` is always an address on our server**, one picture for everyone
   until U3. Zulip leaves it empty for a program to work out an address at
   gravatar.com, which would tell another company who uses the server.
@@ -263,7 +265,8 @@ Each is a pull request of its own, so that it can be read. The last closes the i
 ## Decisions for the maintainer
 
 1. One organization per server, for good.
-2. Everyone, guests included, sees email addresses until U3, as in Zulip.
+2. ~~Everyone, guests included, sees email addresses until U3, as in Zulip.~~ Open again: Zulip shows them to administrators
+   only, except in organizations of the type "business". Built that way until the maintainer decides.
 3. An existing database gets one owner, and provider groups never make owners.
 4. Only someone who may manage a group can connect it to a provider.
 5. An invited person has no account until they accept.
