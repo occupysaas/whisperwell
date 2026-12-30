@@ -151,6 +151,26 @@ test('catches up after a break', async ({ page, context }) => {
   await expect(page.getByText('No connection. Trying again…')).toBeHidden()
 })
 
+test('starts again when its event queue is gone', async ({ page }) => {
+  await readAll()
+  let queue = ''
+  let missed = 0
+  await page.route('**/json/register', async (route) => {
+    // The second time, something is sent before the new queue begins.
+    if (queue) missed = await send('Between two queues')
+    const response = await route.fetch()
+    queue = (await response.json() as { queue_id: string }).queue_id
+    await route.fulfill({ response })
+  })
+  await read(page, plan())
+  await atEnd(page)
+  expect((await page.request.delete('/json/events', { form: { queue_id: queue } })).ok()).toBe(true)
+  await expect.poll(() => missed).toBeGreaterThan(0)
+  await expect(row(page, missed)).toBeInViewport()
+  const later = await send('And live again')
+  await expect(row(page, later)).toBeInViewport()
+})
+
 test('a channel shows its topics, and opens from the side and by old links', async ({ page }) => {
   await readAll()
   const other = await send('Something else', 'Lunch / dinner?')

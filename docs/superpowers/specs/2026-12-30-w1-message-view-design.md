@@ -65,4 +65,4 @@ The names of the channels that someone is in, as links. Without them nobody coul
 
 - **Without a browser:** grouping, days and lines; the window (adding, dropping, both ends); which messages belong to a view; the event queue with failures, a lost queue and repeated events; addresses.
 - **In a real browser against the real server,** with a few thousand messages: starts at the first unread; scrolling up and down through all of it finds each message once and in order; the message on the screen doesn't move by more than a pixel when older ones load, new ones arrive or the window changes; marking as read on the screen only; right to left; and the accessibility check.
-- **Speed** is measured by hand and written here, as tests that measure time fail by chance.
+- **Speed** is measured by hand, as tests that measure time fail by chance. On the development computer a conversation opens in 0.12 s, and scrolling through 1,200 messages keeps 60 frames a second. With the processor slowed down six times it's 0.7 s, and frames take up to 0.27 s while older messages load.
