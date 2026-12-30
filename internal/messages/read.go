@@ -332,6 +332,7 @@ type post struct {
 	sent                  int64
 	client                string
 	read                  bool // by its sender, when it was sent
+	mutedBy               []int64
 }
 
 // fetch returns these messages in the order of their numbers. The caller has made sure
@@ -341,7 +342,7 @@ func fetch(ctx context.Context, tx pgx.Tx, ids []int64) ([]post, error) {
 		return nil, nil
 	}
 	rows, err := tx.Query(ctx, `SELECT m.message_id, m.sender_id, u.display_name, u.email, u.email_visibility = 1, u.server_bot IS NOT NULL,
-			m.channel_id, c.name, m.conversation_id, coalesce(m.topic, ''), m.content, floor(extract(epoch FROM m.sent_at))::bigint, m.client, m.read_by_sender
+			m.channel_id, c.name, m.conversation_id, coalesce(m.topic, ''), m.content, floor(extract(epoch FROM m.sent_at))::bigint, m.client, m.read_by_sender, m.muted_by
 		FROM messages m JOIN users u ON u.user_id = m.sender_id LEFT JOIN channels c ON c.channel_id = m.channel_id
 		WHERE m.message_id = ANY($1) ORDER BY m.message_id`, ids)
 	if err != nil {
@@ -349,7 +350,7 @@ func fetch(ctx context.Context, tx pgx.Tx, ids []int64) ([]post, error) {
 	}
 	conversations := map[int64][]someone{}
 	all, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (p post, err error) {
-		err = row.Scan(&p.id, &p.sender.id, &p.sender.name, &p.sender.email, &p.sender.everyone, &p.server, &p.channel, &p.channelName, &p.conversation, &p.topic, &p.content, &p.sent, &p.client, &p.read)
+		err = row.Scan(&p.id, &p.sender.id, &p.sender.name, &p.sender.email, &p.sender.everyone, &p.server, &p.channel, &p.channelName, &p.conversation, &p.topic, &p.content, &p.sent, &p.client, &p.read, &p.mutedBy)
 		if p.conversation != nil {
 			conversations[*p.conversation] = nil
 		}

@@ -3,7 +3,7 @@
 Written by `api/extract.mjs`. Don't edit it: `api/built.txt` says what is built.
 
 Whisperwell follows the API of the Zulip version in [upstream.md](../upstream.md).
-61 of the 114 operations planned for 0.1.0 work. The others, and those left out,
+65 of the 114 operations planned for 0.1.0 work. The others, and those left out,
 answer 404 with the code `NOT_SUPPORTED`.
 
 ## Planned for 0.1.0
@@ -59,8 +59,8 @@ answer 404 with the code `NOT_SUPPORTED`.
 | `DELETE /users/me/subscriptions` | yes | M1 | `/api/v1` and `/json` |
 | `PATCH /users/me/subscriptions/muted_topics` | yes | M5 | `/api/v1` and `/json` |
 | `POST /user_topics` | yes | M5 | `/api/v1` and `/json` |
-| `POST /users/me/muted_users/{muted_user_id}` | not yet | U3 | `/api/v1` and `/json` |
-| `DELETE /users/me/muted_users/{muted_user_id}` | not yet | U3 | `/api/v1` and `/json` |
+| `POST /users/me/muted_users/{muted_user_id}` | yes | U3 | `/api/v1` and `/json` |
+| `DELETE /users/me/muted_users/{muted_user_id}` | yes | U3 | `/api/v1` and `/json` |
 | `GET /users/{user_id}/subscriptions/{stream_id}` | yes | M1 | `/api/v1` and `/json` |
 | `GET /users/{user_id}/channels` | yes | M1 | `/api/v1` and `/json` |
 | `POST /realm/emoji/{emoji_name}` | not yet | M8 | `/api/v1` and `/json` |
@@ -72,7 +72,7 @@ answer 404 with the code `NOT_SUPPORTED`.
 | `POST /realm/profile_fields` | not yet | U3 | `/api/v1` and `/json` |
 | `PATCH /realm/profile_fields/{field_id}` | not yet | U3 | `/api/v1` and `/json` |
 | `DELETE /realm/profile_fields/{field_id}` | not yet | U3 | `/api/v1` and `/json` |
-| `PATCH /realm/user_settings_defaults` | not yet | U3 | `/api/v1` and `/json` |
+| `PATCH /realm/user_settings_defaults` | yes | U3 | `/api/v1` and `/json` |
 | `POST /users/me/avatar` | not yet | U3 | `/api/v1` and `/json` |
 | `DELETE /users/me/avatar` | not yet | U3 | `/api/v1` and `/json` |
 | `POST /users/me/subscriptions/properties` | yes | M1 | `/api/v1` and `/json` |
@@ -99,7 +99,7 @@ answer 404 with the code `NOT_SUPPORTED`.
 | `POST /invites/{invite_id}/resend` | yes | U1 | `/api/v1` and `/json` |
 | `POST /register` | yes | M4, W1 | `/api/v1` and `/json` |
 | `GET /server_settings` | yes | F4 | `/api/v1` without signing in |
-| `PATCH /settings` | not yet | U3, W4 | `/api/v1` and `/json` |
+| `PATCH /settings` | yes | U3, W4 | `/api/v1` and `/json` |
 | `GET /streams/{stream_id}/members` | yes | M1 | `/api/v1` and `/json` |
 | `GET /streams` | yes | M1 | `/api/v1` and `/json` |
 | `GET /streams/{stream_id}` | yes | M1 | `/api/v1` and `/json` |
