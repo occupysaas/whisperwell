@@ -156,7 +156,7 @@ func (s *Service) copyInvitation(w http.ResponseWriter, r *http.Request, u User)
 
 var (
 	errInvitation = httpapi.Invalid(map[string]string{"token": "This invitation doesn't work any more."})
-	errHasAccount = httpapi.Fail(http.StatusConflict, "This address already has an account.")
+	errHasAccount = httpapi.Invalid(map[string]string{"email": "This address already has an account."})
 )
 
 // invited is someone with a secret that works.
@@ -235,7 +235,7 @@ func (s *Service) lookAtInvitation(w http.ResponseWriter, r *http.Request) error
 	if err != nil && (err != errNoPasswords || i.several) {
 		return err
 	}
-	if i.email == "" && s.Mail == nil {
+	if i.several && s.Mail == nil {
 		return errNoEmail
 	}
 	httpapi.JSON(w, http.StatusOK, api.JoinInvitation{Email: i.email, Name: i.name, Inviter: i.inviter, Passwords: err == nil, Several: i.several})
@@ -277,6 +277,9 @@ func (s *Service) join(w http.ResponseWriter, r *http.Request) error {
 		}
 		if i.email == "" {
 			return 0, 0, errInvitation // the address isn't confirmed
+		}
+		if i.several && s.Mail == nil {
+			return 0, 0, errNoEmail
 		}
 		id, err = accept(ctx, tx, i, name, body.Password)
 		return id, sessionLife, err
@@ -353,7 +356,11 @@ func (s *Service) sendConfirmation(ctx context.Context, invitation int64, email,
 	var m *mail.Message
 	err := pgx.BeginFunc(ctx, s.DB, func(tx pgx.Tx) error {
 		m = nil
-		// One at a time for each invitation, so that two requests can't both be the last.
+		// One at a time for each address and each invitation, so that two requests
+		// can't both be the first, or the last.
+		if _, err := tx.Exec(ctx, "SELECT pg_advisory_xact_lock(712407, hashtext(lower($1)))", email); err != nil {
+			return err
+		}
 		if _, err := tx.Exec(ctx, "SELECT FROM invitations WHERE invitation_id = $1 FOR UPDATE", invitation); err != nil {
 			return err
 		}
@@ -466,7 +473,9 @@ func invitedAccount(ctx context.Context, tx pgx.Tx, person *identity, hash []byt
 	if err != nil {
 		return 0, err
 	}
-	if i.role == Owner || i.role == Administrator {
+	// Someone whose own link stopped working while they were away doesn't get
+	// another invitation that they never saw.
+	if hash != nil || i.role == Owner || i.role == Administrator {
 		return 0, errUseLink
 	}
 	return accept(ctx, tx, i, accountName(person, i.name), "")

@@ -37,6 +37,7 @@ answers differently on purpose. Each roadmap item adds its own differences.
 | Invitations for owners | Administrators see them, with the link to a shared one | Only owners see, revoke, copy or send them again | An administrator could accept one in someone's place |
 | A link for several people that makes owners or administrators | Allowed | Refused | Anyone who gets hold of the link can use it |
 | A link for several people without email, or with passwords turned off | Is made | Refused, and one from before doesn't work | Nobody could show that an address is theirs |
+| `link_url` in the list of invitations | Every administrator gets it | Only someone who could give the role and all groups of the link; others see the invitation without it | They could give an account groups that they can't add people to |
 | Sending an invitation again | The same link | A new link, and the old one stops working | The server only keeps a hash of the secret, so nobody can read it from the database |
 | How many invitations | No limit on a server of one's own | 100 addresses at once, one email to an address in 5 minutes, and in 24 hours 100 emails for a member and 1,000 for an administrator | Nobody can use the server to flood someone |
 | Accepting an invitation whose inviter lost the right to make it | Works | Doesn't work | The inviter could no longer give the role or the groups |

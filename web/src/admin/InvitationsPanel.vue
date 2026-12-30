@@ -42,7 +42,9 @@ const shown = computed(() => list.value.slice(start.value, start.value + size))
 watch(query, () => { start.value = 0 })
 watch(() => list.value.length, (n) => { if (start.value >= n) start.value = Math.max(0, Math.floor((n - 1) / size) * size) })
 
+let latest = 0
 async function load() {
+  const mine = ++latest
   failed.value = false
   try {
     const { invites } = await zulip('get', '/invites', {})
@@ -51,9 +53,9 @@ async function load() {
       const { members } = await zulip('get', '/users', { values: { user_ids: ids } })
       for (const m of members ?? []) names.value[m.user_id!] = m.full_name ?? ''
     }
-    all.value = invites ?? []
+    if (mine === latest) all.value = invites ?? []
   } catch {
-    failed.value = true
+    if (mine === latest) failed.value = true
   }
 }
 async function loadChoices() {

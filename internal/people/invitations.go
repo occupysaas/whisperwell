@@ -355,12 +355,14 @@ func (s *Service) makeInvitationLink(c *zulipapi.Call) (any, error) {
 }
 
 // getInvitations lists what u can change: their own, and all for administrators.
-// Those for owners are only for owners.
+// Those for owners are only for owners. A link for several people is only for
+// someone who could give its role and all of its groups, as when copying it.
 func (s *Service) getInvitations(c *zulipapi.Call) (any, error) {
 	site := s.Auth.Origin(c.Request)
-	rows, err := s.DB.Query(c.Request.Context(), `SELECT invitation_id, several, coalesce(email::text, ''), role, invited_by, created_at, expires_at, notify, coalesce(token, '')
+	rows, err := s.DB.Query(c.Request.Context(), `SELECT invitation_id, several, coalesce(email::text, ''), role, invited_by, created_at, expires_at, notify,
+			CASE WHEN may_invite_as($4, role) AND NOT EXISTS (SELECT FROM unnest(groups) AS wanted WHERE NOT can_add_to_group($1, wanted)) THEN coalesce(token, '') ELSE '' END
 		FROM invitations WHERE status = 'open' AND (expires_at IS NULL OR expires_at > clock_timestamp())
-			AND ($2 OR invited_by = $1) AND (role <> 100 OR $3) ORDER BY several, invitation_id`, c.User.ID, c.User.Administrator(), c.User.Role == auth.Owner)
+			AND ($2 OR invited_by = $1) AND (role <> 100 OR $3) ORDER BY several, invitation_id`, c.User.ID, c.User.Administrator(), c.User.Role == auth.Owner, c.User.Role)
 	if err != nil {
 		return nil, err
 	}
@@ -378,9 +380,10 @@ func (s *Service) getInvitations(c *zulipapi.Call) (any, error) {
 		if ends != nil {
 			out["expiry_date"] = ends.Unix()
 		}
-		if several {
+		if several && token != "" {
 			out["link_url"] = auth.JoinLink(site, token)
-		} else {
+		}
+		if !several {
 			out["email"], out["notify_referrer_on_join"] = email, notify
 		}
 		return out, nil

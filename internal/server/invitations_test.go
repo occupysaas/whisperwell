@@ -1,6 +1,7 @@
 package server
 
 import (
+	"context"
 	"fmt"
 	"regexp"
 	"strings"
@@ -377,7 +378,18 @@ func TestLinkForSeveral(t *testing.T) {
 	kim := number(stranger.want(200, "GET", "/whisperwell/1/me", "").at("userId"))
 	equal(t, "role", s.one("SELECT role::text FROM users WHERE user_id = $1", kim), "600")
 	equal(t, "groups", s.groupsOf(kim), "Crew")
-	s.anonymous().want(409, "POST", joinPath, joining(confirmed, "Kim"))
+	// Its secret has ended, also after the address is free again.
+	s.anonymous().want(400, "POST", joinPath, joining(confirmed, "Kim"))
+	s.exec("UPDATE users SET email = 'kim@example.net' WHERE user_id = $1", kim)
+	s.anonymous().want(400, "POST", joinPath, joining(confirmed, "Kim"))
+
+	// Another administrator, who can't add people to the group, sees no link.
+	s.addUser("ines@example.com", "Ines Prado", auth.Administrator)
+	seen := s.signIn("ines@example.com").zulip(200, "GET", invites, "").at("invites", 0).(map[string]any)
+	equal(t, "seen", seen["is_multiuse"], true)
+	if link, ok := seen["link_url"]; ok {
+		t.Errorf("Ines sees %v", link)
+	}
 
 	// It works again for others, until it is revoked. Then unfinished ones end too.
 	address(204, token, "rosa@example.com")
@@ -387,6 +399,51 @@ func TestLinkForSeveral(t *testing.T) {
 	equal(t, "message", ada.zulip(400, "DELETE", make+"/"+id, "").at("msg"), "Invitation has already been revoked")
 	s.anonymous().want(400, "POST", joinPath, joining(rosa, "Rosa"))
 	s.anonymous().want(400, "POST", lookPath, holding(token))
+}
+
+// Two links send one email to an address, also at the same time. Turning email off
+// ends what is confirmed already.
+func TestConfirmingAnAddress(t *testing.T) {
+	t.Parallel()
+	s := newSite(t)
+	without := s.url
+	smtp, _ := withMail(s)
+	ada := s.signIn("ada@example.com")
+	link := func() string {
+		return joinToken.FindStringSubmatch(ada.zulip(200, "POST", invites+"/multiuse", "").at("invite_link").(string))[1]
+	}
+	one, two := link(), link()
+	address := func(token, email string) {
+		t.Helper()
+		s.anonymous().want(204, "POST", joinPath+"/address", fmt.Sprintf(`{"token":%q,"email":%q}`, token, email))
+	}
+
+	// The first request for Kim is as far as saving the secret.
+	ctx := t.Context()
+	tx, err := s.db.Begin(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer tx.Rollback(context.Background())
+	if _, err := tx.Exec(ctx, "SELECT pg_advisory_xact_lock(712407, hashtext('kim@example.com'))"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := tx.Exec(ctx, "INSERT INTO invitation_addresses (hash, invitation_id, email) SELECT 'x', min(invitation_id), 'kim@example.com' FROM invitations"); err != nil {
+		t.Fatal(err)
+	}
+	address(two, "Kim@example.com")
+	address(two, "rosa@example.com")
+	confirmed := sentTo(t, smtp, 0, "rosa@example.com")
+	if err := tx.Commit(ctx); err != nil {
+		t.Fatal(err)
+	}
+	address(one, "uma@example.com")
+	sentTo(t, smtp, 1, "uma@example.com")
+	equal(t, "secrets", s.count("SELECT count(*) FROM invitation_addresses WHERE email = 'kim@example.com'"), 1)
+
+	s.url = without
+	s.anonymous().want(409, "POST", lookPath, holding(confirmed))
+	s.anonymous().want(409, "POST", joinPath, joining(confirmed, "Rosa"))
 }
 
 func TestInvitationsWithoutPasswords(t *testing.T) {
@@ -443,6 +500,14 @@ func TestInvitationThroughProvider(t *testing.T) {
 	finishOIDC(t, stranger, partners.join(t, stranger, token, rosa), noAccount)
 	stranger.want(400, "POST", joinPath+"/provider", `{"token":"WRONG","provider":"main"}`)
 	stranger.want(404, "POST", joinPath+"/provider", fmt.Sprintf(`{"token":%q,"provider":"none"}`, token))
+
+	// A link that ended while someone was away gives no other invitation instead.
+	ada.invite(200, "uma@example.com", "invite_as=600")
+	ada.invite(200, "uma@example.com")
+	first := s.one("SELECT min(invitation_id)::text FROM invitations WHERE email = 'uma@example.com'")
+	at := main.join(t, stranger, ada.copyLink(first), `{"sub":"uma","email":"uma@example.com"}`)
+	ada.zulip(200, "DELETE", invites+"/"+first, "")
+	finishOIDC(t, stranger, at, refused+"use-link")
 
 	// The link is for one address. The person's own account there stays unused.
 	finishOIDC(t, stranger, main.join(t, stranger, token, `{"sub":"x","email":"x@example.com"}`), refused+"other-address")

@@ -42,7 +42,7 @@ const states: Record<number, typeof status.value> = { 400: 'ended', 403: 'off', 
 async function load() {
   const mine = ++latest
   status.value = 'loading'
-  sent.value = problem.value = password.value = ''
+  sent.value = problem.value = password.value = email.value = busy.value = ''
   taken.value = false
   errors.value = {}
   try {
@@ -65,26 +65,31 @@ function refuse(code: number) {
   else problem.value = 'error.connection'
 }
 
-async function run(what: string, ask: () => Promise<void>) {
+/** Someone may open another invitation before an answer arrives. It is about the
+ * old one then, and `old` says so. */
+async function run(what: string, ask: (old: () => boolean) => Promise<void>) {
   if (busy.value) return
+  const mine = latest
+  const old = () => mine !== latest
   busy.value = what
   problem.value = ''
   taken.value = false
   try {
-    await ask()
+    await ask(old)
   } catch {
-    problem.value = 'error.connection'
+    if (!old()) problem.value = 'error.connection'
   } finally {
-    busy.value = ''
+    if (!old()) busy.value = ''
   }
 }
 
-const confirmAddress = () => run('address', async () => {
+const confirmAddress = () => run('address', async (old) => {
   const address = email.value.trim()
   sent.value = ''
   errors.value = address ? {} : { email: 'signIn.emailMissing' }
   if (!address) return void focusError('#join')
   const { response, error } = await api.POST('/whisperwell/1/join/address', { body: { token: token.value, email: address, language: locale.value } })
+  if (old()) return
   if (response.ok) sent.value = address
   else if (response.status === 400 && 'email' in (error?.errors ?? {})) {
     errors.value = { email: 'forgotten.wrong' }
@@ -92,25 +97,28 @@ const confirmAddress = () => run('address', async () => {
   } else refuse(response.status)
 })
 
-const create = () => run('create', async () => {
+const create = () => run('create', async (old) => {
   const length = [...password.value].length
   errors.value = { ...(name.value.trim() ? {} : { name: 'people.nameError' }), ...(length < 12 || length > 128 ? { password: 'password.length' } : {}) }
   if (Object.keys(errors.value).length) return void focusError('#join')
   const { response, error } = await api.POST('/whisperwell/1/join', { body: { token: token.value, name: name.value, password: password.value } })
+  // They have their account and its session, whatever is open now.
   if (response.ok) {
     dirty.value = false
     password.value = ''
     await session.load()
     await router.replace('/')
-  } else if (response.status === 409) taken.value = true
+  } else if (old()) return
+  else if (response.status === 400 && 'email' in (error?.errors ?? {})) taken.value = true
   else if (response.status === 400 && 'name' in (error?.errors ?? {})) {
     errors.value = { name: 'people.nameWrong' }
     void focusError('#join')
   } else refuse(response.status)
 })
 
-const through = (id: string) => run(id, async () => {
+const through = (id: string) => run(id, async (old) => {
   const { data, response } = await api.POST('/whisperwell/1/join/provider', { body: { token: token.value, provider: id } })
+  if (old()) return
   if (data) {
     dirty.value = false
     password.value = ''

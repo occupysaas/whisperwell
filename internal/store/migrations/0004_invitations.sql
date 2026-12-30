@@ -75,9 +75,12 @@ CREATE INDEX invitation_emails_time ON invitation_emails (sent_at);
 ALTER TABLE oidc_attempts ADD COLUMN invitation_hash bytea;
 
 -- An address that has an account needs no invitation, however it got the account.
+-- Its secret for a link for several people ends too, or the same person could make
+-- a second account after changing the address of the first.
 CREATE FUNCTION end_invitations() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
     UPDATE invitations SET status = 'revoked' WHERE status = 'open' AND email = NEW.email;
+    DELETE FROM invitation_addresses WHERE email = NEW.email::text;
     RETURN NULL;
 END;
 $$;
