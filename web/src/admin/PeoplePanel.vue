@@ -5,7 +5,6 @@ import { useRouter } from 'vue-router'
 import { api, type Schemas } from '../api/client'
 import { zulip, ZulipError } from '../api/zulip'
 import { catchFocus, focusError } from '../app/focus'
-import { personByEmail } from '../people/invitation'
 import { roleName, roles } from '../people/roles'
 import SendEmail from '../people/SendEmail.vue'
 import { useSessionStore } from '../stores/session'
@@ -21,7 +20,7 @@ import SelectInput from '../ui/SelectInput.vue'
 import TextInput from '../ui/TextInput.vue'
 
 type Person = Schemas['Person']
-type Action = 'people.add' | 'people.activate' | 'people.deactivate' | 'people.changeRole' | 'people.reset' | 'people.invite' | 'oidc.remove'
+type Action = 'people.activate' | 'people.deactivate' | 'people.changeRole' | 'people.reset' | 'oidc.remove'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -54,7 +53,7 @@ async function load() {
   loading.value = true
   try {
     const { data } = await api.GET(path, { params: { query: { query: query.value, active: shown.value === 'all' ? undefined : shown.value === 'active', startAt: start.value, maxResults: size } } })
-    // A row offers a password link or an invitation, so it waits to know which.
+    // A row only offers a password link while passwords are on, so it waits to know.
     await passwordsRead
     if (mine !== latest) return
     found.value = data
@@ -74,54 +73,33 @@ watch([query, shown], (_, __, cleanup) => {
 })
 
 const open = ref(false)
-const name = ref('')
-const email = ref('')
 const role = ref(String(roles.member))
 const link = ref('')
-const address = computed(() => chosen.value?.user.emailAddress ?? email.value)
+const address = computed(() => chosen.value?.user.emailAddress ?? '')
 const busy = ref(false)
 const error = ref('')
 const chosen = ref<Person>()
-const action = ref<Action>('people.add')
+const action = ref<Action>('people.changeRole')
 const roleChanged = computed(() => !!chosen.value && Number(role.value) !== chosen.value.role)
-const dirty = computed(() => action.value === 'people.changeRole' ? roleChanged.value : action.value === 'people.add' && !link.value && !!(name.value || email.value || role.value !== String(roles.member)))
+const dirty = computed(() => action.value === 'people.changeRole' && roleChanged.value)
 
-// Without passwords the account is all that someone needs. An invitation takes the link's place.
-const offer = computed<Action>(() => (!passwords.value && session.email ? 'people.invite' : 'people.reset'))
-/** The account that the dialog offers to invite. */
-const invited = computed(() => (action.value === 'people.invite' ? chosen.value?.user.userId : undefined))
 // Only owners change owners, and make others one.
 const roleOptions = computed(() => Object.values(roles).filter((r) => session.owner || r !== roles.owner).map((r) => ({ value: String(r), label: t(roleName(r)) })))
 const becomesOwner = computed(() => action.value === 'people.changeRole' && roleChanged.value && Number(role.value) === roles.owner)
 const actions = (p: Person): Action[] => p.role === roles.owner && !session.owner ? [] : [
   p.user.active ? 'people.deactivate' : 'people.activate',
   'people.changeRole',
-  ...(p.user.active ? [offer.value] : []),
+  ...(p.user.active && passwords.value ? ['people.reset' as const] : []),
   ...(p.providers.length && p.user.userId !== session.user?.userId ? ['oidc.remove' as const] : []),
 ]
 
-function begin(key: Action, person?: Person) {
+function begin(key: Action, person: Person) {
   if (busy.value) return
   action.value = key
   chosen.value = person
-  name.value = email.value = link.value = error.value = ''
-  role.value = String(person?.role ?? roles.member)
+  link.value = error.value = ''
+  role.value = String(person.role)
   open.value = true
-}
-
-/** After adding someone who got no password link: offers the invitation, or closes if none can be sent. */
-async function offerInvitation() {
-  passwords.value = false // the server has just shown it
-  const added = session.email ? await personByEmail(email.value) : undefined
-  if (!open.value) return
-  if (!added) {
-    open.value = false
-    return
-  }
-  chosen.value = added
-  action.value = 'people.invite'
-  await nextTick()
-  document.querySelector<HTMLElement>('[data-invitation]')?.focus()
 }
 
 /** Changes someone in place, so the list stays and the button keeps the focus.
@@ -131,33 +109,24 @@ function change(person: Person, now: Partial<Person>) {
 }
 
 async function submit() {
-  if (busy.value) return
   const person = chosen.value
-  if (!person && !name.value.trim()) {
-    error.value = 'people.nameError'
-    return focusError('#person')
-  }
-  const userId = person?.user.userId ?? 0
+  if (busy.value || !person) return
+  const userId = person.user.userId
   const params = { path: { userId } }
   busy.value = true
   error.value = ''
   try {
-    if (!person || action.value === 'people.reset') {
-      const { data, response, error: refusal } = person
-        ? await api.POST('/whisperwell/1/people/{userId}/link', { params })
-        : await api.POST(path, { body: { name: name.value, email: email.value, role: Number(role.value) } })
+    if (action.value === 'people.reset') {
+      const { data, response } = await api.POST('/whisperwell/1/people/{userId}/link', { params })
       if (data) {
-        if (!person) void load()
         if (!open.value) return
-        // There is no link while passwords are turned off.
-        if (!data.token) return await offerInvitation()
         link.value = location.origin + '/password#' + data.token
         await nextTick()
         document.querySelector<HTMLInputElement>('[data-password-link]')?.focus()
       } else {
         // The server also refuses if the person has just become an owner.
-        if (person && response.status === 403) await readPasswords()
-        error.value = response.status === 400 && 'name' in ((refusal as { errors?: object } | undefined)?.errors ?? {}) ? 'people.nameWrong' : response.status === 400 ? 'people.emailError' : person && response.status === 403 && !passwords.value ? 'signIn.passwordsOff' : person && response.status === 409 ? 'people.linkRefused' : 'error.save'
+        if (response.status === 403) await readPasswords()
+        error.value = response.status === 403 && !passwords.value ? 'signIn.passwordsOff' : response.status === 409 ? 'people.linkRefused' : 'error.save'
       }
     } else if (action.value === 'oidc.remove') {
       const { response } = await api.DELETE('/whisperwell/1/people/{userId}/oidc-link', { params })
@@ -179,20 +148,19 @@ async function submit() {
       }
     }
   } catch (e) {
-    error.value = person?.role === roles.owner && e instanceof ZulipError && e.status === 400 ? 'people.lastOwner' : 'error.save'
+    error.value = person.role === roles.owner && e instanceof ZulipError && e.status === 400 ? 'people.lastOwner' : 'error.save'
   } finally {
     busy.value = false
   }
   if (error.value) void focusError('#person')
 }
-const fieldErrors = ['people.nameError', 'people.nameWrong', 'people.emailError']
 </script>
 
 <template>
   <FormRow>
     <FormField :label="t('people.find')"><TextInput v-model="query" type="search" dir="auto" /></FormField>
     <FormField :label="t('people.show')"><SelectInput v-model="shown" :options="[{ value: 'active', label: t('people.active') }, { value: 'inactive', label: t('people.inactive') }, { value: 'all', label: t('people.all') }]" /></FormField>
-    <FormActions><AppButton variant="primary" @click="begin('people.add')">{{ t('people.add') }}</AppButton></FormActions>
+    <FormActions><AppButton variant="primary" @click="router.replace('/administration/invitations')">{{ t('invitations.invite') }}</AppButton></FormActions>
   </FormRow>
   <EmptyState v-if="failed" :title="t('error.title')" :text="t('error.text')"><AppButton @click="load">{{ t('error.retry') }}</AppButton></EmptyState>
   <LoadingSpinner v-else-if="loading || !found" />
@@ -212,28 +180,19 @@ const fieldErrors = ['people.nameError', 'people.nameWrong', 'people.emailError'
       <FormField :label="t('people.link')" :hint="t('people.linkHint')"><TextInput data-password-link :model-value="link" readonly dir="ltr" @focus="($event.target as HTMLInputElement).select()" /></FormField>
       <SendEmail v-if="session.email" class="mt-3" :address :token="link.split('#')[1]!" />
     </template>
-    <template v-else-if="invited && chosen">
-      <p class="wrap-anywhere"><bdi>{{ chosen.user.displayName }}</bdi> · <bdi>{{ chosen.user.emailAddress }}</bdi></p>
-      <p data-invitation tabindex="-1" class="mt-3">{{ t('people.inviteText') }}</p>
-      <SendEmail class="mt-3" :address :account="invited" />
-    </template>
     <form v-else id="person" novalidate @submit.prevent="submit">
       <p v-if="chosen" class="wrap-anywhere"><bdi>{{ chosen.user.displayName }}</bdi> · <bdi>{{ chosen.user.emailAddress }}</bdi></p>
-      <template v-else>
-        <FormField :label="t('field.name')" :error="['people.nameError', 'people.nameWrong'].includes(error) ? t(error) : ''"><TextInput v-model="name" dir="auto" autocomplete="off" /></FormField>
-        <FormField :label="t('signIn.email')" :error="error === 'people.emailError' ? t(error) : ''"><TextInput v-model="email" type="email" dir="ltr" autocomplete="off" /></FormField>
-      </template>
-      <FormField v-if="!chosen || action === 'people.changeRole'" :class="{ 'mt-3': chosen }" :label="t('people.role')"><SelectInput v-model="role" :options="roleOptions" /></FormField>
+      <FormField v-if="action === 'people.changeRole'" class="mt-3" :label="t('people.role')"><SelectInput v-model="role" :options="roleOptions" /></FormField>
       <div v-if="becomesOwner && chosen" class="mt-3 grid gap-3 wrap-anywhere">
         <p>{{ t('people.ownerWarning') }}</p>
         <p v-if="chosen.providers.length">{{ t('people.linkedTo') }} <bdi class="font-bold">{{ chosen.providers.join(', ') }}</bdi></p>
         <p v-else>{{ t('people.notLinked') }}</p>
       </div>
       <p v-if="action === 'oidc.remove'" class="mt-3">{{ t('oidc.adminWarning') }}</p>
-      <p role="alert" class="text-accent">{{ error && !fieldErrors.includes(error) ? t(error) : '' }}</p>
+      <p role="alert" class="text-accent">{{ error && t(error) }}</p>
     </form>
     <template #footer="{ close }">
-      <AppButton v-if="link || invited" @click="open = false">{{ t('action.close') }}</AppButton>
+      <AppButton v-if="link" @click="open = false">{{ t('action.close') }}</AppButton>
       <template v-else>
         <AppButton @click="close">{{ t('action.cancel') }}</AppButton>
         <AppButton type="submit" form="person" variant="primary" :busy="busy">{{ t(action) }}</AppButton>

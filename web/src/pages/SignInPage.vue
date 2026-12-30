@@ -35,6 +35,8 @@ const messages = new Map([
   ['oidc-unverified', 'oidc.unverified'],
   ['oidc-no-account', 'oidc.noAccount'],
   ['oidc-inactive', 'oidc.inactive'],
+  ['oidc-use-link', 'oidc.useLink'],
+  ['oidc-other-address', 'oidc.otherAddress'],
 ])
 const failure = ref('')
 const signedOut = ref(false)

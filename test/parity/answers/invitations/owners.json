@@ -1,0 +1,83 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/invites as Ada",
+      "values": {
+        "invite_as": "100",
+        "invitee_emails": "boss@example.org",
+        "stream_ids": "[]"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/invites as Ada",
+      "status": 200,
+      "body": {
+        "invites": [
+          {
+            "email": "boss@example.org",
+            "expiry_date": "days after the start: 10",
+            "id": "invitation boss",
+            "invited": "time",
+            "invited_as": 100,
+            "invited_by_user_id": "person Ada",
+            "is_multiuse": false,
+            "notify_referrer_on_join": true
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/invites/{boss} as Ines",
+      "status": 400,
+      "body": {
+        "code": "UNAUTHORIZED_PRINCIPAL",
+        "msg": "Must be an organization owner",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites/{boss}/resend as Ines",
+      "status": 400,
+      "body": {
+        "code": "UNAUTHORIZED_PRINCIPAL",
+        "msg": "Must be an organization owner",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/invites as Ines",
+      "status": 200,
+      "body": {
+        "invites": [
+          {
+            "email": "boss@example.org",
+            "expiry_date": "days after the start: 10",
+            "id": "invitation boss",
+            "invited": "time",
+            "invited_as": 100,
+            "invited_by_user_id": "person Ada",
+            "is_multiuse": false,
+            "notify_referrer_on_join": true
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/invites/{boss} as Ada",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    }
+  ]
+}

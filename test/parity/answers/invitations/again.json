@@ -1,0 +1,45 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/invites as Mei",
+      "values": {
+        "invite_expires_in_minutes": "null",
+        "invitee_emails": "one@example.org",
+        "stream_ids": "[]"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites/{one}/resend as Mei",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/invites as Mei",
+      "status": 200,
+      "body": {
+        "invites": [
+          {
+            "email": "one@example.org",
+            "expiry_date": null,
+            "id": "invitation one",
+            "invited": "time",
+            "invited_as": 400,
+            "invited_by_user_id": "person Mei",
+            "is_multiuse": false,
+            "notify_referrer_on_join": true
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    }
+  ]
+}

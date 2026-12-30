@@ -34,6 +34,16 @@ answers differently on purpose. Each roadmap item adds its own differences.
 | People in a deactivated group that is inside another | Also in the other one | Not in it | A deactivated group gives nobody a right |
 | Full members | Members who have waited as long as the organization says | All members, until W4 | There is no waiting time to set yet |
 | Who makes groups, and who manages all of them | Settings of the organization | Members make groups, and owners manage all, until W4. These are Zulip's defaults | Not built yet |
+| Invitations for owners | Administrators see them, with the link to a shared one | Only owners see, revoke, copy or send them again | An administrator could accept one in someone's place |
+| A link for several people that makes owners or administrators | Allowed | Refused | Anyone who gets hold of the link can use it |
+| A link for several people without email, or with passwords turned off | Is made | Refused, and one from before doesn't work | Nobody could show that an address is theirs |
+| `link_url` in the list of invitations | Every administrator gets it | Only someone who could give the role and all groups of the link; others see the invitation without it | They could give an account groups that they can't add people to |
+| Sending an invitation again | The same link | A new link, and the old one stops working | The server only keeps a hash of the secret, so nobody can read it from the database |
+| How many invitations | No limit on a server of one's own | 100 addresses at once, one email to an address in 5 minutes, and in 24 hours 100 emails for a member and 1,000 for an administrator | Nobody can use the server to flood someone |
+| Accepting an invitation whose inviter lost the right to make it | Works | Doesn't work | The inviter could no longer give the role or the groups |
+| `welcome_message_custom_text`, `include_realm_default_subscriptions` | Used | Named in `ignored_parameters_unsupported`, until there are messages (M2) and channels (M1) | Not built yet |
+| `notify_referrer_on_join` | The inviter gets a message | Saved, but nobody gets a message until M2 | Not built yet |
+| How long an invitation works | Any number of minutes | From one minute to ten years, or without an end | A number outside that is a mistake |
 | Several missing values | Names the first in Zulip's order | Names the first in the alphabet | It only decides which one is named first |
 
 [parity.md](parity.md) shows the comparison with a real Zulip. `test/parity/differences.json` lists each

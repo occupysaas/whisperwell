@@ -51,6 +51,12 @@ func (s *site) addUser(email, name string, role auth.Role) string {
 	return strconv.FormatInt(id, 10)
 }
 
+// addBare adds someone who has no way in yet.
+func (s *site) addBare(email, name string, role auth.Role) string {
+	s.t.Helper()
+	return s.one("INSERT INTO users (email, display_name, password_hash, role) VALUES ($1, $2, '', $3) RETURNING user_id::text", email, name, role)
+}
+
 // newPeopleSite also has Noam, another member. All three are signed in.
 func newPeopleSite(t *testing.T) (s *site, ada, mei, noam *client, noamID string) {
 	t.Helper()

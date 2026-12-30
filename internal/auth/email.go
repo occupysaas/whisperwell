@@ -18,12 +18,10 @@ func (s *Service) EmailRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /whisperwell/1/email", s.Require(s.emailSettings))
 	mux.HandleFunc("POST /whisperwell/1/email/test", s.Require(signedInOnly(s.testEmail)))
 	mux.HandleFunc("POST /whisperwell/1/email/password-link", s.Require(signedInOnly(s.emailLink)))
-	mux.HandleFunc("POST /whisperwell/1/people/{userId}/invitation", s.Require(signedInOnly(s.emailInvitation)))
 	mux.HandleFunc("PUT /whisperwell/1/language", s.Require(s.setLanguage))
 }
 
 var errNoEmail = httpapi.Fail(http.StatusConflict, "Email isn't set up.")
-var errPasswordsOn = httpapi.Fail(http.StatusConflict, "Passwords are turned on. Send a password link instead.")
 
 func (s *Service) emailSettings(w http.ResponseWriter, r *http.Request, u User) error {
 	if !u.Administrator() {
@@ -124,47 +122,6 @@ func (s *Service) emailLink(w http.ResponseWriter, r *http.Request, u User) erro
 	if errors.Is(err, pgx.ErrNoRows) {
 		return httpapi.Fail(http.StatusNotFound, "The password link was not found.")
 	}
-	if err != nil {
-		return err
-	}
-	return s.send(w, r, m)
-}
-
-// emailInvitation tells someone that they have an account, and where to sign
-// in. It is for servers without passwords: with them, the password link is the
-// invitation. The email has no secret, so it can be sent again and nothing is
-// stored.
-func (s *Service) emailInvitation(w http.ResponseWriter, r *http.Request, u User) error {
-	if !u.Administrator() {
-		return adminOnly
-	}
-	if s.Mail == nil {
-		return errNoEmail
-	}
-	mine, err := s.language(r, u)
-	if err != nil {
-		return err
-	}
-	ctx, site := r.Context(), s.Origin(r)
-	m := mail.Message{
-		Text:   mail.Phrase{Key: "email.invitation", Values: map[string]string{"actor": u.DisplayName}},
-		Button: mail.Phrase{Key: "signIn.submit"},
-		Link:   site + "/sign-in",
-		Note:   mail.Phrase{Key: "email.why", Values: map[string]string{"site": site}},
-	}
-	err = s.Administer(ctx, u, func(tx pgx.Tx, _ User) error {
-		if err := passwordsAllowed(ctx, tx); err == nil {
-			return errPasswordsOn
-		} else if err != errNoPasswords {
-			return err
-		}
-		err := tx.QueryRow(ctx, "SELECT email::text, coalesce(language, $2) FROM users WHERE user_id = $1 AND active",
-			httpapi.ID(r, "userId"), mine).Scan(&m.To, &m.Language)
-		if errors.Is(err, pgx.ErrNoRows) {
-			return missingPerson
-		}
-		return err
-	})
 	if err != nil {
 		return err
 	}

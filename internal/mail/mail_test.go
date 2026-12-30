@@ -156,7 +156,7 @@ func TestSettings(t *testing.T) {
 func TestTexts(t *testing.T) {
 	t.Parallel()
 	for language := range catalogs() {
-		for _, key := range []string{"email.stop", "email.why", "email.link", "email.linkNote", "email.testText", "email.invitation", "email.forgotten", "email.forgottenNote", "email.noPassword", "email.noPasswordNote", "password.set", "signIn.submit"} {
+		for _, key := range []string{"email.stop", "email.why", "email.link", "email.linkNote", "email.testText", "email.invitation", "email.invitationNote", "email.confirm", "email.confirmNote", "email.hasAccount", "email.hasAccountNote", "join.title", "email.forgotten", "email.forgottenNote", "email.noPassword", "email.noPasswordNote", "password.set", "signIn.submit"} {
 			if Translate(language, key) == "" {
 				t.Errorf("%s has no %s", language, key)
 			}
@@ -178,14 +178,14 @@ func TestWholeMessage(t *testing.T) {
 		t.Fatal(err)
 	}
 	_, text, page := mailtest.Read(t, server.Messages()[0].Data)
-	const wantText = "Ada added you to Whisperwell\n\nDesign Broken\n\nSign in\nhttps://whisperwell.example.com/channels/7\n\n" +
+	const wantText = "Ada invited you to Whisperwell\n\nDesign Broken\n\nSign in\nhttps://whisperwell.example.com/channels/7\n\n" +
 		"You get this email because you have an account at https://whisperwell.example.com.\n\n" +
 		"Stop these emails\nhttps://whisperwell.example.com/email/stop/abc\n"
 	const wantPage = `<!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head><meta charset="utf-8"><meta name="color-scheme" content="light dark"><title>[Design] Broken</title></head>
 <body style="margin:24px;max-width:560px;font-family:sans-serif;font-size:16px;line-height:1.5">
-<p><bdi>Ada</bdi> added you to Whisperwell</p>
+<p><bdi>Ada</bdi> invited you to Whisperwell</p>
 <p style="font-size:18px;font-weight:bold"><bdi>Design Broken</bdi></p>
 <p><a href="https://whisperwell.example.com/channels/7" style="display:inline-block;padding:12px 20px;background:#a50e13;color:#ffffff;font-weight:bold;text-decoration:none">Sign in</a></p>
 <p style="font-size:14px">You get this email because you have an account at <bdi>https://whisperwell.example.com</bdi>.</p>

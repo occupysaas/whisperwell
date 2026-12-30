@@ -17,7 +17,7 @@ declare module 'vue-router' {
 }
 
 /** The tabs of the administration dialog, as they are in its address. */
-export const adminTabs = ['people', 'groups', 'sign-in', 'email'] as const
+export const adminTabs = ['people', 'invitations', 'groups', 'sign-in', 'email'] as const
 
 export const router = createRouter({
   history: createWebHistory(),
@@ -26,6 +26,7 @@ export const router = createRouter({
     { path: '/account', meta: { title: 'account.title', dialog: 'account' }, component: HomePage },
     { path: `/administration/:tab(${adminTabs.join('|')})?`, meta: { title: 'admin.title', dialog: 'administration' }, component: HomePage },
     { path: '/forgotten-password', meta: { title: 'signIn.forgotten', public: true }, component: () => import('./pages/ForgottenPasswordPage.vue') },
+    { path: '/join', meta: { title: 'join.title', public: true }, component: () => import('./pages/JoinPage.vue') },
     { path: '/password', meta: { title: 'password.set', public: true }, component: PasswordForm, props: { reset: true } },
     { path: '/sign-in', meta: { title: 'signIn.title', public: true }, component: SignInPage },
     { path: '/:path(.*)*', meta: { title: 'notFound.title' }, component: NotFoundPage },
@@ -38,10 +39,13 @@ export const router = createRouter({
 export const afterSignIn = (to: unknown) => (typeof to === 'string' && /^\/(?![/\\])/.test(to) ? to : '/')
 
 // This only decides what to show. The server checks every request itself.
-router.beforeEach(async (to) => {
+router.beforeEach(async (to, from) => {
   const session = useSessionStore()
   if (session.status === 'unknown') await session.load()
   if (to.meta.dialog === 'administration' && session.status === 'signedIn' && !session.administrator) return '/'
   if (session.status === 'signedOut' && !to.meta.public) return { path: '/sign-in', query: to.fullPath === '/' ? {} : { to: to.fullPath } }
-  if (session.status === 'signedIn' && to.path === '/sign-in') return afterSignIn(to.query.to)
+  // Someone who is signed in may try another account, from an invitation, and has
+  // to see what went wrong. The page takes the error out of its address.
+  const failed = to.query.error !== undefined || from.path === '/sign-in'
+  if (session.status === 'signedIn' && to.path === '/sign-in' && !failed) return afterSignIn(to.query.to)
 })

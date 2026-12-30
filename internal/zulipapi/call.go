@@ -49,6 +49,7 @@ type Call struct {
 	operation *operation
 	values    map[string]string
 	form      *multipart.Form
+	ignored   []string
 }
 
 // Path returns a value in the address.
@@ -182,6 +183,9 @@ func (c *Call) Read(into any) error {
 			return err
 		}
 		if len(f.Enum) > 0 && !slices.ContainsFunc(f.Enum, func(allowed json.RawMessage) bool { return bytes.Equal(allowed, bytes.TrimSpace(value)) }) {
+			if slices.Contains(f.Types, "integer") {
+				return Fail("Invalid " + name + ": Value error, Not in the list of possible values")
+			}
 			return Fail("Invalid " + name)
 		}
 		object[name] = value
@@ -278,6 +282,9 @@ func typeError(wrong *json.UnmarshalTypeError) error {
 	return Fail("Invalid " + name)
 }
 
+// Ignore names a value that the contract has but this server does nothing with yet.
+func (c *Call) Ignore(name string) { c.ignored = append(c.ignored, name) }
+
 // succeed answers with answer and Zulip's common fields.
 func (c *Call) succeed(answer any) error {
 	object := map[string]json.RawMessage{}
@@ -292,7 +299,7 @@ func (c *Call) succeed(answer any) error {
 		}
 	}
 	object["result"], object["msg"] = json.RawMessage(`"success"`), json.RawMessage(`""`)
-	ignored := []string{}
+	ignored := slices.Clone(c.ignored)
 	for name := range c.values {
 		// Zulip reads client everywhere: a program's name for itself.
 		if _, ok := c.operation.Fields[name]; !ok && name != "client" {
