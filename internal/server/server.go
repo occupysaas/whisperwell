@@ -15,6 +15,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/occupysaas/whisperwell/internal/auth"
+	"github.com/occupysaas/whisperwell/internal/channels"
 	"github.com/occupysaas/whisperwell/internal/httpapi"
 	"github.com/occupysaas/whisperwell/internal/mail"
 	"github.com/occupysaas/whisperwell/internal/people"
@@ -105,7 +106,7 @@ func New(c Config) (http.Handler, error) {
 		return httpapi.Fail(http.StatusNotFound, "There is nothing at this address.")
 	}))
 	zulip := zulipapi.New(accounts)
-	registerZulip(zulip, everyone, c.Version)
+	registerZulip(zulip, everyone, &channels.Service{DB: c.DB, People: everyone}, c.Version)
 	mux.Handle("/api/", zulip)
 	mux.Handle("/json/", zulip)
 	mux.Handle("/", webApp(c.App))
@@ -114,11 +115,12 @@ func New(c Config) (http.Handler, error) {
 
 // registerZulip adds the operations of Zulip's API that work. api/built.txt names
 // the same ones.
-func registerZulip(a *zulipapi.API, everyone *people.Service, version string) {
+func registerZulip(a *zulipapi.API, everyone *people.Service, places *channels.Service, version string) {
 	a.ServerSettings(version)
 	everyone.Users(a)
 	everyone.Groups(a)
 	everyone.Invitations(a)
+	places.Channels(a)
 }
 
 // webApp serves the built files. Any other path gets index.html, because the

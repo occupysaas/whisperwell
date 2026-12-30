@@ -229,6 +229,8 @@ func TestDomainsNameProviders(t *testing.T) {
 	main.signIn(t, s, noam, oidcDest)
 	main.signIn(t, s, kim, oidcDest)
 	partners.signIn(t, s, rosa, oidcDest)
+	// They start in the default channels, like everyone.
+	equal(t, "in general", s.count(`SELECT count(*) FROM subscriptions JOIN users USING (user_id) WHERE email IN ('rosa@example.org', 'noam@example.com')`), 2)
 
 	// While partners isn't set up, its entry can stay, but no new one can name it.
 	s.serve(main)

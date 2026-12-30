@@ -10,7 +10,7 @@ package parity
 import "slices"
 
 // Cases are all of them. Each item adds the cases of its area.
-var Cases = slices.Concat(accessCases, peopleCases, groupCases, invitationCases)
+var Cases = slices.Concat(accessCases, peopleCases, groupCases, invitationCases, channelCases)
 
 var accessCases = []Case{
 	{

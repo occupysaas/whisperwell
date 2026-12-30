@@ -1,0 +1,571 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "name": "Public",
+        "subscribers": "[]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Public",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "invite_only": "true",
+        "name": "Private",
+        "subscribers": "[]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Private",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/subscriptions as Mei",
+      "values": {
+        "subscriptions": "[{\"name\": \"Public\"}, {\"name\": \"public\"}, {\"name\": \"general\"}]"
+      },
+      "status": 200,
+      "body": {
+        "already_subscribed": {
+          "person Mei": [
+            "general"
+          ]
+        },
+        "msg": "",
+        "new_subscription_messages_sent": true,
+        "result": "success",
+        "subscribed": {
+          "person Mei": [
+            "Public"
+          ]
+        }
+      }
+    },
+    {
+      "request": "GET /api/v1/users/me/subscriptions as Mei",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "subscriptions": [
+          {
+            "audible_notifications": null,
+            "can_add_subscribers_group": "group role:nobody",
+            "can_administer_channel_group": {
+              "direct_members": [
+                "person Ada"
+              ],
+              "direct_subgroups": []
+            },
+            "can_create_topic_group": "group role:everyone",
+            "can_delete_any_message_group": "group role:nobody",
+            "can_delete_own_message_group": "group role:nobody",
+            "can_move_messages_out_of_channel_group": "group role:nobody",
+            "can_move_messages_within_channel_group": "group role:nobody",
+            "can_remove_subscribers_group": "group role:administrators",
+            "can_resolve_topics_group": "group role:nobody",
+            "can_send_message_group": "group role:everyone",
+            "can_subscribe_group": "group role:nobody",
+            "color": "#fae589",
+            "creator_id": "person Ada",
+            "date_created": "time",
+            "default_push_notifications": false,
+            "description": "",
+            "desktop_notifications": null,
+            "email_notifications": null,
+            "first_message_id": null,
+            "folder_id": null,
+            "history_public_to_subscribers": true,
+            "in_home_view": true,
+            "invite_only": false,
+            "is_announcement_only": false,
+            "is_archived": false,
+            "is_muted": false,
+            "is_recently_active": true,
+            "is_web_public": false,
+            "message_retention_days": null,
+            "name": "Public",
+            "pin_to_top": false,
+            "push_notifications": null,
+            "rendered_description": "",
+            "stream_id": "channel Public",
+            "stream_post_policy": 1,
+            "stream_weekly_traffic": null,
+            "subscriber_count": 1,
+            "topics_policy": "inherit",
+            "wildcard_mentions_notify": null
+          },
+          {
+            "audible_notifications": null,
+            "can_add_subscribers_group": "group role:nobody",
+            "can_administer_channel_group": "group role:nobody",
+            "can_create_topic_group": "group role:everyone",
+            "can_delete_any_message_group": "group role:nobody",
+            "can_delete_own_message_group": "group role:nobody",
+            "can_move_messages_out_of_channel_group": "group role:nobody",
+            "can_move_messages_within_channel_group": "group role:nobody",
+            "can_remove_subscribers_group": "group role:administrators",
+            "can_resolve_topics_group": "group role:nobody",
+            "can_send_message_group": "group role:everyone",
+            "can_subscribe_group": "group role:nobody",
+            "color": "#76ce90",
+            "creator_id": null,
+            "date_created": "time",
+            "default_push_notifications": false,
+            "description": "For everyone",
+            "desktop_notifications": null,
+            "email_notifications": null,
+            "first_message_id": null,
+            "folder_id": null,
+            "history_public_to_subscribers": true,
+            "in_home_view": true,
+            "invite_only": false,
+            "is_announcement_only": false,
+            "is_archived": false,
+            "is_muted": false,
+            "is_recently_active": true,
+            "is_web_public": false,
+            "message_retention_days": null,
+            "name": "general",
+            "pin_to_top": false,
+            "push_notifications": null,
+            "rendered_description": "<p>For everyone</p>",
+            "stream_id": "channel general",
+            "stream_post_policy": 1,
+            "stream_weekly_traffic": null,
+            "subscriber_count": 5,
+            "topics_policy": "inherit",
+            "wildcard_mentions_notify": null
+          }
+        ]
+      }
+    },
+    {
+      "request": "DELETE /api/v1/users/me/subscriptions as Mei",
+      "values": {
+        "subscriptions": "[\"Public\", \"general\"]"
+      },
+      "status": 200,
+      "body": {
+        "messages_sent_to_removed_subscribers": false,
+        "msg": "",
+        "not_removed": [],
+        "removed": [
+          "Public",
+          "general"
+        ],
+        "result": "success"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/users/me/subscriptions as Mei",
+      "values": {
+        "send_messages_to_removed_subscribers": "false",
+        "subscriptions": "[\"PUBLIC\"]"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "not_removed": [
+          "Public"
+        ],
+        "removed": [],
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/subscriptions as Mei",
+      "values": {
+        "send_new_subscription_messages": "false",
+        "subscriptions": "[{\"name\": \"Public\", \"color\": \"#123456\"}]"
+      },
+      "status": 200,
+      "body": {
+        "already_subscribed": {},
+        "msg": "",
+        "result": "success",
+        "subscribed": {
+          "person Mei": [
+            "Public"
+          ]
+        }
+      }
+    },
+    {
+      "request": "GET /api/v1/users/me/subscriptions as Mei",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "subscriptions": [
+          {
+            "audible_notifications": null,
+            "can_add_subscribers_group": "group role:nobody",
+            "can_administer_channel_group": {
+              "direct_members": [
+                "person Ada"
+              ],
+              "direct_subgroups": []
+            },
+            "can_create_topic_group": "group role:everyone",
+            "can_delete_any_message_group": "group role:nobody",
+            "can_delete_own_message_group": "group role:nobody",
+            "can_move_messages_out_of_channel_group": "group role:nobody",
+            "can_move_messages_within_channel_group": "group role:nobody",
+            "can_remove_subscribers_group": "group role:administrators",
+            "can_resolve_topics_group": "group role:nobody",
+            "can_send_message_group": "group role:everyone",
+            "can_subscribe_group": "group role:nobody",
+            "color": "#fae589",
+            "creator_id": "person Ada",
+            "date_created": "time",
+            "default_push_notifications": false,
+            "description": "",
+            "desktop_notifications": null,
+            "email_notifications": null,
+            "first_message_id": null,
+            "folder_id": null,
+            "history_public_to_subscribers": true,
+            "in_home_view": true,
+            "invite_only": false,
+            "is_announcement_only": false,
+            "is_archived": false,
+            "is_muted": false,
+            "is_recently_active": true,
+            "is_web_public": false,
+            "message_retention_days": null,
+            "name": "Public",
+            "pin_to_top": false,
+            "push_notifications": null,
+            "rendered_description": "",
+            "stream_id": "channel Public",
+            "stream_post_policy": 1,
+            "stream_weekly_traffic": null,
+            "subscriber_count": 1,
+            "topics_policy": "inherit",
+            "wildcard_mentions_notify": null
+          }
+        ]
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/subscriptions as Mei",
+      "values": {
+        "subscriptions": "[{\"name\": \"\"}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Channel name can't be empty.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/subscriptions as Mei",
+      "values": {
+        "subscriptions": "[{\"name\": \"Public\", \"color\": \"red\"}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid subscriptions[0]: Value error, color is not a valid hex color code",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/subscriptions as Mei",
+      "values": {
+        "subscriptions": "[{\"name\": \"nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn\"}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Channel name too long (limit: 60 characters).",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/subscriptions as Mei",
+      "values": {
+        "subscriptions": "[{\"title\": \"Public\"}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "subscriptions[0][\"name\"] field is missing: Field required",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/subscriptions as Mei",
+      "values": {
+        "subscriptions": "[\"Public\"]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid subscriptions[0]: Input should be a valid dictionary or instance of AddSubscriptionData",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/subscriptions as Mei",
+      "values": {
+        "subscriptions": "[{\"name\": \"Private\"}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Unable to access channel (Private).",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/subscriptions as Mei",
+      "values": {
+        "subscriptions": "[{\"name\": \"Private\"}, {\"name\": \"New\"}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Unable to access channel (Private).",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/subscriptions as Mei",
+      "values": {
+        "authorization_errors_fatal": "false",
+        "subscriptions": "[{\"name\": \"Private\"}, {\"name\": \"Public\"}]"
+      },
+      "status": 200,
+      "body": {
+        "already_subscribed": {
+          "person Mei": [
+            "Public"
+          ]
+        },
+        "msg": "",
+        "new_subscription_messages_sent": true,
+        "result": "success",
+        "subscribed": {},
+        "unauthorized": [
+          "Private"
+        ]
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/subscriptions as Mei",
+      "values": {
+        "can_remove_subscribers_group": "{\"direct_members\": [{{Mei}}], \"direct_subgroups\": []}",
+        "invite_only": "true",
+        "subscriptions": "[{\"name\": \"Mine\", \"description\": \"Only me\"}]"
+      },
+      "status": 200,
+      "body": {
+        "already_subscribed": {},
+        "msg": "",
+        "new_subscription_messages_sent": true,
+        "result": "success",
+        "subscribed": {
+          "person Mei": [
+            "Mine"
+          ]
+        }
+      }
+    },
+    {
+      "request": "GET /api/v1/get_stream_id as Mei",
+      "values": {
+        "stream": "Mine"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "stream_id": "channel Mine"
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/subscriptions as Gus",
+      "values": {
+        "subscriptions": "[{\"name\": \"Public\"}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Not allowed for guest users",
+        "result": "error"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/users/me/subscriptions as Mei",
+      "values": {
+        "subscriptions": "[\"Nowhere\", \"Public\"]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Channel(s) (Nowhere) do not exist",
+        "result": "error"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/users/me/subscriptions as Gus",
+      "values": {
+        "subscriptions": "[\"general\"]"
+      },
+      "status": 200,
+      "body": {
+        "messages_sent_to_removed_subscribers": false,
+        "msg": "",
+        "not_removed": [],
+        "removed": [
+          "general"
+        ],
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/me/subscriptions as Gus",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "subscriptions": []
+      }
+    },
+    {
+      "request": "GET /api/v1/streams as Mei",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "streams": [
+          {
+            "can_add_subscribers_group": "group role:nobody",
+            "can_administer_channel_group": {
+              "direct_members": [
+                "person Mei"
+              ],
+              "direct_subgroups": []
+            },
+            "can_create_topic_group": "group role:everyone",
+            "can_delete_any_message_group": "group role:nobody",
+            "can_delete_own_message_group": "group role:nobody",
+            "can_move_messages_out_of_channel_group": "group role:nobody",
+            "can_move_messages_within_channel_group": "group role:nobody",
+            "can_remove_subscribers_group": {
+              "direct_members": [
+                "person Mei"
+              ],
+              "direct_subgroups": []
+            },
+            "can_resolve_topics_group": "group role:nobody",
+            "can_send_message_group": "group role:everyone",
+            "can_subscribe_group": "group role:nobody",
+            "creator_id": "person Mei",
+            "date_created": "time",
+            "default_push_notifications": false,
+            "description": "Only me",
+            "first_message_id": null,
+            "folder_id": null,
+            "history_public_to_subscribers": false,
+            "invite_only": true,
+            "is_announcement_only": false,
+            "is_archived": false,
+            "is_recently_active": true,
+            "is_web_public": false,
+            "message_retention_days": null,
+            "name": "Mine",
+            "rendered_description": "<p>Only me</p>",
+            "stream_id": "channel Mine",
+            "stream_post_policy": 1,
+            "stream_weekly_traffic": null,
+            "subscriber_count": 1,
+            "topics_policy": "inherit"
+          },
+          {
+            "can_add_subscribers_group": "group role:nobody",
+            "can_administer_channel_group": {
+              "direct_members": [
+                "person Ada"
+              ],
+              "direct_subgroups": []
+            },
+            "can_create_topic_group": "group role:everyone",
+            "can_delete_any_message_group": "group role:nobody",
+            "can_delete_own_message_group": "group role:nobody",
+            "can_move_messages_out_of_channel_group": "group role:nobody",
+            "can_move_messages_within_channel_group": "group role:nobody",
+            "can_remove_subscribers_group": "group role:administrators",
+            "can_resolve_topics_group": "group role:nobody",
+            "can_send_message_group": "group role:everyone",
+            "can_subscribe_group": "group role:nobody",
+            "creator_id": "person Ada",
+            "date_created": "time",
+            "default_push_notifications": false,
+            "description": "",
+            "first_message_id": null,
+            "folder_id": null,
+            "history_public_to_subscribers": true,
+            "invite_only": false,
+            "is_announcement_only": false,
+            "is_archived": false,
+            "is_recently_active": true,
+            "is_web_public": false,
+            "message_retention_days": null,
+            "name": "Public",
+            "rendered_description": "",
+            "stream_id": "channel Public",
+            "stream_post_policy": 1,
+            "stream_weekly_traffic": null,
+            "subscriber_count": 1,
+            "topics_policy": "inherit"
+          },
+          {
+            "can_add_subscribers_group": "group role:nobody",
+            "can_administer_channel_group": "group role:nobody",
+            "can_create_topic_group": "group role:everyone",
+            "can_delete_any_message_group": "group role:nobody",
+            "can_delete_own_message_group": "group role:nobody",
+            "can_move_messages_out_of_channel_group": "group role:nobody",
+            "can_move_messages_within_channel_group": "group role:nobody",
+            "can_remove_subscribers_group": "group role:administrators",
+            "can_resolve_topics_group": "group role:nobody",
+            "can_send_message_group": "group role:everyone",
+            "can_subscribe_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": "time",
+            "default_push_notifications": false,
+            "description": "For everyone",
+            "first_message_id": null,
+            "folder_id": null,
+            "history_public_to_subscribers": true,
+            "invite_only": false,
+            "is_announcement_only": false,
+            "is_archived": false,
+            "is_recently_active": true,
+            "is_web_public": false,
+            "message_retention_days": null,
+            "name": "general",
+            "rendered_description": "<p>For everyone</p>",
+            "stream_id": "channel general",
+            "stream_post_policy": 1,
+            "stream_weekly_traffic": null,
+            "subscriber_count": 3,
+            "topics_policy": "inherit"
+          }
+        ]
+      }
+    }
+  ]
+}

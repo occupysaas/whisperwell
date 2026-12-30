@@ -22,6 +22,8 @@ Everywhere:
 - `body.user.avatar_url`: Zulip has `"/user_avatars/(secret).png"`, we have `"/avatar.png"`. U3 brings pictures. Until then there is one for everyone.
 - `body.members[].avatar_url`: Zulip has `"/user_avatars/(secret).png"`, we have `"/avatar.png"`. U3 brings pictures. Until then there is one for everyone.
 - `body.max_message_id`: Zulip has `"a message"`, we have `"no message"`. Zulip writes to new people. M2 brings messages.
+- `body.new_subscription_messages_sent`: Zulip has `true`, we have `false`. Zulip writes to people about it. M2 brings messages.
+- `body.messages_sent_to_removed_subscribers`: Zulip has `true`, we have `false`. Zulip writes to people about it. M2 brings messages.
 
 ## Access
 
@@ -90,3 +92,13 @@ Not asked:
 Not asked:
 
 - Accepting one. Zulip has pages for that and no operations, and ours is our own.
+
+## Channels
+
+| Case | State | From |
+|---|---|---|
+| New channels with every kind of value, and what they look like | same | `test_channel_creation.py: TestCreateStreams.test_create_channel`, `test_subs.py: SubscriptionAPITest` |
+| Channels that can't be made, and by whom | same | `test_channel_creation.py: TestCreateStreams`, `test_subs.py: SubscriptionAPITest.test_user_settings_for_creating_streams` |
+| Public and private channels, as each kind of person | same | `test_channel_access.py: AccessStreamTest`, `test_subs.py: GetStreamsTest`, `test_subs.py: GetSubscribersTest` |
+| Joining, making a channel by joining it, colors, leaving and coming back | differs on purpose in 1 place | `test_subs.py: SubscriptionAPITest`, `test_subs.py: SubscriptionPropertiesTest` |
+| Who may put people in a channel and take them out | same | `test_subs.py: SubscriptionAPITest.test_can_add_subscribers_group`, `test_subs.py: StreamAdminTest.test_remove_already_not_subbed`, `test_subs.py: StreamAdminTest.test_can_remove_subscribers_group` |

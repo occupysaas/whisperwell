@@ -41,7 +41,16 @@ answers differently on purpose. Each roadmap item adds its own differences.
 | Sending an invitation again | The same link | A new link, and the old one stops working | The server only keeps a hash of the secret, so nobody can read it from the database |
 | How many invitations | No limit on a server of one's own | 100 addresses at once, one email to an address in 5 minutes, and in 24 hours 100 emails for a member and 1,000 for an administrator | Nobody can use the server to flood someone |
 | Accepting an invitation whose inviter lost the right to make it | Works | Doesn't work | The inviter could no longer give the role or the groups |
-| `welcome_message_custom_text`, `include_realm_default_subscriptions` | Used | Named in `ignored_parameters_unsupported`, until there are messages (M2) and channels (M1) | Not built yet |
+| `welcome_message_custom_text`, `include_realm_default_subscriptions` | Used | Named in `ignored_parameters_unsupported`, until there are messages (M2) and the rest of M1 | Not built yet |
+| The channels of a new server | `general` and two about Zulip | Only `general`. Everyone starts in it | The other two are about Zulip |
+| `message_retention_days` of a channel | Deletes messages after that many days | Refused, except `"realm_default"` | Nothing deletes messages yet, and an owner would think that it was done |
+| Public channels on the web | Can be turned on | Always off | We have no visitors |
+| `rendered_description` | Has formatting | The text without it, until M3 | Not built yet |
+| `announce` and the messages to people who were added to a channel or taken out | Sent | Named in `ignored_parameters_unsupported` when a program asks for them, and the answer says that none were sent, until M2 | There are no messages yet |
+| `include_owner_subscribed` for a bot | Also the owner's channels | Named in `ignored_parameters_unsupported`, until B1 | Someone who gave a bot away could use it to see the new owner's channels |
+| Why a group can't be deactivated | Names every channel that uses it | Leaves out channels that the person doesn't know of | It would tell them about private channels |
+| Taking others out of several channels at once | Refused if someone administers one and may only remove people from another | Works if each alone would | The same two requests one after the other work in Zulip too |
+| `include_subscribers=partial` | May leave people out of large channels | Always has everyone | Nothing here needs it |
 | `notify_referrer_on_join` | The inviter gets a message | Saved, but nobody gets a message until M2 | Not built yet |
 | How long an invitation works | Any number of minutes | From one minute to ten years, or without an end | A number outside that is a mistake |
 | Several missing values | Names the first in Zulip's order | Names the first in the alphabet | It only decides which one is named first |

@@ -100,6 +100,13 @@ func TestUpgradeToRoles(t *testing.T) {
 	if want := "Crew" + by + ", Pilots" + by + ", pilots 2" + by + ", Pilots 2" + by + ", group" + by + ", " + strings.Repeat("é", 90) + by; got != want {
 		t.Errorf("groups = %s\nwant %s", got, want)
 	}
+	// Everyone from before channels is in the first one.
+	if err := db.QueryRow(ctx, `SELECT string_agg(c.name || ' ' || s.user_id, ', ' ORDER BY s.user_id) FROM subscriptions s JOIN channels c USING (channel_id) WHERE s.active`).Scan(&got); err != nil {
+		t.Fatal(err)
+	}
+	if want := "general 1, general 2, general 3"; got != want {
+		t.Errorf("subscriptions = %s, want %s", got, want)
+	}
 	if _, err := db.Exec(ctx, "UPDATE users SET administrator = true"); err == nil {
 		t.Error("administrator can still be written, and could disagree with the role")
 	}
