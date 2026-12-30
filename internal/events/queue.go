@@ -26,6 +26,7 @@ type Format struct {
 
 // Message is a message that an event is about. It's the same for all who get it.
 type Message struct {
+	MutedBy    []int64 `json:"-"` // sorted when the message was sent
 	id, sender int64
 	channel    *string
 	topic      string
@@ -191,7 +192,10 @@ func (q *queue) matches(operator, operand string, m *Message) bool {
 }
 
 // hasRead says whether the person had read the message when it was sent.
-func (q *queue) hasRead(m *Message) bool { return m.sender == q.person && m.read }
+func (q *queue) hasRead(m *Message) bool {
+	_, muted := slices.BinarySearch(m.MutedBy, q.person)
+	return muted || m.sender == q.person && m.read
+}
 
 // emptyTopic stands for the topic without a name.
 const emptyTopic = "general chat"

@@ -62,7 +62,7 @@ A field comes if the program asks for its type in `fetch_event_types`, or for no
 | `max_stream_name_length` | `realm` | The value |
 | `max_topic_length` | `realm` | The value |
 | `muted_topics` | `muted_topics` | The value |
-| `muted_users` | `muted_users` | None: `[]` |
+| `muted_users` | `muted_users` | The value |
 | `navigation_tour_video_url` | `onboarding_steps` | None: `null` |
 | `navigation_views` | `navigation_views` | None: `[]` |
 | `never_subscribed` | `subscription` | The value |
@@ -176,7 +176,7 @@ A field comes if the program asks for its type in `fetch_event_types`, or for no
 | `realm_uri` | `realm` | The value |
 | `realm_url` | `realm` | The value |
 | `realm_user_groups` | `realm_user_groups` | The value |
-| `realm_user_settings_defaults` | `realm_user_settings_defaults` | Missing until U3 |
+| `realm_user_settings_defaults` | `realm_user_settings_defaults` | The value |
 | `realm_users` | `realm_user` | The value |
 | `realm_uuid` | `realm` | Missing until P3 |
 | `realm_video_chat_provider` | `realm` | None: `0` |
@@ -223,7 +223,7 @@ A field comes if the program asks for its type in `fetch_event_types`, or for no
 | `unsubscribed` | `subscription` | The value |
 | `upgrade_text_for_wide_organization_logo` | `realm` | Left out: only for Zulip Cloud |
 | `user_id` | `realm_user` | The value |
-| `user_settings` | `user_settings` | Missing until U3 |
+| `user_settings` | `user_settings` | The value |
 | `user_status` | `user_status` | None: `{}` |
 | `user_topics` | `user_topic` | The value |
 | `zulip_feature_level` | always | The value |

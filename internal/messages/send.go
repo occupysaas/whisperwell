@@ -60,6 +60,7 @@ func (s *Service) Live(live *events.Service) {
 		for i := range posts {
 			p := posts[i] // a copy: memory may keep this one and not the others
 			all[i] = events.NewMessage(p.id, p.sender.id, p.channelName, p.topic, p.client, p.read, len(p.content), func(f format) any { return p.show(f) })
+			all[i].MutedBy = p.mutedBy
 		}
 		return all, err
 	}

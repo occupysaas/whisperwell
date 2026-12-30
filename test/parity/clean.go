@@ -86,6 +86,7 @@ var identifiers = map[string]string{
 	"user_id":                "person",
 	"sender_id":              "person",
 	"display_recipient[].id": "person",
+	"muted_users[].id":       "person",
 	"message.id":             "message",
 	"message_id":             "message",
 	"messages[].id":          "message",
