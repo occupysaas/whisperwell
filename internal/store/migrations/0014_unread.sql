@@ -394,13 +394,19 @@ BEGIN
         PERFORM keep_times(people, ARRAY(SELECT DISTINCT channel_id FROM subscriptions WHERE user_id = ANY(people) AND active));
         INSERT INTO accounts_off SELECT user_id, newest_number() FROM now_so WHERE user_id = ANY(people) AND NOT active
         ON CONFLICT (user_id) DO UPDATE SET newest = excluded.newest;
-        WITH missed AS (
+        WITH missed AS MATERIALIZED (
             SELECT t.user_id, t.channel_id * 2 AS place, t.after AS until,
                 greatest(0, (SELECT o.newest FROM accounts_off o WHERE o.user_id = t.user_id),
                     (SELECT max(r.last) FROM read_ranges r WHERE r.user_id = t.user_id AND r.place = t.channel_id * 2)) AS since
             FROM channel_times t JOIN now_so n USING (user_id) WHERE t.user_id = ANY(people) AND n.active AND t.until IS NULL
+        ), longer AS ( -- if nothing unread is between them, it's one range
+            UPDATE read_ranges r SET last = m.until FROM missed m
+            WHERE m.until > m.since AND r.user_id = m.user_id AND r.place = m.place
+                AND r.first = (SELECT max(b.first) FROM read_ranges b WHERE b.user_id = m.user_id AND b.place = m.place) AND NOT any_between(m.place, r.last, m.since + 1)
+            RETURNING r.user_id, r.place
         )
-        INSERT INTO read_ranges SELECT user_id, place, since + 1, until FROM missed WHERE until > since AND any_between(place, since, until + 1);
+        INSERT INTO read_ranges SELECT m.user_id, m.place, m.since + 1, m.until FROM missed m
+        WHERE m.until > m.since AND any_between(m.place, m.since, m.until + 1) AND NOT EXISTS (SELECT FROM longer l WHERE l.user_id = m.user_id AND l.place = m.place);
         DELETE FROM accounts_off o USING now_so n WHERE o.user_id = n.user_id AND n.user_id = ANY(people) AND n.active;
     END IF;
     RETURN NULL;
