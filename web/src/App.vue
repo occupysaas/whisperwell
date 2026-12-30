@@ -17,6 +17,8 @@ import IconButton from './ui/IconButton.vue'
 const AccountDialog = defineAsyncComponent(() => import('./account/AccountDialog.vue'))
 const AdminDialog = defineAsyncComponent(() => import('./admin/AdminDialog.vue'))
 
+const SwitchDialog = defineAsyncComponent(() => import('./navigation/SwitchDialog.vue'))
+
 const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
@@ -33,6 +35,18 @@ const languageOptions = computed(() => languages.map((l) => ({ value: l.code, la
 const themeNames = { system: 'theme.system', light: 'theme.light', dark: 'theme.dark' }
 const themeOptions = computed(() => themes.map((value) => ({ value, label: t(themeNames[value]) })))
 const menuOpen = ref(false)
+const switching = ref(false)
+function openSwitch() {
+  menuOpen.value = false
+  switching.value = true
+}
+function onKey(event: KeyboardEvent) {
+  if (event.key.toLowerCase() !== 'k' || !(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey || !signedIn.value) return
+  event.preventDefault()
+  if (!document.querySelector('dialog[open]')) openSwitch()
+}
+addEventListener('keydown', onKey)
+onBeforeUnmount(() => removeEventListener('keydown', onKey))
 const skip = () => document.getElementById('main')?.focus()
 
 watch([() => route.meta.title, language], ([title]) => {
@@ -110,16 +124,17 @@ router.afterEach(async (to, from, failure) => {
     <p v-if="locale.failed" role="alert" class="p-4 font-bold text-accent">{{ t('language.failed') }}</p>
     <p v-if="signOutFailed" role="alert" class="p-4 font-bold text-accent">{{ t('error.connection') }}</p>
     <div class="flex grow" :class="{ 'min-h-0': fills }">
-      <nav v-if="signedIn" :aria-label="t('nav.label')" class="hidden w-60 shrink-0 border-e-4 border-rule py-4 lg:block" :class="{ 'overflow-y-auto': fills }"><AppSidebar /></nav>
+      <nav v-if="signedIn" :aria-label="t('nav.label')" class="hidden w-60 shrink-0 border-e-4 border-rule py-4 lg:block" :class="{ 'overflow-y-auto': fills }"><AppSidebar @switch="openSwitch" /></nav>
       <main id="main" tabindex="-1" class="min-w-0 grow outline-none" :class="fills ? 'flex flex-col' : 'px-4 py-6 sm:px-8'">
         <EmptyState v-if="session.status === 'failed' && !route.meta.public" :title="t('error.title')" :text="t('error.text')"><AppButton @click="reload">{{ t('error.retry') }}</AppButton></EmptyState>
         <RouterView v-else />
       </main>
     </div>
     <AppDialog v-model:open="menuOpen" side :title="t('nav.label')">
-      <nav :aria-label="t('nav.label')" class="-mx-4"><AppSidebar /></nav>
+      <nav :aria-label="t('nav.label')" class="-mx-4"><AppSidebar @switch="openSwitch" /></nav>
     </AppDialog>
     <template v-if="signedIn">
+      <SwitchDialog v-model:open="switching" />
       <AccountDialog v-if="route.meta.dialog === 'account'" @close="closeDialog" />
       <AdminDialog v-if="route.meta.dialog === 'administration'" @close="closeDialog" />
     </template>
