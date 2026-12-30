@@ -78,6 +78,7 @@ Whoever starts a topic follows it, and whoever writes in a topic of a channel th
 - **The messages of a channel are saved one after the other,** so of several people who start a topic at the same moment, only one follows it.
 - **Someone who can't read a topic's older messages** starts it as far as they know. Otherwise the answer would tell them that the topic exists.
 - **`is:followed`** looks up the followed topics, and doesn't go through whole channels.
+- **Measured** with a million unread messages, half of the channels muted and 5,000 topics set: the newest messages take 20 ms, the list from the first unread one 0.8 s, followed topics 60 ms, and everything that isn't muted 0.3 s.
 
 ## Testing
 

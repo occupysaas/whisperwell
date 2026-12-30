@@ -53,6 +53,7 @@ answers differently on purpose. Each roadmap item adds its own differences.
 | Taking back what someone set for a topic, in a private channel that they don't know | Works, so it tells that the channel exists | Refused as if there were none, unless they had set something there | Nobody should learn that a channel exists |
 | `muted_topics`, the older list with names of channels | Has names of private channels that someone left | Leaves those out, and an event has the list of the moment when it's sent | A new name is for those who are there |
 | `recent_private_conversations` | Those in someone's 1,000 newest direct messages | Their 1,000 newest conversations | A long conversation doesn't push out the others |
+| Topics of a channel that comes back from the archive | Programs that began meanwhile don't hear of them | They do | Every program has the same settings |
 | Changing a flag that is already so | An event without messages | No event | Nothing changed |
 | Numbers of events | From 0 in each queue | From one count for the whole server, so they are large and have gaps. `last_event_id` of `POST /register` isn't -1 | Any server can go on with any queue, also after a restart. Programs may only rely on them growing |
 | A number from another queue as `last_event_id` | Refused | Only refused if it's larger than any number given out, or smaller than what was confirmed | A queue is a place in one log, and has no list of its own |

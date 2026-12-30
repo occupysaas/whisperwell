@@ -26,12 +26,13 @@ const (
 	followed
 )
 
-// Conditions for a message m of person $1.
+// Conditions for a message m of person $1. The database loads each set once, instead of
+// looking for every message. In a conversation both sides are null, which counts as no.
 const (
-	inFollowedTopic = "EXISTS (SELECT FROM user_topics t WHERE t.user_id = $1 AND t.channel_id = m.channel_id AND lower(t.topic) = lower(m.topic) AND t.policy = 3)"
-	inMutedTopic    = "EXISTS (SELECT FROM user_topics t WHERE t.user_id = $1 AND t.channel_id = m.channel_id AND lower(t.topic) = lower(m.topic) AND t.policy = 1)"
-	inMutedChannel  = `(EXISTS (SELECT FROM subscriptions s WHERE s.user_id = $1 AND s.channel_id = m.channel_id AND s.active AND s.muted)
-		AND NOT EXISTS (SELECT FROM user_topics t WHERE t.user_id = $1 AND t.channel_id = m.channel_id AND lower(t.topic) = lower(m.topic) AND t.policy > 1))`
+	inTopics        = "coalesce((m.channel_id, lower(m.topic)) IN (SELECT t.channel_id, lower(t.topic) FROM user_topics t WHERE t.user_id = $1 AND t.policy "
+	inMutedTopic    = inTopics + "= 1), false)"
+	inFollowedTopic = inTopics + "= 3), false)"
+	inMutedChannel  = "(coalesce(m.channel_id IN (SELECT s.channel_id FROM subscriptions s WHERE s.user_id = $1 AND s.active AND s.muted), false) AND NOT " + inTopics + "> 1), false))"
 
 	// silentRange and loudRange say that nothing in a range r can be loud, or silent.
 	silentRange = `(r.channel_id IN (SELECT s.channel_id FROM subscriptions s WHERE s.user_id = $1 AND s.active AND s.muted)
