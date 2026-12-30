@@ -8953,11 +8953,14 @@ type SetTypingStatusResponse struct {
 
 // SignInChange defines model for SignInChange.
 type SignInChange struct {
-	AccountDomains      []AccountDomain  `json:"accountDomains"`
-	AdministratorGroups *[]string        `json:"administratorGroups,omitempty"`
-	Groups              *[]ProviderGroup `json:"groups,omitempty"`
-	GroupsProvider      *string          `json:"groupsProvider,omitempty"`
-	Passwords           bool             `json:"passwords"`
+	AccountDomains      []AccountDomain `json:"accountDomains"`
+	AdministratorGroups *[]string       `json:"administratorGroups,omitempty"`
+
+	// EmptiedGroups The groups that the person was told would lose their people. A group does when a provider begins to decide about it, when another provider does, or when one of its names at the provider is taken away. If one with people is missing here, nothing is saved.
+	EmptiedGroups  *[]int64         `json:"emptiedGroups,omitempty"`
+	Groups         *[]ProviderGroup `json:"groups,omitempty"`
+	GroupsProvider *string          `json:"groupsProvider,omitempty"`
+	Passwords      bool             `json:"passwords"`
 }
 
 // SignInDetails defines model for SignInDetails.

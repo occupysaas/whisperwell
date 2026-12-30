@@ -66,12 +66,14 @@ const dirty = computed(() => !!saved.value && (JSON.stringify(domains.value) !==
 const isConnected = (id: number) => !!saved.value?.groups.some((m) => m.groupId === id)
 const choices = computed(() => groups.value.filter((g) => isConnected(g.id) || (!g.deactivated && !g.direct_subgroup_ids.length && may(groups.value, g, { id: session.user?.userId, owner: session.owner })))
   .map((g) => ({ value: String(g.id), label: groupName(g, t) })))
-/** Groups that lose their members when this is saved, because a provider begins to decide about them. */
+/** Groups that lose their members when this is saved, because a provider begins to decide
+ * about them or one of their names there goes away. */
 const emptied = computed(() => {
-  if (!saved.value) return ''
-  const other = decides.value !== saved.value.groupsProvider
-  const ids = new Set(mappings.value.filter((m) => m.name.trim() && m.group).map((m) => Number(m.group)))
-  return groups.value.filter((g) => ids.has(g.id) && (other || !isConnected(g.id)) && peopleIn(groups.value, [g.id]).size).map((g) => isolate(g.name)).join(', ')
+  if (!saved.value) return []
+  const now = saved.value
+  const wanted = mappings.value.filter((m) => m.name.trim() && m.group).map((m) => ({ name: m.name.trim(), id: Number(m.group) }))
+  const lost = new Set(now.groups.filter((m) => !wanted.some((w) => w.id === m.groupId && w.name === m.providerGroup)).map((m) => m.groupId))
+  return groups.value.filter((g) => wanted.some((w) => w.id === g.id) && (decides.value !== now.groupsProvider || !isConnected(g.id) || lost.has(g.id)) && peopleIn(groups.value, [g.id]).size)
 })
 // Without a provider, this page is still the way to give the groups back.
 const usable = computed(() => !!saved.value && (!!saved.value.providers.length || !!saved.value.accountDomains.length || !saved.value.passwords || !!saved.value.groups.length || !!saved.value.administratorGroups.length))
@@ -148,6 +150,7 @@ async function save() {
       accountDomains: Object.entries(domains.value).flatMap(([provider, list]) => list.split(/[\s,;]+/).filter(Boolean).map((domain) => ({ domain, provider }))),
       groupsProvider: decides.value,
       groups: mappings.value.map((m) => ({ providerGroup: m.name.trim(), groupId: Number(m.group) })),
+      emptiedGroups: emptied.value.map((g) => g.id),
       administratorGroups: admins.value.split('\n').map((name) => name.trim()).filter(Boolean),
     } })
     if (response.ok) {
@@ -159,6 +162,11 @@ async function save() {
       // A group may have been deleted since the page was opened.
       if ('passwords' in errors) error.value = 'people.lastOwner'
       else if ('groups' in errors) error.value = 'signIn.groupsWrong'
+      else if ('emptiedGroups' in errors) {
+        // Someone joined a group meanwhile. Now the page warns about it, and saving again works.
+        await load()
+        error.value = 'error.save'
+      }
       else {
         wrong.value = 'administratorGroups' in errors ? 'admins' : 'domains'
         void focusError('#sign-in-settings')
@@ -245,7 +253,7 @@ async function save() {
             <TextArea v-model="admins" />
           </FormField>
         </TabPanel>
-        <p role="status" class="mt-3 font-bold">{{ emptied && t('signIn.empties', { names: emptied }) }}</p>
+        <p role="status" class="mt-3 font-bold">{{ emptied.length ? t('signIn.empties', { names: emptied.map((g) => isolate(g.name)).join(', ') }) : '' }}</p>
         <p role="alert" class="mt-3 font-bold text-accent">{{ error && t(error) }}</p>
       </form>
       <template #footer="{ close }">

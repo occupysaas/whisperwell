@@ -578,7 +578,8 @@ func changeSetting(ctx context.Context, tx pgx.Tx, g group, s setting, wanted va
 	if err := json.Unmarshal(data, &now); err != nil {
 		return err
 	}
-	if old != nil && !old.plain(nobody).equal(now) {
+	// Someone who was deactivated can leave an empty list behind, which is nobody too.
+	if old != nil && !old.plain(nobody).equal(now.plain(nobody)) {
 		return &zulipapi.Error{Code: "EXPECTATION_MISMATCH", Message: "'old' value does not match the expected value.", Data: map[string]any{"field_name": "old"}}
 	}
 	if now.equal(wanted) {
@@ -833,8 +834,10 @@ func (s *Service) getMembers(c *zulipapi.Call) (any, error) {
 	}
 	ids := []int64{}
 	err := s.ask(c, func(ctx context.Context, tx pgx.Tx, id int64) error {
-		return tx.QueryRow(ctx, `SELECT ARRAY(SELECT DISTINCT user_id FROM group_people
-			WHERE group_id = $1 OR NOT $2 AND group_id IN (SELECT groups_within($1)) ORDER BY user_id)`, id, in.Members).Scan(&ids)
+		return tx.QueryRow(ctx, `WITH RECURSIVE within(id) AS (
+				SELECT $1::bigint UNION SELECT i.inside FROM within w JOIN group_groups i ON i.group_id = w.id
+					JOIN groups g ON g.group_id = i.inside WHERE NOT $2 AND NOT g.deactivated
+			) SELECT ARRAY(SELECT DISTINCT user_id FROM group_people WHERE group_id IN (SELECT id FROM within) ORDER BY user_id)`, id, in.Members).Scan(&ids)
 	})
 	return map[string]any{"members": ids}, err
 }

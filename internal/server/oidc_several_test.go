@@ -450,7 +450,8 @@ func TestOneProviderDecidesGroups(t *testing.T) {
 	}
 	ada.want(400, "PUT", settingsPath, choose("other"))
 	ada.want(400, "PUT", settingsPath, choose(""))
-	ada.want(204, "PUT", settingsPath, choose("partners"))
+	ada.want(400, "PUT", settingsPath, choose("partners")) // the group has people
+	ada.want(204, "PUT", settingsPath, strings.TrimSuffix(choose("partners"), "}")+`,"emptiedGroups":[`+id+`]}`)
 	main.signIn(t, s, none, oidcDest)
 	equal(t, "another provider empties the group", in(), false)
 	equal(t, "main no longer removes", admin(), true)

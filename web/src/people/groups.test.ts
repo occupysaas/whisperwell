@@ -23,6 +23,8 @@ it('knows who may do what', () => {
   const can = (id: number, ...by: Parameters<typeof may>[3][]) => may(all, crew, { id, owner: false }, ...by)
   expect(can(12)).toBe(true) // through a group inside the one that manages
   expect(can(13)).toBe(false)
+  const without = all.map((g) => (g.id === 4 ? { ...g, deactivated: true } : g))
+  expect(may(without, crew, { id: 12, owner: false })).toBe(false)
   expect(can(13, 'can_add_members_group')).toBe(true)
   expect(can(13, 'can_remove_members_group')).toBe(false)
   expect(may(all, crew, { id: 99, owner: true })).toBe(true)

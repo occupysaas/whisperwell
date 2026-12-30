@@ -29,15 +29,17 @@ export function within(all: readonly Group[], ids: readonly number[]) {
   return found
 }
 
-/** The IDs of the people in these groups and all inside them. */
+/** The IDs of the people in these groups and all inside them. Deactivated ones
+ * inside give nobody anything, but a list may start at one. */
 export function peopleIn(all: readonly Group[], ids: readonly number[]) {
-  const groups = within(all, ids)
-  return new Set(all.filter((g) => groups.has(g.id)).flatMap((g) => g.members))
+  const groups = within(all.filter((g) => !g.deactivated || ids.includes(g.id)), ids)
+  return new Set(all.filter((g) => groups.has(g.id) && (!g.deactivated || ids.includes(g.id))).flatMap((g) => g.members))
 }
 
+const active = (all: readonly Group[], ids: readonly number[]) => ids.filter((id) => !all.find((g) => g.id === id)?.deactivated)
 const allows = (all: readonly Group[], value: Value, user: number) => typeof value === 'number'
-  ? peopleIn(all, [value]).has(user)
-  : value.direct_members.includes(user) || peopleIn(all, value.direct_subgroups).has(user)
+  ? peopleIn(all, active(all, [value])).has(user)
+  : value.direct_members.includes(user) || peopleIn(all, active(all, value.direct_subgroups)).has(user)
 
 /** Whether an administrator may do what one of the settings guards. Whoever manages
  * a group may do all of it, and owners manage every group. The server checks it again. */

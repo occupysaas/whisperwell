@@ -4310,6 +4310,8 @@ export interface components {
             groupsProvider?: string;
             groups?: components["schemas"]["ProviderGroup"][];
             administratorGroups?: string[];
+            /** @description The groups that the person was told would lose their people. A group does when a provider begins to decide about it, when another provider does, or when one of its names at the provider is taken away. If one with people is missing here, nothing is saved. */
+            emptiedGroups?: number[];
         };
         SignInDetails: {
             email: string;

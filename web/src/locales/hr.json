@@ -220,7 +220,7 @@
   "signIn.noProvider": "Nema pružatelja usluge prijave",
   "signIn.noProviderText": "Osobe se prijavljuju lozinkom. Osoba koja održava ovaj poslužitelj može povezati pružatelja koji koristi OpenID Connect.",
   "signIn.nobody": "Trenutačno se nitko ne može prijaviti. Obratite se osobi koja održava ovaj poslužitelj.",
-  "signIn.notManaged": "Možete povezati samo grupe kojima upravljate ili promijeniti njihovu povezanost.",
+  "signIn.notManaged": "Možete povezati samo grupe kojima upravljate i samo za njih možete promijeniti način povezivanja.",
   "signIn.onServer": "Postavke pružatelja na poslužitelju",
   "signIn.onServerText": "Ove postavke može promijeniti samo osoba koja održava ovaj poslužitelj.",
   "signIn.ownGroup": "Grupa u aplikaciji Whisperwell",

@@ -209,7 +209,7 @@
   "signIn.domainsWrong": "Masukkan maksimal 100 domain seperti example.com, tanpa {'@'} atau *.",
   "signIn.email": "Alamat email",
   "signIn.emailMissing": "Masukkan alamat email Anda.",
-  "signIn.empties": "Menyimpan akan mengeluarkan semua anggota dari grup berikut: {names}. Setelah itu, setiap orang bergabung lagi saat masuk melalui penyedia.",
+  "signIn.empties": "Saat Anda menyimpan perubahan, semua anggota akan dikeluarkan dari grup berikut: {names}. Setelah itu, setiap orang akan bergabung kembali saat masuk melalui penyedia.",
   "signIn.forgotten": "Lupa kata sandi?",
   "signIn.gone": "{name} (belum dikonfigurasi)",
   "signIn.groups": "Grup dari penyedia",

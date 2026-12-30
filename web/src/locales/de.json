@@ -78,7 +78,7 @@
   "groups.edit": "Gruppe bearbeiten",
   "groups.empty": "Noch niemand in dieser Gruppe",
   "groups.everyone": "Alle, auch Gäste",
-  "groups.find": "Nach Name suchen",
+  "groups.find": "Nach Namen suchen",
   "groups.fullMembers": "Mitglieder, die nicht neu sind",
   "groups.group": "Gruppe",
   "groups.inUse": "Diese Gruppe wird noch verwendet. Entfernen Sie sie zuerst aus diesen Gruppen oder deren Berechtigungen: {names}",

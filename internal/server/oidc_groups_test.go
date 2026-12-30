@@ -34,6 +34,11 @@ func mapped(pairs ...string) string {
 	return string(body)
 }
 
+// warned is mapped, by someone who knows that this group loses its people.
+func warned(group string, pairs ...string) string {
+	return strings.TrimSuffix(mapped(pairs...), "}") + `,"emptiedGroups":[` + group + "]}"
+}
+
 func admins(names string) string {
 	return `{"passwords":true,"accountDomains":[],"administratorGroups":[` + names + `]}`
 }

@@ -211,8 +211,9 @@ func connectGroups(ctx context.Context, tx pgx.Tx, u User, in api.SignInChange) 
 			names, ids = append(names, m.ProviderGroup), append(ids, m.GroupId)
 		}
 	}
-	// The groups whose connection changes, and those among them that are connected
-	// only now, also because another provider decides.
+	// The groups whose connection changes, and those among them that lose their
+	// people: they are connected only now, another provider decides, or a name at
+	// the provider that let people in doesn't any more.
 	var changed, begun []int64
 	err := tx.QueryRow(ctx, `WITH wanted AS (
 			SELECT * FROM unnest($1::text[], $2::bigint[]) AS w(provider_group, group_id) WHERE $3
@@ -222,7 +223,8 @@ func connectGroups(ctx context.Context, tx pgx.Tx, u User, in api.SignInChange) 
 				FULL JOIN (SELECT *, true AS found FROM provider_groups) p USING (provider_group, group_id)
 				WHERE w.found IS NULL OR p.found IS NULL OR (SELECT provider FROM other)),
 			ARRAY(SELECT DISTINCT group_id FROM wanted WHERE (SELECT provider FROM other)
-				OR group_id NOT IN (SELECT group_id FROM provider_groups))`,
+				OR group_id NOT IN (SELECT group_id FROM provider_groups)
+				OR group_id IN (SELECT group_id FROM provider_groups WHERE (provider_group, group_id) NOT IN (SELECT provider_group, group_id FROM wanted)))`,
 		names, ids, in.Groups != nil, in.GroupsProvider).Scan(&changed, &begun)
 	if err != nil {
 		return err
@@ -240,6 +242,18 @@ func connectGroups(ctx context.Context, tx pgx.Tx, u User, in api.SignInChange) 
 	}
 	if !managed {
 		return errNotManaged
+	}
+	// The page warns about each group that loses people. It may have been open for a while.
+	warned := []int64{}
+	if in.EmptiedGroups != nil {
+		warned = *in.EmptiedGroups
+	}
+	var surprise bool
+	if err := tx.QueryRow(ctx, "SELECT EXISTS (SELECT FROM group_people WHERE group_id = ANY($1) AND group_id <> ALL($2))", begun, warned).Scan(&surprise); err != nil {
+		return err
+	}
+	if surprise {
+		return httpapi.Invalid(map[string]string{"emptiedGroups": "List every group that loses its people."})
 	}
 	// Someone whom the provider doesn't know would stay in the group forever. The
 	// others come back when they next sign in.

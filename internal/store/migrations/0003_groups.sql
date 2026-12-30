@@ -99,7 +99,7 @@ CREATE VIEW group_people AS
         WHEN 400 THEN '{role:members,role:fullmembers}' ELSE '{role:everyone}' END)
     WHERE u.active;
 
--- The group itself and every one inside it, at any depth.
+-- The group itself and every one inside it, at any depth, deactivated ones too.
 CREATE FUNCTION groups_within(top bigint) RETURNS SETOF bigint LANGUAGE sql STABLE AS $$
     WITH RECURSIVE within(id) AS (
         SELECT top UNION SELECT g.inside FROM within w JOIN group_groups g ON g.group_id = w.id
@@ -107,11 +107,13 @@ CREATE FUNCTION groups_within(top bigint) RETURNS SETOF bigint LANGUAGE sql STAB
 $$;
 
 -- The one answer to "is this person in this group": active, and in it or in a
--- group inside it. Nothing else should read the tables for that.
+-- group inside it. A deactivated group gives nobody anything. It can still be
+-- inside another that was deactivated before and came back. Nothing else should
+-- read the tables for that.
 CREATE FUNCTION is_in_group(person bigint, top bigint) RETURNS boolean LANGUAGE sql STABLE AS $$
     WITH RECURSIVE around(id) AS (
-        SELECT group_id FROM group_people WHERE user_id = person
-        UNION SELECT g.group_id FROM around a JOIN group_groups g ON g.inside = a.id
+        SELECT group_id FROM group_people JOIN groups USING (group_id) WHERE user_id = person AND NOT deactivated
+        UNION SELECT g.group_id FROM around a JOIN group_groups g ON g.inside = a.id JOIN groups USING (group_id) WHERE NOT deactivated
     ) SELECT EXISTS (SELECT FROM around WHERE id = top)
 $$;
 
@@ -123,9 +125,10 @@ CREATE FUNCTION manages_group(person bigint, managed bigint) RETURNS boolean LAN
             AND (is_in_group(person, system_group('role:owners')) OR is_in_group(person, g.can_manage_group)))
 $$;
 
--- What a setting says, for the history: a group's name, or who is in a group without one.
+-- What a setting says, for the history: which group, or who is in one without a
+-- name. The first word keeps a group's name from looking like a list of people.
 CREATE FUNCTION audit_setting(setting bigint) RETURNS text LANGUAGE sql STABLE AS $$
-    SELECT coalesce(name, 'people ' || coalesce((SELECT string_agg(user_id::text, ' ' ORDER BY user_id) FROM group_members WHERE group_id = setting), '-')
+    SELECT coalesce('group ' || group_id || ' ' || name, 'people ' || coalesce((SELECT string_agg(user_id::text, ' ' ORDER BY user_id) FROM group_members WHERE group_id = setting), '-')
         || ', groups ' || coalesce((SELECT string_agg(inside::text, ' ' ORDER BY inside) FROM group_groups WHERE group_id = setting), '-'))
     FROM groups WHERE group_id = setting
 $$;

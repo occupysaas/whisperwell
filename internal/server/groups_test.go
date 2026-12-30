@@ -212,9 +212,11 @@ func TestWhoConnectsGroups(t *testing.T) {
 
 	admin.want(403, "PUT", settingsPath, mapped("Team", hers))
 	equal(t, "still in both", s.groupsOf(noamID), "Hers, Own")
-	admin.want(204, "PUT", settingsPath, mapped("Team", own))
+	admin.want(400, "PUT", settingsPath, mapped("Team", own)) // didn't say that it knows who leaves
+	equal(t, "nobody left", s.groupsOf(noamID), "Hers, Own")
+	admin.want(204, "PUT", settingsPath, warned(own, "Team", own))
 	equal(t, "emptied", s.groupsOf(noamID), "Hers")
-	ada.want(204, "PUT", settingsPath, mapped("Team", own, "Team", hers))
+	ada.want(204, "PUT", settingsPath, warned(hers, "Team", own, "Team", hers))
 	equal(t, "both emptied", s.groupsOf(noamID), "")
 	s.exec("INSERT INTO group_members VALUES ($1, $2), ($3, $2)", own, noamID, hers)
 
@@ -223,6 +225,10 @@ func TestWhoConnectsGroups(t *testing.T) {
 	admin.want(204, "PUT", settingsPath, mapped("Team", own, "Team", hers, "More", own))
 	equal(t, "another name empties nothing", s.groupsOf(noamID), "Hers, Own")
 	admin.want(204, "PUT", settingsPath, admins(`"Root"`)) // the rest is still theirs
+	admin.want(400, "PUT", settingsPath, mapped("Team", own, "Team", hers))
+	admin.want(204, "PUT", settingsPath, warned(own, "Team", own, "Team", hers))
+	equal(t, "losing a name empties", s.groupsOf(noamID), "Hers")
+	s.exec("INSERT INTO group_members VALUES ($1, $2)", own, noamID)
 
 	// Nobody changes a connected group by hand, not even its managers.
 	for _, change := range []string{"add=[" + s.ada + "]", "delete=[" + noamID + "]", "add_subgroups=[" + own + "]"} {
@@ -242,6 +248,44 @@ func TestWhoConnectsGroups(t *testing.T) {
 	for _, bad := range []string{outer, gone, nameless, s.systemGroup("everyone"), "999"} {
 		ada.want(400, "PUT", settingsPath, mapped("Team", bad))
 	}
+}
+
+// A deactivated group gives nobody a right, also inside one that came back.
+func TestDeactivatedGroupsGiveNothing(t *testing.T) {
+	t.Parallel()
+	s, ada, _, noam, noamID := newPeopleSite(t)
+	b := s.newGroup(ada, "B", "members=["+noamID+"]")
+	a := s.newGroup(ada, "A", "subgroups=["+b+"]", "can_manage_group="+b)
+	for _, id := range []string{a, b} {
+		ada.zulip(200, "POST", userGroups+"/"+id+"/deactivate", "")
+	}
+	ada.zulip(200, "PATCH", userGroups+"/"+a, "deactivated=false")
+	noam.zulip(400, "PATCH", userGroups+"/"+a, "description=x")
+	equal(t, "in A", s.one("SELECT is_in_group($1, $2)::text", noamID, a), "false")
+	equal(t, "members of A", len(ada.zulip(200, "GET", userGroups+"/"+a+"/members", "").at("members").([]any)), 0)
+	ada.zulip(400, "POST", userGroups+"/"+b+"/subgroups", "add=["+a+"]") // still a circle
+	ada.zulip(200, "PATCH", userGroups+"/"+b, "deactivated=false")
+	noam.zulip(200, "PATCH", userGroups+"/"+a, "description=x")
+}
+
+// The only one who managed a group is gone. The page sends back what it was told.
+func TestSettingOfSomeoneDeactivated(t *testing.T) {
+	t.Parallel()
+	s, ada, _, noam, noamID := newPeopleSite(t)
+	id := s.newGroup(noam, "Crew")
+	s.deactivate(noamID)
+	ada.zulip(200, "PATCH", userGroups+"/"+id, form("can_manage_group", `{"new":{"direct_members":[`+s.mei+`],"direct_subgroups":[]},"old":{"direct_members":[],"direct_subgroups":[]}}`))
+}
+
+// A group's name can't look like a list of people, which would hide the change.
+func TestHistoryOfLookalikeSetting(t *testing.T) {
+	t.Parallel()
+	s, ada, _, _, noamID := newPeopleSite(t)
+	fake := s.newGroup(ada, "people "+noamID+", groups -")
+	id := s.newGroup(ada, "Crew", form("can_join_group", `{"direct_members":[`+noamID+`],"direct_subgroups":[]}`))
+	before := s.count("SELECT count(*) FROM audit_entries")
+	ada.zulip(200, "PATCH", userGroups+"/"+id, form("can_join_group", `{"new":`+fake+`}`))
+	equal(t, "entries", s.count("SELECT count(*) FROM audit_entries"), before+1)
 }
 
 // Changing one setting twice at once keeps one of the values, whole.

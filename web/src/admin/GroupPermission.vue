@@ -33,7 +33,7 @@ const system = computed(() => props.all.filter((g) => g.is_system_group && g.nam
   // It means the same as all members until there is a waiting time for new ones.
   && (g.name !== 'role:fullmembers' || String(g.id) === who.value)))
 const options = computed(() => [...system.value.map((g) => ({ value: String(g.id), label: groupName(g, t) })), { value: 'some', label: t('groups.chosen') }])
-const choices = computed(() => sorted(props.all.filter((g) => useful(g) && !g.deactivated && !groups.value.includes(g.id)), locale.value).map((g) => ({ value: String(g.id), label: groupName(g, t) })))
+const choices = computed(() => sorted(props.all.filter((g) => useful(g) && (g.name !== 'role:everyone' || setting.value === 'can_leave_group') && !g.deactivated && !groups.value.includes(g.id)), locale.value).map((g) => ({ value: String(g.id), label: groupName(g, t) })))
 const nameOf = (id: number) => {
   const found = props.all.find((g) => g.id === id)
   return found ? groupName(found, t) : String(id)

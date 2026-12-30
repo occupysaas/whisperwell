@@ -99,7 +99,7 @@
   "groups.owners": "Proprietari",
   "groups.permissions": "Autorizzazioni",
   "groups.permissionsText": "I proprietari e chi gestisce il gruppo possono fare tutto questo. Gli ospiti possono solo uscire.",
-  "groups.refused": "Salvataggio non riuscito. Il gruppo o i propri diritti potrebbero essere cambiati. Ricaricare la pagina e riprovare.",
+  "groups.refused": "Salvataggio non riuscito. Il gruppo o le autorizzazioni dell’utente potrebbero essere cambiati. Ricaricare la pagina e riprovare.",
   "groups.remove": "Rimuovi",
   "groups.removePerson": "Rimuovi dal gruppo",
   "groups.removed": "{name} non fa più parte del gruppo.",
