@@ -1,0 +1,111 @@
+@import 'tailwindcss';
+
+@font-face {
+  font-family: 'Glacial Indifference';
+  font-weight: 400;
+  font-display: swap;
+  src: url('./assets/fonts/GlacialIndifference-Regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Glacial Indifference';
+  font-weight: 700;
+  font-display: swap;
+  src: url('./assets/fonts/GlacialIndifference-Bold.woff2') format('woff2');
+}
+
+/* Each color is light-dark(light, dark). The theme only sets color-scheme. */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff, #121212);
+  --ink: light-dark(#111111, #f2f2f2);
+  --muted: light-dark(#5a5a5a, #aaaaaa);
+  --rule: light-dark(#111111, #f2f2f2);
+  --hair: light-dark(#dddddd, #393939);
+  --tag: light-dark(#f1f1f1, #242424);
+  /* Red is for links, actions and errors. */
+  --accent: light-dark(#d7141a, #ff5257);
+  --accent-hover: light-dark(#a50e13, #ff7b7f);
+  --accent-ink: light-dark(#ffffff, #121212);
+  --accent-soft: light-dark(#fdecec, #2a1213);
+  /* Green is for where you are and what is done. */
+  --selected: light-dark(#e3f5e9, #12351f);
+  --selected-ink: light-dark(#14643a, #8fe3b0);
+  --selected-rule: light-dark(#1f9d57, #3fbf74);
+  --focus: light-dark(#2563eb, #7aa7ff);
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-black: #000000;
+  --color-white: #ffffff;
+  --color-brand: #ff3b40;
+  --color-bg: var(--bg);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-rule: var(--rule);
+  --color-hair: var(--hair);
+  --color-tag: var(--tag);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-selected: var(--selected);
+  --color-selected-ink: var(--selected-ink);
+  --color-selected-rule: var(--selected-rule);
+  --color-focus: var(--focus);
+  --font-sans: 'Glacial Indifference', system-ui, sans-serif;
+}
+
+@layer base {
+  :is(html, [lang]):is(:lang(he), :lang(vi), :lang(bg), :lang(uk), :lang(el), :lang(hi), :lang(th)) { font-family: system-ui, sans-serif; }
+  :is(html, [lang]):lang(zh-CN) { font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif; }
+  :is(html, [lang]):lang(ja) { font-family: "Hiragino Sans", "Yu Gothic", "Noto Sans CJK JP", system-ui, sans-serif; }
+  :is(html, [lang]):lang(ko) { font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", system-ui, sans-serif; }
+  body {
+    overflow-wrap: break-word;
+    background: var(--bg);
+    color: var(--ink);
+  }
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+  /* A heading takes focus, such as after navigation, only so it is announced. */
+  :is(h1, h2)[tabindex='-1']:focus {
+    outline: none;
+  }
+  h1,
+  h2 {
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    overflow-wrap: anywhere;
+  }
+  /* Scripts without capitals, or whose letters belong together. */
+  :lang(he, hi, th, ja, ko, zh):is(h1, h2),
+  :lang(he, hi, th, ja, ko, zh) :is(h1, h2) {
+    letter-spacing: 0;
+  }
+}
+
+/* Forced colors take away backgrounds, so say again what is chosen. */
+@media (forced-colors: active) {
+  nav a[aria-current='page'],
+  button[aria-pressed='true'] {
+    forced-color-adjust: none;
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
+}

@@ -387,7 +387,7 @@ func TestUnlinkWithPasswordsOff(t *testing.T) {
 
 	// Administrators remove all links of someone else.
 	s.exec("INSERT INTO oidc_links VALUES ($1, 'mei', $2), ($3, 'm', $2)", main.url, s.mei, partners.url)
-	equal(t, "flag", ada.want(200, "GET", peoplePath+"?query=Mei", "").at(0, "oidcLinked"), true)
+	equal(t, "flag", ada.want(200, "GET", peoplePath+"?query=Mei", "").at("values", 0, "oidcLinked"), true)
 	ada.want(204, "DELETE", peoplePath+"/"+s.mei+"/oidc-link", "")
 	equal(t, "removed", s.links(s.mei), "")
 

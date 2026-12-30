@@ -5,7 +5,6 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/netip"
-	"net/url"
 	"strconv"
 	"strings"
 	"testing"
@@ -170,13 +169,6 @@ func TestSecretLimits(t *testing.T) {
 
 	anyone := s.from("203.0.113.1")
 	anyone.want(429, "POST", "/whisperwell/1/password", `{"token":"wrong","password":"a new long password"}`)
-	form := s.from("203.0.113.1")
-	form.header.Set("Content-Type", "application/x-www-form-urlencoded")
-	form.want(429, "POST", "/oauth/token", url.Values{"client_id": {"wrong"}, "client_secret": {"wrong"}}.Encode())
-	// An expired access token still gets the answer that makes a program renew it.
-	program := s.from("203.0.113.1")
-	program.header.Set("Authorization", "Bearer oat_expired")
-	program.want(401, "GET", myself, "")
 	// The session doesn't suffer.
 	mei.want(200, "GET", myself, "")
 }

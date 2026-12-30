@@ -43,14 +43,14 @@ func TestAccountsFromProvider(t *testing.T) {
 	me := try("new", oidcDest).want(200, "GET", "/whisperwell/1/me", "")
 	equal(t, "name", me.at("displayName"), "Rosa Martín")
 	person := ada.want(200, "GET", peoplePath+"?query=rosa", "")
-	equal(t, "standard account", person.at(0, "administrator"), false)
-	equal(t, "linked", person.at(0, "oidcLinked"), true)
+	equal(t, "standard account", person.at("values", 0, "administrator"), false)
+	equal(t, "linked", person.at("values", 0, "oidcLinked"), true)
 	equal(t, "same account again", try("new", oidcDest).want(200, "GET", "/whisperwell/1/me", "").at("userId"), me.at("userId"))
 	equal(t, "name from the address", try("new-nameless", oidcDest).want(200, "GET", "/whisperwell/1/me", "").at("displayName"), "kim")
 
 	// Someone deactivated doesn't get another account.
-	ada.want(204, "PUT", peoplePath+"/"+me.at("userId").(string), `{"active":false}`)
-	ada.want(204, "DELETE", peoplePath+"/"+me.at("userId").(string)+"/oidc-link", "")
+	ada.want(204, "PUT", peoplePath+"/"+number(me.at("userId")), `{"active":false}`)
+	ada.want(204, "DELETE", peoplePath+"/"+number(me.at("userId"))+"/oidc-link", "")
 	try("new", refused+"inactive")
 }
 

@@ -130,3 +130,11 @@ on their own.
   it comes with avatars in U3.
 - `GET /whisperwell/1/me` was added, so that programs with an API token can see
   whose it is. F4 brings Zulip's own operation for that.
+- The large dialogs have addresses (`/account`, `/administration/groups`), so a
+  reload or the back button works. Closing one goes back to the page below it.
+- Lists of people have numbered pages of 25 instead of Gidora's "Show more", as
+  the UI/UX guidelines ask.
+- The five required languages (English, German, French, Brazilian Portuguese,
+  Hebrew) have every text. The other 26 show English for the ten new ones.
+- Browser tests run in a desktop browser, with a narrow window for the layout.
+  Phones come with P1.

@@ -28,8 +28,8 @@ func TestOIDCLink(t *testing.T) {
 	script.want(403, "DELETE", ownLink, "{}")
 	script.want(403, "DELETE", remove, "")
 	person := ada.want(200, "GET", peoplePath+"?query=Mei", "")
-	equal(t, "admin flag", person.at(0, "oidcLinked"), true)
-	equal(t, "person fields", len(person.at(0).(map[string]any)), 3)
+	equal(t, "admin flag", person.at("values", 0, "oidcLinked"), true)
+	equal(t, "person fields", len(person.at("values", 0).(map[string]any)), 3)
 	equal(t, "public user", mei.want(200, "GET", "/whisperwell/1/me", "").at("oidcLinked"), nil)
 	info := mei.want(200, "GET", ownLink, "")
 	equal(t, "linked", info.at("links", 0, "linked"), true)
@@ -65,7 +65,7 @@ func TestOIDCLinkWithoutPassword(t *testing.T) {
 	noam.want(409, "DELETE", ownLink, `{"current":"wrong"}`)
 	ada.want(204, "DELETE", peoplePath+"/"+id+"/oidc-link", "")
 	noam.want(401, "GET", ownLink, "")
-	equal(t, "admin removed", ada.want(200, "GET", peoplePath+"?query=Noam", "").at(0, "oidcLinked"), false)
+	equal(t, "admin removed", ada.want(200, "GET", peoplePath+"?query=Noam", "").at("values", 0, "oidcLinked"), false)
 }
 
 func TestOIDCUnlinkDuringPasswordReset(t *testing.T) {

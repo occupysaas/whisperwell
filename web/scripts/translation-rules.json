@@ -1,0 +1,692 @@
+{
+  "sharedWords": {
+    "de": [
+      "Name",
+      "Person"
+    ],
+    "fr": [
+      "Administration"
+    ],
+    "pt-BR": [],
+    "he": [],
+    "es": [],
+    "ca": [],
+    "it": [
+      "Email",
+      "Home",
+      "Password"
+    ],
+    "ro": [],
+    "nl": [],
+    "da": [
+      "Person",
+      "Send invitation",
+      "Send link"
+    ],
+    "fi": [],
+    "nb": [
+      "Person"
+    ],
+    "sv": [
+      "Person"
+    ],
+    "hu": [],
+    "bg": [],
+    "hr": [
+      "API token"
+    ],
+    "cs": [],
+    "pl": [],
+    "sk": [],
+    "sl": [],
+    "uk": [],
+    "zh-CN": [],
+    "ja": [],
+    "vi": [
+      "Email"
+    ],
+    "ko": [],
+    "th": [],
+    "el": [
+      "Email"
+    ],
+    "hi": [],
+    "id": [
+      "Email"
+    ],
+    "tr": []
+  },
+  "quotes": {
+    "de": [
+      "„",
+      "“"
+    ],
+    "fr": [
+      "«",
+      "»"
+    ],
+    "pt-BR": [
+      "“",
+      "”"
+    ],
+    "es": [
+      "“",
+      "”"
+    ],
+    "ca": [
+      "«",
+      "»"
+    ],
+    "it": [
+      "“",
+      "”"
+    ],
+    "ro": [
+      "„",
+      "”"
+    ],
+    "nl": [
+      "“",
+      "”"
+    ],
+    "da": [
+      "»",
+      "«"
+    ],
+    "fi": [
+      "”",
+      "”"
+    ],
+    "nb": [
+      "«",
+      "»"
+    ],
+    "sv": [
+      "”",
+      "”"
+    ],
+    "hu": [
+      "„",
+      "”"
+    ],
+    "bg": [
+      "„",
+      "“"
+    ],
+    "hr": [
+      "„",
+      "”"
+    ],
+    "cs": [
+      "„",
+      "“"
+    ],
+    "pl": [
+      "„",
+      "”"
+    ],
+    "sk": [
+      "„",
+      "“"
+    ],
+    "sl": [
+      "»",
+      "«"
+    ],
+    "uk": [
+      "«",
+      "»"
+    ],
+    "zh-CN": [
+      "“",
+      "”"
+    ],
+    "ja": [
+      "「",
+      "」"
+    ],
+    "vi": [
+      "“",
+      "”"
+    ],
+    "ko": [
+      "“",
+      "”"
+    ],
+    "th": [
+      "“",
+      "”"
+    ],
+    "el": [
+      "«",
+      "»"
+    ],
+    "hi": [
+      "“",
+      "”"
+    ],
+    "id": [
+      "“",
+      "”"
+    ],
+    "tr": [
+      "“",
+      "”"
+    ]
+  },
+  "ambiguous": [
+    "open",
+    "archive",
+    "order",
+    "free",
+    "none",
+    "light",
+    "star",
+    "apply",
+    "release",
+    "default",
+    "key",
+    "lead",
+    "move",
+    "try",
+    "link",
+    "close",
+    "clear",
+    "active",
+    "done",
+    "start",
+    "change",
+    "type",
+    "group",
+    "field",
+    "role",
+    "level",
+    "position",
+    "status",
+    "project",
+    "filter",
+    "show",
+    "report",
+    "work",
+    "log",
+    "rule"
+  ],
+  "terms": [
+    {
+      "en": "groups?",
+      "de": "gruppe",
+      "fr": "groupe",
+      "he": "קבוצ",
+      "pt-BR": "grupo",
+      "es": "grupo|agrup",
+      "ca": "grup",
+      "it": "grupp[oi]",
+      "ro": "grup",
+      "nl": "groep",
+      "da": "grupp",
+      "fi": "ryhm",
+      "nb": "grupp",
+      "sv": "grupp",
+      "hu": "csoport",
+      "bg": "груп",
+      "hr": "grup",
+      "cs": "skupin",
+      "pl": "grup",
+      "sk": "skup[ií]n",
+      "sl": "skupin",
+      "uk": "груп",
+      "zh-CN": "用户组|分组|规则组|组(?!件|织|合|成)",
+      "ja": "グループ",
+      "vi": "(?<!\\p{L})nhóm(?!\\p{L})",
+      "ko": "그룹",
+      "th": "กลุ่ม",
+      "el": "ομ[άα]δ",
+      "hi": "समूह",
+      "id": "grup",
+      "tr": "gru[pb]"
+    },
+    {
+      "en": "servers?",
+      "de": "server",
+      "fr": "serveur",
+      "he": "שרת",
+      "pt-BR": "servidor",
+      "es": "servidor",
+      "ca": "servidor",
+      "it": "server",
+      "ro": "server",
+      "nl": "server",
+      "da": "server",
+      "fi": "palveli[nm]",
+      "nb": "server",
+      "sv": "serv(er|r)",
+      "hu": "szerver",
+      "bg": "сървър",
+      "hr": "poslužitelj",
+      "cs": "server",
+      "pl": "serwer",
+      "sk": "server",
+      "sl": "strežni[kš]",
+      "uk": "сервер",
+      "zh-CN": "服务器",
+      "ja": "サーバー",
+      "vi": "máy\\s+chủ",
+      "ko": "서버",
+      "th": "เซิร์ฟเวอร์",
+      "el": "διακομιστ",
+      "hi": "सर्वर",
+      "id": "server",
+      "tr": "sunucu"
+    },
+    {
+      "en": "passwords?",
+      "de": "passw[oö]rt",
+      "fr": "mots? de passe",
+      "he": "סיסמ",
+      "pt-BR": "senha",
+      "es": "contraseña",
+      "ca": "contraseny",
+      "it": "password",
+      "ro": "parol",
+      "nl": "wachtwoord",
+      "da": "adgangskode",
+      "fi": "salasan",
+      "nb": "passord",
+      "sv": "lösenord",
+      "hu": "jelsz(ó|av)",
+      "bg": "парол",
+      "hr": "lozin[kc]",
+      "cs": "hes(l|el)",
+      "pl": "(?<!\\p{L})(has(ł|eł)|haśle)",
+      "sk": "hes(l|iel)",
+      "sl": "(?<!\\p{L})ges(l|el)",
+      "uk": "парол",
+      "zh-CN": "密码",
+      "ja": "パスワード",
+      "vi": "mật\\s+khẩu",
+      "ko": "비밀번호",
+      "th": "รหัสผ่าน",
+      "el": "κωδικ",
+      "hi": "पास[\\s-]*वर्ड",
+      "id": "kata(?:-kata)?\\s+sandi",
+      "tr": "parola"
+    },
+    {
+      "en": "API tokens?",
+      "de": "API-Token",
+      "fr": "jetons? d’API",
+      "he": "אסימונ?[ין]?ם? ה?־?API",
+      "pt-BR": "tokens? de API",
+      "es": "tokens? de (la )?API",
+      "ca": "tokens? (d['’]|de l['’]|d['’]accés a l['’])API",
+      "it": "token (dell[’'])?API",
+      "ro": "token\\p{L}*( \\p{L}+\\.?)? API",
+      "nl": "API-token",
+      "da": "API-token",
+      "fi": "API-token",
+      "nb": "API-token",
+      "sv": "API-token",
+      "bg": "API[\\s-]+токен|токен\\p{L}*\\s+за\\s+API",
+      "hr": "API[-\\s]token|token\\p{L}* za API",
+      "cs": "token\\p{L}*\\s+(\\p{L}+\\s+)?API",
+      "pl": "token\\p{L}* (\\p{L}+ ){0,2}API",
+      "sk": "token\\p{L}* API",
+      "sl": "žeton\\p{L}*( \\p{L}+){0,2} API|API[- ]žeton",
+      "uk": "API[-‑ ]токен|токен\\p{L}* (\\p{L}+\\.? )?API",
+      "zh-CN": "API\\s*(访问)?令牌",
+      "ja": "API\\s*(用|の)?\\s*トークン",
+      "vi": "token\\s+API",
+      "ko": "API\\s*토큰",
+      "th": "โทเค็น\\s*(ของ\\s*)?API",
+      "el": "διακριτικ\\p{L}*\\s+(?:του\\s+)?API",
+      "hi": "API(?:[\\s-]+[\\p{L}\\p{M}]+){0,3}[\\s-]*टोकन",
+      "id": "token(?:-token)?\\s+API",
+      "tr": "AP[Iİ](?:[’']?\\p{L}*)?\\s+bel[iİ]rte[çc]"
+    }
+  ],
+  "never": {
+    "de": {
+      "du|dich|dir|dein\\p{L}*|euch|eure\\p{L}*": "is informal: use Sie"
+    },
+    "fr": {
+      "tu|toi|ton|ta|tes": "is informal: use vous",
+      "libellés?|courriels?|mails?(?<!e-mails?)": "is not the term used here"
+    },
+    "pt-BR": {
+      "tu|teus?|tuas?": "is not the form used here: use você",
+      "utilizador\\p{L}*|palavras?-passe|ficheiros?|guardar|ecrãs?|telemóve\\p{L}+": "is European Portuguese"
+    },
+    "he": {},
+    "es": {
+      "tú|tu|tus|ti|te|contigo|tuy[oa]s?": "is informal, use usted, su or le",
+      "vos|vosotr[oa]s|vuestr[oa]s?": "is informal or regional, use usted or ustedes",
+      "puedes|podés|podéis|tienes|tenés|tenéis|quieres|querés|queréis|debes|debés|debéis|eres|estás|necesitas|necesitás": "is an informal verb form, use the usted form such as puede or tiene",
+      "dashboards?": "is an English term, use panel",
+      "ficheros?": "is mainly used in Spain, use archivo",
+      "ordenador(es)?|computadoras?": "is regional, use equipo",
+      "loguear\\p{L}*|logear\\p{L}*": "is slang, use iniciar sesión"
+    },
+    "ca": {
+      "tu|teus?|teva|teves|ets": "is informal: use vós",
+      "vostès?": "is not the form used here: use vós",
+      "labels?": "is an English term: use etiqueta",
+      "dashboards?|taulers? de control": "is not the term used here: use quadre de comandament",
+      "boards?": "is an English term: use tauler",
+      "passwords?": "is an English term: use contrasenya",
+      "e-mails?": "is an English term: use correu electrònic",
+      "borrar|borrat|borrats|borrada|borrades": "is a Spanish form: use suprimir"
+    },
+    "it": {
+      "tu|ti|tuo|tua|tuoi|tue": "is informal, use the infinitive or an impersonal form",
+      "puoi|vuoi|devi|hai|potrai|dovrai|vorrai|avrai|sarai|potresti|dovresti|vorresti": "is informal, use an impersonal form such as è possibile, or the formal può, deve, ha",
+      "voi|vostr[oaie]": "is not the form of address used here, use an impersonal form",
+      "cruscott[oi]": "is a rejected synonym, use dashboard",
+      "parol[ae] d[’']ordine": "is a rejected synonym, use password",
+      "gettон[ei]|getton[ei]": "is a rejected synonym, use token",
+      "e-mails?": "is spelled differently here, use email",
+      "perchè|poichè|finchè|affinchè|benchè|nè|sè": "is misspelled, use the acute accent é",
+      "pò": "is misspelled, use po’",
+      "qual[’']è": "is misspelled, use qual è"
+    },
+    "ro": {
+      "tu|tine|ție|îți|ți|te": "is informal address, use dumneavoastră or the plural verb form",
+      "tău|ta|tăi|tale": "is informal address, use dvs.",
+      "ești|poți|vrei": "is informal address, use sunteți, puteți, doriți",
+      "dumneata|dumitale": "is semi-formal address, use dumneavoastră",
+      "\\p{L}*[şţ]\\p{L}*": "is spelled with a cedilla, use ș and ț with a comma below",
+      "label-?(ul|ului|uri|urile|urilor)": "is a rejected synonym, use etichetă",
+      "board-?(ul|ului|uri|urile|urilor)": "is a rejected synonym, use panou",
+      "dashboard-?(ul|ului|uri|urile|urilor)?": "is a rejected synonym, use tablou de bord",
+      "status-?(ul|ului|uri|urile|urilor)": "is a rejected synonym, use stare",
+      "jeton(ul|ului)?|jetoane(le|lor)?": "is a rejected synonym, use token",
+      "nivele(le|lor)?": "is a rejected plural, use niveluri",
+      "ata[sș]ament(ul|ului|e|ele|elor)?": "is a rejected synonym, use fișier atașat",
+      "urmăritor(ul|ului|i|ii|ilor)?": "is a rejected synonym, use persoană care urmărește"
+    },
+    "nl": {
+      "je|jij|jou|jouwe?|jullie|jezelf|jijzelf": "is informal, use u, uw or uzelf",
+      "sub-ta(ak|ken)|sub-?tasks?": "is not the agreed spelling, use subtaak",
+      "dashbord(en)?": "is a misspelling, use dashboard",
+      "paswoord(en)?": "is not standard in business software, use wachtwoord",
+      "API tokens?": "is missing its hyphen, use API-token",
+      "access[ -]?tokens?": "is an English term, use toegangstoken"
+    },
+    "da": {
+      "jer|jeres": "is the plural you, use du, dig or din",
+      "labels?": "is an English term, use etiket",
+      "boards?|boardet|boardene": "is an English term, use tavle",
+      "sub-?tasks?": "is an English term, use underopgave",
+      "passwords?|passwordet|kodeord(et|ene)?": "is a rejected synonym, use adgangskode",
+      "releases?|releaset|releasede": "is an English term, use udgive or udgivelse"
+    },
+    "fi": {
+      "te|teidän|teidät|voitte|haluatte|olette|valitkaa|syöttäkää|antakaa|tallentakaa|kirjautukaa": "is the polite plural: use the second person singular",
+      "label(it?|in|ia|eita|eja|eissa|eista)?": "is an English term, use tunniste",
+      "dashboard\\p{L}*|kojelau\\p{L}*": "is not the term used here, use koontinäyttö",
+      "status|statukse\\p{L}*|statuks\\p{L}*|statusta": "is not the term used here, use tila",
+      "server(i|e)\\p{L}*": "is colloquial, use palvelin",
+      "hiljais\\p{L}* tun(ti|ni|te)\\p{L}*": "is not the term used here, use hiljainen aika"
+    },
+    "nb": {
+      "labels?|merkelapp\\p{L}*": "is not the term used here, use etikett",
+      "boards?": "is an English term, use tavle",
+      "dashboard\\p{L}*": "is the English spelling, use dashbord",
+      "passwords?|adgangskode\\p{L}*": "is English or Danish, use passord",
+      "mails?|mailen|mailer|mailene|emails?|epost\\p{L}*": "is not the spelling used here, use e-post",
+      "rapportør\\p{L}*": "is not the term used here, use innmelder",
+      "pålogging\\p{L}*|avlogging\\p{L}*": "is not the term used here, use innlogging or utlogging",
+      "tillatelsesskjema\\p{L}*|prioritetsskjema\\p{L}*|varslingsskjema\\p{L}*|sikkerhetsskjema\\p{L}*|sakstypeskjema\\p{L}*": "is a form, use a compound with oppsett",
+      "ikkje|dykk|dykkar|frå|noko|korleis|kven": "is Nynorsk, use Bokmål",
+      "indstilling\\p{L}*|opret|oprettet|nøgle\\p{L}*": "is Danish, use the Norwegian spelling"
+    },
+    "sv": {
+      "ni|er|ert": "is plural or old-fashioned address, use du, dig, din",
+      "labels?": "is an English term, use etikett",
+      "boards?|boarden": "is an English term, use tavla",
+      "dashboards?|dashboarden": "is an English term, use instrumentpanel",
+      "tokens": "is the English plural, use token",
+      "e-?mail\\p{L}*|mejl\\p{L}*": "is not the term used here, use e-post or e-postmeddelande"
+    },
+    "hu": {
+      "te|téged|neked|tőled|hozzád|veled|rólad|nálad|benned|tiéd|tied|titeket|nektek|veletek": "is informal: use the formal third person (ön)",
+      "válassz|válaszd|kattints|írd|nyisd|próbáld|ellenőrizd|töltsd|mentsd|töröld|használd|állítsd|keress|jelentkezz|szeretnéd|szeretnél|tudsz|tudod|látod|látsz": "is an informal verb form: use the formal one, such as válasszon or kattintson",
+      "\\p{L}+(hatod|heted|hatsz|hetsz)": "is an informal verb form: use -hatja/-heti or -hat/-het",
+      "jelszavad\\p{L}*|fiókod\\p{L}*|projekted\\p{L}*|jegyeid\\p{L}*": "is an informal possessive: use the formal one, such as jelszava or fiókja",
+      "labels?": "is an English term, use címke",
+      "dashboard\\p{L}*|műszerfal\\p{L}*": "is not the term used here, use irányítópult",
+      "státusz\\p{L}*": "is not the term used here, use állapot",
+      "komment\\p{L}*": "is colloquial, use hozzászólás",
+      "kiszolgáló\\p{L}*": "is not the term used here, use szerver",
+      "kuka|kuká\\p{L}+": "is not the term used here, use lomtár"
+    },
+    "bg": {
+      "ти|теб|тебе": "is informal address, use вие, ви or вас",
+      "твой|твоя|твоят|твое|твоето|твои|твоите": "is informal address, use ваш, вашия, вашата, вашето or вашите",
+      "избери|въведи|изтрий|опитай|създай": "is an informal imperative, use the plural form such as изберете, or a verbal noun on buttons",
+      "дашборд\\p{L}*": "is a rejected synonym, use табло",
+      "лейбъл\\p{L}*": "is a rejected synonym, use етикет",
+      "бэклог\\p{L}*|баклог\\p{L}*|бек-лог\\p{L}*": "is a wrong spelling, use беклог",
+      "резолюци\\p{L}*": "is a formal decree, use решение",
+      "сърв[аео]р\\p{L}*": "is a misspelling, use сървър",
+      "логин\\p{L}*|логване\\p{L}*": "is jargon, use вход or влизане",
+      "юзър\\p{L}*": "is jargon, use потребител",
+      "\\p{L}*[ыэё]\\p{L}*": "is Russian spelling, use the Bulgarian word"
+    },
+    "hr": {
+      "tebe|tebi|tobom|tvoj\\p{L}*": "is informal, use vi, vas, vam or vaš",
+      "možeš|želiš|trebaš|moraš|imaš|nemaš|vidiš|smiješ": "is an informal verb form, use the vi form such as možete or želite",
+      "server\\p{L}*": "is not the term used here, use poslužitelj",
+      "filter\\p{L}*": "is not the standard Croatian spelling, use filtar, filtra or filtri",
+      "zapork\\p{L}*": "is not the term used here, use lozinka",
+      "dashboard\\p{L}*": "is an English term, use nadzorna ploča",
+      "label|labels|label[aeiu]|labelima": "is an English term, use oznaka",
+      "ekran\\p{L}*": "is not the term used here, use zaslon",
+      "fajl\\p{L}*": "is colloquial, use datoteka",
+      "etiket\\p{L}*": "is not the term used here, use oznaka",
+      "projekat": "is Serbian, use projekt",
+      "tok\\p{L}* rada": "is not the term used here, use tijek rada",
+      "tokom": "is Serbian, use tijekom",
+      "podešavanj\\p{L}*": "is not the term used here, use postavke",
+      "obavešten\\p{L}*|obaveštenj\\p{L}*": "is Serbian, use obavijest or obaviješten",
+      "takođe": "is Serbian, use također",
+      "hiljad\\p{L}*": "is Serbian, use tisuća",
+      "niko": "is Serbian, use nitko",
+      "šta": "is Serbian or colloquial, use što"
+    },
+    "cs": {
+      "tebe|tobě|tebou|tě": "is informal, use vás, vám or vámi",
+      "tvůj|tvoje|tvoji|tvojí|tvá|tvé|tví|tvou|tvého|tvému|tvém|tvým|tvých|tvými": "is informal, use váš in the right form or svůj",
+      "jsi|nejsi|bys|sis": "is informal, use jste, nejste, byste or jste si",
+      "máš|nemáš|můžeš|nemůžeš|chceš|nechceš|budeš|nebudeš|musíš|nemusíš|vidíš|nevidíš": "is informal, use the form in -te, such as máte or můžete",
+      "zadej|vyber|zvol|zkus|klikni|ulož|přidej|odeber|smaž|napiš|otevři|zkontroluj|požádej": "is an informal imperative, use the form in -te in sentences or the infinitive on buttons",
+      "nástěnk(a|y|u|ou|ách|ám|ami)|nástěnce|nástěnek": "is a rejected synonym, use tabule for a board or dashboard for a dashboard",
+      "board(u|y|ů|em|ům|ech)?": "is English, use tabule",
+      "subtask(u|y|ů|em|ům|ech)?": "is English, use podúkol",
+      "email(u|y|ů|em|ům|ech|ov\\p{L}*)": "is a misspelling, use e-mail with a hyphen"
+    },
+    "pl": {
+      "pan|pani|pana|panu|panem|panią": "is the Pan/Pani form, which is not used here, use the imperative or a neutral form such as możesz",
+      "wy|was|wami|wasz\\p{L}*": "is plural address, use the singular imperative or an impersonal form",
+      "\\p{L}+(łeś|łaś|łbyś|łabyś)|powinieneś|powinnaś": "is a verb form that reveals gender, use an impersonal or present-tense form",
+      "labels?|label(a|e|i|u|ek|ka|ki)": "is an English term, use etykieta",
+      "boards?|board(y|u|a|ów|zie|em|ach|ami|om|owi)": "is an English term, use tablica",
+      "dashboard\\p{L}*": "is an English term, use pulpit",
+      "tablic\\p{L}* rozdzielcz\\p{L}*": "is a rejected synonym, use pulpit",
+      "sub-?tasks?|pod-zadani\\p{L}*": "is not the agreed spelling, use podzadanie",
+      "rezolucj\\p{L}*": "is a false friend, use rozwiązanie",
+      "żeton\\p{L}*": "is a rejected synonym, use token",
+      "cich\\p{L}* godzin\\p{L}*|godzin\\p{L}* cich\\p{L}*": "is a rejected synonym, use godziny ciszy",
+      "admin(a|i|ów|em|owi|om|ami|ach)?": "is slang, use administrator",
+      "(w|wy|prze|za)łancz\\p{L}*": "is misspelled, use włącz-, wyłącz-, przełącz- or załącz-",
+      "(?<!-)(?:emails?|email(e|a|u|i|em|om|ów|owi|ach|ami)|emailow\\p{L}*|maile?|maili|maila|mailem)(?!-)": "is not the agreed spelling, use e-mail"
+    },
+    "sk": {
+      "ty|ťa|teba|tebe|tebou|tvoj\\p{L}*": "is informal, use vy and váš",
+      "môžeš|nemôžeš|musíš|nemusíš|chceš|nechceš|máš|nemáš|vidíš|nevidíš": "is informal, use the vy form, such as môžete",
+      "klikni|vyber|zadaj|pridaj|vytvor|zmeň|odstráň|ulož|skús|zmaž": "is an informal command, use the vy form in sentences and the infinitive on buttons",
+      "label\\p{L}*": "is an English term, use štítok",
+      "dashboard\\p{L}*": "is an English term, use nástenka",
+      "board(y|u|e|om|ov|och|mi|s)?": "is an English term, use tabuľa",
+      "status\\p{L}*": "is a rejected synonym, use stav",
+      "užívateľ\\p{L}*": "is a rejected synonym, use používateľ"
+    },
+    "sl": {
+      "tvoj\\p{L}*|tebe|tebi|teboj|tabo": "is informal, use vi, vas, vam or vaš",
+      "imaš|nimaš|moraš|želiš|hočeš|nočeš|moreš|vidiš|veš|boš|nisi|izbereš|uporabljaš|potrebuješ": "is an informal verb form, use the vi form such as imate, morate or želite",
+      "verzij\\p{L}*": "is not the term used here, use različica",
+      "dashboard\\p{L}*": "is an English term, use nadzorna plošča",
+      "password\\p{L}*": "is an English term, use geslo",
+      "token(a|u|om|i|ov|e|ih|s)?": "is an English term, use žeton",
+      "administrator\\p{L}*": "is not the term used here, use skrbnik",
+      "fajl\\p{L}*": "is colloquial, use datoteka",
+      "e-mail\\p{L}*|mejl\\p{L}*": "is colloquial, use e-pošta or e-poštno sporočilo"
+    },
+    "uk": {
+      "ти|тебе|тобі|тобою|твій|твоя|твоє|твої|твого|твоєї|твоєму|твоїй|твоїм|твоїх|твоїми|твою|твоєю": "is informal, use ви or ваш",
+      "\\p{L}*[ыэъё]\\p{L}*": "is spelled with a Russian letter, use the Ukrainian word",
+      "\\p{L}*'[яюєї]\\p{L}*": "is spelled with a straight apostrophe, use ’",
+      "проект\\p{L}*": "is the old spelling, use проєкт",
+      "підзадач\\p{L}*": "is a rejected synonym, use підзавдання",
+      "лейбл\\p{L}*|labels?": "is an English term, use мітка",
+      "борд(а|у|и|і|ів|ом|ами|ах)?|boards?": "is an English term, use дошка",
+      "dashboards?": "is an English term, use дашборд",
+      "бек-лог\\p{L}*|беклоґ\\p{L}*": "is misspelled, use беклог",
+      "гаджет\\p{L}*": "means a physical device, use віджет",
+      "веб-[а-яіїєґ]+": "is the old spelling, write it as one word without a hyphen, such as вебхук",
+      "(за|роз|раз)логін\\p{L}*": "is slang, use увійти or вийти",
+      "співпа(да|в|л|сти|д)\\p{L}*": "is a calque, use збігатися or відповідати"
+    },
+    "zh-CN": {
+      "[\\p{L}\\p{N}]*你[\\p{L}\\p{N}]*": "is informal address, use 您 or leave the pronoun out",
+      "[\\p{L}\\p{N}]*登陆[\\p{L}\\p{N}]*": "is a misspelling that means to land, use 登录",
+      "[\\p{L}\\p{N}]*登入[\\p{L}\\p{N}]*": "is not the mainland term, use 登录",
+      "[\\p{L}\\p{N}]*帐[号户][\\p{L}\\p{N}]*": "is not the agreed spelling, use 账号",
+      "[\\p{L}\\p{N}]*仪表板[\\p{L}\\p{N}]*": "is a rejected synonym, use 仪表盘",
+      "[\\p{L}\\p{N}]*过滤器[\\p{L}\\p{N}]*": "is a rejected synonym, use 筛选器",
+      "[\\p{L}\\p{N}]*冲刺[\\p{L}\\p{N}]*": "is a rejected synonym, use 迭代",
+      "[\\p{L}\\p{N}]*经办人[\\p{L}\\p{N}]*": "is a rejected synonym, use 处理人",
+      "[\\p{L}\\p{N}]*伺服器[\\p{L}\\p{N}]*": "is the Taiwan term, use 服务器",
+      "[\\p{L}\\p{N}]*[們個這為與選擇權檔變專請關應說設區項問題標籤][\\p{L}\\p{N}]*": "is written with Traditional characters, use Simplified ones"
+    },
+    "ja": {
+      "[\\p{L}\\p{N}]*(あなた|貴方|お前|おまえ)[\\p{L}\\p{N}]*": "is direct address that sounds rude or translated, use no pronoun, or 自分の where ownership matters",
+      "[\\p{L}\\p{N}]*下さい[\\p{L}\\p{N}]*": "is not the agreed spelling, use ください",
+      "[\\p{L}\\p{N}]*(課題|イシュー)[\\p{L}\\p{N}]*": "is a rejected synonym, use チケット",
+      "[\\p{L}\\p{N}]*解決状況[\\p{L}\\p{N}]*": "is a rejected synonym, use 完了理由",
+      "[\\p{L}\\p{N}]*ガジェット[\\p{L}\\p{N}]*": "is a rejected synonym, use ウィジェット",
+      "[\\p{L}\\p{N}]*スキーム[\\p{L}\\p{N}]*": "is a rejected synonym, use 設定セット or a compound such as 権限セット",
+      "[\\p{L}\\p{N}]*(ワークログ|作業ログ)[\\p{L}\\p{N}]*": "is a rejected synonym, use 作業記録",
+      "[\\p{L}\\p{N}]*(サインイン|サインアウト|ログオン|ログオフ)[\\p{L}\\p{N}]*": "is a rejected synonym, use ログイン or ログアウト",
+      "[\\p{L}\\p{N}]*ごみ箱[\\p{L}\\p{N}]*": "is not the agreed spelling, use ゴミ箱",
+      "[\\p{L}\\p{N}]*サーバ(?!ー)[\\p{L}\\p{N}]*": "is missing its long mark, use サーバー",
+      "[\\p{L}\\p{N}]*ユーザ(?!ー|ビリティ)[\\p{L}\\p{N}]*": "is missing its long mark, use ユーザー",
+      "[\\p{L}\\p{N}]*フィルタ(?!ー|リング)[\\p{L}\\p{N}]*": "is missing its long mark, use フィルター",
+      "[\\p{L}\\p{N}]*ステイタス[\\p{L}\\p{N}]*": "is not the agreed spelling, use ステータス",
+      "[\\p{L}\\p{N}]*[Ａ-Ｚａ-ｚ０-９][\\p{L}\\p{N}]*": "is in full-width letters or digits, use half-width ones"
+    },
+    "vi": {
+      "mày|chúng mày|bọn mày|tao": "is rude or very informal: use bạn",
+      "quý khách|quý vị|anh/chị": "is not the form of address used here: use bạn",
+      "bảng điều khiển": "is not the term used here: use trang tổng quan for a dashboard",
+      "mã thông báo": "is not the term used here: use token",
+      "tập tin": "is not the term used here: use tệp",
+      "xoá": "is the other spelling of the tone mark: use xóa",
+      "huỷ": "is the other spelling of the tone mark: use hủy",
+      "khoá": "is the other spelling of the tone mark: use khóa",
+      "hoá": "is the other spelling of the tone mark: use hóa",
+      "tuỳ": "is the other spelling of the tone mark: use tùy"
+    },
+    "ko": {
+      "당신\\p{L}*|너|너는|너의|너를|네가|니가": "is not a suitable way to address people, use a sentence without a pronoun, or 내 for the reader's own things",
+      "\\p{L}*십시오": "is stiffer than the agreed style, use -(으)세요",
+      "\\p{L}*(해|돼|봐|어|아|에|예|워|겨|려|와|줘)요": "is too casual, use -습니다 for statements and -(으)세요 for instructions",
+      "티켓\\p{L}*|일감\\p{L}*": "is not the term used here, use 이슈",
+      "레이블\\p{L}*": "is not the term used here, use 라벨",
+      "콤포넌트\\p{L}*": "is a misspelling, use 컴포넌트",
+      "워크플로우\\p{L}*": "is not the standard spelling, use 워크플로",
+      "릴리즈\\p{L}*": "is not the standard spelling, use 릴리스",
+      "코멘트\\p{L}*": "is not the term used here, use 댓글",
+      "패스워드\\p{L}*|암호(를|가|는|로|와|의)?": "is not the term used here, use 비밀번호",
+      "리포터\\p{L}*": "is not the term used here, use 보고자",
+      "웹후크\\p{L}*": "is not the spelling used here, use 웹훅"
+    },
+    "th": {
+      "[\\p{L}\\p{M}]*(ครับ|ค่ะ|นะคะ)[\\p{L}\\p{M}]*": "is a spoken politeness particle that shows gender, use neutral written Thai without it",
+      "[\\p{L}\\p{M}]*(ทิคเก็ต|ทิกเก็ท|ทิกเกต|ทิคเก็ท|ติ๊กเก็ต|ตั๋ว|อิชชู)[\\p{L}\\p{M}]*": "is a rejected synonym or spelling, use ทิกเก็ต",
+      "[\\p{L}\\p{M}]*(โครงการ|โปรเจ็ก|โปรเจ็ค|โปรเจค|โปรเจกท์)[\\p{L}\\p{M}]*": "is a rejected synonym or spelling, use โปรเจกต์",
+      "[\\p{L}\\p{M}]*(เลเบล|ฉลาก)[\\p{L}\\p{M}]*": "is not the term used here, use ป้ายกำกับ",
+      "[\\p{L}\\p{M}]*คอมโพเนน[\\p{L}\\p{M}]*": "is not the term used here, use ส่วนประกอบ",
+      "[\\p{L}\\p{M}]*(เวอร์ชั่น|เวอร์ชน|เวอชั่น|เวอชัน)[\\p{L}\\p{M}]*": "is a misspelling, use เวอร์ชัน",
+      "[\\p{L}\\p{M}]*(แบคล็อก|แบ็คล็อก|แบ็กล็อค|แบ็คล็อค|แบล็กล็อก)[\\p{L}\\p{M}]*": "is a wrong spelling, use แบ็กล็อก",
+      "[\\p{L}\\p{M}]*(สปรินท์|สปริ้นท์|สปริ้นต์)[\\p{L}\\p{M}]*": "is a wrong spelling, use สปรินต์",
+      "[\\p{L}\\p{M}]*(เวิร์คโฟล|เวิร์กโฟล์ว|เวิร์กโฟลว(?!์))[\\p{L}\\p{M}]*": "is a wrong spelling, use เวิร์กโฟลว์",
+      "[\\p{L}\\p{M}]*สเตตัส[\\p{L}\\p{M}]*": "is colloquial, use สถานะ",
+      "[\\p{L}\\p{M}]*คอมเม(้|น)[\\p{L}\\p{M}]*": "is colloquial, use ความคิดเห็น",
+      "[\\p{L}\\p{M}]*ฟิลเตอร์[\\p{L}\\p{M}]*": "is not the term used here, use ตัวกรอง",
+      "[\\p{L}\\p{M}]*(เซิฟเวอ|เซิร์ฟเวอ(?!ร์)|เซอร์เวอร์)[\\p{L}\\p{M}]*": "is a misspelling, use เซิร์ฟเวอร์",
+      "[\\p{L}\\p{M}]*(พาสเวิร์|รหัสลับ)[\\p{L}\\p{M}]*": "is not the term used here, use รหัสผ่าน",
+      "[\\p{L}\\p{M}]*(โทเคน|โทเค่น)[\\p{L}\\p{M}]*": "is not the spelling used here, use โทเค็น",
+      "[\\p{L}\\p{M}]*ชั่วโมงเงียบ[\\p{L}\\p{M}]*": "is a literal translation, use ช่วงเวลาห้ามรบกวน",
+      "[\\p{L}\\p{M}]*(แกดเจ็ต|แก็ดเจ็ต|แกดเจ็ท)[\\p{L}\\p{M}]*": "is an electronic device, use วิดเจ็ต",
+      "[\\p{L}\\p{M}]*(ล็อกอิน|ล็อคอิน|ล็อกเอาต์|ล็อกเอาท์|ล็อคเอาท์|ลงชื่อเข้า|ลงชื่อออก)[\\p{L}\\p{M}]*": "is not the term used here, use เข้าสู่ระบบ or ออกจากระบบ",
+      "[\\p{L}\\p{M}]*อีเมล์[\\p{L}\\p{M}]*": "is a misspelling, use อีเมล",
+      "[\\p{L}\\p{M}]*(ลิงค์|ลิ้งค์|ลิ้งก์)[\\p{L}\\p{M}]*": "is a misspelling, use ลิงก์",
+      "[\\p{L}\\p{M}]*(อัพเดท|อัปเดท|อัพเดต|อัพโหลด)[\\p{L}\\p{M}]*": "is a misspelling, use อัปเดต or อัปโหลด",
+      "[\\p{L}\\p{M}]*อนุญาติ[\\p{L}\\p{M}]*": "is a misspelling, use อนุญาต",
+      "[\\p{L}\\p{M}]*(เบราเซอร์|บราวเซอร์|เบราเซอ)[\\p{L}\\p{M}]*": "is a misspelling, use เบราว์เซอร์"
+    },
+    "el": {
+      "εσύ|εσένα|σου": "is informal address, use εσείς, εσάς or σας",
+      "μπορείς|έχεις|θέλεις|είσαι|πρέπει να (?:κάνεις|επιλέξεις)": "is informal address, use the polite plural such as μπορείτε, έχετε, θέλετε or είστε",
+      "επίλεξε|διάλεξέ|διάγραψε|επανάλαβε|εισήγαγέ": "is an informal command, use the plural imperative such as επιλέξτε or διαγράψτε",
+      "εξυπηρετητ(?:ής|ή|ές|ών)|σέρβερ": "is a rejected word for server, use διακομιστής",
+      "συνθηματικ(?:ό|ού|ά|ών)": "is a rejected word for password, use κωδικός πρόσβασης",
+      "ταμπλό": "is a rejected word for dashboard, use πίνακας ελέγχου"
+    },
+    "hi": {
+      "(?<!\\p{M})(?:तुम|तुम्हें|तुम्हे|तुम्हारा|तुम्हारी|तुम्हारे|तुमसे|तुमको|तुमने|तुम्हीं)(?!\\p{M})": "is informal, use आप and its polite forms",
+      "(?<!\\p{M})(?:तू|तुझे|तुझको|तुझसे|तेरा|तेरी|तेरे)(?!\\p{M})": "is overly familiar, use आप and its polite forms",
+      "(?<!\\p{M})(?:करो|चुनो|लिखो|देखो|खोलो|बदलो|हटाओ|बनाओ|सहेजो|जोड़ो)(?!\\p{M})": "is an informal imperative, use a polite imperative such as करें or चुनें"
+    },
+    "id": {
+      "kamu|engkau|kau": "is informal address, use Anda or omit the pronoun",
+      "kalian": "is informal plural address, use Anda or omit the pronoun",
+      "loe|lu|elu": "is colloquial address, use Anda or omit the pronoun",
+      "nggak|enggak|gak": "is colloquial negation, use tidak",
+      "katasandi": "is a nonstandard spelling, use kata sandi",
+      "sub-tugas": "is a nonstandard spelling, use subtugas"
+    },
+    "tr": {
+      "sen": "is informal singular address, use siz or omit the pronoun",
+      "sen[iİ]": "is informal singular address, use sizi",
+      "sen[iİ]n": "is informal singular address, use sizin or omit the pronoun",
+      "sana": "is informal singular address, use size",
+      "sende": "is informal singular address, use sizde",
+      "senden": "is informal singular address, use sizden",
+      "sen[iİ]nle": "is informal singular address, use sizinle"
+    }
+  },
+  "names": [
+    "Whisperwell",
+    "HTTPS",
+    "API",
+    "OpenID",
+    "SMTP",
+    "TLS",
+    "UTC",
+    "WHISPERWELL_\\w+",
+    "whisperwell [a-z-]+"
+  ],
+  "differentNumbers": [],
+  "differentWords": {
+    "Sign in": [
+      "ca",
+      "cs",
+      "fr",
+      "it",
+      "pl",
+      "sk",
+      "uk"
+    ]
+  }
+}

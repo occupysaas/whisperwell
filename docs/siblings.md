@@ -19,4 +19,5 @@ Copied from commit `761cc5bc9863c8d383eccb28ec3ac216fa83b85d` of
 | `internal/people` | `internal/users` | Groups only, with new operations |
 | `internal/server`, `cmd/whisperwell` | `internal/server`, `cmd/gidora` | Only what is above |
 | `web/` | `web/` | Components, languages, sign-in and the settings of accounts |
+| `compat/`, `web/provider` | the same | Only the check with ZeroAuthy |
 | `Dockerfile`, `compose.yaml`, `scripts/`, `.github/` | the same | Only what is needed here |
