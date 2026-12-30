@@ -53,6 +53,8 @@ func (c *Change) personal() bool {
 		return c.Op == "add" || c.Property == "delivery_email" || c.Property == "new_email" || c.Property == "timezone"
 	case "update_message_flags":
 		return c.Op == "remove" && c.Property == "read" // with details about the messages
+	case "muted_topics", "user_topic":
+		return true
 	case "user_group":
 		return c.Op == "update" && c.Note != "" // the group is turned off, or was
 	}

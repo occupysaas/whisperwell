@@ -450,6 +450,9 @@ func TestWhatPrograms(t *testing.T) {
 	for name, p := range programs {
 		got := []string{}
 		for _, e := range p.who.events(t, n, queues[name].Queue, queues[name].Last, "dont_block", "true").Events {
+			if e.Message.ID == 0 {
+				continue // about topics that the sender follows now
+			}
 			if e.Message.Content == "copied" {
 				if strings.Contains(name, "copies") {
 					t.Errorf("%s gets a copy again", name)
@@ -462,8 +465,11 @@ func TestWhatPrograms(t *testing.T) {
 		}
 		equal(t, name, strings.Join(got, " "), p.want)
 	}
-	q := queues["Ada"]
-	equal(t, "topic for old programs", ada.events(t, n, q.Queue, q.Last).Events[3].Message.Subject, "general chat")
+	q := ada.register(t, n, "event_types", `["message"]`)
+	ada.say(t, n, tea, "Lunch", "a <b>")
+	ada.say(t, n, tea, "", "d")
+	settled(t, db)
+	equal(t, "topic for old programs", ada.events(t, n, q.Queue, q.Last).Events[1].Message.Subject, "general chat")
 	equal(t, "text", ada.events(t, n, q.Queue, q.Last).Events[0].Message.Content, "a <b>")
 	fresh := ada.register(t, n, "apply_markdown", "true", "client_capabilities", `{"notification_settings_null":true,"empty_topic_name":true}`)
 	m := ada.say(t, n, tea, "", "<b>")

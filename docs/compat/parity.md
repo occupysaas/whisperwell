@@ -24,7 +24,6 @@ Everywhere:
 - `body.max_message_id`: Zulip has `"a message"`, we have `"no message"`. Zulip writes to new people. M2 brings messages.
 - `body.message.avatar_url`: Zulip has `"/user_avatars/(secret).png"`, we have `"/avatar.png"`. U3 brings pictures. Until then there is one for everyone.
 - `body.messages[].avatar_url`: Zulip has `"/user_avatars/(secret).png"`, we have `"/avatar.png"`. U3 brings pictures. Until then there is one for everyone.
-- `body.automatic_new_visibility_policy`: Zulip has `3`, we have `"(missing)"`. Zulip follows a topic for whoever starts it. M5 brings following.
 - `body.events[].message.avatar_url`: Zulip has `"/user_avatars/(secret).png"`, we have `"/avatar.png"`. U3 brings pictures. Until then there is one for everyone.
 
 ## Access
@@ -163,3 +162,12 @@ Not asked:
 Not asked:
 
 - Everything but one direct message. M4 adds the rest. This case shows that the tool can save events.
+
+## Topics
+
+| Case | State | From |
+|---|---|---|
+| Topics that someone mutes, unmutes or follows, and what isn't possible | same | `test_user_topics.py: MutedTopicsTests`, `test_user_topics.py: UnmutedTopicsTests`, `test_user_topics.py: UserTopicsTests.test_invalid_visibility_policy`, `test_user_topics.py: MutedTopicsTestsDeprecated` |
+| Topics that someone follows or unmutes because they write there | same | `test_user_topics.py: AutomaticallyFollowTopicsTests`, `test_user_topics.py: AutomaticallyUnmuteTopicsTests` |
+| Filters for topics that are followed or muted, the first unread message, and counts | same | `test_message_fetch.py: NarrowBuilderTest.test_add_term_using_is_operator_for_followed_topics`, `test_message_fetch.py: GetOldMessagesTest.test_use_first_unread_anchor_with_muted_topics`, `test_message_fetch.py: GetOldMessagesTest.test_exclude_muting_conditions` |
+| What programs hear about topics, and recent conversations | differs on purpose in 1 place | `test_events.py: NormalActionsTest.test_muted_topics_events` |

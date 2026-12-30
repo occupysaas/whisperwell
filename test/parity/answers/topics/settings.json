@@ -1,0 +1,366 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "name": "Tea",
+        "subscribers": "[{{Ada}}, {{Mei}}]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Tea",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "invite_only": "true",
+        "name": "Closed",
+        "subscribers": "[{{Ada}}]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Closed",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_topics as Mei",
+      "values": {
+        "stream_id": "{{Tea}}",
+        "topic": "Plan",
+        "visibility_policy": "1"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Mei",
+      "values": {
+        "event_types": "[]",
+        "fetch_event_types": "[\"user_topic\"]"
+      },
+      "status": 200,
+      "body": {
+        "user_topics": [
+          {
+            "last_updated": "time",
+            "stream_id": "channel Tea",
+            "topic_name": "Plan",
+            "visibility_policy": 1
+          }
+        ]
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Mei",
+      "values": {
+        "event_types": "[]",
+        "fetch_event_types": "[\"muted_topics\"]"
+      },
+      "status": 200,
+      "body": {
+        "muted_topics": [
+          [
+            "Tea",
+            "Plan",
+            "time"
+          ]
+        ]
+      }
+    },
+    {
+      "request": "POST /api/v1/user_topics as Mei",
+      "values": {
+        "stream_id": "{{Tea}}",
+        "topic": "PLAN",
+        "visibility_policy": "3"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Mei",
+      "values": {
+        "event_types": "[]",
+        "fetch_event_types": "[\"user_topic\"]"
+      },
+      "status": 200,
+      "body": {
+        "user_topics": [
+          {
+            "last_updated": "time",
+            "stream_id": "channel Tea",
+            "topic_name": "Plan",
+            "visibility_policy": 3
+          }
+        ]
+      }
+    },
+    {
+      "request": "POST /api/v1/user_topics as Mei",
+      "values": {
+        "stream_id": "{{Tea}}",
+        "topic": "plan",
+        "visibility_policy": "0"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Mei",
+      "values": {
+        "event_types": "[]",
+        "fetch_event_types": "[\"user_topic\"]"
+      },
+      "status": 200,
+      "body": {
+        "user_topics": []
+      }
+    },
+    {
+      "request": "POST /api/v1/user_topics as Mei",
+      "values": {
+        "stream_id": "{{Tea}}",
+        "topic": "",
+        "visibility_policy": "2"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Mei",
+      "values": {
+        "event_types": "[]",
+        "fetch_event_types": "[\"user_topic\"]"
+      },
+      "status": 200,
+      "body": {
+        "user_topics": [
+          {
+            "last_updated": "time",
+            "stream_id": "channel Tea",
+            "topic_name": "general chat",
+            "visibility_policy": 2
+          }
+        ]
+      }
+    },
+    {
+      "request": "POST /api/v1/user_topics as Mei",
+      "values": {
+        "stream_id": "{{Tea}}",
+        "topic": "general chat",
+        "visibility_policy": "1"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Mei",
+      "values": {
+        "client_capabilities": "{\"notification_settings_null\": true, \"empty_topic_name\": true}",
+        "event_types": "[]",
+        "fetch_event_types": "[\"user_topic\"]"
+      },
+      "status": 200,
+      "body": {
+        "user_topics": [
+          {
+            "last_updated": "time",
+            "stream_id": "channel Tea",
+            "topic_name": "",
+            "visibility_policy": 1
+          }
+        ]
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Mei",
+      "values": {
+        "event_types": "[]",
+        "fetch_event_types": "[\"muted_topics\"]"
+      },
+      "status": 200,
+      "body": {
+        "muted_topics": [
+          [
+            "Tea",
+            "",
+            "time"
+          ]
+        ]
+      }
+    },
+    {
+      "request": "POST /api/v1/user_topics as Mei",
+      "values": {
+        "stream_id": "{{Tea}}",
+        "topic": "Nothing",
+        "visibility_policy": "0"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_topics as Mei",
+      "values": {
+        "stream_id": "{{Tea}}",
+        "topic": "Plan",
+        "visibility_policy": "4"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid visibility_policy: Value error, Not in the list of possible values",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_topics as Mei",
+      "values": {
+        "stream_id": "{{Tea}}",
+        "topic": "a topic with more than the sixty characters that one can have",
+        "visibility_policy": "1"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "topic is too long (limit: 60 characters)",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_topics as Mei",
+      "values": {
+        "stream_id": "{{Closed}}",
+        "topic": "Plan",
+        "visibility_policy": "1"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid channel ID",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_topics as Mei",
+      "values": {
+        "stream_id": "999999999",
+        "topic": "Plan",
+        "visibility_policy": "0"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid channel ID",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/me/subscriptions/muted_topics as Mei",
+      "values": {
+        "op": "add",
+        "stream": "Tea",
+        "topic": "Old"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/me/subscriptions/muted_topics as Mei",
+      "values": {
+        "op": "remove",
+        "stream_id": "{{Tea}}",
+        "topic": "Old"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/me/subscriptions/muted_topics as Mei",
+      "values": {
+        "op": "add",
+        "stream": "Closed",
+        "topic": "Old"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid channel name 'Closed'",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/me/subscriptions/muted_topics as Mei",
+      "values": {
+        "op": "remove",
+        "stream": "Nowhere",
+        "topic": "Old"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Topic is not muted",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/me/subscriptions/muted_topics as Mei",
+      "values": {
+        "op": "add",
+        "stream": "Tea",
+        "stream_id": "{{Tea}}",
+        "topic": "Old"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Unsupported parameter combination: stream_id, stream",
+        "parameters": "stream_id, stream",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/me/subscriptions/muted_topics as Mei",
+      "values": {
+        "op": "add",
+        "topic": "Old"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Missing 'stream_id' argument",
+        "result": "error"
+      }
+    }
+  ]
+}

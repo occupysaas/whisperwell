@@ -3,7 +3,7 @@
 Written by `api/extract.mjs`. Don't edit it: `api/built.txt` says what is built.
 
 Whisperwell follows the API of the Zulip version in [upstream.md](../upstream.md).
-59 of the 114 operations planned for 0.1.0 work. The others, and those left out,
+61 of the 114 operations planned for 0.1.0 work. The others, and those left out,
 answer 404 with the code `NOT_SUPPORTED`.
 
 ## Planned for 0.1.0
@@ -57,8 +57,8 @@ answer 404 with the code `NOT_SUPPORTED`.
 | `GET /users/me/subscriptions` | yes | M1 | `/api/v1` and `/json` |
 | `POST /users/me/subscriptions` | yes | M1 | `/api/v1` and `/json` |
 | `DELETE /users/me/subscriptions` | yes | M1 | `/api/v1` and `/json` |
-| `PATCH /users/me/subscriptions/muted_topics` | not yet | M5 | `/api/v1` and `/json` |
-| `POST /user_topics` | not yet | M5 | `/api/v1` and `/json` |
+| `PATCH /users/me/subscriptions/muted_topics` | yes | M5 | `/api/v1` and `/json` |
+| `POST /user_topics` | yes | M5 | `/api/v1` and `/json` |
 | `POST /users/me/muted_users/{muted_user_id}` | not yet | U3 | `/api/v1` and `/json` |
 | `DELETE /users/me/muted_users/{muted_user_id}` | not yet | U3 | `/api/v1` and `/json` |
 | `GET /users/{user_id}/subscriptions/{stream_id}` | yes | M1 | `/api/v1` and `/json` |

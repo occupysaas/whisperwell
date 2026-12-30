@@ -126,9 +126,15 @@ func (q *queue) concerned(e *event) bool {
 	return e.members && !skipped
 }
 
+// takes says whether the program asked for events of a kind. The older kind for muted
+// topics doesn't come beside the newer one.
+func (q *queue) takes(kind string) bool {
+	return q.Types == nil || slices.Contains(q.Types, kind) && (kind != "muted_topics" || !slices.Contains(q.Types, "user_topic"))
+}
+
 // wants says whether an event that the person may see is for this queue.
 func (q *queue) wants(e *event, after int64) answer {
-	if e.place <= after || e.kind == "access" || slices.Contains(q.known, e.row) || q.Types != nil && !slices.Contains(q.Types, e.kind) {
+	if e.place <= after || e.kind == "access" || slices.Contains(q.known, e.row) || !q.takes(e.kind) {
 		return no
 	}
 	if c := e.change; c != nil {

@@ -61,7 +61,7 @@ A field comes if the program asks for its type in `fetch_event_types`, or for no
 | `max_stream_description_length` | `realm` | The value |
 | `max_stream_name_length` | `realm` | The value |
 | `max_topic_length` | `realm` | The value |
-| `muted_topics` | `muted_topics` | None: `[]` |
+| `muted_topics` | `muted_topics` | The value |
 | `muted_users` | `muted_users` | None: `[]` |
 | `navigation_tour_video_url` | `onboarding_steps` | None: `null` |
 | `navigation_views` | `navigation_views` | None: `[]` |
@@ -187,7 +187,7 @@ A field comes if the program asks for its type in `fetch_event_types`, or for no
 | `realm_workplace_users_group` | `realm` | Left out: only for Zulip Cloud |
 | `realm_zulip_update_announcements_stream_id` | `realm` | None: `-1` |
 | `receives_typing_notifications` | - | Left out: Zulip doesn't send it either |
-| `recent_private_conversations` | `recent_private_conversations` | Missing until M5 |
+| `recent_private_conversations` | `recent_private_conversations` | The value |
 | `reminders` | `reminders` | None: `[]` |
 | `saved_snippets` | `saved_snippets` | None: `[]` |
 | `scheduled_messages` | `scheduled_messages` | None: `[]` |
@@ -225,7 +225,7 @@ A field comes if the program asks for its type in `fetch_event_types`, or for no
 | `user_id` | `realm_user` | The value |
 | `user_settings` | `user_settings` | Missing until U3 |
 | `user_status` | `user_status` | None: `{}` |
-| `user_topics` | `user_topic` | None: `[]` |
+| `user_topics` | `user_topic` | The value |
 | `zulip_feature_level` | always | The value |
 | `zulip_merge_base` | always | The value |
 | `zulip_plan_is_not_limited` | `realm` | None: `true` |

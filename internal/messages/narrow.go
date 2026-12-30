@@ -133,6 +133,10 @@ type narrow struct {
 	history bool
 	// unread is whether it looks only at what is between the ranges of what they read.
 	unread bool
+	// followed is whether it looks only at the topics that they follow.
+	followed bool
+	// inChannel is whether a filter names a channel, muted or not.
+	inChannel bool
 	// starred is whether it begins at the messages with a star, which are few.
 	starred bool
 	// ranges are conditions for a range r, and messages for a message m.
@@ -155,15 +159,44 @@ func (n *narrow) from() string {
 		gaps := "SELECT r.*, g.after AS low, g.before AS high FROM " + from + " r JOIN unread_gaps($1) g ON "
 		from = "(" + gaps + "g.channel_id = r.channel_id UNION ALL " + gaps + "g.conversation_id = r.conversation_id)"
 	}
+	if n.byTopic() {
+		from = "(SELECT r.*, t.topic AS followed FROM " + from + " r JOIN user_topics t ON t.user_id = $1 AND t.policy = 3 AND t.channel_id = r.channel_id)"
+	}
 	return from
 }
 
-// inRange is the condition for a message m in a range r.
-func (n *narrow) inRange() string {
-	if n.unread {
-		return " AND m.message_id > r.low AND m.message_id < r.high"
+// byTopic says whether it goes through the topics that they follow. With the gaps of what
+// they read, each of those would come with each topic.
+func (n *narrow) byTopic() bool { return n.followed && !n.unread }
+
+// conditions are those for a message m.
+func (n *narrow) conditions() []string {
+	if n.followed && n.unread {
+		return append(slices.Clone(n.messages), inFollowedTopic)
 	}
-	return ""
+	return n.messages
+}
+
+// inRange is the condition for a message m in a range r.
+func (n *narrow) inRange() (is string) {
+	if n.unread {
+		is = " AND m.message_id > r.low AND m.message_id < r.high"
+	}
+	if n.byTopic() {
+		is += " AND lower(m.topic) = lower(r.followed)"
+	}
+	return is
+}
+
+// loud leaves out muted topics, and muted channels unless one is named.
+func (n *narrow) loud() *narrow {
+	other := *n
+	other.messages = append(slices.Clone(n.messages), "NOT "+inMutedTopic)
+	if !n.inChannel {
+		other.messages = append(other.messages, "NOT "+inMutedChannel)
+		other.ranges = append(slices.Clone(n.ranges), "NOT coalesce("+silentRange+", false)")
+	}
+	return &other
 }
 
 // unless turns a condition around. One that is null counts as false.
@@ -196,6 +229,16 @@ func (s *Service) narrow(ctx context.Context, tx pgx.Tx, c *zulipapi.Call, terms
 	for _, t := range terms {
 		rangeIs := func(condition string) { n.ranges = append(n.ranges, unless(t.negated, condition)) }
 		messageIs := func(condition string) { n.messages = append(n.messages, unless(t.negated, condition)) }
+		// silent chooses messages that are muted, or all others.
+		silent := func(wanted bool) {
+			if wanted {
+				n.ranges = append(n.ranges, "NOT "+loudRange)
+				n.messages = append(n.messages, "("+inMutedTopic+" OR "+inMutedChannel+")")
+			} else {
+				n.ranges = append(n.ranges, "NOT coalesce("+silentRange+", false)")
+				n.messages = append(n.messages, "NOT "+inMutedTopic, "NOT "+inMutedChannel)
+			}
+		}
 		// No message is in a channel and between people.
 		if !t.negated {
 			switch t.operator {
@@ -207,6 +250,7 @@ func (s *Service) narrow(ctx context.Context, tx pgx.Tx, c *zulipapi.Call, terms
 		}
 		switch t.operator {
 		case "channel", "stream":
+			n.inChannel = true
 			id, _ := t.number()
 			var open bool
 			err := tx.QueryRow(ctx, `SELECT c.channel_id, f.can_open FROM channels c JOIN channels_for($1) f USING (channel_id)
@@ -268,7 +312,15 @@ func (s *Service) narrow(ctx context.Context, tx pgx.Tx, c *zulipapi.Call, terms
 				} else {
 					n.messages = append(n.messages, "NOT EXISTS (SELECT FROM message_flags f WHERE f.user_id = $1 AND f.message_id = m.message_id AND 'starred' = ANY(f.flags))")
 				}
-			case "mentioned", "alerted", "followed", "muted":
+			case "followed":
+				if t.negated {
+					n.messages = append(n.messages, "NOT "+inFollowedTopic)
+				} else {
+					n.followed = true
+				}
+			case "muted":
+				silent(!t.negated)
+			case "mentioned", "alerted":
 				return nil, notYet("is:" + t.text())
 			default:
 				return nil, badNarrow("unknown 'is' operand " + t.text())
@@ -323,7 +375,15 @@ func (s *Service) narrow(ctx context.Context, tx pgx.Tx, c *zulipapi.Call, terms
 				several = " AND cardinality(people) > 2"
 			}
 			rangeIs("r.conversation_id IN (SELECT conversation_id FROM conversation_people JOIN conversations USING (conversation_id) WHERE user_id = " + n.arg(id) + several + ")")
-		case "has", "in", "search", "mentions":
+		case "in":
+			switch t.text() {
+			case "home":
+				silent(t.negated)
+			case "all":
+			default:
+				return nil, badNarrow("unknown 'in' operand " + t.text())
+			}
+		case "has", "search", "mentions":
 			return nil, notYet(t.operator)
 		default:
 			return nil, badNarrow("unknown operator " + t.operator)
@@ -336,7 +396,7 @@ func (s *Service) narrow(ctx context.Context, tx pgx.Tx, c *zulipapi.Call, terms
 	return n, nil
 }
 
-// notYet refuses a filter instead of giving a wrong list. M3, M5, M7, M8 and W4 bring
+// notYet refuses a filter instead of giving a wrong list. M3, M7, M8 and W4 bring
 // them.
 func notYet(what string) error {
 	return badNarrow("Whisperwell doesn't support " + what + " yet")
@@ -405,7 +465,7 @@ func (n *narrow) find(ctx context.Context, tx pgx.Tx, down bool, from int64, lim
 	}
 	most := "$" + strconv.Itoa(len(args))
 	where := bound + n.inRange()
-	for _, condition := range n.messages {
+	for _, condition := range n.conditions() {
 		where += " AND " + condition
 	}
 	// A range of a channel has two parts: what was sent in it, and what was moved into
@@ -421,7 +481,7 @@ func (n *narrow) find(ctx context.Context, tx pgx.Tx, down bool, from int64, lim
 	}
 	if n.starred {
 		rows, err := tx.Query(ctx, "WITH mine AS MATERIALIZED (SELECT * FROM "+n.from()+" r"+n.chosen()+") SELECT m.message_id FROM messages m JOIN message_flags f USING (message_id) WHERE f.user_id = $1 AND 'starred' = ANY(f.flags) AND "+
-			strings.Join(append([]string{bound}, n.messages...), " AND ")+n.reached()+" "+order+" LIMIT "+most, args...)
+			strings.Join(append([]string{bound}, n.conditions()...), " AND ")+n.reached()+" "+order+" LIMIT "+most, args...)
 		if err != nil {
 			return nil, err
 		}
@@ -455,7 +515,7 @@ func (n *narrow) chosen() string {
 func (n *narrow) among(ctx context.Context, tx pgx.Tx, ids []int64) ([]int64, error) {
 	args := append(slices.Clone(n.args), ids)
 	where := fmt.Sprintf("m.message_id = ANY($%d)", len(args))
-	for _, condition := range n.messages {
+	for _, condition := range n.conditions() {
 		where += " AND " + condition
 	}
 	if n.starred {

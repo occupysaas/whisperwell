@@ -34,7 +34,6 @@ var absent = map[string]object{
 	"drafts":                      {"drafts": []any{}},
 	"giphy":                       {"giphy_api_key": ""},
 	"klipy":                       {"klipy_api_key": ""},
-	"muted_topics":                {"muted_topics": []any{}},
 	"muted_users":                 {"muted_users": []any{}},
 	"navigation_views":            {"navigation_views": []any{}},
 	"onboarding_steps":            {"onboarding_steps": []any{}, "navigation_tour_video_url": nil},
@@ -51,7 +50,6 @@ var absent = map[string]object{
 	"scheduled_messages":          {"scheduled_messages": []any{}},
 	"tenor":                       {"tenor_api_key": ""},
 	"user_status":                 {"user_status": object{}},
-	"user_topic":                  {"user_topics": []any{}},
 	"video_calls":                 {"has_google_meet_token": false, "has_webex_token": false, "has_zoom_token": false},
 
 	"realm": {

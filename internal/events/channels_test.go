@@ -76,10 +76,11 @@ type program struct {
 	permissions     object
 	deactivated     bool // it knows groups that are turned off
 	unread, starred map[int64]bool
+	topics          map[string]int64 // what they set for a topic, by channel and topic
 	seen            []string
 }
 
-var allKinds = []string{"stream", "subscription", "channel_folder", "channel_folders", "default_streams", "realm_user", "realm_user_groups", "user_group", "realm", "invites_changed", "message", "update_message_flags", "starred_messages"}
+var allKinds = []string{"stream", "subscription", "channel_folder", "channel_folders", "default_streams", "realm_user", "realm_user_groups", "user_group", "realm", "invites_changed", "message", "update_message_flags", "starred_messages", "user_topic", "muted_topics"}
 
 // begin registers and takes the state.
 func begin(t *testing.T, n *node, db *pgxpool.Pool, who person, archived bool) *program {
@@ -89,7 +90,10 @@ func begin(t *testing.T, n *node, db *pgxpool.Pool, who person, archived bool) *
 		t.Fatal(state)
 	}
 	p := &program{who: who, db: db, archived: archived, queue: state["queue_id"].(string), last: number(state["last_event_id"]), known: map[int64]object{}, folders: map[int64]object{},
-		people: map[int64]object{}, groups: map[int64]object{}, permissions: object{}, deactivated: archived, unread: map[int64]bool{}, starred: map[int64]bool{}}
+		people: map[int64]object{}, groups: map[int64]object{}, permissions: object{}, deactivated: archived, unread: map[int64]bool{}, starred: map[int64]bool{}, topics: map[string]int64{}}
+	for _, one := range state["user_topics"].([]any) {
+		p.topic(one.(object))
+	}
 	for _, kind := range []string{"streams", "pms", "huddles"} {
 		for _, one := range state["unread_msgs"].(object)[kind].([]any) {
 			mark(p.unread, one.(object)["unread_message_ids"], true)
@@ -121,6 +125,13 @@ func begin(t *testing.T, n *node, db *pgxpool.Pool, who person, archived bool) *
 		}
 	}
 	return p
+}
+
+func (p *program) topic(one object) {
+	name := fmt.Sprint(one["stream_id"], " ", strings.ToLower(one["topic_name"].(string)))
+	if delete(p.topics, name); number(one["visibility_policy"]) != 0 {
+		p.topics[name] = number(one["visibility_policy"])
+	}
 }
 
 func (p *program) group(one object) {
@@ -161,6 +172,10 @@ func (p *program) hearMessages(e object) error {
 		if flags := e["flags"].([]any); !slices.Contains(flags, any("read")) {
 			p.unread[number(e["message"].(object)["id"])] = true
 		}
+		return nil
+	}
+	if e["type"] == "user_topic" {
+		p.topic(e)
 		return nil
 	}
 	add, ids := e["op"] == "add", e["messages"]
@@ -246,7 +261,7 @@ func (p *program) hearPeople(e object) error {
 		maps.Copy(p.permissions, e["data"].(object))
 	case "realm update":
 		p.permissions[e["property"].(string)] = e["value"]
-	case "message <nil>", "update_message_flags add", "update_message_flags remove":
+	case "message <nil>", "user_topic <nil>", "update_message_flags add", "update_message_flags remove":
 		return p.hearMessages(e)
 	case "invites_changed <nil>", "heartbeat <nil>":
 	default:
@@ -427,6 +442,21 @@ func TestChannelChanges(t *testing.T) {
 		settled(t, db)
 		p.same(t, n, nil)
 		exec(t, db, "UPDATE users SET role = 400 WHERE user_id = $1", mei.id)
+	})
+	t.Run("topics of a channel that comes back", func(t *testing.T) {
+		_, made := ada.call(t, n, "POST", "channels/create", object{"name": "coming back", "subscribers": []int64{ada.id, mei.id}})
+		channel := number(made["id"])
+		if status, answer := mei.call(t, n, "POST", "user_topics", object{"stream_id": channel, "topic": "Plan", "visibility_policy": 1}); status != 200 {
+			t.Fatal(answer)
+		}
+		exec(t, db, "UPDATE channels SET archived = true WHERE channel_id = $1", channel)
+		settled(t, db)
+		p := begin(t, n, db, mei, false)
+		exec(t, db, "UPDATE channels SET archived = false WHERE channel_id = $1", channel)
+		settled(t, db)
+		if p.same(t, n, nil); len(p.topics) != 1 {
+			t.Fatal(p.topics)
+		}
 	})
 	t.Run("a history closes over unread messages", func(t *testing.T) {
 		_, made := ada.call(t, n, "POST", "channels/create", object{"name": "closing", "subscribers": []int64{ada.id}})
@@ -733,7 +763,7 @@ func (p *program) same(t *testing.T, n *node, changes []string) {
 	for _, part := range []struct {
 		name      string
 		got, want any
-	}{{"channels", p.known, fresh.known}, {"folders", p.folders, fresh.folders}, {"order", p.order, fresh.order}, {"defaults", p.defaults, fresh.defaults}, {"people", p.people, fresh.people}, {"groups", p.groups, fresh.groups}, {"permissions", p.permissions, fresh.permissions}, {"unread messages", p.unread, fresh.unread}, {"stars", readable, fresh.starred}} {
+	}{{"channels", p.known, fresh.known}, {"folders", p.folders, fresh.folders}, {"order", p.order, fresh.order}, {"defaults", p.defaults, fresh.defaults}, {"people", p.people, fresh.people}, {"groups", p.groups, fresh.groups}, {"permissions", p.permissions, fresh.permissions}, {"unread messages", p.unread, fresh.unread}, {"stars", readable, fresh.starred}, {"topics", p.topics, fresh.topics}} {
 		if reflect.DeepEqual(part.got, part.want) {
 			continue
 		}
@@ -915,7 +945,7 @@ func stayTrue(t *testing.T) {
 			status, answer := reader.call(t, n, "POST", path, values)
 			if changes = append(changes, fmt.Sprint(status, " ", reader.email, " ", what, " ", values)); status == 200 {
 				done[what]++
-			} else if what != "send" {
+			} else if what != "send" && what != "topic" {
 				t.Fatal(answer, changes[len(changes)-1])
 			}
 		}
@@ -925,7 +955,7 @@ func stayTrue(t *testing.T) {
 		for range min(len(theirs), 4) {
 			some = append(some, theirs[r.IntN(len(theirs))])
 		}
-		switch r.IntN(8) {
+		switch r.IntN(9) {
 		case 0, 1, 2:
 			by("send", "messages", object{"type": "stream", "to": id, "topic": fmt.Sprint("topic ", r.IntN(3)), "content": "x", "read_by_sender": r.IntN(2) == 0})
 		case 3:
@@ -940,6 +970,8 @@ func stayTrue(t *testing.T) {
 			if r.IntN(3) == 0 {
 				by("read all", "mark_all_as_read", nil)
 			}
+		case 8:
+			by("topic", "user_topics", object{"stream_id": id, "topic": fmt.Sprint([]string{"topic ", "Topic "}[r.IntN(2)], r.IntN(3)), "visibility_policy": r.IntN(4)})
 		}
 		settled(t, db)
 		// The two ways to ask who knows a channel agree, and nothing is left of the comparison.
@@ -962,7 +994,7 @@ func stayTrue(t *testing.T) {
 		}
 	}
 	t.Log(done)
-	for _, what := range []string{"create", "join", "leave", "privacy", "name", "setting", "archive", "back", "default", "role", "off", "on", "member", "own", "folder", "into folder", "person", "group name", "group setting", "group off", "group on", "send", "read", "not read", "star", "read all"} {
+	for _, what := range []string{"create", "join", "leave", "privacy", "name", "setting", "archive", "back", "default", "role", "off", "on", "member", "own", "folder", "into folder", "person", "group name", "group setting", "group off", "group on", "send", "read", "not read", "star", "read all", "topic"} {
 		if done[what] == 0 {
 			t.Logf("no change of this kind worked: %s", what)
 		}
