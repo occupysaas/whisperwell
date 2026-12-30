@@ -47,8 +47,10 @@ the first pull request changes everything that writes it: `AddUser`, `changeAcco
 - **At least one active owner who can sign in always remains.** This is checked after a
   change of a role, an account, a link to a provider or the sign-in settings. It is
   today's rule for administrators, and stricter than Zulip's, which only counts owners.
-- **Becoming an owner ends every open password link** of that account, whoever made it.
-  An administrator could have kept one. Sessions and keys stay.
+- **Becoming an owner ends the account's password, password links, sessions and keys.** An administrator could have
+  used a password link and got into the account before. The person comes back through their provider, or with a new link that only an
+  owner can make. Before confirming, the owner sees which providers the account is linked to. Zulip keeps all of these, so this is a listed
+  difference. The first owner of an existing database keeps their password.
 - **Only an owner can touch an owner.** That includes a new password link and
   removing a link to a provider, which Zulip has no operation for: otherwise an
   administrator could take over an owner's account.
@@ -138,6 +140,8 @@ all groups, and everyone, guests included, sees everyone.
   and not to the address, and **works only while the person is an administrator**. Deactivating ends it. Without it the
   answer is Zulip's. Nobody but an owner changes an owner's address. Changing an address signs the person out and removes their
   password links, and the old address gets an email.
+  Links to providers stay, because they belong to the person and not to the address. An account is never handed to somebody else that
+  way: deactivate it and invite the new person.
 - **Deactivating** keeps what it does now (sessions, keys and password links go) and
   also revokes the invitations that the person made. The optional email to them works. Deleting their
   messages or profile at the same time is refused with an error until M6, and never ignored:
@@ -150,18 +154,20 @@ Today an administrator creates the account at once and hands over a password
 link. In Zulip an invitation comes first and the account when it is accepted.
 U1 changes to that.
 
-- An invitation has an address, a role, groups, who made it, and when it ends
+- **An invitation to an address** has a role, groups, who made it, and when it ends
   (10 days unless said otherwise, or never). Its secret is stored as a hash, so nobody can read it later.
 - **For an invitation to an address, "send again" and "copy the link" both make a new secret, and the old link stops
-  working.** The page says so. Zulip can't copy a link, so that is an operation of our own, for administrators. It is what a server
+  working.** The page says so. Zulip can't copy a link, so that is an operation of our own, for administrators **who could give that role and
+  every one of those groups themselves**: with the link they could accept the invitation in someone's place. It is what a server
   without email uses.
 - **A link for several people** is also in the list that Zulip's web app shows,
   so its secret is stored as it is. It gives a new account and nothing of an existing one. Whoever opens it types
   their address and has to confirm it by email, because an address that nobody checked could later
   match a colleague's sign-in through a provider. So a server without email has no such links. Copying it changes nothing. To
   replace it, revoke it and make another.
-- **Who may invite as what:** owners invite owners. Administrators invite
-  administrators and moderators. Others invite members and guests. **Someone who
+- **A link for several people never makes owners or administrators**, because anyone who gets hold of it can use it. Zulip allows it, so this is a listed difference.
+- **Who may invite as what:** guests and bots can't use invitations at all. Owners invite owners. Administrators invite
+  administrators and moderators. Moderators and members invite members and guests. **Someone who
   isn't an owner doesn't see, copy or send again an invitation for owners.** Zulip shows administrators
   the link, and they could use it for themselves.
 - **An invitation never changes an existing account.** An address that has one is skipped, as in Zulip.
@@ -237,7 +243,7 @@ Zulip fixed these before our pin. Each gets a test here, so that the port doesn'
 
 D1 shows it, and what isn't recorded now is lost. Each migration also extends the triggers that record changes: the role by its
 number, groups inside groups, the settings, the description, a group deactivated or brought back, a provider connected, changed or taken away, the two permissions, and an invitation made, sent
-again, copied (which replaces its secret), used or revoked. Never a secret. An invitation is recorded with its number, not the address, as emails are left out today.
+again, copied (for one address that replaces its secret, for several people it doesn't), used or revoked. Never a secret. An invitation is recorded with its number, not the address, as emails are left out today.
 
 ## Not in U1
 
