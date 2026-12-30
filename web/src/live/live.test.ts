@@ -1,0 +1,87 @@
+import { createPinia, setActivePinia } from 'pinia'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { nextTick } from 'vue'
+import { useSessionStore } from '../stores/session'
+import { useLiveStore } from './live'
+
+const channel = (id: number, more = {}) => ({ stream_id: id, name: `c${id}`, is_muted: false, pin_to_top: false, ...more })
+const state = {
+  result: 'success', queue_id: 'q', last_event_id: 0,
+  subscriptions: [channel(1), channel(2, { is_muted: true })], unsubscribed: [], never_subscribed: [channel(3)],
+  realm_users: [{ user_id: 1, full_name: 'Ada' }, { user_id: 2, full_name: 'Noam' }], realm_non_active_users: [{ user_id: 3, full_name: 'Mei' }], cross_realm_bots: [{ user_id: 4, full_name: 'Notification Bot' }],
+  user_topics: [{ stream_id: 2, topic_name: 'Plan', visibility_policy: 3 }],
+  recent_private_conversations: [{ user_ids: [2], max_message_id: 5 }],
+  unread_msgs: { pms: [{ other_user_id: 3, unread_message_ids: [4] }], huddles: [{ user_ids_string: '1,2,3', unread_message_ids: [6] }], streams: [{ stream_id: 1, topic: 'Plan', unread_message_ids: [7, 8] }], old_unreads_missing: false },
+}
+let give: (events: object[]) => void
+let topics: (list: object[]) => void
+
+beforeEach(async () => {
+  setActivePinia(createPinia())
+  vi.stubGlobal('fetch', vi.fn((url: string) => {
+    if (url.includes('/register')) return Promise.resolve(Response.json(state))
+    if (url.includes('/topics')) return new Promise((resolve) => (topics = (list) => resolve(Response.json({ result: 'success', topics: list }))))
+    return new Promise((resolve) => (give = (events) => resolve(Response.json({ result: 'success', events }))))
+  }))
+  const session = useSessionStore()
+  session.user = { userId: 1, displayName: 'Ada', active: true }
+  session.status = 'signedIn'
+  const live = useLiveStore()
+  await vi.waitFor(() => expect(live.ready).toBe(true))
+})
+afterEach(() => {
+  useSessionStore().status = 'signedOut'
+  vi.unstubAllGlobals()
+})
+
+let last = 0
+async function happen(...events: object[]) {
+  const before = give
+  give(events.map((e) => ({ id: ++last, ...e })))
+  await vi.waitFor(() => expect(give).not.toBe(before))
+}
+const counts = () => Object.fromEntries([...useLiveStore().unread.places.values()].map((p) => [p.key, p.ids.size]))
+const message = (id: number, more: object, flags: string[] = []) => ({ type: 'message', flags, message: { id, sender_id: 2, flags: [], ...more } })
+const inTopic = (id: number, stream: number, subject: string, flags?: string[]) => message(id, { stream_id: stream, subject, display_recipient: 'c' }, flags)
+
+it('counts what the state and each event say', async () => {
+  const live = useLiveStore()
+  expect(live.people.get(4)).toBe('Notification Bot')
+  expect(counts()).toEqual({ d3: 1, 'd2,3': 1, 'c1 plan': 2 })
+  expect([...live.conversations.keys()].sort()).toEqual(['2', '2,3', '3'])
+  await happen(inTopic(9, 1, 'PLAN'), inTopic(10, 1, 'Other', ['read']), inTopic(11, 3, 'Not mine'), message(12, { display_recipient: [{ id: 1 }, { id: 2 }] }))
+  expect(counts()).toEqual({ d3: 1, 'd2,3': 1, 'c1 plan': 3, d2: 1 })
+  await happen({ type: 'update_message_flags', op: 'add', flag: 'read', all: false, messages: [7, 8, 12, 99] }, { type: 'update_message_flags', op: 'add', flag: 'starred', all: false, messages: [9] })
+  expect(counts()).toEqual({ d3: 1, 'd2,3': 1, 'c1 plan': 1 })
+  await happen({ type: 'update_message_flags', op: 'remove', flag: 'read', all: false, messages: [2, 7], message_details: { 2: { type: 'private', user_ids: [] }, 7: { type: 'stream', stream_id: 1, topic: 'Plan' } } })
+  expect(counts()).toEqual({ d3: 1, 'd2,3': 1, 'c1 plan': 2, d1: 1 })
+  await happen({ type: 'subscription', op: 'remove', subscriptions: [{ stream_id: 1, name: 'c1' }] })
+  expect(counts()).toEqual({ d3: 1, 'd2,3': 1, d1: 1 })
+  await happen({ type: 'update_message_flags', op: 'add', flag: 'read', all: true, messages: [] })
+  expect(counts()).toEqual({})
+})
+
+it('knows what is muted', async () => {
+  const live = useLiveStore()
+  const muted = () => [live.isMuted(1, 'Plan'), live.isMuted(2, 'plan'), live.isMuted(2, 'Other')]
+  expect(muted()).toEqual([false, false, true])
+  await happen({ type: 'user_topic', stream_id: 1, topic_name: 'plan', visibility_policy: 1 }, { type: 'user_topic', stream_id: 2, topic_name: 'Plan', visibility_policy: 0 }, { type: 'subscription', op: 'update', stream_id: 2, property: 'is_muted', value: true })
+  expect(muted()).toEqual([true, true, true])
+  await happen({ type: 'subscription', op: 'update', stream_id: 2, property: 'is_muted', value: false })
+  expect(muted()).toEqual([true, false, false])
+})
+
+it('keeps topics that change while it asks for them, and none of a channel that is gone', async () => {
+  const live = useLiveStore()
+  let asking = live.loadTopics(1)
+  await happen(inTopic(20, 1, 'PLAN'))
+  topics([{ name: 'Plan', max_id: 8 }, { name: '', max_id: 3 }])
+  await asking
+  expect([...live.topics.get(1)!.values()]).toEqual([{ name: 'PLAN', last: 20 }, { name: '', last: 3 }])
+  asking = live.loadTopics(3)
+  await nextTick()
+  await happen({ type: 'stream', op: 'delete', streams: [channel(3), channel(1)] })
+  topics([{ name: 'Old', max_id: 1 }])
+  await asking
+  expect([...live.topics.keys()]).toEqual([])
+})
