@@ -1,6 +1,6 @@
 # F3: Server and app skeleton from Gidora
 
-Status: draft for maintainer approval (2026-12-29).
+Status: approved by the maintainer (2026-12-29).
 
 ## Intent
 
@@ -123,3 +123,10 @@ on their own.
 
 - No SCIM, avatars or live updates.
 - No release pipeline: L1.
+
+## Changes while building
+
+- `pictures` was left out. In Gidora it only makes the addresses of avatars, so
+  it comes with avatars in U3.
+- `GET /whisperwell/1/me` was added, so that programs with an API token can see
+  whose it is. F4 brings Zulip's own operation for that.
