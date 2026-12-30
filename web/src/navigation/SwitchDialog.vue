@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { useLiveStore } from '../live/live'
@@ -17,8 +17,7 @@ const { topicName, peopleName, address } = useNames()
 const text = ref('')
 watch(open, () => (text.value = ''))
 
-const all = computed(() => {
-  if (!open.value) return []
+function everything() {
   const one = (key: string, name: string, last: number, view: View, about?: string) => ({ key, name, last, view, about })
   const topics = [...live.topics].flatMap(([channel, known]) => [...known.values()].map((topic) =>
     one(`c${channel} ${topic.name}`, topicName(topic.name), topic.last, { kind: 'channel', channel, topic: topic.name }, live.channels.get(channel)?.name)))
@@ -27,8 +26,11 @@ const all = computed(() => {
   const conversations = [...live.conversations.values()].map((c) => one(`d${c.people.join()}`, peopleName(c.people), c.last, { kind: 'direct', people: c.people }))
   const people = [...live.active].filter((id) => !live.conversations.has(String(id))).map((id) => one(`d${id}`, peopleName([id]), 0, { kind: 'direct', people: [id] }))
   return [...channels, ...topics, ...conversations, ...people]
-})
-const found = computed(() => find(all.value, text.value))
+}
+// Only when the text changes. Otherwise a new message could move another conversation to
+// where someone is about to press Enter.
+const found = shallowRef<ReturnType<typeof everything>>([])
+watch([open, text], () => (found.value = open.value ? find(everything(), text.value) : []), { immediate: true })
 
 async function go({ view }: { view: View }) {
   open.value = false

@@ -1,5 +1,5 @@
 <script setup lang="ts" generic="T extends { key: string; name: string; about?: string }">
-import { ref, useId, useTemplateRef, watch } from 'vue'
+import { computed, ref, useId, useTemplateRef, watch } from 'vue'
 import { controlClass } from './field'
 
 // A field with a list below it that is always there. The arrows choose, and Enter or
@@ -9,15 +9,17 @@ const text = defineModel<string>({ required: true })
 const emit = defineEmits<{ pick: [option: T] }>()
 const id = useId()
 const list = useTemplateRef<HTMLElement>('list')
-const at = ref(0)
-watch(text, () => (at.value = 0))
+// By its key, as the options can change while someone looks at them.
+const chosen = ref<string>()
+const at = computed(() => Math.max(0, props.options.findIndex((o) => o.key === chosen.value)))
+watch(text, () => (chosen.value = undefined))
 watch(at, (i) => list.value?.children[i]?.scrollIntoView({ block: 'nearest' }), { flush: 'post' })
 
 function onKey(event: KeyboardEvent) {
   if (event.isComposing) return
   const n = props.options.length
   const to = { ArrowDown: at.value + 1, ArrowUp: at.value - 1 }[event.key]
-  if (to !== undefined && n) at.value = (to + n) % n
+  if (to !== undefined && n) chosen.value = props.options[(to + n) % n]!.key
   else if (event.key === 'Enter' && props.options[at.value]) emit('pick', props.options[at.value]!)
   else return
   event.preventDefault()

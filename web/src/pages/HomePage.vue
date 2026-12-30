@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { zulip } from '../api/zulip'
 import { useLiveStore } from '../live/live'
 import type { Unread } from '../live/unread'
+import type { View } from '../messages/addresses'
 import { useInbox } from '../navigation/inbox'
 import { useNames } from '../navigation/names'
 import UnreadCount from '../navigation/UnreadCount.vue'
@@ -18,16 +19,19 @@ const { direct, channels } = useInbox()
 const { topicName, peopleName, address } = useNames()
 const failed = ref(false)
 
+// Without a name, the server would take the whole channel.
+const unnamed = 'general chat'
 // The event that follows takes it out of the list.
 async function markRead({ view, ids }: Unread) {
   failed.value = false
   try {
-    if (view.kind === 'channel') await zulip('post', '/mark_topic_as_read', { values: { stream_id: view.channel, topic_name: view.topic! } })
+    if (view.kind === 'channel') await zulip('post', '/mark_topic_as_read', { values: { stream_id: view.channel, topic_name: view.topic || unnamed } })
     else await zulip('post', '/messages/flags', { values: { messages: [...ids], op: 'add', flag: 'read' } })
   } catch {
     failed.value = true
   }
 }
+const nameOf = (view: View) => (view.kind === 'direct' ? peopleName(view.people) : `${live.channels.get(view.channel)?.name}, ${topicName(view.topic!)}`)
 const row = 'flex items-center gap-2 border-b border-hair'
 const link = 'flex min-h-11 min-w-0 grow items-center gap-2 px-2 hover:bg-tag focus-visible:-outline-offset-3'
 </script>
@@ -42,8 +46,8 @@ const link = 'flex min-h-11 min-w-0 grow items-center gap-2 px-2 hover:bg-tag fo
       <h2 class="px-2 text-base">{{ t('nav.direct') }}</h2>
       <ul>
         <li v-for="u in direct" :key="u.key" :class="row">
-          <RouterLink :to="address(u.view)" :class="link"><bdi class="min-w-0 wrap-anywhere">{{ u.view.kind === 'direct' ? peopleName(u.view.people) : '' }}</bdi><UnreadCount :count="u.ids.size" /></RouterLink>
-          <IconButton icon="check" :label="t('inbox.read')" @click="markRead(u)" />
+          <RouterLink :to="address(u.view)" :class="link"><bdi class="min-w-0 wrap-anywhere">{{ nameOf(u.view) }}</bdi><UnreadCount :count="u.ids.size" /></RouterLink>
+          <IconButton icon="check" :label="`${t('inbox.read')}: ${nameOf(u.view)}`" @click="markRead(u)" />
         </li>
       </ul>
     </section>
@@ -52,7 +56,7 @@ const link = 'flex min-h-11 min-w-0 grow items-center gap-2 px-2 hover:bg-tag fo
       <ul>
         <li v-for="u in c.topics" :key="u.key" :class="row">
           <RouterLink :to="address(u.view)" :class="link"><bdi class="min-w-0 wrap-anywhere">{{ topicName(u.view.kind === 'channel' ? u.view.topic! : '') }}</bdi><UnreadCount :count="u.ids.size" /></RouterLink>
-          <IconButton icon="check" :label="t('inbox.read')" @click="markRead(u)" />
+          <IconButton icon="check" :label="`${t('inbox.read')}: ${nameOf(u.view)}`" @click="markRead(u)" />
         </li>
       </ul>
     </section>

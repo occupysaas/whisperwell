@@ -36,6 +36,7 @@ test.afterAll(async () => {
 test('what is unread comes to the inbox, and leaves it everywhere once it was read', async ({ page, context }) => {
   await open(page, '/')
   await expect(page.getByText('You have read everything')).toBeVisible()
+  await expect(page.getByText('Unknown person')).toHaveCount(0)
   await send('Roses')
   await send('Roses')
   await send('Tulips')
@@ -61,6 +62,15 @@ test('what is unread comes to the inbox, and leaves it everywhere once it was re
   await main(page).getByRole('listitem').filter({ hasText: noamName }).getByRole('button', { name: 'Mark as read' }).click()
   await expect(page.getByText('You have read everything')).toBeVisible()
   await expect(link(side(page), 'Inbox')).not.toContainText(/\d/)
+})
+
+test('marks an unnamed topic as read, and not its whole channel', async ({ page }) => {
+  await send('')
+  await send('Roses')
+  await open(page, '/')
+  await main(page).getByRole('button', { name: `Mark as read: ${name}, General chat` }).click()
+  await expect(link(main(page), 'General chat')).toHaveCount(0)
+  await expect(link(main(page), 'Roses')).toBeVisible()
 })
 
 test('a muted topic is neither in the inbox nor counted', async ({ page }) => {

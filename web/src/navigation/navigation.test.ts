@@ -44,8 +44,8 @@ it('counts as a plain list does', () => {
 })
 
 it('shows the newest topics, older ones with unread messages, and the open one', () => {
-  const topics = Array.from({ length: 20 }, (_, i) => ({ name: `t${i}`, last: 100 - i, unread: i >= 8 ? 1 : 0, muted: i === 1 || i === 15 }))
-  const names = (open?: string) => shownTopics(topics, open).map((t) => t.name)
+  const topics = Array.from({ length: 20 }, (_, i) => ({ name: `t${i}`, unread: i >= 8 ? 1 : 0, muted: i === 1 || i === 15 }))
+  const names = (open?: string) => shownTopics(topics, (t) => t.unread, open).map((t) => t.name)
   expect(names()).toEqual(['t0', 't2', 't3', 't4', 't5', 't6', 't8', 't9', 't10', 't11'])
   expect(names('T15')).toEqual(['t0', 't2', 't3', 't4', 't5', 't6', 't8', 't9', 't10', 't11', 't15'])
   expect(names('t1').slice(0, 3)).toEqual(['t0', 't1', 't2'])

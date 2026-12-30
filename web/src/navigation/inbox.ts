@@ -13,7 +13,12 @@ export function useInbox() {
   const direct = computed(() => loud.value.filter((u) => u.view.kind === 'direct'))
   const channels = computed(() => {
     const topics = new Map<number, Unread[]>()
-    for (const u of loud.value) if (u.view.kind === 'channel') topics.set(u.view.channel, [...topics.get(u.view.channel) ?? [], u])
+    for (const u of loud.value) {
+      if (u.view.kind !== 'channel') continue
+      const known = topics.get(u.view.channel)
+      if (known) known.push(u)
+      else topics.set(u.view.channel, [u])
+    }
     return [...topics].flatMap(([id, unread]) => {
       const channel = live.channels.get(id)
       return channel ? [{ channel, topics: unread, count: unread.reduce((n, u) => n + u.ids.size, 0) }] : []

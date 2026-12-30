@@ -28,13 +28,9 @@ const unreadAt = (its: View) => live.unread.places.get(keyOf(its))?.ids.size ?? 
 
 const few = 8
 const allDirect = ref(false)
-const directs = computed(() => {
-  const all = [...live.conversations.values()].sort((a, b) => b.last - a.last).map((c) => {
-    const its: View = { kind: 'direct', people: c.people }
-    return { key: c.people.join(), view: its, name: peopleName(c.people), unread: unreadAt(its) }
-  })
-  return { all, shown: allDirect.value ? all : all.filter((c, i) => i < few || c.unread || here(c.view)) }
-})
+// The order and the settings are apart from the counts, which change often.
+const conversations = computed(() => [...live.conversations.values()].sort((a, b) => b.last - a.last).map((c) => ({ key: c.people.join(), view: { kind: 'direct', people: c.people } as View })))
+const shownDirect = computed(() => (allDirect.value ? conversations.value : conversations.value.filter((c, i) => i < few || unreadAt(c.view) || here(c.view))))
 
 const channels = computed(() => [...live.channels.values()].filter((c) => c.subscribed).sort(byName))
 const openChannel = computed(() => (view.value?.kind === 'channel' ? view.value.channel : undefined))
@@ -46,14 +42,11 @@ watch([openChannel, () => live.ready && live.complete], () => {
 }, { immediate: true })
 const topics = computed(() => {
   const channel = openChannel.value
-  if (channel === undefined) return { all: [], shown: [] }
-  const all = [...live.topics.get(channel)?.values() ?? []].map((topic) => {
-    const its: View = { kind: 'channel', channel, topic: topic.name }
-    return { ...topic, view: its, unread: unreadAt(its), muted: live.policyOf(channel, topic.name) === policies.muted }
-  })
-  const shown = shownTopics(all, view.value?.kind === 'channel' ? view.value.topic : undefined).map((one) => one.name)
-  return { all, shown: (allTopics.value ? [...all].sort((a, b) => b.last - a.last) : all.filter((one) => shown.includes(one.name)).sort((a, b) => b.last - a.last)) }
+  if (channel === undefined) return []
+  return [...live.topics.get(channel)?.values() ?? []].sort((a, b) => b.last - a.last)
+    .map(({ name }) => ({ name, view: { kind: 'channel', channel, topic: name } as View, muted: live.policyOf(channel, name) === policies.muted }))
 })
+const shown = computed(() => (allTopics.value ? topics.value : shownTopics(topics.value, (topic) => unreadAt(topic.view), view.value?.kind === 'channel' ? view.value.topic : undefined)))
 
 const entry = 'flex min-h-11 items-center gap-2 border-s-4 ps-3 pe-4 focus-visible:-outline-offset-3'
 const look = (open: boolean) => [entry, open ? 'border-selected-rule bg-selected font-bold text-selected-ink' : 'border-transparent hover:bg-tag']
@@ -62,24 +55,24 @@ const look = (open: boolean) => [entry, open ? 'border-selected-rule bg-selected
 <template>
   <div class="px-4 pb-3"><AppButton class="w-full" aria-keyshortcuts="Control+K Meta+K" @click="emit('switch')">{{ t('switch.title') }}</AppButton></div>
   <RouterLink to="/" :aria-current="route.path === '/' ? 'page' : undefined" :class="look(route.path === '/')" class="font-bold">{{ t('nav.inbox') }}<UnreadCount :count="total" :more="live.unreadMissing" /></RouterLink>
-  <template v-if="directs.all.length">
+  <template v-if="conversations.length">
     <h2 class="mt-4 px-4 text-sm text-muted">{{ t('nav.direct') }}</h2>
     <ul class="py-1">
-      <li v-for="c in directs.shown" :key="c.key">
-        <RouterLink :to="address(c.view)" :aria-current="here(c.view) ? 'page' : undefined" :class="look(here(c.view))"><bdi class="min-w-0 wrap-anywhere">{{ c.name }}</bdi><UnreadCount :count="c.unread" /></RouterLink>
+      <li v-for="c in shownDirect" :key="c.key">
+        <RouterLink :to="address(c.view)" :aria-current="here(c.view) ? 'page' : undefined" :class="look(here(c.view))"><bdi class="min-w-0 wrap-anywhere">{{ c.view.kind === 'direct' ? peopleName(c.view.people) : '' }}</bdi><UnreadCount :count="unreadAt(c.view)" /></RouterLink>
       </li>
     </ul>
-    <AppButton v-if="allDirect || directs.shown.length < directs.all.length" variant="tab" class="w-full text-sm" @click="allDirect = !allDirect">{{ allDirect ? t('nav.fewer') : t('nav.all') }}</AppButton>
+    <AppButton v-if="allDirect || shownDirect.length < conversations.length" variant="tab" class="w-full text-sm" @click="allDirect = !allDirect">{{ allDirect ? t('nav.fewer') : t('nav.all') }}</AppButton>
   </template>
   <h2 class="mt-4 px-4 text-sm text-muted">{{ t('nav.channels') }}</h2>
   <ul v-if="channels.length" class="py-1">
     <li v-for="c in channels" :key="c.id">
       <RouterLink :to="address({ kind: 'channel', channel: c.id })" :aria-current="here({ kind: 'channel', channel: c.id }) ? 'page' : undefined" :class="[look(here({ kind: 'channel', channel: c.id })), { 'font-bold': c.id === openChannel, 'text-muted': c.muted && c.id !== openChannel }]"><bdi class="min-w-0 wrap-anywhere">{{ c.name }}</bdi><UnreadCount :count="countOf.get(c.id) ?? 0" /></RouterLink>
-      <ul v-if="c.id === openChannel && topics.all.length" :aria-label="t('nav.topics', { channel: c.name })">
-        <li v-for="topic in topics.shown" :key="topic.name">
-          <RouterLink :to="address(topic.view)" :aria-current="here(topic.view) ? 'page' : undefined" :class="[look(here(topic.view)), { 'text-muted': topic.muted && !here(topic.view) }]" class="min-h-9 text-sm"><bdi class="min-w-0 ps-3 wrap-anywhere">{{ topicName(topic.name) }}</bdi><UnreadCount :count="topic.unread" /></RouterLink>
+      <ul v-if="c.id === openChannel && topics.length" :aria-label="t('nav.topics', { channel: c.name })">
+        <li v-for="topic in shown" :key="topic.name">
+          <RouterLink :to="address(topic.view)" :aria-current="here(topic.view) ? 'page' : undefined" :class="[look(here(topic.view)), { 'text-muted': topic.muted && !here(topic.view) }]" class="min-h-9 text-sm"><bdi class="min-w-0 ps-3 wrap-anywhere">{{ topicName(topic.name) }}</bdi><UnreadCount :count="unreadAt(topic.view)" /></RouterLink>
         </li>
-        <li v-if="allTopics || topics.shown.length < topics.all.length"><AppButton variant="tab" class="w-full text-sm" @click="allTopics = !allTopics">{{ allTopics ? t('nav.fewer') : t('nav.all') }}</AppButton></li>
+        <li v-if="allTopics || shown.length < topics.length"><AppButton variant="tab" class="w-full text-sm" @click="allTopics = !allTopics">{{ allTopics ? t('nav.fewer') : t('nav.all') }}</AppButton></li>
       </ul>
     </li>
   </ul>

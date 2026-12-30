@@ -94,6 +94,7 @@ async function open(anchor: number | 'first_unread' | 'newest') {
 async function start() {
   const now = view.value
   const mine = key.value
+  const person = live.me
   history.reset()
   missing.value = false
   if (!now) return void (missing.value = true)
@@ -101,7 +102,9 @@ async function start() {
     missing.value = true
     try {
       const { stream } = await zulip('get', '/streams/{stream_id}', { path: { stream_id: now.channel } })
-      live.channels.set(now.channel, { id: now.channel, name: stream!.name!, subscribed: false, muted: false, pinned: false })
+      if (mine !== key.value || person !== live.me) return
+      // An event may have brought it meanwhile, and knows more.
+      if (!live.channels.has(now.channel)) live.channels.set(now.channel, { id: now.channel, name: stream!.name!, subscribed: false, muted: false, pinned: false })
     } catch (error) {
       if (mine !== key.value) return
       missing.value = error instanceof ZulipError

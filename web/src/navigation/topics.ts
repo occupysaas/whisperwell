@@ -4,17 +4,17 @@
 // Licensed under the Apache License, Version 2.0.
 // Changed for Whisperwell: only the rule for which topics are shown.
 
-export interface TopicLine { name: string; last: number; unread: number; muted: boolean }
+export interface TopicLine { name: string; muted: boolean }
 
 const few = 6
 const fewWithUnread = 10
 
-/** The topics that are shown below an open channel, newest first. */
-export function shownTopics(topics: TopicLine[], open?: string) {
+/** Which of the topics, newest first, are shown below an open channel. */
+export function shownTopics<T extends TopicLine>(topics: readonly T[], unread: (topic: T) => number, open?: string) {
   let count = 0
-  return [...topics].sort((a, b) => b.last - a.last).filter((topic) => {
+  return topics.filter((topic) => {
     const shown = topic.name.toLowerCase() === open?.toLowerCase()
-      || (!topic.muted && (count < few || (topic.unread > 0 && count < fewWithUnread)))
+      || (!topic.muted && (count < few || (count < fewWithUnread && unread(topic) > 0)))
     if (shown) count++
     return shown
   })

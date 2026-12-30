@@ -28,6 +28,8 @@ interface State {
   never_subscribed: RawChannel[]
   realm_users: RawPerson[]
   realm_non_active_users: RawPerson[]
+  /** The server's own bots, such as the one that says welcome. */
+  cross_realm_bots: RawPerson[]
   user_topics: RawTopic[]
   recent_private_conversations: { user_ids: number[]; max_message_id: number }[]
   unread_msgs: RawUnread
@@ -65,7 +67,7 @@ export const useLiveStore = defineStore('live', () => {
   function start(state: State) {
     const sorted = (list: RawChannel[], subscribed: boolean) => list.map((c) => [c.stream_id, { id: c.stream_id, name: c.name, subscribed, muted: !!c.is_muted, pinned: !!c.pin_to_top }] as const)
     channels.value = new Map([...sorted(state.never_subscribed, false), ...sorted(state.unsubscribed, false), ...sorted(state.subscriptions, true)])
-    people.value = new Map([...state.realm_non_active_users, ...state.realm_users].map((p) => [p.user_id, p.full_name ?? '']))
+    people.value = new Map([...state.cross_realm_bots, ...state.realm_non_active_users, ...state.realm_users].map((p) => [p.user_id, p.full_name ?? '']))
     active.value = new Set(state.realm_users.map((p) => p.user_id))
     topicPolicies.value = new Map(state.user_topics.map((s) => [topicKey(s.stream_id, s.topic_name), s.visibility_policy]))
     conversations.value = new Map(state.recent_private_conversations.map((c) => {
@@ -84,6 +86,7 @@ export const useLiveStore = defineStore('live', () => {
       noteTopic(c.stream_id, c.topic, Math.max(...c.unread_message_ids))
     }
     unread.value = all
+    for (const { view, newest } of all.places.values()) noteConversation(view, newest)
     unreadMissing.value = missing
     const again = ready.value
     ready.value = true
@@ -102,12 +105,17 @@ export const useLiveStore = defineStore('live', () => {
     if (!known) topics.value.set(channel, known = new Map())
     if (last > (known.get(name.toLowerCase())?.last ?? 0)) known.set(name.toLowerCase(), { name, last })
   }
+  function noteConversation(view: View, last: number) {
+    if (view.kind !== 'direct') return
+    const key = view.people.join()
+    if (last > (conversations.value.get(key)?.last ?? 0)) conversations.value.set(key, { people: view.people, last })
+  }
   /** Asks for all topics of a channel, once. */
   async function loadTopics(channel: number) {
     if (complete.value.has(channel)) return
     const mine = complete.value
     const answer = await zulip('get', '/users/me/{stream_id}/topics', { path: { stream_id: channel }, values: { allow_empty_topic_name: true } })
-    if (mine !== complete.value) return // the state began again
+    if (mine !== complete.value || !channels.value.has(channel)) return // the state began again, or the channel is gone
     for (const topic of answer.topics ?? []) noteTopic(channel, topic.name!, topic.max_id!)
     complete.value.add(channel)
   }
@@ -124,7 +132,7 @@ export const useLiveStore = defineStore('live', () => {
   }
   function arrive(message: Message) {
     const view = viewOf(message, me.value)
-    if (view.kind === 'direct') conversations.value.set(view.people.join(), { people: view.people, last: message.id })
+    if (view.kind === 'direct') noteConversation(view, message.id)
     else noteTopic(view.channel, view.topic!, message.id)
     if (isRead(message) || (view.kind === 'channel' && !channels.value.get(view.channel)?.subscribed)) return
     unread.value.add(message.id, view)
@@ -138,7 +146,9 @@ export const useLiveStore = defineStore('live', () => {
     } else if (event.op === 'add') unread.value.remove(event.messages as number[])
     else {
       for (const [id, d] of Object.entries(event.message_details as Record<string, { stream_id?: number; topic?: string; user_ids?: number[] }>)) {
-        unread.value.add(Number(id), d.stream_id === undefined ? { kind: 'direct', people: others(d.user_ids!, me.value) } : { kind: 'channel', channel: d.stream_id, topic: d.topic! })
+        const view: View = d.stream_id === undefined ? { kind: 'direct', people: others(d.user_ids!, me.value) } : { kind: 'channel', channel: d.stream_id, topic: d.topic! }
+        unread.value.add(Number(id), view)
+        noteConversation(view, Number(id))
       }
     }
     triggerRef(unread)
@@ -156,7 +166,11 @@ export const useLiveStore = defineStore('live', () => {
     }
     else if (kind === 'stream create') put(event.streams as RawChannel[])
     else if (kind === 'stream delete') {
-      for (const c of event.streams as RawChannel[]) channels.value.delete(c.stream_id)
+      for (const c of event.streams as RawChannel[]) {
+        channels.value.delete(c.stream_id)
+        topics.value.delete(c.stream_id)
+        complete.value.delete(c.stream_id)
+      }
       leave(event.streams as RawChannel[])
     } else if (kind === 'stream update' && event.property === 'name') {
       const channel = channels.value.get(event.stream_id as number)
