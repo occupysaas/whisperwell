@@ -35,50 +35,79 @@ A reader goes on from the last number it saw, so a smaller number must never app
 | Given at commit, under a lock | 0 of 43,031 | 250 to 290, because all commits wait for each other |
 | **Given afterwards, in batches, by one server at a time** | 0 of 16,780 | 2,800 |
 
-So events are saved without a number. After a commit, whichever server hears of it takes a lock and numbers all that are there, in the order in which they were saved. A second server waits for the lock and then finds nothing left, or what came since. This adds about 10 ms (22 ms for the slowest hundredth). Nothing depends on which server does it, and there is no leader to choose.
+So events are saved without a place. After a commit, whichever server hears of it numbers all that are there:
 
-An event has the same number in every queue. Zulip counts from 0 in each. Its documentation promises only that numbers grow, and that gaps are possible.
+1. In a transaction with `READ COMMITTED`, take a lock that lasts until the commit.
+2. In a **new statement**, so that it sees what the server before it did, find the events without a place, in the order in which they were saved, and give each the next one.
+3. Commit.
+
+A second server waits for the lock and then finds nothing left, or what came since. A change that waited for another one saved its events later, so it also has the later place. This adds about 10 ms (22 ms for the slowest hundredth). Nothing depends on which server does it, and there is no leader to choose.
+
+### The number that programs see
+
+It's `place × 65,536`, plus a small number. That fits into the 53 bits that JavaScript has, for 137 billion events.
+
+- The small number is 0 for most events. If one change becomes two events for a program, such as an archived channel for older ones, they are 0 and 1.
+- **A heartbeat** comes after everything that this request has looked through, whether it was for this queue or not: that place, and a small number from 256 on, one more than the last. If a program goes on from there, it goes on from that place, so nothing between is lost.
+
+The server can read the place from the number, so it saves nothing when it delivers, and any server can go on. Two things follow, and both are fine:
+
+- Programs can tell how much happens on the server. Message numbers show that already, here and in Zulip.
+- A program that mixes up the numbers of two of its queues isn't told so, unless the number is larger than any given out, or smaller than what was confirmed. Zulip notices more of these mistakes.
 
 ### Hearing of events
 
 Each server has one connection that listens (`LISTEN`). Whoever saved something sends a `NOTIFY` after its commit, not in the transaction, because PostgreSQL makes all transactions with a `NOTIFY` commit one after the other. If a server stops between the two, the next `NOTIFY`, or a look every second, finds the events.
 
-After numbering, a second `NOTIFY` tells every server to read on. Each server reads new events once for all its waiting requests, works out who gets them, and wakes only those. The newest events stay in memory, within a limit. A request that goes on from before that reads the log.
+After numbering, a second `NOTIFY` tells every server to read on. The look every second covers that one too. Each server reads new events once for all its waiting requests, asks the database once for each event who gets it, and wakes only those.
+
+**Memory and log.** The newest events stay in memory: one range without gaps, and the server knows its first and last place. A request that goes on from within the range uses it. Any other reads at most 1,000 events from the log, and then looks again. So a range that moves on in the meantime doesn't matter.
 
 ## Tables
 
 - **`events`**: number (null until given), kind, time, what it concerns, who gets it, and content.
 - **`event_queues`**: number (random, 128 bits), person, what they asked for, how long it lives, the last number that the program has confirmed, and when it last asked.
 
-**Messages are only named** in an event, not copied. The content is built when it's sent, once for each combination of options. Other events have their content as it was.
+**An event names what changed, and has no content**: message 7, or the name of channel 3. The content is read when it's sent, with the rights and values of that moment, so an old address or name never reaches someone who may not see it now. After a break, a program can get the newest value twice instead of two values, and ends up with the same. What somebody loses is the exception: the event that a channel is gone has the name that they knew.
 
-**Who gets it** is a rule, not a list: a channel's people, a conversation, everyone, everyone but guests, administrators, or certain people. A list for a channel with 5,000 people would be larger than the message.
+**What is shared:** the text of a message is made once for each combination of options. Flags, `local_message_id` and what depends on the reader are added for each queue.
 
-**How long:** a queue ends after 10 minutes without a request, or what was asked for: up to 7 days, and 12 hours for `mobile`. Events go when no queue needs them. `last asked` is written at most once a minute for each queue, together for all of them.
+**Who gets it** is a rule, not a list: a channel's people, a conversation, everyone, everyone but guests, administrators, or certain people. A list for a channel with 5,000 people would be larger than the event.
+
+**How long:**
+
+- A queue ends after 10 minutes without a request, or what was asked for: up to 7 days, and 12 hours for `mobile`. Servers write once a minute, together, which queues were used or have a request waiting. A queue ends two minutes later than promised, so it never ends too early because of that.
+- An event stays while a queue needs it, and at least for 15 minutes. `register` may take one minute, so it can't lose an event to the clean-up.
+- After 7 days, or if there are more than 5 million, the oldest go in any case. A queue that needed one of them has ended: the program gets `BAD_EVENT_QUEUE_ID` and registers again, as after a long break. So a program that never confirms anything can't fill the disk.
 
 ## Who may see an event
 
-It's decided when it's sent, not when it's saved, and with the same functions as reading:
+Two questions, and both must be answered with yes:
 
-- **A message** goes to those whom `audience(message)` names: in the channel now, and allowed to read it. With `all_public_streams`, also the messages of public channels that the person may open.
-- **Someone who has left** a private channel before the event was sent doesn't get it. Zulip has already put it in their queue. This is stricter, and safe: programs also get the event that they left.
-- **From the log**, after a break, the same question is asked again for that person. A queue is never a way around a rule that has changed since.
+1. **Was it for them when it happened?** Someone who joins a channel doesn't get its older messages as if they were new.
+2. **May they see it when it's sent?** Someone who has lost the right in the meantime gets nothing. Zulip has already put it in their queue.
+
+- **A message** goes to those who are in the channel now, were in it when it arrived there (the times from A1), and may read it. Queues with `all_public_streams`, or with a filter, also get the messages of public channels that the person may open, as in Zulip.
+- **After a break** the same two questions are asked for that person and the log.
 - **A queue belongs to its person.** For anyone else it answers like one that doesn't exist, with `BAD_EVENT_QUEUE_ID`.
-- **Someone who is deactivated, or whose key ends**, gets nothing more. Waiting requests end with the queue, and don't wait for the next event.
+- **Losing access** is in the log too: an account that was deactivated, a key or session that ended, a queue that was deleted. It's saved with the change, so it comes before all that happens later. Every server then checks the waiting requests of that person again, each with its own key or session, and ends those that aren't valid. Nobody else notices.
+- **Being let in or out of a channel** and a message there wait for each other already (M2). So the event about the channel comes before its first message.
 
 ## The operations
 
-**`GET /events`** waits up to 45 to 55 seconds, by chance, and then answers with a `heartbeat`, which has a number as in Zulip. It answers at once with `dont_block`, or if there is something. A new request for the same queue ends the one that waits.
+**`GET /events`** waits up to 45 to 55 seconds, by chance, and then answers with a `heartbeat`. It answers at once with `dont_block`, or if there is something. A new request for the same queue ends the one that waits, on another server too. If both answer, both say the same.
 
 - Asking for something older than what was confirmed: `An event newer than … has already been pruned!`
-- A number that was never in this queue: `Event … was not in this queue`. Here only a number that hasn't been given out counts, because a queue doesn't remember which events others got.
-- A heartbeat needs a number that no other event has and that comes in order. It gets the number of the newest event that this server has read. It isn't saved. Going on from it misses nothing.
+- A number that hasn't been given out: `Event … was not in this queue`.
+- Zulip also makes a queue here if `queue_id` is missing and `dont_block` is set. Its documentation doesn't have that, and neither do we.
 
-**`POST /register`** makes the queue first and then reads the state, both in one transaction with one snapshot. The place of the queue is the newest number in that snapshot. Events that are saved but not yet numbered in it come later, although the state has them already. So an event can tell what the state says already, but none is missing. Programs handle that, because the same happens in Zulip when two changes meet. Zulip instead applies the events to the state itself, in 1,100 lines that must agree with everything else.
+**`POST /register`** makes the queue and reads the state in one transaction with one snapshot (`REPEATABLE READ`). In that snapshot some events have a place, and some may be saved but have none yet. The queue starts after the newest place, and **remembers the others by their row**, to leave them out later. So what the state has comes in no event, and what it doesn't have does. Zulip applies events to the state instead, in 1,100 lines that must agree with everything else.
 
-State is asked for by type (`fetch_event_types`, or else `event_types`). Types that later items bring are answered with what is true now, such as an empty list, never with invented data. If there is nothing true to say, the field is missing, and `docs/compat/decisions.md` has it.
+The code that reads channels, people and groups takes the transaction for that. Now some of it asks the database by itself.
 
-**Filters** (`narrow`): `channel`, `topic`, `sender`, and `is` with `dm` and `resolved`. `is:starred`, `is:unread`, `is:mentioned` and `is:alerted` are refused until M5, as in `get-messages`.
+State is asked for by type (`fetch_event_types`, or else `event_types`). `docs/compat/register.md` will list every field of Zulip's answer, and for each what we answer: the value; Zulip's own value for "there is none", if that is true here, such as an empty list; or that it's missing, until which item. Nothing is left out silently, and nothing is made up. A test compares the list with the contract. Whether the phone apps start with it is checked in P1.
+
+**Filters** (`narrow`): `channel` or `stream`, `topic`, `sender`, and `is` with `dm`, `private` and `resolved`. `is:starred`, `is:unread`, `is:mentioned` and `is:alerted` are refused until M5, as in `get-messages`.
 
 `queue_id` and `local_id` work when sending: the sender's own queue gets `local_message_id` with the event.
 
@@ -98,13 +127,16 @@ A channel appears and disappears for people when they're let in or taken out, be
 ## Load
 
 - One request that waits is a goroutine and a connection, about 30 kB. 5,000 are 150 MB, more or less.
-- An event for a channel of 5,000 people wakes 5,000 requests. The content is made once for each combination of options and written 5,000 times.
-- **Test, by hand:** 5,000 people online on this computer, on a database that waits for the disk. 20 messages a second for ten minutes, to large and small channels. The aim: 99 of 100 events arrive within 500 ms, and none is missing or comes twice. Then the same with two servers, one of which is killed. The times are written down here.
+- An event for a channel of 5,000 people wakes 5,000 requests. That is one question to the database about who gets it, not 5,000, and nothing is written.
+- **Asking again** needs a check of the key or session, as every request does. That is the most work: 5,000 people and 20 messages a second for all of them would be 100,000 checks a second. A server remembers a check for the queue until the log says that access ended, but never longer than a minute.
+- **Test, by hand:** 5,000 people online on this computer, on a database that waits for the disk. For ten minutes, 20 messages a second to channels of 10 to 500 people, and one every five seconds to all. The aim: 99 of 100 events arrive within 500 ms, and none is missing or comes twice.
+- **Bad cases**, also by hand: one of two servers is killed and all of its people come back at once; programs that read slowly or never confirm; going on from before what is in memory. Written down: times, memory, connections, questions to the database, and how much it writes.
 - CI has a small one with 200 people, which measures no times.
 
 ## Testing
 
-- **Order:** many writers, two servers, one killed while numbering. Every queue has every event once and in order.
+- **Order:** many writers, two servers, one killed while numbering, heartbeats at any moment, and a memory so small that it moves on during a request. Every queue has every event once and in order.
+- **`register`** while others change things, with events that have no place yet: the state and the events together have each change once.
 - **Who sees what:** a table of events and people, as for reading, each also after a break and with `all_public_streams`. Rights that end between saving and sending.
 - **State and events agree**, by random changes, as above.
 - **Against a real Zulip:** registering, heartbeats apart, errors, the cases for A1 that wait for this item, and the events of each change above.
@@ -119,6 +151,10 @@ A channel appears and disappears for people when they're let in or taken out, be
 ## Decisions for the maintainer
 
 - PostgreSQL holds the events, and no broker is needed.
-- Numbers are the same in all queues, and don't start at 0.
-- An event can tell what the state of `register` says already.
+- Numbers of events are large and don't start at 0. They show how much happens on the server, as message numbers do.
 - Rights are asked for when an event is sent, which is stricter than Zulip.
+- Events are kept for 7 days at most, or 5 million of them.
+
+## Review
+
+Codex reviewed the first version and found 16 problems. 14 changed the design, most of all the numbers, `register`, content and access. Two are answered here instead: numbers of another queue (above, at the numbers), and queues made by `GET /events`, which Zulip doesn't document.
