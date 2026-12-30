@@ -1,6 +1,6 @@
 # B2: Outgoing webhooks and commands
 
-Issue: {{issue:B2}}
+Issue: [#33](https://github.com/occupysaas/whisperwell/issues/33)
 
 - **Area:** Bots and suite
 - **Size:** Medium
@@ -32,4 +32,4 @@ If this seems to need more, raise it on the issue rather than widening the item.
 2. Spec: run `superpowers:brainstorming` and settle the decisions above in `docs/superpowers/specs/YYYY-MM-DD-b2-outgoing-webhooks-design.md`.
 3. Plan: run `superpowers:writing-plans` on the approved spec and save `docs/superpowers/plans/YYYY-MM-DD-b2-outgoing-webhooks.md`.
 4. Build it as [Working with agents](../agents.md) describes.
-5. Branch: `b2-outgoing-webhooks`. The pull request says `Closes {{ref:B2}}`.
+5. Branch: `b2-outgoing-webhooks`. The pull request says `Closes #33`.

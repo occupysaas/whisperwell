@@ -1,6 +1,6 @@
 # S3: Slack events and socket mode
 
-Issue: {{issue:S3}}
+Issue: [#38](https://github.com/occupysaas/whisperwell/issues/38)
 
 - **Area:** Slack's API
 - **Size:** Large
@@ -32,4 +32,4 @@ If this seems to need more, raise it on the issue rather than widening the item.
 2. Spec: run `superpowers:brainstorming` and settle the decisions above in `docs/superpowers/specs/YYYY-MM-DD-s3-slack-events-design.md`.
 3. Plan: run `superpowers:writing-plans` on the approved spec and save `docs/superpowers/plans/YYYY-MM-DD-s3-slack-events.md`.
 4. Build it as [Working with agents](../agents.md) describes.
-5. Branch: `s3-slack-events`. The pull request says `Closes {{ref:S3}}`.
+5. Branch: `s3-slack-events`. The pull request says `Closes #38`.

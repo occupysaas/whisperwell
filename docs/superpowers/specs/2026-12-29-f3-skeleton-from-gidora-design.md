@@ -134,7 +134,7 @@ on their own.
   reload or the back button works. Closing one goes back to the page below it.
 - Lists of people have numbered pages of 25 instead of Gidora's "Show more", as
   the UI/UX guidelines ask.
-- The five required languages (English, German, French, Brazilian Portuguese,
-  Hebrew) have every text. The other 26 show English for the ten new ones.
+- All 31 languages have every text. Claude wrote the ten new ones and Codex
+  checked them, as [Translations](../../translations/README.md) describes.
 - Browser tests run in a desktop browser, with a narrow window for the layout.
   Phones come with P1.
