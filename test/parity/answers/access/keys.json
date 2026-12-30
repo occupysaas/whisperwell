@@ -1,0 +1,109 @@
+{
+  "steps": [
+    {
+      "request": "GET /api/v1/users/me without signing in",
+      "status": 401,
+      "headers": {
+        "WWW-Authenticate": "Basic realm=\"zulip\""
+      },
+      "body": {
+        "code": "UNAUTHORIZED",
+        "msg": "Not logged in: API authentication or user session required",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/me as Mei with a wrong key",
+      "status": 401,
+      "headers": {
+        "WWW-Authenticate": "Basic realm=\"zulip\""
+      },
+      "body": {
+        "code": "UNAUTHORIZED",
+        "msg": "Invalid API key",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/me as Mei with a malformed key",
+      "status": 401,
+      "headers": {
+        "WWW-Authenticate": "Basic realm=\"zulip\""
+      },
+      "body": {
+        "code": "UNAUTHORIZED",
+        "msg": "Malformed API key",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/me as Mei with the key of Noam",
+      "status": 401,
+      "headers": {
+        "WWW-Authenticate": "Basic realm=\"zulip\""
+      },
+      "body": {
+        "code": "UNAUTHORIZED",
+        "msg": "Invalid API key",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/me as Dora",
+      "status": 401,
+      "headers": {
+        "WWW-Authenticate": "Basic realm=\"zulip\""
+      },
+      "body": {
+        "code": "UNAUTHORIZED",
+        "msg": "Account is deactivated",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/me with Authorization: Basic",
+      "status": 401,
+      "headers": {
+        "WWW-Authenticate": "Basic realm=\"zulip\""
+      },
+      "body": {
+        "code": "UNAUTHORIZED",
+        "msg": "Invalid authorization header for basic auth",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/me with Authorization: Basic !",
+      "status": 401,
+      "headers": {
+        "WWW-Authenticate": "Basic realm=\"zulip\""
+      },
+      "body": {
+        "code": "UNAUTHORIZED",
+        "msg": "Invalid authorization header for basic auth",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/me with Authorization: Bearer something",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "This endpoint requires HTTP basic authentication.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei with a wrong key",
+      "status": 401,
+      "headers": {
+        "WWW-Authenticate": "Basic realm=\"zulip\""
+      },
+      "body": {
+        "code": "UNAUTHORIZED",
+        "msg": "Invalid API key",
+        "result": "error"
+      }
+    }
+  ]
+}

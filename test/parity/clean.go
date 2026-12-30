@@ -1,0 +1,251 @@
+package parity
+
+import (
+	"encoding/json"
+	"fmt"
+	"maps"
+	"regexp"
+	"slices"
+	"strconv"
+	"strings"
+	"time"
+)
+
+// names gives identifiers their names in a case. Each name has one identifier
+// and each identifier one name.
+type names struct {
+	byID   map[string]string // "person 9" → "Mei"
+	byName map[string]string // "Mei" → "9"
+}
+
+func newNames() *names { return &names{byID: map[string]string{}, byName: map[string]string{}} }
+
+func (n *names) add(kind string, id int64, name string) error {
+	key := fmt.Sprint(kind, " ", id)
+	if old, ok := n.byID[key]; ok && old != name {
+		return fmt.Errorf("%s is called %q and %q", key, old, name)
+	}
+	if old, ok := n.byName[name]; ok && old != fmt.Sprint(id) {
+		return fmt.Errorf("%q is %s and %d", name, old, id)
+	}
+	n.byID[key], n.byName[name] = name, fmt.Sprint(id)
+	return nil
+}
+
+func (n *names) id(name string) (string, bool) {
+	id, ok := n.byName[name]
+	return id, ok
+}
+
+// identifiers says which values in answers identify something, by the end of
+// their place. The longest end that fits counts.
+var identifiers = map[string]string{
+	"user_id":                "person",
+	"sender_id":              "person",
+	"display_recipient[].id": "person",
+	"message.id":             "message",
+	"message_id":             "message",
+	"messages[].id":          "message",
+	"recipient_id":           "conversation",
+}
+
+// created says what the id at the top of an answer is.
+var created = map[string]string{
+	"POST /api/v1/messages": "message",
+}
+
+// counters look like identifiers, but only count within a queue.
+var counters = []string{"last_event_id", "events[].id"}
+
+// when says what is true of a time.
+type when int
+
+const (
+	during when = iota // it's within the case
+	before             // it's before the case, or at its start
+)
+
+// times are the values that are times in seconds.
+var times = map[string]when{
+	"timestamp":         during,
+	"server_timestamp":  during,
+	"server_generation": before,
+	"date_joined":       before,
+}
+
+// secrets have to have one of these forms.
+var secrets = map[string]*regexp.Regexp{
+	"queue_id": regexp.MustCompile(`^[0-9a-f-]{36}$|^\d+:\d+$|^[A-Za-z0-9_-]{16,}$`),
+	"api_key":  regexp.MustCompile(`^[A-Za-z0-9_-]{32,}$`),
+}
+
+// sets are lists whose order means nothing.
+var sets = []string{"allowed_methods"}
+
+// ours are fields that only Whisperwell has.
+var ours = []string{"whisperwell_version"}
+
+// rule finds the entry of a table for a place such as events[].message.id.
+func rule[T any](table map[string]T, at string) (T, bool) {
+	best := ""
+	for end := range table {
+		if (at == end || strings.HasSuffix(at, "."+end)) && len(end) > len(best) {
+			best = end
+		}
+	}
+	value, ok := table[best]
+	return value, ok
+}
+
+// cleaner replaces what is different each time.
+type cleaner struct {
+	names        *names
+	org          *Organization
+	began, ended time.Time
+	request      string
+}
+
+func (c cleaner) step(s Step) (Step, error) {
+	c.request = s.Request
+	body, err := c.value("", s.Body)
+	if err != nil {
+		return s, err
+	}
+	s.Body = body
+	if len(s.Headers) == 0 {
+		s.Headers = nil
+	}
+	return s, nil
+}
+
+func (c cleaner) value(at string, value any) (any, error) {
+	switch value := value.(type) {
+	case map[string]any:
+		out := map[string]any{}
+		for _, name := range slices.Sorted(maps.Keys(value)) {
+			if slices.Contains(ours, name) {
+				continue
+			}
+			place := name
+			if at != "" {
+				place = at + "." + name
+			}
+			clean, err := c.value(place, value[name])
+			if err != nil {
+				return nil, err
+			}
+			out[name] = clean
+		}
+		return out, nil
+	case []any:
+		out := []any{}
+		for _, item := range value {
+			clean, err := c.value(at+"[]", item)
+			if err != nil {
+				return nil, err
+			}
+			out = append(out, clean)
+		}
+		for _, name := range sets {
+			if at == name || strings.HasSuffix(at, "."+name) {
+				slices.SortFunc(out, func(a, b any) int { return strings.Compare(text(a), text(b)) })
+			}
+		}
+		return out, nil
+	case json.Number:
+		return c.number(at, value)
+	case string:
+		return c.text(at, value)
+	}
+	return value, nil
+}
+
+func text(value any) string {
+	data, err := json.Marshal(value)
+	if err != nil {
+		return fmt.Sprint(value)
+	}
+	return string(data)
+}
+
+func (c cleaner) number(at string, value json.Number) (any, error) {
+	kind, ok := rule(identifiers, at)
+	if at == "id" {
+		method, rest, _ := strings.Cut(c.request, " ")
+		path, _, _ := strings.Cut(rest, " ")
+		kind, ok = created[method+" "+path]
+	}
+	last := strings.TrimSuffix(at[strings.LastIndex(at, ".")+1:], "[]")
+	if !ok && !slices.Contains(counters, at) && (last == "id" || last == "ids" || strings.HasSuffix(last, "_id") || strings.HasSuffix(last, "_ids")) {
+		return nil, fmt.Errorf("%s looks like an identifier. Add it to a table in clean.go", at)
+	}
+	if ok {
+		name, ok := c.names.byID[kind+" "+value.String()]
+		if !ok {
+			return nil, fmt.Errorf("%s: %s %s has no name in this case", at, kind, value)
+		}
+		return kind + " " + name, nil
+	}
+	if when, ok := rule(times, at); ok {
+		seconds, err := strconv.ParseFloat(value.String(), 64)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", at, err)
+		}
+		// The clocks of two containers are the same, but a time may be cut to
+		// whole seconds.
+		first, last := float64(c.began.Unix())-2, float64(c.ended.Unix())+2
+		if seconds > last || when == during && seconds < first || seconds < first-366*24*3600 {
+			return nil, fmt.Errorf("%s: %s isn't a time in seconds within its limits", at, value)
+		}
+		if strings.Contains(value.String(), ".") {
+			return "time with a fraction", nil
+		}
+		return "time", nil
+	}
+	return value, nil
+}
+
+var (
+	hiddenEmail = regexp.MustCompile(`user(\d+)@site-name`)
+	// Links to a conversation and a message in it.
+	linkPeople  = regexp.MustCompile(`#narrow/dm/([\d,]+)`)
+	linkMessage = regexp.MustCompile(`/near/(\d+)`)
+	digits      = regexp.MustCompile(`\d+`)
+	// Names of pictures come from the person or organization and a secret.
+	picture = regexp.MustCompile(`(/user_avatars/)\d+/[0-9a-f]+(\.png)|(gravatar\.com/avatar/)[0-9a-f]+`)
+)
+
+func (c cleaner) text(at, value string) (any, error) {
+	if form, ok := rule(secrets, at); ok {
+		if !form.MatchString(value) {
+			return nil, fmt.Errorf("%s: %q has the wrong form", at, value)
+		}
+		return "secret", nil
+	}
+	if at == "sender_realm_str" || strings.HasSuffix(at, ".sender_realm_str") {
+		if value != c.org.Realm {
+			return nil, fmt.Errorf("%s: %q isn't this organization", at, value)
+		}
+		return "realm", nil
+	}
+	value = strings.ReplaceAll(value, c.org.URL, "site")
+	_, host, _ := strings.Cut(c.org.URL, "://")
+	value = strings.ReplaceAll(value, host, "site-name")
+	value = picture.ReplaceAllString(value, "$1$3(secret)$2")
+	var err error
+	named := func(pattern *regexp.Regexp, kind string) {
+		value = pattern.ReplaceAllStringFunc(value, func(found string) string {
+			return digits.ReplaceAllStringFunc(found, func(id string) string {
+				name, ok := c.names.byID[kind+" "+id]
+				if !ok {
+					err = fmt.Errorf("%s: %s %s has no name in this case", at, kind, id)
+				}
+				return "(" + name + ")"
+			})
+		})
+	}
+	named(hiddenEmail, "person")
+	named(linkPeople, "person")
+	named(linkMessage, "message")
+	return value, err
+}

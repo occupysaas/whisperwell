@@ -1,0 +1,34 @@
+name: parity
+# Asks a real Zulip the questions of test/parity again, and fails if a saved
+# answer no longer holds. The job "go" of ci.yml compares Whisperwell with them.
+on:
+  pull_request:
+    paths: ['test/parity/**', 'api/**', 'internal/**', 'go.mod', '.github/workflows/parity.yml']
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: parity-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  zulip:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Start Zulip
+        run: ./test/parity/zulip.sh start
+      - name: The saved answers are what Zulip says
+        run: go run ./test/parity/record -check
+      - name: Zulip's messages
+        if: failure()
+        run: docker logs --tail 100 whisperwell-parity-zulip

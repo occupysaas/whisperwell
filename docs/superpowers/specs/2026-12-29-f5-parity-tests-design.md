@@ -118,7 +118,7 @@ Differences that we already know, and list from the start:
 | `WWW-Authenticate` | `realm="zulip"` | `realm="whisperwell"`: Zulip's name isn't our brand |
 | An unknown address | May be a page | Always JSON. The status counts, and a page is saved as `a page` |
 | Server settings | The realm's name and icon, and its ways to sign in | Ours |
-| A malformed key | "Malformed API key" | "Invalid API key", because our keys have a form of their own |
+| A deactivated person's key | "Account is deactivated" | "Invalid API key": deactivating someone deletes their keys |
 
 If a case finds a difference that isn't wanted, F5 fixes it.
 

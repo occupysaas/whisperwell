@@ -1,0 +1,119 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/register as Noam",
+      "values": {
+        "event_types": "[\"message\"]",
+        "fetch_event_types": "[]"
+      },
+      "status": 200,
+      "body": {
+        "idle_queue_timeout_secs": 600,
+        "last_event_id": -1,
+        "msg": "",
+        "queue_id": "secret",
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Ines",
+      "values": {
+        "event_types": "[\"message\"]",
+        "fetch_event_types": "[]"
+      },
+      "status": 200,
+      "body": {
+        "idle_queue_timeout_secs": 600,
+        "last_event_id": -1,
+        "msg": "",
+        "queue_id": "secret",
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": "Lunch at **noon**?",
+        "to": "[{{Noam}}]",
+        "type": "direct"
+      },
+      "status": 200,
+      "body": {
+        "id": "message the question",
+        "message_link": "site/#narrow/dm/(Mei),(Noam)/near/(the question)",
+        "message_url": "site/#narrow/dm/(Mei),(Noam)/near/(the question)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Noam",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "flags": [],
+            "id": 0,
+            "message": {
+              "avatar_url": "/user_avatars/(secret).png",
+              "client": "ZulipParity",
+              "content": "Lunch at **noon**?",
+              "content_type": "text/x-markdown",
+              "display_recipient": [
+                {
+                  "email": "user(Mei)@site-name",
+                  "full_name": "Mei Tanaka",
+                  "id": "person Mei",
+                  "is_mirror_dummy": false
+                },
+                {
+                  "email": "user(Noam)@site-name",
+                  "full_name": "Noam Levy",
+                  "id": "person Noam",
+                  "is_mirror_dummy": false
+                }
+              ],
+              "id": "message the question",
+              "is_me_message": false,
+              "reactions": [],
+              "recipient_id": "conversation Mei and Noam",
+              "sender_email": "user(Mei)@site-name",
+              "sender_full_name": "Mei Tanaka",
+              "sender_id": "person Mei",
+              "sender_realm_str": "realm",
+              "subject": "",
+              "submessages": [],
+              "timestamp": "time",
+              "topic_links": [],
+              "type": "private"
+            },
+            "type": "message"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Ines",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [],
+        "msg": "",
+        "result": "success"
+      }
+    }
+  ]
+}

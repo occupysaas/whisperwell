@@ -115,6 +115,9 @@ func (s *Service) SessionUser(r *http.Request) (User, bool, error) {
 		WHERE s.token_hash = $1 AND s.expires_at > now() AND u.active`, hashSecret(cookie.Value))
 }
 
+// ErrKeyForm means that a request has something that can't be an API key.
+var ErrKeyForm = errors.New("the API key is malformed")
+
 // KeyUser finds who sent r by the email address and API key in it alone. Many
 // wrong keys from one network give an error with status 429.
 func (s *Service) KeyUser(w http.ResponseWriter, r *http.Request) (User, bool, error) {
@@ -125,7 +128,11 @@ func (s *Service) KeyUser(w http.ResponseWriter, r *http.Request) (User, bool, e
 			return user, ok, err
 		}
 	}
-	return User{}, false, s.wrongSecret(w, r, nil)
+	var refusal error
+	if !strings.HasPrefix(strings.TrimSpace(key), tokenPrefix) {
+		refusal = ErrKeyForm
+	}
+	return User{}, false, s.wrongSecret(w, r, refusal)
 }
 
 func (s *Service) userByToken(ctx context.Context, email, token string) (User, bool, error) {

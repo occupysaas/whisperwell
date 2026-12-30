@@ -1,0 +1,93 @@
+// Adapted from Zulip: zerver/tests/test_decorators.py, zerver/tests/test_auth_backends.py,
+// zerver/tests/test_message_send.py and zerver/tests/test_event_queue.py, commit
+// 64fa112d55f151116fdddbfc2d11c62925195c46.
+// Copyright 2012-2015 Dropbox, Inc., 2015-2021 Kandra Labs, Inc., and contributors.
+// Licensed under the Apache License, Version 2.0.
+// Changed for Whisperwell: the questions are asked from outside, over HTTP.
+
+package parity
+
+// Cases are all of them. Each item adds the cases of its area.
+var Cases = []Case{
+	{
+		Area: "access", Name: "server settings", Shows: "What the server says about itself, with and without a key",
+		From: []string{"test_auth_backends.py: FetchAuthBackends"},
+		Run: func(r *Run) {
+			const path = "/api/v1/server_settings"
+			r.Send(Request{Who: Anyone, Method: "GET", Path: path})
+			r.Send(Request{Who: Key("Mei"), Method: "GET", Path: path})
+			r.Send(Request{Who: WrongKey("Mei"), Method: "GET", Path: path})
+			r.Send(Request{Who: Anyone, Method: "GET", Path: path, Values: Values{"colour": "green", "client": "Parity"}})
+			r.Send(Request{Who: Anyone, Method: "POST", Path: path})
+		},
+	},
+	{
+		Area: "access", Name: "keys", Shows: "Requests without a key, and with one that doesn't work",
+		From: []string{"test_decorators.py: ValidateApiKeyTest", "test_decorators.py: TestValidateApiKey", "test_decorators.py: RestAPITest"},
+		Run: func(r *Run) {
+			for _, who := range []Who{
+				Anyone, WrongKey("Mei"), MalformedKey("Mei"), OthersKey("Mei", "Noam"), Key("Dora"),
+				Authorization("Basic"), Authorization("Basic !"), Authorization("Bearer something"),
+			} {
+				r.Send(Request{Who: who, Method: "GET", Path: "/api/v1/users/me"})
+			}
+			r.Send(Request{Who: WrongKey("Mei"), Method: "POST", Path: "/api/v1/messages"})
+		},
+	},
+	{
+		Area: "access", Name: "sessions", Shows: "A session doesn't work for programs, and a key doesn't work for pages",
+		From: []string{"test_decorators.py: RestAPITest"},
+		Run: func(r *Run) {
+			r.Send(Request{Who: Session("Mei"), Method: "GET", Path: "/api/v1/users/me"})
+			r.Send(Request{Who: Key("Mei"), Method: "GET", Path: "/json/users/me"})
+			r.Send(Request{Who: Anyone, Method: "GET", Path: "/json/users/me"})
+		},
+	},
+	{
+		Area: "access", Name: "addresses", Shows: "Addresses and methods that don't exist",
+		From: []string{"test_decorators.py: RestAPITest"},
+		Run: func(r *Run) {
+			for _, path := range []string{"/api/v1/nothing", "/json/nothing", "/api/v1/messages/x", "/api/v2/messages"} {
+				r.Send(Request{Who: Key("Mei"), Method: "GET", Path: path})
+			}
+			r.Send(Request{Who: Key("Mei"), Method: "PUT", Path: "/api/v1/messages"})
+			r.Send(Request{Who: Anyone, Method: "PUT", Path: "/api/v1/messages"})
+			r.Send(Request{Who: Anyone, Method: "OPTIONS", Path: "/api/v1/messages"})
+		},
+	},
+	{
+		Area: "access", Name: "wrong values", Shows: "Values that are missing or have the wrong type",
+		From: []string{"test_message_send.py: MessagePOSTTest"}, Waits: []string{"send-message", "get-messages"},
+		Run: func(r *Run) {
+			for _, values := range []Values{
+				{"type": "direct", "to": "[{{Noam}}]"},
+				{"type": "letter", "to": "[{{Noam}}]", "content": "Hello"},
+			} {
+				r.Send(Request{Who: Key("Mei"), Method: "POST", Path: "/api/v1/messages", Values: values, Waits: "send-message"})
+			}
+			for _, values := range []Values{
+				{"num_before": "many", "num_after": "0", "anchor": "newest"},
+				{"num_before": "true", "num_after": "0", "anchor": "newest"},
+				{"num_before": "1.0", "num_after": "0", "anchor": "newest"},
+				{"num_before": "1", "num_after": "0", "anchor": "newest", "narrow": "{}"},
+				{"num_before": "1", "num_after": "0", "anchor": "newest", "apply_markdown": "yes"},
+			} {
+				r.Send(Request{Who: Key("Mei"), Method: "GET", Path: "/api/v1/messages", Values: values, Waits: "get-messages"})
+			}
+		},
+	},
+	{
+		Area: "events", Name: "direct message", Shows: "A direct message arrives at the one it's for, and at nobody else",
+		From: []string{"test_event_queue.py: EventQueueTest"}, Waits: []string{"register-queue", "send-message", "get-events"},
+		Run: func(r *Run) {
+			noam, ines := r.Queue("Noam", "message"), r.Queue("Ines", "message")
+			sent := r.Send(Request{Who: Key("Mei"), Method: "POST", Path: "/api/v1/messages", Waits: "send-message",
+				Values: Values{"type": "direct", "to": "[{{Noam}}]", "content": "Lunch at **noon**?"}})
+			sent.Name("message", "id", "the question")
+			r.Settle()
+			got := noam.Read()
+			got.Name("conversation", "events[0].message.recipient_id", "Mei and Noam")
+			ines.Read()
+		},
+	},
+}

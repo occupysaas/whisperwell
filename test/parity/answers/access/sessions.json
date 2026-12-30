@@ -1,0 +1,40 @@
+{
+  "steps": [
+    {
+      "request": "GET /api/v1/users/me with a session of Mei",
+      "status": 401,
+      "headers": {
+        "WWW-Authenticate": "Basic realm=\"zulip\""
+      },
+      "body": {
+        "code": "UNAUTHORIZED",
+        "msg": "Not logged in: API authentication or user session required",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /json/users/me as Mei",
+      "status": 401,
+      "headers": {
+        "WWW-Authenticate": "Session realm=\"zulip\""
+      },
+      "body": {
+        "code": "UNAUTHORIZED",
+        "msg": "Not logged in: API authentication or user session required",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /json/users/me without signing in",
+      "status": 401,
+      "headers": {
+        "WWW-Authenticate": "Session realm=\"zulip\""
+      },
+      "body": {
+        "code": "UNAUTHORIZED",
+        "msg": "Not logged in: API authentication or user session required",
+        "result": "error"
+      }
+    }
+  ]
+}
