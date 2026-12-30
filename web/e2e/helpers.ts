@@ -40,3 +40,10 @@ export async function invite(admin: APIRequestContext, baseURL: string, name: st
 export async function join(page: Page, name: string, email: string) {
   await (await invite(page.request, new URL(page.url()).origin, name, email)).dispose()
 }
+
+/** Calls Zulip's API with a session. */
+export async function call(who: APIRequestContext, method: 'get' | 'post', path: string, values: Record<string, string>) {
+  const answer = await (await who[method](`/json${path}`, method === 'get' ? { params: values } : { form: values })).json() as Record<string, unknown>
+  expect(answer, path).toMatchObject({ result: 'success' })
+  return answer
+}
