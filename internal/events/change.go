@@ -51,7 +51,7 @@ func (c *Change) personal() bool {
 	case "realm_user":
 		return c.Op == "add" || c.Property == "delivery_email" || c.Property == "new_email" || c.Property == "timezone"
 	case "user_group":
-		return c.Note != "" // it's about a group that is turned off, or was
+		return c.Op == "update" && c.Note != "" // the group is turned off, or was
 	}
 	return false
 }

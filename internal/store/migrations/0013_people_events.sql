@@ -64,7 +64,8 @@ BEGIN
         GROUP BY part ORDER BY part;
     END IF;
     IF NEW.active <> OLD.active THEN
-        PERFORM tell_everyone('realm_user', 'update', NEW.user_id, 'is_active');
+        -- What programs do about an end can't be left out, even if the account is back.
+        PERFORM tell_everyone('realm_user', 'update', NEW.user_id, 'is_active', NEW.active::text);
     END IF;
     RETURN NULL;
 END;
@@ -81,6 +82,8 @@ CREATE UNLOGGED TABLE watched_inside (group_id bigint, inside bigint, was boolea
 CREATE UNLOGGED TABLE watched_inviters (person bigint PRIMARY KEY);
 
 CREATE TRIGGER a_lock_new BEFORE INSERT ON users FOR EACH STATEMENT EXECUTE FUNCTION lock_changes();
+-- Who sees an address depends on two rows: who may see it, and the role of the reader.
+CREATE TRIGGER a_lock_address BEFORE UPDATE OF email, email_visibility ON users FOR EACH STATEMENT EXECUTE FUNCTION lock_changes();
 CREATE TRIGGER a_lock_all BEFORE INSERT OR UPDATE ON groups FOR EACH STATEMENT EXECUTE FUNCTION lock_changes();
 CREATE TRIGGER a_lock BEFORE INSERT OR UPDATE OF status ON invitations FOR EACH STATEMENT EXECUTE FUNCTION lock_changes();
 
@@ -142,6 +145,13 @@ $$;
 CREATE TRIGGER watch_new AFTER INSERT ON invitations FOR EACH ROW EXECUTE FUNCTION watch_invitation();
 CREATE TRIGGER watch AFTER UPDATE ON invitations FOR EACH ROW WHEN (NEW.status <> OLD.status) EXECUTE FUNCTION watch_invitation();
 
+-- Who is in a group now. Programs that hear of a group later still need this, because
+-- they also hear what changed since.
+CREATE FUNCTION inside_now(wanted bigint) RETURNS text LANGUAGE sql STABLE AS $$
+    SELECT jsonb_build_object('members', ARRAY(SELECT user_id FROM group_people WHERE group_id = wanted ORDER BY 1),
+        'direct_subgroup_ids', ARRAY(SELECT inside FROM group_groups WHERE group_id = wanted ORDER BY 1))::text
+$$;
+
 -- At the end of the transaction, before tell_channels: a channel can name a new group.
 CREATE FUNCTION tell_groups() RETURNS trigger LANGUAGE plpgsql SET jit = off AS $$
 DECLARE
@@ -171,10 +181,10 @@ BEGIN
         WHERE g.name IS NOT NULL AND s.key LIKE 'can\_%\_group' AND s.value::bigint IN (SELECT group_id FROM back) AND g.group_id NOT IN (SELECT group_id FROM new)
     ), found AS (
         -- In the order in which Zulip sends them.
-        SELECT 1 AS n, 0 AS m, 'user_group' AS kind, 'add' AS op, group_id, NULL AS property, NULL AS note, NULL::bigint[] AS about FROM new
+        SELECT 1 AS n, 0 AS m, 'user_group' AS kind, 'add' AS op, group_id, NULL AS property, inside_now(group_id) AS note, NULL::bigint[] AS about FROM new
         -- Some programs forgot a group that was turned off, and hear of it again before the rest.
         UNION ALL SELECT CASE WHEN c.property <> 'deactivated' THEN c.n WHEN g.deactivated THEN 7 ELSE 1 END, CASE c.property WHEN 'name' THEN 0 WHEN 'description' THEN 1 ELSE 2 END, 'user_group', 'update', c.group_id, c.property,
-            CASE WHEN c.property = 'deactivated' THEN g.deactivated::text WHEN g.deactivated THEN 'deactivated' END, NULL FROM changed c JOIN groups g USING (group_id)
+            CASE WHEN c.property = 'deactivated' AND NOT g.deactivated THEN inside_now(group_id) WHEN g.deactivated THEN 'deactivated' END, NULL FROM changed c JOIN groups g USING (group_id)
         UNION ALL SELECT 3, CASE WHEN now THEN 0 ELSE 1 END, 'user_group', CASE WHEN now THEN 'add_subgroups' ELSE 'remove_subgroups' END, group_id, NULL, NULL, about FROM inside
         UNION ALL SELECT CASE WHEN g.name = 'role:fullmembers' THEN 5 ELSE 4 END, CASE WHEN g.system = m.now THEN 1 ELSE 0 END, 'user_group', CASE WHEN m.now THEN 'add_members' ELSE 'remove_members' END, m.group_id, NULL, NULL, m.about
             FROM members m JOIN groups g USING (group_id)
@@ -206,6 +216,21 @@ BEGIN
 END;
 $$;
 CREATE TRIGGER tell AFTER UPDATE ON permissions FOR EACH ROW EXECUTE FUNCTION tell_permissions();
+
+-- How people sign in, and whether they need an invitation.
+CREATE FUNCTION tell_sign_in() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+    IF TG_TABLE_NAME = 'sign_in_settings' THEN
+        PERFORM tell_everyone('realm', 'update_dict', NULL, 'authentication_methods');
+    ELSIF EXISTS (SELECT FROM changed) THEN
+        PERFORM tell_everyone('realm', 'update', NULL, 'invite_required');
+    END IF;
+    RETURN NULL;
+END;
+$$;
+CREATE TRIGGER tell AFTER UPDATE ON sign_in_settings FOR EACH ROW WHEN (NEW.passwords <> OLD.passwords) EXECUTE FUNCTION tell_sign_in();
+CREATE TRIGGER tell_new AFTER INSERT ON account_domains REFERENCING NEW TABLE AS changed FOR EACH STATEMENT EXECUTE FUNCTION tell_sign_in();
+CREATE TRIGGER tell_gone AFTER DELETE ON account_domains REFERENCING OLD TABLE AS changed FOR EACH STATEMENT EXECUTE FUNCTION tell_sign_in();
 
 -- A server says at its start which version it is. If programs know another, they are told.
 CREATE FUNCTION tell_version(now_running text) RETURNS void LANGUAGE plpgsql AS $$

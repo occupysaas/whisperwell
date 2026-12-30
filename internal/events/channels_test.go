@@ -109,7 +109,7 @@ func begin(t *testing.T, n *node, db *pgxpool.Pool, who person, archived bool) *
 		p.group(one.(object))
 	}
 	for name, value := range state {
-		if name = strings.TrimPrefix(name, "realm_"); strings.HasPrefix(name, "can_") && strings.HasSuffix(name, "_group") || name == "can_create_groups" || name == "can_manage_all_groups" {
+		if name = strings.TrimPrefix(name, "realm_"); strings.HasPrefix(name, "can_") && strings.HasSuffix(name, "_group") || slices.Contains([]string{"can_create_groups", "can_manage_all_groups", "authentication_methods", "invite_required"}, name) {
 			p.permissions[name] = value
 		}
 	}
@@ -130,12 +130,13 @@ func (p *program) group(one object) {
 
 // without takes someone whose account is off out of a setting that names people.
 func without(setting any, id int64) any {
-	some, ok := setting.(object)
+	some, _ := setting.(object)
+	named, ok := some["direct_members"].([]any)
 	if !ok {
-		return setting
+		return setting // a group, or no permission at all
 	}
 	some = maps.Clone(some)
-	some["direct_members"] = slices.DeleteFunc(slices.Clone(some["direct_members"].([]any)), func(one any) bool { return number(one) == id })
+	some["direct_members"] = slices.DeleteFunc(slices.Clone(named), func(one any) bool { return number(one) == id })
 	return some
 }
 
@@ -191,6 +192,9 @@ func (p *program) hearPeople(e object) error {
 			}
 			for _, id := range numbers(value) {
 				if strings.HasPrefix(e["op"].(string), "add") {
+					if one[name].(map[int64]bool)[id] {
+						return fmt.Errorf("%v: %d is in it already", e, id) // some programs would have it twice
+					}
 					one[name].(map[int64]bool)[id] = true
 				} else {
 					delete(one[name].(map[int64]bool), id)
@@ -202,6 +206,8 @@ func (p *program) hearPeople(e object) error {
 		}
 	case "realm update_dict":
 		maps.Copy(p.permissions, e["data"].(object))
+	case "realm update":
+		p.permissions[e["property"].(string)] = e["value"]
 	case "invites_changed <nil>", "heartbeat <nil>":
 	default:
 		return fmt.Errorf("an event of another kind: %v", e)
@@ -214,6 +220,16 @@ func invite(t *testing.T, db *pgxpool.Pool, by int64) {
 	t.Helper()
 	exec(t, db, `INSERT INTO invitations (several, role, invited_by, token_hash, token, channels, default_channels)
 		VALUES (true, 400, $1, sha256(gen_random_uuid()::text::bytea), 'x', '{}', false)`, by)
+}
+
+// blocked waits until something waits for the lock on the administration.
+func blocked(t *testing.T, db *pgxpool.Pool) {
+	t.Helper()
+	for end := time.Now().Add(10 * time.Second); ids(t, db, "SELECT count(*) FROM pg_stat_activity WHERE datname = current_database() AND wait_event = 'advisory'")[0] == 0; time.Sleep(5 * time.Millisecond) {
+		if time.Now().After(end) {
+			t.Fatal("the other one doesn't wait")
+		}
+	}
 }
 
 // Changes that random ones rarely meet.
@@ -281,6 +297,61 @@ func TestChannelChanges(t *testing.T) {
 			t.Error("Mei heard an address that she may not see:", heard)
 		}
 	})
+	t.Run("an account that ends, leaves a group and comes back meanwhile", func(t *testing.T) {
+		exec(t, db, "UPDATE users SET active = true WHERE user_id = $1", zoe.id)
+		group := number(did(ada.call(t, n, "POST", "user_groups/create", object{"name": "Crew", "description": "", "members": []int64{zoe.id, ada.id}}))["group_id"])
+		settled(t, db)
+		p := begin(t, n, db, mei, true)
+		exec(t, db, "UPDATE users SET active = false WHERE user_id = $1", zoe.id)
+		exec(t, db, "DELETE FROM group_members WHERE user_id = $1 AND group_id = $2", zoe.id, group)
+		exec(t, db, "UPDATE users SET active = true WHERE user_id = $1", zoe.id)
+		settled(t, db)
+		p.same(t, n, nil)
+	})
+	t.Run("a new group that changes at once", func(t *testing.T) {
+		p := begin(t, n, db, mei, true)
+		group := number(did(ada.call(t, n, "POST", "user_groups/create", object{"name": "New", "description": "", "members": []int64{ada.id}}))["group_id"])
+		did(ada.call(t, n, "POST", fmt.Sprint("user_groups/", group, "/members"), object{"add": []int64{mei.id}, "delete": []int64{ada.id}}))
+		settled(t, db)
+		p.same(t, n, nil)
+	})
+	t.Run("other ways to sign in", func(t *testing.T) {
+		p := begin(t, n, db, mei, true)
+		for _, change := range []string{"INSERT INTO account_domains (domain, provider) VALUES ('example.com', 'main')", "DELETE FROM account_domains"} {
+			exec(t, db, "UPDATE sign_in_settings SET passwords = NOT passwords")
+			exec(t, db, change)
+			settled(t, db)
+			p.same(t, n, nil)
+		}
+	})
+	t.Run("a role and an address at the same moment", func(t *testing.T) {
+		exec(t, db, "UPDATE users SET email_visibility = 2 WHERE user_id = $1", zoe.id)
+		settled(t, db)
+		p := begin(t, n, db, mei, true)
+		tx, err := db.Begin(t.Context())
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer func() { _ = tx.Rollback(t.Context()) }()
+		if _, err := tx.Exec(t.Context(), "UPDATE users SET role = 600 WHERE user_id = $1", mei.id); err != nil {
+			t.Fatal(err)
+		}
+		other := make(chan error, 1)
+		go func() {
+			_, err := db.Exec(t.Context(), "UPDATE users SET email_visibility = 3 WHERE user_id = $1", zoe.id)
+			other <- err
+		}()
+		blocked(t, db)
+		if err := tx.Commit(t.Context()); err != nil {
+			t.Fatal(err)
+		}
+		if err := <-other; err != nil {
+			t.Fatal(err)
+		}
+		settled(t, db)
+		p.same(t, n, nil)
+		exec(t, db, "UPDATE users SET role = 400 WHERE user_id = $1", mei.id)
+	})
 	t.Run("who hears of invitations", func(t *testing.T) {
 		mine, others := begin(t, n, db, ada, true), begin(t, n, db, mei, true)
 		invite(t, db, ada.id)
@@ -323,11 +394,7 @@ func TestChannelChanges(t *testing.T) {
 			_, err := db.Exec(t.Context(), "UPDATE channels SET description = 'second' WHERE channel_id = $1", id)
 			other <- err
 		}()
-		for end := time.Now().Add(10 * time.Second); ids(t, db, "SELECT count(*) FROM pg_stat_activity WHERE datname = current_database() AND wait_event = 'advisory'")[0] == 0; time.Sleep(5 * time.Millisecond) {
-			if time.Now().After(end) {
-				t.Fatal("the other one doesn't wait")
-			}
-		}
+		blocked(t, db)
 		if _, err := tx.Exec(t.Context(), "UPDATE channels SET description = 'first' WHERE channel_id = $1", id); err != nil {
 			t.Fatal(err)
 		}

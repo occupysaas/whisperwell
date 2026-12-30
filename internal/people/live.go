@@ -20,17 +20,10 @@ import (
 )
 
 // Live adds the events and the state about people and groups, and the events about
-// permissions and invitations.
+// invitations.
 func (s *Service) Live(live *events.Service) {
 	live.Kind("realm_user", readPerson)
 	live.Kind("user_group", readGroup)
-	live.Kind("realm", func(ctx context.Context, tx pgx.Tx, _ *events.Reader, c events.Change) ([]map[string]any, error) {
-		now, err := Permissions(ctx, tx)
-		if err != nil || now[access.Permission(c.Property)] == nil {
-			return nil, err
-		}
-		return []map[string]any{{"op": "update_dict", "property": "default", "data": map[string]any{c.Property: now[access.Permission(c.Property)]}}}, nil
-	})
 	live.Kind("invites_changed", func(context.Context, pgx.Tx, *events.Reader, events.Change) ([]map[string]any, error) {
 		return []map[string]any{{}}, nil // whoever wants to know more asks
 	})
@@ -125,7 +118,7 @@ func readPerson(ctx context.Context, tx pgx.Tx, to *events.Reader, c events.Chan
 		case "role":
 			person["role"] = now.Role
 		case "is_active":
-			person["is_active"] = now.IsActive
+			person["is_active"] = c.Note == "true"
 		default:
 			continue // a newer server saved it
 		}
@@ -140,7 +133,8 @@ func readGroup(ctx context.Context, tx pgx.Tx, to *events.Reader, c events.Chang
 		return []map[string]any{{"op": c.Op, "group_id": c.Object, list: c.About}}, nil
 	}
 	knows := to == nil || to.Deactivated
-	if c.Property == "deactivated" && !knows && c.Note == "true" {
+	off := c.Property == "deactivated" && c.Note == "deactivated"
+	if off && !knows {
 		return []map[string]any{{"op": "remove", "group_id": c.Object}}, nil
 	}
 	all, err := groupsIn(ctx, tx, knows, &c.Object) // none if it's turned off and they don't know it
@@ -148,6 +142,10 @@ func readGroup(ctx context.Context, tx pgx.Tx, to *events.Reader, c events.Chang
 		return nil, err
 	}
 	if c.Op == "add" || c.Property == "deactivated" && !knows {
+		// Who was in it then. What changed since comes later.
+		if err := json.Unmarshal([]byte(c.Note), &all[0]); err != nil {
+			return nil, err
+		}
 		return []map[string]any{{"op": "add", "group": all[0]}}, nil
 	}
 	data, err := json.Marshal(all[0])
@@ -160,7 +158,7 @@ func readGroup(ctx context.Context, tx pgx.Tx, to *events.Reader, c events.Chang
 	}
 	value := fields[c.Property]
 	if c.Property == "deactivated" {
-		value = json.RawMessage(c.Note)
+		return []map[string]any{{"op": "update", "group_id": c.Object, "data": map[string]any{c.Property: off}}}, nil
 	}
 	return []map[string]any{{"op": "update", "group_id": c.Object, "data": map[string]any{c.Property: value}}}, nil
 }

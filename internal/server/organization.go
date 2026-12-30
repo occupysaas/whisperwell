@@ -108,6 +108,27 @@ func organization(a *zulipapi.API, everyone *people.Service, live *events.Servic
 		state["server_timestamp"] = float64(time.Now().UnixMilli()) / 1000
 		return nil
 	})
+	live.Kind("realm", func(ctx context.Context, tx pgx.Tx, _ *events.Reader, c events.Change) ([]map[string]any, error) {
+		var value any
+		switch c.Property {
+		case "authentication_methods":
+			methods, _, err := signIn(ctx, tx, a.Auth)
+			if err != nil {
+				return nil, err
+			}
+			value = methods
+		case "invite_required":
+			needed, err := inviteRequired(ctx, tx)
+			return []map[string]any{{"op": "update", "property": c.Property, "value": needed}}, err
+		default:
+			now, err := people.Permissions(ctx, tx)
+			if err != nil || now[access.Permission(c.Property)] == nil {
+				return nil, err // a newer server saved it
+			}
+			value = now[access.Permission(c.Property)]
+		}
+		return []map[string]any{{"op": "update_dict", "property": "default", "data": object{c.Property: value}}}, nil
+	})
 	live.Kind("restart", func(ctx context.Context, tx pgx.Tx, _ *events.Reader, _ events.Change) ([]map[string]any, error) {
 		body := zulipapi.Versions()
 		since, err := generation(ctx, tx)
@@ -161,18 +182,19 @@ func realm(ctx context.Context, tx pgx.Tx, accounts *auth.Service, c *zulipapi.C
 	state["realm_can_create_web_public_channel_group"], state["realm_create_web_public_stream_policy"] = nobody, 6 // nobody
 	state["realm_can_access_all_users_group"] = all
 
-	passwords, providers, err := accounts.SignInMethods(ctx, tx)
+	methods, passwords, err := signIn(ctx, tx, accounts)
 	if err != nil {
 		return err
 	}
-	state["realm_authentication_methods"] = object{"Email": object{"enabled": passwords, "available": true}, "OpenID Connect": object{"enabled": len(providers) > 0, "available": len(providers) > 0}}
+	state["realm_authentication_methods"] = methods
 	state["realm_email_auth_enabled"], state["realm_password_auth_enabled"] = passwords, passwords
-	var domains bool
-	var began *time.Time
-	if err := tx.QueryRow(ctx, "SELECT EXISTS (SELECT FROM account_domains), (SELECT min(created_at) FROM users WHERE server_bot IS NULL)").Scan(&domains, &began); err != nil {
+	if state["realm_invite_required"], err = inviteRequired(ctx, tx); err != nil {
 		return err
 	}
-	state["realm_invite_required"] = !domains // people with an address there need no invitation
+	var began *time.Time
+	if err := tx.QueryRow(ctx, "SELECT min(created_at) FROM users WHERE server_bot IS NULL").Scan(&began); err != nil {
+		return err
+	}
 	if began != nil {
 		state["realm_date_created"] = began.Unix()
 	}
@@ -192,6 +214,20 @@ func realm(ctx context.Context, tx pgx.Tx, accounts *auth.Service, c *zulipapi.C
 	// Longer than any request waits.
 	state["event_queue_longpoll_timeout_seconds"] = 90
 	return nil
+}
+
+// signIn is how people can sign in, and whether they can with a password.
+func signIn(ctx context.Context, tx pgx.Tx, accounts *auth.Service) (methods object, passwords bool, err error) {
+	passwords, providers, err := accounts.SignInMethods(ctx, tx)
+	some := len(providers) > 0
+	return object{"Email": object{"enabled": passwords, "available": true}, "OpenID Connect": object{"enabled": some, "available": some}}, passwords, err
+}
+
+// inviteRequired says whether only people with an invitation get an account. Those with
+// an address in some domains can need none.
+func inviteRequired(ctx context.Context, tx pgx.Tx) (needed bool, err error) {
+	err = tx.QueryRow(ctx, "SELECT NOT EXISTS (SELECT FROM account_domains)").Scan(&needed)
+	return needed, err
 }
 
 const siteName = "Whisperwell"
