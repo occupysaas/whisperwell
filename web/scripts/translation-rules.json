@@ -21,14 +21,16 @@
     "da": [
       "Person",
       "Send invitation",
-      "Send link"
+      "Send link",
+      "Administration"
     ],
     "fi": [],
     "nb": [
       "Person"
     ],
     "sv": [
-      "Person"
+      "Person",
+      "Administration"
     ],
     "hu": [],
     "bg": [],
@@ -342,6 +344,39 @@
       "hi": "API(?:[\\s-]+[\\p{L}\\p{M}]+){0,3}[\\s-]*टोकन",
       "id": "token(?:-token)?\\s+API",
       "tr": "AP[Iİ](?:[’']?\\p{L}*)?\\s+bel[iİ]rte[çc]"
+    },
+    {
+      "en": "channels?",
+      "de": "kan(al|äle)\\p{L}*",
+      "fr": "cana(l|ux)",
+      "he": "ערוצ|ערוץ",
+      "pt-BR": "cana(l|is)",
+      "es": "canal(es)?",
+      "ca": "canals?",
+      "it": "canal[ei]",
+      "ro": "canal(e|ul|ele|elor)?",
+      "nl": "kana(al|len)",
+      "da": "kanal\\p{L}*",
+      "fi": "kanav\\p{L}*",
+      "nb": "kanal\\p{L}*",
+      "sv": "kanal\\p{L}*",
+      "hu": "csatorn\\p{L}*",
+      "bg": "канал\\p{L}*",
+      "hr": "kanal\\p{L}*",
+      "cs": "kanál\\p{L}*",
+      "pl": "kanał\\p{L}*",
+      "sk": "kanál\\p{L}*",
+      "sl": "kanal\\p{L}*",
+      "uk": "канал\\p{L}*",
+      "zh-CN": "频道",
+      "ja": "チャンネル",
+      "vi": "kênh",
+      "ko": "채널",
+      "th": "ช่อง",
+      "el": "κανάλι\\p{L}*|καναλι\\p{L}*",
+      "hi": "चैनल\\p{L}*",
+      "id": "saluran",
+      "tr": "kanal\\p{L}*"
     }
   ],
   "never": {

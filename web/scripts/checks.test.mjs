@@ -90,6 +90,7 @@ for (const [language, original, translation, message] of [
 for (const [language, original, translation, message] of [
   ['de', 'Rename group', 'Team umbenennen', /agreed word for “group”/],
   ['pt-BR', 'Two groups', 'Dois agrupados', /agreed word for “groups”/],
+  ['fr', 'Channels', 'Chaînes', /agreed word for “Channels”/],
   ['he', 'API tokens', 'אסימונים', /agreed word for “API tokens”/],
   ['de', 'Try again.', 'Versuch es mit deinem Namen.', /“deinem”, which is informal/],
   ['fr', 'Your name', 'Ton nom', /“Ton”, which is informal/],
