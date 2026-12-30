@@ -87,7 +87,7 @@ func checkFolderName(ctx context.Context, tx pgx.Tx, id int64, name string) erro
 	if strings.TrimSpace(name) == "" {
 		return zulipapi.Fail("Channel folder name can't be empty.")
 	}
-	if at := invalidCharacter(name); at > 0 {
+	if at := people.InvalidCharacter(name); at > 0 {
 		return zulipapi.Fail(fmt.Sprintf("Invalid character in channel folder name, at position %d.", at))
 	}
 	var taken bool

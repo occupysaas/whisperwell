@@ -19,6 +19,7 @@ import (
 	"net/http"
 	"net/url"
 	"reflect"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -284,6 +285,36 @@ func typeError(wrong *json.UnmarshalTypeError) error {
 
 // Ignore names a value that the contract has but this server does nothing with yet.
 func (c *Call) Ignore(name string) { c.ignored = append(c.ignored, name) }
+
+// Undocumented returns a value that the contract doesn't have, for those that a request
+// must not have either.
+func (c *Call) Undocumented(name string) (string, bool) {
+	value, ok := c.values[name]
+	return value, ok
+}
+
+var agent = regexp.MustCompile(`^[^/ ]*[^0-9/(]*`)
+
+// Client is the name of the program that sent the request: what it calls itself, or
+// else the start of its User-Agent. The web app has no name of its own.
+func (c *Call) Client() string {
+	name, ok := c.values["client"]
+	switch {
+	case ok:
+	case strings.HasPrefix(c.Request.URL.Path, "/json/"):
+		name = "website"
+	default:
+		name = strings.TrimSpace(agent.FindString(c.Request.UserAgent()))
+	}
+	name = strings.ToValidUTF8(strings.ReplaceAll(name, "\x00", ""), "")
+	if name == "" {
+		return "Unspecified"
+	}
+	if long := []rune(name); len(long) > 30 {
+		name = string(long[:30])
+	}
+	return name
+}
 
 // succeed answers with answer and Zulip's common fields.
 func (c *Call) succeed(answer any) error {

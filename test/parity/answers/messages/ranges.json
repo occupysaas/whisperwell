@@ -1,0 +1,3123 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/channels/create as Mei",
+      "values": {
+        "name": "Public",
+        "subscribers": "[{{Mei}}]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Public",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": "m1",
+        "to": "{{Public}}",
+        "topic": "Plan",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "automatic_new_visibility_policy": 3,
+        "id": "message m1",
+        "message_link": "[#Public > Plan @ 💬](site/#narrow/channel/(Public)-Public/topic/Plan/near/(m1))",
+        "message_url": "site/#narrow/channel/(Public)-Public/topic/Plan/near/(m1)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": "m2",
+        "to": "{{Public}}",
+        "topic": "Plan",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "id": "message m2",
+        "message_link": "[#Public > Plan @ 💬](site/#narrow/channel/(Public)-Public/topic/Plan/near/(m2))",
+        "message_url": "site/#narrow/channel/(Public)-Public/topic/Plan/near/(m2)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": "m3",
+        "to": "{{Public}}",
+        "topic": "Plan",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "id": "message m3",
+        "message_link": "[#Public > Plan @ 💬](site/#narrow/channel/(Public)-Public/topic/Plan/near/(m3))",
+        "message_url": "site/#narrow/channel/(Public)-Public/topic/Plan/near/(m3)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": "m4",
+        "to": "{{Public}}",
+        "topic": "Plan",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "id": "message m4",
+        "message_link": "[#Public > Plan @ 💬](site/#narrow/channel/(Public)-Public/topic/Plan/near/(m4))",
+        "message_url": "site/#narrow/channel/(Public)-Public/topic/Plan/near/(m4)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": "m5",
+        "to": "{{Public}}",
+        "topic": "Plan",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "id": "message m5",
+        "message_link": "[#Public > Plan @ 💬](site/#narrow/channel/(Public)-Public/topic/Plan/near/(m5))",
+        "message_url": "site/#narrow/channel/(Public)-Public/topic/Plan/near/(m5)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "{{m1}}",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}]",
+        "num_after": "0",
+        "num_before": "0"
+      },
+      "status": 200,
+      "body": {
+        "anchor": "message m1",
+        "found_anchor": true,
+        "found_newest": false,
+        "found_oldest": false,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m1</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m1",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "{{m1}}",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}]",
+        "num_after": "0",
+        "num_before": "1"
+      },
+      "status": 200,
+      "body": {
+        "anchor": "message m1",
+        "found_anchor": true,
+        "found_newest": false,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m1</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m1",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "{{m1}}",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}]",
+        "num_after": "1",
+        "num_before": "0"
+      },
+      "status": 200,
+      "body": {
+        "anchor": "message m1",
+        "found_anchor": true,
+        "found_newest": false,
+        "found_oldest": false,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m1</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m1",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m2</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m2",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "{{m1}}",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}]",
+        "num_after": "1",
+        "num_before": "1"
+      },
+      "status": 200,
+      "body": {
+        "anchor": "message m1",
+        "found_anchor": true,
+        "found_newest": false,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m1</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m1",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m2</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m2",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "{{m1}}",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}]",
+        "num_after": "5",
+        "num_before": "5"
+      },
+      "status": 200,
+      "body": {
+        "anchor": "message m1",
+        "found_anchor": true,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m1</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m1",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m2</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m2",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m3</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m3",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m4</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m4",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m5</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m5",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "{{m3}}",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}]",
+        "num_after": "0",
+        "num_before": "0"
+      },
+      "status": 200,
+      "body": {
+        "anchor": "message m3",
+        "found_anchor": true,
+        "found_newest": false,
+        "found_oldest": false,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m3</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m3",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "{{m3}}",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}]",
+        "num_after": "0",
+        "num_before": "1"
+      },
+      "status": 200,
+      "body": {
+        "anchor": "message m3",
+        "found_anchor": true,
+        "found_newest": false,
+        "found_oldest": false,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m2</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m2",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m3</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m3",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "{{m3}}",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}]",
+        "num_after": "1",
+        "num_before": "0"
+      },
+      "status": 200,
+      "body": {
+        "anchor": "message m3",
+        "found_anchor": true,
+        "found_newest": false,
+        "found_oldest": false,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m3</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m3",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m4</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m4",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "{{m3}}",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}]",
+        "num_after": "1",
+        "num_before": "1"
+      },
+      "status": 200,
+      "body": {
+        "anchor": "message m3",
+        "found_anchor": true,
+        "found_newest": false,
+        "found_oldest": false,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m2</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m2",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m3</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m3",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m4</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m4",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "{{m3}}",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}]",
+        "num_after": "5",
+        "num_before": "5"
+      },
+      "status": 200,
+      "body": {
+        "anchor": "message m3",
+        "found_anchor": true,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m1</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m1",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m2</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m2",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m3</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m3",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m4</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m4",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m5</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m5",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "{{m5}}",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}]",
+        "num_after": "0",
+        "num_before": "0"
+      },
+      "status": 200,
+      "body": {
+        "anchor": "message m5",
+        "found_anchor": true,
+        "found_newest": false,
+        "found_oldest": false,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m5</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m5",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "{{m5}}",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}]",
+        "num_after": "0",
+        "num_before": "1"
+      },
+      "status": 200,
+      "body": {
+        "anchor": "message m5",
+        "found_anchor": true,
+        "found_newest": false,
+        "found_oldest": false,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m4</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m4",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m5</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m5",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "{{m5}}",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}]",
+        "num_after": "1",
+        "num_before": "0"
+      },
+      "status": 200,
+      "body": {
+        "anchor": "message m5",
+        "found_anchor": true,
+        "found_newest": true,
+        "found_oldest": false,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m5</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m5",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "{{m5}}",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}]",
+        "num_after": "1",
+        "num_before": "1"
+      },
+      "status": 200,
+      "body": {
+        "anchor": "message m5",
+        "found_anchor": true,
+        "found_newest": true,
+        "found_oldest": false,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m4</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m4",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m5</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m5",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "{{m5}}",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}]",
+        "num_after": "5",
+        "num_before": "5"
+      },
+      "status": 200,
+      "body": {
+        "anchor": "message m5",
+        "found_anchor": true,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m1</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m1",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m2</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m2",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m3</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m3",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m4</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m4",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m5</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m5",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "0",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}]",
+        "num_after": "0",
+        "num_before": "0"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 0,
+        "found_anchor": false,
+        "found_newest": false,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "0",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}]",
+        "num_after": "0",
+        "num_before": "1"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 0,
+        "found_anchor": false,
+        "found_newest": false,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "0",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}]",
+        "num_after": "1",
+        "num_before": "0"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 0,
+        "found_anchor": false,
+        "found_newest": false,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m1</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m1",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "0",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}]",
+        "num_after": "1",
+        "num_before": "1"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 0,
+        "found_anchor": false,
+        "found_newest": false,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m1</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m1",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "0",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}]",
+        "num_after": "5",
+        "num_before": "5"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 0,
+        "found_anchor": false,
+        "found_newest": false,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m1</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m1",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m2</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m2",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m3</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m3",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m4</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m4",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m5</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m5",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "oldest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}]",
+        "num_after": "0",
+        "num_before": "0"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 0,
+        "found_anchor": false,
+        "found_newest": false,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "oldest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}]",
+        "num_after": "0",
+        "num_before": "1"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 0,
+        "found_anchor": false,
+        "found_newest": false,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "oldest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}]",
+        "num_after": "1",
+        "num_before": "0"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 0,
+        "found_anchor": false,
+        "found_newest": false,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m1</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m1",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "oldest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}]",
+        "num_after": "1",
+        "num_before": "1"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 0,
+        "found_anchor": false,
+        "found_newest": false,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m1</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m1",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "oldest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}]",
+        "num_after": "5",
+        "num_before": "5"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 0,
+        "found_anchor": false,
+        "found_newest": false,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m1</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m1",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m2</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m2",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m3</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m3",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m4</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m4",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m5</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m5",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}]",
+        "num_after": "0",
+        "num_before": "0"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": false,
+        "history_limited": false,
+        "messages": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}]",
+        "num_after": "0",
+        "num_before": "1"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": false,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m5</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m5",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}]",
+        "num_after": "1",
+        "num_before": "0"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": false,
+        "history_limited": false,
+        "messages": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}]",
+        "num_after": "1",
+        "num_before": "1"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": false,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m5</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m5",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}]",
+        "num_after": "5",
+        "num_before": "5"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": false,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m1</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m1",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m2</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m2",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m3</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m3",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m4</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m4",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m5</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m5",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "-1",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}]",
+        "num_after": "0",
+        "num_before": "0"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 0,
+        "found_anchor": false,
+        "found_newest": false,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "-1",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}]",
+        "num_after": "0",
+        "num_before": "1"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 0,
+        "found_anchor": false,
+        "found_newest": false,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "-1",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}]",
+        "num_after": "1",
+        "num_before": "0"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 0,
+        "found_anchor": false,
+        "found_newest": false,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m1</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m1",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "-1",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}]",
+        "num_after": "1",
+        "num_before": "1"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 0,
+        "found_anchor": false,
+        "found_newest": false,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m1</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m1",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "-1",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}]",
+        "num_after": "5",
+        "num_before": "5"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 0,
+        "found_anchor": false,
+        "found_newest": false,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m1</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m1",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m2</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m2",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m3</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m3",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m4</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m4",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m5</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m5",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "99999999999999999999",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}]",
+        "num_after": "0",
+        "num_before": "0"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": false,
+        "history_limited": false,
+        "messages": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "99999999999999999999",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}]",
+        "num_after": "0",
+        "num_before": "1"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": false,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m5</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m5",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "99999999999999999999",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}]",
+        "num_after": "1",
+        "num_before": "0"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": false,
+        "history_limited": false,
+        "messages": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "99999999999999999999",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}]",
+        "num_after": "1",
+        "num_before": "1"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": false,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m5</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m5",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "99999999999999999999",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}]",
+        "num_after": "5",
+        "num_before": "5"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": false,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m1</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m1",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m2</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m2",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m3</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m3",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m4</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m4",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m5</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m5",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "{{m3}}",
+        "include_anchor": "false",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}]",
+        "num_after": "0",
+        "num_before": "2"
+      },
+      "status": 200,
+      "body": {
+        "anchor": "message m3",
+        "found_anchor": false,
+        "found_newest": false,
+        "found_oldest": false,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m1</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m1",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m2</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m2",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "{{m3}}",
+        "include_anchor": "false",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}]",
+        "num_after": "2",
+        "num_before": "0"
+      },
+      "status": 200,
+      "body": {
+        "anchor": "message m3",
+        "found_anchor": false,
+        "found_newest": false,
+        "found_oldest": false,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m4</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m4",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m5</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m5",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "{{m3}}",
+        "include_anchor": "false",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}]",
+        "num_after": "1",
+        "num_before": "1"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "The anchor can only be excluded at an end of the range",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "first",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}]",
+        "num_after": "1",
+        "num_before": "1"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid anchor",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}]",
+        "num_after": "1",
+        "num_before": "1"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Missing 'anchor' argument.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}]",
+        "num_after": "0",
+        "num_before": "5001"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Too many messages requested (maximum 5000).",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}]",
+        "num_after": "0",
+        "num_before": "-1"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "num_before is too small",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}]",
+        "num_after": "0",
+        "num_before": "x"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "num_before is not valid JSON",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "date",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}]",
+        "num_after": "1",
+        "num_before": "1"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Missing 'anchor_date' argument.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "date",
+        "anchor_date": "2001-02-03",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}]",
+        "num_after": "1",
+        "num_before": "1"
+      },
+      "status": 200,
+      "body": {
+        "anchor": "message m1",
+        "found_anchor": true,
+        "found_newest": false,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m1</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m1",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m2</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m2",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "date",
+        "anchor_date": "2001-02-03T04:05:06Z",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}]",
+        "num_after": "1",
+        "num_before": "1"
+      },
+      "status": 200,
+      "body": {
+        "anchor": "message m1",
+        "found_anchor": true,
+        "found_newest": false,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m1</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m1",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m2</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m2",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "date",
+        "anchor_date": "2101-02-03T04:05:06+01:00",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}]",
+        "num_after": "1",
+        "num_before": "2"
+      },
+      "status": 200,
+      "body": {
+        "anchor": "message m5",
+        "found_anchor": true,
+        "found_newest": true,
+        "found_oldest": false,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m3</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m3",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m4</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m4",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m5</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m5",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "date",
+        "anchor_date": "yesterday",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}]",
+        "num_after": "1",
+        "num_before": "1"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "anchor_date is not an ISO 8601 datetime string",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "message_ids": "[{{m4}}, {{m2}}, 999999999]"
+      },
+      "status": 200,
+      "body": {
+        "found_anchor": false,
+        "found_newest": false,
+        "found_oldest": false,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m2</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m2",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m4</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message m4",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Noam",
+      "values": {
+        "message_ids": "[{{m4}}, {{m2}}]"
+      },
+      "status": 200,
+      "body": {
+        "found_anchor": false,
+        "found_newest": false,
+        "found_oldest": false,
+        "history_limited": false,
+        "messages": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Noam",
+      "values": {
+        "message_ids": "[{{m4}}, {{m2}}]",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}]"
+      },
+      "status": 200,
+      "body": {
+        "found_anchor": false,
+        "found_newest": false,
+        "found_oldest": false,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m2</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [
+              "read",
+              "historical"
+            ],
+            "id": "message m2",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>m4</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [
+              "read",
+              "historical"
+            ],
+            "id": "message m4",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "message_ids": "[]"
+      },
+      "status": 200,
+      "body": {
+        "found_anchor": false,
+        "found_newest": false,
+        "found_oldest": false,
+        "history_limited": false,
+        "messages": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "message_ids": "[{{m4}}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Unsupported parameter combination: num_before, num_after, anchor, message_ids, include_anchor, use_first_unread_anchor",
+        "parameters": "num_before, num_after, anchor, message_ids, include_anchor, use_first_unread_anchor",
+        "result": "error"
+      }
+    }
+  ]
+}

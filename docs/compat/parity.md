@@ -24,6 +24,11 @@ Everywhere:
 - `body.max_message_id`: Zulip has `"a message"`, we have `"no message"`. Zulip writes to new people. M2 brings messages.
 - `body.new_subscription_messages_sent`: Zulip has `true`, we have `false`. Zulip writes to people about it. M2 brings messages.
 - `body.messages_sent_to_removed_subscribers`: Zulip has `true`, we have `false`. Zulip writes to people about it. M2 brings messages.
+- `body.message.avatar_url`: Zulip has `"/user_avatars/(secret).png"`, we have `"/avatar.png"`. U3 brings pictures. Until then there is one for everyone.
+- `body.messages[].avatar_url`: Zulip has `"/user_avatars/(secret).png"`, we have `"/avatar.png"`. U3 brings pictures. Until then there is one for everyone.
+- `body.message.flags`: Zulip has `[]`, we have `["read"]`. M5 brings unread messages. Until then everything is read.
+- `body.messages[].flags`: Zulip has `[]`, we have `["read"]`. M5 brings unread messages. Until then everything is read.
+- `body.automatic_new_visibility_policy`: Zulip has `3`, we have `"(missing)"`. Zulip follows a topic for whoever starts it. M5 brings following.
 
 ## Access
 
@@ -33,7 +38,7 @@ Everywhere:
 | Requests without a key, and with one that doesn't work | differs on purpose in 1 place | `test_decorators.py: TestValidateApiKey`, `test_decorators.py: RestAPITest` |
 | A session doesn't work for programs, and a key doesn't work for pages | same | `test_decorators.py: RestAPITest` |
 | Addresses and methods that don't exist | same | `test_decorators.py: RestAPITest` |
-| Values that are missing or have the wrong type | not yet: `send-message` | `test_message_send.py: MessagePOSTTest` |
+| Values that are missing or have the wrong type | same | `test_message_send.py: MessagePOSTTest` |
 
 Not asked:
 
@@ -108,3 +113,14 @@ Not asked:
 | Someone's own color, muting and notifications of a channel | same | `test_subscription_settings.py: SubscriptionPropertiesTest`, `test_subs.py: SubscriptionRestApiTest.test_api_invalid_property` |
 | Making, changing, sorting and archiving folders | same | `test_channel_folders.py: ChannelFolderCreationTest`, `test_channel_folders.py: GetChannelFoldersTest`, `test_channel_folders.py: UpdateChannelFoldersTest`, `test_channel_folders.py: ReorderChannelFolderTest` |
 | Inviting people to channels | same | `test_invite.py: InviteUserTest.test_invalid_stream`, `test_invite.py: InviteUserTest.test_invite_without_permission_to_subscribe_others` |
+
+## Messages
+
+| Case | State | From |
+|---|---|---|
+| A message to a channel, to one person, to several and to oneself, and what it looks like | same | `test_message_send.py: MessagePOSTTest.test_long_topic`, `test_message_send.py: PersonalMessageSendTest.test_group_direct_message`, `test_message_dict.py: TestMessageForIdsDisplayRecipientFetching`, `test_message_topics.py: EmptyTopicNameTest` |
+| Messages that can't be sent | differs on purpose in 4 places | `test_message_send.py: MessagePOSTTest`, `test_message_send.py: ExtractTest`, `test_message_send.py: SendToStrTest` |
+| Each kind of person, to each kind of channel | differs on purpose in 9 places | `test_message_send.py: MessagePOSTTest.test_can_send_message_group_permission`, `test_message_send.py: MessagePOSTTest.test_can_create_topic_group_permission`, `test_message_send.py: CheckMessageTest.test_guest_user_can_send_message`, `test_message_send.py: CheckMessageTest.test_message_send_in_channel_with_topics_disabled` |
+| Parts of a list before, after and around a message, by number and by date | same | `test_message_fetch.py: GetOldMessagesTest`, `test_message_fetch.py: PostProcessTest` |
+| Filters for places and people, alone, together and turned around | same | `test_message_fetch.py: NarrowBuilderTest`, `test_message_fetch.py: IncludeHistoryTest.test_ok_to_include_history`, `test_message_fetch.py: GetOldMessagesTest` |
+| Messages from before someone came, while they were there, away and back, in each kind of channel | differs on purpose in 15 places | `test_message_fetch.py: IncludeHistoryTest.test_ok_to_include_history`, `test_message_topics.py: TopicHistoryTest.test_topics_history`, `test_message_fetch.py: GetOldMessagesTest.test_message_fetch_for_inaccessible_message_ids` |

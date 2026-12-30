@@ -15,6 +15,7 @@ import (
 	"errors"
 	"fmt"
 	"html"
+	"math"
 	"net/http"
 	"strings"
 
@@ -103,6 +104,9 @@ type channel struct {
 	// Default is only there if the program asked for it.
 	Default *bool `json:"is_default,omitempty"`
 	*subscription
+
+	age    int   // in days
+	recent int64 // messages in the last 28 days
 }
 
 // subscription is what someone set for a channel that they are in.
@@ -122,13 +126,19 @@ type subscription struct {
 // peopleIn are the active people in the channel c.
 const peopleIn = "FROM subscriptions p JOIN users pu USING (user_id) WHERE p.channel_id = c.channel_id AND p.active AND pu.active"
 
-// columns are what channel.fields takes.
+// oldest joins the first message that the caller, $1, may read in each channel.
+const oldest = "LEFT JOIN first_messages($1) o ON o.channel_id = c.channel_id"
+
+// columns are what channel.fields takes, with oldest.
 var columns = func() string {
 	sql := `c.channel_id, c.name, c.description, extract(epoch FROM c.created_at)::bigint, c.creator_id, c.archived, c.private,
 		c.shared_history, c.default_push, c.topics_policy, c.folder_id,
 		coalesce((SELECT CASE name WHEN 'role:administrators' THEN 2 WHEN 'role:fullmembers' THEN 3 WHEN 'role:moderators' THEN 4 END
 			FROM groups WHERE group_id = c.can_send_message_group AND system), 1),
-		(SELECT count(*) ` + peopleIn + ")"
+		(SELECT count(*) ` + peopleIn + `), o.message_id,
+		c.created_at > now() - interval '180 days' OR EXISTS (SELECT FROM channel_days d WHERE d.channel_id = c.channel_id AND d.day > now() - interval '180 days'),
+		extract(day FROM now() - c.created_at)::int,
+		(SELECT coalesce(sum(d.messages), 0) FROM channel_days d WHERE d.channel_id = c.channel_id AND d.day > (now() AT TIME ZONE 'UTC')::date - 28)::bigint`
 	for _, s := range people.ChannelSettings {
 		sql += ", " + people.ValueSQL("c."+s.Name())
 	}
@@ -139,14 +149,33 @@ var columns = func() string {
 func (c *channel) fields() []any {
 	return []any{&c.ID, &c.Name, &c.Description, &c.DateCreated, &c.CreatorID, &c.Archived, &c.Private,
 		&c.SharedHistory, &c.DefaultPush, &c.TopicsPolicy, &c.FolderID, &c.PostPolicy, &c.Subscribers,
+		&c.FirstMessageID, &c.RecentlyActive, &c.age, &c.recent,
 		&c.Add, &c.Administer, &c.CreateTopic, &c.DeleteAny, &c.DeleteOwn, &c.MoveOut, &c.MoveWithin, &c.Remove, &c.Resolve, &c.Send, &c.Subscribe}
 }
 
-// complete adds what follows from the rest, and what M2 will know.
+// complete adds what follows from the rest.
 func (c *channel) complete() {
 	c.AnnouncementOnly = c.PostPolicy == 2
-	c.RecentlyActive = true
+	c.WeeklyTraffic = weeklyTraffic(c.age, c.recent)
 	c.RenderedDescription = rendered(c.Description)
+}
+
+// weeklyTraffic is about how many messages come in a week, with two digits that count.
+// A channel of less than a week has no number yet.
+func weeklyTraffic(age int, recent int64) *int {
+	if age < 7 {
+		return nil
+	}
+	weekly := int(recent * 7 / int64(min(age, 28)))
+	if weekly == 0 && recent > 0 {
+		weekly = 1
+	}
+	unit := 1
+	for weekly/unit >= 100 {
+		unit *= 10
+	}
+	weekly = int(math.RoundToEven(float64(weekly)/float64(unit))) * unit
+	return &weekly
 }
 
 // rendered is a description as HTML. M3 brings the formatting.
@@ -175,7 +204,7 @@ func (s *Service) list(c *zulipapi.Call) (any, error) {
 	if in.Owner && c.User.BotType != 0 {
 		c.Ignore("include_owner_subscribed") // B1
 	}
-	rows, err := s.DB.Query(c.Request.Context(), "SELECT "+columns+`, c.is_default FROM channels c JOIN channels_for($1) f USING (channel_id)
+	rows, err := s.DB.Query(c.Request.Context(), "SELECT "+columns+`, c.is_default FROM channels c JOIN channels_for($1) f USING (channel_id) `+oldest+`
 		WHERE NOT (c.archived AND $2) AND ($3 OR $4 AND f.can_open OR $5 AND f.subscribed OR $6 AND f.can_open AND NOT c.private)
 		ORDER BY c.name COLLATE "C"`, c.User.ID, in.ExcludeArchived, in.All || in.AllActive, in.Openable, in.Subscribed, in.Public && c.User.Role != auth.Guest)
 	if err != nil {
@@ -198,7 +227,7 @@ func (s *Service) get(c *zulipapi.Call) (any, error) {
 		return nil, err
 	}
 	var one channel
-	err := s.DB.QueryRow(c.Request.Context(), "SELECT "+columns+" FROM channels c JOIN channels_for($1) f USING (channel_id) WHERE c.channel_id = $2",
+	err := s.DB.QueryRow(c.Request.Context(), "SELECT "+columns+" FROM channels c JOIN channels_for($1) f USING (channel_id) "+oldest+" WHERE c.channel_id = $2",
 		c.User.ID, c.ID("stream_id")).Scan(one.fields()...)
 	if errors.Is(err, pgx.ErrNoRows) {
 		err = errNoChannel
@@ -251,7 +280,7 @@ func (s *Service) subscriptions(c *zulipapi.Call) (any, error) {
 	rows, err := s.DB.Query(c.Request.Context(), "SELECT "+columns+`, s.color, s.muted, s.pinned, s.desktop_notifications, s.audible_notifications,
 			s.push_notifications, s.email_notifications, s.wildcard_mentions_notify,
 			CASE WHEN $2 THEN ARRAY(SELECT user_id `+peopleIn+` ORDER BY user_id) END
-		FROM channels c JOIN channels_for($1) f USING (channel_id) JOIN subscriptions s ON s.channel_id = c.channel_id AND s.user_id = $1
+		FROM channels c JOIN channels_for($1) f USING (channel_id) JOIN subscriptions s ON s.channel_id = c.channel_id AND s.user_id = $1 `+oldest+`
 		WHERE f.subscribed AND NOT c.archived ORDER BY c.name COLLATE "C"`, c.User.ID, everybody)
 	if err != nil {
 		return nil, err
@@ -304,19 +333,6 @@ func (s *Service) channelsOf(c *zulipapi.Call) (any, error) {
 	return map[string]any{"subscribed_channel_ids": ids}, err
 }
 
-// invalidCharacter finds the first character that Zulip doesn't take in a name,
-// counted from 1.
-func invalidCharacter(text string) int {
-	position := 0
-	for _, r := range text {
-		position++
-		if r < 0x20 || r >= 0x7f && r < 0xa0 || r >= 0xfdd0 && r < 0xfdf0 || r&0xfffe == 0xfffe {
-			return position
-		}
-	}
-	return 0
-}
-
 func checkName(name string) error {
 	if name == "" {
 		return zulipapi.Fail("Channel name can't be empty.")
@@ -324,7 +340,7 @@ func checkName(name string) error {
 	if len([]rune(name)) > maxName {
 		return zulipapi.Fail(fmt.Sprintf("Channel name too long (limit: %d characters).", maxName))
 	}
-	if at := invalidCharacter(name); at > 0 {
+	if at := people.InvalidCharacter(name); at > 0 {
 		return zulipapi.Fail(fmt.Sprintf("Invalid character in channel name, at position %d.", at))
 	}
 	return nil

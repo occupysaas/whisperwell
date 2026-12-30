@@ -1,0 +1,2586 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/channels/create as Mei",
+      "values": {
+        "name": "Public",
+        "subscribers": "[{{Mei}}, {{Noam}}]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Public",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Mei",
+      "values": {
+        "name": "Other",
+        "subscribers": "[{{Mei}}]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Other",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": "one",
+        "to": "{{Public}}",
+        "topic": "Plan",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "automatic_new_visibility_policy": 3,
+        "id": "message one",
+        "message_link": "[#Public > Plan @ 💬](site/#narrow/channel/(Public)-Public/topic/Plan/near/(one))",
+        "message_url": "site/#narrow/channel/(Public)-Public/topic/Plan/near/(one)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Noam",
+      "values": {
+        "content": "two",
+        "to": "{{Public}}",
+        "topic": "plan",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "id": "message two",
+        "message_link": "[#Public > plan @ 💬](site/#narrow/channel/(Public)-Public/topic/plan/near/(two))",
+        "message_url": "site/#narrow/channel/(Public)-Public/topic/plan/near/(two)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": "three",
+        "to": "{{Public}}",
+        "topic": "✔ Lunch",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "automatic_new_visibility_policy": 3,
+        "id": "message three",
+        "message_link": "[#Public > ✔ Lunch @ 💬](site/#narrow/channel/(Public)-Public/topic/.E2.9C.94.20Lunch/near/(three))",
+        "message_url": "site/#narrow/channel/(Public)-Public/topic/.E2.9C.94.20Lunch/near/(three)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": "four",
+        "to": "{{Other}}",
+        "topic": "Plan",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "automatic_new_visibility_policy": 3,
+        "id": "message four",
+        "message_link": "[#Other > Plan @ 💬](site/#narrow/channel/(Other)-Other/topic/Plan/near/(four))",
+        "message_url": "site/#narrow/channel/(Other)-Other/topic/Plan/near/(four)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": "five",
+        "to": "[{{Noam}}]",
+        "type": "direct"
+      },
+      "status": 200,
+      "body": {
+        "id": "message five",
+        "message_link": "site/#narrow/dm/(Mei),(Noam)/near/(five)",
+        "message_url": "site/#narrow/dm/(Mei),(Noam)/near/(five)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Noam",
+      "values": {
+        "content": "six",
+        "to": "[{{Mei}},{{Gus}}]",
+        "type": "direct"
+      },
+      "status": 200,
+      "body": {
+        "id": "message six",
+        "message_link": "site/#narrow/dm/(Mei),(Noam),(Gus)-group/near/(six)",
+        "message_url": "site/#narrow/dm/(Mei),(Noam),(Gus)-group/near/(six)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": "seven",
+        "to": "[{{Mei}}]",
+        "type": "direct"
+      },
+      "status": 200,
+      "body": {
+        "id": "message seven",
+        "message_link": "site/#narrow/dm/(Mei)/near/(seven)",
+        "message_url": "site/#narrow/dm/(Mei)/near/(seven)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[[\"channel\", \"public\"], [\"topic\", \"PLAN\"]]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>one</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message one",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>two</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message two",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Noam)@site-name",
+            "sender_full_name": "Noam Levy",
+            "sender_id": "person Noam",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[[\"stream\", \"Public\"]]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>one</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message one",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>two</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message two",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Noam)@site-name",
+            "sender_full_name": "Noam Levy",
+            "sender_id": "person Noam",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>three</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message three",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "✔ Lunch",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Other}}}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>four</p>",
+            "content_type": "text/html",
+            "display_recipient": "Other",
+            "flags": [],
+            "id": "message four",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Other",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Other",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}, {\"operator\": \"channel\", \"operand\": {{Other}}}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}, {\"operator\": \"sender\", \"operand\": {{Mei}}, \"negated\": true}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>two</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message two",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Noam)@site-name",
+            "sender_full_name": "Noam Levy",
+            "sender_id": "person Noam",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}, {\"operator\": \"topic\", \"operand\": \"plan\", \"negated\": true}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>three</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message three",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "✔ Lunch",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}, [\"is\", \"resolved\"]]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>three</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message three",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "✔ Lunch",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}, {\"operator\": \"is\", \"operand\": \"resolved\", \"negated\": true}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>one</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message one",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>two</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message two",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Noam)@site-name",
+            "sender_full_name": "Noam Levy",
+            "sender_id": "person Noam",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[[\"sender\", \"mei@example.com\"]]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_NARROW",
+        "desc": "unknown user mei@example.com",
+        "msg": "Invalid narrow operator: unknown user mei@example.com",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"sender\", \"operand\": {{Mei}}}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>one</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message one",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>three</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message three",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "✔ Lunch",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>four</p>",
+            "content_type": "text/html",
+            "display_recipient": "Other",
+            "flags": [],
+            "id": "message four",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Other",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Other",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>five</p>",
+            "content_type": "text/html",
+            "display_recipient": [
+              {
+                "email": "user(Mei)@site-name",
+                "full_name": "Mei Tanaka",
+                "id": "person Mei",
+                "is_mirror_dummy": false
+              },
+              {
+                "email": "user(Noam)@site-name",
+                "full_name": "Noam Levy",
+                "id": "person Noam",
+                "is_mirror_dummy": false
+              }
+            ],
+            "flags": [],
+            "id": "message five",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation of Mei, Noam",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "subject": "",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "private"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>seven</p>",
+            "content_type": "text/html",
+            "display_recipient": [
+              {
+                "email": "user(Mei)@site-name",
+                "full_name": "Mei Tanaka",
+                "id": "person Mei",
+                "is_mirror_dummy": false
+              }
+            ],
+            "flags": [],
+            "id": "message seven",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation of Mei",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "subject": "",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "private"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"sender\", \"operand\": {{Mei}}}, {\"operator\": \"channel\", \"operand\": {{Public}}, \"negated\": true}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>four</p>",
+            "content_type": "text/html",
+            "display_recipient": "Other",
+            "flags": [],
+            "id": "message four",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Other",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Other",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>five</p>",
+            "content_type": "text/html",
+            "display_recipient": [
+              {
+                "email": "user(Mei)@site-name",
+                "full_name": "Mei Tanaka",
+                "id": "person Mei",
+                "is_mirror_dummy": false
+              },
+              {
+                "email": "user(Noam)@site-name",
+                "full_name": "Noam Levy",
+                "id": "person Noam",
+                "is_mirror_dummy": false
+              }
+            ],
+            "flags": [],
+            "id": "message five",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation of Mei, Noam",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "subject": "",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "private"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>seven</p>",
+            "content_type": "text/html",
+            "display_recipient": [
+              {
+                "email": "user(Mei)@site-name",
+                "full_name": "Mei Tanaka",
+                "id": "person Mei",
+                "is_mirror_dummy": false
+              }
+            ],
+            "flags": [],
+            "id": "message seven",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation of Mei",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "subject": "",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "private"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"sender\", \"operand\": {{Mei}}}, [\"channels\", \"public\"]]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>one</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message one",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>three</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message three",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "✔ Lunch",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>four</p>",
+            "content_type": "text/html",
+            "display_recipient": "Other",
+            "flags": [],
+            "id": "message four",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Other",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Other",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"sender\", \"operand\": {{Mei}}}, {\"operator\": \"channels\", \"operand\": \"public\", \"negated\": true}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>five</p>",
+            "content_type": "text/html",
+            "display_recipient": [
+              {
+                "email": "user(Mei)@site-name",
+                "full_name": "Mei Tanaka",
+                "id": "person Mei",
+                "is_mirror_dummy": false
+              },
+              {
+                "email": "user(Noam)@site-name",
+                "full_name": "Noam Levy",
+                "id": "person Noam",
+                "is_mirror_dummy": false
+              }
+            ],
+            "flags": [],
+            "id": "message five",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation of Mei, Noam",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "subject": "",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "private"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>seven</p>",
+            "content_type": "text/html",
+            "display_recipient": [
+              {
+                "email": "user(Mei)@site-name",
+                "full_name": "Mei Tanaka",
+                "id": "person Mei",
+                "is_mirror_dummy": false
+              }
+            ],
+            "flags": [],
+            "id": "message seven",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation of Mei",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "subject": "",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "private"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"sender\", \"operand\": {{Mei}}}, [\"is\", \"dm\"]]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>five</p>",
+            "content_type": "text/html",
+            "display_recipient": [
+              {
+                "email": "user(Mei)@site-name",
+                "full_name": "Mei Tanaka",
+                "id": "person Mei",
+                "is_mirror_dummy": false
+              },
+              {
+                "email": "user(Noam)@site-name",
+                "full_name": "Noam Levy",
+                "id": "person Noam",
+                "is_mirror_dummy": false
+              }
+            ],
+            "flags": [],
+            "id": "message five",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation of Mei, Noam",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "subject": "",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "private"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>seven</p>",
+            "content_type": "text/html",
+            "display_recipient": [
+              {
+                "email": "user(Mei)@site-name",
+                "full_name": "Mei Tanaka",
+                "id": "person Mei",
+                "is_mirror_dummy": false
+              }
+            ],
+            "flags": [],
+            "id": "message seven",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation of Mei",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "subject": "",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "private"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"sender\", \"operand\": {{Mei}}}, {\"operator\": \"is\", \"operand\": \"private\", \"negated\": true}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>one</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message one",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>three</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message three",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "✔ Lunch",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>four</p>",
+            "content_type": "text/html",
+            "display_recipient": "Other",
+            "flags": [],
+            "id": "message four",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Other",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Other",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"dm\", \"operand\": [{{Noam}}]}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>five</p>",
+            "content_type": "text/html",
+            "display_recipient": [
+              {
+                "email": "user(Mei)@site-name",
+                "full_name": "Mei Tanaka",
+                "id": "person Mei",
+                "is_mirror_dummy": false
+              },
+              {
+                "email": "user(Noam)@site-name",
+                "full_name": "Noam Levy",
+                "id": "person Noam",
+                "is_mirror_dummy": false
+              }
+            ],
+            "flags": [],
+            "id": "message five",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation of Mei, Noam",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "subject": "",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "private"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"dm\", \"operand\": [{{Mei}}]}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>seven</p>",
+            "content_type": "text/html",
+            "display_recipient": [
+              {
+                "email": "user(Mei)@site-name",
+                "full_name": "Mei Tanaka",
+                "id": "person Mei",
+                "is_mirror_dummy": false
+              }
+            ],
+            "flags": [],
+            "id": "message seven",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation of Mei",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "subject": "",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "private"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"dm\", \"operand\": [{{Noam}}, {{Gus}}]}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>six</p>",
+            "content_type": "text/html",
+            "display_recipient": [
+              {
+                "email": "user(Mei)@site-name",
+                "full_name": "Mei Tanaka",
+                "id": "person Mei",
+                "is_mirror_dummy": false
+              },
+              {
+                "email": "user(Noam)@site-name",
+                "full_name": "Noam Levy",
+                "id": "person Noam",
+                "is_mirror_dummy": false
+              },
+              {
+                "email": "user(Gus)@site-name",
+                "full_name": "Gus Okafor",
+                "id": "person Gus",
+                "is_mirror_dummy": false
+              }
+            ],
+            "flags": [],
+            "id": "message six",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation of Gus, Mei, Noam",
+            "sender_email": "user(Noam)@site-name",
+            "sender_full_name": "Noam Levy",
+            "sender_id": "person Noam",
+            "sender_realm_str": "realm",
+            "subject": "",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "private"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"dm\", \"operand\": [{{Ada}}]}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"dm\", \"operand\": []}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[[\"pm-with\", \"noam@example.com\"]]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_NARROW",
+        "desc": "unknown user in noam@example.com",
+        "msg": "Invalid narrow operator: unknown user in noam@example.com",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[[\"pm-with\", \"nobody@example.com\"]]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_NARROW",
+        "desc": "unknown user in nobody@example.com",
+        "msg": "Invalid narrow operator: unknown user in nobody@example.com",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"sender\", \"operand\": {{Mei}}}, {\"operator\": \"dm\", \"operand\": [{{Noam}}], \"negated\": true}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>one</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message one",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>three</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message three",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "✔ Lunch",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>four</p>",
+            "content_type": "text/html",
+            "display_recipient": "Other",
+            "flags": [],
+            "id": "message four",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Other",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Other",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>seven</p>",
+            "content_type": "text/html",
+            "display_recipient": [
+              {
+                "email": "user(Mei)@site-name",
+                "full_name": "Mei Tanaka",
+                "id": "person Mei",
+                "is_mirror_dummy": false
+              }
+            ],
+            "flags": [],
+            "id": "message seven",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation of Mei",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "subject": "",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "private"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"dm-including\", \"operand\": {{Noam}}}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>five</p>",
+            "content_type": "text/html",
+            "display_recipient": [
+              {
+                "email": "user(Mei)@site-name",
+                "full_name": "Mei Tanaka",
+                "id": "person Mei",
+                "is_mirror_dummy": false
+              },
+              {
+                "email": "user(Noam)@site-name",
+                "full_name": "Noam Levy",
+                "id": "person Noam",
+                "is_mirror_dummy": false
+              }
+            ],
+            "flags": [],
+            "id": "message five",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation of Mei, Noam",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "subject": "",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "private"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>six</p>",
+            "content_type": "text/html",
+            "display_recipient": [
+              {
+                "email": "user(Mei)@site-name",
+                "full_name": "Mei Tanaka",
+                "id": "person Mei",
+                "is_mirror_dummy": false
+              },
+              {
+                "email": "user(Noam)@site-name",
+                "full_name": "Noam Levy",
+                "id": "person Noam",
+                "is_mirror_dummy": false
+              },
+              {
+                "email": "user(Gus)@site-name",
+                "full_name": "Gus Okafor",
+                "id": "person Gus",
+                "is_mirror_dummy": false
+              }
+            ],
+            "flags": [],
+            "id": "message six",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation of Gus, Mei, Noam",
+            "sender_email": "user(Noam)@site-name",
+            "sender_full_name": "Noam Levy",
+            "sender_id": "person Noam",
+            "sender_realm_str": "realm",
+            "subject": "",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "private"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"sender\", \"operand\": {{Mei}}}, {\"operator\": \"dm-including\", \"operand\": {{Mei}}}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>five</p>",
+            "content_type": "text/html",
+            "display_recipient": [
+              {
+                "email": "user(Mei)@site-name",
+                "full_name": "Mei Tanaka",
+                "id": "person Mei",
+                "is_mirror_dummy": false
+              },
+              {
+                "email": "user(Noam)@site-name",
+                "full_name": "Noam Levy",
+                "id": "person Noam",
+                "is_mirror_dummy": false
+              }
+            ],
+            "flags": [],
+            "id": "message five",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation of Mei, Noam",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "subject": "",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "private"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>seven</p>",
+            "content_type": "text/html",
+            "display_recipient": [
+              {
+                "email": "user(Mei)@site-name",
+                "full_name": "Mei Tanaka",
+                "id": "person Mei",
+                "is_mirror_dummy": false
+              }
+            ],
+            "flags": [],
+            "id": "message seven",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation of Mei",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "subject": "",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "private"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"dm-including\", \"operand\": 999999999}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_NARROW",
+        "desc": "unknown user 999999999",
+        "msg": "Invalid narrow operator: unknown user 999999999",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[[\"id\", \"{{two}}\"]]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>two</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message two",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Noam)@site-name",
+            "sender_full_name": "Noam Levy",
+            "sender_id": "person Noam",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[[\"id\", \"x\"]]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_NARROW",
+        "desc": "Invalid message ID",
+        "msg": "Invalid narrow operator: Invalid message ID",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[[\"near\", \"{{one}}\"], {\"operator\": \"sender\", \"operand\": {{Noam}}}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>two</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message two",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Noam)@site-name",
+            "sender_full_name": "Noam Levy",
+            "sender_id": "person Noam",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>six</p>",
+            "content_type": "text/html",
+            "display_recipient": [
+              {
+                "email": "user(Mei)@site-name",
+                "full_name": "Mei Tanaka",
+                "id": "person Mei",
+                "is_mirror_dummy": false
+              },
+              {
+                "email": "user(Noam)@site-name",
+                "full_name": "Noam Levy",
+                "id": "person Noam",
+                "is_mirror_dummy": false
+              },
+              {
+                "email": "user(Gus)@site-name",
+                "full_name": "Gus Okafor",
+                "id": "person Gus",
+                "is_mirror_dummy": false
+              }
+            ],
+            "flags": [],
+            "id": "message six",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation of Gus, Mei, Noam",
+            "sender_email": "user(Noam)@site-name",
+            "sender_full_name": "Noam Levy",
+            "sender_id": "person Noam",
+            "sender_realm_str": "realm",
+            "subject": "",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "private"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"with\", \"operand\": {{three}}}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>three</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message three",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "✔ Lunch",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Other}}}, [\"topic\", \"x\"], {\"operator\": \"with\", \"operand\": {{three}}}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>three</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message three",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "✔ Lunch",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"with\", \"operand\": {{six}}}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>six</p>",
+            "content_type": "text/html",
+            "display_recipient": [
+              {
+                "email": "user(Mei)@site-name",
+                "full_name": "Mei Tanaka",
+                "id": "person Mei",
+                "is_mirror_dummy": false
+              },
+              {
+                "email": "user(Noam)@site-name",
+                "full_name": "Noam Levy",
+                "id": "person Noam",
+                "is_mirror_dummy": false
+              },
+              {
+                "email": "user(Gus)@site-name",
+                "full_name": "Gus Okafor",
+                "id": "person Gus",
+                "is_mirror_dummy": false
+              }
+            ],
+            "flags": [],
+            "id": "message six",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation of Gus, Mei, Noam",
+            "sender_email": "user(Noam)@site-name",
+            "sender_full_name": "Noam Levy",
+            "sender_id": "person Noam",
+            "sender_realm_str": "realm",
+            "subject": "",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "private"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"with\", \"operand\": 999999999}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_NARROW",
+        "desc": "Invalid 'with' operator",
+        "msg": "Invalid narrow operator: Invalid 'with' operator",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}, [\"topic\", \"plan\"], {\"operator\": \"with\", \"operand\": 999999999}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>one</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message one",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>two</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message two",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Noam)@site-name",
+            "sender_full_name": "Noam Levy",
+            "sender_id": "person Noam",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[[\"with\", \"x\"]]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_NARROW",
+        "desc": "Invalid 'with' operator",
+        "msg": "Invalid narrow operator: Invalid 'with' operator",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[[\"with\", \"1\"], [\"with\", \"2\"]]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_NARROW",
+        "desc": "Duplicate 'with' operators.",
+        "msg": "Invalid narrow operator combination: Duplicate 'with' operators.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}, [\"is\", \"dm\"]]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_NARROW",
+        "desc": "No message can be both a channel message and direct message",
+        "msg": "Invalid narrow operator: No message can be both a channel message and direct message",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}, {\"operator\": \"dm\", \"operand\": [{{Noam}}]}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_NARROW",
+        "desc": "No message can be both a channel message and direct message",
+        "msg": "Invalid narrow operator: No message can be both a channel message and direct message",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}, {\"operator\": \"is\", \"operand\": \"dm\", \"negated\": true}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>one</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message one",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>two</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message two",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Noam)@site-name",
+            "sender_full_name": "Noam Levy",
+            "sender_id": "person Noam",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>three</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message three",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "✔ Lunch",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[[\"channel\", \"Nowhere\"]]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_NARROW",
+        "desc": "unknown channel Nowhere",
+        "msg": "Invalid narrow operator: unknown channel Nowhere",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[[\"sender\", \"nobody@example.com\"]]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_NARROW",
+        "desc": "unknown user nobody@example.com",
+        "msg": "Invalid narrow operator: unknown user nobody@example.com",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[[\"is\", \"red\"]]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_NARROW",
+        "desc": "unknown 'is' operand red",
+        "msg": "Invalid narrow operator: unknown 'is' operand red",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[[\"channels\", \"red\"]]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_NARROW",
+        "desc": "unknown channels operand red",
+        "msg": "Invalid narrow operator: unknown channels operand red",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[[\"colour\", \"red\"]]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_NARROW",
+        "desc": "unknown operator colour",
+        "msg": "Invalid narrow operator: unknown operator colour",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[[\"channel\"]]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid narrow[0]: Value error, element is not a string pair",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\"}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid narrow[0]: Value error, operand is missing",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operand\": \"x\"}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid narrow[0]: Value error, operator is missing",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[\"x\"]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid narrow[0]: Value error, dict or list required",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": [1]}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "operand is not a string or integer",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"dm\", \"operand\": {}}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "operand is not a string or an integer list",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"topic\", \"operand\": 5}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "operand is not a string",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"topic\", \"operand\": \"x\", \"negated\": 5}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "narrow[0][\"negated\"] is not a boolean",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Gus",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"sender\", \"operand\": {{Mei}}}, [\"channels\", \"public\"]]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Ada",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"sender\", \"operand\": {{Mei}}}, [\"channels\", \"public\"]]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>one</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [
+              "read",
+              "historical"
+            ],
+            "id": "message one",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>three</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [
+              "read",
+              "historical"
+            ],
+            "id": "message three",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "✔ Lunch",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>four</p>",
+            "content_type": "text/html",
+            "display_recipient": "Other",
+            "flags": [
+              "read",
+              "historical"
+            ],
+            "id": "message four",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Other",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Other",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Ada",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"sender\", \"operand\": {{Mei}}}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "narrow is not valid JSON",
+        "result": "error"
+      }
+    }
+  ]
+}

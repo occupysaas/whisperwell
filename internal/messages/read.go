@@ -1,0 +1,471 @@
+// Adapted from Zulip: zerver/views/message_fetch.py, zerver/lib/narrow.py,
+// zerver/lib/message_cache.py, zerver/lib/topic.py and zerver/views/streams.py, commit
+// 64fa112d55f151116fdddbfc2d11c62925195c46.
+// Copyright 2012-2015 Dropbox, Inc., 2015-2021 Kandra Labs, Inc., and contributors.
+// Licensed under the Apache License, Version 2.0.
+// Changed for Whisperwell: translated to Go. What someone may read comes from one rule
+// in the database, and nothing here gives more.
+
+package messages
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"html"
+	"regexp"
+	"slices"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/occupysaas/whisperwell/internal/access"
+	"github.com/occupysaas/whisperwell/internal/people"
+	"github.com/occupysaas/whisperwell/internal/zulipapi"
+)
+
+const (
+	maxAtOnce = 5000
+	// newest is a number after all messages, which programs know from Zulip.
+	newest = 10000000000000000
+)
+
+// view runs a question that sees one state of the database, so nobody gets a new text
+// of a message that they could only read before.
+func (s *Service) view(ctx context.Context, question func(pgx.Tx) error) error {
+	return pgx.BeginTxFunc(ctx, s.DB, pgx.TxOptions{IsoLevel: pgx.RepeatableRead, AccessMode: pgx.ReadOnly}, question)
+}
+
+// anchor is where a list begins: a message, or a time.
+type anchor struct {
+	id   int64
+	time *time.Time
+}
+
+func readAnchor(sent, date *string, firstUnread bool) (anchor, error) {
+	if firstUnread {
+		return anchor{id: newest}, nil // until M5, everything is read
+	}
+	if sent == nil {
+		return anchor{}, zulipapi.Fail("Missing 'anchor' argument.")
+	}
+	switch *sent {
+	case "oldest":
+		return anchor{}, nil
+	case "newest", "first_unread":
+		return anchor{id: newest}, nil
+	case "date":
+		if date == nil {
+			return anchor{}, zulipapi.Fail("Missing 'anchor_date' argument.")
+		}
+		for _, form := range []string{"2006-01-02T15:04:05Z07:00", "2006-01-02T15:04:05", "2006-01-02T15:04Z07:00", "2006-01-02T15:04", "2006-01-02"} {
+			for _, text := range []string{*date, strings.Replace(*date, " ", "T", 1)} {
+				if at, err := time.Parse(form, text); err == nil {
+					return anchor{time: &at}, nil
+				}
+			}
+		}
+		return anchor{}, zulipapi.Fail("anchor_date is not an ISO 8601 datetime string")
+	}
+	id, err := strconv.ParseInt(strings.TrimSpace(*sent), 10, 64)
+	if errors.Is(err, strconv.ErrRange) {
+		err = nil // the nearest number that there is
+	}
+	if err != nil {
+		return anchor{}, zulipapi.Fail("Invalid anchor")
+	}
+	return anchor{id: min(max(id, 0), newest)}, nil
+}
+
+// text is a value that programs send as text or as a number.
+type text string
+
+func (t *text) UnmarshalJSON(data []byte) error {
+	var s string
+	if json.Unmarshal(data, &s) != nil {
+		s = string(data)
+	}
+	*t = text(s)
+	return nil
+}
+
+func (s *Service) list(c *zulipapi.Call) (any, error) {
+	in := struct {
+		Anchor      *text    `json:"anchor"`
+		Date        *string  `json:"anchor_date"`
+		With        bool     `json:"include_anchor"`
+		Before      int64    `json:"num_before"`
+		After       int64    `json:"num_after"`
+		Narrow      filters  `json:"narrow"`
+		Gravatar    bool     `json:"client_gravatar"`
+		Markdown    bool     `json:"apply_markdown"`
+		FirstUnread bool     `json:"use_first_unread_anchor"`
+		IDs         *[]int64 `json:"message_ids"`
+		EmptyTopic  bool     `json:"allow_empty_topic_name"`
+	}{With: true, Gravatar: true, Markdown: true}
+	if err := c.Read(&in); err != nil {
+		return nil, err
+	}
+	for name, n := range map[string]int64{"num_after": in.After, "num_before": in.Before} {
+		if n < 0 {
+			return nil, zulipapi.Fail(name + " is too small")
+		}
+	}
+	wanted := min(in.Before, maxAtOnce+1) + min(in.After, maxAtOnce+1)
+	var from anchor
+	if in.IDs != nil {
+		if in.Before > 0 || in.After > 0 || in.Anchor != nil || in.FirstUnread {
+			const all = "num_before, num_after, anchor, message_ids, include_anchor, use_first_unread_anchor"
+			return nil, &zulipapi.Error{Code: "BAD_REQUEST", Message: "Unsupported parameter combination: " + all, Data: map[string]any{"parameters": all}}
+		}
+		wanted = int64(len(*in.IDs))
+	} else {
+		var err error
+		if from, err = readAnchor((*string)(in.Anchor), in.Date, in.FirstUnread); err != nil {
+			return nil, err
+		}
+	}
+	if wanted > maxAtOnce {
+		return nil, zulipapi.Fail(fmt.Sprintf("Too many messages requested (maximum %d).", maxAtOnce))
+	}
+	if in.Before > 0 && in.After > 0 && !in.With {
+		return nil, zulipapi.Fail("The anchor can only be excluded at an end of the range")
+	}
+
+	ctx := c.Request.Context()
+	answer := map[string]any{"history_limited": false}
+	err := s.view(ctx, func(tx pgx.Tx) error {
+		n, err := s.narrow(ctx, tx, c, in.Narrow)
+		if err != nil {
+			return err
+		}
+		var found page
+		switch {
+		case n.nothing && in.IDs != nil:
+		case n.nothing:
+			found = page{anchor: newest, oldest: true, newest: true}
+		case in.IDs != nil:
+			found.ids, err = n.among(ctx, tx, *in.IDs)
+		default:
+			found, err = n.page(ctx, tx, from, int(in.Before), int(in.After), in.With)
+		}
+		if err != nil {
+			return err
+		}
+		if in.IDs == nil {
+			answer["anchor"] = found.anchor
+		}
+		answer["found_anchor"], answer["found_oldest"], answer["found_newest"] = found.hasAnchor, found.oldest, found.newest
+		answer["messages"], err = s.read(ctx, tx, c, found.ids, format{markdown: in.Markdown, gravatar: in.Gravatar, emptyTopic: in.EmptyTopic})
+		return err
+	})
+	return answer, err
+}
+
+// page is a part of a list.
+type page struct {
+	ids                       []int64
+	anchor                    int64
+	hasAnchor, oldest, newest bool
+}
+
+func (n *narrow) page(ctx context.Context, tx pgx.Tx, from anchor, before, after int, with bool) (page, error) {
+	p := page{anchor: from.id}
+	if from.time != nil {
+		var first *int64
+		if err := tx.QueryRow(ctx, "SELECT message_id FROM messages WHERE sent_at >= $1 ORDER BY sent_at, message_id LIMIT 1", from.time).Scan(&first); err != nil && !errors.Is(err, pgx.ErrNoRows) {
+			return p, err
+		}
+		var found []int64
+		var err error
+		if first != nil {
+			found, err = n.find(ctx, tx, false, *first, 1)
+		}
+		if err == nil && len(found) == 0 {
+			found, err = n.find(ctx, tx, true, newest, 1)
+		}
+		if err != nil {
+			return p, err
+		}
+		if len(found) == 0 {
+			p.anchor = newest
+			return p, nil
+		}
+		p.anchor = found[0]
+	}
+	first, last := p.anchor == 0, p.anchor >= newest
+	if last {
+		after = 0
+	}
+	if first {
+		p.oldest = true
+	}
+	if last {
+		p.newest = true
+	}
+	older, newer := !first && before > 0, !last && after > 0
+	var down, up []int64
+	var err error
+	if older {
+		start, limit := p.anchor-1, before
+		if !newer && with && !last {
+			start, limit = p.anchor, before+1
+		}
+		if down, err = n.find(ctx, tx, true, start, limit); err != nil {
+			return p, err
+		}
+		slices.Reverse(down)
+	}
+	if newer {
+		start, limit := p.anchor, after+1
+		if !with {
+			start, limit = p.anchor+1, after
+		}
+		if up, err = n.find(ctx, tx, false, start, limit); err != nil {
+			return p, err
+		}
+	}
+	if !older && !newer { // only the anchor itself
+		if up, err = n.among(ctx, tx, []int64{p.anchor}); err != nil {
+			return p, err
+		}
+	}
+	// Without the anchor, one more message than asked for may have come.
+	var less, more []int64
+	for _, id := range append(down, up...) {
+		switch {
+		case id < p.anchor:
+			less = append(less, id)
+		case id > p.anchor:
+			more = append(more, id)
+		default:
+			p.hasAnchor = true
+		}
+	}
+	if before > 0 {
+		less = less[max(0, len(less)-before):]
+	}
+	if after > 0 {
+		more = more[:min(after, len(more))]
+	}
+	p.oldest = p.oldest || len(less) < before
+	p.newest = p.newest || len(more) < after
+	p.ids = less
+	if p.hasAnchor {
+		p.ids = append(p.ids, p.anchor)
+	}
+	p.ids = append(p.ids, more...)
+	return p, nil
+}
+
+// format is how a program wants its messages.
+type format struct{ markdown, gravatar, emptyTopic bool }
+
+// shown is a message in Zulip's format.
+type shown struct {
+	ID          int64    `json:"id"`
+	SenderID    int64    `json:"sender_id"`
+	SenderName  string   `json:"sender_full_name"`
+	SenderEmail string   `json:"sender_email"`
+	SenderRealm string   `json:"sender_realm_str"`
+	Avatar      *string  `json:"avatar_url"`
+	Type        string   `json:"type"`
+	ChannelID   *int64   `json:"stream_id,omitempty"`
+	To          any      `json:"display_recipient"`
+	RecipientID int64    `json:"recipient_id"`
+	Topic       string   `json:"subject"`
+	Content     string   `json:"content"`
+	ContentType string   `json:"content_type"`
+	IsMe        bool     `json:"is_me_message"`
+	Timestamp   int64    `json:"timestamp"`
+	Client      string   `json:"client"`
+	Flags       []string `json:"flags"`
+	Reactions   []any    `json:"reactions"`   // M8
+	Submessages []any    `json:"submessages"` // none are planned
+	TopicLinks  []any    `json:"topic_links"` // M3
+
+	raw string
+}
+
+// recipient is one of the people in a conversation.
+type recipient struct {
+	ID       int64  `json:"id"`
+	Email    string `json:"email"`
+	Name     string `json:"full_name"`
+	Imported bool   `json:"is_mirror_dummy"`
+}
+
+// read returns these messages in the order of their numbers. The caller has made sure
+// that the person may read them.
+func (s *Service) read(ctx context.Context, tx pgx.Tx, c *zulipapi.Call, ids []int64, f format) ([]shown, error) {
+	all := []shown{}
+	if len(ids) == 0 {
+		return all, nil
+	}
+	rows, err := tx.Query(ctx, `WITH mine AS MATERIALIZED (SELECT * FROM received($1))
+		SELECT m.message_id, m.sender_id, u.display_name, u.email, u.email_visibility = 1, m.channel_id, c.name, m.conversation_id, coalesce(m.topic, ''),
+			m.content, floor(extract(epoch FROM m.sent_at))::bigint, m.client,
+			m.conversation_id IS NOT NULL OR EXISTS (SELECT FROM mine r WHERE r.channel_id = m.channel_id AND m.arrival > r.after AND m.arrival <= coalesce(r.until, `+noEnd+`))
+		FROM messages m JOIN users u ON u.user_id = m.sender_id LEFT JOIN channels c ON c.channel_id = m.channel_id
+		WHERE m.message_id = ANY($2) ORDER BY m.message_id`, c.User.ID, ids)
+	if err != nil {
+		return nil, err
+	}
+	conversations := map[int64][]recipient{}
+	places := []*int64{}
+	all, err = pgx.CollectRows(rows, func(row pgx.CollectableRow) (m shown, err error) {
+		var email string
+		var channel *string
+		var conversation *int64
+		var everyone, received bool
+		if err := row.Scan(&m.ID, &m.SenderID, &m.SenderName, &email, &everyone, &m.ChannelID, &channel, &conversation, &m.Topic, &m.raw, &m.Timestamp, &m.Client, &received); err != nil {
+			return m, err
+		}
+		m.SenderEmail = s.People.PublicEmail(c, m.SenderID, email, everyone)
+		if picture := people.Picture; !f.gravatar || !everyone {
+			m.Avatar = &picture
+		}
+		m.Type, m.RecipientID = "private", 1
+		if channel != nil {
+			m.Type, m.To, m.RecipientID = "stream", *channel, *m.ChannelID*2
+			if m.Topic == "" && !f.emptyTopic {
+				m.Topic = emptyTopic
+			}
+		} else {
+			m.RecipientID += *conversation * 2
+			conversations[*conversation] = nil
+		}
+		places = append(places, conversation)
+		m.Content, m.ContentType = m.raw, "text/x-markdown"
+		if f.markdown {
+			m.Content, m.ContentType = asHTML(m.raw), "text/html"
+		}
+		m.IsMe = strings.HasPrefix(m.raw, "/me ")
+		m.Flags = []string{"read"} // M5
+		if !received {
+			m.Flags = append(m.Flags, "historical")
+		}
+		m.Reactions, m.Submessages, m.TopicLinks = []any{}, []any{}, []any{}
+		return m, nil
+	})
+	if err != nil || len(conversations) == 0 {
+		return all, err
+	}
+	wanted := make([]int64, 0, len(conversations))
+	for id := range conversations {
+		wanted = append(wanted, id)
+	}
+	rows, err = tx.Query(ctx, `SELECT p.conversation_id, u.user_id, u.display_name, u.email, u.email_visibility = 1
+		FROM conversation_people p JOIN users u USING (user_id) WHERE p.conversation_id = ANY($1) ORDER BY u.user_id`, wanted)
+	if err != nil {
+		return nil, err
+	}
+	var conversation int64
+	var one recipient
+	var email string
+	var everyone bool
+	_, err = pgx.ForEachRow(rows, []any{&conversation, &one.ID, &one.Name, &email, &everyone}, func() error {
+		one.Email = s.People.PublicEmail(c, one.ID, email, everyone)
+		conversations[conversation] = append(conversations[conversation], one)
+		return nil
+	})
+	for i, place := range places {
+		if place != nil {
+			all[i].To = conversations[*place]
+		}
+	}
+	return all, err
+}
+
+var gaps = regexp.MustCompile(`\n[ \t]*\n\s*`)
+
+// asHTML is a message as HTML: its text, with paragraphs and lines. M3 brings the
+// formatting.
+func asHTML(text string) string {
+	parts := gaps.Split(strings.TrimSpace(strings.ReplaceAll(text, "\r\n", "\n")), -1)
+	for i, part := range parts {
+		parts[i] = "<p>" + strings.ReplaceAll(html.EscapeString(part), "\n", "<br>\n") + "</p>"
+	}
+	return strings.Join(parts, "\n")
+}
+
+func (s *Service) get(c *zulipapi.Call) (any, error) {
+	in := struct {
+		Markdown   bool `json:"apply_markdown"`
+		EmptyTopic bool `json:"allow_empty_topic_name"`
+	}{Markdown: true}
+	if err := c.Read(&in); err != nil {
+		return nil, err
+	}
+	ctx := c.Request.Context()
+	var found []shown
+	err := s.view(ctx, func(tx pgx.Tx) error {
+		ids, err := access.Readable(ctx, tx, c.User.ID, []int64{c.ID("message_id")})
+		if err != nil {
+			return err
+		}
+		if found, err = s.read(ctx, tx, c, ids, format{markdown: in.Markdown, emptyTopic: in.EmptyTopic}); err == nil && len(found) == 0 {
+			err = zulipapi.Fail("Invalid message(s)")
+		}
+		return err
+	})
+	if err != nil {
+		return nil, err
+	}
+	return map[string]any{"message": found[0], "raw_content": found[0].raw}, nil
+}
+
+func (s *Service) topics(c *zulipapi.Call) (any, error) {
+	var in struct {
+		EmptyTopic bool `json:"allow_empty_topic_name"`
+	}
+	if err := c.Read(&in); err != nil {
+		return nil, err
+	}
+	type topic struct {
+		Name  string `json:"name"`
+		MaxID int64  `json:"max_id"`
+	}
+	var all []topic
+	ctx := c.Request.Context()
+	err := s.view(ctx, func(tx pgx.Tx) error {
+		var open bool
+		if err := tx.QueryRow(ctx, "SELECT EXISTS (SELECT FROM channels_for($1) WHERE channel_id = $2 AND can_open)", c.User.ID, c.ID("stream_id")).Scan(&open); err != nil {
+			return err
+		}
+		if !open {
+			return zulipapi.Fail("Invalid channel ID")
+		}
+		// From one topic to the next in the index, and for each to its newest message in
+		// each range, with the spelling of that message.
+		const one = " AND lower(m.topic) = t.topic AND m.arrival <= coalesce(r.until, " + noEnd + ") ORDER BY m.message_id DESC LIMIT 1)"
+		rows, err := tx.Query(ctx, `WITH RECURSIVE mine AS MATERIALIZED (SELECT after, until FROM readable($1) WHERE channel_id = $2),
+			topics(topic) AS (
+				(SELECT lower(topic) FROM messages WHERE channel_id = $2 ORDER BY lower(topic) LIMIT 1)
+				UNION ALL
+				SELECT (SELECT lower(m.topic) FROM messages m WHERE m.channel_id = $2 AND lower(m.topic) > t.topic ORDER BY lower(m.topic) LIMIT 1)
+				FROM topics t WHERE t.topic IS NOT NULL
+			)
+			SELECT f.topic, f.message_id FROM topics t CROSS JOIN LATERAL (
+				SELECT m.* FROM mine r CROSS JOIN LATERAL (
+					(SELECT m.topic, m.message_id FROM messages m WHERE m.channel_id = $2 AND m.message_id > r.after AND m.message_id <= coalesce(r.until, `+noEnd+")"+one+`
+					UNION ALL
+					(SELECT m.topic, m.message_id FROM messages m WHERE m.channel_id = $2 AND m.arrival > m.message_id AND m.message_id <= r.after AND m.arrival > r.after`+one+`
+				) m ORDER BY m.message_id DESC LIMIT 1
+			) f WHERE t.topic IS NOT NULL ORDER BY f.message_id DESC`, c.User.ID, c.ID("stream_id"))
+		if err != nil {
+			return err
+		}
+		all, err = pgx.CollectRows(rows, func(row pgx.CollectableRow) (t topic, err error) {
+			err = row.Scan(&t.Name, &t.MaxID)
+			if t.Name == "" && !in.EmptyTopic {
+				t.Name = emptyTopic
+			}
+			return t, err
+		})
+		return err
+	})
+	return map[string]any{"topics": all}, err
+}

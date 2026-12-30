@@ -10,6 +10,8 @@ export const permissionLabels: Record<string, string> = {
   can_add_subscribers_group: 'permissions.addToChannels',
   can_set_topics_policy_group: 'permissions.setTopics',
   can_set_delete_message_policy_group: 'permissions.setDeleting',
+  direct_message_initiator_group: 'permissions.startDirect',
+  direct_message_permission_group: 'permissions.allowDirect',
   can_invite_users_group: 'permissions.invite',
   create_multiuse_invite_group: 'permissions.inviteSeveral',
   can_create_groups: 'permissions.createGroups',

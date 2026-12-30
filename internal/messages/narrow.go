@@ -1,0 +1,423 @@
+// Adapted from Zulip: zerver/lib/narrow.py and zerver/lib/validator.py, commit
+// 64fa112d55f151116fdddbfc2d11c62925195c46.
+// Copyright 2012-2015 Dropbox, Inc., 2015-2021 Kandra Labs, Inc., and contributors.
+// Licensed under the Apache License, Version 2.0.
+// Changed for Whisperwell: translated to Go. A filter for channels or people chooses
+// ranges of messages, and one for messages goes into each range.
+
+package messages
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"slices"
+	"strconv"
+	"strings"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/occupysaas/whisperwell/internal/access"
+	"github.com/occupysaas/whisperwell/internal/auth"
+	"github.com/occupysaas/whisperwell/internal/zulipapi"
+)
+
+// term is one filter: channel, topic, sender and so on.
+type term struct {
+	operator string
+	operand  json.RawMessage
+	negated  bool
+}
+
+var (
+	channelOperators = []string{"channel", "stream"}
+	peopleOperators  = []string{"dm", "pm-with", "pm_with"}
+)
+
+// filters are the terms of a request.
+type filters []term
+
+func (f *filters) UnmarshalJSON(data []byte) error {
+	var list []json.RawMessage
+	if err := json.Unmarshal(data, &list); err != nil {
+		return err
+	}
+	*f = make(filters, len(list))
+	for i, one := range list {
+		if err := (*f)[i].read(fmt.Sprintf("narrow[%d]", i), one); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// read takes one of the list. name is its place in an error.
+func (t *term) read(name string, data []byte) error {
+	wrongTerm := func(what string) error { return zulipapi.Fail("Invalid " + name + ": Value error, " + what) }
+	var pair []json.RawMessage
+	if json.Unmarshal(data, &pair) == nil {
+		if len(pair) != 2 || json.Unmarshal(pair[0], &t.operator) != nil || !isText(pair[1]) {
+			return wrongTerm("element is not a string pair")
+		}
+		t.operand = pair[1]
+		return nil
+	}
+	var object struct {
+		Operator *json.RawMessage `json:"operator"`
+		Operand  *json.RawMessage `json:"operand"`
+		Negated  json.RawMessage  `json:"negated"`
+	}
+	if json.Unmarshal(data, &object) != nil {
+		return wrongTerm("dict or list required")
+	}
+	if object.Operand == nil {
+		return wrongTerm("operand is missing")
+	}
+	if object.Operator == nil {
+		return wrongTerm("operator is missing")
+	}
+	if json.Unmarshal(*object.Operator, &t.operator) != nil {
+		return zulipapi.Fail("operator is not a string")
+	}
+	if object.Negated != nil && (string(object.Negated) == "null" || json.Unmarshal(object.Negated, &t.negated) != nil) {
+		return zulipapi.Fail(name + `["negated"] is not a boolean`)
+	}
+	t.operand = *object.Operand
+	number := json.Unmarshal(t.operand, new(int64)) == nil
+	switch {
+	case slices.Contains([]string{"channel", "stream", "id", "sender", "group-pm-with", "dm-including", "mentions", "with"}, t.operator):
+		if !isText(t.operand) && !number {
+			return zulipapi.Fail("operand is not a string or integer")
+		}
+	case slices.Contains([]string{"dm", "pm-with"}, t.operator):
+		if !isText(t.operand) && json.Unmarshal(t.operand, new([]int64)) != nil {
+			return zulipapi.Fail("operand is not a string or an integer list")
+		}
+	case !isText(t.operand):
+		return zulipapi.Fail("operand is not a string")
+	}
+	return nil
+}
+
+func isText(raw json.RawMessage) bool {
+	return string(raw) != "null" && json.Unmarshal(raw, new(string)) == nil
+}
+
+func (t term) text() (text string) {
+	_ = json.Unmarshal(t.operand, &text)
+	return strings.ReplaceAll(text, "\x00", "\uFFFF") // no name has it
+}
+
+func (t term) number() (id int64, ok bool) {
+	ok = json.Unmarshal(t.operand, &id) == nil
+	return id, ok
+}
+
+// shown is the operand in an error.
+func (t term) shown() string {
+	if isText(t.operand) {
+		return t.text()
+	}
+	return string(t.operand)
+}
+
+func badNarrow(what string) error {
+	return &zulipapi.Error{Code: "BAD_NARROW", Message: "Invalid narrow operator: " + what, Data: map[string]any{"desc": what}}
+}
+
+// narrow is a list of filters as SQL.
+type narrow struct {
+	args []any // the first is the person
+	// history is whether it looks at all that they may read, and not only at what
+	// they received.
+	history bool
+	// ranges are conditions for a range r, and messages for a message m.
+	ranges, messages []string
+	// nothing is set if they may not read the channel that they ask for.
+	nothing bool
+}
+
+func (n *narrow) arg(value any) string {
+	n.args = append(n.args, value)
+	return "$" + strconv.Itoa(len(n.args))
+}
+
+func (n *narrow) from() string {
+	if n.history {
+		return "readable($1)"
+	}
+	return "received($1)"
+}
+
+// unless turns a condition around. One that is null counts as false.
+func unless(negated bool, condition string) string {
+	if negated {
+		return "NOT coalesce(" + condition + ", false)"
+	}
+	return condition
+}
+
+func (s *Service) narrow(ctx context.Context, tx pgx.Tx, c *zulipapi.Call, terms []term) (*narrow, error) {
+	n := &narrow{args: []any{c.User.ID}}
+	terms, err := followWith(ctx, tx, c.User.ID, terms)
+	if err != nil {
+		return nil, err
+	}
+	person := func(t term) (id int64, err error) {
+		id, ok := t.number()
+		if !ok {
+			id, err = s.People.ByAddress(ctx, tx, c, t.text())
+		} else if err = tx.QueryRow(ctx, "SELECT user_id FROM users WHERE user_id = $1", id).Scan(&id); errors.Is(err, pgx.ErrNoRows) {
+			id, err = 0, nil
+		}
+		if err == nil && id == 0 {
+			err = badNarrow("unknown user " + t.shown())
+		}
+		return id, err
+	}
+	places, channels, direct, onlyReceived := 0, false, false, false
+	for _, t := range terms {
+		rangeIs := func(condition string) { n.ranges = append(n.ranges, unless(t.negated, condition)) }
+		messageIs := func(condition string) { n.messages = append(n.messages, unless(t.negated, condition)) }
+		// No message is in a channel and between people.
+		if !t.negated {
+			switch t.operator {
+			case "channel", "stream", "channels", "streams", "topic":
+				channels = true
+			case "dm", "pm-with", "pm_with", "dm-including", "group-pm-with", "group_pm_with":
+				direct = true
+			}
+		}
+		switch t.operator {
+		case "channel", "stream":
+			id, _ := t.number()
+			var open bool
+			err := tx.QueryRow(ctx, `SELECT c.channel_id, f.can_open FROM channels c JOIN channels_for($1) f USING (channel_id)
+				WHERE CASE WHEN $4 THEN lower(c.name) = lower($3) ELSE c.channel_id = $2 END`, c.User.ID, id, strings.TrimSpace(t.text()), isText(t.operand)).Scan(&id, &open)
+			if errors.Is(err, pgx.ErrNoRows) {
+				return nil, badNarrow("unknown channel " + t.shown())
+			}
+			if err != nil {
+				return nil, err
+			}
+			rangeIs("r.channel_id = " + n.arg(id))
+			if !t.negated {
+				places++
+				n.history = true
+				n.nothing = n.nothing || !open || places > 1
+			}
+		case "channels", "streams":
+			switch t.text() {
+			case "public":
+				rangeIs("r.channel_id IN (SELECT channel_id FROM channels WHERE NOT private)")
+				if !t.negated && c.User.Role != auth.Guest {
+					n.history = true
+				}
+			case "web-public":
+				rangeIs("false") // there are none
+			case "archived":
+				rangeIs("r.channel_id IN (SELECT channel_id FROM channels WHERE archived)")
+			default:
+				return nil, badNarrow("unknown channels operand " + t.text())
+			}
+		case "topic":
+			topic := t.text()
+			if topic == emptyTopic {
+				topic = ""
+			}
+			if !t.negated {
+				n.ranges = append(n.ranges, "r.channel_id IS NOT NULL")
+			}
+			messageIs("lower(m.topic) = lower(" + n.arg(topic) + ")")
+		case "is":
+			switch t.text() {
+			case "resolved":
+				messageIs("starts_with(m.topic, '✔ ')")
+			case "dm", "private":
+				onlyReceived = true
+				channels, direct = channels || t.negated, direct || !t.negated
+				rangeIs("r.conversation_id IS NOT NULL")
+			case "starred", "unread", "mentioned", "alerted", "followed", "muted":
+				return nil, notYet("is:" + t.text())
+			default:
+				return nil, badNarrow("unknown 'is' operand " + t.text())
+			}
+		case "sender":
+			id, err := person(t)
+			if err != nil {
+				return nil, err
+			}
+			messageIs("m.sender_id = " + n.arg(id))
+		case "near":
+		case "id":
+			id, err := strconv.ParseInt(t.shown(), 10, 64)
+			if err != nil || id < 0 {
+				return nil, badNarrow("Invalid message ID")
+			}
+			messageIs("m.message_id = " + n.arg(id))
+		case "dm", "pm-with", "pm_with":
+			ids, addresses, err := readPeople(t.operand)
+			unknown := badNarrow("unknown user in " + t.shown())
+			if err != nil {
+				return nil, unknown
+			}
+			for _, address := range addresses {
+				id, err := s.People.ByAddress(ctx, tx, c, address)
+				if err != nil {
+					return nil, err
+				}
+				ids = append(ids, id)
+			}
+			var all bool
+			if err := tx.QueryRow(ctx, "SELECT NOT EXISTS (SELECT FROM unnest($1::bigint[]) AS id WHERE NOT EXISTS (SELECT FROM users WHERE user_id = id))", ids).Scan(&all); err != nil {
+				return nil, err
+			}
+			if !all {
+				return nil, unknown
+			}
+			if len(ids) == 0 {
+				rangeIs("false")
+				continue
+			}
+			ids = append(ids, c.User.ID)
+			slices.Sort(ids)
+			rangeIs("r.conversation_id = (SELECT conversation_id FROM conversations WHERE people = " + n.arg(slices.Compact(ids)) + ")")
+		case "dm-including", "group-pm-with", "group_pm_with":
+			id, err := person(t)
+			if err != nil {
+				return nil, err
+			}
+			several := ""
+			if t.operator != "dm-including" {
+				several = " AND cardinality(people) > 2"
+			}
+			rangeIs("r.conversation_id IN (SELECT conversation_id FROM conversation_people JOIN conversations USING (conversation_id) WHERE user_id = " + n.arg(id) + several + ")")
+		case "has", "in", "search", "mentions":
+			return nil, notYet(t.operator)
+		default:
+			return nil, badNarrow("unknown operator " + t.operator)
+		}
+		if channels && direct {
+			return nil, badNarrow("No message can be both a channel message and direct message")
+		}
+	}
+	n.history = n.history && !onlyReceived
+	return n, nil
+}
+
+// notYet refuses a filter instead of giving a wrong list. M5, M7 and M8 bring them.
+func notYet(what string) error {
+	return badNarrow("Whisperwell doesn't support " + what + " yet")
+}
+
+// followWith puts the place of a message instead of the one in the filters, so that a
+// link still works after its messages have moved. A message that someone may not read
+// is like one that isn't there.
+func followWith(ctx context.Context, tx pgx.Tx, person int64, terms []term) ([]term, error) {
+	at := slices.IndexFunc(terms, func(t term) bool { return t.operator == "with" })
+	if at < 0 {
+		return terms, nil
+	}
+	with := terms[at]
+	terms = slices.Delete(slices.Clone(terms), at, at+1)
+	if slices.ContainsFunc(terms, func(t term) bool { return t.operator == "with" }) {
+		return nil, &zulipapi.Error{Code: "BAD_NARROW", Message: "Invalid narrow operator combination: Duplicate 'with' operators.", Data: map[string]any{"desc": "Duplicate 'with' operators."}}
+	}
+	wrong := badNarrow("Invalid 'with' operator")
+	id, err := strconv.ParseInt(strings.TrimSpace(with.shown()), 10, 64)
+	if err != nil {
+		return nil, wrong
+	}
+	found, err := access.Readable(ctx, tx, person, []int64{id})
+	if err != nil {
+		return nil, err
+	}
+	is := func(names ...string) func(term) bool {
+		return func(t term) bool { return slices.Contains(names, t.operator) }
+	}
+	if len(found) == 0 {
+		if slices.ContainsFunc(terms, is(peopleOperators...)) || slices.ContainsFunc(terms, is(channelOperators...)) && slices.ContainsFunc(terms, is("topic")) {
+			return terms, nil
+		}
+		return nil, wrong
+	}
+	var channel *int64
+	var topic *string
+	var all []int64
+	err = tx.QueryRow(ctx, "SELECT m.channel_id, m.topic, v.people FROM messages m LEFT JOIN conversations v USING (conversation_id) WHERE m.message_id = $1", id).Scan(&channel, &topic, &all)
+	if err != nil {
+		return nil, err
+	}
+	place := func(operator string, operand any) term {
+		raw, _ := json.Marshal(operand)
+		return term{operator: operator, operand: raw}
+	}
+	terms = slices.DeleteFunc(terms, is(append([]string{"topic"}, append(channelOperators, peopleOperators...)...)...))
+	if channel != nil {
+		return append([]term{place("channel", *channel), place("topic", *topic)}, terms...), nil
+	}
+	return append([]term{place("dm", all)}, terms...), nil
+}
+
+// noEnd is a number that no message reaches.
+const noEnd = "9223372036854775807"
+
+// find returns the numbers of up to limit messages from a number on, without going
+// through the others: the newest of those up to it, or the oldest of those after.
+func (n *narrow) find(ctx context.Context, tx pgx.Tx, down bool, from int64, limit int) ([]int64, error) {
+	args := slices.Clone(n.args)
+	args = append(args, from, limit)
+	bound, order := "m.message_id >= $"+strconv.Itoa(len(args)-1), "ORDER BY m.message_id"
+	if down {
+		bound, order = "m.message_id <= $"+strconv.Itoa(len(args)-1), "ORDER BY m.message_id DESC"
+	}
+	most := "$" + strconv.Itoa(len(args))
+	where := bound
+	for _, condition := range n.messages {
+		where += " AND " + condition
+	}
+	// A range of a channel has two parts: what was sent in it, and what was moved into
+	// it later and is older.
+	pick := func(limit string) string {
+		part := func(condition string) string {
+			return "(SELECT m.message_id FROM messages m WHERE " + condition + " AND " + where + " " + order + " LIMIT " + limit + ")"
+		}
+		return part("m.channel_id = r.channel_id AND m.message_id > r.after AND m.message_id <= coalesce(r.until, "+noEnd+") AND m.arrival <= coalesce(r.until, "+noEnd+")") +
+			" UNION ALL " + part("m.channel_id = r.channel_id AND m.arrival > m.message_id AND m.message_id <= r.after AND m.arrival > r.after AND m.arrival <= coalesce(r.until, "+noEnd+")") +
+			" UNION ALL " + part("m.conversation_id = r.conversation_id") +
+			" " + strings.ReplaceAll(order, "m.message_id", "message_id") + " LIMIT " + limit
+	}
+	// The first of each range, then as many ranges as could be needed, then from those.
+	sql := "WITH mine AS MATERIALIZED (SELECT * FROM " + n.from() + " r" + n.chosen() + `), nearest AS MATERIALIZED (
+			SELECT r.*, m.message_id FROM mine r CROSS JOIN LATERAL (` + pick("1") + ") m " + order + " LIMIT " + most + `
+		) SELECT m.message_id FROM nearest r CROSS JOIN LATERAL (` + pick(most) + ") m " + order + " LIMIT " + most
+	rows, err := tx.Query(ctx, sql, args...)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, pgx.RowTo[int64])
+}
+
+func (n *narrow) chosen() string {
+	if len(n.ranges) == 0 {
+		return ""
+	}
+	return " WHERE " + strings.Join(n.ranges, " AND ")
+}
+
+// among returns those of the messages that the filters find, in their order.
+func (n *narrow) among(ctx context.Context, tx pgx.Tx, ids []int64) ([]int64, error) {
+	args := append(slices.Clone(n.args), ids)
+	where := fmt.Sprintf("m.message_id = ANY($%d)", len(args))
+	for _, condition := range n.messages {
+		where += " AND " + condition
+	}
+	rows, err := tx.Query(ctx, "WITH mine AS MATERIALIZED (SELECT * FROM "+n.from()+" r"+n.chosen()+") SELECT m.message_id FROM messages m WHERE "+where+`
+		AND (EXISTS (SELECT FROM mine r WHERE r.channel_id = m.channel_id AND m.arrival > r.after AND m.arrival <= coalesce(r.until, `+noEnd+`))
+			OR EXISTS (SELECT FROM mine r WHERE r.conversation_id = m.conversation_id))
+		ORDER BY m.message_id`, args...)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, pgx.RowTo[int64])
+}

@@ -1,0 +1,3775 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "name": "Public",
+        "subscribers": "[{{Ada}}]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Public",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Ada",
+      "values": {
+        "content": "Public before",
+        "to": "{{Public}}",
+        "topic": "before",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "automatic_new_visibility_policy": 3,
+        "id": "message Public before",
+        "message_link": "[#Public > before @ 💬](site/#narrow/channel/(Public)-Public/topic/before/near/(Public before))",
+        "message_url": "site/#narrow/channel/(Public)-Public/topic/before/near/(Public before)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Noam",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}, {\"operator\": \"sender\", \"operand\": {{Ada}}}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Public before</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [
+              "read",
+              "historical"
+            ],
+            "id": "message Public before",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "before",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages/{Public before} as Noam",
+      "status": 200,
+      "body": {
+        "message": {
+          "avatar_url": "/user_avatars/(secret).png",
+          "client": "ZulipParity",
+          "content": "<p>Public before</p>",
+          "content_type": "text/html",
+          "display_recipient": "Public",
+          "flags": [
+            "read",
+            "historical"
+          ],
+          "id": "message Public before",
+          "is_me_message": false,
+          "reactions": [],
+          "recipient_id": "conversation in Public",
+          "sender_email": "user(Ada)@site-name",
+          "sender_full_name": "Ada Bello",
+          "sender_id": "person Ada",
+          "sender_realm_str": "realm",
+          "stream_id": "channel Public",
+          "subject": "before",
+          "submessages": [],
+          "timestamp": "time",
+          "topic_links": [],
+          "type": "stream"
+        },
+        "msg": "",
+        "raw_content": "Public before",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/me/{Public}/topics as Noam",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "topics": [
+          {
+            "max_id": "message Public before",
+            "name": "before"
+          }
+        ]
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Gus",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}, {\"operator\": \"sender\", \"operand\": {{Ada}}}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages/{Public before} as Gus",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid message(s)",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/me/{Public}/topics as Gus",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid channel ID",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Ines",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}, {\"operator\": \"sender\", \"operand\": {{Ada}}}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Public before</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [
+              "read",
+              "historical"
+            ],
+            "id": "message Public before",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "before",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages/{Public before} as Ines",
+      "status": 200,
+      "body": {
+        "message": {
+          "avatar_url": "/user_avatars/(secret).png",
+          "client": "ZulipParity",
+          "content": "<p>Public before</p>",
+          "content_type": "text/html",
+          "display_recipient": "Public",
+          "flags": [
+            "read",
+            "historical"
+          ],
+          "id": "message Public before",
+          "is_me_message": false,
+          "reactions": [],
+          "recipient_id": "conversation in Public",
+          "sender_email": "user(Ada)@site-name",
+          "sender_full_name": "Ada Bello",
+          "sender_id": "person Ada",
+          "sender_realm_str": "realm",
+          "stream_id": "channel Public",
+          "subject": "before",
+          "submessages": [],
+          "timestamp": "time",
+          "topic_links": [],
+          "type": "stream"
+        },
+        "msg": "",
+        "raw_content": "Public before",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/me/{Public}/topics as Ines",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "topics": [
+          {
+            "max_id": "message Public before",
+            "name": "before"
+          }
+        ]
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/subscriptions as Ada",
+      "values": {
+        "principals": "[{{Noam}}, {{Gus}}]",
+        "subscriptions": "[{\"name\": \"Public\"}]"
+      },
+      "status": 200,
+      "body": {
+        "already_subscribed": {},
+        "msg": "",
+        "new_subscription_messages_sent": true,
+        "result": "success",
+        "subscribed": {
+          "person Gus": [
+            "Public"
+          ],
+          "person Noam": [
+            "Public"
+          ]
+        }
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Ada",
+      "values": {
+        "content": "Public there",
+        "to": "{{Public}}",
+        "topic": "there",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "automatic_new_visibility_policy": 3,
+        "id": "message Public there",
+        "message_link": "[#Public > there @ 💬](site/#narrow/channel/(Public)-Public/topic/there/near/(Public there))",
+        "message_url": "site/#narrow/channel/(Public)-Public/topic/there/near/(Public there)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Noam",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}, {\"operator\": \"sender\", \"operand\": {{Ada}}}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Public before</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [
+              "read",
+              "historical"
+            ],
+            "id": "message Public before",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "before",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Public there</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message Public there",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "there",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages/{Public before} as Noam",
+      "status": 200,
+      "body": {
+        "message": {
+          "avatar_url": "/user_avatars/(secret).png",
+          "client": "ZulipParity",
+          "content": "<p>Public before</p>",
+          "content_type": "text/html",
+          "display_recipient": "Public",
+          "flags": [
+            "read",
+            "historical"
+          ],
+          "id": "message Public before",
+          "is_me_message": false,
+          "reactions": [],
+          "recipient_id": "conversation in Public",
+          "sender_email": "user(Ada)@site-name",
+          "sender_full_name": "Ada Bello",
+          "sender_id": "person Ada",
+          "sender_realm_str": "realm",
+          "stream_id": "channel Public",
+          "subject": "before",
+          "submessages": [],
+          "timestamp": "time",
+          "topic_links": [],
+          "type": "stream"
+        },
+        "msg": "",
+        "raw_content": "Public before",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/me/{Public}/topics as Noam",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "topics": [
+          {
+            "max_id": "message Public there",
+            "name": "there"
+          },
+          {
+            "max_id": "message Public before",
+            "name": "before"
+          }
+        ]
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Gus",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}, {\"operator\": \"sender\", \"operand\": {{Ada}}}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Public before</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [
+              "read",
+              "historical"
+            ],
+            "id": "message Public before",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "before",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Public there</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message Public there",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "there",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages/{Public before} as Gus",
+      "status": 200,
+      "body": {
+        "message": {
+          "avatar_url": "/user_avatars/(secret).png",
+          "client": "ZulipParity",
+          "content": "<p>Public before</p>",
+          "content_type": "text/html",
+          "display_recipient": "Public",
+          "flags": [
+            "read",
+            "historical"
+          ],
+          "id": "message Public before",
+          "is_me_message": false,
+          "reactions": [],
+          "recipient_id": "conversation in Public",
+          "sender_email": "user(Ada)@site-name",
+          "sender_full_name": "Ada Bello",
+          "sender_id": "person Ada",
+          "sender_realm_str": "realm",
+          "stream_id": "channel Public",
+          "subject": "before",
+          "submessages": [],
+          "timestamp": "time",
+          "topic_links": [],
+          "type": "stream"
+        },
+        "msg": "",
+        "raw_content": "Public before",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/me/{Public}/topics as Gus",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "topics": [
+          {
+            "max_id": "message Public there",
+            "name": "there"
+          },
+          {
+            "max_id": "message Public before",
+            "name": "before"
+          }
+        ]
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Ines",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}, {\"operator\": \"sender\", \"operand\": {{Ada}}}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Public before</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [
+              "read",
+              "historical"
+            ],
+            "id": "message Public before",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "before",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Public there</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [
+              "read",
+              "historical"
+            ],
+            "id": "message Public there",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "there",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages/{Public before} as Ines",
+      "status": 200,
+      "body": {
+        "message": {
+          "avatar_url": "/user_avatars/(secret).png",
+          "client": "ZulipParity",
+          "content": "<p>Public before</p>",
+          "content_type": "text/html",
+          "display_recipient": "Public",
+          "flags": [
+            "read",
+            "historical"
+          ],
+          "id": "message Public before",
+          "is_me_message": false,
+          "reactions": [],
+          "recipient_id": "conversation in Public",
+          "sender_email": "user(Ada)@site-name",
+          "sender_full_name": "Ada Bello",
+          "sender_id": "person Ada",
+          "sender_realm_str": "realm",
+          "stream_id": "channel Public",
+          "subject": "before",
+          "submessages": [],
+          "timestamp": "time",
+          "topic_links": [],
+          "type": "stream"
+        },
+        "msg": "",
+        "raw_content": "Public before",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/me/{Public}/topics as Ines",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "topics": [
+          {
+            "max_id": "message Public there",
+            "name": "there"
+          },
+          {
+            "max_id": "message Public before",
+            "name": "before"
+          }
+        ]
+      }
+    },
+    {
+      "request": "DELETE /api/v1/users/me/subscriptions as Ada",
+      "values": {
+        "principals": "[{{Noam}}, {{Gus}}]",
+        "subscriptions": "[\"Public\"]"
+      },
+      "status": 200,
+      "body": {
+        "messages_sent_to_removed_subscribers": true,
+        "msg": "",
+        "not_removed": [],
+        "removed": [
+          "Public",
+          "Public"
+        ],
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Ada",
+      "values": {
+        "content": "Public away",
+        "to": "{{Public}}",
+        "topic": "away",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "automatic_new_visibility_policy": 3,
+        "id": "message Public away",
+        "message_link": "[#Public > away @ 💬](site/#narrow/channel/(Public)-Public/topic/away/near/(Public away))",
+        "message_url": "site/#narrow/channel/(Public)-Public/topic/away/near/(Public away)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Noam",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}, {\"operator\": \"sender\", \"operand\": {{Ada}}}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Public before</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [
+              "read",
+              "historical"
+            ],
+            "id": "message Public before",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "before",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Public there</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [
+              "read"
+            ],
+            "id": "message Public there",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "there",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Public away</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [
+              "read",
+              "historical"
+            ],
+            "id": "message Public away",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "away",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages/{Public before} as Noam",
+      "status": 200,
+      "body": {
+        "message": {
+          "avatar_url": "/user_avatars/(secret).png",
+          "client": "ZulipParity",
+          "content": "<p>Public before</p>",
+          "content_type": "text/html",
+          "display_recipient": "Public",
+          "flags": [
+            "read",
+            "historical"
+          ],
+          "id": "message Public before",
+          "is_me_message": false,
+          "reactions": [],
+          "recipient_id": "conversation in Public",
+          "sender_email": "user(Ada)@site-name",
+          "sender_full_name": "Ada Bello",
+          "sender_id": "person Ada",
+          "sender_realm_str": "realm",
+          "stream_id": "channel Public",
+          "subject": "before",
+          "submessages": [],
+          "timestamp": "time",
+          "topic_links": [],
+          "type": "stream"
+        },
+        "msg": "",
+        "raw_content": "Public before",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/me/{Public}/topics as Noam",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "topics": [
+          {
+            "max_id": "message Public away",
+            "name": "away"
+          },
+          {
+            "max_id": "message Public there",
+            "name": "there"
+          },
+          {
+            "max_id": "message Public before",
+            "name": "before"
+          }
+        ]
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Gus",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}, {\"operator\": \"sender\", \"operand\": {{Ada}}}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages/{Public before} as Gus",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid message(s)",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/me/{Public}/topics as Gus",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid channel ID",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Ines",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}, {\"operator\": \"sender\", \"operand\": {{Ada}}}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Public before</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [
+              "read",
+              "historical"
+            ],
+            "id": "message Public before",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "before",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Public there</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [
+              "read",
+              "historical"
+            ],
+            "id": "message Public there",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "there",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Public away</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [
+              "read",
+              "historical"
+            ],
+            "id": "message Public away",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "away",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages/{Public before} as Ines",
+      "status": 200,
+      "body": {
+        "message": {
+          "avatar_url": "/user_avatars/(secret).png",
+          "client": "ZulipParity",
+          "content": "<p>Public before</p>",
+          "content_type": "text/html",
+          "display_recipient": "Public",
+          "flags": [
+            "read",
+            "historical"
+          ],
+          "id": "message Public before",
+          "is_me_message": false,
+          "reactions": [],
+          "recipient_id": "conversation in Public",
+          "sender_email": "user(Ada)@site-name",
+          "sender_full_name": "Ada Bello",
+          "sender_id": "person Ada",
+          "sender_realm_str": "realm",
+          "stream_id": "channel Public",
+          "subject": "before",
+          "submessages": [],
+          "timestamp": "time",
+          "topic_links": [],
+          "type": "stream"
+        },
+        "msg": "",
+        "raw_content": "Public before",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/me/{Public}/topics as Ines",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "topics": [
+          {
+            "max_id": "message Public away",
+            "name": "away"
+          },
+          {
+            "max_id": "message Public there",
+            "name": "there"
+          },
+          {
+            "max_id": "message Public before",
+            "name": "before"
+          }
+        ]
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/subscriptions as Ada",
+      "values": {
+        "principals": "[{{Noam}}, {{Gus}}]",
+        "subscriptions": "[{\"name\": \"Public\"}]"
+      },
+      "status": 200,
+      "body": {
+        "already_subscribed": {},
+        "msg": "",
+        "new_subscription_messages_sent": true,
+        "result": "success",
+        "subscribed": {
+          "person Gus": [
+            "Public"
+          ],
+          "person Noam": [
+            "Public"
+          ]
+        }
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Ada",
+      "values": {
+        "content": "Public back",
+        "to": "{{Public}}",
+        "topic": "back",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "automatic_new_visibility_policy": 3,
+        "id": "message Public back",
+        "message_link": "[#Public > back @ 💬](site/#narrow/channel/(Public)-Public/topic/back/near/(Public back))",
+        "message_url": "site/#narrow/channel/(Public)-Public/topic/back/near/(Public back)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Noam",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}, {\"operator\": \"sender\", \"operand\": {{Ada}}}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Public before</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [
+              "read",
+              "historical"
+            ],
+            "id": "message Public before",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "before",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Public there</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [
+              "read"
+            ],
+            "id": "message Public there",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "there",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Public away</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [
+              "read",
+              "historical"
+            ],
+            "id": "message Public away",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "away",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Public back</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message Public back",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "back",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages/{Public before} as Noam",
+      "status": 200,
+      "body": {
+        "message": {
+          "avatar_url": "/user_avatars/(secret).png",
+          "client": "ZulipParity",
+          "content": "<p>Public before</p>",
+          "content_type": "text/html",
+          "display_recipient": "Public",
+          "flags": [
+            "read",
+            "historical"
+          ],
+          "id": "message Public before",
+          "is_me_message": false,
+          "reactions": [],
+          "recipient_id": "conversation in Public",
+          "sender_email": "user(Ada)@site-name",
+          "sender_full_name": "Ada Bello",
+          "sender_id": "person Ada",
+          "sender_realm_str": "realm",
+          "stream_id": "channel Public",
+          "subject": "before",
+          "submessages": [],
+          "timestamp": "time",
+          "topic_links": [],
+          "type": "stream"
+        },
+        "msg": "",
+        "raw_content": "Public before",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/me/{Public}/topics as Noam",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "topics": [
+          {
+            "max_id": "message Public back",
+            "name": "back"
+          },
+          {
+            "max_id": "message Public away",
+            "name": "away"
+          },
+          {
+            "max_id": "message Public there",
+            "name": "there"
+          },
+          {
+            "max_id": "message Public before",
+            "name": "before"
+          }
+        ]
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Gus",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}, {\"operator\": \"sender\", \"operand\": {{Ada}}}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Public before</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [
+              "read",
+              "historical"
+            ],
+            "id": "message Public before",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "before",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Public there</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [
+              "read"
+            ],
+            "id": "message Public there",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "there",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Public away</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [
+              "read",
+              "historical"
+            ],
+            "id": "message Public away",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "away",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Public back</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message Public back",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "back",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages/{Public before} as Gus",
+      "status": 200,
+      "body": {
+        "message": {
+          "avatar_url": "/user_avatars/(secret).png",
+          "client": "ZulipParity",
+          "content": "<p>Public before</p>",
+          "content_type": "text/html",
+          "display_recipient": "Public",
+          "flags": [
+            "read",
+            "historical"
+          ],
+          "id": "message Public before",
+          "is_me_message": false,
+          "reactions": [],
+          "recipient_id": "conversation in Public",
+          "sender_email": "user(Ada)@site-name",
+          "sender_full_name": "Ada Bello",
+          "sender_id": "person Ada",
+          "sender_realm_str": "realm",
+          "stream_id": "channel Public",
+          "subject": "before",
+          "submessages": [],
+          "timestamp": "time",
+          "topic_links": [],
+          "type": "stream"
+        },
+        "msg": "",
+        "raw_content": "Public before",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/me/{Public}/topics as Gus",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "topics": [
+          {
+            "max_id": "message Public back",
+            "name": "back"
+          },
+          {
+            "max_id": "message Public away",
+            "name": "away"
+          },
+          {
+            "max_id": "message Public there",
+            "name": "there"
+          },
+          {
+            "max_id": "message Public before",
+            "name": "before"
+          }
+        ]
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Ines",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}}, {\"operator\": \"sender\", \"operand\": {{Ada}}}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Public before</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [
+              "read",
+              "historical"
+            ],
+            "id": "message Public before",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "before",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Public there</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [
+              "read",
+              "historical"
+            ],
+            "id": "message Public there",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "there",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Public away</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [
+              "read",
+              "historical"
+            ],
+            "id": "message Public away",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "away",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Public back</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [
+              "read",
+              "historical"
+            ],
+            "id": "message Public back",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "back",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages/{Public before} as Ines",
+      "status": 200,
+      "body": {
+        "message": {
+          "avatar_url": "/user_avatars/(secret).png",
+          "client": "ZulipParity",
+          "content": "<p>Public before</p>",
+          "content_type": "text/html",
+          "display_recipient": "Public",
+          "flags": [
+            "read",
+            "historical"
+          ],
+          "id": "message Public before",
+          "is_me_message": false,
+          "reactions": [],
+          "recipient_id": "conversation in Public",
+          "sender_email": "user(Ada)@site-name",
+          "sender_full_name": "Ada Bello",
+          "sender_id": "person Ada",
+          "sender_realm_str": "realm",
+          "stream_id": "channel Public",
+          "subject": "before",
+          "submessages": [],
+          "timestamp": "time",
+          "topic_links": [],
+          "type": "stream"
+        },
+        "msg": "",
+        "raw_content": "Public before",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/me/{Public}/topics as Ines",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "topics": [
+          {
+            "max_id": "message Public back",
+            "name": "back"
+          },
+          {
+            "max_id": "message Public away",
+            "name": "away"
+          },
+          {
+            "max_id": "message Public there",
+            "name": "there"
+          },
+          {
+            "max_id": "message Public before",
+            "name": "before"
+          }
+        ]
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Noam",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"sender\", \"operand\": {{Ada}}}, {\"operator\": \"is\", \"operand\": \"dm\", \"negated\": true}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Public there</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [
+              "read"
+            ],
+            "id": "message Public there",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "there",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Public back</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message Public back",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "back",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "history_public_to_subscribers": "true",
+        "invite_only": "true",
+        "name": "Shared",
+        "subscribers": "[{{Ada}}]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Shared",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Ada",
+      "values": {
+        "content": "Shared before",
+        "to": "{{Shared}}",
+        "topic": "before",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "automatic_new_visibility_policy": 3,
+        "id": "message Shared before",
+        "message_link": "[#Shared > before @ 💬](site/#narrow/channel/(Shared)-Shared/topic/before/near/(Shared before))",
+        "message_url": "site/#narrow/channel/(Shared)-Shared/topic/before/near/(Shared before)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Noam",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Shared}}}, {\"operator\": \"sender\", \"operand\": {{Ada}}}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages/{Shared before} as Noam",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid message(s)",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/me/{Shared}/topics as Noam",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid channel ID",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Gus",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Shared}}}, {\"operator\": \"sender\", \"operand\": {{Ada}}}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages/{Shared before} as Gus",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid message(s)",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/me/{Shared}/topics as Gus",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid channel ID",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Ines",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Shared}}}, {\"operator\": \"sender\", \"operand\": {{Ada}}}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages/{Shared before} as Ines",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid message(s)",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/me/{Shared}/topics as Ines",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid channel ID",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/subscriptions as Ada",
+      "values": {
+        "principals": "[{{Noam}}, {{Gus}}]",
+        "subscriptions": "[{\"name\": \"Shared\"}]"
+      },
+      "status": 200,
+      "body": {
+        "already_subscribed": {},
+        "msg": "",
+        "new_subscription_messages_sent": true,
+        "result": "success",
+        "subscribed": {
+          "person Gus": [
+            "Shared"
+          ],
+          "person Noam": [
+            "Shared"
+          ]
+        }
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Ada",
+      "values": {
+        "content": "Shared there",
+        "to": "{{Shared}}",
+        "topic": "there",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "automatic_new_visibility_policy": 3,
+        "id": "message Shared there",
+        "message_link": "[#Shared > there @ 💬](site/#narrow/channel/(Shared)-Shared/topic/there/near/(Shared there))",
+        "message_url": "site/#narrow/channel/(Shared)-Shared/topic/there/near/(Shared there)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Noam",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Shared}}}, {\"operator\": \"sender\", \"operand\": {{Ada}}}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Shared before</p>",
+            "content_type": "text/html",
+            "display_recipient": "Shared",
+            "flags": [
+              "read",
+              "historical"
+            ],
+            "id": "message Shared before",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Shared",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Shared",
+            "subject": "before",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Shared there</p>",
+            "content_type": "text/html",
+            "display_recipient": "Shared",
+            "flags": [],
+            "id": "message Shared there",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Shared",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Shared",
+            "subject": "there",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages/{Shared before} as Noam",
+      "status": 200,
+      "body": {
+        "message": {
+          "avatar_url": "/user_avatars/(secret).png",
+          "client": "ZulipParity",
+          "content": "<p>Shared before</p>",
+          "content_type": "text/html",
+          "display_recipient": "Shared",
+          "flags": [
+            "read",
+            "historical"
+          ],
+          "id": "message Shared before",
+          "is_me_message": false,
+          "reactions": [],
+          "recipient_id": "conversation in Shared",
+          "sender_email": "user(Ada)@site-name",
+          "sender_full_name": "Ada Bello",
+          "sender_id": "person Ada",
+          "sender_realm_str": "realm",
+          "stream_id": "channel Shared",
+          "subject": "before",
+          "submessages": [],
+          "timestamp": "time",
+          "topic_links": [],
+          "type": "stream"
+        },
+        "msg": "",
+        "raw_content": "Shared before",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/me/{Shared}/topics as Noam",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "topics": [
+          {
+            "max_id": "message Shared there",
+            "name": "there"
+          },
+          {
+            "max_id": "message Shared before",
+            "name": "before"
+          }
+        ]
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Gus",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Shared}}}, {\"operator\": \"sender\", \"operand\": {{Ada}}}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Shared before</p>",
+            "content_type": "text/html",
+            "display_recipient": "Shared",
+            "flags": [
+              "read",
+              "historical"
+            ],
+            "id": "message Shared before",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Shared",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Shared",
+            "subject": "before",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Shared there</p>",
+            "content_type": "text/html",
+            "display_recipient": "Shared",
+            "flags": [],
+            "id": "message Shared there",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Shared",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Shared",
+            "subject": "there",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages/{Shared before} as Gus",
+      "status": 200,
+      "body": {
+        "message": {
+          "avatar_url": "/user_avatars/(secret).png",
+          "client": "ZulipParity",
+          "content": "<p>Shared before</p>",
+          "content_type": "text/html",
+          "display_recipient": "Shared",
+          "flags": [
+            "read",
+            "historical"
+          ],
+          "id": "message Shared before",
+          "is_me_message": false,
+          "reactions": [],
+          "recipient_id": "conversation in Shared",
+          "sender_email": "user(Ada)@site-name",
+          "sender_full_name": "Ada Bello",
+          "sender_id": "person Ada",
+          "sender_realm_str": "realm",
+          "stream_id": "channel Shared",
+          "subject": "before",
+          "submessages": [],
+          "timestamp": "time",
+          "topic_links": [],
+          "type": "stream"
+        },
+        "msg": "",
+        "raw_content": "Shared before",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/me/{Shared}/topics as Gus",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "topics": [
+          {
+            "max_id": "message Shared there",
+            "name": "there"
+          },
+          {
+            "max_id": "message Shared before",
+            "name": "before"
+          }
+        ]
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Ines",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Shared}}}, {\"operator\": \"sender\", \"operand\": {{Ada}}}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages/{Shared before} as Ines",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid message(s)",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/me/{Shared}/topics as Ines",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid channel ID",
+        "result": "error"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/users/me/subscriptions as Ada",
+      "values": {
+        "principals": "[{{Noam}}, {{Gus}}]",
+        "subscriptions": "[\"Shared\"]"
+      },
+      "status": 200,
+      "body": {
+        "messages_sent_to_removed_subscribers": true,
+        "msg": "",
+        "not_removed": [],
+        "removed": [
+          "Shared",
+          "Shared"
+        ],
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Ada",
+      "values": {
+        "content": "Shared away",
+        "to": "{{Shared}}",
+        "topic": "away",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "automatic_new_visibility_policy": 3,
+        "id": "message Shared away",
+        "message_link": "[#Shared > away @ 💬](site/#narrow/channel/(Shared)-Shared/topic/away/near/(Shared away))",
+        "message_url": "site/#narrow/channel/(Shared)-Shared/topic/away/near/(Shared away)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Noam",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Shared}}}, {\"operator\": \"sender\", \"operand\": {{Ada}}}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages/{Shared before} as Noam",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid message(s)",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/me/{Shared}/topics as Noam",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid channel ID",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Gus",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Shared}}}, {\"operator\": \"sender\", \"operand\": {{Ada}}}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages/{Shared before} as Gus",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid message(s)",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/me/{Shared}/topics as Gus",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid channel ID",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Ines",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Shared}}}, {\"operator\": \"sender\", \"operand\": {{Ada}}}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages/{Shared before} as Ines",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid message(s)",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/me/{Shared}/topics as Ines",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid channel ID",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/subscriptions as Ada",
+      "values": {
+        "principals": "[{{Noam}}, {{Gus}}]",
+        "subscriptions": "[{\"name\": \"Shared\"}]"
+      },
+      "status": 200,
+      "body": {
+        "already_subscribed": {},
+        "msg": "",
+        "new_subscription_messages_sent": true,
+        "result": "success",
+        "subscribed": {
+          "person Gus": [
+            "Shared"
+          ],
+          "person Noam": [
+            "Shared"
+          ]
+        }
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Ada",
+      "values": {
+        "content": "Shared back",
+        "to": "{{Shared}}",
+        "topic": "back",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "automatic_new_visibility_policy": 3,
+        "id": "message Shared back",
+        "message_link": "[#Shared > back @ 💬](site/#narrow/channel/(Shared)-Shared/topic/back/near/(Shared back))",
+        "message_url": "site/#narrow/channel/(Shared)-Shared/topic/back/near/(Shared back)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Noam",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Shared}}}, {\"operator\": \"sender\", \"operand\": {{Ada}}}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Shared before</p>",
+            "content_type": "text/html",
+            "display_recipient": "Shared",
+            "flags": [
+              "read",
+              "historical"
+            ],
+            "id": "message Shared before",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Shared",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Shared",
+            "subject": "before",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Shared there</p>",
+            "content_type": "text/html",
+            "display_recipient": "Shared",
+            "flags": [
+              "read"
+            ],
+            "id": "message Shared there",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Shared",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Shared",
+            "subject": "there",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Shared away</p>",
+            "content_type": "text/html",
+            "display_recipient": "Shared",
+            "flags": [
+              "read",
+              "historical"
+            ],
+            "id": "message Shared away",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Shared",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Shared",
+            "subject": "away",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Shared back</p>",
+            "content_type": "text/html",
+            "display_recipient": "Shared",
+            "flags": [],
+            "id": "message Shared back",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Shared",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Shared",
+            "subject": "back",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages/{Shared before} as Noam",
+      "status": 200,
+      "body": {
+        "message": {
+          "avatar_url": "/user_avatars/(secret).png",
+          "client": "ZulipParity",
+          "content": "<p>Shared before</p>",
+          "content_type": "text/html",
+          "display_recipient": "Shared",
+          "flags": [
+            "read",
+            "historical"
+          ],
+          "id": "message Shared before",
+          "is_me_message": false,
+          "reactions": [],
+          "recipient_id": "conversation in Shared",
+          "sender_email": "user(Ada)@site-name",
+          "sender_full_name": "Ada Bello",
+          "sender_id": "person Ada",
+          "sender_realm_str": "realm",
+          "stream_id": "channel Shared",
+          "subject": "before",
+          "submessages": [],
+          "timestamp": "time",
+          "topic_links": [],
+          "type": "stream"
+        },
+        "msg": "",
+        "raw_content": "Shared before",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/me/{Shared}/topics as Noam",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "topics": [
+          {
+            "max_id": "message Shared back",
+            "name": "back"
+          },
+          {
+            "max_id": "message Shared away",
+            "name": "away"
+          },
+          {
+            "max_id": "message Shared there",
+            "name": "there"
+          },
+          {
+            "max_id": "message Shared before",
+            "name": "before"
+          }
+        ]
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Gus",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Shared}}}, {\"operator\": \"sender\", \"operand\": {{Ada}}}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Shared before</p>",
+            "content_type": "text/html",
+            "display_recipient": "Shared",
+            "flags": [
+              "read",
+              "historical"
+            ],
+            "id": "message Shared before",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Shared",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Shared",
+            "subject": "before",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Shared there</p>",
+            "content_type": "text/html",
+            "display_recipient": "Shared",
+            "flags": [
+              "read"
+            ],
+            "id": "message Shared there",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Shared",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Shared",
+            "subject": "there",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Shared away</p>",
+            "content_type": "text/html",
+            "display_recipient": "Shared",
+            "flags": [
+              "read",
+              "historical"
+            ],
+            "id": "message Shared away",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Shared",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Shared",
+            "subject": "away",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Shared back</p>",
+            "content_type": "text/html",
+            "display_recipient": "Shared",
+            "flags": [],
+            "id": "message Shared back",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Shared",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Shared",
+            "subject": "back",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages/{Shared before} as Gus",
+      "status": 200,
+      "body": {
+        "message": {
+          "avatar_url": "/user_avatars/(secret).png",
+          "client": "ZulipParity",
+          "content": "<p>Shared before</p>",
+          "content_type": "text/html",
+          "display_recipient": "Shared",
+          "flags": [
+            "read",
+            "historical"
+          ],
+          "id": "message Shared before",
+          "is_me_message": false,
+          "reactions": [],
+          "recipient_id": "conversation in Shared",
+          "sender_email": "user(Ada)@site-name",
+          "sender_full_name": "Ada Bello",
+          "sender_id": "person Ada",
+          "sender_realm_str": "realm",
+          "stream_id": "channel Shared",
+          "subject": "before",
+          "submessages": [],
+          "timestamp": "time",
+          "topic_links": [],
+          "type": "stream"
+        },
+        "msg": "",
+        "raw_content": "Shared before",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/me/{Shared}/topics as Gus",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "topics": [
+          {
+            "max_id": "message Shared back",
+            "name": "back"
+          },
+          {
+            "max_id": "message Shared away",
+            "name": "away"
+          },
+          {
+            "max_id": "message Shared there",
+            "name": "there"
+          },
+          {
+            "max_id": "message Shared before",
+            "name": "before"
+          }
+        ]
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Ines",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Shared}}}, {\"operator\": \"sender\", \"operand\": {{Ada}}}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages/{Shared before} as Ines",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid message(s)",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/me/{Shared}/topics as Ines",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid channel ID",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Noam",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"sender\", \"operand\": {{Ada}}}, {\"operator\": \"is\", \"operand\": \"dm\", \"negated\": true}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Public there</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [
+              "read"
+            ],
+            "id": "message Public there",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "there",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Public back</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message Public back",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "back",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Shared there</p>",
+            "content_type": "text/html",
+            "display_recipient": "Shared",
+            "flags": [
+              "read"
+            ],
+            "id": "message Shared there",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Shared",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Shared",
+            "subject": "there",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Shared back</p>",
+            "content_type": "text/html",
+            "display_recipient": "Shared",
+            "flags": [],
+            "id": "message Shared back",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Shared",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Shared",
+            "subject": "back",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "history_public_to_subscribers": "false",
+        "invite_only": "true",
+        "name": "Protected",
+        "subscribers": "[{{Ada}}]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Protected",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Ada",
+      "values": {
+        "content": "Protected before",
+        "to": "{{Protected}}",
+        "topic": "before",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "automatic_new_visibility_policy": 3,
+        "id": "message Protected before",
+        "message_link": "[#Protected > before @ 💬](site/#narrow/channel/(Protected)-Protected/topic/before/near/(Protected before))",
+        "message_url": "site/#narrow/channel/(Protected)-Protected/topic/before/near/(Protected before)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Noam",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Protected}}}, {\"operator\": \"sender\", \"operand\": {{Ada}}}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages/{Protected before} as Noam",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid message(s)",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/me/{Protected}/topics as Noam",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid channel ID",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Gus",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Protected}}}, {\"operator\": \"sender\", \"operand\": {{Ada}}}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages/{Protected before} as Gus",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid message(s)",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/me/{Protected}/topics as Gus",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid channel ID",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Ines",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Protected}}}, {\"operator\": \"sender\", \"operand\": {{Ada}}}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages/{Protected before} as Ines",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid message(s)",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/me/{Protected}/topics as Ines",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid channel ID",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/subscriptions as Ada",
+      "values": {
+        "principals": "[{{Noam}}, {{Gus}}]",
+        "subscriptions": "[{\"name\": \"Protected\"}]"
+      },
+      "status": 200,
+      "body": {
+        "already_subscribed": {},
+        "msg": "",
+        "new_subscription_messages_sent": true,
+        "result": "success",
+        "subscribed": {
+          "person Gus": [
+            "Protected"
+          ],
+          "person Noam": [
+            "Protected"
+          ]
+        }
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Ada",
+      "values": {
+        "content": "Protected there",
+        "to": "{{Protected}}",
+        "topic": "there",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "automatic_new_visibility_policy": 3,
+        "id": "message Protected there",
+        "message_link": "[#Protected > there @ 💬](site/#narrow/channel/(Protected)-Protected/topic/there/near/(Protected there))",
+        "message_url": "site/#narrow/channel/(Protected)-Protected/topic/there/near/(Protected there)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Noam",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Protected}}}, {\"operator\": \"sender\", \"operand\": {{Ada}}}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Protected there</p>",
+            "content_type": "text/html",
+            "display_recipient": "Protected",
+            "flags": [],
+            "id": "message Protected there",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Protected",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Protected",
+            "subject": "there",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages/{Protected before} as Noam",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid message(s)",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/me/{Protected}/topics as Noam",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "topics": [
+          {
+            "max_id": "message Protected there",
+            "name": "there"
+          }
+        ]
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Gus",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Protected}}}, {\"operator\": \"sender\", \"operand\": {{Ada}}}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Protected there</p>",
+            "content_type": "text/html",
+            "display_recipient": "Protected",
+            "flags": [],
+            "id": "message Protected there",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Protected",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Protected",
+            "subject": "there",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages/{Protected before} as Gus",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid message(s)",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/me/{Protected}/topics as Gus",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "topics": [
+          {
+            "max_id": "message Protected there",
+            "name": "there"
+          }
+        ]
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Ines",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Protected}}}, {\"operator\": \"sender\", \"operand\": {{Ada}}}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages/{Protected before} as Ines",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid message(s)",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/me/{Protected}/topics as Ines",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid channel ID",
+        "result": "error"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/users/me/subscriptions as Ada",
+      "values": {
+        "principals": "[{{Noam}}, {{Gus}}]",
+        "subscriptions": "[\"Protected\"]"
+      },
+      "status": 200,
+      "body": {
+        "messages_sent_to_removed_subscribers": true,
+        "msg": "",
+        "not_removed": [],
+        "removed": [
+          "Protected",
+          "Protected"
+        ],
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Ada",
+      "values": {
+        "content": "Protected away",
+        "to": "{{Protected}}",
+        "topic": "away",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "automatic_new_visibility_policy": 3,
+        "id": "message Protected away",
+        "message_link": "[#Protected > away @ 💬](site/#narrow/channel/(Protected)-Protected/topic/away/near/(Protected away))",
+        "message_url": "site/#narrow/channel/(Protected)-Protected/topic/away/near/(Protected away)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Noam",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Protected}}}, {\"operator\": \"sender\", \"operand\": {{Ada}}}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages/{Protected before} as Noam",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid message(s)",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/me/{Protected}/topics as Noam",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid channel ID",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Gus",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Protected}}}, {\"operator\": \"sender\", \"operand\": {{Ada}}}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages/{Protected before} as Gus",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid message(s)",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/me/{Protected}/topics as Gus",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid channel ID",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Ines",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Protected}}}, {\"operator\": \"sender\", \"operand\": {{Ada}}}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages/{Protected before} as Ines",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid message(s)",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/me/{Protected}/topics as Ines",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid channel ID",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/subscriptions as Ada",
+      "values": {
+        "principals": "[{{Noam}}, {{Gus}}]",
+        "subscriptions": "[{\"name\": \"Protected\"}]"
+      },
+      "status": 200,
+      "body": {
+        "already_subscribed": {},
+        "msg": "",
+        "new_subscription_messages_sent": true,
+        "result": "success",
+        "subscribed": {
+          "person Gus": [
+            "Protected"
+          ],
+          "person Noam": [
+            "Protected"
+          ]
+        }
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Ada",
+      "values": {
+        "content": "Protected back",
+        "to": "{{Protected}}",
+        "topic": "back",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "automatic_new_visibility_policy": 3,
+        "id": "message Protected back",
+        "message_link": "[#Protected > back @ 💬](site/#narrow/channel/(Protected)-Protected/topic/back/near/(Protected back))",
+        "message_url": "site/#narrow/channel/(Protected)-Protected/topic/back/near/(Protected back)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Noam",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Protected}}}, {\"operator\": \"sender\", \"operand\": {{Ada}}}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Protected there</p>",
+            "content_type": "text/html",
+            "display_recipient": "Protected",
+            "flags": [
+              "read"
+            ],
+            "id": "message Protected there",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Protected",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Protected",
+            "subject": "there",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Protected back</p>",
+            "content_type": "text/html",
+            "display_recipient": "Protected",
+            "flags": [],
+            "id": "message Protected back",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Protected",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Protected",
+            "subject": "back",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages/{Protected before} as Noam",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid message(s)",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/me/{Protected}/topics as Noam",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "topics": [
+          {
+            "max_id": "message Protected back",
+            "name": "back"
+          },
+          {
+            "max_id": "message Protected there",
+            "name": "there"
+          }
+        ]
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Gus",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Protected}}}, {\"operator\": \"sender\", \"operand\": {{Ada}}}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Protected there</p>",
+            "content_type": "text/html",
+            "display_recipient": "Protected",
+            "flags": [
+              "read"
+            ],
+            "id": "message Protected there",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Protected",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Protected",
+            "subject": "there",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Protected back</p>",
+            "content_type": "text/html",
+            "display_recipient": "Protected",
+            "flags": [],
+            "id": "message Protected back",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Protected",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Protected",
+            "subject": "back",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages/{Protected before} as Gus",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid message(s)",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/me/{Protected}/topics as Gus",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "topics": [
+          {
+            "max_id": "message Protected back",
+            "name": "back"
+          },
+          {
+            "max_id": "message Protected there",
+            "name": "there"
+          }
+        ]
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Ines",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Protected}}}, {\"operator\": \"sender\", \"operand\": {{Ada}}}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages/{Protected before} as Ines",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid message(s)",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/me/{Protected}/topics as Ines",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid channel ID",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Noam",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"sender\", \"operand\": {{Ada}}}, {\"operator\": \"is\", \"operand\": \"dm\", \"negated\": true}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Public there</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [
+              "read"
+            ],
+            "id": "message Public there",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "there",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Public back</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message Public back",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "back",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Shared there</p>",
+            "content_type": "text/html",
+            "display_recipient": "Shared",
+            "flags": [
+              "read"
+            ],
+            "id": "message Shared there",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Shared",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Shared",
+            "subject": "there",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Shared back</p>",
+            "content_type": "text/html",
+            "display_recipient": "Shared",
+            "flags": [],
+            "id": "message Shared back",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Shared",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Shared",
+            "subject": "back",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Protected there</p>",
+            "content_type": "text/html",
+            "display_recipient": "Protected",
+            "flags": [
+              "read"
+            ],
+            "id": "message Protected there",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Protected",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Protected",
+            "subject": "there",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Protected back</p>",
+            "content_type": "text/html",
+            "display_recipient": "Protected",
+            "flags": [],
+            "id": "message Protected back",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Protected",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Protected",
+            "subject": "back",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    }
+  ]
+}

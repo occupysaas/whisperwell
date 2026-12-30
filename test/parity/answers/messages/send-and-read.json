@@ -1,0 +1,1202 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/channels/create as Mei",
+      "values": {
+        "name": "Tea & cake",
+        "subscribers": "[{{Mei}}, {{Gus}}]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Tea & cake",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": "plain",
+        "to": "{{Tea & cake}}",
+        "topic": " Lunch [1] ",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "automatic_new_visibility_policy": 3,
+        "id": "message plain",
+        "message_link": "[#Tea &amp; cake > Lunch &#91;1&#93; @ 💬](site/#narrow/channel/(Tea & cake)-Tea-.26-cake/topic/Lunch.20.5B1.5D/near/(plain))",
+        "message_url": "site/#narrow/channel/(Tea & cake)-Tea-.26-cake/topic/Lunch.20.5B1.5D/near/(plain)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages/{plain} as Mei",
+      "status": 200,
+      "body": {
+        "message": {
+          "avatar_url": "/user_avatars/(secret).png",
+          "client": "ZulipParity",
+          "content": "<p>plain</p>",
+          "content_type": "text/html",
+          "display_recipient": "Tea & cake",
+          "flags": [],
+          "id": "message plain",
+          "is_me_message": false,
+          "reactions": [],
+          "recipient_id": "conversation in Tea & cake",
+          "sender_email": "user(Mei)@site-name",
+          "sender_full_name": "Mei Tanaka",
+          "sender_id": "person Mei",
+          "sender_realm_str": "realm",
+          "stream_id": "channel Tea & cake",
+          "subject": "Lunch [1]",
+          "submessages": [],
+          "timestamp": "time",
+          "topic_links": [],
+          "type": "stream"
+        },
+        "msg": "",
+        "raw_content": "plain",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages/{plain} as Noam",
+      "status": 200,
+      "body": {
+        "message": {
+          "avatar_url": "/user_avatars/(secret).png",
+          "client": "ZulipParity",
+          "content": "<p>plain</p>",
+          "content_type": "text/html",
+          "display_recipient": "Tea & cake",
+          "flags": [
+            "read",
+            "historical"
+          ],
+          "id": "message plain",
+          "is_me_message": false,
+          "reactions": [],
+          "recipient_id": "conversation in Tea & cake",
+          "sender_email": "user(Mei)@site-name",
+          "sender_full_name": "Mei Tanaka",
+          "sender_id": "person Mei",
+          "sender_realm_str": "realm",
+          "stream_id": "channel Tea & cake",
+          "subject": "Lunch [1]",
+          "submessages": [],
+          "timestamp": "time",
+          "topic_links": [],
+          "type": "stream"
+        },
+        "msg": "",
+        "raw_content": "plain",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages/{plain} as Mei",
+      "values": {
+        "apply_markdown": "false"
+      },
+      "status": 200,
+      "body": {
+        "message": {
+          "avatar_url": "/user_avatars/(secret).png",
+          "client": "ZulipParity",
+          "content": "plain",
+          "content_type": "text/x-markdown",
+          "display_recipient": "Tea & cake",
+          "flags": [],
+          "id": "message plain",
+          "is_me_message": false,
+          "reactions": [],
+          "recipient_id": "conversation in Tea & cake",
+          "sender_email": "user(Mei)@site-name",
+          "sender_full_name": "Mei Tanaka",
+          "sender_id": "person Mei",
+          "sender_realm_str": "realm",
+          "stream_id": "channel Tea & cake",
+          "subject": "Lunch [1]",
+          "submessages": [],
+          "timestamp": "time",
+          "topic_links": [],
+          "type": "stream"
+        },
+        "msg": "",
+        "raw_content": "plain",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Gus",
+      "values": {
+        "content": "no topic",
+        "to": "{{Tea & cake}}",
+        "topic": "",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "automatic_new_visibility_policy": 3,
+        "id": "message no topic",
+        "message_link": "[#Tea &amp; cake > general chat @ 💬](site/#narrow/channel/(Tea & cake)-Tea-.26-cake/topic//near/(no topic))",
+        "message_url": "site/#narrow/channel/(Tea & cake)-Tea-.26-cake/topic//near/(no topic)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages/{no topic} as Mei",
+      "status": 200,
+      "body": {
+        "message": {
+          "avatar_url": "/user_avatars/(secret).png",
+          "client": "ZulipParity",
+          "content": "<p>no topic</p>",
+          "content_type": "text/html",
+          "display_recipient": "Tea & cake",
+          "flags": [],
+          "id": "message no topic",
+          "is_me_message": false,
+          "reactions": [],
+          "recipient_id": "conversation in Tea & cake",
+          "sender_email": "user(Gus)@site-name",
+          "sender_full_name": "Gus Okafor",
+          "sender_id": "person Gus",
+          "sender_realm_str": "realm",
+          "stream_id": "channel Tea & cake",
+          "subject": "general chat",
+          "submessages": [],
+          "timestamp": "time",
+          "topic_links": [],
+          "type": "stream"
+        },
+        "msg": "",
+        "raw_content": "no topic",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages/{no topic} as Mei",
+      "values": {
+        "allow_empty_topic_name": "true"
+      },
+      "status": 200,
+      "body": {
+        "message": {
+          "avatar_url": "/user_avatars/(secret).png",
+          "client": "ZulipParity",
+          "content": "<p>no topic</p>",
+          "content_type": "text/html",
+          "display_recipient": "Tea & cake",
+          "flags": [],
+          "id": "message no topic",
+          "is_me_message": false,
+          "reactions": [],
+          "recipient_id": "conversation in Tea & cake",
+          "sender_email": "user(Gus)@site-name",
+          "sender_full_name": "Gus Okafor",
+          "sender_id": "person Gus",
+          "sender_realm_str": "realm",
+          "stream_id": "channel Tea & cake",
+          "subject": "",
+          "submessages": [],
+          "timestamp": "time",
+          "topic_links": [],
+          "type": "stream"
+        },
+        "msg": "",
+        "raw_content": "no topic",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": "old",
+        "to": "tea & CAKE",
+        "topic": "(no topic)",
+        "type": "stream"
+      },
+      "status": 200,
+      "body": {
+        "id": "message old",
+        "message_link": "[#Tea &amp; cake > general chat @ 💬](site/#narrow/channel/(Tea & cake)-Tea-.26-cake/topic//near/(old))",
+        "message_url": "site/#narrow/channel/(Tea & cake)-Tea-.26-cake/topic//near/(old)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": "older",
+        "to": "[\"Tea & cake\"]",
+        "topic": "general chat",
+        "type": "stream"
+      },
+      "status": 200,
+      "body": {
+        "id": "message older",
+        "message_link": "[#Tea &amp; cake > general chat @ 💬](site/#narrow/channel/(Tea & cake)-Tea-.26-cake/topic//near/(older))",
+        "message_url": "site/#narrow/channel/(Tea & cake)-Tea-.26-cake/topic//near/(older)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": "\n long topic \n",
+        "to": "Tea & cake",
+        "topic": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "automatic_new_visibility_policy": 3,
+        "id": "message long",
+        "message_link": "[#Tea &amp; cake > ééééééééééééééééééééééééééééééééééééééééééééééééééééééééé... @ 💬](site/#narrow/channel/(Tea & cake)-Tea-.26-cake/topic/.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.2E.2E.2E/near/(long))",
+        "message_url": "site/#narrow/channel/(Tea & cake)-Tea-.26-cake/topic/.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.C3.A9.2E.2E.2E/near/(long)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages/{long} as Mei",
+      "status": 200,
+      "body": {
+        "message": {
+          "avatar_url": "/user_avatars/(secret).png",
+          "client": "ZulipParity",
+          "content": "<p>long topic</p>",
+          "content_type": "text/html",
+          "display_recipient": "Tea & cake",
+          "flags": [],
+          "id": "message long",
+          "is_me_message": false,
+          "reactions": [],
+          "recipient_id": "conversation in Tea & cake",
+          "sender_email": "user(Mei)@site-name",
+          "sender_full_name": "Mei Tanaka",
+          "sender_id": "person Mei",
+          "sender_realm_str": "realm",
+          "stream_id": "channel Tea & cake",
+          "subject": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééé...",
+          "submessages": [],
+          "timestamp": "time",
+          "topic_links": [],
+          "type": "stream"
+        },
+        "msg": "",
+        "raw_content": " long topic",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": "again",
+        "to": "{{Tea & cake}}",
+        "topic": "lunch [1]",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "id": "message again",
+        "message_link": "[#Tea &amp; cake > lunch &#91;1&#93; @ 💬](site/#narrow/channel/(Tea & cake)-Tea-.26-cake/topic/lunch.20.5B1.5D/near/(again))",
+        "message_url": "site/#narrow/channel/(Tea & cake)-Tea-.26-cake/topic/lunch.20.5B1.5D/near/(again)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": "direct",
+        "to": "[{{Noam}}]",
+        "type": "direct"
+      },
+      "status": 200,
+      "body": {
+        "id": "message direct",
+        "message_link": "site/#narrow/dm/(Mei),(Noam)/near/(direct)",
+        "message_url": "site/#narrow/dm/(Mei),(Noam)/near/(direct)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages/{direct} as Noam",
+      "status": 200,
+      "body": {
+        "message": {
+          "avatar_url": "/user_avatars/(secret).png",
+          "client": "ZulipParity",
+          "content": "<p>direct</p>",
+          "content_type": "text/html",
+          "display_recipient": [
+            {
+              "email": "user(Mei)@site-name",
+              "full_name": "Mei Tanaka",
+              "id": "person Mei",
+              "is_mirror_dummy": false
+            },
+            {
+              "email": "user(Noam)@site-name",
+              "full_name": "Noam Levy",
+              "id": "person Noam",
+              "is_mirror_dummy": false
+            }
+          ],
+          "flags": [],
+          "id": "message direct",
+          "is_me_message": false,
+          "reactions": [],
+          "recipient_id": "conversation of Mei, Noam",
+          "sender_email": "user(Mei)@site-name",
+          "sender_full_name": "Mei Tanaka",
+          "sender_id": "person Mei",
+          "sender_realm_str": "realm",
+          "subject": "",
+          "submessages": [],
+          "timestamp": "time",
+          "topic_links": [],
+          "type": "private"
+        },
+        "msg": "",
+        "raw_content": "direct",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": "to three",
+        "to": "[{{Noam}},{{Gus}},{{Mei}}]",
+        "type": "direct"
+      },
+      "status": 200,
+      "body": {
+        "id": "message to three",
+        "message_link": "site/#narrow/dm/(Mei),(Noam),(Gus)-group/near/(to three)",
+        "message_url": "site/#narrow/dm/(Mei),(Noam),(Gus)-group/near/(to three)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages/{to three} as Gus",
+      "status": 200,
+      "body": {
+        "message": {
+          "avatar_url": "/user_avatars/(secret).png",
+          "client": "ZulipParity",
+          "content": "<p>to three</p>",
+          "content_type": "text/html",
+          "display_recipient": [
+            {
+              "email": "user(Mei)@site-name",
+              "full_name": "Mei Tanaka",
+              "id": "person Mei",
+              "is_mirror_dummy": false
+            },
+            {
+              "email": "user(Noam)@site-name",
+              "full_name": "Noam Levy",
+              "id": "person Noam",
+              "is_mirror_dummy": false
+            },
+            {
+              "email": "user(Gus)@site-name",
+              "full_name": "Gus Okafor",
+              "id": "person Gus",
+              "is_mirror_dummy": false
+            }
+          ],
+          "flags": [],
+          "id": "message to three",
+          "is_me_message": false,
+          "reactions": [],
+          "recipient_id": "conversation of Gus, Mei, Noam",
+          "sender_email": "user(Mei)@site-name",
+          "sender_full_name": "Mei Tanaka",
+          "sender_id": "person Mei",
+          "sender_realm_str": "realm",
+          "subject": "",
+          "submessages": [],
+          "timestamp": "time",
+          "topic_links": [],
+          "type": "private"
+        },
+        "msg": "",
+        "raw_content": "to three",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": "a note",
+        "to": "[{{Mei}}]",
+        "type": "direct"
+      },
+      "status": 200,
+      "body": {
+        "id": "message a note",
+        "message_link": "site/#narrow/dm/(Mei)/near/(a note)",
+        "message_url": "site/#narrow/dm/(Mei)/near/(a note)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages/{a note} as Mei",
+      "status": 200,
+      "body": {
+        "message": {
+          "avatar_url": "/user_avatars/(secret).png",
+          "client": "ZulipParity",
+          "content": "<p>a note</p>",
+          "content_type": "text/html",
+          "display_recipient": [
+            {
+              "email": "user(Mei)@site-name",
+              "full_name": "Mei Tanaka",
+              "id": "person Mei",
+              "is_mirror_dummy": false
+            }
+          ],
+          "flags": [],
+          "id": "message a note",
+          "is_me_message": false,
+          "reactions": [],
+          "recipient_id": "conversation of Mei",
+          "sender_email": "user(Mei)@site-name",
+          "sender_full_name": "Mei Tanaka",
+          "sender_id": "person Mei",
+          "sender_realm_str": "realm",
+          "subject": "",
+          "submessages": [],
+          "timestamp": "time",
+          "topic_links": [],
+          "type": "private"
+        },
+        "msg": "",
+        "raw_content": "a note",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Tea & cake}}}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>plain</p>",
+            "content_type": "text/html",
+            "display_recipient": "Tea & cake",
+            "flags": [],
+            "id": "message plain",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Tea & cake",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Tea & cake",
+            "subject": "Lunch [1]",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>no topic</p>",
+            "content_type": "text/html",
+            "display_recipient": "Tea & cake",
+            "flags": [],
+            "id": "message no topic",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Tea & cake",
+            "sender_email": "user(Gus)@site-name",
+            "sender_full_name": "Gus Okafor",
+            "sender_id": "person Gus",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Tea & cake",
+            "subject": "general chat",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>old</p>",
+            "content_type": "text/html",
+            "display_recipient": "Tea & cake",
+            "flags": [],
+            "id": "message old",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Tea & cake",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Tea & cake",
+            "subject": "general chat",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>older</p>",
+            "content_type": "text/html",
+            "display_recipient": "Tea & cake",
+            "flags": [],
+            "id": "message older",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Tea & cake",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Tea & cake",
+            "subject": "general chat",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>long topic</p>",
+            "content_type": "text/html",
+            "display_recipient": "Tea & cake",
+            "flags": [],
+            "id": "message long",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Tea & cake",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Tea & cake",
+            "subject": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééé...",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>again</p>",
+            "content_type": "text/html",
+            "display_recipient": "Tea & cake",
+            "flags": [],
+            "id": "message again",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Tea & cake",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Tea & cake",
+            "subject": "lunch [1]",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Noam",
+      "values": {
+        "allow_empty_topic_name": "true",
+        "anchor": "newest",
+        "apply_markdown": "false",
+        "client_gravatar": "false",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Tea & cake}}}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "plain",
+            "content_type": "text/x-markdown",
+            "display_recipient": "Tea & cake",
+            "flags": [
+              "read",
+              "historical"
+            ],
+            "id": "message plain",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Tea & cake",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Tea & cake",
+            "subject": "Lunch [1]",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "no topic",
+            "content_type": "text/x-markdown",
+            "display_recipient": "Tea & cake",
+            "flags": [
+              "read",
+              "historical"
+            ],
+            "id": "message no topic",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Tea & cake",
+            "sender_email": "user(Gus)@site-name",
+            "sender_full_name": "Gus Okafor",
+            "sender_id": "person Gus",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Tea & cake",
+            "subject": "",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "old",
+            "content_type": "text/x-markdown",
+            "display_recipient": "Tea & cake",
+            "flags": [
+              "read",
+              "historical"
+            ],
+            "id": "message old",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Tea & cake",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Tea & cake",
+            "subject": "",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "older",
+            "content_type": "text/x-markdown",
+            "display_recipient": "Tea & cake",
+            "flags": [
+              "read",
+              "historical"
+            ],
+            "id": "message older",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Tea & cake",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Tea & cake",
+            "subject": "",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": " long topic",
+            "content_type": "text/x-markdown",
+            "display_recipient": "Tea & cake",
+            "flags": [
+              "read",
+              "historical"
+            ],
+            "id": "message long",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Tea & cake",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Tea & cake",
+            "subject": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééé...",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "again",
+            "content_type": "text/x-markdown",
+            "display_recipient": "Tea & cake",
+            "flags": [
+              "read",
+              "historical"
+            ],
+            "id": "message again",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Tea & cake",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Tea & cake",
+            "subject": "lunch [1]",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Tea & cake}}}, {\"operator\": \"topic\", \"operand\": \"LUNCH [1]\"}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>plain</p>",
+            "content_type": "text/html",
+            "display_recipient": "Tea & cake",
+            "flags": [],
+            "id": "message plain",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Tea & cake",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Tea & cake",
+            "subject": "Lunch [1]",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>again</p>",
+            "content_type": "text/html",
+            "display_recipient": "Tea & cake",
+            "flags": [],
+            "id": "message again",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Tea & cake",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Tea & cake",
+            "subject": "lunch [1]",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Noam",
+      "values": {
+        "allow_empty_topic_name": "true",
+        "anchor": "newest",
+        "apply_markdown": "false",
+        "client_gravatar": "false",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Tea & cake}}}, {\"operator\": \"topic\", \"operand\": \"LUNCH [1]\"}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "plain",
+            "content_type": "text/x-markdown",
+            "display_recipient": "Tea & cake",
+            "flags": [
+              "read",
+              "historical"
+            ],
+            "id": "message plain",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Tea & cake",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Tea & cake",
+            "subject": "Lunch [1]",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "again",
+            "content_type": "text/x-markdown",
+            "display_recipient": "Tea & cake",
+            "flags": [
+              "read",
+              "historical"
+            ],
+            "id": "message again",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Tea & cake",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Tea & cake",
+            "subject": "lunch [1]",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Tea & cake}}}, {\"operator\": \"topic\", \"operand\": \"general chat\"}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>no topic</p>",
+            "content_type": "text/html",
+            "display_recipient": "Tea & cake",
+            "flags": [],
+            "id": "message no topic",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Tea & cake",
+            "sender_email": "user(Gus)@site-name",
+            "sender_full_name": "Gus Okafor",
+            "sender_id": "person Gus",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Tea & cake",
+            "subject": "general chat",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>old</p>",
+            "content_type": "text/html",
+            "display_recipient": "Tea & cake",
+            "flags": [],
+            "id": "message old",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Tea & cake",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Tea & cake",
+            "subject": "general chat",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>older</p>",
+            "content_type": "text/html",
+            "display_recipient": "Tea & cake",
+            "flags": [],
+            "id": "message older",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Tea & cake",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Tea & cake",
+            "subject": "general chat",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Noam",
+      "values": {
+        "allow_empty_topic_name": "true",
+        "anchor": "newest",
+        "apply_markdown": "false",
+        "client_gravatar": "false",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Tea & cake}}}, {\"operator\": \"topic\", \"operand\": \"general chat\"}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "no topic",
+            "content_type": "text/x-markdown",
+            "display_recipient": "Tea & cake",
+            "flags": [
+              "read",
+              "historical"
+            ],
+            "id": "message no topic",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Tea & cake",
+            "sender_email": "user(Gus)@site-name",
+            "sender_full_name": "Gus Okafor",
+            "sender_id": "person Gus",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Tea & cake",
+            "subject": "",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "old",
+            "content_type": "text/x-markdown",
+            "display_recipient": "Tea & cake",
+            "flags": [
+              "read",
+              "historical"
+            ],
+            "id": "message old",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Tea & cake",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Tea & cake",
+            "subject": "",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "older",
+            "content_type": "text/x-markdown",
+            "display_recipient": "Tea & cake",
+            "flags": [
+              "read",
+              "historical"
+            ],
+            "id": "message older",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Tea & cake",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Tea & cake",
+            "subject": "",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/me/{Tea & cake}/topics as Mei",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "topics": [
+          {
+            "max_id": "message again",
+            "name": "lunch [1]"
+          },
+          {
+            "max_id": "message long",
+            "name": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééé..."
+          },
+          {
+            "max_id": "message older",
+            "name": "general chat"
+          }
+        ]
+      }
+    },
+    {
+      "request": "GET /api/v1/users/me/{Tea & cake}/topics as Noam",
+      "values": {
+        "allow_empty_topic_name": "true"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "topics": [
+          {
+            "max_id": "message again",
+            "name": "lunch [1]"
+          },
+          {
+            "max_id": "message long",
+            "name": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééé..."
+          },
+          {
+            "max_id": "message older",
+            "name": ""
+          }
+        ]
+      }
+    },
+    {
+      "request": "GET /api/v1/users/me/999999999/topics as Mei",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid channel ID",
+        "result": "error"
+      }
+    }
+  ]
+}

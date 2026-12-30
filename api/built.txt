@@ -13,9 +13,12 @@ deactivate-user-group
 get-channel-folders
 get-invites
 get-is-user-group-member
+get-message
+get-messages
 get-own-user
 get-stream-by-id
 get-stream-id
+get-stream-topics
 get-streams
 get-subscribers
 get-subscription-status
@@ -34,6 +37,7 @@ resend-email-invite
 revoke-email-invite
 revoke-invite-link
 send-invites
+send-message
 subscribe
 unsubscribe
 update-channel-folder

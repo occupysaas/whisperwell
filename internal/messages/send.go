@@ -1,0 +1,400 @@
+// Adapted from Zulip: zerver/views/message_send.py, zerver/actions/message_send.py,
+// zerver/lib/addressee.py, zerver/lib/message.py, zerver/lib/recipient_users.py and
+// zerver/lib/streams.py, commit 64fa112d55f151116fdddbfc2d11c62925195c46.
+// Copyright 2012-2015 Dropbox, Inc., 2015-2021 Kandra Labs, Inc., and contributors.
+// Licensed under the Apache License, Version 2.0.
+// Changed for Whisperwell: translated to Go. The database decides who may send to a
+// channel, after it has locked it, and nobody sends in someone else's name.
+
+// Package messages sends messages and reads them back.
+package messages
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"slices"
+	"strings"
+	"unicode"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/occupysaas/whisperwell/internal/people"
+	"github.com/occupysaas/whisperwell/internal/zulipapi"
+)
+
+// Service answers the operations for messages.
+type Service struct {
+	DB     *pgxpool.Pool
+	People *people.Service
+}
+
+// Messages adds Zulip's operations for messages.
+func (s *Service) Messages(a *zulipapi.API) {
+	a.Handle("send-message", s.send)
+	a.Handle("get-messages", s.list)
+	a.Handle("get-message", s.get)
+	a.Handle("get-stream-topics", s.topics)
+}
+
+const (
+	maxContent = 10000
+	maxTopic   = 60
+	maxPeople  = 100
+
+	// emptyTopic stands for the topic without a name, for programs that don't know it.
+	emptyTopic = "general chat"
+)
+
+func (s *Service) send(c *zulipapi.Call) (any, error) {
+	var in struct {
+		Type    string          `json:"type"`
+		To      json.RawMessage `json:"to"`
+		Content string          `json:"content"`
+		Topic   *string         `json:"topic"`
+		Queue   *string         `json:"queue_id"`
+		Local   *string         `json:"local_id"`
+		Read    *bool           `json:"read_by_sender"`
+	}
+	if err := c.Read(&in); err != nil {
+		return nil, err
+	}
+	// Only programs that import may do this in Zulip, and nobody may here.
+	_, sender := c.Undocumented("sender")
+	if forged, _ := c.Undocumented("forged"); sender || forged == "yes" || forged == "true" {
+		return nil, zulipapi.Fail("User not authorized for this query")
+	}
+	for name, sent := range map[string]bool{"queue_id": in.Queue != nil, "local_id": in.Local != nil, "read_by_sender": in.Read != nil} {
+		if sent {
+			c.Ignore(name) // M4 and M5
+		}
+	}
+	m := message{sender: c.User.ID, client: c.Client()}
+	var url, link string
+	err := s.People.Auth.Begin(c.Request.Context(), func(tx pgx.Tx) (err error) {
+		if in.Type == "direct" || in.Type == "private" {
+			url, err = s.toPeople(c, tx, &m, in.To, in.Content)
+			link = url
+		} else {
+			url, link, err = s.toChannel(c, tx, &m, in.To, in.Topic, in.Content)
+		}
+		return err
+	})
+	if err != nil {
+		return nil, err
+	}
+	return map[string]any{"id": m.id, "message_url": url, "message_link": link}, nil
+}
+
+// message is one that is about to be saved.
+type message struct {
+	id                    int64
+	channel, conversation *int64
+	sender                int64
+	topic                 *string
+	content, client       string
+}
+
+func (m *message) save(ctx context.Context, tx pgx.Tx) error {
+	return tx.QueryRow(ctx, `INSERT INTO messages (channel_id, conversation_id, sender_id, topic, content, client)
+		VALUES ($1, $2, $3, $4, $5, $6) RETURNING message_id`, m.channel, m.conversation, m.sender, m.topic, m.content, m.client).Scan(&m.id)
+}
+
+// cut shortens text to a number of characters, and ends it with mark if it did.
+func cut(text string, limit int, mark string) string {
+	if all := []rune(text); len(all) > limit {
+		return string(all[:limit-len([]rune(mark))]) + mark
+	}
+	return text
+}
+
+func cleanContent(text string) (string, error) {
+	text = strings.TrimLeft(strings.TrimRightFunc(text, unicode.IsSpace), "\n")
+	if text == "" {
+		return "", zulipapi.Fail("Message must not be empty")
+	}
+	if strings.ContainsRune(text, 0) {
+		return "", zulipapi.Fail("Message must not contain null bytes")
+	}
+	return cut(text, maxContent, "\n[message truncated]"), nil
+}
+
+// cleanTopic is a topic as it's saved. Older programs have two names for the one
+// without a name.
+func cleanTopic(text string) (string, error) {
+	text = strings.TrimSpace(text)
+	if text == emptyTopic || text == "(no topic)" {
+		return "", nil
+	}
+	if at := people.InvalidCharacter(text); at > 0 {
+		return "", zulipapi.Fail(fmt.Sprintf("Invalid character in topic, at position %d!", at))
+	}
+	return cut(text, maxTopic, "..."), nil
+}
+
+// channelName is a channel in a request: its number, or its name with or without
+// quotes, and either in a list of one.
+type channelName struct {
+	id   int64
+	name string
+}
+
+func readChannel(raw json.RawMessage) (channelName, error) {
+	var list []json.RawMessage
+	if json.Unmarshal(raw, &list) == nil && list != nil {
+		if len(list) != 1 {
+			return channelName{}, zulipapi.Fail("Expected exactly one channel")
+		}
+		raw = list[0]
+	}
+	var to channelName
+	if string(raw) == "null" || json.Unmarshal(raw, &to.id) != nil && json.Unmarshal(raw, &to.name) != nil {
+		return channelName{}, zulipapi.Fail("Invalid data type for channel")
+	}
+	if to.id == 0 {
+		to.name = strings.TrimSpace(to.name)
+	}
+	return to, nil
+}
+
+// missing is the answer for a channel that isn't there, and for one that whoever
+// asks doesn't know of.
+func (to channelName) missing() error {
+	if to.name != "" {
+		return &zulipapi.Error{Code: "STREAM_DOES_NOT_EXIST", Message: "Channel '" + to.name + "' does not exist", Data: map[string]any{"stream": to.name}}
+	}
+	return &zulipapi.Error{Code: "STREAM_DOES_NOT_EXIST", Message: fmt.Sprintf("Channel with ID '%d' does not exist", to.id), Data: map[string]any{"stream_id": to.id}}
+}
+
+func (s *Service) toChannel(c *zulipapi.Call, tx pgx.Tx, m *message, raw json.RawMessage, wanted *string, content string) (url, link string, err error) {
+	to, err := readChannel(raw)
+	if err != nil {
+		return "", "", err
+	}
+	if wanted == nil {
+		return "", "", zulipapi.Fail("Missing topic")
+	}
+	topic, err := cleanTopic(*wanted)
+	if err != nil {
+		return "", "", err
+	}
+	if m.content, err = cleanContent(content); err != nil {
+		return "", "", err
+	}
+	if to.id == 0 && to.name == "" {
+		return "", "", zulipapi.Fail("Channel name can't be empty.")
+	}
+	ctx := c.Request.Context()
+	// Nobody turns off the sender, or the owner of a bot, until this is saved. People come
+	// before channels, as when an account is turned off.
+	if _, err := tx.Exec(ctx, `SELECT FROM users WHERE user_id = $1 OR user_id = (SELECT bot_owner_id FROM users WHERE user_id = $1)
+		ORDER BY user_id FOR SHARE`, m.sender); err != nil {
+		return "", "", err
+	}
+	// Nobody archives the channel or changes who is in it until this is saved.
+	var id int64
+	var name string
+	err = tx.QueryRow(ctx, "SELECT channel_id, name FROM channels WHERE CASE WHEN $2 = '' THEN channel_id = $1 ELSE lower(name) = lower($2) END FOR SHARE",
+		to.id, strings.ReplaceAll(to.name, "\x00", "\uFFFF")).Scan(&id, &name)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return "", "", to.missing()
+	}
+	if err != nil {
+		return "", "", err
+	}
+	var why string
+	var knows bool
+	if err := tx.QueryRow(ctx, "SELECT why_not_send($1, $2, $3), EXISTS (SELECT FROM channels_for($1) WHERE channel_id = $2)", m.sender, id, topic).Scan(&why, &knows); err != nil {
+		return "", "", err
+	}
+	about := func(text string) error {
+		return &zulipapi.Error{Code: "BAD_REQUEST", Message: text, Data: map[string]any{"empty_topic_display_name": emptyTopic}}
+	}
+	switch why {
+	case "":
+	case "unknown":
+		return "", "", to.missing()
+	case "post":
+		return "", "", zulipapi.Fail("You do not have permission to post in this channel.")
+	case "topic":
+		return "", "", zulipapi.Fail("You do not have permission to create new topics in this channel.")
+	case "no empty topic":
+		return "", "", about("Sending messages to the " + emptyTopic + " is not allowed in this channel.")
+	case "only empty topic":
+		return "", "", about("Only the " + emptyTopic + " topic is allowed in this channel.")
+	default:
+		// A bot whose owner is in the channel may not know its name.
+		if !knows && to.name == "" {
+			name = fmt.Sprint(id)
+		}
+		return "", "", zulipapi.Fail("Not authorized to send to channel '" + name + "'")
+	}
+	m.channel, m.topic = &id, &topic
+	if err := m.save(ctx, tx); err != nil {
+		return "", "", err
+	}
+	place := fmt.Sprint(id)
+	if knows {
+		place += "-" + inHash(strings.ReplaceAll(name, " ", "-"))
+	}
+	url = fmt.Sprintf("%s/#narrow/channel/%s/topic/%s/near/%d", s.People.Auth.Origin(c.Request), place, inHash(topic), m.id)
+	if !knows {
+		return url, url, nil
+	}
+	shown := topic
+	if shown == "" {
+		shown = emptyTopic
+	}
+	return url, fmt.Sprintf("[#%s > %s @ 💬](%s)", inLabel.Replace(name), inLabel.Replace(shown), url), nil
+}
+
+// inLabel keeps names from ending the label of a link in Markdown.
+var inLabel = strings.NewReplacer("`", "&#96;", ">", "&gt;", "*", "&#42;", "&", "&amp;", "$$", "&#36;&#36;", "[", "&#91;", "]", "&#93;")
+
+// inHash writes text for the part of an address after #, in Zulip's way.
+func inHash(text string) string {
+	var out strings.Builder
+	for _, b := range []byte(text) {
+		if b >= 'a' && b <= 'z' || b >= 'A' && b <= 'Z' || b >= '0' && b <= '9' || b == '-' || b == '_' || b == '~' {
+			out.WriteByte(b)
+		} else {
+			fmt.Fprintf(&out, ".%02X", b)
+		}
+	}
+	return out.String()
+}
+
+// readPeople reads the people of a request: numbers or addresses in a list, or
+// addresses with commas between them.
+func readPeople(raw json.RawMessage) (ids []int64, addresses []string, err error) {
+	var text string
+	var list []json.RawMessage
+	if json.Unmarshal(raw, &text) == nil && string(raw) != "null" {
+		if json.Unmarshal([]byte(text), &map[string]any{}) == nil {
+			return nil, nil, zulipapi.Fail("Invalid data type for recipients")
+		}
+		addresses = strings.Split(text, ",")
+	} else if json.Unmarshal(raw, &list) != nil || list == nil {
+		return nil, nil, zulipapi.Fail("Invalid data type for recipients")
+	}
+	for i, one := range list {
+		var id int64
+		var address string
+		switch {
+		case string(one) != "null" && json.Unmarshal(one, &id) == nil && addresses == nil:
+			ids = append(ids, id)
+		case string(one) != "null" && json.Unmarshal(one, &address) == nil && ids == nil:
+			addresses = append(addresses, address)
+		case i == 0:
+			return nil, nil, zulipapi.Fail("Invalid data type for recipients")
+		default:
+			return nil, nil, zulipapi.Fail("Recipient lists may contain emails or user IDs, but not both.")
+		}
+	}
+	for i := range addresses {
+		addresses[i] = strings.TrimSpace(addresses[i])
+	}
+	return ids, slices.DeleteFunc(addresses, func(a string) bool { return a == "" }), nil
+}
+
+func (s *Service) toPeople(c *zulipapi.Call, tx pgx.Tx, m *message, raw json.RawMessage, content string) (url string, err error) {
+	ids, addresses, err := readPeople(raw)
+	if err != nil {
+		return "", err
+	}
+	if len(ids)+len(addresses) == 0 {
+		return "", zulipapi.Fail("Message must have recipients")
+	}
+	if len(ids)+len(addresses) > maxPeople {
+		return "", zulipapi.Fail(fmt.Sprintf("A message can go to at most %d people at once.", maxPeople))
+	}
+	if m.content, err = cleanContent(content); err != nil {
+		return "", err
+	}
+	ctx := c.Request.Context()
+	for _, address := range addresses {
+		id, err := s.People.ByAddress(ctx, tx, c, address)
+		if err != nil {
+			return "", err
+		}
+		if id == 0 {
+			return "", zulipapi.Fail("Invalid email '" + address + "'")
+		}
+		ids = append(ids, id)
+	}
+	// Nobody turns one of them off until this is saved.
+	var bot bool // the sender is one
+	others := 0  // people other than the sender who aren't
+	rows, err := tx.Query(ctx, "SELECT user_id, active, bot_type IS NOT NULL, email, email_visibility = 1 FROM users WHERE user_id = ANY($1) OR user_id = $2 ORDER BY user_id FOR SHARE", ids, m.sender)
+	if err != nil {
+		return "", err
+	}
+	known := map[int64]bool{}
+	var id int64
+	var active, isBot, everyone bool
+	var email string
+	var gone error
+	_, err = pgx.ForEachRow(rows, []any{&id, &active, &isBot, &email, &everyone}, func() error {
+		known[id] = true
+		if !active {
+			gone = zulipapi.Fail("'" + s.People.PublicEmail(c, id, email, everyone) + "' is no longer using Whisperwell.")
+		}
+		if id == m.sender {
+			bot = isBot
+		} else if !isBot {
+			others++
+		}
+		return nil
+	})
+	if err != nil {
+		return "", err
+	}
+	for _, id := range ids {
+		if !known[id] {
+			return "", zulipapi.Fail(fmt.Sprintf("Invalid user ID %d", id))
+		}
+	}
+	if gone != nil {
+		return "", gone
+	}
+	ids = append(ids, m.sender)
+	slices.Sort(ids)
+	ids = slices.Compact(ids)
+	if !bot && others > 0 {
+		if err := mayWrite(ctx, tx, m.sender, ids); err != nil {
+			return "", err
+		}
+	}
+	if err := tx.QueryRow(ctx, "SELECT conversation_of($1)", ids).Scan(&m.conversation); err != nil {
+		return "", err
+	}
+	if err := m.save(ctx, tx); err != nil {
+		return "", err
+	}
+	place := strings.ReplaceAll(strings.Trim(fmt.Sprint(ids), "[]"), " ", ",")
+	if len(ids) > 2 {
+		place += "-group"
+	}
+	return fmt.Sprintf("%s/#narrow/dm/%s/near/%d", s.People.Auth.Origin(c.Request), place, m.id), nil
+}
+
+// mayWrite checks the two permissions for conversations between people.
+func mayWrite(ctx context.Context, tx pgx.Tx, sender int64, all []int64) error {
+	var somebody, nobody, starts, started bool
+	err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT FROM unnest($2::bigint[]) AS id WHERE has_permission(id, 'direct_message_permission_group')),
+			(SELECT direct_message_permission_group = system_group('role:nobody') FROM permissions),
+			has_permission($1, 'direct_message_initiator_group'),
+			EXISTS (SELECT FROM conversations JOIN messages USING (conversation_id) WHERE people = $2)`, sender, all).Scan(&somebody, &nobody, &starts, &started)
+	switch {
+	case err != nil:
+		return err
+	case nobody:
+		return zulipapi.Fail("Direct messages are disabled in this organization.")
+	case !somebody:
+		return zulipapi.Fail("This conversation does not include any users who can authorize it.")
+	case !starts && !started:
+		return zulipapi.Fail("You do not have permission to initiate direct message conversations.")
+	}
+	return nil
+}

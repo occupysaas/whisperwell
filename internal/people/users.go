@@ -133,7 +133,6 @@ func (s *Service) read(c *zulipapi.Call, who condition, fields bool) ([]profile,
 	if err != nil {
 		return nil, err
 	}
-	domain := s.domain(c)
 	return pgx.CollectRows(rows, func(row pgx.CollectableRow) (profile, error) {
 		var u auth.User
 		var everyone, visible bool
@@ -141,14 +140,10 @@ func (s *Service) read(c *zulipapi.Call, who condition, fields bool) ([]profile,
 			return profile{}, err
 		}
 		p := profile{
-			UserID: u.ID, Email: fmt.Sprintf("user%d@%s", u.ID, domain), FullName: u.DisplayName, Role: u.Role,
+			UserID: u.ID, Email: s.PublicEmail(c, u.ID, u.Email, everyone), FullName: u.DisplayName, Role: u.Role,
 			IsOwner: u.Role == auth.Owner, IsAdmin: u.Administrator(), IsGuest: u.Role == auth.Guest,
 			IsActive: u.Active, IsBot: u.BotType != 0, DateJoined: u.Created.UTC().Format("2006-01-02T15:04+00:00"), Timezone: u.TimeZone,
-			// U3 brings pictures. The address is ours, so nobody else learns who uses the server.
-			AvatarURL: "/avatar.png", AvatarVersion: 1,
-		}
-		if everyone {
-			p.Email = u.Email
+			AvatarURL: Picture, AvatarVersion: 1,
 		}
 		if u.ID == c.User.ID || visible {
 			p.DeliveryEmail = &u.Email
@@ -206,9 +201,8 @@ func (s *Service) getOwnUser(c *zulipapi.Call) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	none := int64(-1) // M2 brings messages
-	found[0].MaxMessageID = &none
-	return found[0], nil
+	err = s.DB.QueryRow(c.Request.Context(), "SELECT coalesce(newest_received($1), -1)", c.User.ID).Scan(&found[0].MaxMessageID)
+	return found[0], err
 }
 
 // find locks the person that u wants to change, and checks that u may change

@@ -3,7 +3,7 @@
 Written by `api/extract.mjs`. Don't edit it: `api/built.txt` says what is built.
 
 Whisperwell follows the API of the Zulip version in [upstream.md](../upstream.md).
-46 of the 114 operations planned for 0.1.0 work. The others, and those left out,
+50 of the 114 operations planned for 0.1.0 work. The others, and those left out,
 answer 404 with the code `NOT_SUPPORTED`.
 
 ## Planned for 0.1.0
@@ -21,8 +21,8 @@ answer 404 with the code `NOT_SUPPORTED`.
 | `DELETE /attachments/{attachment_id}` | not yet | M8 | `/api/v1` and `/json` |
 | `POST /default_streams` | yes | M1 | `/api/v1` and `/json` |
 | `DELETE /default_streams` | yes | M1 | `/api/v1` and `/json` |
-| `GET /messages` | not yet | M2, M7 | `/api/v1` and `/json` |
-| `POST /messages` | not yet | M2 | `/api/v1` and `/json` |
+| `GET /messages` | yes | M2, M7 | `/api/v1` and `/json` |
+| `POST /messages` | yes | M2 | `/api/v1` and `/json` |
 | `GET /messages/{message_id}/history` | not yet | M6 | `/api/v1` and `/json` |
 | `POST /messages/flags` | not yet | M5 | `/api/v1` and `/json` |
 | `POST /messages/flags/narrow` | not yet | M5 | `/api/v1` and `/json` |
@@ -31,7 +31,7 @@ answer 404 with the code `NOT_SUPPORTED`.
 | `DELETE /messages/{message_id}/reactions` | not yet | M8 | `/api/v1` and `/json` |
 | `GET /messages/{message_id}/read_receipts` | not yet | M5 | `/api/v1` and `/json` |
 | `GET /messages/matches_narrow` | not yet | M7 | `/api/v1` and `/json` |
-| `GET /messages/{message_id}` | not yet | M2 | `/api/v1` and `/json` |
+| `GET /messages/{message_id}` | yes | M2 | `/api/v1` and `/json` |
 | `PATCH /messages/{message_id}` | not yet | M6 | `/api/v1` and `/json` |
 | `DELETE /messages/{message_id}` | not yet | M6 | `/api/v1` and `/json` |
 | `POST /user_uploads` | not yet | M8 | `/api/v1` and `/json` |
@@ -53,7 +53,7 @@ answer 404 with the code `NOT_SUPPORTED`.
 | `PATCH /users/me/profile_data` | not yet | U3 | `/api/v1` and `/json` |
 | `DELETE /users/me/profile_data` | not yet | U3 | `/api/v1` and `/json` |
 | `POST /users/me/status` | not yet | U3 | `/api/v1` and `/json` |
-| `GET /users/me/{stream_id}/topics` | not yet | M2 | `/api/v1` and `/json` |
+| `GET /users/me/{stream_id}/topics` | yes | M2 | `/api/v1` and `/json` |
 | `GET /users/me/subscriptions` | yes | M1 | `/api/v1` and `/json` |
 | `POST /users/me/subscriptions` | yes | M1 | `/api/v1` and `/json` |
 | `DELETE /users/me/subscriptions` | yes | M1 | `/api/v1` and `/json` |
