@@ -1,0 +1,315 @@
+{
+  "steps": [
+    {
+      "request": "PATCH /api/v1/users/{Noam} as Ada",
+      "values": {
+        "role": "600"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/{Noam} as Ada",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "user": {
+          "avatar_url": "/user_avatars/(secret).png",
+          "avatar_version": 1,
+          "date_joined": "time in minutes",
+          "delivery_email": "noam@example.com",
+          "email": "user(Noam)@site-name",
+          "full_name": "Noam Levy",
+          "is_active": true,
+          "is_admin": false,
+          "is_bot": false,
+          "is_guest": true,
+          "is_imported_stub": false,
+          "is_owner": false,
+          "role": 600,
+          "timezone": "",
+          "user_id": "person Noam"
+        }
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/{Noam} as Ada",
+      "values": {
+        "role": "300"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/{Noam} as Ada",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "user": {
+          "avatar_url": "/user_avatars/(secret).png",
+          "avatar_version": 1,
+          "date_joined": "time in minutes",
+          "delivery_email": "noam@example.com",
+          "email": "user(Noam)@site-name",
+          "full_name": "Noam Levy",
+          "is_active": true,
+          "is_admin": false,
+          "is_bot": false,
+          "is_guest": false,
+          "is_imported_stub": false,
+          "is_owner": false,
+          "role": 300,
+          "timezone": "",
+          "user_id": "person Noam"
+        }
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/{Noam} as Ada",
+      "values": {
+        "role": "200"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/{Noam} as Ada",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "user": {
+          "avatar_url": "/user_avatars/(secret).png",
+          "avatar_version": 1,
+          "date_joined": "time in minutes",
+          "delivery_email": "noam@example.com",
+          "email": "user(Noam)@site-name",
+          "full_name": "Noam Levy",
+          "is_active": true,
+          "is_admin": true,
+          "is_bot": false,
+          "is_guest": false,
+          "is_imported_stub": false,
+          "is_owner": false,
+          "role": 200,
+          "timezone": "",
+          "user_id": "person Noam"
+        }
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/{Noam} as Ada",
+      "values": {
+        "role": "400"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/{Noam} as Ada",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "user": {
+          "avatar_url": "/user_avatars/(secret).png",
+          "avatar_version": 1,
+          "date_joined": "time in minutes",
+          "delivery_email": "noam@example.com",
+          "email": "user(Noam)@site-name",
+          "full_name": "Noam Levy",
+          "is_active": true,
+          "is_admin": false,
+          "is_bot": false,
+          "is_guest": false,
+          "is_imported_stub": false,
+          "is_owner": false,
+          "role": 400,
+          "timezone": "",
+          "user_id": "person Noam"
+        }
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/{Ada} as Ada",
+      "values": {
+        "role": "200"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "The owner permission cannot be removed from the only organization owner.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/{Noam} as Ada",
+      "values": {
+        "role": "100"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/{Noam} as Ada",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "user": {
+          "avatar_url": "/user_avatars/(secret).png",
+          "avatar_version": 1,
+          "date_joined": "time in minutes",
+          "delivery_email": "noam@example.com",
+          "email": "user(Noam)@site-name",
+          "full_name": "Noam Levy",
+          "is_active": true,
+          "is_admin": true,
+          "is_bot": false,
+          "is_guest": false,
+          "is_imported_stub": false,
+          "is_owner": true,
+          "role": 100,
+          "timezone": "",
+          "user_id": "person Noam"
+        }
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/{Noam} as Ada",
+      "values": {
+        "role": "400"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/{Dora} as Ada",
+      "values": {
+        "role": "600"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/{Dora} as Ada",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "user": {
+          "avatar_url": "/user_avatars/(secret).png",
+          "avatar_version": 1,
+          "date_joined": "time in minutes",
+          "delivery_email": "dora@example.com",
+          "email": "user(Dora)@site-name",
+          "full_name": "Dora Lind",
+          "is_active": false,
+          "is_admin": false,
+          "is_bot": false,
+          "is_guest": true,
+          "is_imported_stub": false,
+          "is_owner": false,
+          "role": 600,
+          "timezone": "",
+          "user_id": "person Dora"
+        }
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/{Noam} as Ada",
+      "values": {
+        "role": "150"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid role: Value error, Not in the list of possible values",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/{Noam} as Ada",
+      "values": {
+        "role": "0"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid role: Value error, Not in the list of possible values",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/{Noam} as Ada",
+      "values": {
+        "role": "member"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "role is not valid JSON",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/{Noam} as Ada",
+      "values": {
+        "role": "\"400\""
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "role is not an integer",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/{Noam} as Ada",
+      "values": {
+        "role": "400.5"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "role is not an integer",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/{Noam} as Ada",
+      "values": {
+        "role": "null"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "role is not an integer",
+        "result": "error"
+      }
+    }
+  ]
+}

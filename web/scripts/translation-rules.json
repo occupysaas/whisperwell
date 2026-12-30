@@ -2,10 +2,13 @@
   "sharedWords": {
     "de": [
       "Name",
-      "Person"
+      "Person",
+      "Administrator",
+      "Moderator"
     ],
     "fr": [
-      "Administration"
+      "Administration",
+      "Description"
     ],
     "pt-BR": [],
     "he": [],
@@ -16,31 +19,50 @@
       "Home",
       "Password"
     ],
-    "ro": [],
-    "nl": [],
+    "ro": [
+      "Administrator",
+      "Moderator"
+    ],
+    "nl": [
+      "Moderator"
+    ],
     "da": [
       "Person",
       "Send invitation",
       "Send link",
-      "Administration"
+      "Administration",
+      "Administrator",
+      "Moderator"
     ],
     "fi": [],
     "nb": [
-      "Person"
+      "Person",
+      "Administrator",
+      "Moderator"
     ],
     "sv": [
       "Person",
-      "Administration"
+      "Administration",
+      "Moderator"
     ],
     "hu": [],
     "bg": [],
     "hr": [
-      "API token"
+      "API token",
+      "Administrator",
+      "Moderator"
     ],
-    "cs": [],
-    "pl": [],
+    "cs": [
+      "Role"
+    ],
+    "pl": [
+      "Administrator",
+      "Moderator"
+    ],
     "sk": [],
-    "sl": [],
+    "sl": [
+      "Moderator"
+    ],
     "uk": [],
     "zh-CN": [],
     "ja": [],
@@ -54,7 +76,9 @@
     ],
     "hi": [],
     "id": [
-      "Email"
+      "Email",
+      "Administrator",
+      "Moderator"
     ],
     "tr": []
   },
@@ -347,6 +371,9 @@
     },
     {
       "en": "channels?",
+      "except": [
+        "groups.nameLimit"
+      ],
       "de": "kan(al|äle)\\p{L}*",
       "fr": "cana(l|ux)",
       "he": "ערוצ|ערוץ",

@@ -236,8 +236,12 @@ func (s *Service) unlinkPerson(w http.ResponseWriter, r *http.Request, u User) e
 	if id == u.ID {
 		return httpapi.Fail(403, "Use your account page to remove your own link.")
 	}
-	err := s.Administer(ctx, u, func(tx pgx.Tx) error {
-		if _, err := tx.Exec(ctx, "SELECT FROM users WHERE user_id = $1 FOR UPDATE", id); err != nil {
+	err := s.Administer(ctx, u, func(tx pgx.Tx, u User) error {
+		person, err := touch(ctx, tx, u, id)
+		if err == missingPerson {
+			return missingLink
+		}
+		if err != nil {
 			return err
 		}
 		tag, err := tx.Exec(ctx, "DELETE FROM oidc_links WHERE user_id = $1", id)
@@ -246,6 +250,11 @@ func (s *Service) unlinkPerson(w http.ResponseWriter, r *http.Request, u User) e
 		}
 		if tag.RowsAffected() == 0 {
 			return missingLink
+		}
+		if person.Role == Owner {
+			if err := s.openID.ownerLeft(ctx, tx); err != nil {
+				return err
+			}
 		}
 		return endSessions(ctx, tx, id, nil)
 	})

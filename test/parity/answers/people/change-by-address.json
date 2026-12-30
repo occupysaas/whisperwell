@@ -1,0 +1,116 @@
+{
+  "steps": [
+    {
+      "request": "PATCH /api/v1/users/noam@example.com as Ines",
+      "values": {
+        "full_name": "Ines chose this",
+        "role": "300"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/NOAM@example.com as Ines",
+      "values": {
+        "full_name": "Ines chose this",
+        "role": "300"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/nobody@example.com as Ines",
+      "values": {
+        "full_name": "Ines chose this",
+        "role": "300"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "No such user",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/noam@example.com as Mei",
+      "values": {
+        "full_name": "Mei chose this",
+        "role": "300"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "No such user",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/dora@example.com as Ines",
+      "values": {
+        "full_name": "Ines chose this",
+        "role": "300"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/{Noam} as Ines",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "user": {
+          "avatar_url": "/user_avatars/(secret).png",
+          "avatar_version": 1,
+          "date_joined": "time in minutes",
+          "delivery_email": "noam@example.com",
+          "email": "user(Noam)@site-name",
+          "full_name": "Ines chose this",
+          "is_active": true,
+          "is_admin": false,
+          "is_bot": false,
+          "is_guest": false,
+          "is_imported_stub": false,
+          "is_owner": false,
+          "role": 300,
+          "timezone": "",
+          "user_id": "person Noam"
+        }
+      }
+    },
+    {
+      "request": "GET /api/v1/users/{Dora} as Ines",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "user": {
+          "avatar_url": "/user_avatars/(secret).png",
+          "avatar_version": 1,
+          "date_joined": "time in minutes",
+          "delivery_email": "dora@example.com",
+          "email": "user(Dora)@site-name",
+          "full_name": "Ines chose this",
+          "is_active": false,
+          "is_admin": false,
+          "is_bot": false,
+          "is_guest": false,
+          "is_imported_stub": false,
+          "is_owner": false,
+          "role": 300,
+          "timezone": "",
+          "user_id": "person Dora"
+        }
+      }
+    }
+  ]
+}

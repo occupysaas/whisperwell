@@ -39,7 +39,12 @@ var version = "dev"
 const usage = `Usage:
   whisperwell                                         run the server
   whisperwell add-user -email ADDRESS -name NAME [-admin]
-                                                      add an account; asks for the password
+                                                      add an account; asks for the password.
+                                                      -admin makes an owner
+  whisperwell allow create-users ADDRESS              let an administrator create accounts with a password
+                                                      through the API
+  whisperwell allow change-emails ADDRESS             let an administrator change people's email addresses
+  whisperwell disallow PERMISSION ADDRESS             take one of these permissions back
   whisperwell allow-passwords                         let people sign in with passwords again
   whisperwell check-files                             ask storage for every file the database names and list
                                                       the ones that are missing
@@ -89,6 +94,8 @@ func main() {
 		err = run(ctx, func(string) {})
 	case args[0] == "add-user":
 		err = addUser(ctx, args[1:], os.Stdin, os.Stdout)
+	case (args[0] == "allow" || args[0] == "disallow") && len(args) == 3:
+		err = allow(ctx, args[0] == "allow", args[1], args[2], os.Stdout)
 	case args[0] == "allow-passwords" && len(args) == 1:
 		err = allowPasswords(ctx, os.Stdout)
 	case args[0] == "check-files" && len(args) == 1:
@@ -272,15 +279,18 @@ func run(ctx context.Context, ready func(address string)) error {
 }
 
 // addUser adds an account. This is how the
-// first administrator is made.
+// first owner is made.
 func addUser(ctx context.Context, args []string, in *os.File, out io.Writer) error {
 	var u auth.User
 	flags := flag.NewFlagSet("add-user", flag.ContinueOnError)
 	flags.StringVar(&u.Email, "email", "", "email address, used to sign in")
 	flags.StringVar(&u.DisplayName, "name", "", "name that other people see")
-	flags.BoolVar(&u.Administrator, "admin", false, "may see and change everything")
+	owner := flags.Bool("admin", false, "make an owner, who may see and change everything")
 	if err := flags.Parse(args); err != nil {
 		return err
+	}
+	if *owner {
+		u.Role = auth.Owner
 	}
 	password, err := readPassword(in, out)
 	if err != nil {
@@ -299,6 +309,26 @@ func addUser(ctx context.Context, args []string, in *os.File, out io.Writer) err
 	return err
 }
 
+// allow gives someone a permission that nobody can give in the web app.
+func allow(ctx context.Context, give bool, permission, email string, out io.Writer) error {
+	db, err := openStore(ctx)
+	if err != nil {
+		return err
+	}
+	defer db.Close()
+	if err := auth.Allow(ctx, db, auth.Permission(permission), email, give); err != nil {
+		return err
+	}
+	text := "%s has the permission %s now, for as long as they are an administrator.\n" +
+		"Their sessions and API keys have ended, but their password and links to sign-in providers stay. If another administrator\n" +
+		"may have set those, they should change the password and remove links that aren't theirs before you give them this.\n"
+	if !give {
+		text = "%s doesn't have the permission %s any more.\n"
+	}
+	_, err = fmt.Fprintf(out, text, email, permission)
+	return err
+}
+
 // allowPasswords undoes the setting that only lets people in through a provider.
 func allowPasswords(ctx context.Context, out io.Writer) error {
 	db, err := openStore(ctx)
@@ -309,7 +339,7 @@ func allowPasswords(ctx context.Context, out io.Writer) error {
 	if err := auth.AllowPasswords(ctx, db); err != nil {
 		return err
 	}
-	_, err = fmt.Fprintln(out, "People can sign in with a password again. To add an administrator with one, use whisperwell add-user -admin.")
+	_, err = fmt.Fprintln(out, "People can sign in with a password again. To add an owner with one, use whisperwell add-user -admin.")
 	return err
 }
 

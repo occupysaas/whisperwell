@@ -1,0 +1,587 @@
+{
+  "steps": [
+    {
+      "request": "GET /api/v1/users as Ada",
+      "status": 200,
+      "body": {
+        "members": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "avatar_version": 1,
+            "date_joined": "time in minutes",
+            "delivery_email": "ada@example.com",
+            "email": "user(Ada)@site-name",
+            "full_name": "Ada Bello",
+            "is_active": true,
+            "is_admin": true,
+            "is_bot": false,
+            "is_guest": false,
+            "is_imported_stub": false,
+            "is_owner": true,
+            "role": 100,
+            "timezone": "",
+            "user_id": "person Ada"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "avatar_version": 1,
+            "date_joined": "time in minutes",
+            "delivery_email": "dora@example.com",
+            "email": "user(Dora)@site-name",
+            "full_name": "Dora Lind",
+            "is_active": false,
+            "is_admin": false,
+            "is_bot": false,
+            "is_guest": false,
+            "is_imported_stub": false,
+            "is_owner": false,
+            "role": 400,
+            "timezone": "",
+            "user_id": "person Dora"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "avatar_version": 1,
+            "date_joined": "time in minutes",
+            "delivery_email": "gus@example.com",
+            "email": "user(Gus)@site-name",
+            "full_name": "Gus Okafor",
+            "is_active": true,
+            "is_admin": false,
+            "is_bot": false,
+            "is_guest": true,
+            "is_imported_stub": false,
+            "is_owner": false,
+            "role": 600,
+            "timezone": "",
+            "user_id": "person Gus"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "avatar_version": 1,
+            "date_joined": "time in minutes",
+            "delivery_email": "ines@example.com",
+            "email": "user(Ines)@site-name",
+            "full_name": "Ines Prado",
+            "is_active": true,
+            "is_admin": true,
+            "is_bot": false,
+            "is_guest": false,
+            "is_imported_stub": false,
+            "is_owner": false,
+            "role": 200,
+            "timezone": "",
+            "user_id": "person Ines"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "avatar_version": 1,
+            "date_joined": "time in minutes",
+            "delivery_email": "mei@example.com",
+            "email": "user(Mei)@site-name",
+            "full_name": "Mei Tanaka",
+            "is_active": true,
+            "is_admin": false,
+            "is_bot": false,
+            "is_guest": false,
+            "is_imported_stub": false,
+            "is_owner": false,
+            "role": 400,
+            "timezone": "",
+            "user_id": "person Mei"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "avatar_version": 1,
+            "date_joined": "time in minutes",
+            "delivery_email": "noam@example.com",
+            "email": "user(Noam)@site-name",
+            "full_name": "Noam Levy",
+            "is_active": true,
+            "is_admin": false,
+            "is_bot": false,
+            "is_guest": false,
+            "is_imported_stub": false,
+            "is_owner": false,
+            "role": 400,
+            "timezone": "",
+            "user_id": "person Noam"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/users as Mei",
+      "status": 200,
+      "body": {
+        "members": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "avatar_version": 1,
+            "date_joined": "time in minutes",
+            "delivery_email": "mei@example.com",
+            "email": "user(Mei)@site-name",
+            "full_name": "Mei Tanaka",
+            "is_active": true,
+            "is_admin": false,
+            "is_bot": false,
+            "is_guest": false,
+            "is_imported_stub": false,
+            "is_owner": false,
+            "role": 400,
+            "timezone": "",
+            "user_id": "person Mei"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "avatar_version": 1,
+            "date_joined": "time in minutes",
+            "delivery_email": null,
+            "email": "user(Ada)@site-name",
+            "full_name": "Ada Bello",
+            "is_active": true,
+            "is_admin": true,
+            "is_bot": false,
+            "is_guest": false,
+            "is_imported_stub": false,
+            "is_owner": true,
+            "role": 100,
+            "timezone": "",
+            "user_id": "person Ada"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "avatar_version": 1,
+            "date_joined": "time in minutes",
+            "delivery_email": null,
+            "email": "user(Dora)@site-name",
+            "full_name": "Dora Lind",
+            "is_active": false,
+            "is_admin": false,
+            "is_bot": false,
+            "is_guest": false,
+            "is_imported_stub": false,
+            "is_owner": false,
+            "role": 400,
+            "timezone": "",
+            "user_id": "person Dora"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "avatar_version": 1,
+            "date_joined": "time in minutes",
+            "delivery_email": null,
+            "email": "user(Gus)@site-name",
+            "full_name": "Gus Okafor",
+            "is_active": true,
+            "is_admin": false,
+            "is_bot": false,
+            "is_guest": true,
+            "is_imported_stub": false,
+            "is_owner": false,
+            "role": 600,
+            "timezone": "",
+            "user_id": "person Gus"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "avatar_version": 1,
+            "date_joined": "time in minutes",
+            "delivery_email": null,
+            "email": "user(Ines)@site-name",
+            "full_name": "Ines Prado",
+            "is_active": true,
+            "is_admin": true,
+            "is_bot": false,
+            "is_guest": false,
+            "is_imported_stub": false,
+            "is_owner": false,
+            "role": 200,
+            "timezone": "",
+            "user_id": "person Ines"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "avatar_version": 1,
+            "date_joined": "time in minutes",
+            "delivery_email": null,
+            "email": "user(Noam)@site-name",
+            "full_name": "Noam Levy",
+            "is_active": true,
+            "is_admin": false,
+            "is_bot": false,
+            "is_guest": false,
+            "is_imported_stub": false,
+            "is_owner": false,
+            "role": 400,
+            "timezone": "",
+            "user_id": "person Noam"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/users as Gus",
+      "status": 200,
+      "body": {
+        "members": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "avatar_version": 1,
+            "date_joined": "time in minutes",
+            "delivery_email": "gus@example.com",
+            "email": "user(Gus)@site-name",
+            "full_name": "Gus Okafor",
+            "is_active": true,
+            "is_admin": false,
+            "is_bot": false,
+            "is_guest": true,
+            "is_imported_stub": false,
+            "is_owner": false,
+            "role": 600,
+            "timezone": "",
+            "user_id": "person Gus"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "avatar_version": 1,
+            "date_joined": "time in minutes",
+            "delivery_email": null,
+            "email": "user(Ada)@site-name",
+            "full_name": "Ada Bello",
+            "is_active": true,
+            "is_admin": true,
+            "is_bot": false,
+            "is_guest": false,
+            "is_imported_stub": false,
+            "is_owner": true,
+            "role": 100,
+            "timezone": "",
+            "user_id": "person Ada"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "avatar_version": 1,
+            "date_joined": "time in minutes",
+            "delivery_email": null,
+            "email": "user(Dora)@site-name",
+            "full_name": "Dora Lind",
+            "is_active": false,
+            "is_admin": false,
+            "is_bot": false,
+            "is_guest": false,
+            "is_imported_stub": false,
+            "is_owner": false,
+            "role": 400,
+            "timezone": "",
+            "user_id": "person Dora"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "avatar_version": 1,
+            "date_joined": "time in minutes",
+            "delivery_email": null,
+            "email": "user(Ines)@site-name",
+            "full_name": "Ines Prado",
+            "is_active": true,
+            "is_admin": true,
+            "is_bot": false,
+            "is_guest": false,
+            "is_imported_stub": false,
+            "is_owner": false,
+            "role": 200,
+            "timezone": "",
+            "user_id": "person Ines"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "avatar_version": 1,
+            "date_joined": "time in minutes",
+            "delivery_email": null,
+            "email": "user(Mei)@site-name",
+            "full_name": "Mei Tanaka",
+            "is_active": true,
+            "is_admin": false,
+            "is_bot": false,
+            "is_guest": false,
+            "is_imported_stub": false,
+            "is_owner": false,
+            "role": 400,
+            "timezone": "",
+            "user_id": "person Mei"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "avatar_version": 1,
+            "date_joined": "time in minutes",
+            "delivery_email": null,
+            "email": "user(Noam)@site-name",
+            "full_name": "Noam Levy",
+            "is_active": true,
+            "is_admin": false,
+            "is_bot": false,
+            "is_guest": false,
+            "is_imported_stub": false,
+            "is_owner": false,
+            "role": 400,
+            "timezone": "",
+            "user_id": "person Noam"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/users as Mei",
+      "values": {
+        "client_gravatar": "false",
+        "include_custom_profile_fields": "true"
+      },
+      "status": 200,
+      "body": {
+        "members": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "avatar_version": 1,
+            "date_joined": "time in minutes",
+            "delivery_email": "mei@example.com",
+            "email": "user(Mei)@site-name",
+            "full_name": "Mei Tanaka",
+            "is_active": true,
+            "is_admin": false,
+            "is_bot": false,
+            "is_guest": false,
+            "is_imported_stub": false,
+            "is_owner": false,
+            "profile_data": {},
+            "role": 400,
+            "timezone": "",
+            "user_id": "person Mei"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "avatar_version": 1,
+            "date_joined": "time in minutes",
+            "delivery_email": null,
+            "email": "user(Ada)@site-name",
+            "full_name": "Ada Bello",
+            "is_active": true,
+            "is_admin": true,
+            "is_bot": false,
+            "is_guest": false,
+            "is_imported_stub": false,
+            "is_owner": true,
+            "profile_data": {},
+            "role": 100,
+            "timezone": "",
+            "user_id": "person Ada"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "avatar_version": 1,
+            "date_joined": "time in minutes",
+            "delivery_email": null,
+            "email": "user(Dora)@site-name",
+            "full_name": "Dora Lind",
+            "is_active": false,
+            "is_admin": false,
+            "is_bot": false,
+            "is_guest": false,
+            "is_imported_stub": false,
+            "is_owner": false,
+            "profile_data": {},
+            "role": 400,
+            "timezone": "",
+            "user_id": "person Dora"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "avatar_version": 1,
+            "date_joined": "time in minutes",
+            "delivery_email": null,
+            "email": "user(Gus)@site-name",
+            "full_name": "Gus Okafor",
+            "is_active": true,
+            "is_admin": false,
+            "is_bot": false,
+            "is_guest": true,
+            "is_imported_stub": false,
+            "is_owner": false,
+            "profile_data": {},
+            "role": 600,
+            "timezone": "",
+            "user_id": "person Gus"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "avatar_version": 1,
+            "date_joined": "time in minutes",
+            "delivery_email": null,
+            "email": "user(Ines)@site-name",
+            "full_name": "Ines Prado",
+            "is_active": true,
+            "is_admin": true,
+            "is_bot": false,
+            "is_guest": false,
+            "is_imported_stub": false,
+            "is_owner": false,
+            "profile_data": {},
+            "role": 200,
+            "timezone": "",
+            "user_id": "person Ines"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "avatar_version": 1,
+            "date_joined": "time in minutes",
+            "delivery_email": null,
+            "email": "user(Noam)@site-name",
+            "full_name": "Noam Levy",
+            "is_active": true,
+            "is_admin": false,
+            "is_bot": false,
+            "is_guest": false,
+            "is_imported_stub": false,
+            "is_owner": false,
+            "profile_data": {},
+            "role": 400,
+            "timezone": "",
+            "user_id": "person Noam"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/users as Mei",
+      "values": {
+        "user_ids": "[{{Noam}}, {{Dora}}]"
+      },
+      "status": 200,
+      "body": {
+        "members": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "avatar_version": 1,
+            "date_joined": "time in minutes",
+            "delivery_email": null,
+            "email": "user(Dora)@site-name",
+            "full_name": "Dora Lind",
+            "is_active": false,
+            "is_admin": false,
+            "is_bot": false,
+            "is_guest": false,
+            "is_imported_stub": false,
+            "is_owner": false,
+            "role": 400,
+            "timezone": "",
+            "user_id": "person Dora"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "avatar_version": 1,
+            "date_joined": "time in minutes",
+            "delivery_email": null,
+            "email": "user(Noam)@site-name",
+            "full_name": "Noam Levy",
+            "is_active": true,
+            "is_admin": false,
+            "is_bot": false,
+            "is_guest": false,
+            "is_imported_stub": false,
+            "is_owner": false,
+            "role": 400,
+            "timezone": "",
+            "user_id": "person Noam"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/users as Mei",
+      "values": {
+        "user_ids": "[{{Noam}}, 999999999]"
+      },
+      "status": 200,
+      "body": {
+        "members": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "avatar_version": 1,
+            "date_joined": "time in minutes",
+            "delivery_email": null,
+            "email": "user(Noam)@site-name",
+            "full_name": "Noam Levy",
+            "is_active": true,
+            "is_admin": false,
+            "is_bot": false,
+            "is_guest": false,
+            "is_imported_stub": false,
+            "is_owner": false,
+            "role": 400,
+            "timezone": "",
+            "user_id": "person Noam"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/users as Mei",
+      "values": {
+        "user_ids": "[]"
+      },
+      "status": 200,
+      "body": {
+        "members": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/users as Mei",
+      "values": {
+        "user_ids": "Noam"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "user_ids is not valid JSON",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/users as Mei",
+      "values": {
+        "user_ids": "[\"Noam\"]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "user_ids[0] is not an integer",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/users as Mei",
+      "values": {
+        "client_gravatar": "perhaps"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "client_gravatar is not valid JSON",
+        "result": "error"
+      }
+    }
+  ]
+}

@@ -1,10 +1,12 @@
 package store_test
 
 import (
+	"os"
 	"strings"
 	"sync"
 	"testing"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/occupysaas/whisperwell/internal/store"
 	"github.com/occupysaas/whisperwell/internal/store/storetest"
 )
@@ -53,6 +55,56 @@ func TestOpenRefusesNewerDatabase(t *testing.T) {
 	}
 }
 
+// A database from before there were roles keeps its people and its history.
+func TestUpgradeToRoles(t *testing.T) {
+	t.Parallel()
+	url, ctx := storetest.URL(t), t.Context()
+	old, err := pgx.Connect(ctx, url)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = old.Close(ctx) }()
+	first, err := os.ReadFile("migrations/0001_accounts.sql")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, sql := range []string{
+		string(first),
+		"CREATE TABLE schema_migrations (name text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())",
+		"INSERT INTO schema_migrations (name) VALUES ('migrations/0001_accounts.sql')",
+		"INSERT INTO users (email, display_name, password_hash, administrator, active) VALUES ('ada@example.com', 'Ada', 'x', true, true), ('mei@example.com', 'Mei', 'x', false, true), ('dora@example.com', 'Dora', 'x', true, false)",
+		"INSERT INTO groups (name) VALUES ('Crew'), ('@role: @Pilots'), ('pilots 2'), (' Pilots'), ('user:'), (repeat('é', 200))",
+		"INSERT INTO group_members SELECT group_id, user_id FROM groups, users WHERE name = 'Crew'",
+	} {
+		if _, err := old.Exec(ctx, sql); err != nil {
+			t.Fatal(err)
+		}
+	}
+	db, err := store.Open(ctx, url)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	var got string
+	if err := db.QueryRow(ctx, `SELECT string_agg(display_name || ' ' || role || ' ' || administrator || ' ' || email_visibility || ' ' ||
+		(SELECT string_agg(g.name, '+' ORDER BY g.name) FROM group_people p JOIN groups g USING (group_id) WHERE p.user_id = u.user_id), ', ' ORDER BY user_id) FROM users u WHERE active`).Scan(&got); err != nil {
+		t.Fatal(err)
+	}
+	if want := "Ada 200 true 3 Crew+role:administrators, Mei 400 false 3 Crew+role:fullmembers+role:members"; got != want {
+		t.Errorf("people = %s\nwant %s", got, want)
+	}
+	if err := db.QueryRow(ctx, `SELECT string_agg(g.name || ' by ' || m.name, ', ' ORDER BY g.group_id) FROM groups g JOIN groups m ON m.group_id = g.can_manage_group WHERE NOT g.system`).Scan(&got); err != nil {
+		t.Fatal(err)
+	}
+	const by = " by role:administrators"
+	if want := "Crew" + by + ", Pilots" + by + ", pilots 2" + by + ", Pilots 2" + by + ", group" + by + ", " + strings.Repeat("é", 90) + by; got != want {
+		t.Errorf("groups = %s\nwant %s", got, want)
+	}
+	if _, err := db.Exec(ctx, "UPDATE users SET administrator = true"); err == nil {
+		t.Error("administrator can still be written, and could disagree with the role")
+	}
+}
+
 // Every table that people and administrators change needs its trigger, and the
 // history itself must not be changed.
 func TestAuditHistory(t *testing.T) {
@@ -61,8 +113,8 @@ func TestAuditHistory(t *testing.T) {
 	for _, sql := range []string{
 		"BEGIN; SELECT set_config('whisperwell.actor', '7', true), set_config('whisperwell.actor_name', 'Ada', true), set_config('whisperwell.origin', 'api', true)" +
 			"; INSERT INTO users (email, display_name, password_hash) VALUES ('Bo@Example.com', 'Bo', 'secret-hash')" +
-			"; UPDATE users SET password_hash = 'other-hash'; UPDATE users SET administrator = true; UPDATE users SET active = false" +
-			"; INSERT INTO groups (name) VALUES ('Crew'); INSERT INTO group_members SELECT group_id, user_id FROM groups, users WHERE name = 'Crew'" +
+			"; UPDATE users SET password_hash = 'other-hash'; UPDATE users SET role = 100; UPDATE users SET role = 300; UPDATE users SET can_create_users = true; UPDATE users SET active = false" +
+			"; INSERT INTO groups (name, can_add_members_group, can_join_group, can_leave_group, can_manage_group, can_mention_group, can_remove_members_group) SELECT 'Crew', n, n, n, n, n, n FROM system_group('role:nobody') AS n; INSERT INTO group_members SELECT group_id, user_id FROM groups, users WHERE name = 'Crew'" +
 			"; UPDATE sign_in_settings SET passwords = false; INSERT INTO account_domains VALUES ('example.com', 'main')" +
 			"; INSERT INTO provider_groups SELECT 'crew', group_id FROM groups WHERE name = 'Crew'" +
 			"; INSERT INTO oidc_links SELECT 'https://id.example.com', 'subject', user_id FROM users; COMMIT",
@@ -77,7 +129,7 @@ func TestAuditHistory(t *testing.T) {
 			bool_or(changes::text LIKE '%hash%' OR changes::text LIKE '%@%') FROM audit_entries WHERE actor = '7' AND actor_name = 'Ada'`).Scan(&got, &leaks); err != nil {
 		t.Fatal(err)
 	}
-	const want = "users created Bo, users passwordSet Bo, users promoted Bo, users disabled Bo, groups created Crew, group_members added Crew, " +
+	const want = "users created Bo, users passwordSet Bo, users promoted Bo, users demoted Bo, users changed Bo, users disabled Bo, groups created Crew, group_members added Crew, " +
 		"sign_in_settings changed , account_domains created example.com, provider_groups added Crew, oidc_links added Bo"
 	if got != want {
 		t.Errorf("history = %s\nwant %s", got, want)

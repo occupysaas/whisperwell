@@ -17,10 +17,9 @@ var (
 		"POST /whisperwell/1/password", "POST /whisperwell/1/password/forgotten",
 	}
 	adminOperations = []string{
-		"GET /whisperwell/1/people", "POST /whisperwell/1/people", "PUT /whisperwell/1/people/{userId}", "POST /whisperwell/1/people/{userId}/link",
+		"GET /whisperwell/1/people", "POST /whisperwell/1/people", "POST /whisperwell/1/people/{userId}/link",
 		"POST /whisperwell/1/people/{userId}/invitation", "DELETE /whisperwell/1/people/{userId}/oidc-link",
-		"GET /whisperwell/1/group", "POST /whisperwell/1/group", "PUT /whisperwell/1/group/{groupId}", "DELETE /whisperwell/1/group/{groupId}",
-		"GET /whisperwell/1/group/{groupId}/member", "PUT /whisperwell/1/group/{groupId}/member/{userId}", "DELETE /whisperwell/1/group/{groupId}/member/{userId}",
+		"GET /whisperwell/1/group/{groupId}/member",
 		"GET /whisperwell/1/sign-in-settings", "PUT /whisperwell/1/sign-in-settings",
 		"GET /whisperwell/1/email", "POST /whisperwell/1/email/test", "POST /whisperwell/1/email/password-link",
 	}

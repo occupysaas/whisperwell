@@ -28,7 +28,7 @@ func TestOIDCLink(t *testing.T) {
 	script.want(403, "DELETE", ownLink, "{}")
 	script.want(403, "DELETE", remove, "")
 	person := ada.want(200, "GET", peoplePath+"?query=Mei", "")
-	equal(t, "admin flag", person.at("values", 0, "oidcLinked"), true)
+	equal(t, "admin flag", person.at("values", 0, "providers", 0) != nil, true)
 	equal(t, "person fields", len(person.at("values", 0).(map[string]any)), 3)
 	equal(t, "public user", mei.want(200, "GET", "/whisperwell/1/me", "").at("oidcLinked"), nil)
 	info := mei.want(200, "GET", ownLink, "")
@@ -50,7 +50,7 @@ func TestOIDCLinkWithoutPassword(t *testing.T) {
 	s := newSite(t)
 	p := newIssuer(t, s)
 	ada := s.signIn("ada@example.com")
-	ada.want(200, "POST", peoplePath, `{"name":"Noam Levy","email":"noam@example.com","administrator":false}`)
+	ada.want(200, "POST", peoplePath, `{"name":"Noam Levy","email":"noam@example.com"}`)
 	noam := s.anonymous()
 	path, _ := p.start(t, noam, "normal")
 	finishOIDC(t, noam, path, "/channels?x=1#top")
@@ -65,7 +65,7 @@ func TestOIDCLinkWithoutPassword(t *testing.T) {
 	noam.want(409, "DELETE", ownLink, `{"current":"wrong"}`)
 	ada.want(204, "DELETE", peoplePath+"/"+id+"/oidc-link", "")
 	noam.want(401, "GET", ownLink, "")
-	equal(t, "admin removed", ada.want(200, "GET", peoplePath+"?query=Noam", "").at("values", 0, "oidcLinked"), false)
+	equal(t, "providers after removal", len(ada.want(200, "GET", peoplePath+"?query=Noam", "").at("values", 0, "providers").([]any)), 0)
 }
 
 func TestOIDCUnlinkDuringPasswordReset(t *testing.T) {

@@ -43,13 +43,13 @@ func TestAccountsFromProvider(t *testing.T) {
 	me := try("new", oidcDest).want(200, "GET", "/whisperwell/1/me", "")
 	equal(t, "name", me.at("displayName"), "Rosa Martín")
 	person := ada.want(200, "GET", peoplePath+"?query=rosa", "")
-	equal(t, "standard account", person.at("values", 0, "administrator"), false)
-	equal(t, "linked", person.at("values", 0, "oidcLinked"), true)
+	equal(t, "standard account", person.at("values", 0, "role"), 400.0)
+	equal(t, "linked", person.at("values", 0, "providers", 0) != nil, true)
 	equal(t, "same account again", try("new", oidcDest).want(200, "GET", "/whisperwell/1/me", "").at("userId"), me.at("userId"))
 	equal(t, "name from the address", try("new-nameless", oidcDest).want(200, "GET", "/whisperwell/1/me", "").at("displayName"), "kim")
 
 	// Someone deactivated doesn't get another account.
-	ada.want(204, "PUT", peoplePath+"/"+number(me.at("userId")), `{"active":false}`)
+	ada.zulip(200, "DELETE", "/users/"+number(me.at("userId")), "")
 	ada.want(204, "DELETE", peoplePath+"/"+number(me.at("userId"))+"/oidc-link", "")
 	try("new", refused+"inactive")
 }
@@ -78,7 +78,7 @@ func TestNewAccountInTwoTabs(t *testing.T) {
 
 func TestPasswordsOff(t *testing.T) {
 	s := newSite(t)
-	noam := s.addUser("noam@example.com", "Noam Levy", true)
+	noam := s.addUser("noam@example.com", "Noam Levy", auth.Administrator)
 	p := newIssuer(t, s)
 	ada := s.signIn("ada@example.com")
 	token := ada.want(201, "POST", "/whisperwell/1/tokens", `{"name":"Script"}`).at("token").(string)
@@ -91,6 +91,8 @@ func TestPasswordsOff(t *testing.T) {
 	path, _ := p.start(t, admin, "normal")
 	finishOIDC(t, admin, path, oidcDest)
 	equal(t, "came through the provider", admin.want(200, "GET", settingsPath, "").at("viaProvider"), true)
+	admin.want(400, "PUT", settingsPath, off) // Ada, the only owner, needs a password
+	s.exec("INSERT INTO oidc_links VALUES ($1, 'ada', $2)", p.url, s.ada)
 	admin.want(204, "PUT", settingsPath, off)
 	admin.want(204, "PUT", settingsPath, off)
 
@@ -105,7 +107,7 @@ func TestPasswordsOff(t *testing.T) {
 	admin.want(403, "PUT", "/whisperwell/1/password", fmt.Sprintf(`{"current":%q,"password":"another long password"}`, password))
 	admin.want(403, "DELETE", ownLink, fmt.Sprintf(`{"current":%q}`, password))
 	admin.want(403, "POST", peoplePath+"/"+noam+"/link", "")
-	equal(t, "no link", admin.want(200, "POST", peoplePath, `{"name":"Kim","email":"kim@example.com","administrator":false}`).at("token"), "")
+	equal(t, "no link", admin.want(200, "POST", peoplePath, `{"name":"Kim","email":"kim@example.com"}`).at("token"), "")
 
 	if err := auth.AllowPasswords(t.Context(), s.db); err != nil {
 		t.Fatal(err)

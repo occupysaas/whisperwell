@@ -18,6 +18,10 @@ Everywhere:
 - `headers.WWW-Authenticate`: Zulip has `"Session realm=\"zulip\""`, we have `"Session realm=\"whisperwell\""`. Zulip's name isn't our brand.
 - `body`: Zulip has `"a page"`, we have `{"code":"BAD_REQUEST","msg":"There is nothing at this address.","result":"error"}`. A program can always read the answer.
 - `headers.Content-Type`: Zulip has `"not JSON, although the body is"`, we have `"(missing)"`. JSON is sent as JSON.
+- `body.avatar_url`: Zulip has `"/user_avatars/(secret).png"`, we have `"/avatar.png"`. U3 brings pictures. Until then there is one for everyone.
+- `body.user.avatar_url`: Zulip has `"/user_avatars/(secret).png"`, we have `"/avatar.png"`. U3 brings pictures. Until then there is one for everyone.
+- `body.members[].avatar_url`: Zulip has `"/user_avatars/(secret).png"`, we have `"/avatar.png"`. U3 brings pictures. Until then there is one for everyone.
+- `body.max_message_id`: Zulip has `"a message"`, we have `"no message"`. Zulip writes to new people. M2 brings messages.
 
 ## Access
 
@@ -43,3 +47,30 @@ Not asked:
 Not asked:
 
 - Everything but one direct message. M4 adds the rest. This case shows that the tool can save events.
+
+## People
+
+| Case | State | From |
+|---|---|---|
+| Everyone, as an owner, a member and a guest, and only some people | same | `test_users.py: GetProfileTest`, `test_users.py: BulkUsersTest` |
+| Someone by their number and their address, someone deactivated and nobody | same | `test_users.py: GetProfileTest`, `test_users.py: PermissionTest.test_access_user_by_id` |
+| What someone sees about themselves | same | `test_users.py: GetProfileTest.test_get_user_profile` |
+| An owner gives and takes every role, but someone has to stay an owner | same | `test_users.py: PermissionTest.test_owner_api`, `test_users.py: PermissionTest.check_user_role_change` |
+| Administrators change every role but the owner's, and others none | same | `test_users.py: PermissionTest.test_admin_api`, `test_users.py: PermissionTest.test_user_cannot_promote_to_admin` |
+| Names that are allowed and not, and who may change them | same | `test_users.py: PermissionTest.test_admin_user_can_change_full_name`, `test_users.py: PermissionTest.test_admin_cannot_set_full_name_with_invalid_characters`, `test_users.py: PermissionTest.test_not_allowed_format` |
+| Changing someone who is named by their address | same | `test_users.py: UpdateUserByEmailEndpointTest` |
+| Changing an email address needs a permission that only the server gives. Ines has it | differs on purpose in 4 places | `test_users.py: AdminChangeUserEmailTest` |
+| Creating an account needs a permission that only the server gives. Ines has it | differs on purpose in 2 places | `test_users.py: AdminCreateUserTest` |
+| Who may deactivate whom, and what is left of them | same | `test_users.py: ActivateTest` |
+| Anyone can end their own account, except the last owner | same | `test_users.py: ActivateTest`, `test_users.py: DeactivateActionsTest` |
+
+## Groups
+
+| Case | State | From |
+|---|---|---|
+| The groups that follow from the roles, and who is in them | same | `test_user_groups.py: UserGroupAPITestCase.test_user_group_get`, `test_user_groups.py: UserGroupAPITestCase.test_editing_system_user_groups`, `test_user_groups.py: UserGroupAPITestCase.test_get_user_group_members` |
+| Who may make a group, and what its name, people and settings can be | same | `test_user_groups.py: UserGroupAPITestCase.test_user_group_create`, `test_user_groups.py: UserGroupAPITestCase.test_creating_groups_with_subgroups`, `test_user_groups.py: UserGroupAPITestCase.test_set_group_settings_during_user_group_creation` |
+| Name, description and settings, by someone who manages the group and others | same | `test_user_groups.py: UserGroupAPITestCase.test_user_group_update`, `test_user_groups.py: UserGroupAPITestCase.test_update_user_group_permission_settings`, `test_user_groups.py: UserGroupAPITestCase.test_update_can_mention_group_setting_with_previous_value_passed`, `test_user_groups.py: UserGroupAPITestCase.test_user_group_update_to_already_existing_name` |
+| Adding, removing, joining and leaving, by each setting | same | `test_user_groups.py: UserGroupAPITestCase.test_update_members_of_user_group`, `test_user_groups.py: UserGroupAPITestCase.test_adding_yourself_to_group`, `test_user_groups.py: UserGroupAPITestCase.test_leaving_a_group` |
+| Putting groups inside others, never in a circle, and who is then in which | same | `test_user_groups.py: UserGroupAPITestCase.test_updating_subgroups_of_user_group`, `test_user_groups.py: UserGroupAPITestCase.test_get_is_user_group_member_status`, `test_user_groups.py: UserGroupAPITestCase.test_get_subgroups_of_user_group`, `test_user_groups.py: UserGroupAPITestCase.test_guest_users_cannot_access_user_group_endpoints` |
+| A group that something uses stays. Others can be deactivated and come back | same | `test_user_groups.py: UserGroupAPITestCase.test_user_group_deactivation`, `test_user_groups.py: UserGroupAPITestCase.test_user_group_deactivation_with_group_used_for_settings`, `test_user_groups.py: UserGroupAPITestCase.test_user_group_reactivation` |

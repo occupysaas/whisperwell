@@ -23,11 +23,6 @@ func (p *fakeIssuer) claimed(t *testing.T, s *site, claims string) *client {
 	return c
 }
 
-func (s *site) newGroup(ada *client, name string) string {
-	s.t.Helper()
-	return number(ada.want(201, "POST", groupPath, fmt.Sprintf(`{"name":%q}`, name)).at("groupId"))
-}
-
 // mapped is a change of the settings with these pairs of a provider's group and
 // a group here.
 func mapped(pairs ...string) string {
@@ -37,6 +32,11 @@ func mapped(pairs ...string) string {
 	}
 	body, _ := json.Marshal(map[string]any{"passwords": true, "accountDomains": []string{}, "groups": groups})
 	return string(body)
+}
+
+// warned is mapped, by someone who knows that this group loses its people.
+func warned(group string, pairs ...string) string {
+	return strings.TrimSuffix(mapped(pairs...), "}") + `,"emptiedGroups":[` + group + "]}"
 }
 
 func admins(names string) string {
@@ -55,7 +55,7 @@ func (s *site) waiting(n int) {
 
 func TestGroupMappingSettings(t *testing.T) {
 	s, ada, mei, _, _ := newPeopleSite(t)
-	everyone := s.everyone()
+	everyone := s.systemGroup("everyone")
 	id := s.newGroup(ada, "Support")
 	settings := ada.want(200, "GET", settingsPath, "")
 	equal(t, "no mappings", len(settings.at("groups").([]any)), 0)
@@ -83,13 +83,6 @@ func TestGroupMappingSettings(t *testing.T) {
 	// Each change left out the other part, which stays.
 	equal(t, "mappings", len(settings.at("groups").([]any)), 2)
 	equal(t, "administrators", fmt.Sprint(settings.at("administratorGroups")), "[Root]")
-	list := ada.want(200, "GET", groupPath, "")
-	equal(t, "managed", list.texts(list.body, "managed"), "false, false, true")
-
-	// A managed group can be renamed and deleted, which removes its mappings.
-	ada.want(204, "PUT", groupPath+"/"+id, `{"name":"Helpers"}`)
-	ada.want(204, "DELETE", groupPath+"/"+id, "")
-	equal(t, "gone", len(ada.want(200, "GET", settingsPath, "").at("groups").([]any)), 0)
 }
 
 func TestGroupsFromProvider(t *testing.T) {
@@ -97,7 +90,6 @@ func TestGroupsFromProvider(t *testing.T) {
 	p := newIssuer(t, s)
 	support, design := s.newGroup(ada, "Support"), s.newGroup(ada, "Design")
 	members := groupPath + "/" + support + "/member"
-	ada.want(204, "PUT", members+"/"+s.mei, "")
 	groups := func() string { return s.groupsOf(noamID) }
 
 	// Nothing is mapped yet.
@@ -137,50 +129,19 @@ func TestGroupsFromProvider(t *testing.T) {
 		equal(t, tc.claims, groups(), tc.want)
 	}
 
-	// Others keep their place until they sign in, and nobody changes it by hand.
-	who := func() string {
-		list := ada.want(200, "GET", members, "")
-		return list.people()
-	}
-	equal(t, "members", who(), "Mei Tanaka")
-	ada.want(400, "PUT", members+"/"+noamID, "")
-	ada.want(400, "DELETE", members+"/"+s.mei, "")
+	// Others keep their place until they sign in.
+	s.exec("INSERT INTO group_members VALUES ($1, $2)", support, s.mei)
+	p.claimed(t, s, `{"groups":["Team A"]}`)
+	who := func() string { return ada.want(200, "GET", members, "").people() }
+	equal(t, "members", who(), "Mei Tanaka, Noam Levy")
 	ada.want(204, "PUT", settingsPath, mapped("Team B", design))
-	equal(t, "members stay", who(), "Mei Tanaka")
-	ada.want(204, "PUT", members+"/"+noamID, "")
 	p.claimed(t, s, `{"groups":[]}`)
 	equal(t, "ordinary again", who(), "Mei Tanaka, Noam Levy")
 }
 
-func TestChangeByHandWhileMapping(t *testing.T) {
-	s, ada, _, _, noamID := newPeopleSite(t)
-	id := s.newGroup(ada, "Support")
-	tx, err := s.db.Begin(t.Context())
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer func() { _ = tx.Rollback(t.Context()) }()
-	if _, err := tx.Exec(t.Context(), "SELECT FROM groups WHERE group_id = $1 FOR UPDATE", id); err != nil {
-		t.Fatal(err)
-	}
-	status := make(chan int, 1)
-	go func() {
-		got, _ := ada.send("PUT", groupPath+"/"+id+"/member/"+noamID, "")
-		status <- got
-	}()
-	s.waiting(1)
-	if _, err := tx.Exec(t.Context(), "INSERT INTO provider_groups SELECT 'Team', group_id FROM groups WHERE group_id = $1", id); err != nil {
-		t.Fatal(err)
-	}
-	if err := tx.Commit(t.Context()); err != nil {
-		t.Fatal(err)
-	}
-	equal(t, "refused", <-status, 400)
-}
-
 func TestAdministratorsFromProvider(t *testing.T) {
 	s := newSite(t)
-	noam := s.addUser("noam@example.com", "Noam Levy", false)
+	noam := s.addUser("noam@example.com", "Noam Levy", auth.Member)
 	p := newIssuer(t, s)
 	ada := s.signIn("ada@example.com")
 	const root, none = `{"groups":["Root"]}`, `{"groups":[]}`
@@ -199,76 +160,33 @@ func TestAdministratorsFromProvider(t *testing.T) {
 	equal(t, "missing claim", is(noam), true)
 	p.claimed(t, s, none).want(403, "GET", settingsPath, "")
 
-	// Ada didn't come from the provider, but is treated the same way.
+	// An administrator who was made by hand and is in none of the groups isn't one any more.
+	role := func(id string) string { return s.one("SELECT role::text FROM users WHERE user_id = $1", id) }
+	s.exec("UPDATE users SET role = 200 WHERE user_id = $1", noam)
+	p.claimed(t, s, none)
+	equal(t, "made by hand", role(noam), "400")
+
+	// Whoever was something else before gets that back, unless someone chose another role meanwhile.
+	s.exec("UPDATE users SET role = 600 WHERE user_id = $1", noam)
+	p.claimed(t, s, root)
+	p.claimed(t, s, root)
+	equal(t, "guest in the group", role(noam), "200")
+	p.claimed(t, s, none)
+	equal(t, "guest again", role(noam), "600")
+	p.claimed(t, s, root)
+	ada.zulip(200, "PATCH", "/users/"+noam, "role=300")
+	p.claimed(t, s, root)
+	p.claimed(t, s, none)
+	equal(t, "moderator again", role(noam), "300")
+	p.claimed(t, s, root)
+	ada.want(204, "PUT", settingsPath, admins(""))
+	equal(t, "no groups any more", role(noam), "300")
+
+	// Groups never make an owner, and never end one.
+	ada.want(204, "PUT", settingsPath, admins(`"Root"`))
 	const asAda = `{"sub":"ada","email":"ada@example.com","groups":`
 	p.claimed(t, s, asAda+`[]}`)
-	equal(t, "the last one stays", is(s.ada), true)
-	p.claimed(t, s, root)
-	p.claimed(t, s, asAda+`[]}`)
-	equal(t, "set by hand", is(s.ada), false)
-
-	// Someone who has no way to sign in doesn't count.
-	if _, err := s.db.Exec(t.Context(), "UPDATE users SET administrator = true, password_hash = '' WHERE user_id = $1", s.mei); err != nil {
-		t.Fatal(err)
-	}
-	p.claimed(t, s, none)
-	equal(t, "Mei can't sign in", is(noam), true)
-	if _, err := s.db.Exec(t.Context(), "INSERT INTO oidc_links (issuer, subject, user_id) VALUES ('https://former.example.org', 'mei', $1)", s.mei); err != nil {
-		t.Fatal(err)
-	}
-	p.claimed(t, s, none)
-	equal(t, "Mei has a link to another provider", is(noam), true)
-	if _, err := s.db.Exec(t.Context(), "UPDATE oidc_links SET issuer = $1 WHERE user_id = $2", p.url, s.mei); err != nil {
-		t.Fatal(err)
-	}
-	s.deactivate(s.mei)
-	p.claimed(t, s, none)
-	equal(t, "Mei is inactive", is(noam), true)
-	if _, err := s.db.Exec(t.Context(), "UPDATE users SET active = true WHERE user_id = $1", s.mei); err != nil {
-		t.Fatal(err)
-	}
-	p.claimed(t, s, none)
-	equal(t, "Mei can sign in", is(noam), false)
-}
-
-func TestLastAdministratorsAtOnce(t *testing.T) {
-	s := newSite(t)
-	s.addUser("noam@example.com", "Noam Levy", true)
-	p := newIssuer(t, s)
-	s.signIn("ada@example.com").want(204, "PUT", settingsPath, admins(`"Root"`))
-	hold, err := s.db.Begin(t.Context())
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer func() { _ = hold.Rollback(t.Context()) }()
-	if _, err := hold.Exec(t.Context(), "SELECT FROM users FOR UPDATE"); err != nil {
-		t.Fatal(err)
-	}
-	results := make(chan string, 2)
-	for _, claims := range []string{`{"groups":[]}`, `{"sub":"ada","email":"ada@example.com","groups":[]}`} {
-		c := s.anonymous()
-		path, _ := p.start(t, c, "claims="+claims)
-		go func() {
-			res, err := c.http.Get(s.url + path)
-			if err != nil {
-				results <- err.Error()
-				return
-			}
-			_ = res.Body.Close()
-			results <- res.Header.Get("Location")
-		}()
-	}
-	s.waiting(2)
-	if err := hold.Rollback(t.Context()); err != nil {
-		t.Fatal(err)
-	}
-	equal(t, "one", <-results, oidcDest)
-	equal(t, "other", <-results, oidcDest)
-	var left int
-	if err := s.db.QueryRow(t.Context(), "SELECT count(*) FROM users WHERE administrator").Scan(&left); err != nil {
-		t.Fatal(err)
-	}
-	equal(t, "administrators", left, 1)
+	equal(t, "the owner stays", role(s.ada), "100")
 }
 
 func TestGroupsClaimAndScopes(t *testing.T) {

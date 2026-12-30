@@ -33,8 +33,8 @@ func (s *Service) session(w http.ResponseWriter, r *http.Request, u User) error 
 	if err != nil {
 		return err
 	}
-	user, email := u.API(u), s.Mail != nil
-	httpapi.JSON(w, http.StatusOK, api.Session{SignedIn: true, Administrator: u.Administrator, User: &user, Language: &language, Email: &email})
+	user, role, email := u.API(u), int(u.Role), s.Mail != nil
+	httpapi.JSON(w, http.StatusOK, api.Session{SignedIn: true, Administrator: u.Administrator(), Role: &role, User: &user, Language: &language, Email: &email})
 	return nil
 }
 
@@ -201,12 +201,17 @@ func (s *Service) createToken(w http.ResponseWriter, r *http.Request, u User) er
 		return httpapi.Invalid(map[string]string{"name": "Enter a name of up to 100 characters."})
 	}
 	created := api.CreatedApiToken{Name: name, Token: tokenPrefix + newSecret()}
-	err = s.DB.QueryRow(r.Context(), `INSERT INTO api_tokens (user_id, name, token_hash)
-		SELECT user_id, $2, $3 FROM users WHERE user_id = $1 AND active FOR SHARE RETURNING id::text`,
-		u.ID, name, hashSecret(created.Token)).Scan(&created.Id)
-	if err == pgx.ErrNoRows {
-		return errSignIn
-	}
+	ctx := r.Context()
+	err = s.begin(ctx, func(tx pgx.Tx) error {
+		if _, err := tx.Exec(ctx, "SELECT FROM users WHERE user_id = $1 FOR SHARE", u.ID); err != nil {
+			return err
+		}
+		if err := stillIn(ctx, tx, u); err != nil {
+			return err
+		}
+		return tx.QueryRow(ctx, "INSERT INTO api_tokens (user_id, name, token_hash) VALUES ($1, $2, $3) RETURNING id::text",
+			u.ID, name, hashSecret(created.Token)).Scan(&created.Id)
+	})
 	if err != nil {
 		return err
 	}

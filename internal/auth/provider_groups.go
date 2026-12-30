@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"log/slog"
+	"net/http"
 	"slices"
 	"strings"
 	"time"
@@ -133,7 +134,7 @@ func (o *openID) followGroups(ctx context.Context, tx pgx.Tx, id int64, p *provi
 	}
 	if len(admins) > 0 {
 		admin := slices.ContainsFunc(admins, func(name string) bool { return slices.Contains(person.groups, name) })
-		if err := o.setAdministrator(ctx, tx, id, admin); err != nil {
+		if err := setAdministrator(ctx, tx, id, admin); err != nil {
 			return 0, err
 		}
 	}
@@ -161,68 +162,25 @@ func (o *openID) followGroups(ctx context.Context, tx pgx.Tx, id int64, p *provi
 	return groupSessionLife, err
 }
 
-// setAdministrator never takes the rights from the last active administrator
-// who can sign in.
-func (o *openID) setAdministrator(ctx context.Context, tx pgx.Tx, id int64, admin bool) error {
+// setAdministrator makes someone an administrator because of a provider's group,
+// or gives them back the role that they had before. Owners stay owners.
+func setAdministrator(ctx context.Context, tx pgx.Tx, id int64, admin bool) error {
+	sql := "UPDATE users SET role = 200, kept_role = role WHERE user_id = $1 AND role > 200"
 	if !admin {
-		var is bool
-		if err := tx.QueryRow(ctx, "SELECT administrator FROM users WHERE user_id = $1", id).Scan(&is); err != nil || !is {
-			return err
-		}
-		if err := o.administratorLeft(ctx, tx, id); err == errLastAdministrator {
-			slog.Warn("The last administrator who can sign in is in no administrator group at the provider, and stays an administrator")
-			return nil
-		} else if err != nil {
-			return err
-		}
+		// Someone who was made an administrator by hand becomes a member.
+		sql = "UPDATE users SET role = coalesce(kept_role, 400), kept_role = NULL WHERE user_id = $1 AND role = 200"
 	}
-	_, err := tx.Exec(ctx, "UPDATE users SET administrator = $2 WHERE user_id = $1 AND administrator <> $2", id, admin)
+	_, err := tx.Exec(ctx, sql, id)
 	return err
 }
 
-var errLastAdministrator = errors.New("no other active administrator can sign in")
-
-// administratorLeft fails unless an active administrator other than this
-// account can sign in.
-func (o *openID) administratorLeft(ctx context.Context, tx pgx.Tx, except int64) error {
-	var left bool
-	err := tx.QueryRow(ctx, `SELECT EXISTS (
-			SELECT FROM users u CROSS JOIN sign_in_settings s
-			WHERE u.user_id <> $1 AND u.active AND u.administrator
-				AND (s.passwords AND u.password_hash <> ''
-					OR EXISTS (SELECT FROM oidc_links l WHERE l.user_id = u.user_id AND l.issuer = ANY($2))))`, except, o.issuers()).Scan(&left)
-	if err == nil && !left {
-		return errLastAdministrator
-	}
-	return err
-}
+var errNotManaged = httpapi.Fail(http.StatusForbidden, "Only someone who manages a group can connect it to a provider, or change that.")
 
 // mapGroups saves the parts of the settings about groups that were sent.
 // The caller holds lockAdministration.
-func (o *openID) mapGroups(ctx context.Context, tx pgx.Tx, in api.SignInChange) error {
-	if in.Groups != nil {
-		ids := []int64{}
-		for _, m := range *in.Groups {
-			ids = append(ids, m.GroupId)
-		}
-		// Wait for changes by hand to these groups. Later ones are refused.
-		found, err := tx.Exec(ctx, "SELECT FROM groups WHERE group_id = ANY($1) AND built_in IS NULL ORDER BY group_id FOR UPDATE", ids)
-		if err != nil {
-			return err
-		}
-		slices.Sort(ids)
-		if int(found.RowsAffected()) != len(slices.Compact(ids)) {
-			return httpapi.Invalid(map[string]string{"groups": "Choose groups that exist and aren't built in."})
-		}
-		if _, err := tx.Exec(ctx, "DELETE FROM provider_groups"); err != nil {
-			return err
-		}
-		for _, m := range *in.Groups {
-			if _, err := tx.Exec(ctx, `INSERT INTO provider_groups (provider_group, group_id)
-				SELECT $1::text, group_id FROM groups WHERE group_id = $2 ON CONFLICT DO NOTHING`, m.ProviderGroup, m.GroupId); err != nil {
-				return err
-			}
-		}
+func (o *openID) mapGroups(ctx context.Context, tx pgx.Tx, u User, in api.SignInChange) error {
+	if err := connectGroups(ctx, tx, u, in); err != nil {
+		return err
 	}
 	if in.AdministratorGroups != nil {
 		admins := append([]string{}, *in.AdministratorGroups...)
@@ -230,16 +188,92 @@ func (o *openID) mapGroups(ctx context.Context, tx pgx.Tx, in api.SignInChange) 
 		if _, err := tx.Exec(ctx, "UPDATE sign_in_settings SET administrator_groups = $1", slices.Compact(admins)); err != nil {
 			return err
 		}
-	}
-	if in.GroupsProvider != nil {
-		if _, err := tx.Exec(ctx, "UPDATE sign_in_settings SET groups_provider = $1", *in.GroupsProvider); err != nil {
-			return err
+		if len(admins) == 0 {
+			// Nobody is an administrator because of a group any more.
+			if _, err := tx.Exec(ctx, "UPDATE users SET role = kept_role, kept_role = NULL WHERE kept_role IS NOT NULL"); err != nil {
+				return err
+			}
 		}
 	}
 	// Sessions that began before must not outlast the ones that begin now.
 	_, err := tx.Exec(ctx, `UPDATE sessions SET expires_at = least(expires_at, $1) WHERE issuer IS NOT NULL
 		AND (EXISTS (SELECT FROM provider_groups) OR EXISTS (SELECT FROM sign_in_settings WHERE administrator_groups <> '{}'))`,
 		time.Now().Add(groupSessionLife))
+	return err
+}
+
+// connectGroups saves which groups a provider manages, and which provider. Whoever
+// changes that for a group could get into it that way, so they have to manage it.
+func connectGroups(ctx context.Context, tx pgx.Tx, u User, in api.SignInChange) error {
+	names, ids := []string{}, []int64{}
+	if in.Groups != nil {
+		for _, m := range *in.Groups {
+			names, ids = append(names, m.ProviderGroup), append(ids, m.GroupId)
+		}
+	}
+	// The groups whose connection changes, and those among them that lose their
+	// people: they are connected only now, another provider decides, or a name at
+	// the provider that let people in doesn't any more.
+	var changed, begun []int64
+	err := tx.QueryRow(ctx, `WITH wanted AS (
+			SELECT * FROM unnest($1::text[], $2::bigint[]) AS w(provider_group, group_id) WHERE $3
+			UNION SELECT provider_group, group_id FROM provider_groups WHERE NOT $3
+		), other AS (SELECT groups_provider <> coalesce($4, groups_provider) AS provider FROM sign_in_settings)
+		SELECT ARRAY(SELECT DISTINCT group_id FROM (SELECT *, true AS found FROM wanted) w
+				FULL JOIN (SELECT *, true AS found FROM provider_groups) p USING (provider_group, group_id)
+				WHERE w.found IS NULL OR p.found IS NULL OR (SELECT provider FROM other)),
+			ARRAY(SELECT DISTINCT group_id FROM wanted WHERE (SELECT provider FROM other)
+				OR group_id NOT IN (SELECT group_id FROM provider_groups)
+				OR group_id IN (SELECT group_id FROM provider_groups WHERE (provider_group, group_id) NOT IN (SELECT provider_group, group_id FROM wanted)))`,
+		names, ids, in.Groups != nil, in.GroupsProvider).Scan(&changed, &begun)
+	if err != nil {
+		return err
+	}
+	var usable, managed bool
+	err = tx.QueryRow(ctx, `SELECT
+		NOT EXISTS (SELECT FROM unnest($1::bigint[]) AS i(id) WHERE NOT EXISTS (SELECT FROM groups g WHERE g.group_id = id AND g.name IS NOT NULL
+			AND NOT g.system AND NOT g.deactivated AND NOT EXISTS (SELECT FROM group_groups s WHERE s.group_id = id))),
+		NOT EXISTS (SELECT FROM unnest($2::bigint[]) AS i(id) WHERE NOT manages_group($3, id))`, begun, changed, u.ID).Scan(&usable, &managed)
+	if err != nil {
+		return err
+	}
+	if !usable {
+		return httpapi.Invalid(map[string]string{"groups": "Choose active groups that exist, aren't built in and have no groups inside."})
+	}
+	if !managed {
+		return errNotManaged
+	}
+	// The page warns about each group that loses people. It may have been open for a
+	// while. People who are deactivated count, because they would come back to the group.
+	warned := []int64{}
+	if in.EmptiedGroups != nil {
+		warned = *in.EmptiedGroups
+	}
+	var surprise bool
+	if err := tx.QueryRow(ctx, "SELECT EXISTS (SELECT FROM group_members WHERE group_id = ANY($1) AND group_id <> ALL($2))", begun, warned).Scan(&surprise); err != nil {
+		return err
+	}
+	if surprise {
+		return httpapi.Invalid(map[string]string{"emptiedGroups": "List every group that loses its people."})
+	}
+	// Someone whom the provider doesn't know would stay in the group forever. The
+	// others come back when they next sign in.
+	if _, err := tx.Exec(ctx, "DELETE FROM group_members WHERE group_id = ANY($1)", begun); err != nil {
+		return err
+	}
+	if in.Groups != nil {
+		if _, err := tx.Exec(ctx, `DELETE FROM provider_groups WHERE (provider_group, group_id) NOT IN
+			(SELECT * FROM unnest($1::text[], $2::bigint[]))`, names, ids); err != nil {
+			return err
+		}
+		if _, err := tx.Exec(ctx, `INSERT INTO provider_groups (provider_group, group_id)
+			SELECT * FROM unnest($1::text[], $2::bigint[]) ON CONFLICT DO NOTHING`, names, ids); err != nil {
+			return err
+		}
+	}
+	if in.GroupsProvider != nil {
+		_, err = tx.Exec(ctx, "UPDATE sign_in_settings SET groups_provider = $1", *in.GroupsProvider)
+	}
 	return err
 }
 

@@ -142,12 +142,11 @@ func TestForgottenLinks(t *testing.T) {
 	// Nor does one for an account that was deactivated, even if it comes back.
 	ask("mei@example.com")
 	token = tokenIn(t, smtp, 4)
-	person := "/whisperwell/1/people/" + s.mei
-	ada.want(204, "PUT", person, `{"active":false}`)
+	ada.zulip(200, "DELETE", "/users/"+s.mei, "")
 	stranger.want(400, "POST", resetPath, setNew(token, another))
 	ask("mei@example.com")
 	equal(t, "nothing for a deactivated account", len(smtp.Messages()), 5)
-	ada.want(204, "PUT", person, `{"active":true}`)
+	ada.zulip(200, "POST", "/users/"+s.mei+"/reactivate", "")
 	stranger.want(400, "POST", resetPath, setNew(token, another))
 }
 

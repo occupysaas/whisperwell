@@ -1,0 +1,1001 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/user_groups/create as Gus",
+      "values": {
+        "description": "",
+        "members": "[]",
+        "name": "Guests"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Not allowed for guest users",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/create as Mei",
+      "values": {
+        "description": "About Crew",
+        "members": "[{{Mei}}, {{Noam}}]",
+        "name": "Crew"
+      },
+      "status": 200,
+      "body": {
+        "group_id": "group Crew",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/create as Noam",
+      "values": {
+        "description": "About crew",
+        "members": "[]",
+        "name": "crew",
+        "subgroups": "[{{Crew}}]"
+      },
+      "status": 200,
+      "body": {
+        "group_id": "group crew",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/create as Mei",
+      "values": {
+        "description": "",
+        "members": "[]",
+        "name": "Crew"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "User group 'Crew' already exists.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/create as Mei",
+      "values": {
+        "description": "",
+        "members": "[]",
+        "name": ""
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "User group name can't be empty!",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/create as Mei",
+      "values": {
+        "description": "",
+        "members": "[]",
+        "name": " "
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "User group name can't be empty!",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/create as Mei",
+      "values": {
+        "description": "",
+        "members": "[]",
+        "name": "@Crew"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "User group name cannot start with '@'.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/create as Mei",
+      "values": {
+        "description": "",
+        "members": "[]",
+        "name": "role:crew"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "User group name cannot start with 'role:'.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/create as Mei",
+      "values": {
+        "description": "",
+        "members": "[]",
+        "name": "user:1"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "User group name cannot start with 'user:'.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/create as Mei",
+      "values": {
+        "description": "",
+        "members": "[]",
+        "name": "stream:1"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "User group name cannot start with 'stream:'.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/create as Mei",
+      "values": {
+        "description": "",
+        "members": "[]",
+        "name": "channel:1"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "User group name cannot start with 'channel:'.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/create as Mei",
+      "values": {
+        "description": "",
+        "members": "[]",
+        "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "User group name cannot exceed 100 characters.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/create as Mei",
+      "values": {
+        "description": "",
+        "members": "[999999999]",
+        "name": "Nobody"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid user ID: 999999999",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/create as Mei",
+      "values": {
+        "description": "",
+        "members": "[{{Dora}}]",
+        "name": "Dora"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid user ID: (Dora)",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/create as Mei",
+      "values": {
+        "description": "",
+        "members": "[]",
+        "name": "None",
+        "subgroups": "[999999999]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid user group ID: 999999999",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/create as Mei",
+      "values": {
+        "can_join_group": "{\"direct_members\": [{{Noam}}, {{Gus}}], \"direct_subgroups\": [{{Crew}}]}",
+        "can_leave_group": "{\"direct_members\": [], \"direct_subgroups\": [{{role:members}}]}",
+        "can_manage_group": "{{role:moderators}}",
+        "can_mention_group": "{\"direct_members\": [], \"direct_subgroups\": []}",
+        "can_remove_members_group": "{{role:nobody}}",
+        "description": "About Settings",
+        "members": "[]",
+        "name": "Settings"
+      },
+      "status": 200,
+      "body": {
+        "group_id": "group Settings",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/create as Mei",
+      "values": {
+        "can_add_members_group": "{{role:internet}}",
+        "description": "",
+        "members": "[]",
+        "name": "can_add_members_group0"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "'can_add_members_group' setting cannot be set to 'role:internet' group.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/create as Mei",
+      "values": {
+        "can_add_members_group": "{{role:everyone}}",
+        "description": "",
+        "members": "[]",
+        "name": "can_add_members_group1"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "'can_add_members_group' setting cannot be set to 'role:everyone' group.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/create as Mei",
+      "values": {
+        "can_add_members_group": "999999999",
+        "description": "",
+        "members": "[]",
+        "name": "can_add_members_group2"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid user group",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/create as Mei",
+      "values": {
+        "can_add_members_group": "{\"direct_members\": [{{Dora}}], \"direct_subgroups\": []}",
+        "description": "",
+        "members": "[]",
+        "name": "can_add_members_group3"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid user ID: (Dora)",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/create as Mei",
+      "values": {
+        "can_add_members_group": "{\"direct_members\": [{{Mei}}], \"direct_subgroups\": [999999999]}",
+        "description": "",
+        "members": "[]",
+        "name": "can_add_members_group4"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid user group ID: 999999999",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/create as Mei",
+      "values": {
+        "can_join_group": "{{role:internet}}",
+        "description": "",
+        "members": "[]",
+        "name": "can_join_group0"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "'can_join_group' setting cannot be set to 'role:internet' group.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/create as Mei",
+      "values": {
+        "can_join_group": "{{role:everyone}}",
+        "description": "",
+        "members": "[]",
+        "name": "can_join_group1"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "'can_join_group' setting cannot be set to 'role:everyone' group.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/create as Mei",
+      "values": {
+        "can_join_group": "999999999",
+        "description": "",
+        "members": "[]",
+        "name": "can_join_group2"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid user group",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/create as Mei",
+      "values": {
+        "can_join_group": "{\"direct_members\": [{{Dora}}], \"direct_subgroups\": []}",
+        "description": "",
+        "members": "[]",
+        "name": "can_join_group3"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid user ID: (Dora)",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/create as Mei",
+      "values": {
+        "can_join_group": "{\"direct_members\": [{{Mei}}], \"direct_subgroups\": [999999999]}",
+        "description": "",
+        "members": "[]",
+        "name": "can_join_group4"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid user group ID: 999999999",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/create as Mei",
+      "values": {
+        "can_leave_group": "{{role:internet}}",
+        "description": "",
+        "members": "[]",
+        "name": "can_leave_group0"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "'can_leave_group' setting cannot be set to 'role:internet' group.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/create as Mei",
+      "values": {
+        "can_leave_group": "{{role:everyone}}",
+        "description": "About can_leave_group1",
+        "members": "[]",
+        "name": "can_leave_group1"
+      },
+      "status": 200,
+      "body": {
+        "group_id": "group can_leave_group1",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/create as Mei",
+      "values": {
+        "can_leave_group": "999999999",
+        "description": "",
+        "members": "[]",
+        "name": "can_leave_group2"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid user group",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/create as Mei",
+      "values": {
+        "can_leave_group": "{\"direct_members\": [{{Dora}}], \"direct_subgroups\": []}",
+        "description": "",
+        "members": "[]",
+        "name": "can_leave_group3"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid user ID: (Dora)",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/create as Mei",
+      "values": {
+        "can_leave_group": "{\"direct_members\": [{{Mei}}], \"direct_subgroups\": [999999999]}",
+        "description": "",
+        "members": "[]",
+        "name": "can_leave_group4"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid user group ID: 999999999",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/create as Mei",
+      "values": {
+        "can_manage_group": "{{role:internet}}",
+        "description": "",
+        "members": "[]",
+        "name": "can_manage_group0"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "'can_manage_group' setting cannot be set to 'role:internet' group.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/create as Mei",
+      "values": {
+        "can_manage_group": "{{role:everyone}}",
+        "description": "",
+        "members": "[]",
+        "name": "can_manage_group1"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "'can_manage_group' setting cannot be set to 'role:everyone' group.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/create as Mei",
+      "values": {
+        "can_manage_group": "999999999",
+        "description": "",
+        "members": "[]",
+        "name": "can_manage_group2"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid user group",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/create as Mei",
+      "values": {
+        "can_manage_group": "{\"direct_members\": [{{Dora}}], \"direct_subgroups\": []}",
+        "description": "",
+        "members": "[]",
+        "name": "can_manage_group3"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid user ID: (Dora)",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/create as Mei",
+      "values": {
+        "can_manage_group": "{\"direct_members\": [{{Mei}}], \"direct_subgroups\": [999999999]}",
+        "description": "",
+        "members": "[]",
+        "name": "can_manage_group4"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid user group ID: 999999999",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/create as Mei",
+      "values": {
+        "can_mention_group": "{{role:internet}}",
+        "description": "",
+        "members": "[]",
+        "name": "can_mention_group0"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "'can_mention_group' setting cannot be set to 'role:internet' group.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/create as Mei",
+      "values": {
+        "can_mention_group": "{{role:everyone}}",
+        "description": "About can_mention_group1",
+        "members": "[]",
+        "name": "can_mention_group1"
+      },
+      "status": 200,
+      "body": {
+        "group_id": "group can_mention_group1",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/create as Mei",
+      "values": {
+        "can_mention_group": "999999999",
+        "description": "",
+        "members": "[]",
+        "name": "can_mention_group2"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid user group",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/create as Mei",
+      "values": {
+        "can_mention_group": "{\"direct_members\": [{{Dora}}], \"direct_subgroups\": []}",
+        "description": "",
+        "members": "[]",
+        "name": "can_mention_group3"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid user ID: (Dora)",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/create as Mei",
+      "values": {
+        "can_mention_group": "{\"direct_members\": [{{Mei}}], \"direct_subgroups\": [999999999]}",
+        "description": "",
+        "members": "[]",
+        "name": "can_mention_group4"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid user group ID: 999999999",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/create as Mei",
+      "values": {
+        "can_remove_members_group": "{{role:internet}}",
+        "description": "",
+        "members": "[]",
+        "name": "can_remove_members_group0"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "'can_remove_members_group' setting cannot be set to 'role:internet' group.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/create as Mei",
+      "values": {
+        "can_remove_members_group": "{{role:everyone}}",
+        "description": "",
+        "members": "[]",
+        "name": "can_remove_members_group1"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "'can_remove_members_group' setting cannot be set to 'role:everyone' group.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/create as Mei",
+      "values": {
+        "can_remove_members_group": "999999999",
+        "description": "",
+        "members": "[]",
+        "name": "can_remove_members_group2"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid user group",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/create as Mei",
+      "values": {
+        "can_remove_members_group": "{\"direct_members\": [{{Dora}}], \"direct_subgroups\": []}",
+        "description": "",
+        "members": "[]",
+        "name": "can_remove_members_group3"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid user ID: (Dora)",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/create as Mei",
+      "values": {
+        "can_remove_members_group": "{\"direct_members\": [{{Mei}}], \"direct_subgroups\": [999999999]}",
+        "description": "",
+        "members": "[]",
+        "name": "can_remove_members_group4"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid user group ID: 999999999",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/user_groups as Mei",
+      "values": {
+        "include_deactivated_groups": "true"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "user_groups": [
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Nobody",
+            "direct_subgroup_ids": [],
+            "id": "group role:nobody",
+            "is_system_group": true,
+            "members": [],
+            "name": "role:nobody"
+          },
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Owners of this organization",
+            "direct_subgroup_ids": [],
+            "id": "group role:owners",
+            "is_system_group": true,
+            "members": [
+              "person Ada"
+            ],
+            "name": "role:owners"
+          },
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Administrators of this organization, including owners",
+            "direct_subgroup_ids": [
+              "group role:owners"
+            ],
+            "id": "group role:administrators",
+            "is_system_group": true,
+            "members": [
+              "person Ines"
+            ],
+            "name": "role:administrators"
+          },
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Moderators of this organization, including administrators",
+            "direct_subgroup_ids": [
+              "group role:administrators"
+            ],
+            "id": "group role:moderators",
+            "is_system_group": true,
+            "members": [],
+            "name": "role:moderators"
+          },
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Members of this organization, not including new accounts and guests",
+            "direct_subgroup_ids": [
+              "group role:moderators"
+            ],
+            "id": "group role:fullmembers",
+            "is_system_group": true,
+            "members": [
+              "person Mei",
+              "person Noam"
+            ],
+            "name": "role:fullmembers"
+          },
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Members of this organization, not including guests",
+            "direct_subgroup_ids": [
+              "group role:fullmembers"
+            ],
+            "id": "group role:members",
+            "is_system_group": true,
+            "members": [
+              "person Mei",
+              "person Noam"
+            ],
+            "name": "role:members"
+          },
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Everyone in this organization, including guests",
+            "direct_subgroup_ids": [
+              "group role:members"
+            ],
+            "id": "group role:everyone",
+            "is_system_group": true,
+            "members": [
+              "person Gus"
+            ],
+            "name": "role:everyone"
+          },
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Everyone on the Internet",
+            "direct_subgroup_ids": [
+              "group role:everyone"
+            ],
+            "id": "group role:internet",
+            "is_system_group": true,
+            "members": [],
+            "name": "role:internet"
+          },
+          {
+            "can_add_members_group": {
+              "direct_members": [
+                "person Mei"
+              ],
+              "direct_subgroups": []
+            },
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:everyone",
+            "can_manage_group": {
+              "direct_members": [
+                "person Mei"
+              ],
+              "direct_subgroups": []
+            },
+            "can_mention_group": "group role:everyone",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": "person Mei",
+            "date_created": "time",
+            "deactivated": false,
+            "description": "About Crew",
+            "direct_subgroup_ids": [],
+            "id": "group Crew",
+            "is_system_group": false,
+            "members": [
+              "person Mei",
+              "person Noam"
+            ],
+            "name": "Crew"
+          },
+          {
+            "can_add_members_group": {
+              "direct_members": [
+                "person Noam"
+              ],
+              "direct_subgroups": []
+            },
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:everyone",
+            "can_manage_group": {
+              "direct_members": [
+                "person Noam"
+              ],
+              "direct_subgroups": []
+            },
+            "can_mention_group": "group role:everyone",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": "person Noam",
+            "date_created": "time",
+            "deactivated": false,
+            "description": "About crew",
+            "direct_subgroup_ids": [
+              "group Crew"
+            ],
+            "id": "group crew",
+            "is_system_group": false,
+            "members": [],
+            "name": "crew"
+          },
+          {
+            "can_add_members_group": {
+              "direct_members": [
+                "person Mei"
+              ],
+              "direct_subgroups": []
+            },
+            "can_join_group": {
+              "direct_members": [
+                "person Gus",
+                "person Noam"
+              ],
+              "direct_subgroups": [
+                "group Crew"
+              ]
+            },
+            "can_leave_group": "group role:members",
+            "can_manage_group": "group role:moderators",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": "person Mei",
+            "date_created": "time",
+            "deactivated": false,
+            "description": "About Settings",
+            "direct_subgroup_ids": [],
+            "id": "group Settings",
+            "is_system_group": false,
+            "members": [],
+            "name": "Settings"
+          },
+          {
+            "can_add_members_group": {
+              "direct_members": [
+                "person Mei"
+              ],
+              "direct_subgroups": []
+            },
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:everyone",
+            "can_manage_group": {
+              "direct_members": [
+                "person Mei"
+              ],
+              "direct_subgroups": []
+            },
+            "can_mention_group": "group role:everyone",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": "person Mei",
+            "date_created": "time",
+            "deactivated": false,
+            "description": "About can_leave_group1",
+            "direct_subgroup_ids": [],
+            "id": "group can_leave_group1",
+            "is_system_group": false,
+            "members": [],
+            "name": "can_leave_group1"
+          },
+          {
+            "can_add_members_group": {
+              "direct_members": [
+                "person Mei"
+              ],
+              "direct_subgroups": []
+            },
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:everyone",
+            "can_manage_group": {
+              "direct_members": [
+                "person Mei"
+              ],
+              "direct_subgroups": []
+            },
+            "can_mention_group": "group role:everyone",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": "person Mei",
+            "date_created": "time",
+            "deactivated": false,
+            "description": "About can_mention_group1",
+            "direct_subgroup_ids": [],
+            "id": "group can_mention_group1",
+            "is_system_group": false,
+            "members": [],
+            "name": "can_mention_group1"
+          }
+        ]
+      }
+    }
+  ]
+}

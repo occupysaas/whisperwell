@@ -1,0 +1,184 @@
+{
+  "steps": [
+    {
+      "request": "DELETE /api/v1/users/{Noam} as Mei",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Insufficient permission",
+        "result": "error"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/users/{Mei} as Mei",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Insufficient permission",
+        "result": "error"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/users/{Noam} as Gus",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Insufficient permission",
+        "result": "error"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/users/{Ada} as Ines",
+      "status": 400,
+      "body": {
+        "code": "UNAUTHORIZED_PRINCIPAL",
+        "msg": "Must be an organization owner",
+        "result": "error"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/users/{Ada} as Ada",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Cannot deactivate the only organization owner",
+        "result": "error"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/users/{Dora} as Ada",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "User is deactivated",
+        "result": "error"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/users/999999999 as Ada",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "No such user",
+        "result": "error"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/users/{Noam} as Ines",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/{Noam} as Ines",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "user": {
+          "avatar_url": "/user_avatars/(secret).png",
+          "avatar_version": 1,
+          "date_joined": "time in minutes",
+          "delivery_email": "noam@example.com",
+          "email": "user(Noam)@site-name",
+          "full_name": "Noam Levy",
+          "is_active": false,
+          "is_admin": false,
+          "is_bot": false,
+          "is_guest": false,
+          "is_imported_stub": false,
+          "is_owner": false,
+          "role": 400,
+          "timezone": "",
+          "user_id": "person Noam"
+        }
+      }
+    },
+    {
+      "request": "DELETE /api/v1/users/{Noam} as Ines",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "User is deactivated",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/users/{Noam}/reactivate as Mei",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Insufficient permission",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/users/{Noam}/reactivate as Ines",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/{Noam} as Ines",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "user": {
+          "avatar_url": "/user_avatars/(secret).png",
+          "avatar_version": 1,
+          "date_joined": "time in minutes",
+          "delivery_email": "noam@example.com",
+          "email": "user(Noam)@site-name",
+          "full_name": "Noam Levy",
+          "is_active": true,
+          "is_admin": false,
+          "is_bot": false,
+          "is_guest": false,
+          "is_imported_stub": false,
+          "is_owner": false,
+          "role": 400,
+          "timezone": "",
+          "user_id": "person Noam"
+        }
+      }
+    },
+    {
+      "request": "POST /api/v1/users/{Noam}/reactivate as Ines",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/users/{Dora}/reactivate as Ines",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/users/999999999/reactivate as Ada",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "No such user",
+        "result": "error"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/users/{Ines} as Ines",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    }
+  ]
+}

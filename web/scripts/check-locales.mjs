@@ -135,7 +135,8 @@ for (const { code: language, required, name: own, dir } of languages) {
       if (['de', 'fr', 'he'].includes(language) && /["']/.test(part.replaceAll("{'@'}", ''))) fail('has a straight quote or apostrophe')
       if (language === 'fr') {
         if (/[‘`´ʼ]/u.test(part)) fail('must use ’ for apostrophes')
-        if (!frenchSpacing(part)) fail('has incorrect French punctuation spacing')
+        // A colon that ends a quoted word belongs to it, such as in « role: ».
+        if (!frenchSpacing(part.replace(/(?<=«\u00a0[a-z]+):(?=\u00a0»)/gu, ''))) fail('has incorrect French punctuation spacing')
       }
       if (language === 'he' && !/[א-ת]/u.test(part)) fail('has no Hebrew letters')
       wording(language, key, first, part).forEach(fail)

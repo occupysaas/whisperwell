@@ -7,8 +7,6 @@ import (
 	"slices"
 	"strings"
 	"time"
-	"unicode"
-	"unicode/utf8"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -59,7 +57,7 @@ func (o *openID) viaProvider(ctx context.Context, r *http.Request) (bool, error)
 }
 
 func (o *openID) getSettings(w http.ResponseWriter, r *http.Request, u User) error {
-	if !u.Administrator {
+	if !u.Administrator() {
 		return adminOnly
 	}
 	out := api.SignInSettings{}
@@ -114,7 +112,7 @@ func (o *openID) about(ctx context.Context) ([]api.ProviderSettings, error) {
 }
 
 func (o *openID) changeSettings(w http.ResponseWriter, r *http.Request, u User) error {
-	if !u.Administrator {
+	if !u.Administrator() {
 		return adminOnly
 	}
 	body, err := httpapi.Read[api.SignInChange](w, r)
@@ -138,7 +136,7 @@ func (o *openID) changeSettings(w http.ResponseWriter, r *http.Request, u User) 
 	if err != nil {
 		return err
 	}
-	err = o.accounts.Administer(ctx, u, func(tx pgx.Tx) error {
+	err = o.accounts.Administer(ctx, u, func(tx pgx.Tx, u User) error {
 		// The lock also waits for sign-ins with a password that already began.
 		var had bool
 		if err := tx.QueryRow(ctx, "SELECT passwords FROM sign_in_settings FOR UPDATE").Scan(&had); err != nil {
@@ -176,7 +174,15 @@ func (o *openID) changeSettings(w http.ResponseWriter, r *http.Request, u User) 
 		if added.RowsAffected() > maxDomains {
 			return httpapi.Invalid(map[string]string{"accountDomains": "Enter at most 100 domains."})
 		}
-		return o.mapGroups(ctx, tx, body)
+		if err := o.mapGroups(ctx, tx, u, body); err != nil {
+			return err
+		}
+		if err := o.ownerLeft(ctx, tx); err == ErrLastOwner {
+			return httpapi.Invalid(map[string]string{"passwords": "An owner has to be able to sign in without a password first."})
+		} else if err != nil {
+			return err
+		}
+		return nil
 	})
 	if err != nil {
 		return err
@@ -222,16 +228,6 @@ func validDomain(d string) bool {
 	return err == nil && a.Address == "someone@"+d && !strings.ContainsAny(d, "[]@*")
 }
 
-// cleanName makes a name from a provider fit on one line.
-func cleanName(name string) string {
-	return strings.TrimSpace(strings.Map(func(r rune) rune {
-		if unicode.IsControl(r) {
-			return ' '
-		}
-		return r
-	}, name))
-}
-
 // newAccount makes an account for someone whose verified address is in a domain
 // that the provider is trusted with. It finds no rows if the address can't be
 // used, or if another request has just made the account.
@@ -241,8 +237,11 @@ func newAccount(ctx context.Context, tx pgx.Tx, person *identity) (id int64, err
 		return 0, pgx.ErrNoRows
 	}
 	name := cleanName(person.name)
-	if name == "" || utf8.RuneCountInString(name) > 255 {
-		name = person.email[:strings.LastIndexByte(person.email, '@')]
+	if name == "" {
+		name = cleanName(person.email[:strings.LastIndexByte(person.email, '@')])
+	}
+	if name == "" {
+		name = "?" // an address such as *@example.com
 	}
 	err = tx.QueryRow(ctx, `INSERT INTO users (email, display_name, password_hash)
 		VALUES ($1, $2, '') ON CONFLICT DO NOTHING RETURNING user_id`, person.email, name).Scan(&id)
