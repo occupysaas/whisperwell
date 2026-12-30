@@ -1,6 +1,6 @@
 # U1: People, roles and groups
 
-Design for [U1](../../paths/u1-people-groups.md), issue [#8](https://github.com/occupysaas/whisperwell/issues/8). Waiting for the maintainer's approval.
+Design for [U1](../../paths/u1-people-groups.md), issue [#8](https://github.com/occupysaas/whisperwell/issues/8). Approved by the maintainer on 2026-12-30.
 
 Codex reviewed the first draft against Zulip's code and ours. Its twelve findings, and the twelve of a second review, are answered here.
 
