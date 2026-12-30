@@ -14,7 +14,7 @@ const button = () => root.querySelector('button')!
 const status = () => root.querySelector('[role=status]')!.textContent
 const alert = () => root.querySelector('[role=alert]')!.textContent
 
-function show(props: { address: string; token?: string; account?: number }) {
+function show(props: { address: string; token?: string }) {
   app = createApp({ render: () => h(SendEmail, props) })
   app.use(i18n).mount(root)
 }
@@ -38,14 +38,14 @@ afterEach(() => {
   vi.resetAllMocks()
 })
 
-it('sends an invitation to the account and says that the mail server took it', async () => {
-  show({ address: 'mei@example.com', account: 7 })
+it('sends a password link and says that the mail server took it', async () => {
+  show({ address: 'mei@example.com', token: 'secret' })
   expect(button().textContent).toBe('Send by email')
   expect(api.POST).not.toHaveBeenCalled()
   answer(204)
   await send()
   expect(api.POST).toHaveBeenCalledTimes(1)
-  expect(api.POST).toHaveBeenCalledWith('/whisperwell/1/people/{userId}/invitation', { params: { path: { userId: 7 } } })
+  expect(api.POST).toHaveBeenCalledWith('/whisperwell/1/email/password-link', { body: { token: 'secret' } })
   expect(status()).toBe('The mail server accepted the message to mei@example.com.')
   expect(alert()).toBe('')
 })
@@ -53,11 +53,10 @@ it('sends an invitation to the account and says that the mail server took it', a
 it.each([
   [502, '550 mailbox unavailable'],
   [409, 'Email isn’t set up.'],
-  [409, 'Passwords are turned on. Send a password link instead.'],
   [404, 'The person was not found.'],
   [403, 'Only server administrators can manage accounts.'],
-])('says why an invitation was not sent: %i %s', async (code, message) => {
-  show({ address: 'mei@example.com', account: 7 })
+])('says why a message was not sent: %i %s', async (code, message) => {
+  show({ address: 'mei@example.com', token: 'secret' })
   answer(code, message)
   await send()
   expect(status()).toBe('')
@@ -70,8 +69,8 @@ it.each([
   expect(status()).toContain('accepted the message')
 })
 
-it('says that an invitation was not sent when nothing says why', async () => {
-  show({ address: 'mei@example.com', account: 7 })
+it('says that a message was not sent when nothing says why', async () => {
+  show({ address: 'mei@example.com', token: 'secret' })
   vi.mocked(api.POST).mockRejectedValueOnce(new Error())
   await send()
   expect(alert()).toBe('This could not be saved. Try again.')
@@ -81,14 +80,7 @@ it('says that an invitation was not sent when nothing says why', async () => {
   expect(status()).toBe('')
 })
 
-it('still sends a password link, or a test message when there is neither', async () => {
-  show({ address: 'mei@example.com', token: 'secret' })
-  expect(button().textContent).toBe('Send by email')
-  answer(204)
-  await send()
-  expect(api.POST).toHaveBeenLastCalledWith('/whisperwell/1/email/password-link', { body: { token: 'secret' } })
-  app.unmount()
-
+it('sends a test message without a link', async () => {
   show({ address: 'ada@example.com' })
   expect(button().textContent).toBe('Send yourself a test message')
   answer(204)

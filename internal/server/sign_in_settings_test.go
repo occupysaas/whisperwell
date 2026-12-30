@@ -107,7 +107,6 @@ func TestPasswordsOff(t *testing.T) {
 	admin.want(403, "PUT", "/whisperwell/1/password", fmt.Sprintf(`{"current":%q,"password":"another long password"}`, password))
 	admin.want(403, "DELETE", ownLink, fmt.Sprintf(`{"current":%q}`, password))
 	admin.want(403, "POST", peoplePath+"/"+noam+"/link", "")
-	equal(t, "no link", admin.want(200, "POST", peoplePath, `{"name":"Kim","email":"kim@example.com"}`).at("token"), "")
 
 	if err := auth.AllowPasswords(t.Context(), s.db); err != nil {
 		t.Fatal(err)

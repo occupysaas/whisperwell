@@ -1,10 +1,12 @@
 # Zulip's operations that work, one ID on each line. Each roadmap item adds its own.
 get-server-settings
+create-invite-link
 create-user
 create-user-group
 deactivate-own-user
 deactivate-user
 deactivate-user-group
+get-invites
 get-is-user-group-member
 get-own-user
 get-user
@@ -14,6 +16,10 @@ get-user-group-subgroups
 get-user-groups
 get-users
 reactivate-user
+resend-email-invite
+revoke-email-invite
+revoke-invite-link
+send-invites
 update-user
 update-user-by-email
 update-user-group

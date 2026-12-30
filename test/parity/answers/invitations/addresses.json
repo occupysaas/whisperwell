@@ -1,0 +1,245 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/invites as Mei",
+      "values": {
+        "invitee_emails": "",
+        "stream_ids": "[]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "You must specify at least one email address.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites as Mei",
+      "values": {
+        "invitee_emails": "broken",
+        "stream_ids": "[]"
+      },
+      "status": 400,
+      "body": {
+        "code": "INVITATION_FAILED",
+        "daily_limit_reached": false,
+        "errors": [
+          [
+            "broken",
+            "Invalid address.",
+            false
+          ]
+        ],
+        "license_limit_reached": false,
+        "msg": "Some emails did not validate, so we didn't send any invitations.",
+        "result": "error",
+        "sent_invitations": false
+      }
+    },
+    {
+      "request": "POST /api/v1/invites as Mei",
+      "values": {
+        "invitee_emails": "a@example.org, broken",
+        "stream_ids": "[]"
+      },
+      "status": 400,
+      "body": {
+        "code": "INVITATION_FAILED",
+        "daily_limit_reached": false,
+        "errors": [
+          [
+            "broken",
+            "Invalid address.",
+            false
+          ]
+        ],
+        "license_limit_reached": false,
+        "msg": "Some emails did not validate, so we didn't send any invitations.",
+        "result": "error",
+        "sent_invitations": false
+      }
+    },
+    {
+      "request": "POST /api/v1/invites as Mei",
+      "values": {
+        "invitee_emails": "mei@example.com",
+        "stream_ids": "[]"
+      },
+      "status": 400,
+      "body": {
+        "code": "INVITATION_FAILED",
+        "daily_limit_reached": false,
+        "errors": [
+          [
+            "mei@example.com",
+            "Already has an account.",
+            false
+          ]
+        ],
+        "license_limit_reached": false,
+        "msg": "We weren't able to invite anyone.",
+        "result": "error",
+        "sent_invitations": false
+      }
+    },
+    {
+      "request": "POST /api/v1/invites as Mei",
+      "values": {
+        "invitee_emails": "MEI@example.com",
+        "stream_ids": "[]"
+      },
+      "status": 400,
+      "body": {
+        "code": "INVITATION_FAILED",
+        "daily_limit_reached": false,
+        "errors": [
+          [
+            "MEI@example.com",
+            "Already has an account.",
+            false
+          ]
+        ],
+        "license_limit_reached": false,
+        "msg": "We weren't able to invite anyone.",
+        "result": "error",
+        "sent_invitations": false
+      }
+    },
+    {
+      "request": "POST /api/v1/invites as Mei",
+      "values": {
+        "invitee_emails": "dora@example.com",
+        "stream_ids": "[]"
+      },
+      "status": 400,
+      "body": {
+        "code": "INVITATION_FAILED",
+        "daily_limit_reached": false,
+        "errors": [
+          [
+            "dora@example.com",
+            "Account has been deactivated.",
+            true
+          ]
+        ],
+        "license_limit_reached": false,
+        "msg": "We weren't able to invite anyone.",
+        "result": "error",
+        "sent_invitations": false
+      }
+    },
+    {
+      "request": "POST /api/v1/invites as Mei",
+      "values": {
+        "invitee_emails": "mei@example.com, dora@example.com",
+        "stream_ids": "[]"
+      },
+      "status": 400,
+      "body": {
+        "code": "INVITATION_FAILED",
+        "daily_limit_reached": false,
+        "errors": [
+          [
+            "dora@example.com",
+            "Account has been deactivated.",
+            true
+          ],
+          [
+            "mei@example.com",
+            "Already has an account.",
+            false
+          ]
+        ],
+        "license_limit_reached": false,
+        "msg": "We weren't able to invite anyone.",
+        "result": "error",
+        "sent_invitations": false
+      }
+    },
+    {
+      "request": "POST /api/v1/invites as Mei",
+      "values": {
+        "invitee_emails": "b@example.org, mei@example.com",
+        "stream_ids": "[]"
+      },
+      "status": 400,
+      "body": {
+        "code": "INVITATION_FAILED",
+        "daily_limit_reached": false,
+        "errors": [
+          [
+            "mei@example.com",
+            "Already has an account.",
+            false
+          ]
+        ],
+        "license_limit_reached": false,
+        "msg": "Some of those addresses are already using Zulip, so we didn't send them an invitation. We did send invitations to everyone else!",
+        "result": "error",
+        "sent_invitations": true
+      }
+    },
+    {
+      "request": "POST /api/v1/invites as Mei",
+      "values": {
+        "invitee_emails": "c@example.org\nd@example.org,  e@example.org",
+        "stream_ids": "[]"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites as Mei",
+      "values": {
+        "invitee_emails": "Rosa Lima <rosa@example.org>, f@example.org",
+        "stream_ids": "[]"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites as Mei",
+      "values": {
+        "invitee_emails": "g@example.org, g@example.org",
+        "stream_ids": "[]"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites as Mei",
+      "values": {
+        "stream_ids": "[]"
+      },
+      "status": 400,
+      "body": {
+        "code": "REQUEST_VARIABLE_MISSING",
+        "msg": "Missing 'invitee_emails' argument",
+        "result": "error",
+        "var_name": "invitee_emails"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites as Mei",
+      "values": {
+        "invitee_emails": "h@example.org"
+      },
+      "status": 400,
+      "body": {
+        "code": "REQUEST_VARIABLE_MISSING",
+        "msg": "Missing 'stream_ids' argument",
+        "result": "error",
+        "var_name": "stream_ids"
+      }
+    }
+  ]
+}
