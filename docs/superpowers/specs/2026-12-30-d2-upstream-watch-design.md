@@ -20,7 +20,7 @@ it worked. So each fix has to be looked at quickly, by someone who then writes d
 - `.github/workflows/upstream.yml` runs each day and by hand. It asks GitHub for `zulip/zulip`'s
   published advisories and its releases, through the public API.
 - **A notice is new** if `docs/upstream.md` doesn't name it, and no issue does that this workflow opened with its label. An issue
-  that someone else wrote doesn't count, or anyone could silence a notice. The 55 from before our pin are in a list that the program reads. For each, the workflow opens an
+  that someone else wrote doesn't count, or anyone could silence a notice. The 55 from before our pin are in a list that the program reads, `docs/upstream-before.md`. For each, the workflow opens an
   issue with the label `upstream-security`: the identifier, the severity, the versions with the fix, and the
   link. It doesn't copy the title or the text, which others wrote. Its token can write issues and nothing else.
 - **Every release** after 13.5 that the table doesn't name gets an issue too, whatever the order in which rows were added, because a fix can come without an advisory. It

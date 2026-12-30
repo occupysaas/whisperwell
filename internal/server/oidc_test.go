@@ -182,6 +182,8 @@ func (p *fakeIssuer) token(nonce, scenario string) string {
 		claims["email_verified"] = false
 	case "string":
 		claims["email_verified"] = "true"
+	case "string-false": // GHSA-gfjf-c5f3-846x, where any text counted as yes
+		claims["email_verified"] = "false"
 	case "unknown":
 		claims["email"] = "missing@example.com"
 	case "changed":
@@ -310,7 +312,7 @@ func TestOIDC(t *testing.T) {
 	for _, bad := range []string{"//example.org", "/\\example.org", "https://example.org", "/\n/evil", "/%2fexample.org", "/a%5Cb", "relative"} {
 		equal(t, "unsafe return", redirect(t, s.anonymous(), oidcPath+"/start?return="+url.QueryEscape(bad)).Header.Get("Location"), refused+"refused")
 	}
-	for _, scenario := range []string{"state", "duplicate", "response-issuer", "error", "nonce", "aud", "multi", "iss", "azp", "missing", "expired", "none", "HS256", "bad-signature", "false", "string", "unknown"} {
+	for _, scenario := range []string{"state", "duplicate", "response-issuer", "error", "nonce", "aud", "multi", "iss", "azp", "missing", "expired", "none", "HS256", "bad-signature", "false", "string", "string-false", "unknown"} {
 		t.Run(scenario, func(t *testing.T) {
 			c := s.anonymous()
 			path, cookie := p.start(t, c, scenario)
@@ -324,7 +326,7 @@ func TestOIDC(t *testing.T) {
 				path = strings.Replace(path, "iss=", "iss=x", 1)
 			case "error":
 				path += "&error=denied&error_description=private"
-			case "false", "string":
+			case "false", "string", "string-false":
 				want = "unverified"
 			case "unknown":
 				want = "no-account"
