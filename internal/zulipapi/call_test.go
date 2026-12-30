@@ -3,13 +3,16 @@ package zulipapi
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"io"
+	"maps"
 	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
 	"os"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -211,21 +214,71 @@ func TestTooLarge(t *testing.T) {
 	}
 }
 
+// Each operation's own address leads to it, also with the most general values.
 func TestAddresses(t *testing.T) {
-	all := operations()
-	for _, test := range []struct{ path, want string }{
-		{"users/me", "/users/me"}, {"users/12", "/users/{user_id}"}, {"users/mei@example.com", "/users/{email}"},
-		{"users/me/subscriptions", "/users/me/subscriptions"}, {"users/12a", "/users/{email}"}, {"messages/x", ""}, {"messages/", ""}, {"users/me/", ""},
-	} {
-		got := ""
-		for _, o := range all {
-			if _, ok := o.match(strings.Split(test.path, "/")); ok {
-				got = o.Path
-				break
+	a := New(nil)
+	values := map[string]string{"email": "mei@example.com", "user_id_or_email": "mei@example.com", "emoji_name": "tada", "domain": "example.com",
+		"fragment": "narrow/is/dm", "filename": "4e/m2/zulip notes.txt"}
+	for _, o := range a.operations {
+		want := map[string]string{}
+		for i := range o.segments {
+			if name, ok := o.value(i); ok {
+				want[name] = "12"
+				if !slices.Contains(o.Numbers, name) {
+					if want[name], ok = values[name]; !ok {
+						t.Fatalf("%s: what does %s look like?", o.Path, name)
+					}
+				}
 			}
 		}
-		if got != test.want {
-			t.Errorf("%s = %q, want %q", test.path, got, test.want)
+		path := o.Path[1:]
+		for name, value := range want {
+			path = strings.ReplaceAll(path, "{"+name+"}", value)
 		}
+		found, got, _ := a.find(o.Method, strings.Split(path, "/"), false)
+		if found == nil || found.Path != o.Path || found.Method != o.Method || !maps.Equal(got, want) {
+			t.Errorf("%s %s leads to %+v with %v", o.Method, path, found, got)
+		}
+	}
+	for _, path := range []string{"messages/x", "messages/", "users/me/", "user_uploads/1/", "user_uploads/x/a", "users//presence"} {
+		if found, _, methods := a.find("GET", strings.Split(path, "/"), false); found != nil || len(methods) > 0 {
+			t.Errorf("%s leads to %+v", path, found)
+		}
+	}
+	// PATCH /users/{email} isn't for a person called me.
+	if found, _, methods := a.find("PATCH", []string{"users", "me"}, false); found != nil || !slices.Equal(methods, []string{"DELETE", "GET", "HEAD"}) {
+		t.Errorf("PATCH /users/me leads to %+v, %v", found, methods)
+	}
+}
+
+// The design's table, by hand, because every other test reads the list.
+func TestWhoMayCall(t *testing.T) {
+	special := map[string]string{"get-server-settings": "anyone false", "fetch-api-key": "anyone true", "regenerate-api-key": "key false"}
+	seen := 0
+	for _, o := range operations() {
+		if o.LeftOut {
+			continue
+		}
+		seen++
+		want, ok := special[o.ID]
+		if !ok {
+			want = "both false"
+		}
+		if got := fmt.Sprint(o.Who, " ", o.Browser); got != want {
+			t.Errorf("%s: %s, want %s", o.ID, got, want)
+		}
+	}
+	if seen != 114 {
+		t.Errorf("%d operations, want 114", seen)
+	}
+}
+
+func TestAllowedValues(t *testing.T) {
+	status, body := try(t, "send-message", form("POST", "/api/v1/messages", url.Values{"type": {"letter"}, "to": {"[9]"}, "content": {"a"}}), func(c *Call) (any, error) {
+		var got api.SendMessageFormdataRequestBody
+		return nil, c.Read(&got)
+	})
+	if status != 400 || body["msg"] != "Invalid type" {
+		t.Errorf("%d %v", status, body)
 	}
 }

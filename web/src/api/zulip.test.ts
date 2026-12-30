@@ -29,6 +29,16 @@ test('uses the address for sessions', async () => {
   expect(String(send.mock.calls[2]![1].body)).toBe('type=direct&to=%5B9%5D&content=Hi')
 })
 
+test('follows the contract about where values go', async () => {
+  const send = vi.fn(async (_url: string, _init: RequestInit) => Response.json({ result: 'success', msg: '' }))
+  vi.stubGlobal('fetch', send)
+  await zulip('delete', '/users/{user_id}', { path: { user_id: 9 }, values: { deactivation_notification_comment: 'Bye', actions: { delete_profile: true } } })
+  expect(send.mock.calls[0]![0]).toBe('/json/users/9?actions=%7B%22delete_profile%22%3Atrue%7D')
+  expect(String(send.mock.calls[0]![1].body)).toBe('deactivation_notification_comment=Bye')
+  await zulip('get', '/server_settings', {})
+  expect(send.mock.calls[1]![0]).toBe('/api/v1/server_settings')
+})
+
 test('the contract types each call', () => {
   const wrong = [
     // @ts-expect-error a number is expected

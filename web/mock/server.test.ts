@@ -23,6 +23,8 @@ test('refuses what the contract refuses', async () => {
     ['POST', '/messages', 'type=direct&to=[9]', 400, 'REQUEST_VARIABLE_MISSING'],
     ['POST', '/messages', 'type=letter&to=[9]&content=a', 400, 'BAD_REQUEST'],
     ['GET', '/messages', 'num_before=many', 400, 'BAD_REQUEST'],
+    ['GET', '/server_settings', '', 404, 'BAD_REQUEST'],
+    ['POST', '/users/me/api_key/regenerate', '', 404, 'NOT_SUPPORTED'],
   ] as const) {
     const response = await send(method, path, text)
     expect([response.status, (await response.json()).code]).toEqual([status, code])

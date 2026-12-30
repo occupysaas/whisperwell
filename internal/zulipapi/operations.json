@@ -236,11 +236,13 @@
   {
     "method": "PATCH",
     "path": "/navigation_views/{fragment}",
+    "rest": true,
     "leftOut": true
   },
   {
     "method": "DELETE",
     "path": "/navigation_views/{fragment}",
+    "rest": true,
     "leftOut": true
   },
   {
@@ -445,6 +447,12 @@
         "types": [
           "string"
         ],
+        "enum": [
+          "direct",
+          "channel",
+          "stream",
+          "private"
+        ],
         "required": true
       },
       "to": {
@@ -533,6 +541,10 @@
         "types": [
           "string"
         ],
+        "enum": [
+          "add",
+          "remove"
+        ],
         "required": true
       },
       "flag": {
@@ -593,6 +605,10 @@
         "in": "form",
         "types": [
           "string"
+        ],
+        "enum": [
+          "add",
+          "remove"
         ],
         "required": true
       },
@@ -783,6 +799,11 @@
         "in": "form",
         "types": [
           "string"
+        ],
+        "enum": [
+          "change_one",
+          "change_later",
+          "change_all"
         ]
       },
       "send_notification_to_old_thread": {
@@ -862,6 +883,7 @@
     "id": "check-thumbnail-status",
     "method": "GET",
     "path": "/thumbnail/status/{realm_id_str}/{filename}",
+    "rest": true,
     "who": "both",
     "items": [
       "M8"
@@ -874,6 +896,7 @@
     "id": "get-file-temporary-url",
     "method": "GET",
     "path": "/user_uploads/{realm_id_str}/{filename}",
+    "rest": true,
     "who": "both",
     "items": [
       "M8"
@@ -1133,6 +1156,10 @@
         "types": [
           "string"
         ],
+        "enum": [
+          "idle",
+          "active"
+        ],
         "required": true
       }
     }
@@ -1250,6 +1277,11 @@
         "in": "query",
         "types": [
           "string"
+        ],
+        "enum": [
+          "true",
+          "false",
+          "partial"
         ]
       }
     }
@@ -1339,7 +1371,13 @@
         "types": [
           "string"
         ],
-        "json": true
+        "json": true,
+        "enum": [
+          "inherit",
+          "allow_empty_topic",
+          "disable_empty_topic",
+          "empty_topic_only"
+        ]
       },
       "can_add_subscribers_group": {
         "in": "form",
@@ -1478,6 +1516,10 @@
         "types": [
           "string"
         ],
+        "enum": [
+          "add",
+          "remove"
+        ],
         "required": true
       }
     }
@@ -1542,6 +1584,12 @@
           "integer"
         ],
         "json": true,
+        "enum": [
+          0,
+          1,
+          2,
+          3
+        ],
         "required": true
       }
     }
@@ -1619,6 +1667,7 @@
     "id": "upload-custom-emoji",
     "method": "POST",
     "path": "/realm/emoji/{emoji_name}",
+    "rest": true,
     "who": "both",
     "items": [
       "M8"
@@ -1637,6 +1686,7 @@
     "id": "deactivate-custom-emoji",
     "method": "DELETE",
     "path": "/realm/emoji/{emoji_name}",
+    "rest": true,
     "who": "both",
     "items": [
       "M8"
@@ -1901,14 +1951,25 @@
         "types": [
           "integer"
         ],
-        "json": true
+        "json": true,
+        "enum": [
+          1,
+          2,
+          3
+        ]
       },
       "web_channel_default_view": {
         "in": "form",
         "types": [
           "integer"
         ],
-        "json": true
+        "json": true,
+        "enum": [
+          1,
+          2,
+          3,
+          4
+        ]
       },
       "web_font_size_px": {
         "in": "form",
@@ -1929,7 +1990,12 @@
         "types": [
           "integer"
         ],
-        "json": true
+        "json": true,
+        "enum": [
+          1,
+          2,
+          3
+        ]
       },
       "enable_drafts_synchronization": {
         "in": "form",
@@ -1983,19 +2049,34 @@
         "types": [
           "integer"
         ],
-        "json": true
+        "json": true,
+        "enum": [
+          1,
+          2,
+          3
+        ]
       },
       "user_list_style": {
         "in": "form",
         "types": [
           "integer"
         ],
-        "json": true
+        "json": true,
+        "enum": [
+          1,
+          2,
+          3
+        ]
       },
       "web_animate_image_previews": {
         "in": "form",
         "types": [
           "string"
+        ],
+        "enum": [
+          "always",
+          "on_hover",
+          "never"
         ]
       },
       "web_stream_unreads_count_display_policy": {
@@ -2003,7 +2084,12 @@
         "types": [
           "integer"
         ],
-        "json": true
+        "json": true,
+        "enum": [
+          1,
+          2,
+          3
+        ]
       },
       "hide_ai_features": {
         "in": "form",
@@ -2177,28 +2263,51 @@
         "types": [
           "integer"
         ],
-        "json": true
+        "json": true,
+        "enum": [
+          1,
+          2,
+          3,
+          4
+        ]
       },
       "realm_name_in_email_notifications_policy": {
         "in": "form",
         "types": [
           "integer"
         ],
-        "json": true
+        "json": true,
+        "enum": [
+          1,
+          2,
+          3
+        ]
       },
       "automatically_follow_topics_policy": {
         "in": "form",
         "types": [
           "integer"
         ],
-        "json": true
+        "json": true,
+        "enum": [
+          1,
+          2,
+          3,
+          4
+        ]
       },
       "automatically_unmute_topics_in_muted_streams_policy": {
         "in": "form",
         "types": [
           "integer"
         ],
-        "json": true
+        "json": true,
+        "enum": [
+          1,
+          2,
+          3,
+          4
+        ]
       },
       "automatically_follow_topics_where_mentioned": {
         "in": "form",
@@ -2211,6 +2320,11 @@
         "in": "form",
         "types": [
           "string"
+        ],
+        "enum": [
+          "always",
+          "except_followed",
+          "never"
         ]
       },
       "presence_enabled": {
@@ -2260,7 +2374,14 @@
         "types": [
           "integer"
         ],
-        "json": true
+        "json": true,
+        "enum": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
       },
       "web_navigate_to_sent_message": {
         "in": "form",
@@ -2334,6 +2455,17 @@
         "in": "form",
         "types": [
           "string"
+        ],
+        "enum": [
+          "color",
+          "is_muted",
+          "in_home_view",
+          "pin_to_top",
+          "desktop_notifications",
+          "audible_notifications",
+          "push_notifications",
+          "email_notifications",
+          "wildcard_mentions_notify"
         ],
         "required": true
       },
@@ -2682,6 +2814,11 @@
         "in": "form",
         "types": [
           "string"
+        ],
+        "enum": [
+          "public",
+          "full_with_consent",
+          "full_without_consent"
         ]
       }
     }
@@ -2732,6 +2869,13 @@
         "in": "form",
         "types": [
           "integer"
+        ],
+        "enum": [
+          100,
+          200,
+          300,
+          400,
+          600
         ]
       },
       "stream_ids": {
@@ -2791,6 +2935,13 @@
         "in": "form",
         "types": [
           "integer"
+        ],
+        "enum": [
+          100,
+          200,
+          300,
+          400,
+          600
         ]
       },
       "stream_ids": {
@@ -2891,6 +3042,11 @@
         "in": "form",
         "types": [
           "string"
+        ],
+        "enum": [
+          "true",
+          "false",
+          "partial"
         ]
       },
       "slim_presence": {
@@ -3013,14 +3169,24 @@
         "types": [
           "integer"
         ],
-        "json": true
+        "json": true,
+        "enum": [
+          1,
+          2,
+          3
+        ]
       },
       "web_channel_default_view": {
         "in": "form",
         "types": [
           "integer"
         ],
-        "json": true
+        "json": true,
+        "enum": [
+          1,
+          2,
+          4
+        ]
       },
       "starred_message_counts": {
         "in": "form",
@@ -3076,7 +3242,12 @@
         "types": [
           "integer"
         ],
-        "json": true
+        "json": true,
+        "enum": [
+          1,
+          2,
+          3
+        ]
       },
       "enable_drafts_synchronization": {
         "in": "form",
@@ -3136,19 +3307,34 @@
         "types": [
           "integer"
         ],
-        "json": true
+        "json": true,
+        "enum": [
+          1,
+          2,
+          3
+        ]
       },
       "user_list_style": {
         "in": "form",
         "types": [
           "integer"
         ],
-        "json": true
+        "json": true,
+        "enum": [
+          1,
+          2,
+          3
+        ]
       },
       "web_animate_image_previews": {
         "in": "form",
         "types": [
           "string"
+        ],
+        "enum": [
+          "always",
+          "on_hover",
+          "never"
         ]
       },
       "web_stream_unreads_count_display_policy": {
@@ -3156,7 +3342,12 @@
         "types": [
           "integer"
         ],
-        "json": true
+        "json": true,
+        "enum": [
+          1,
+          2,
+          3
+        ]
       },
       "hide_ai_features": {
         "in": "form",
@@ -3350,28 +3541,51 @@
         "types": [
           "integer"
         ],
-        "json": true
+        "json": true,
+        "enum": [
+          1,
+          2,
+          3,
+          4
+        ]
       },
       "realm_name_in_email_notifications_policy": {
         "in": "form",
         "types": [
           "integer"
         ],
-        "json": true
+        "json": true,
+        "enum": [
+          1,
+          2,
+          3
+        ]
       },
       "automatically_follow_topics_policy": {
         "in": "form",
         "types": [
           "integer"
         ],
-        "json": true
+        "json": true,
+        "enum": [
+          1,
+          2,
+          3,
+          4
+        ]
       },
       "automatically_unmute_topics_in_muted_streams_policy": {
         "in": "form",
         "types": [
           "integer"
         ],
-        "json": true
+        "json": true,
+        "enum": [
+          1,
+          2,
+          3,
+          4
+        ]
       },
       "automatically_follow_topics_where_mentioned": {
         "in": "form",
@@ -3384,6 +3598,11 @@
         "in": "form",
         "types": [
           "string"
+        ],
+        "enum": [
+          "always",
+          "except_followed",
+          "never"
         ]
       },
       "presence_enabled": {
@@ -3433,7 +3652,14 @@
         "types": [
           "integer"
         ],
-        "json": true
+        "json": true,
+        "enum": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
       },
       "web_navigate_to_sent_message": {
         "in": "form",
@@ -3628,6 +3854,12 @@
         "in": "form",
         "types": [
           "string"
+        ],
+        "enum": [
+          "inherit",
+          "allow_empty_topic",
+          "disable_empty_topic",
+          "empty_topic_only"
         ]
       },
       "can_add_subscribers_group": {
@@ -3729,12 +3961,21 @@
         "in": "form",
         "types": [
           "string"
+        ],
+        "enum": [
+          "direct",
+          "stream",
+          "channel"
         ]
       },
       "op": {
         "in": "form",
         "types": [
           "string"
+        ],
+        "enum": [
+          "start",
+          "stop"
         ],
         "required": true
       },
@@ -3776,6 +4017,10 @@
         "in": "form",
         "types": [
           "string"
+        ],
+        "enum": [
+          "start",
+          "stop"
         ],
         "required": true
       }
@@ -3851,7 +4096,13 @@
         "types": [
           "string"
         ],
-        "json": true
+        "json": true,
+        "enum": [
+          "inherit",
+          "allow_empty_topic",
+          "disable_empty_topic",
+          "empty_topic_only"
+        ]
       },
       "history_public_to_subscribers": {
         "in": "form",

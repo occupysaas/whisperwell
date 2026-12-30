@@ -21,10 +21,13 @@ interface Operation {
   parameters?: Parameter[]
   requestBody?: { $ref?: string; content?: Record<string, Media> }
   responses: Record<string, { content?: Record<string, Media> }>
+  security: unknown[]
+  'x-whisperwell-session': boolean
+  'x-whisperwell-slashes'?: boolean
 }
 
 export interface Field { schema: Schema; json: boolean; required: boolean }
-export interface MockOperation { id: string; method: string; pattern: RegExp; literals: number; fields: Record<string, Field>; answer: Schema }
+export interface MockOperation { id: string; method: string; pattern: RegExp; literals: number; fields: Record<string, Field>; answer: Schema; anyone: boolean; session: boolean }
 
 function resolve<T extends { $ref?: string }>(node: T): T {
   if (!node.$ref) return node
@@ -50,13 +53,14 @@ export const operations: MockOperation[] = Object.entries(contract.paths as unkn
     for (const media of Object.values(op.requestBody ? resolve(op.requestBody).content ?? {} : {})) fields.push(...formFields(media))
     const pattern = path.slice('/api/v1'.length).replace(/[.]/g, '\\.').replace(/\{(\w+)\}/g, (_, name) => {
       const schema = parameters.find((p) => p.in === 'path' && p.name === name)?.schema
-      return schema && resolve(schema).type === 'integer' ? '\\d+' : '[^/]+'
+      if (schema && resolve(schema).type === 'integer') return '\\d+'
+      return op['x-whisperwell-slashes'] && path.endsWith(`{${name}}`) ? '.+' : '[^/]+'
     })
     return {
       id: op.operationId, method: method.toUpperCase(), pattern: new RegExp(`^${pattern}$`),
       // Fixed parts win over numbers, and numbers over any text.
       literals: path.split('/').reduce((n, part) => n * 3 + (part.startsWith('{') ? (pattern.includes('\\d+') ? 1 : 0) : 2), 0),
-      fields: Object.fromEntries(fields), answer: op.responses['200']!.content!['application/json']!.schema,
+      anyone: !op.security.length, session: op['x-whisperwell-session'], fields: Object.fromEntries(fields), answer: op.responses['200']!.content!['application/json']!.schema,
     }
   }))
   .sort((a, b) => b.literals - a.literals)

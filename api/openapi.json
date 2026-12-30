@@ -3,7 +3,7 @@
   "info": {
     "title": "Whisperwell API contract",
     "version": "0.1.0",
-    "description": "Zulip's operations that Whisperwell plans for 0.1.0, and its own. Written by api/extract.mjs; do not edit. Most of Zulip's operations also answer below /json/ for the web app: see docs/compat/coverage.md. Adapted from Zulip: zerver/openapi/zulip.yaml. See NOTICE.",
+    "description": "Zulip's operations that Whisperwell plans for 0.1.0, and its own. Written by api/extract.mjs; do not edit. Those with x-whisperwell-session also answer below /json/, for a session instead of an API key. Adapted from Zulip: zerver/openapi/zulip.yaml. See NOTICE.",
     "license": {
       "name": "Apache 2.0",
       "url": "http://www.apache.org/licenses/LICENSE-2.0.html"
@@ -51,11 +51,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (get-attachments), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "M8",
@@ -135,11 +133,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (remove-attachment), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "M8"
@@ -199,11 +195,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (get-bot-api-key), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "B1"
@@ -263,11 +257,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (regenerate-bot-api-key), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "B1"
@@ -323,11 +315,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (get-channel-folders), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "M1"
@@ -401,11 +391,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (patch-channel-folders), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "M1"
@@ -476,11 +464,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (create-channel-folder), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "M1"
@@ -561,11 +547,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (update-channel-folder), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "M1"
@@ -769,11 +753,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (create-channel), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "M1"
@@ -858,11 +840,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (add-default-stream), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "M1"
@@ -933,11 +913,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (remove-default-stream), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "M1"
@@ -1012,11 +990,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (get-events), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "M4"
@@ -1082,11 +1058,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (delete-queue), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "M4"
@@ -1121,11 +1095,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (get-realm-exports), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "D1"
@@ -1194,11 +1166,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (export-realm), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "D1"
@@ -1233,11 +1203,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (get-realm-export-consents), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "D1"
@@ -1297,11 +1265,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (delete-realm-export), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "D1"
@@ -1356,6 +1322,7 @@
           }
         },
         "security": [],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (fetch-api-key), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "U2"
@@ -1415,11 +1382,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (get-stream-id), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "M1"
@@ -1454,11 +1419,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (get-invites), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "U1"
@@ -1602,11 +1565,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (send-invites), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "U1"
@@ -1727,11 +1688,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (create-invite-link), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "U1"
@@ -1803,11 +1762,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (revoke-invite-link), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "U1"
@@ -1871,11 +1828,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (revoke-email-invite), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "U1"
@@ -1939,11 +1894,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (resend-email-invite), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "U1"
@@ -1978,11 +1931,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (mark-all-as-read), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "M5"
@@ -2040,11 +1991,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (mark-stream-as-read), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "M5"
@@ -2106,11 +2055,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (mark-topic-as-read), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "M5"
@@ -2289,11 +2236,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (get-messages), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "M2",
@@ -2442,11 +2387,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (send-message), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "M2"
@@ -2519,11 +2462,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (update-message-flags), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "M5"
@@ -2670,11 +2611,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (update-message-flags-for-narrow), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "M5"
@@ -2741,11 +2680,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (check-messages-match-narrow), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "M7"
@@ -2807,11 +2744,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (render-message), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "M3",
@@ -2888,11 +2823,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (get-message), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "M2"
@@ -3042,11 +2975,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (update-message), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "M6"
@@ -3116,11 +3047,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (delete-message), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "M6"
@@ -3188,11 +3117,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (get-message-history), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "M6"
@@ -3288,11 +3215,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (add-reaction), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "M8"
@@ -3383,11 +3308,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (remove-reaction), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "M8"
@@ -3447,11 +3370,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (get-read-receipts), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "M5"
@@ -3518,11 +3439,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (set-typing-status-for-message-edit), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "M4"
@@ -3557,11 +3476,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (get-custom-emoji), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "M8"
@@ -3621,11 +3538,10 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
+        "x-whisperwell-slashes": true,
         "x-source": "zerver/openapi/zulip.yaml (upload-custom-emoji), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "M8"
@@ -3673,11 +3589,10 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
+        "x-whisperwell-slashes": true,
         "x-source": "zerver/openapi/zulip.yaml (deactivate-custom-emoji), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "M8"
@@ -3753,11 +3668,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (add-linkifier), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "M3"
@@ -3802,11 +3715,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (remove-linkifier), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "M3"
@@ -3890,11 +3801,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (update-linkifier), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "M3"
@@ -3929,11 +3838,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (get-linkifiers), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "M3"
@@ -3992,11 +3899,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (reorder-linkifiers), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "M3"
@@ -4031,11 +3936,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (get-presence), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "U3"
@@ -4070,11 +3973,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (get-custom-profile-fields), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "U3"
@@ -4133,11 +4034,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (reorder-custom-profile-fields), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "U3"
@@ -4229,11 +4128,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (create-custom-profile-field), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "U3"
@@ -4370,11 +4267,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (update-custom-profile-field), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "U3"
@@ -4432,11 +4327,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (delete-custom-profile-field), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "U3"
@@ -4895,11 +4788,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (update-realm-user-settings-defaults), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "U3"
@@ -5030,11 +4921,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (register-queue), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "M4",
@@ -5068,6 +4957,7 @@
           }
         },
         "security": [],
+        "x-whisperwell-session": false,
         "x-source": "zerver/openapi/zulip.yaml (get-server-settings), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "F4"
@@ -5584,11 +5474,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (update-settings), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "U3",
@@ -5698,11 +5586,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (get-streams), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "M1"
@@ -5762,11 +5648,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (get-stream-by-id), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "M1"
@@ -5824,11 +5708,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (archive-stream), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "M1"
@@ -6090,11 +5972,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (update-stream), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "M1"
@@ -6172,11 +6052,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (delete-topic), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "M6"
@@ -6236,11 +6114,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (get-subscribers), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "M1"
@@ -6293,11 +6169,10 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
+        "x-whisperwell-slashes": true,
         "x-source": "zerver/openapi/zulip.yaml (check-thumbnail-status), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "M8"
@@ -6399,11 +6274,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (set-typing-status), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "M4"
@@ -6459,11 +6332,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (get-user-groups), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "U1"
@@ -6622,11 +6493,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (create-user-group), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "U1"
@@ -6778,11 +6647,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (update-user-group), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "U1"
@@ -6854,11 +6721,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (deactivate-user-group), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "U1"
@@ -6953,11 +6818,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (update-user-group-members), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "U1"
@@ -7008,11 +6871,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (get-user-group-members), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "U1"
@@ -7073,11 +6934,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (get-is-user-group-member), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "U1"
@@ -7154,11 +7013,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (update-user-group-subgroups), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "U1"
@@ -7210,11 +7067,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (get-user-group-subgroups), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "U1"
@@ -7289,11 +7144,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (update-user-topic), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "M5"
@@ -7343,11 +7196,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (upload-file), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "M8"
@@ -7400,11 +7251,10 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
+        "x-whisperwell-slashes": true,
         "x-source": "zerver/openapi/zulip.yaml (get-file-temporary-url), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "M8"
@@ -7472,11 +7322,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (get-users), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "U1"
@@ -7550,11 +7398,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (create-user), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "U1"
@@ -7589,11 +7435,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (get-own-user), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "U1"
@@ -7658,11 +7502,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (deactivate-own-user), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "U1"
@@ -7697,11 +7539,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (get-alert-words), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "N1"
@@ -7775,11 +7615,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (add-alert-words), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "N1"
@@ -7838,11 +7676,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (remove-alert-words), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "N1"
@@ -7879,6 +7715,7 @@
             "basicAuth": []
           }
         ],
+        "x-whisperwell-session": false,
         "x-source": "zerver/openapi/zulip.yaml (regenerate-api-key), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "U2"
@@ -7976,11 +7813,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (upload-avatar), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "U3"
@@ -8028,11 +7863,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (delete-avatar), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "U3"
@@ -8112,11 +7945,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (mute-user), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "U3"
@@ -8186,11 +8017,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (unmute-user), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "U3"
@@ -8265,11 +8094,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (update-presence), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "U3"
@@ -8358,11 +8185,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (update-profile-data), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "U3"
@@ -8449,11 +8274,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (remove-profile-data), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "U3"
@@ -8579,11 +8402,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (update-status), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "U3"
@@ -8633,11 +8454,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (get-subscriptions), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "M1"
@@ -8863,11 +8682,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (subscribe), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "M1"
@@ -8954,11 +8771,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (unsubscribe), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "M1"
@@ -9030,11 +8845,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (mute-topic), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "M5"
@@ -9112,11 +8925,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (update-subscription-settings), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "M1"
@@ -9183,11 +8994,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (update-subscription-property), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "M1"
@@ -9255,11 +9064,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (get-stream-topics), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "M2"
@@ -9320,11 +9127,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (get-user-by-email), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "U1"
@@ -9385,11 +9190,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (update-user-by-email), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "U1"
@@ -9434,11 +9237,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (get-user-presence), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "U3"
@@ -9499,11 +9300,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (get-user), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "U1"
@@ -9564,11 +9363,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (update-user), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "U1"
@@ -9667,11 +9464,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (deactivate-user), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "U1"
@@ -9716,11 +9511,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (get-user-channels), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "M1"
@@ -9765,11 +9558,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (reactivate-user), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "U1"
@@ -9905,11 +9696,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (update-status-for-user), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "U3"
@@ -9967,11 +9756,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (get-user-status), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "U3"
@@ -10024,11 +9811,9 @@
         "security": [
           {
             "basicAuth": []
-          },
-          {
-            "cookieAuth": []
           }
         ],
+        "x-whisperwell-session": true,
         "x-source": "zerver/openapi/zulip.yaml (get-subscription-status), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
         "x-whisperwell-items": [
           "M1"

@@ -180,6 +180,9 @@ func (c *Call) Read(into any) error {
 		if err != nil {
 			return err
 		}
+		if len(f.Enum) > 0 && !slices.ContainsFunc(f.Enum, func(allowed json.RawMessage) bool { return bytes.Equal(allowed, bytes.TrimSpace(value)) }) {
+			return Fail("Invalid " + name)
+		}
 		object[name] = value
 	}
 	var data bytes.Buffer

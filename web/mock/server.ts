@@ -30,6 +30,9 @@ export async function handle(request: Request): Promise<Response> {
   const url = new URL(request.url)
   const path = url.pathname.replace(/^\/(api\/v1|json)(?=\/)/, '')
   const operation = operations.find((o) => o.method === request.method && o.pattern.test(path))
+  if (operation && url.pathname.startsWith('/json/') && !operation.session) {
+    return operation.anyone ? fail(404, 'BAD_REQUEST', 'There is nothing at this address.') : fail(404, 'NOT_SUPPORTED', `Not with a session: ${operation.id}`)
+  }
   if (!operation) return fail(404, 'NOT_SUPPORTED', `The contract has no operation ${request.method} ${url.pathname}`)
 
   const sent = new Map<string, FormDataEntryValue>(url.searchParams)

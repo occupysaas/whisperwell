@@ -44,9 +44,12 @@ func unauthorized(scheme, message string) *Error {
 
 // CrossSite refuses a request that another site's page sent.
 func CrossSite(w http.ResponseWriter, r *http.Request) {
-	const reason = "the request comes from another site"
-	WriteError(w, r, &Error{Status: http.StatusForbidden, Code: "CSRF_FAILED", Message: "CSRF error: " + reason, Data: map[string]any{"reason": reason}})
+	WriteError(w, r, errCrossSite)
 }
+
+const fromElsewhere = "the request comes from another site"
+
+var errCrossSite = &Error{Status: http.StatusForbidden, Code: "CSRF_FAILED", Message: "CSRF error: " + fromElsewhere, Data: map[string]any{"reason": fromElsewhere}}
 
 // WriteError answers with err. Errors of the rest of the server get Zulip's form.
 func WriteError(w http.ResponseWriter, r *http.Request, err error) {

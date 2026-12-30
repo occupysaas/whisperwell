@@ -1,4 +1,4 @@
-import quoted from './quoted.json'
+import sending from './sending.json'
 import type { paths } from './schema'
 
 type Address = keyof { [P in keyof paths as P extends `/api/v1${infer A}` ? A : never]: true }
@@ -22,9 +22,11 @@ export class ZulipError extends Error {
   }
 }
 
+const listed = (list: Record<string, string[]>, operation: string) => list[operation] ?? []
+
 /** Writes values as Zulip expects them: text as it is, and everything else as JSON. */
 export function encode(operation: string, values: object): URLSearchParams | FormData {
-  const inQuotes = (quoted as Record<string, string[]>)[operation] ?? []
+  const inQuotes = listed(sending.quoted, operation)
   const all = Object.entries(values).filter(([, value]) => value !== undefined)
   const out = all.some(([, value]) => value instanceof Blob) ? new FormData() : new URLSearchParams()
   for (const [name, value] of all) {
@@ -35,7 +37,8 @@ export function encode(operation: string, values: object): URLSearchParams | For
 }
 
 /**
- * Calls one of Zulip's operations as the person who is signed in. The contract
+ * Calls one of Zulip's operations as the person who is signed in. Making a new
+ * API key isn't possible that way. The contract
  * types it: zulip('post', '/messages', { values: { type: 'direct', … } }).
  */
 export async function zulip<A extends Address, M extends Methods<A>>(
@@ -45,10 +48,14 @@ export async function zulip<A extends Address, M extends Methods<A>>(
 ): Promise<Answer<Operation<A, M>>> {
   const verb = String(method).toUpperCase()
   const inPath = (options.path ?? {}) as Record<string, unknown>
-  let url = `/json${address.replace(/\{(\w+)\}/g, (_, name: string) => encodeURIComponent(String(inPath[name])))}`
-  const values = encode(`${verb} ${address}`, options.values ?? {})
-  if (verb === 'GET' && String(values)) url += `?${values}`
-  const response = await fetch(url, { method: verb, signal: options.signal, body: verb === 'GET' ? undefined : values })
+  const operation = `${verb} ${address}`
+  let url = `${sending.open.includes(operation) ? '/api/v1' : '/json'}${address.replace(/\{(\w+)\}/g, (_, name: string) => encodeURIComponent(String(inPath[name])))}`
+  const inQuery = listed(sending.query, operation)
+  const all = Object.entries(options.values ?? {})
+  const isQuery = ([name]: [string, unknown]) => verb === 'GET' || inQuery.includes(name)
+  const query = String(encode(operation, Object.fromEntries(all.filter(isQuery))))
+  if (query) url += `?${query}`
+  const response = await fetch(url, { method: verb, signal: options.signal, body: verb === 'GET' ? undefined : encode(operation, Object.fromEntries(all.filter((v) => !isQuery(v)))) })
   const answer = await response.json().catch(() => ({})) as Record<string, unknown>
   if (!response.ok || answer.result !== 'success') throw new ZulipError(response.status, answer)
   return answer as Answer<Operation<A, M>>

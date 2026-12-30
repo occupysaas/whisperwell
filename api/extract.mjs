@@ -1,7 +1,7 @@
 // Writes everything that is generated from the API contract's sources:
 //   openapi.json                          the contract: our own operations, and Zulip's that 0.1.0 needs
 //   ../internal/zulipapi/operations.json  how each of Zulip's operations is called, for the server
-//   ../web/src/api/quoted.json            the fields that the web app sends in quotes
+//   ../web/src/api/sending.json           what the web app must know to send requests
 //   ../web/mock/examples.json             Zulip's example answers, for the mock server
 //   ../docs/compat/coverage.md            what is built, planned and left out
 // Its sources are upstream/zulip.yaml (Zulip's, unchanged), operations.json,
@@ -120,6 +120,10 @@ function types(schema) {
   return [...new Set([...own.flat(), ...(schema.nullable ? ['null'] : [])])].sort()
 }
 
+// Zulip's routes let these contain slashes: <path:…> in zproject/urls.py.
+const withSlashes = ['{filename}', '{fragment}', '{emoji_name}']
+const rest = (path) => withSlashes.some((name) => path.endsWith(`/${name}`)) && { rest: true }
+
 const ids = new Set(Object.values(own.paths).flatMap((m) => Object.values(m).map((o) => o.operationId)))
 const paths = structuredClone(own.paths)
 const calls = []
@@ -138,7 +142,7 @@ for (const [name, entry] of Object.entries(wanted)) {
   coverage.push({ name, entry, added })
   if (entry.leftOut) {
     // Entries that only document something have no address.
-    if (entry.leftOut !== 'only documents something') calls.push({ method: method.toUpperCase(), path, leftOut: true, ...(numbers.length && { numbers }) })
+    if (entry.leftOut !== 'only documents something') calls.push({ method: method.toUpperCase(), path, ...rest(path), leftOut: true, ...(numbers.length && { numbers }) })
     continue
   }
   const who = entry.who ?? 'both'
@@ -151,17 +155,18 @@ for (const [name, entry] of Object.entries(wanted)) {
   if (kinds.some((k) => !['application/x-www-form-urlencoded', 'multipart/form-data'].includes(k))) throw new Error(`${name}: new kind of body ${kinds}`)
   const fields = {}
   for (const p of parameters.filter((p) => p.in === 'query')) {
-    fields[p.name] = { in: 'query', types: types(p.schema ?? Object.values(p.content)[0].schema), ...(isJSON(p.content) && { json: true }), ...(p.required && { required: true }) }
+    const schema = resolve(p.schema ?? Object.values(p.content)[0].schema)
+    fields[p.name] = { in: 'query', types: types(schema), ...(schema.enum && { enum: schema.enum }), ...(isJSON(p.content) && { json: true }), ...(p.required && { required: true }) }
   }
   for (const [kind, { schema, encoding = {} }] of Object.entries(body)) {
     const form = flatten(resolve(schema))
     for (const [field, value] of Object.entries(form.properties ?? {})) {
       const json = encoding[field]?.contentType === 'application/json'
       const file = resolve(value).format === 'binary'
-      fields[field] = { in: kind.startsWith('multipart') ? 'multipart' : 'form', types: types(value), ...(json && { json }), ...(file && { file }), ...(form.required?.includes(field) && { required: true }) }
+      fields[field] = { in: kind.startsWith('multipart') ? 'multipart' : 'form', types: types(value), ...(json && { json }), ...(file && { file }), ...(resolve(value).enum && { enum: resolve(value).enum }), ...(form.required?.includes(field) && { required: true }) }
     }
   }
-  calls.push({ id: entry.id, method: method.toUpperCase(), path, who, ...(entry.browser && { browser: true }), items: entry.items, ...(numbers.length && { numbers }), ...(Object.keys(fields).length && { fields }) })
+  calls.push({ id: entry.id, method: method.toUpperCase(), path, ...rest(path), who, ...(entry.browser && { browser: true }), items: entry.items, ...(numbers.length && { numbers }), ...(Object.keys(fields).length && { fields }) })
 
   const out = strip(op)
   if (parameters.length) out.parameters = strip(parameters)
@@ -184,7 +189,10 @@ for (const [name, entry] of Object.entries(wanted)) {
   for (const [status, response] of Object.entries(out.responses)) if (!response.$ref) response.description = STATUS_CODES[status] ?? 'Any other status'
   ;(paths[`/api/v1${path}`] ??= {})[method] = {
     ...out,
-    security: who === 'anyone' ? [] : who === 'key' ? [{ basicAuth: [] }] : [{ basicAuth: [] }, { cookieAuth: [] }],
+    security: who === 'anyone' ? [] : [{ basicAuth: [] }],
+    // Whether a session may call it, at the same path below /json/.
+    'x-whisperwell-session': who === 'both' || !!entry.browser,
+    ...(rest(path) && { 'x-whisperwell-slashes': true }),
     'x-source': added ? overlay.paths[path][method]['x-source'] : `zerver/openapi/zulip.yaml (${entry.id}), Zulip commit ${commit}`,
     'x-whisperwell-items': entry.items,
   }
@@ -223,7 +231,7 @@ write('openapi.json', {
   info: {
     title: 'Whisperwell API contract',
     version: '0.1.0',
-    description: "Zulip's operations that Whisperwell plans for 0.1.0, and its own. Written by api/extract.mjs; do not edit. Most of Zulip's operations also answer below /json/ for the web app: see docs/compat/coverage.md. Adapted from Zulip: zerver/openapi/zulip.yaml. See NOTICE.",
+    description: "Zulip's operations that Whisperwell plans for 0.1.0, and its own. Written by api/extract.mjs; do not edit. Those with x-whisperwell-session also answer below /json/, for a session instead of an API key. Adapted from Zulip: zerver/openapi/zulip.yaml. See NOTICE.",
     license: { name: 'Apache 2.0', url: 'http://www.apache.org/licenses/LICENSE-2.0.html' },
   },
   servers: [{ url: '/' }],
@@ -235,11 +243,17 @@ write('../internal/zulipapi/operations.json', calls)
 write('../web/mock/examples.json', examples)
 // Fields whose text travels as JSON, in quotes. All other text is sent as it is.
 const quoted = {}
+// Values of other methods than GET that go in the address.
+const query = {}
 for (const { method, path, fields = {} } of calls) {
   const names = Object.entries(fields).filter(([, f]) => f.json && f.types.includes('string')).map(([name]) => name)
   if (names.length) quoted[`${method} ${path}`] = names
+  const inQuery = method === 'GET' ? [] : Object.entries(fields).filter(([, f]) => f.in === 'query').map(([name]) => name)
+  if (inQuery.length) query[`${method} ${path}`] = inQuery
 }
-write('../web/src/api/quoted.json', quoted)
+// Operations that need no session, and have no address for one.
+const open = calls.filter((c) => c.who === 'anyone' && !c.browser).map((c) => `${c.method} ${c.path}`)
+write('../web/src/api/sending.json', { quoted, query, open })
 
 const built = new Set(readFileSync(here('built.txt'), 'utf8').split('\n').filter((l) => l && !l.startsWith('#')))
 for (const id of built) if (!ids.has(id)) throw new Error(`built.txt: no operation ${id}`)

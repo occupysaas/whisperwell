@@ -35,6 +35,8 @@ type operation struct {
 	// Numbers are the values in the path that are whole numbers.
 	Numbers []string
 	Fields  map[string]field
+	// Rest is true if the last value may contain slashes.
+	Rest bool
 	// LeftOut is true if 0.1.0 doesn't have it.
 	LeftOut bool
 
@@ -47,6 +49,8 @@ type field struct {
 	JSON     bool
 	File     bool
 	Required bool
+	// Enum lists the allowed values, if only some are.
+	Enum []json.RawMessage
 }
 
 func operations() []operation {
@@ -88,6 +92,9 @@ func (o operation) value(i int) (string, bool) {
 
 // match returns the values in the path if o has this address.
 func (o operation) match(segments []string) (map[string]string, bool) {
+	if last := len(o.segments) - 1; o.Rest && len(segments) > last {
+		segments = append(slices.Clone(segments[:last]), strings.Join(segments[last:], "/"))
+	}
 	if len(segments) != len(o.segments) {
 		return nil, false
 	}
@@ -175,6 +182,11 @@ func (a *API) serve(w http.ResponseWriter, r *http.Request) error {
 	if !isAPI && !isJSON {
 		return errNoAddress
 	}
+	// The server's own protection doesn't look at GET. Old browsers don't say
+	// where a request comes from, but they can't read the answer either.
+	if from := r.Header.Get("Sec-Fetch-Site"); isJSON && from != "" && from != "same-origin" && from != "none" {
+		return errCrossSite
+	}
 	segments := strings.Split(path, "/")
 	for i, part := range segments {
 		plain, err := url.PathUnescape(part)
@@ -184,6 +196,24 @@ func (a *API) serve(w http.ResponseWriter, r *http.Request) error {
 		segments[i] = plain
 	}
 
+	o, values, methods := a.find(r.Method, segments, isJSON)
+	if o != nil {
+		return a.call(&Call{Request: r, Writer: w, path: values, operation: o}, isJSON)
+	}
+	if len(methods) == 0 {
+		return errNoAddress
+	}
+	w.Header().Set("Allow", strings.Join(methods, ", "))
+	if r.Method == http.MethodOptions {
+		w.WriteHeader(http.StatusNoContent)
+		return nil
+	}
+	return &Error{Status: http.StatusMethodNotAllowed, Message: "Method Not Allowed", Data: map[string]any{"allowed_methods": methods}}
+}
+
+// find returns the operation for a request and the values in its path. If the
+// address only has other methods, it returns those.
+func (a *API) find(method string, segments []string, isJSON bool) (*operation, map[string]string, []string) {
 	// The first address that fits decides. Its other methods aren't looked for
 	// at an address that is less exact.
 	var first *operation
@@ -201,20 +231,12 @@ func (a *API) serve(w http.ResponseWriter, r *http.Request) error {
 		if o.Method == "GET" {
 			methods = append(methods, "HEAD")
 		}
-		if o.Method == r.Method || o.Method == "GET" && r.Method == "HEAD" {
-			return a.call(&Call{Request: r, Writer: w, path: values, operation: o}, isJSON)
+		if o.Method == method || o.Method == "GET" && method == "HEAD" {
+			return o, values, nil
 		}
 	}
-	if first == nil {
-		return errNoAddress
-	}
 	slices.Sort(methods)
-	w.Header().Set("Allow", strings.Join(methods, ", "))
-	if r.Method == http.MethodOptions {
-		w.WriteHeader(http.StatusNoContent)
-		return nil
-	}
-	return &Error{Status: http.StatusMethodNotAllowed, Message: "Method Not Allowed", Data: map[string]any{"allowed_methods": methods}}
+	return nil, nil, methods
 }
 
 func (a *API) call(c *Call, isJSON bool) error {

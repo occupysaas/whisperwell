@@ -61,7 +61,7 @@ func TestZulipAccess(t *testing.T) {
 	s, _, mei, _, _ := newPeopleSite(t)
 	stranger, key := s.anonymous(), mei.key("mei@example.com")
 	values := strings.NewReplacer("{email}", "noam@example.com", "{emoji_name}", "tada", "{domain}", "example.com",
-		"{fragment}", "x", "{filename}", "x.png", "{user_id_or_email}", "noam@example.com")
+		"{fragment}", "x/y", "{filename}", "4e/x.png", "{user_id_or_email}", "noam@example.com")
 	refused := func(c *client, status int, code, method, path string) {
 		t.Helper()
 		if got := c.want(status, method, path, "").at("code"); got != code {
@@ -138,6 +138,7 @@ func TestZulipOtherSites(t *testing.T) {
 		c.header.Set("Sec-Fetch-Site", "cross-site")
 	}
 	equal(t, "code", ada.want(403, "POST", "/json/messages", "").at("code"), "CSRF_FAILED")
+	equal(t, "code of GET", ada.want(403, "GET", "/json/messages", "").at("code"), "CSRF_FAILED")
 	// The key is in the request itself, so no page can use it without knowing it.
 	equal(t, "code", key.want(404, "POST", "/api/v1/messages", "").at("code"), "NOT_SUPPORTED")
 }
