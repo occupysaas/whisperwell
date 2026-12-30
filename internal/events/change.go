@@ -1,0 +1,89 @@
+package events
+
+import (
+	"context"
+	"maps"
+
+	"github.com/jackc/pgx/v5"
+)
+
+// Change is an event that isn't a message.
+type Change struct {
+	Kind, Op, Property string
+	Object             int64   // the channel or folder
+	Note               string  // what nobody can read any more
+	About              []int64 // who came or went. Nil is everyone who is there now
+	Everyone           bool    // it isn't only for certain people
+}
+
+// Reader is the person whom an event is for.
+type Reader struct {
+	ID       int64
+	Guest    bool
+	Archived bool // the program knows archived channels
+}
+
+// Read makes what programs get for a change, with the values that tx sees. For one
+// that is the same for all, to is nil. One change can become several events, or none
+// if the reader may not see it any more.
+type Read func(ctx context.Context, tx pgx.Tx, to *Reader, c Change) ([]map[string]any, error)
+
+// Kind says who reads the changes of a kind.
+func (s *Service) Kind(name string, read Read) {
+	if s.kinds == nil {
+		s.kinds = map[string]Read{}
+	}
+	s.kinds[name] = read
+}
+
+// personal says whether what a program gets depends on whom it's for.
+func (c *Change) personal() bool {
+	switch c.Kind {
+	case "stream":
+		return c.Op == "create" || c.Property == "is_archived"
+	case "subscription":
+		return c.Op == "add" || c.Op == "update" || c.Op == "peer_add" && c.About == nil
+	case "default_streams":
+		return !c.Everyone
+	}
+	return false
+}
+
+func (s *Service) readChange(ctx context.Context, tx pgx.Tx, to *Reader, c Change) ([]map[string]any, error) {
+	read := s.kinds[c.Kind]
+	if read == nil {
+		return nil, nil // a newer server saved it
+	}
+	return read(ctx, tx, to, c)
+}
+
+// render makes what a program gets for its events, in their order. tx is nil if none
+// of them is personal.
+func (s *Service) render(ctx context.Context, tx pgx.Tx, q *queue, all []*event) ([]any, error) {
+	list := []any{}
+	for _, e := range all {
+		if e.change == nil {
+			one, err := q.message(e)
+			if err != nil {
+				return nil, err
+			}
+			list = append(list, one)
+			continue
+		}
+		bodies := e.bodies
+		if e.change.personal() {
+			var err error
+			if bodies, err = s.readChange(ctx, tx, &Reader{ID: q.person, Guest: q.guest, Archived: q.Archived}, *e.change); err != nil {
+				return nil, err
+			}
+		}
+		for i, body := range bodies {
+			one := maps.Clone(body) // others get the same one
+			if one["id"] = e.place*steps + int64(i); one["type"] == nil {
+				one["type"] = e.kind
+			}
+			list = append(list, one)
+		}
+	}
+	return list, nil
+}

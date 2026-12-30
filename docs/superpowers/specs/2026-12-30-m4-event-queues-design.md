@@ -129,19 +129,21 @@ A channel appears and disappears for people when they're let in or taken out, be
 
 To *know* a channel is to see its name and settings, as `channels_for` in the database says. It can change through the channel, its settings, who is in it, a role, an account, and who is in which group.
 
-**Comparing.** Three ways:
+**Comparing.** The state before a change is needed at its end. Three ways:
 
 | Way | For | Against |
 |---|---|---|
-| 1. A trigger for each table | Nobody can forget it | A trigger sees its own rows, and not who knew the channel before |
-| 2. A table of everyone and every channel that they know | The old state is always there | Millions of rows, and one more truth that can be wrong |
-| **3. Whoever changes something says before it what the change is about** | Only looks at what is concerned | Can be forgotten |
+| 1. A table of everyone and every channel that they know | The old state is always there | Millions of rows, and one more truth that can be wrong |
+| 2. Whoever changes something says before it what it is about | Simple | Can be forgotten |
+| **3. Triggers note it right before each row changes, and only the first note counts** | Nobody can forget it, and it only looks at what is concerned | Rows changed one by one cost more |
 
-**3.** `watch_channels(channels)`, `watch_people(people)` and `watch_groups(groups)` save the state before the change, for this transaction only: the channels, who is in them, and who knows them. A trigger that waits until the commit compares it with the state then, and saves the events. So a change can call them more than once, and what is undone in the same transaction makes no event. For a group, only private channels count whose settings lead to it, and most groups have none. All these changes run one at a time, under the lock on the administration. Making an account on the command line doesn't take it yet, and has to. The watch refuses to work without the lock, or if the transaction isn't `READ COMMITTED`.
+**3.** A trigger for a row runs before that row changes. If another row of the same statement has changed something about a person and a channel already, its trigger has noted that before. So the first note is always the state before the transaction. Triggers are on channels, on who is in them, on roles and accounts, and on groups. For a group, only private channels count whose settings lead to it, and most groups have none. Whoever adds or removes many people notes them all at once first, which is only faster.
 
-The first watch of a transaction adds one row, and the trigger at the commit is on that row. So it compares once, however much was watched. It looks at pairs of people and channels only where something can differ: private channels, guests, and people whose role changed.
+A trigger at the commit compares the notes with the state then, and saves the events. What is undone in the same transaction makes none. All these changes run one at a time, under the lock on the administration. The triggers take it if the caller hasn't, and refuse a transaction that isn't `READ COMMITTED`.
 
-Against forgetting: a trigger on the tables refuses a change to a channel, to who is in it or to a role if nobody has said it before. A new account is the exception for its own events, because no program can wait for it yet. The others in its channels still get `peer_add`.
+A setting that names people shows only those whose account is on. So turning an account off or on also sends `stream` update for such settings.
+
+With 5,000 people, 1,000 channels and a busy computer, a change of one channel or of who is in it takes up to 0.1 seconds, turning off an account 1.2, and putting everyone into a channel 3.8 instead of 2.0.
 
 **Order at the commit**, for each person: `stream` create, `subscription` add, `peer_add`, updates, `peer_remove`, `subscription` remove, `stream` delete. So a program always knows a channel before it hears of anything in it.
 
@@ -152,13 +154,13 @@ Against forgetting: a trigger on the tables refuses a change to a channel, to wh
 | Is in it, or isn't any more | They | `subscription` add or remove |
 | The same | All others who know it | `peer_add` or `peer_remove` |
 | Name, description, privacy, folder, settings and so on | All who know it and did before | `stream` update, one for each. A new group that may send also changes the two old fields for that |
-| Archived, or back | All who know it | `stream` update for programs that know archived channels. For others delete, or create, `peer_add` and, for those in it, `subscription` add: they forgot all of that |
+| Archived, or back | All who know it | `stream` update for programs that know archived channels. The others hear nothing about it while it's archived. They get delete, or create, `peer_add` and, for those in it, `subscription` add: they forgot all of that |
 | Default channels | All but guests | `default_streams` with the new list |
 | Becomes a guest, or isn't one any more | They | `default_streams`, empty for guests |
 | Own settings, such as muted | They | `subscription` update. Muting also sends the old `in_home_view` |
 | Folders | Everyone | `channel_folder` add, update, reorder |
 
-**Who gets it is asked twice**, as for messages. Each event saves who knew the channel when it happened: for a private channel a list, and for a public one "all but guests" and a list of the guests. Whoever was away, lost the channel and is back doesn't hear who came and went in between. They get a `create` and everyone who is in it now. When an event is sent, they must still know the channel. Only `delete` and `remove` are always sent.
+**Who gets it is asked twice**, as for messages. Each event saves who knew the channel when it happened: for a private channel a list, and for a public one "everyone but these", with the guests of that moment. Whoever was away, lost the channel and is back doesn't hear who came and went in between. They get a `create` and everyone who is in it now. When an event is sent, they must still know the channel. Only `delete` and `remove` are always sent.
 
 **The name of a channel that somebody left** is saved with `remove`, as it was then. They may not see a later one.
 

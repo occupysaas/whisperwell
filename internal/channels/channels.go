@@ -104,6 +104,8 @@ type channel struct {
 	// Default is only there if the program asked for it.
 	Default *bool `json:"is_default,omitempty"`
 	*subscription
+	// People is only there if the program asked who is in it.
+	People *[]int64 `json:"subscribers,omitempty"`
 
 	age    int   // in days
 	recent int64 // messages in the last 28 days
@@ -111,16 +113,15 @@ type channel struct {
 
 // subscription is what someone set for a channel that they are in.
 type subscription struct {
-	Color     string  `json:"color"`
-	Muted     bool    `json:"is_muted"`
-	InHome    bool    `json:"in_home_view"`
-	Pinned    bool    `json:"pin_to_top"`
-	Desktop   *bool   `json:"desktop_notifications"`
-	Audible   *bool   `json:"audible_notifications"`
-	Push      *bool   `json:"push_notifications"`
-	Email     *bool   `json:"email_notifications"`
-	Wildcards *bool   `json:"wildcard_mentions_notify"`
-	People    []int64 `json:"subscribers,omitempty"`
+	Color     string `json:"color"`
+	Muted     bool   `json:"is_muted"`
+	InHome    bool   `json:"in_home_view"`
+	Pinned    bool   `json:"pin_to_top"`
+	Desktop   *bool  `json:"desktop_notifications"`
+	Audible   *bool  `json:"audible_notifications"`
+	Push      *bool  `json:"push_notifications"`
+	Email     *bool  `json:"email_notifications"`
+	Wildcards *bool  `json:"wildcard_mentions_notify"`
 }
 
 // peopleIn are the active people in the channel c.
@@ -186,31 +187,39 @@ func rendered(text string) string {
 	return "<p>" + html.EscapeString(text) + "</p>"
 }
 
+// listing says which channels someone wants to see.
+type listing struct {
+	Public          bool `json:"include_public"`
+	WebPublic       bool `json:"include_web_public"`
+	Subscribed      bool `json:"include_subscribed"`
+	ExcludeArchived bool `json:"exclude_archived"`
+	All             bool `json:"include_all"`
+	AllActive       bool `json:"include_all_active"`
+	Default         bool `json:"include_default"`
+	Owner           bool `json:"include_owner_subscribed"`
+	Openable        bool `json:"include_can_access_content"`
+}
+
 func (s *Service) list(c *zulipapi.Call) (any, error) {
-	in := struct {
-		Public          bool `json:"include_public"`
-		WebPublic       bool `json:"include_web_public"`
-		Subscribed      bool `json:"include_subscribed"`
-		ExcludeArchived bool `json:"exclude_archived"`
-		All             bool `json:"include_all"`
-		AllActive       bool `json:"include_all_active"`
-		Default         bool `json:"include_default"`
-		Owner           bool `json:"include_owner_subscribed"`
-		Openable        bool `json:"include_can_access_content"`
-	}{Public: true, Subscribed: true, ExcludeArchived: true}
+	in := listing{Public: true, Subscribed: true, ExcludeArchived: true}
 	if err := c.Read(&in); err != nil {
 		return nil, err
 	}
 	if in.Owner && c.User.BotType != 0 {
 		c.Ignore("include_owner_subscribed") // B1
 	}
-	rows, err := s.DB.Query(c.Request.Context(), "SELECT "+columns+`, c.is_default FROM channels c JOIN channels_for($1) f USING (channel_id) `+oldest+`
+	all, err := listed(c.Request.Context(), s.DB, c.User, in)
+	return map[string]any{"streams": all}, err
+}
+
+func listed(ctx context.Context, db querier, u auth.User, in listing) ([]channel, error) {
+	rows, err := db.Query(ctx, "SELECT "+columns+`, c.is_default FROM channels c JOIN channels_for($1) f USING (channel_id) `+oldest+`
 		WHERE NOT (c.archived AND $2) AND ($3 OR $4 AND f.can_open OR $5 AND f.subscribed OR $6 AND f.can_open AND NOT c.private)
-		ORDER BY c.name COLLATE "C"`, c.User.ID, in.ExcludeArchived, in.All || in.AllActive, in.Openable, in.Subscribed, in.Public && c.User.Role != auth.Guest)
+		ORDER BY c.name COLLATE "C"`, u.ID, in.ExcludeArchived, in.All || in.AllActive, in.Openable, in.Subscribed, in.Public && u.Role != auth.Guest)
 	if err != nil {
 		return nil, err
 	}
-	all, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (one channel, err error) {
+	return pgx.CollectRows(rows, func(row pgx.CollectableRow) (one channel, err error) {
 		var isDefault bool
 		err = row.Scan(append(one.fields(), &isDefault)...)
 		if in.Default {
@@ -219,7 +228,6 @@ func (s *Service) list(c *zulipapi.Call) (any, error) {
 		one.complete()
 		return one, err
 	})
-	return map[string]any{"streams": all}, err
 }
 
 func (s *Service) get(c *zulipapi.Call) (any, error) {
@@ -277,23 +285,8 @@ func (s *Service) subscriptions(c *zulipapi.Call) (any, error) {
 	}
 	// "partial" lets a server leave out people in large channels. This one doesn't.
 	everybody := in.People == "true" || in.People == "partial"
-	rows, err := s.DB.Query(c.Request.Context(), "SELECT "+columns+`, s.color, s.muted, s.pinned, s.desktop_notifications, s.audible_notifications,
-			s.push_notifications, s.email_notifications, s.wildcard_mentions_notify,
-			CASE WHEN $2 THEN ARRAY(SELECT user_id `+peopleIn+` ORDER BY user_id) END
-		FROM channels c JOIN channels_for($1) f USING (channel_id) JOIN subscriptions s ON s.channel_id = c.channel_id AND s.user_id = $1 `+oldest+`
-		WHERE f.subscribed AND NOT c.archived ORDER BY c.name COLLATE "C"`, c.User.ID, everybody)
-	if err != nil {
-		return nil, err
-	}
-	all, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (one channel, err error) {
-		one.subscription = &subscription{}
-		sub := one.subscription
-		err = row.Scan(append(one.fields(), &sub.Color, &sub.Muted, &sub.Pinned, &sub.Desktop, &sub.Audible, &sub.Push, &sub.Email, &sub.Wildcards, &sub.People)...)
-		sub.InHome = !sub.Muted
-		one.complete()
-		return one, err
-	})
-	return map[string]any{"subscriptions": all}, err
+	lists, err := known(c.Request.Context(), s.DB, c.User.ID, false, everybody)
+	return map[string]any{"subscriptions": lists.in}, err
 }
 
 // ask runs a question about someone else, who has to be active.

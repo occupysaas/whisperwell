@@ -52,7 +52,7 @@ func (s *Service) Live(live *events.Service) {
 		}
 		return all, err
 	}
-	live.State("message", func(ctx context.Context, tx pgx.Tx, c *zulipapi.Call, state map[string]any) error {
+	live.State("message", func(ctx context.Context, tx pgx.Tx, c *zulipapi.Call, _ events.Wishes, state map[string]any) error {
 		var newest *int64
 		if err := tx.QueryRow(ctx, "SELECT newest_received($1)", c.User.ID).Scan(&newest); err != nil {
 			return err
