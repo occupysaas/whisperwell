@@ -7,7 +7,8 @@
       "Moderator"
     ],
     "fr": [
-      "Administration"
+      "Administration",
+      "Description"
     ],
     "pt-BR": [],
     "he": [],
@@ -370,6 +371,9 @@
     },
     {
       "en": "channels?",
+      "except": [
+        "groups.nameLimit"
+      ],
       "de": "kan(al|äle)\\p{L}*",
       "fr": "cana(l|ux)",
       "he": "ערוצ|ערוץ",

@@ -36,9 +36,9 @@ test('a verified address links the account, and the link works again', async ({ 
 test('groups come from a claim inside another one', async ({ page }) => {
   await signIn(page, 'ada')
   await expect(page).toHaveURL('/account')
-  const made = await page.request.post('/whisperwell/1/group', { data: { name: 'Support' } })
-  expect(made.status()).toBe(201)
-  const { groupId } = await made.json()
+  const made = await page.request.post('/json/user_groups/create', { form: { name: 'Support', description: '', members: '[]' } })
+  expect(made.status()).toBe(200)
+  const { group_id: groupId } = await made.json()
   const settings = { passwords: true, accountDomains: [], groups: [{ providerGroup: 'Team A', groupId }] }
   expect((await page.request.put('/whisperwell/1/sign-in-settings', { data: settings })).status()).toBe(204)
   await signOut(page)
@@ -46,7 +46,7 @@ test('groups come from a claim inside another one', async ({ page }) => {
   await signIn(page, 'ada')
   await expect(page).toHaveURL('/account')
   await page.goto('/administration/groups')
-  await page.getByRole('listitem').filter({ hasText: 'Support' }).getByRole('button', { name: 'Members' }).click()
+  await page.getByRole('listitem').filter({ hasText: 'Support' }).getByRole('button', { name: 'Open' }).click()
   await expect(page.getByRole('dialog', { name: 'Support' }).getByRole('listitem').filter({ hasText: 'ada' })).toBeVisible()
   await page.goto('/administration/sign-in')
   await expect(page.getByText('https://whisperwell.example/access.teams')).toBeVisible()

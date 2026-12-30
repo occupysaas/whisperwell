@@ -1,9 +1,12 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { api, type Schemas } from '../api/client'
+import { zulip, ZulipError } from '../api/zulip'
 import { focusError } from '../app/focus'
+import { groupName, may, settings, sorted, useful, within, type Group, type Setting } from '../people/groups'
 import ManagedBy from '../people/ManagedBy.vue'
+import { useSessionStore } from '../stores/session'
 import AppButton from '../ui/AppButton.vue'
 import AppDialog from '../ui/AppDialog.vue'
 import AppPager from '../ui/AppPager.vue'
@@ -13,30 +16,68 @@ import FormField from '../ui/FormField.vue'
 import FormRow from '../ui/FormRow.vue'
 import LoadingSpinner from '../ui/LoadingSpinner.vue'
 import SearchInput from '../ui/SearchInput.vue'
+import TabPanel from '../ui/TabPanel.vue'
 import { people } from '../ui/sources'
+import GroupForm from './GroupForm.vue'
+import GroupPermission from './GroupPermission.vue'
 
-// Who is in a group, and adding and removing them.
-const props = defineProps<{ group: Schemas['ManagedGroup']; provider: string }>()
+// Everything about one group. Each change is saved at once.
+const props = defineProps<{ group: Group; all: readonly Group[]; managed: boolean; provider: string }>()
 const emit = defineEmits<{ changed: [] }>()
 const open = defineModel<boolean>('open', { required: true })
-const { t } = useI18n()
+const { t, locale } = useI18n()
+const session = useSessionStore()
+const editor = useTemplateRef<InstanceType<typeof GroupForm>>('editor')
+const permission = useTemplateRef<InstanceType<typeof GroupPermission>>('permission')
 const size = 25
 const start = ref(0)
+const tab = ref('')
 const page = ref<Schemas['PeoplePage']>()
 const status = ref<'loading' | 'ready' | 'missing' | 'failed'>('loading')
 const person = ref('')
 const name = ref('')
-const busy = ref<number>()
+const inside = ref('')
+/** What the server is working on. */
+const busy = ref('')
 const error = ref('')
 const message = ref('')
+const names = ref<Record<number, string>>({})
 let latest = 0
+
+const user = computed(() => ({ id: session.user?.userId, owner: session.owner }))
+const manages = computed(() => may(props.all, props.group, user.value))
+const adds = computed(() => !props.managed && may(props.all, props.group, user.value, 'can_add_members_group'))
+const takes = (id: number) => !props.managed && may(props.all, props.group, user.value, 'can_remove_members_group', ...(id === session.user?.userId ? ['can_leave_group' as const] : []))
+const subgroups = computed(() => sorted(props.all.filter((g) => props.group.direct_subgroup_ids.includes(g.id)), locale.value))
+// A group that has this one inside would make a circle.
+const choices = computed(() => sorted(props.all.filter((g) => useful(g) && !g.deactivated && !props.group.direct_subgroup_ids.includes(g.id) && !within(props.all, [g.id]).has(props.group.id)), locale.value)
+  .map((g) => ({ value: String(g.id), label: groupName(g, t) })))
+const tabs = computed(() => [
+  { key: 'members', label: t('groups.members') },
+  { key: 'inside', label: t('groups.inside') },
+  ...(props.group.is_system_group ? [] : [{ key: 'permissions', label: t('groups.permissions') }]),
+])
+const labels: Record<Setting, string> = {
+  can_manage_group: 'groups.canManage', can_add_members_group: 'groups.canAdd', can_remove_members_group: 'groups.canRemove', can_join_group: 'groups.canJoin', can_leave_group: 'groups.canLeave',
+}
+const label = (setting: Setting) => t(labels[setting])
+const nameOf = (id: number) => {
+  const found = props.all.find((g) => g.id === id)
+  return found ? groupName(found, t) : String(id)
+}
+/** Who may do it, one name each. */
+function allowed(setting: Setting) {
+  const value = props.group[setting]
+  if (typeof value === 'number') return [nameOf(value)]
+  return [...value.direct_members.map((id) => names.value[id] ?? String(id)), ...value.direct_subgroups.map(nameOf)]
+}
 
 async function load() {
   const mine = ++latest
   status.value = 'loading'
   try {
     const { data, response } = await api.GET('/whisperwell/1/group/{groupId}/member', {
-      params: { path: { groupId: props.group.groupId }, query: { startAt: start.value, maxResults: size } },
+      params: { path: { groupId: props.group.id }, query: { startAt: start.value, maxResults: size } },
     })
     if (mine !== latest) return
     // The last person on a page can be gone.
@@ -48,68 +89,155 @@ async function load() {
   }
 }
 watch(start, load)
+watch(tab, () => { message.value = error.value = '' })
 watch(open, (shown) => {
   if (!shown) return
-  person.value = error.value = message.value = ''
+  person.value = inside.value = error.value = message.value = ''
   if (start.value) start.value = 0
   else void load()
 }, { immediate: true })
 
-async function change(userId: number, who: string, add: boolean) {
-  if (busy.value !== undefined) return
-  error.value = message.value = ''
-  if (!userId) {
-    error.value = 'groups.choose'
-    return focusError('#group-person')
-  }
-  busy.value = add ? 0 : userId
-  const at = '/whisperwell/1/group/{groupId}/member/{userId}'
-  const params = { path: { groupId: props.group.groupId, userId } }
+// The settings have only numbers of people.
+watch(() => props.group, async (group) => {
+  const ids = [...new Set(settings.flatMap((s) => { const v = group[s]; return typeof v === 'number' ? [] : v.direct_members }))].filter((id) => !names.value[id])
+  if (!ids.length) return
   try {
-    const { response } = add ? await api.PUT(at, { params }) : await api.DELETE(at, { params })
-    // Someone else may have removed the person already.
-    if (response.ok || (!add && response.status === 404)) {
-      message.value = t(add ? 'groups.added' : 'groups.removed', { name: who })
-      person.value = ''
-      await load()
-      emit('changed')
-    } else error.value = 'error.save'
+    const { members } = await zulip('get', '/users', { values: { user_ids: ids } })
+    names.value = { ...names.value, ...Object.fromEntries((members ?? []).map((m) => [m.user_id, m.full_name])) }
   } catch {
-    error.value = 'error.save'
+    // The numbers stay.
+  }
+}, { immediate: true })
+
+/** Runs one change. What it returns is said afterwards. */
+async function run(key: string, change: () => Promise<string>) {
+  if (busy.value) return
+  busy.value = key
+  error.value = message.value = ''
+  try {
+    message.value = await change()
+    emit('changed')
+  } catch (e) {
+    const uses = e instanceof ZulipError && e.code === 'CANNOT_DEACTIVATE_GROUP_IN_USE' ? e.data.objections as { supergroup_ids?: number[]; group_id?: number }[] : undefined
+    error.value = uses
+      ? t('groups.inUse', { names: [...new Set(uses.flatMap((o) => o.supergroup_ids ?? (o.group_id ? [o.group_id] : [])))].map((id) => `\u2068${nameOf(id)}\u2069`).join(', ') })
+      : t('groups.refused')
   } finally {
-    busy.value = undefined
+    busy.value = ''
   }
 }
+const at = computed(() => ({ path: { user_group_id: props.group.id } }))
+
+function addPerson() {
+  if (!person.value) {
+    error.value = t('groups.choose')
+    return focusError('#group-person')
+  }
+  void run('person', async () => {
+    await zulip('post', '/user_groups/{user_group_id}/members', { ...at.value, values: { add: [Number(person.value)] } })
+    person.value = ''
+    await load()
+    return t('groups.added', { name: name.value })
+  })
+}
+const removePerson = (id: number, who: string) => run(`person-${id}`, async () => {
+  await zulip('post', '/user_groups/{user_group_id}/members', { ...at.value, values: { delete: [id] } })
+  await load()
+  return t('groups.removed', { name: who })
+})
+function addGroup() {
+  if (!inside.value) {
+    error.value = t('groups.chooseGroup')
+    return focusError('#group-inside')
+  }
+  void run('group', async () => {
+    const added = nameOf(Number(inside.value))
+    await zulip('post', '/user_groups/{user_group_id}/subgroups', { ...at.value, values: { add: [Number(inside.value)] } })
+    inside.value = ''
+    return t('groups.added', { name: added })
+  })
+}
+const removeGroup = (id: number) => run(`group-${id}`, async () => {
+  await zulip('post', '/user_groups/{user_group_id}/subgroups', { ...at.value, values: { delete: [id] } })
+  return t('groups.removed', { name: nameOf(id) })
+})
+const setActive = (active: boolean) => run('active', async () => {
+  if (active) await zulip('patch', '/user_groups/{user_group_id}', { ...at.value, values: { deactivated: false } })
+  else await zulip('post', '/user_groups/{user_group_id}/deactivate', at.value)
+  return ''
+})
 </script>
 
 <template>
-  <AppDialog v-model:open="open" wide :title="group.name" :dirty="!!person">
-    <template #title><bdi class="tracking-normal normal-case">{{ group.name }}</bdi></template>
-    <p v-if="group.builtIn" class="mb-4">{{ t('groups.builtIn') }}</p>
-    <div v-else-if="group.managed" class="mb-4 wrap-anywhere">
-      <ManagedBy class="font-bold" :provider="provider" />
-      <p>{{ t('groups.managedText') }}</p>
+  <AppDialog v-model:open="open" v-model:tab="tab" large :title="groupName(group, t)" :tabs="tabs" :dirty="!!person || !!inside">
+    <template #title><bdi class="tracking-normal normal-case">{{ groupName(group, t) }}</bdi></template>
+    <div class="mb-4 wrap-anywhere">
+      <p v-if="group.is_system_group">{{ t('groups.builtIn') }}</p>
+      <p v-else-if="group.description" class="whitespace-pre-line" dir="auto">{{ group.description }}</p>
+      <p v-if="group.deactivated" class="font-bold">{{ t('people.inactive') }}</p>
+      <div v-if="managed">
+        <ManagedBy class="font-bold" :provider="provider" />
+        <p>{{ t('groups.managedText') }}</p>
+      </div>
     </div>
-    <form v-else id="group-person" novalidate @submit.prevent="change(Number(person), name, true)">
-      <FormRow>
-        <FormField :label="t('field.person')" :error="error === 'groups.choose' ? t(error) : ''">
-          <SearchInput v-model="person" people clearable :search="people" @choose="name = $event.name ?? ''" />
-        </FormField>
-        <FormActions><AppButton type="submit" variant="primary" :busy="busy === 0">{{ t('groups.addPerson') }}</AppButton></FormActions>
-      </FormRow>
-    </form>
-    <p role="status" class="font-bold wrap-anywhere">{{ message }}</p>
-    <p role="alert" class="font-bold text-accent">{{ error && error !== 'groups.choose' ? t(error) : '' }}</p>
-    <EmptyState v-if="status === 'missing'" :title="t('groups.missing')" />
-    <EmptyState v-else-if="status === 'failed'" :title="t('error.title')" :text="t('error.text')"><AppButton @click="load">{{ t('error.retry') }}</AppButton></EmptyState>
-    <LoadingSpinner v-else-if="status === 'loading' || !page" />
-    <EmptyState v-else-if="!page.values.length" quiet :title="t('groups.empty')" />
-    <ul v-else>
-      <li v-for="{ user } in page.values" :key="user.userId" class="flex flex-wrap items-center gap-2 border-t border-hair py-2 wrap-anywhere">
-        <p class="min-w-0 grow"><bdi :id="`member-${user.userId}`">{{ user.displayName }}</bdi> · <bdi>{{ user.emailAddress }}</bdi><template v-if="!user.active"> · {{ t('people.inactive') }}</template></p>
-        <AppButton v-if="!group.builtIn && !group.managed" :busy="busy === user.userId" :aria-describedby="`member-${user.userId}`" @click="change(user.userId, user.displayName, false)">{{ t('groups.removePerson') }}</AppButton>
-      </li>
-    </ul>
-    <AppPager v-if="page && status === 'ready'" v-model:start="start" :total="page.total" :size="size" />
+    <div v-if="manages" class="mb-4 flex flex-wrap gap-2">
+      <AppButton @click="editor?.begin(group)">{{ t('groups.edit') }}</AppButton>
+      <AppButton v-if="group.deactivated" :busy="busy === 'active'" @click="setActive(true)">{{ t('groups.activate') }}</AppButton>
+      <AppButton v-else-if="!managed" :busy="busy === 'active'" @click="setActive(false)">{{ t('groups.deactivate') }}</AppButton>
+    </div>
+    <p role="status" class="font-bold wrap-anywhere" :class="{ 'mb-3': message }">{{ message }}</p>
+    <p role="alert" class="font-bold text-accent wrap-anywhere" :class="{ 'mb-3': error }">{{ error }}</p>
+    <TabPanel tab="members">
+      <form v-if="adds" id="group-person" novalidate @submit.prevent="addPerson">
+        <FormRow>
+          <FormField :label="t('field.person')">
+            <SearchInput v-model="person" people clearable :search="people" @choose="name = $event.name ?? ''" />
+          </FormField>
+          <FormActions><AppButton type="submit" variant="primary" :busy="busy === 'person'">{{ t('groups.addPerson') }}</AppButton></FormActions>
+        </FormRow>
+      </form>
+      <p v-if="subgroups.length" class="mb-3 text-muted">{{ t('groups.direct') }}</p>
+      <EmptyState v-if="status === 'missing'" :title="t('groups.missing')" />
+      <EmptyState v-else-if="status === 'failed'" :title="t('error.title')" :text="t('error.text')"><AppButton @click="load">{{ t('error.retry') }}</AppButton></EmptyState>
+      <LoadingSpinner v-else-if="status === 'loading' || !page" />
+      <EmptyState v-else-if="!page.values.length" quiet :title="t('groups.empty')" />
+      <ul v-else>
+        <li v-for="{ user: one } in page.values" :key="one.userId" class="flex flex-wrap items-center gap-2 border-t border-hair py-2 wrap-anywhere">
+          <p class="min-w-0 grow"><bdi :id="`member-${one.userId}`">{{ one.displayName }}</bdi> · <bdi>{{ one.emailAddress }}</bdi></p>
+          <AppButton v-if="takes(one.userId)" :busy="busy === `person-${one.userId}`" :aria-describedby="`member-${one.userId}`" @click="removePerson(one.userId, one.displayName)">{{ t('groups.removePerson') }}</AppButton>
+        </li>
+      </ul>
+      <AppPager v-if="page && status === 'ready'" v-model:start="start" :total="page.total" :size="size" />
+    </TabPanel>
+    <TabPanel tab="inside">
+      <p class="mb-4">{{ t('groups.insideText') }}</p>
+      <form v-if="adds" id="group-inside" novalidate @submit.prevent="addGroup">
+        <FormRow>
+          <FormField :label="t('groups.group')"><SearchInput v-model="inside" clearable :options="choices" /></FormField>
+          <FormActions><AppButton type="submit" variant="primary" :busy="busy === 'group'">{{ t('groups.addGroup') }}</AppButton></FormActions>
+        </FormRow>
+      </form>
+      <EmptyState v-if="!subgroups.length" quiet :title="t('groups.insideEmpty')" />
+      <ul v-else>
+        <li v-for="g in subgroups" :key="g.id" class="flex flex-wrap items-center gap-2 border-t border-hair py-2 wrap-anywhere">
+          <bdi :id="`inside-${g.id}`" class="min-w-0 grow">{{ groupName(g, t) }}</bdi>
+          <AppButton v-if="manages" :busy="busy === `group-${g.id}`" :aria-describedby="`inside-${g.id}`" @click="removeGroup(g.id)">{{ t('groups.takeOut') }}</AppButton>
+        </li>
+      </ul>
+    </TabPanel>
+    <TabPanel v-if="!group.is_system_group" tab="permissions">
+      <p class="mb-4">{{ t('groups.permissionsText') }}</p>
+      <ul>
+        <li v-for="s in settings" :key="s" class="flex flex-wrap items-center gap-2 border-t border-hair py-3 wrap-anywhere">
+          <div class="min-w-0 grow">
+            <p :id="`permission-${s}`" class="font-bold">{{ label(s) }}</p>
+            <p v-for="(who, i) in allowed(s)" :key="i"><bdi>{{ who }}</bdi></p>
+          </div>
+          <AppButton v-if="manages" :aria-describedby="`permission-${s}`" @click="permission?.begin(s)">{{ t('groups.change') }}</AppButton>
+        </li>
+      </ul>
+    </TabPanel>
+    <GroupForm ref="editor" :all="all" @saved="emit('changed')" />
+    <GroupPermission ref="permission" :group="group" :all="all" :names="names" :label="label" @changed="emit('changed')" />
   </AppDialog>
 </template>
