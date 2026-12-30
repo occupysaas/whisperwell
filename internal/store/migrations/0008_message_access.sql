@@ -168,8 +168,18 @@ CREATE TRIGGER keep_times_changed AFTER UPDATE ON subscriptions REFERENCING OLD 
 CREATE TRIGGER keep_times_deleted AFTER DELETE ON subscriptions REFERENCING OLD TABLE AS there_before
     FOR EACH STATEMENT EXECUTE FUNCTION keep_times_of_subscriptions();
 
+-- Emptying a whole table would pass the triggers for its rows.
+CREATE FUNCTION refuse_truncate() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+    RAISE 'who reads which message depends on this table';
+END;
+$$;
+CREATE TRIGGER refuse_truncate BEFORE TRUNCATE ON subscriptions FOR EACH STATEMENT EXECUTE FUNCTION refuse_truncate();
+CREATE TRIGGER refuse_truncate BEFORE TRUNCATE ON conversation_people FOR EACH STATEMENT EXECUTE FUNCTION refuse_truncate();
+
 -- Joining makes some rows and changes others, and each of the two has a trigger. So
 -- the channels are locked first, all in one order, or it could block a move.
+-- Nothing else calls add_subscriptions.
 ALTER FUNCTION join_channels(bigint[], bigint[], text[]) RENAME TO add_subscriptions;
 CREATE FUNCTION join_channels(people bigint[], channels bigint[], colors text[])
 RETURNS TABLE (person bigint, channel bigint) LANGUAGE sql AS $$

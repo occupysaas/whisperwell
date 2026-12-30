@@ -403,6 +403,8 @@ func TestMessageAccessIsKept(t *testing.T) {
 		"INSERT INTO conversation_people (user_id, conversation_id) VALUES (" + noamID + ", " + between + ")",
 		"DELETE FROM conversation_people WHERE user_id = " + s.mei,
 		"UPDATE conversation_people SET user_id = " + noamID + " WHERE user_id = " + s.mei,
+		"TRUNCATE subscriptions",
+		"TRUNCATE conversations CASCADE",
 		"UPDATE conversations SET people = ARRAY[" + noamID + "]",
 	} {
 		if _, err := s.db.Exec(t.Context(), wrong); err == nil {
