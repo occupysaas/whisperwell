@@ -1,4 +1,5 @@
 # Zulip's operations that work, one ID on each line. Each roadmap item adds its own.
+# U2 provider logout is a Whisperwell operation only. See whisperwell.json.
 add-default-stream
 archive-stream
 create-channel

@@ -37,6 +37,25 @@ var accessCases = []Case{
 		Run: func(r *Run) { fetch(r, "mei@example.com", "{password}") },
 	},
 	{
+		Area: "access", Name: "key after deactivation", Shows: "What happens to a program's key when an administrator deactivates the account",
+		From: []string{"test_users.py: ActivateTest", "test_auth_backends.py: FetchAPIKeyTest"}, Waits: []string{"deactivate-user"},
+		Run: func(r *Run) {
+			useKey(r, fetch(r, "mei@example.com", "{password}"))
+			r.Send(Request{Who: Key("Ada"), Method: "DELETE", Path: people + "/{Mei}", Waits: "deactivate-user"})
+			r.Send(Request{Who: Key("Mei"), Method: "GET", Path: "/api/v1/users/me"})
+			r.Send(Request{Who: Key("Mei"), Method: "POST", Path: "/api/v1/users/me/api_key/regenerate"})
+		},
+	},
+	{
+		Area: "access", Name: "fetch key after deactivation", Shows: "A program tries the right and wrong passwords after the account ends",
+		From: []string{"test_users.py: ActivateTest", "test_auth_backends.py: FetchAPIKeyTest"}, Waits: []string{"deactivate-user"},
+		Run: func(r *Run) {
+			r.Send(Request{Who: Key("Ada"), Method: "DELETE", Path: people + "/{Mei}", Waits: "deactivate-user"})
+			fetch(r, "mei@example.com", "wrong")
+			fetch(r, "mei@example.com", "{password}")
+		},
+	},
+	{
 		Area: "access", Name: "replace key", Shows: "Only the replacement works",
 		From: []string{"test_auth_backends.py: FetchAPIKeyTest", "test_decorators.py: TestValidateApiKey"},
 		Run: func(r *Run) {

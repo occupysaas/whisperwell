@@ -91,6 +91,7 @@ and checks the signature, issuer, audience, times, the event, and that there is 
   late, without ending a newer sign-in.
 - Keys made by hand stay: they belong to scripts, and a sign-out isn't leaving. An
   administrator who deactivates the account ends them. RUNNING.md says so.
+- Resetting a forgotten password or having an administrator remove provider links ends all sessions and API keys, while changing your password with the current one ends only other sessions and leaves the account page button for the rest.
 - Live events stop at once, as they do today when a session or key is deleted.
 - A wrong note gets 400 and is logged. Many from one network are limited like wrong keys.
 - SCIM isn't for 0.1.0.

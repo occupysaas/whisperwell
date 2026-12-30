@@ -60,7 +60,7 @@ func (s *Service) signIn(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
-	err = s.startSession(w, r, "", func(tx pgx.Tx) (int64, time.Duration, error) {
+	err = s.startSession(w, r, providerLogin{}, func(tx pgx.Tx) (int64, time.Duration, error) {
 		if err := passwordsAllowed(r.Context(), tx); err != nil {
 			return 0, 0, err
 		}
@@ -84,12 +84,12 @@ func (s *Service) signIn(w http.ResponseWriter, r *http.Request) error {
 // identify locks an active account until its session is saved, and says how long
 // that may last. It can run again after a deadlock. issuer is empty after
 // signing in with a password.
-func (s *Service) startSession(w http.ResponseWriter, r *http.Request, issuer string, identify func(pgx.Tx) (int64, time.Duration, error)) error {
+func (s *Service) startSession(w http.ResponseWriter, r *http.Request, login providerLogin, identify func(pgx.Tx) (int64, time.Duration, error)) error {
 	ctx := r.Context()
 	secret := newSecret()
 	var life time.Duration
 	err := s.Begin(ctx, func(tx pgx.Tx) error {
-		if issuer != "" {
+		if login.issuer != "" {
 			if err := audit.Record(ctx, tx, 0, "provider"); err != nil {
 				return err
 			}
@@ -101,7 +101,9 @@ func (s *Service) startSession(w http.ResponseWriter, r *http.Request, issuer st
 		life = lasts
 		batch := &pgx.Batch{}
 		batch.Queue("DELETE FROM sessions WHERE expires_at < now()")
-		batch.Queue("INSERT INTO sessions (token_hash, user_id, expires_at, issuer) VALUES ($1, $2, $3, nullif($4, ''))", hashSecret(secret), id, time.Now().Add(life), issuer)
+		batch.Queue(`INSERT INTO sessions (token_hash, user_id, expires_at, issuer, subject, sid, started_at)
+			VALUES ($1, $2, $3, nullif($4, ''), nullif($5, ''), nullif($6, ''), CASE WHEN $4 <> '' THEN $7::timestamptz END)`,
+			hashSecret(secret), id, time.Now().Add(life), login.issuer, login.subject, login.sid, login.started)
 		return tx.SendBatch(ctx, batch).Close()
 	})
 	if err != nil {

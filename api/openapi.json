@@ -10760,6 +10760,90 @@
         "x-source": "Whisperwell's own operation, from Gidora"
       }
     },
+    "/whisperwell/1/oidc/logout": {
+      "post": {
+        "operationId": "logoutMainProvider",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "logout_token"
+                ],
+                "properties": {
+                  "logout_token": {
+                    "type": "string",
+                    "writeOnly": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Logout accepted, including repeated notes and unknown sign-ins"
+          },
+          "400": {
+            "description": "Invalid logout token"
+          },
+          "429": {
+            "description": "Too many attempts"
+          }
+        },
+        "x-source": "OpenID Connect Back-Channel Logout 1.0"
+      }
+    },
+    "/whisperwell/1/oidc/logout/{provider}": {
+      "post": {
+        "operationId": "logoutProvider",
+        "security": [],
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "logout_token"
+                ],
+                "properties": {
+                  "logout_token": {
+                    "type": "string",
+                    "writeOnly": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Logout accepted, including repeated notes and unknown sign-ins"
+          },
+          "400": {
+            "description": "Invalid logout token"
+          },
+          "429": {
+            "description": "Too many attempts"
+          }
+        },
+        "x-source": "OpenID Connect Back-Channel Logout 1.0"
+      }
+    },
     "/whisperwell/1/password": {
       "put": {
         "operationId": "changePassword",

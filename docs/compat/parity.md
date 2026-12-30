@@ -34,6 +34,8 @@ Everywhere:
 | Which sign-in methods a phone sees with passwords off | same | `test_auth_backends.py: FetchAuthBackends` |
 | Sign in with a password and use the key | same | `test_auth_backends.py: FetchAPIKeyTest` |
 | A program tries to sign in where passwords are off | same | `test_auth_backends.py: FetchAPIKeyTest` |
+| What happens to a program's key when an administrator deactivates the account | same | `test_users.py: ActivateTest`, `test_auth_backends.py: FetchAPIKeyTest` |
+| A program tries the right and wrong passwords after the account ends | same | `test_users.py: ActivateTest`, `test_auth_backends.py: FetchAPIKeyTest` |
 | Only the replacement works | same | `test_auth_backends.py: FetchAPIKeyTest`, `test_decorators.py: TestValidateApiKey` |
 | What the server says about itself, with and without a key | differs on purpose in 4 places | `test_auth_backends.py: FetchAuthBackends` |
 | Requests without a key, and with one that doesn't work | differs on purpose in 1 place | `test_decorators.py: TestValidateApiKey`, `test_decorators.py: RestAPITest` |

@@ -279,7 +279,7 @@ func (s *Service) join(w http.ResponseWriter, r *http.Request) error {
 		return s.refuseInvitation(w, r, err)
 	}
 	var id int64
-	err = s.startSession(w, r, "", func(tx pgx.Tx) (int64, time.Duration, error) {
+	err = s.startSession(w, r, providerLogin{}, func(tx pgx.Tx) (int64, time.Duration, error) {
 		if err := audit.Record(ctx, tx, 0, "api"); err != nil {
 			return 0, 0, err
 		}

@@ -54,6 +54,8 @@ func (s *Service) OIDCRoutes(mux *http.ServeMux, origin string, configs []OIDCCo
 	}))
 	mux.HandleFunc("GET "+oidcPath+"/start", httpapi.Handle(o.start))
 	mux.HandleFunc("GET "+oidcPath+"/start/{provider}", httpapi.Handle(o.start))
+	mux.HandleFunc("POST "+oidcPath+"/logout", httpapi.Handle(o.logout))
+	mux.HandleFunc("POST "+oidcPath+"/logout/{provider}", httpapi.Handle(o.logout))
 	mux.HandleFunc("GET "+signedOutPath, httpapi.Handle(o.signedOut))
 	mux.HandleFunc("GET "+oidcPath+"/link", s.Require(signedInOnly(o.linkInfo)))
 	mux.HandleFunc("POST "+oidcPath+"/link", s.Require(signedInOnly(o.startLink)))
@@ -191,15 +193,15 @@ func (p *provider) attemptHash(value string) []byte {
 // takeAttempt ends the attempt in the cookie, whichever provider it was for, and
 // returns whether it was for p. session is set if it was for adding a link, and invitation if
 // it began on the page of one.
-func (o *openID) takeAttempt(ctx context.Context, p *provider, cookie string) (mine bool, session, invitation []byte, err error) {
+func (o *openID) takeAttempt(ctx context.Context, p *provider, cookie string) (mine bool, session, invitation []byte, started time.Time, err error) {
 	hashes := [][]byte{}
 	for _, each := range o.providers {
 		hashes = append(hashes, each.attemptHash(cookie))
 	}
 	var hash []byte
 	err = o.accounts.DB.QueryRow(ctx, `DELETE FROM oidc_attempts WHERE cookie_hash = ANY($1) AND expires_at > now()
-		RETURNING cookie_hash, session_hash, invitation_hash`, hashes).Scan(&hash, &session, &invitation)
-	return bytes.Equal(hash, p.attemptHash(cookie)), session, invitation, err
+		RETURNING cookie_hash, session_hash, invitation_hash, started_at`, hashes).Scan(&hash, &session, &invitation, &started)
+	return bytes.Equal(hash, p.attemptHash(cookie)), session, invitation, started, err
 }
 
 // callback finishes an attempt at the address of the provider with this ID.
@@ -223,7 +225,7 @@ func (o *openID) callback(w http.ResponseWriter, r *http.Request, id string) err
 		fail = linkFailure
 	}
 	ctx := oidc.ClientContext(r.Context(), providerHTTP)
-	mine, session, invitation, err := o.takeAttempt(ctx, p, cookie.Value)
+	mine, session, invitation, started, err := o.takeAttempt(ctx, p, cookie.Value)
 	if err == pgx.ErrNoRows || err == nil && len(parts) != 4 {
 		return fail(w, r, "expired", "unknown or expired attempt")
 	}
@@ -265,6 +267,7 @@ func (o *openID) callback(w http.ResponseWriter, r *http.Request, id string) err
 	if err != nil {
 		return fail(w, r, "refused", "ID token")
 	}
+	person.started = started
 	if linking {
 		return o.finishLink(w, r, session, person)
 	}
@@ -279,7 +282,7 @@ func (o *openID) callback(w http.ResponseWriter, r *http.Request, id string) err
 	}
 	identify := func(tx pgx.Tx) (int64, time.Duration, error) {
 		// Another administrator may be signing in and losing the rights too.
-		if err := lockAdministration(ctx, tx); err != nil {
+		if err := person.checkLogout(ctx, tx); err != nil {
 			return 0, 0, err
 		}
 		id, err := p.linkedAccount(ctx, tx, person, invitation)
@@ -290,17 +293,19 @@ func (o *openID) callback(w http.ResponseWriter, r *http.Request, id string) err
 		return id, life, err
 	}
 	if phone {
-		err = o.finishPhone(w, r, pad, identify)
+		err = o.finishPhone(w, r, pad, person.providerLogin, identify)
 		if err == nil {
 			return nil
 		}
 	} else {
-		err = o.accounts.startSession(w, r, person.issuer, identify)
+		err = o.accounts.startSession(w, r, person.providerLogin, identify)
 	}
 	switch err {
 	case nil:
 		http.Redirect(w, r, string(dest), http.StatusFound)
 		return nil
+	case errSignIn:
+		return fail(w, r, "expired", "provider signed out")
 	case errInactive, errNoAccount, errUnverified, errUseLink, errOtherAddress:
 		return fail(w, r, err.Error(), err.Error())
 	case errNotByAddress:

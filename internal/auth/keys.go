@@ -96,21 +96,23 @@ func (s *Service) FetchKey(w http.ResponseWriter, r *http.Request, email, passwo
 				return err
 			}
 		}
-		return saveProgram(ctx, tx, u.ID, name, key, false, false)
+		return saveProgram(ctx, tx, u.ID, name, key, providerLogin{}, false)
 	})
 	return u, key, err
 }
 
 // The caller holds the account lock.
-func saveProgram(ctx context.Context, tx pgx.Tx, id int64, name, key string, provider, limited bool) error {
+func saveProgram(ctx context.Context, tx pgx.Tx, id int64, name, key string, login providerLogin, limited bool) error {
 	_, err := tx.Exec(ctx, `DELETE FROM api_tokens WHERE id IN (
 			SELECT id FROM api_tokens WHERE user_id = $1 AND program
 			ORDER BY coalesce(last_used_at, created_at) DESC, id DESC OFFSET 49)`, id)
 	if err != nil {
 		return err
 	}
-	_, err = tx.Exec(ctx, `INSERT INTO api_tokens (user_id, name, token_hash, program, created_at, provider_signed_in_at, group_limited)
-			VALUES ($1, $2, $3, true, clock_timestamp(), CASE WHEN $4 THEN clock_timestamp() END, $5)`, id, name, hashSecret(key), provider, limited)
+	_, err = tx.Exec(ctx, `INSERT INTO api_tokens (user_id, name, token_hash, program, created_at, provider_signed_in_at, group_limited, issuer, subject, sid, started_at)
+			VALUES ($1, $2, $3, true, clock_timestamp(), CASE WHEN $4 <> '' THEN clock_timestamp() END, $5,
+				nullif($4, ''), nullif($6, ''), nullif($7, ''), CASE WHEN $4 <> '' THEN $8::timestamptz END)`,
+		id, name, hashSecret(key), login.issuer, limited, login.subject, login.sid, login.started)
 	return err
 }
 
@@ -129,9 +131,12 @@ func (s *Service) ReplaceKey(ctx context.Context, u User) (string, error) {
 		var id int64
 		var name string
 		var program, limited bool
-		var signedIn *time.Time
+		var signedIn, started *time.Time
+		var issuer, subject, sid *string
 		err := tx.QueryRow(ctx, `DELETE FROM api_tokens t WHERE user_id = $1 AND token_hash = $2
-			AND (NOT program OR key_end(t) > clock_timestamp()) RETURNING id, name, program, provider_signed_in_at, group_limited`, u.ID, u.key).Scan(&id, &name, &program, &signedIn, &limited)
+			AND (NOT program OR key_end(t) > clock_timestamp())
+			RETURNING id, name, program, provider_signed_in_at, group_limited, issuer, subject, sid, started_at`,
+			u.ID, u.key).Scan(&id, &name, &program, &signedIn, &limited, &issuer, &subject, &sid, &started)
 		if err == pgx.ErrNoRows {
 			return errSignIn
 		}
@@ -139,8 +144,10 @@ func (s *Service) ReplaceKey(ctx context.Context, u User) (string, error) {
 			return err
 		}
 		key = newKey(program)
-		_, err = tx.Exec(ctx, `INSERT INTO api_tokens (id, user_id, name, program, token_hash, created_at, provider_signed_in_at, group_limited)
-			OVERRIDING SYSTEM VALUE VALUES ($1, $2, $3, $4, $5, clock_timestamp(), $6, $7)`, id, u.ID, name, program, hashSecret(key), signedIn, limited)
+		_, err = tx.Exec(ctx, `INSERT INTO api_tokens (id, user_id, name, program, token_hash, created_at,
+			provider_signed_in_at, group_limited, issuer, subject, sid, started_at)
+			OVERRIDING SYSTEM VALUE VALUES ($1, $2, $3, $4, $5, clock_timestamp(), $6, $7, $8, $9, $10, $11)`,
+			id, u.ID, name, program, hashSecret(key), signedIn, limited, issuer, subject, sid, started)
 		return err
 	})
 	return key, err

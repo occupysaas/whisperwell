@@ -80,9 +80,11 @@ func TestPasswordLinks(t *testing.T) {
 	mei.want(401, "GET", "/whisperwell/1/me", "")
 	mei, other := s.signIn("mei@example.com"), s.signIn("mei@example.com")
 	old = link()
+	key := mei.key("mei@example.com")
 	mei.want(400, "PUT", passwordPath, `{"current":"wrong","password":"`+password+`"}`)
 	mei.want(204, "PUT", passwordPath, `{"current":"`+password+`","password":"`+strings.Repeat("א", 12)+`"}`)
 	reset(400, old, password)
+	key.zulip(200, "GET", "/users/me", "")
 	mei.want(200, "GET", "/whisperwell/1/me", "")
 	other.want(401, "GET", "/whisperwell/1/me", "")
 }

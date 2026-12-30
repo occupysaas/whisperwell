@@ -23,7 +23,7 @@ func validPad(pad string) bool {
 	return err == nil
 }
 
-func (o *openID) finishPhone(w http.ResponseWriter, r *http.Request, pad string, identify func(pgx.Tx) (int64, time.Duration, error)) error {
+func (o *openID) finishPhone(w http.ResponseWriter, r *http.Request, pad string, login providerLogin, identify func(pgx.Tx) (int64, time.Duration, error)) error {
 	ctx := r.Context()
 	key := newKey(true)
 	var email string
@@ -41,7 +41,7 @@ func (o *openID) finishPhone(w http.ResponseWriter, r *http.Request, pad string,
 		if err := tx.QueryRow(ctx, "SELECT email FROM users WHERE user_id = $1 AND active", id).Scan(&email); err != nil {
 			return err
 		}
-		return saveProgram(ctx, tx, id, "ZulipMobile", key, true, life == groupSessionLife)
+		return saveProgram(ctx, tx, id, "ZulipMobile", key, login, life == groupSessionLife)
 	})
 	if err != nil {
 		return err
