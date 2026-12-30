@@ -1,0 +1,277 @@
+name: release
+# Pushing a tag such as v0.1.0 or v0.1.0-rc.1 tests and builds that commit. Then
+# the job `publish` waits for the maintainer to approve the `production`
+# environment. Nothing is public before that. Afterwards it publishes the files
+# that were tried, without building them again. See RELEASING.md.
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions: {}
+
+# One release at a time.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  MAINTAINER: thomasmeadows
+
+# With pipefail, which GitHub only sets when the shell is named.
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read # the settings of the environment
+      packages: read
+    outputs:
+      commit: ${{ steps.commit.outputs.commit }}
+      version: ${{ steps.version.outputs.version }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: The tag is a version
+        id: version
+        run: |
+          number='(0|[1-9][0-9]*)'
+          [[ $GITHUB_REF_NAME =~ ^v$number\.$number\.$number(-[0-9A-Za-z]+(\.[0-9A-Za-z]+)*)?$ ]] ||
+            { echo "::error::Tags look like v0.1.0 or v0.1.0-rc.1"; exit 1; }
+          echo "version=${GITHUB_REF_NAME#v}" >>"$GITHUB_OUTPUT"
+      - name: Publishing waits for the maintainer
+        run: |
+          settings=$(gh api "repos/$GITHUB_REPOSITORY/environments/production") ||
+            { echo "::error::There is no environment production, so nothing would wait for an approval. See RELEASING.md"; exit 1; }
+          jq -e --arg who "$MAINTAINER" '
+            .can_admins_bypass == false and
+            ([.protection_rules[] | select(.type == "required_reviewers") | .reviewers[] | "\(.type) \(.reviewer.login)"] == ["User \($who)"])
+          ' <<<"$settings" >/dev/null ||
+            { echo "::error::The maintainer has to be the only reviewer of production, and administrators must not skip it. See RELEASING.md"; exit 1; }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: The commit is on main
+        id: commit
+        run: |
+          git merge-base --is-ancestor HEAD origin/main ||
+            { echo "::error::This commit isn't on main"; exit 1; }
+          echo "commit=$(git rev-parse HEAD)" >>"$GITHUB_OUTPUT"
+      - name: The changelog describes it
+        run: ./scripts/release-text.sh "${GITHUB_REF_NAME#v}" "$GITHUB_REPOSITORY"
+      - name: Nobody published this version
+        run: |
+          releases=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[].tag_name')
+          if grep -qxF "$GITHUB_REF_NAME" <<<"$releases"; then
+            echo "::error::$GITHUB_REF_NAME has a release already"; exit 1
+          fi
+          # Prints the digest of a version in the registry, or nothing.
+          published() {
+            local token code
+            token=$(curl -sS --fail -u "$GITHUB_ACTOR:$GH_TOKEN" "https://ghcr.io/token?service=ghcr.io&scope=repository:occupysaas/whisperwell:pull" | jq -er .token) || token=
+            code=$(curl -sS -o "$RUNNER_TEMP/manifest" -w '%{http_code}' ${token:+-H "Authorization: Bearer $token"} \
+              -H 'Accept: application/vnd.oci.image.index.v1+json' "https://ghcr.io/v2/occupysaas/whisperwell/manifests/$1")
+            case $code in
+            200) echo "sha256:$(sha256sum <"$RUNNER_TEMP/manifest" | cut -d ' ' -f 1)" ;;
+            404) ;;
+            401 | 403)
+              # Before the first release there is no package, and the registry says no.
+              if gh api "orgs/$GITHUB_REPOSITORY_OWNER/packages/container/whisperwell" >/dev/null 2>"$RUNNER_TEMP/problem"; then
+                echo "The registry refused, but there is a package" >&2; return 1
+              fi
+              grep -q 'HTTP 404' "$RUNNER_TEMP/problem" || { cat "$RUNNER_TEMP/problem" >&2; return 1; } ;;
+            *) echo "The registry gave $code" >&2; return 1 ;;
+            esac
+          }
+          found=$(published "${GITHUB_REF_NAME#v}")
+          [ -z "$found" ] || { echo "::error::The registry has this version already"; exit 1; }
+
+  # Pull requests are tested before they are merged, main itself isn't.
+  ci:
+    needs: check
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+
+  parity:
+    needs: check
+    uses: ./.github/workflows/parity.yml
+    permissions:
+      contents: read
+
+  security:
+    needs: check
+    uses: ./.github/workflows/security.yml
+    permissions:
+      contents: read
+
+  package:
+    needs: check
+    uses: ./.github/workflows/package.yml
+    with:
+      version: ${{ needs.check.outputs.version }}
+    permissions:
+      contents: read
+
+  # Written before the approval, because the job that publishes runs none of the
+  # repository's code.
+  text:
+    needs: [check, package]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - env:
+          DIGEST: ${{ needs.package.outputs.digest }}
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          ./scripts/release-text.sh "$VERSION" "$GITHUB_REPOSITORY" "$DIGEST" >"$RUNNER_TEMP/text.md"
+          cat "$RUNNER_TEMP/text.md" >>"$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: text
+          path: ${{ runner.temp }}/text.md
+          if-no-files-found: error
+          retention-days: 7
+
+  # GitHub waits here for the required reviewer of `production` (Settings >
+  # Environments). Running it again after it stopped halfway finishes the release
+  # from the same files, and never replaces anything.
+  publish:
+    needs: [check, ci, parity, security, package, text]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: production
+    permissions:
+      actions: read # who approved
+      contents: write
+      packages: write
+      id-token: write
+      attestations: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      COMMIT: ${{ needs.check.outputs.commit }}
+      DIGEST: ${{ needs.package.outputs.digest }}
+      VERSION: ${{ needs.check.outputs.version }}
+      IMAGE: ghcr.io/occupysaas/whisperwell
+    steps:
+      # The settings could have changed since the job `check`.
+      - name: The maintainer approved this run
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/approvals" |
+            jq -e --arg who "$MAINTAINER" 'any(.[]; .state == "approved" and .user.login == $who and any(.environments[]; .name == "production"))' >/dev/null ||
+            { echo "::error::$MAINTAINER didn't approve this run"; exit 1; }
+      - name: The tag is still what was tried
+        run: |
+          read -r type hash < <(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$GITHUB_REF_NAME" --jq '"\(.object.type) \(.object.sha)"')
+          if [ "$type" = tag ]; then
+            hash=$(gh api "repos/$GITHUB_REPOSITORY/git/tags/$hash" --jq .object.sha)
+          fi
+          [ "$hash" = "$COMMIT" ] || { echo "::error::The tag points to $hash now, and $COMMIT was tried"; exit 1; }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: ${{ runner.temp }}/files
+      - name: Nobody published it meanwhile
+        run: |
+          (cd "$RUNNER_TEMP/files/archives" && sha256sum --check SHA256SUMS)
+          releases=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[] | select(.draft | not) | .tag_name')
+          if grep -qxF "$GITHUB_REF_NAME" <<<"$releases"; then
+            echo "::error::$GITHUB_REF_NAME is out already"; exit 1
+          fi
+          # A draft from a try that stopped halfway, or by someone else. Looked at
+          # before anything is public, so other files in it stop the release here.
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq ".[] | select(.draft and .tag_name == \"$GITHUB_REF_NAME\") | .id" >"$RUNNER_TEMP/drafts"
+          [ "$(wc -l <"$RUNNER_TEMP/drafts")" -le 1 ] || { echo "::error::There is more than one draft"; exit 1; }
+          (cd "$RUNNER_TEMP/files/archives" && sha256sum -- * | awk '{print $2, "sha256:" $1}' | sort) >"$RUNNER_TEMP/wanted"
+          if [ -s "$RUNNER_TEMP/drafts" ]; then
+            gh api --paginate "repos/$GITHUB_REPOSITORY/releases/$(cat "$RUNNER_TEMP/drafts")/assets" \
+              --jq '.[] | select(.state == "uploaded") | "\(.name) \(.digest)"' >"$RUNNER_TEMP/there"
+            if grep -vxFf "$RUNNER_TEMP/wanted" "$RUNNER_TEMP/there"; then
+              echo "::error::The draft has other files than the ones that were tried"; exit 1
+            fi
+          fi
+      # Only the exact version, never `latest`: previews can break things.
+      - name: Push the image
+        run: |
+          docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin <<<"$GH_TOKEN"
+          # As in the job `check`, because nothing of the repository runs here. If there
+          # were a package that this token can't read, it couldn't write to it either.
+          published() {
+            local token code
+            token=$(curl -sS --fail -u "$GITHUB_ACTOR:$GH_TOKEN" "https://ghcr.io/token?service=ghcr.io&scope=repository:occupysaas/whisperwell:pull" | jq -er .token) || token=
+            code=$(curl -sS -o "$RUNNER_TEMP/manifest" -w '%{http_code}' ${token:+-H "Authorization: Bearer $token"} \
+              -H 'Accept: application/vnd.oci.image.index.v1+json' "https://ghcr.io/v2/occupysaas/whisperwell/manifests/$1")
+            case $code in
+            200) echo "sha256:$(sha256sum <"$RUNNER_TEMP/manifest" | cut -d ' ' -f 1)" ;;
+            404) ;;
+            401 | 403)
+              # Before the first release there is no package, and the registry says no.
+              if gh api "orgs/$GITHUB_REPOSITORY_OWNER/packages/container/whisperwell" >/dev/null 2>"$RUNNER_TEMP/problem"; then
+                echo "The registry refused, but there is a package" >&2; return 1
+              fi
+              grep -q 'HTTP 404' "$RUNNER_TEMP/problem" || { cat "$RUNNER_TEMP/problem" >&2; return 1; } ;;
+            *) echo "The registry gave $code" >&2; return 1 ;;
+            esac
+          }
+          found=$(published "$VERSION")
+          if [ -z "$found" ]; then
+            skopeo copy --all --preserve-digests --authfile ~/.docker/config.json \
+              "oci-archive:$RUNNER_TEMP/files/image/image.tar" "docker://$IMAGE:$VERSION"
+          elif [ "$found" != "$DIGEST" ]; then
+            echo "::error::The registry has $VERSION with another digest, $found"; exit 1
+          fi
+          [ "$(skopeo inspect --raw --authfile ~/.docker/config.json "docker://$IMAGE:$VERSION" | sha256sum | cut -d ' ' -f 1)" = "${DIGEST#sha256:}" ]
+      # Signed proofs that this workflow built them from this commit. The registry
+      # keeps the image's proof beside it, under a tag that starts with sha256-.
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            ${{ runner.temp }}/files/archives/*.tar.gz
+            ${{ runner.temp }}/files/archives/compose.yaml
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ${{ env.IMAGE }}
+          subject-digest: ${{ needs.package.outputs.digest }}
+          push-to-registry: true
+      # A draft first, which only becomes public with all of its files.
+      - name: Publish the release
+        env:
+          GH_REPO: ${{ github.repository }}
+        run: |
+          files=$RUNNER_TEMP/files/archives text=$RUNNER_TEMP/files/text/text.md
+          preview=false latest=true
+          if [[ $VERSION == *-* ]]; then preview=true latest=false; fi
+          id=$(gh api --paginate "repos/$GH_REPO/releases" --jq ".[] | select(.draft and .tag_name == \"$GITHUB_REF_NAME\") | .id")
+          if [ -z "$id" ]; then
+            id=$(gh api "repos/$GH_REPO/releases" -f "tag_name=$GITHUB_REF_NAME" -f "name=Whisperwell $GITHUB_REF_NAME" \
+              -F "body=@$text" -F draft=true -F "prerelease=$preview" --jq .id)
+          fi
+          [[ $id =~ ^[0-9]+$ ]] || { echo "::error::There is more than one draft"; exit 1; }
+          list=$RUNNER_TEMP/assets
+          assets() { gh api --paginate "repos/$GH_REPO/releases/$id/assets" --jq '.[] | "\(.name) \(.state) \(.digest) \(.id)"' >"$list"; }
+          # What an upload that broke off left behind.
+          assets
+          while read -r _ state _ asset; do
+            [ "$state" = uploaded ] || gh api -X DELETE "repos/$GH_REPO/releases/assets/$asset"
+          done <"$list"
+          assets
+          for file in "$files"/*; do
+            grep -qF "$(basename "$file") uploaded " "$list" ||
+              curl -sS --fail --retry 3 -o /dev/null -X POST -H "Authorization: Bearer $GH_TOKEN" -H 'Content-Type: application/octet-stream' \
+                --data-binary "@$file" "https://uploads.github.com/repos/$GH_REPO/releases/$id/assets?name=$(basename "$file")"
+          done
+          # Exactly the files that were tried.
+          assets
+          awk '{print $1, $3}' "$list" | sort >"$RUNNER_TEMP/there"
+          diff "$RUNNER_TEMP/wanted" "$RUNNER_TEMP/there" || { echo "::error::The draft has other files"; exit 1; }
+          gh api -X PATCH "repos/$GH_REPO/releases/$id" -F "body=@$text" -F "prerelease=$preview" \
+            -f "make_latest=$latest" -F draft=false --jq .html_url

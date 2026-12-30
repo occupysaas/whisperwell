@@ -4,6 +4,7 @@ name: parity
 on:
   pull_request:
     paths: ['test/parity/**', 'api/**', 'internal/**', 'go.mod', '.github/workflows/parity.yml']
+  workflow_call: # before a release
   workflow_dispatch:
 
 permissions: {}
