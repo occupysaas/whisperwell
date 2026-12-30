@@ -23,6 +23,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/occupysaas/whisperwell/internal/auth"
+	"github.com/occupysaas/whisperwell/internal/demo"
 	"github.com/occupysaas/whisperwell/internal/events"
 	"github.com/occupysaas/whisperwell/internal/files"
 	"github.com/occupysaas/whisperwell/internal/mail"
@@ -49,6 +50,8 @@ const usage = `Usage:
   whisperwell allow-passwords                         let people sign in with passwords again
   whisperwell check-files                             ask storage for every file the database names and list
                                                       the ones that are missing
+  whisperwell demo                                    fill an empty server with made-up people and conversations,
+                                                      to try it; asks for a password for all of them
   whisperwell version                                 print the version
   whisperwell help                                    print this text
 
@@ -104,6 +107,8 @@ func main() {
 		err = allowPasswords(ctx, os.Stdout)
 	case args[0] == "check-files" && len(args) == 1:
 		err = checkFiles(ctx, os.Stdout)
+	case args[0] == "demo" && len(args) == 1:
+		err = fillDemo(ctx, os.Stdin, os.Stdout)
 	case args[0] == "version":
 		fmt.Println(version)
 	case args[0] == "help":
@@ -335,6 +340,31 @@ func addUser(ctx context.Context, args []string, in *os.File, out io.Writer) err
 	}
 	_, err = fmt.Fprintf(out, "Added %s with user ID %d\n", u.Email, id)
 	return err
+}
+
+// fillDemo adds made-up people and conversations. It works beside a running server.
+func fillDemo(ctx context.Context, in *os.File, out io.Writer) error {
+	password, err := readPassword(in, out)
+	if err != nil {
+		return fmt.Errorf("read the password: %w", err)
+	}
+	db, err := openStore(ctx)
+	if err != nil {
+		return err
+	}
+	defer db.Close()
+	handler, err := server.New(server.Config{Live: &events.Service{DB: db, Version: version}, Files: &files.Service{DB: db}, App: web.Dist(), DB: db, Version: version})
+	if err != nil {
+		return err
+	}
+	if err := demo.Fill(ctx, db, handler, password); err != nil {
+		return err
+	}
+	_, _ = fmt.Fprintln(out, "Sign in with this password as one of:")
+	for _, p := range demo.People {
+		_, _ = fmt.Fprintf(out, "  %-18s %s\n", p.Email, p.DisplayName)
+	}
+	return nil
 }
 
 // allow gives someone a permission that nobody can give in the web app.

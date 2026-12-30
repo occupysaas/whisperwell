@@ -32,11 +32,18 @@ You need Docker or Podman with Compose. In a copy of this repository:
 
 ```bash
 docker compose up -d --build
+docker compose run --rm whisperwell demo
+```
+
+The second command asks for a password, and fills the empty server with made-up people
+and conversations. Then open <http://127.0.0.1:8080> and sign in as `ada@example.com`, or
+as the others in private windows. To start with an empty server instead:
+
+```bash
 docker compose run --rm whisperwell add-user -email you@example.com -name "Your name" -admin
 ```
 
-The second command asks for a password. Then open <http://127.0.0.1:8080>. If
-something else uses that port, set `WHISPERWELL_PORT`. `whisperwell help` lists
+If something else uses that port, set `WHISPERWELL_PORT`. `whisperwell help` lists
 every setting, and [compose.yaml](compose.yaml) passes on the usual ones.
 
 ## Install a release
