@@ -129,7 +129,7 @@ type profile struct {
 
 // read returns the people that the condition chooses, as the caller sees them.
 func (s *Service) read(c *zulipapi.Call, who condition, fields bool) ([]profile, error) {
-	rows, err := s.DB.Query(c.Request.Context(), "SELECT "+auth.Columns+", u.email_visibility = 1, "+sees(c)+" FROM users u WHERE "+who.sql+" ORDER BY u.user_id", who.args...)
+	rows, err := s.DB.Query(c.Request.Context(), "SELECT "+auth.Columns+", u.email_visibility = 1, "+sees(c)+" FROM users u WHERE u.server_bot IS NULL AND ("+who.sql+") ORDER BY u.user_id", who.args...)
 	if err != nil {
 		return nil, err
 	}
@@ -208,7 +208,7 @@ func (s *Service) getOwnUser(c *zulipapi.Call) (any, error) {
 // find locks the person that u wants to change, and checks that u may change
 // people like that at all.
 func find(ctx context.Context, tx pgx.Tx, u auth.User, who condition, deactivatedToo, botsToo bool) (auth.User, error) {
-	rows, err := tx.Query(ctx, "SELECT "+auth.Columns+" FROM users u WHERE "+who.sql+" FOR NO KEY UPDATE OF u", who.args...)
+	rows, err := tx.Query(ctx, "SELECT "+auth.Columns+" FROM users u WHERE u.server_bot IS NULL AND ("+who.sql+") FOR NO KEY UPDATE OF u", who.args...)
 	if err != nil {
 		return auth.User{}, err
 	}
@@ -441,7 +441,7 @@ func (s *Service) deactivateOwnUser(c *zulipapi.Call) (any, error) {
 				Data: map[string]any{"is_last_owner": owner, "entity": entity}}
 		}
 		var others bool
-		if err := tx.QueryRow(ctx, "SELECT EXISTS (SELECT FROM users WHERE active AND user_id <> $1)", u.ID).Scan(&others); err != nil {
+		if err := tx.QueryRow(ctx, "SELECT EXISTS (SELECT FROM users WHERE active AND server_bot IS NULL AND user_id <> $1)", u.ID).Scan(&others); err != nil {
 			return err
 		}
 		if !others {

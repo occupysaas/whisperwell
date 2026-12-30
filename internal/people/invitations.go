@@ -16,11 +16,13 @@ import (
 	netmail "net/mail"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/occupysaas/whisperwell/internal/access"
 	"github.com/occupysaas/whisperwell/internal/auth"
 	"github.com/occupysaas/whisperwell/internal/mail"
+	"github.com/occupysaas/whisperwell/internal/markup"
 	"github.com/occupysaas/whisperwell/internal/zulipapi"
 )
 
@@ -29,6 +31,7 @@ const (
 	// maxInvitationLife is 10 years, in minutes.
 	maxInvitationLife = 10 * 366 * 24 * 60
 	maxInvited        = 100 // at once
+	maxWelcome        = 8000
 	// Emails in 24 hours, sending again included.
 	maxEmailsMember        = 100
 	maxEmailsAdministrator = 1000
@@ -92,10 +95,25 @@ type wanted struct {
 	ends *time.Time
 }
 
+// welcome is what whoever joins gets to read, or nothing.
+func (in *wanted) welcome() string {
+	if in.Welcome == nil {
+		return ""
+	}
+	return strings.TrimSpace(*in.Welcome)
+}
+
 func readWanted(c *zulipapi.Call) (wanted, error) {
 	var in wanted
 	if err := c.Read(&in); err != nil {
 		return in, err
+	}
+	// Many backticks need a long line around the quotation, which must fit too.
+	if text := in.welcome(); utf8.RuneCountInString(text) > maxWelcome || utf8.RuneCountInString(markup.Quote(text)) > maxWelcome+1000 {
+		return in, zulipapi.Fail(fmt.Sprintf("welcome_message_custom_text is too long (limit: %d characters)", maxWelcome))
+	}
+	if strings.ContainsRune(in.welcome(), 0) {
+		return in, zulipapi.Fail("Message must not contain null bytes")
 	}
 	if in.Role == nil {
 		role := auth.Member
@@ -163,13 +181,6 @@ func (in *wanted) check(ctx context.Context, tx pgx.Tx, u auth.User) error {
 		return errInviteAdmin
 	}
 	return nil
-}
-
-// ignore names what does nothing until there are messages.
-func (in *wanted) ignore(c *zulipapi.Call) {
-	if in.Welcome != nil {
-		c.Ignore("welcome_message_custom_text")
-	}
 }
 
 // readAddresses takes addresses apart: one on each line, or with commas between
@@ -243,7 +254,7 @@ func (s *Service) sendInvitations(c *zulipapi.Call) (any, error) {
 			}
 		}
 		for _, p := range people {
-			token, err := auth.Invite(ctx, tx, u, auth.Invitation{Email: p.Address, Name: p.Name, Role: *in.Role, Groups: in.Groups, Channels: in.Channels, Defaults: in.Defaults, Ends: in.ends, Notify: in.Notify == nil || *in.Notify})
+			token, err := auth.Invite(ctx, tx, u, auth.Invitation{Email: p.Address, Name: p.Name, Role: *in.Role, Groups: in.Groups, Channels: in.Channels, Defaults: in.Defaults, Ends: in.ends, Notify: in.Notify == nil || *in.Notify, Welcome: in.welcome()})
 			if err != nil {
 				return err
 			}
@@ -262,7 +273,6 @@ func (s *Service) sendInvitations(c *zulipapi.Call) (any, error) {
 	if len(skipped) > 0 {
 		return nil, refusal("Some of those addresses are already using Whisperwell, so we didn't send them an invitation. We did send invitations to everyone else!", skipped, true, false)
 	}
-	in.ignore(c)
 	return nil, nil
 }
 
@@ -356,13 +366,12 @@ func (s *Service) makeInvitationLink(c *zulipapi.Call) (any, error) {
 			return err
 		}
 		var err error
-		token, err = auth.Invite(ctx, tx, u, auth.Invitation{Role: *in.Role, Groups: in.Groups, Channels: in.Channels, Defaults: in.Defaults, Ends: in.ends})
+		token, err = auth.Invite(ctx, tx, u, auth.Invitation{Role: *in.Role, Groups: in.Groups, Channels: in.Channels, Defaults: in.Defaults, Ends: in.ends, Notify: true, Welcome: in.welcome()})
 		return err
 	})
 	if err != nil {
 		return nil, err
 	}
-	in.ignore(c)
 	c.Writer.Header().Set("Cache-Control", "no-store")
 	return map[string]any{"invite_link": auth.JoinLink(s.Auth.Origin(c.Request), token)}, nil
 }

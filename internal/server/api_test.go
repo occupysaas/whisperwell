@@ -270,7 +270,7 @@ func TestSessionsEnd(t *testing.T) {
 	t.Parallel()
 	for name, sql := range map[string]string{
 		"expired":     "UPDATE sessions SET expires_at = now() - interval '1 second'",
-		"deactivated": "UPDATE users SET active = false",
+		"deactivated": "UPDATE users SET active = false WHERE server_bot IS NULL",
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()

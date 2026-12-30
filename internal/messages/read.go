@@ -305,7 +305,7 @@ func (s *Service) read(ctx context.Context, tx pgx.Tx, c *zulipapi.Call, ids []i
 		return all, nil
 	}
 	rows, err := tx.Query(ctx, `WITH mine AS MATERIALIZED (SELECT * FROM received($1))
-		SELECT m.message_id, m.sender_id, u.display_name, u.email, u.email_visibility = 1, m.channel_id, c.name, m.conversation_id, coalesce(m.topic, ''),
+		SELECT m.message_id, m.sender_id, u.display_name, u.email, u.email_visibility = 1, u.server_bot IS NOT NULL, m.channel_id, c.name, m.conversation_id, coalesce(m.topic, ''),
 			m.content, floor(extract(epoch FROM m.sent_at))::bigint, m.client,
 			m.conversation_id IS NOT NULL OR EXISTS (SELECT FROM mine r WHERE r.channel_id = m.channel_id AND m.arrival > r.after AND m.arrival <= coalesce(r.until, `+noEnd+`))
 		FROM messages m JOIN users u ON u.user_id = m.sender_id LEFT JOIN channels c ON c.channel_id = m.channel_id
@@ -319,12 +319,12 @@ func (s *Service) read(ctx context.Context, tx pgx.Tx, c *zulipapi.Call, ids []i
 		var email string
 		var channel *string
 		var conversation *int64
-		var everyone, received bool
-		if err := row.Scan(&m.ID, &m.SenderID, &m.SenderName, &email, &everyone, &m.ChannelID, &channel, &conversation, &m.Topic, &m.raw, &m.Timestamp, &m.Client, &received); err != nil {
+		var everyone, server, received bool
+		if err := row.Scan(&m.ID, &m.SenderID, &m.SenderName, &email, &everyone, &server, &m.ChannelID, &channel, &conversation, &m.Topic, &m.raw, &m.Timestamp, &m.Client, &received); err != nil {
 			return m, err
 		}
 		m.SenderEmail = s.People.PublicEmail(c, m.SenderID, email, everyone)
-		if picture := people.Picture; !f.gravatar || !everyone {
+		if picture := people.Picture; !f.gravatar || !everyone || server {
 			m.Avatar = &picture
 		}
 		m.Type, m.RecipientID = "private", 1

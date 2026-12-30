@@ -1,0 +1,515 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "name": "Plan",
+        "subscribers": "[{{Ada}}]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Plan",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "name": "Team",
+        "subscribers": "[{{Ada}}]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Team",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "name": "A*B",
+        "subscribers": "[{{Ada}}]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel A*B",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/subscriptions as Ada",
+      "values": {
+        "principals": "[{{Ada}}, {{Mei}}, {{Noam}}]",
+        "subscriptions": "[{\"name\": \"Plan\"}]"
+      },
+      "status": 200,
+      "body": {
+        "already_subscribed": {
+          "person Ada": [
+            "Plan"
+          ]
+        },
+        "msg": "",
+        "new_subscription_messages_sent": true,
+        "result": "success",
+        "subscribed": {
+          "person Mei": [
+            "Plan"
+          ],
+          "person Noam": [
+            "Plan"
+          ]
+        }
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "apply_markdown": "false",
+        "narrow": "[{\"operator\": \"is\", \"operand\": \"dm\"}]",
+        "num_after": "0",
+        "num_before": "1"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": false,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "https://parity.test/static/images/static_avatars/notification-bot.36f721bad3d0.png",
+            "client": "Internal",
+            "content": "@_**Ada Bello|(Ada)** subscribed you to #**Plan**.",
+            "content_type": "text/x-markdown",
+            "display_recipient": [
+              {
+                "email": "notification-bot@zulip.com",
+                "full_name": "Notification Bot",
+                "id": "person the server's bot",
+                "is_mirror_dummy": false
+              },
+              {
+                "email": "user(Mei)@site-name",
+                "full_name": "Mei Tanaka",
+                "id": "person Mei",
+                "is_mirror_dummy": false
+              }
+            ],
+            "flags": [],
+            "id": "message to one",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation of Mei, the server's bot",
+            "sender_email": "notification-bot@zulip.com",
+            "sender_full_name": "Notification Bot",
+            "sender_id": "person the server's bot",
+            "sender_realm_str": "zulipinternal",
+            "subject": "",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "private"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/subscriptions as Ada",
+      "values": {
+        "principals": "[{{Ada}}, {{Mei}}, {{Noam}}]",
+        "subscriptions": "[{\"name\": \"Plan\"}, {\"name\": \"Team\"}, {\"name\": \"A*B\"}]"
+      },
+      "status": 200,
+      "body": {
+        "already_subscribed": {
+          "person Ada": [
+            "A*B",
+            "Plan",
+            "Team"
+          ],
+          "person Mei": [
+            "Plan"
+          ],
+          "person Noam": [
+            "Plan"
+          ]
+        },
+        "msg": "",
+        "new_subscription_messages_sent": true,
+        "result": "success",
+        "subscribed": {
+          "person Mei": [
+            "A*B",
+            "Team"
+          ],
+          "person Noam": [
+            "A*B",
+            "Team"
+          ]
+        }
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "apply_markdown": "false",
+        "narrow": "[{\"operator\": \"is\", \"operand\": \"dm\"}]",
+        "num_after": "0",
+        "num_before": "1"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": false,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "https://parity.test/static/images/static_avatars/notification-bot.36f721bad3d0.png",
+            "client": "Internal",
+            "content": "@_**Ada Bello|(Ada)** subscribed you to the following channels:\n\n* #**A*B**\n* #**Team**",
+            "content_type": "text/x-markdown",
+            "display_recipient": [
+              {
+                "email": "notification-bot@zulip.com",
+                "full_name": "Notification Bot",
+                "id": "person the server's bot",
+                "is_mirror_dummy": false
+              },
+              {
+                "email": "user(Mei)@site-name",
+                "full_name": "Mei Tanaka",
+                "id": "person Mei",
+                "is_mirror_dummy": false
+              }
+            ],
+            "flags": [],
+            "id": "message to two",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation of Mei, the server's bot",
+            "sender_email": "notification-bot@zulip.com",
+            "sender_full_name": "Notification Bot",
+            "sender_id": "person the server's bot",
+            "sender_realm_str": "zulipinternal",
+            "subject": "",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "private"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/subscriptions as Ada",
+      "values": {
+        "principals": "[{{Ada}}, {{Mei}}, {{Noam}}]",
+        "subscriptions": "[{\"name\": \"Team\"}]"
+      },
+      "status": 200,
+      "body": {
+        "already_subscribed": {
+          "person Ada": [
+            "Team"
+          ],
+          "person Mei": [
+            "Team"
+          ],
+          "person Noam": [
+            "Team"
+          ]
+        },
+        "msg": "",
+        "new_subscription_messages_sent": true,
+        "result": "success",
+        "subscribed": {}
+      }
+    },
+    {
+      "request": "DELETE /api/v1/users/me/subscriptions as Ada",
+      "values": {
+        "principals": "[{{Ada}}, {{Mei}}, {{Noam}}]",
+        "subscriptions": "[\"Plan\"]"
+      },
+      "status": 200,
+      "body": {
+        "messages_sent_to_removed_subscribers": true,
+        "msg": "",
+        "not_removed": [],
+        "removed": [
+          "Plan",
+          "Plan",
+          "Plan"
+        ],
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "apply_markdown": "false",
+        "narrow": "[{\"operator\": \"is\", \"operand\": \"dm\"}]",
+        "num_after": "0",
+        "num_before": "1"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": false,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "https://parity.test/static/images/static_avatars/notification-bot.36f721bad3d0.png",
+            "client": "Internal",
+            "content": "@_**Ada Bello|(Ada)** unsubscribed you from #**Plan**.",
+            "content_type": "text/x-markdown",
+            "display_recipient": [
+              {
+                "email": "notification-bot@zulip.com",
+                "full_name": "Notification Bot",
+                "id": "person the server's bot",
+                "is_mirror_dummy": false
+              },
+              {
+                "email": "user(Mei)@site-name",
+                "full_name": "Mei Tanaka",
+                "id": "person Mei",
+                "is_mirror_dummy": false
+              }
+            ],
+            "flags": [],
+            "id": "message out of one",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation of Mei, the server's bot",
+            "sender_email": "notification-bot@zulip.com",
+            "sender_full_name": "Notification Bot",
+            "sender_id": "person the server's bot",
+            "sender_realm_str": "zulipinternal",
+            "subject": "",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "private"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/users/me/subscriptions as Ada",
+      "values": {
+        "principals": "[{{Ada}}, {{Mei}}, {{Noam}}]",
+        "subscriptions": "[\"Team\", \"A*B\"]"
+      },
+      "status": 200,
+      "body": {
+        "messages_sent_to_removed_subscribers": true,
+        "msg": "",
+        "not_removed": [],
+        "removed": [
+          "A*B",
+          "A*B",
+          "A*B",
+          "Team",
+          "Team",
+          "Team"
+        ],
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "apply_markdown": "false",
+        "narrow": "[{\"operator\": \"is\", \"operand\": \"dm\"}]",
+        "num_after": "0",
+        "num_before": "1"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": false,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "https://parity.test/static/images/static_avatars/notification-bot.36f721bad3d0.png",
+            "client": "Internal",
+            "content": "@_**Ada Bello|(Ada)** unsubscribed you from the following channels:\n\n* #**A*B**\n* #**Team**",
+            "content_type": "text/x-markdown",
+            "display_recipient": [
+              {
+                "email": "notification-bot@zulip.com",
+                "full_name": "Notification Bot",
+                "id": "person the server's bot",
+                "is_mirror_dummy": false
+              },
+              {
+                "email": "user(Mei)@site-name",
+                "full_name": "Mei Tanaka",
+                "id": "person Mei",
+                "is_mirror_dummy": false
+              }
+            ],
+            "flags": [],
+            "id": "message out of two",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation of Mei, the server's bot",
+            "sender_email": "notification-bot@zulip.com",
+            "sender_full_name": "Notification Bot",
+            "sender_id": "person the server's bot",
+            "sender_realm_str": "zulipinternal",
+            "subject": "",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "private"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/users/me/subscriptions as Ada",
+      "values": {
+        "principals": "[{{Ada}}, {{Mei}}, {{Noam}}]",
+        "subscriptions": "[\"Team\"]"
+      },
+      "status": 200,
+      "body": {
+        "messages_sent_to_removed_subscribers": false,
+        "msg": "",
+        "not_removed": [
+          "Team",
+          "Team",
+          "Team"
+        ],
+        "removed": [],
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/subscriptions as Ada",
+      "values": {
+        "principals": "[{{Mei}}]",
+        "send_new_subscription_messages": "false",
+        "subscriptions": "[{\"name\": \"Team\"}]"
+      },
+      "status": 200,
+      "body": {
+        "already_subscribed": {},
+        "msg": "",
+        "result": "success",
+        "subscribed": {
+          "person Mei": [
+            "Team"
+          ]
+        }
+      }
+    },
+    {
+      "request": "DELETE /api/v1/users/me/subscriptions as Ada",
+      "values": {
+        "principals": "[{{Mei}}]",
+        "send_messages_to_removed_subscribers": "false",
+        "subscriptions": "[\"Team\"]"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "not_removed": [],
+        "removed": [
+          "Team"
+        ],
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "apply_markdown": "false",
+        "narrow": "[{\"operator\": \"is\", \"operand\": \"dm\"}]",
+        "num_after": "0",
+        "num_before": "1"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": false,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "https://parity.test/static/images/static_avatars/notification-bot.36f721bad3d0.png",
+            "client": "Internal",
+            "content": "@_**Ada Bello|(Ada)** unsubscribed you from the following channels:\n\n* #**A*B**\n* #**Team**",
+            "content_type": "text/x-markdown",
+            "display_recipient": [
+              {
+                "email": "notification-bot@zulip.com",
+                "full_name": "Notification Bot",
+                "id": "person the server's bot",
+                "is_mirror_dummy": false
+              },
+              {
+                "email": "user(Mei)@site-name",
+                "full_name": "Mei Tanaka",
+                "id": "person Mei",
+                "is_mirror_dummy": false
+              }
+            ],
+            "flags": [],
+            "id": "message out of two",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation of Mei, the server's bot",
+            "sender_email": "notification-bot@zulip.com",
+            "sender_full_name": "Notification Bot",
+            "sender_id": "person the server's bot",
+            "sender_realm_str": "zulipinternal",
+            "subject": "",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "private"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/{the server's bot} as Ada",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "No such user",
+        "result": "error"
+      }
+    }
+  ]
+}

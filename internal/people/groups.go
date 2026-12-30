@@ -254,7 +254,7 @@ func valueSQL(column string) string {
 func checkPeople(ctx context.Context, tx pgx.Tx, ids []int64) error {
 	var wrong int64
 	err := tx.QueryRow(ctx, `SELECT id FROM unnest($1::bigint[]) WITH ORDINALITY AS i(id, n)
-		WHERE NOT EXISTS (SELECT FROM users WHERE user_id = id AND active) ORDER BY n LIMIT 1`, ids).Scan(&wrong)
+		WHERE NOT EXISTS (SELECT FROM users WHERE user_id = id AND active AND server_bot IS NULL) ORDER BY n LIMIT 1`, ids).Scan(&wrong)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil
 	}

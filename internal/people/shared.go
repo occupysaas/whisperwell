@@ -90,7 +90,7 @@ func IsSystemGroup(ctx context.Context, tx pgx.Tx, group int64, name string) (is
 // Active returns the active person or bot with this number.
 func Active(ctx context.Context, tx pgx.Tx, id int64) error {
 	var active bool
-	err := tx.QueryRow(ctx, "SELECT active FROM users WHERE user_id = $1", id).Scan(&active)
+	err := tx.QueryRow(ctx, "SELECT active FROM users WHERE user_id = $1 AND server_bot IS NULL", id).Scan(&active)
 	switch {
 	case errors.Is(err, pgx.ErrNoRows):
 		return errNobody

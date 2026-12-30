@@ -54,7 +54,6 @@
             "content_type": "text/html",
             "display_recipient": "Public",
             "flags": [
-              "read",
               "historical"
             ],
             "id": "message Public before",
@@ -88,7 +87,6 @@
           "content_type": "text/html",
           "display_recipient": "Public",
           "flags": [
-            "read",
             "historical"
           ],
           "id": "message Public before",
@@ -186,7 +184,6 @@
             "content_type": "text/html",
             "display_recipient": "Public",
             "flags": [
-              "read",
               "historical"
             ],
             "id": "message Public before",
@@ -220,7 +217,6 @@
           "content_type": "text/html",
           "display_recipient": "Public",
           "flags": [
-            "read",
             "historical"
           ],
           "id": "message Public before",
@@ -320,7 +316,6 @@
             "content_type": "text/html",
             "display_recipient": "Public",
             "flags": [
-              "read",
               "historical"
             ],
             "id": "message Public before",
@@ -376,7 +371,6 @@
           "content_type": "text/html",
           "display_recipient": "Public",
           "flags": [
-            "read",
             "historical"
           ],
           "id": "message Public before",
@@ -440,7 +434,6 @@
             "content_type": "text/html",
             "display_recipient": "Public",
             "flags": [
-              "read",
               "historical"
             ],
             "id": "message Public before",
@@ -496,7 +489,6 @@
           "content_type": "text/html",
           "display_recipient": "Public",
           "flags": [
-            "read",
             "historical"
           ],
           "id": "message Public before",
@@ -560,7 +552,6 @@
             "content_type": "text/html",
             "display_recipient": "Public",
             "flags": [
-              "read",
               "historical"
             ],
             "id": "message Public before",
@@ -585,7 +576,6 @@
             "content_type": "text/html",
             "display_recipient": "Public",
             "flags": [
-              "read",
               "historical"
             ],
             "id": "message Public there",
@@ -619,7 +609,6 @@
           "content_type": "text/html",
           "display_recipient": "Public",
           "flags": [
-            "read",
             "historical"
           ],
           "id": "message Public before",
@@ -719,7 +708,6 @@
             "content_type": "text/html",
             "display_recipient": "Public",
             "flags": [
-              "read",
               "historical"
             ],
             "id": "message Public before",
@@ -743,9 +731,7 @@
             "content": "<p>Public there</p>",
             "content_type": "text/html",
             "display_recipient": "Public",
-            "flags": [
-              "read"
-            ],
+            "flags": [],
             "id": "message Public there",
             "is_me_message": false,
             "reactions": [],
@@ -768,7 +754,6 @@
             "content_type": "text/html",
             "display_recipient": "Public",
             "flags": [
-              "read",
               "historical"
             ],
             "id": "message Public away",
@@ -802,7 +787,6 @@
           "content_type": "text/html",
           "display_recipient": "Public",
           "flags": [
-            "read",
             "historical"
           ],
           "id": "message Public before",
@@ -908,7 +892,6 @@
             "content_type": "text/html",
             "display_recipient": "Public",
             "flags": [
-              "read",
               "historical"
             ],
             "id": "message Public before",
@@ -933,7 +916,6 @@
             "content_type": "text/html",
             "display_recipient": "Public",
             "flags": [
-              "read",
               "historical"
             ],
             "id": "message Public there",
@@ -958,7 +940,6 @@
             "content_type": "text/html",
             "display_recipient": "Public",
             "flags": [
-              "read",
               "historical"
             ],
             "id": "message Public away",
@@ -992,7 +973,6 @@
           "content_type": "text/html",
           "display_recipient": "Public",
           "flags": [
-            "read",
             "historical"
           ],
           "id": "message Public before",
@@ -1100,7 +1080,6 @@
             "content_type": "text/html",
             "display_recipient": "Public",
             "flags": [
-              "read",
               "historical"
             ],
             "id": "message Public before",
@@ -1124,9 +1103,7 @@
             "content": "<p>Public there</p>",
             "content_type": "text/html",
             "display_recipient": "Public",
-            "flags": [
-              "read"
-            ],
+            "flags": [],
             "id": "message Public there",
             "is_me_message": false,
             "reactions": [],
@@ -1149,7 +1126,6 @@
             "content_type": "text/html",
             "display_recipient": "Public",
             "flags": [
-              "read",
               "historical"
             ],
             "id": "message Public away",
@@ -1205,7 +1181,6 @@
           "content_type": "text/html",
           "display_recipient": "Public",
           "flags": [
-            "read",
             "historical"
           ],
           "id": "message Public before",
@@ -1277,7 +1252,6 @@
             "content_type": "text/html",
             "display_recipient": "Public",
             "flags": [
-              "read",
               "historical"
             ],
             "id": "message Public before",
@@ -1301,9 +1275,7 @@
             "content": "<p>Public there</p>",
             "content_type": "text/html",
             "display_recipient": "Public",
-            "flags": [
-              "read"
-            ],
+            "flags": [],
             "id": "message Public there",
             "is_me_message": false,
             "reactions": [],
@@ -1326,7 +1298,6 @@
             "content_type": "text/html",
             "display_recipient": "Public",
             "flags": [
-              "read",
               "historical"
             ],
             "id": "message Public away",
@@ -1382,7 +1353,6 @@
           "content_type": "text/html",
           "display_recipient": "Public",
           "flags": [
-            "read",
             "historical"
           ],
           "id": "message Public before",
@@ -1454,7 +1424,6 @@
             "content_type": "text/html",
             "display_recipient": "Public",
             "flags": [
-              "read",
               "historical"
             ],
             "id": "message Public before",
@@ -1479,7 +1448,6 @@
             "content_type": "text/html",
             "display_recipient": "Public",
             "flags": [
-              "read",
               "historical"
             ],
             "id": "message Public there",
@@ -1504,7 +1472,6 @@
             "content_type": "text/html",
             "display_recipient": "Public",
             "flags": [
-              "read",
               "historical"
             ],
             "id": "message Public away",
@@ -1529,7 +1496,6 @@
             "content_type": "text/html",
             "display_recipient": "Public",
             "flags": [
-              "read",
               "historical"
             ],
             "id": "message Public back",
@@ -1563,7 +1529,6 @@
           "content_type": "text/html",
           "display_recipient": "Public",
           "flags": [
-            "read",
             "historical"
           ],
           "id": "message Public before",
@@ -1634,9 +1599,7 @@
             "content": "<p>Public there</p>",
             "content_type": "text/html",
             "display_recipient": "Public",
-            "flags": [
-              "read"
-            ],
+            "flags": [],
             "id": "message Public there",
             "is_me_message": false,
             "reactions": [],
@@ -1889,7 +1852,6 @@
             "content_type": "text/html",
             "display_recipient": "Shared",
             "flags": [
-              "read",
               "historical"
             ],
             "id": "message Shared before",
@@ -1945,7 +1907,6 @@
           "content_type": "text/html",
           "display_recipient": "Shared",
           "flags": [
-            "read",
             "historical"
           ],
           "id": "message Shared before",
@@ -2009,7 +1970,6 @@
             "content_type": "text/html",
             "display_recipient": "Shared",
             "flags": [
-              "read",
               "historical"
             ],
             "id": "message Shared before",
@@ -2065,7 +2025,6 @@
           "content_type": "text/html",
           "display_recipient": "Shared",
           "flags": [
-            "read",
             "historical"
           ],
           "id": "message Shared before",
@@ -2357,7 +2316,6 @@
             "content_type": "text/html",
             "display_recipient": "Shared",
             "flags": [
-              "read",
               "historical"
             ],
             "id": "message Shared before",
@@ -2381,9 +2339,7 @@
             "content": "<p>Shared there</p>",
             "content_type": "text/html",
             "display_recipient": "Shared",
-            "flags": [
-              "read"
-            ],
+            "flags": [],
             "id": "message Shared there",
             "is_me_message": false,
             "reactions": [],
@@ -2406,7 +2362,6 @@
             "content_type": "text/html",
             "display_recipient": "Shared",
             "flags": [
-              "read",
               "historical"
             ],
             "id": "message Shared away",
@@ -2462,7 +2417,6 @@
           "content_type": "text/html",
           "display_recipient": "Shared",
           "flags": [
-            "read",
             "historical"
           ],
           "id": "message Shared before",
@@ -2534,7 +2488,6 @@
             "content_type": "text/html",
             "display_recipient": "Shared",
             "flags": [
-              "read",
               "historical"
             ],
             "id": "message Shared before",
@@ -2558,9 +2511,7 @@
             "content": "<p>Shared there</p>",
             "content_type": "text/html",
             "display_recipient": "Shared",
-            "flags": [
-              "read"
-            ],
+            "flags": [],
             "id": "message Shared there",
             "is_me_message": false,
             "reactions": [],
@@ -2583,7 +2534,6 @@
             "content_type": "text/html",
             "display_recipient": "Shared",
             "flags": [
-              "read",
               "historical"
             ],
             "id": "message Shared away",
@@ -2639,7 +2589,6 @@
           "content_type": "text/html",
           "display_recipient": "Shared",
           "flags": [
-            "read",
             "historical"
           ],
           "id": "message Shared before",
@@ -2748,9 +2697,7 @@
             "content": "<p>Public there</p>",
             "content_type": "text/html",
             "display_recipient": "Public",
-            "flags": [
-              "read"
-            ],
+            "flags": [],
             "id": "message Public there",
             "is_me_message": false,
             "reactions": [],
@@ -2794,9 +2741,7 @@
             "content": "<p>Shared there</p>",
             "content_type": "text/html",
             "display_recipient": "Shared",
-            "flags": [
-              "read"
-            ],
+            "flags": [],
             "id": "message Shared there",
             "is_me_message": false,
             "reactions": [],
@@ -3408,9 +3353,7 @@
             "content": "<p>Protected there</p>",
             "content_type": "text/html",
             "display_recipient": "Protected",
-            "flags": [
-              "read"
-            ],
+            "flags": [],
             "id": "message Protected there",
             "is_me_message": false,
             "reactions": [],
@@ -3502,9 +3445,7 @@
             "content": "<p>Protected there</p>",
             "content_type": "text/html",
             "display_recipient": "Protected",
-            "flags": [
-              "read"
-            ],
+            "flags": [],
             "id": "message Protected there",
             "is_me_message": false,
             "reactions": [],
@@ -3634,9 +3575,7 @@
             "content": "<p>Public there</p>",
             "content_type": "text/html",
             "display_recipient": "Public",
-            "flags": [
-              "read"
-            ],
+            "flags": [],
             "id": "message Public there",
             "is_me_message": false,
             "reactions": [],
@@ -3680,9 +3619,7 @@
             "content": "<p>Shared there</p>",
             "content_type": "text/html",
             "display_recipient": "Shared",
-            "flags": [
-              "read"
-            ],
+            "flags": [],
             "id": "message Shared there",
             "is_me_message": false,
             "reactions": [],
@@ -3726,9 +3663,7 @@
             "content": "<p>Protected there</p>",
             "content_type": "text/html",
             "display_recipient": "Protected",
-            "flags": [
-              "read"
-            ],
+            "flags": [],
             "id": "message Protected there",
             "is_me_message": false,
             "reactions": [],

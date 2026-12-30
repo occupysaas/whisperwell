@@ -109,8 +109,12 @@ func (p Phrase) fill(language string, words, value func(string) string) string {
 	return out.String()
 }
 
+// In is the phrase for a message in the app. What reads it arranges the names in it.
+func (p Phrase) In(language string) string { return p.fill(language, same, same) }
+
+func same(s string) string { return s }
+
 func (p Phrase) text(language string) string {
-	same := func(s string) string { return s }
 	value := same
 	if direction(language) == "rtl" {
 		// Keeps a left-to-right name from reordering the words around it.

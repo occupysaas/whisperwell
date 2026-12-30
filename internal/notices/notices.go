@@ -1,0 +1,106 @@
+// Adapted from Zulip: zerver/views/streams.py, zerver/actions/create_user.py and
+// zerver/lib/onboarding.py, commit 64fa112d55f151116fdddbfc2d11c62925195c46.
+// Copyright 2012-2015 Dropbox, Inc., 2015-2021 Kandra Labs, Inc., and contributors.
+// Licensed under the Apache License, Version 2.0.
+// Changed for Whisperwell: translated to Go. The same bot sends the welcome, which
+// names the person who wrote it. They are saved together with what they tell about.
+
+// Package notices tells people by message what someone did that concerns them.
+package notices
+
+import (
+	"cmp"
+	"context"
+	"slices"
+	"strings"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/occupysaas/whisperwell/internal/mail"
+	"github.com/occupysaas/whisperwell/internal/markup"
+)
+
+// MostPeople is how many people one request writes to. If there are more, nobody
+// gets a message.
+const MostPeople = 100
+
+// Person is who did something.
+type Person struct {
+	ID   int64
+	Name string
+}
+
+func (p Person) values() map[string]string {
+	return map[string]string{"actor": markup.Person(p.ID, p.Name)}
+}
+
+// Channel is one that someone was put in or taken out of.
+type Channel struct {
+	ID   int64
+	Name string
+}
+
+// Added tells people about channels that by put them in.
+func Added(ctx context.Context, tx pgx.Tx, by Person, channels map[int64][]Channel) error {
+	return changed(ctx, tx, by, channels, "notice.added", "notice.addedSeveral")
+}
+
+// Removed tells people about channels that by took them out of.
+func Removed(ctx context.Context, tx pgx.Tx, by Person, channels map[int64][]Channel) error {
+	return changed(ctx, tx, by, channels, "notice.removed", "notice.removedSeveral")
+}
+
+func changed(ctx context.Context, tx pgx.Tx, by Person, channels map[int64][]Channel, one, several string) error {
+	people := []int64{}
+	for person := range channels {
+		people = append(people, person)
+	}
+	slices.Sort(people)
+	for _, person := range people {
+		list := slices.SortedFunc(slices.Values(channels[person]), func(a, b Channel) int { return cmp.Compare(a.Name, b.Name) })
+		err := tell(ctx, tx, person, person, func(language string) string {
+			values := by.values()
+			if len(list) == 1 {
+				values["channel"] = markup.Channel(list[0].ID, list[0].Name)
+				return mail.Phrase{Key: one, Values: values}.In(language)
+			}
+			text := mail.Phrase{Key: several, Values: values}.In(language) + "\n"
+			for _, c := range list {
+				text += "\n* " + markup.Channel(c.ID, c.Name)
+			}
+			return text
+		})
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// Joined tells someone that a person accepted their invitation.
+func Joined(ctx context.Context, tx pgx.Tx, inviter int64, who Person) error {
+	return tell(ctx, tx, inviter, inviter, func(language string) string {
+		return mail.Phrase{Key: "notice.joined", Values: who.values()}.In(language)
+	})
+}
+
+// Welcome gives a new person what their inviter wrote. The person has no language
+// yet, so it's that of the inviter, as in the email.
+func Welcome(ctx context.Context, tx pgx.Tx, person int64, inviter Person, text string) error {
+	return tell(ctx, tx, person, inviter.ID, func(language string) string {
+		return mail.Phrase{Key: "notice.welcome", Values: inviter.values()}.In(language) + "\n" + markup.Quote(text)
+	})
+}
+
+// tell sends a message from the server's bot in the language of a person, or else in
+// that of another. The caller holds the lock on the administration.
+func tell(ctx context.Context, tx pgx.Tx, to, other int64, text func(language string) string) error {
+	var bot int64
+	var language string
+	if err := tx.QueryRow(ctx, `SELECT user_id, coalesce((SELECT language FROM users WHERE user_id = $1), (SELECT language FROM users WHERE user_id = $2), '')
+		FROM users WHERE server_bot = 'notices'`, to, other).Scan(&bot, &language); err != nil {
+		return err
+	}
+	_, err := tx.Exec(ctx, "INSERT INTO messages (conversation_id, sender_id, content, client) VALUES (conversation_of(ARRAY[$1, $2]::bigint[]), $1, $3, 'Internal')",
+		bot, to, markup.Content(strings.TrimSpace(text(language))))
+	return err
+}

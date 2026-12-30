@@ -95,9 +95,10 @@ func (s *Service) Administer(ctx context.Context, u User, do func(tx pgx.Tx, u U
 	})
 }
 
-// FindUser reads an account and locks it. Without one the error is pgx.ErrNoRows.
+// FindUser reads an account and locks it. Without one the error is pgx.ErrNoRows. The
+// server's own bot isn't found, because nobody changes it.
 func FindUser(ctx context.Context, tx pgx.Tx, id int64) (User, error) {
-	rows, err := tx.Query(ctx, "SELECT "+Columns+" FROM users u WHERE u.user_id = $1 FOR NO KEY UPDATE", id)
+	rows, err := tx.Query(ctx, "SELECT "+Columns+" FROM users u WHERE u.user_id = $1 AND u.server_bot IS NULL FOR NO KEY UPDATE", id)
 	if err != nil {
 		return User{}, err
 	}
@@ -213,7 +214,7 @@ func (s *Service) FirstOwner(ctx context.Context) error {
 			return err
 		}
 		var people, owners bool
-		if err := tx.QueryRow(ctx, "SELECT EXISTS (SELECT FROM users), EXISTS (SELECT FROM users WHERE role = 100)").Scan(&people, &owners); err != nil || owners || !people {
+		if err := tx.QueryRow(ctx, "SELECT EXISTS (SELECT FROM users WHERE server_bot IS NULL), EXISTS (SELECT FROM users WHERE role = 100)").Scan(&people, &owners); err != nil || owners || !people {
 			return err
 		}
 		var id int64

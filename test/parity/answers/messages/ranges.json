@@ -3039,7 +3039,6 @@
             "content_type": "text/html",
             "display_recipient": "Public",
             "flags": [
-              "read",
               "historical"
             ],
             "id": "message m2",
@@ -3064,7 +3063,6 @@
             "content_type": "text/html",
             "display_recipient": "Public",
             "flags": [
-              "read",
               "historical"
             ],
             "id": "message m4",

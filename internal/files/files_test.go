@@ -165,7 +165,7 @@ func TestRefusedUploadsLeaveNothing(t *testing.T) {
 	}
 
 	// One whose server stopped can't be opened, and goes after a day.
-	s.exec("INSERT INTO files (uploaded_by, name, started_at) SELECT user_id, name, now() - age FROM users, (VALUES ('old', interval '25 hours'), ('new', interval '0')) f (name, age)")
+	s.exec("INSERT INTO files (uploaded_by, name, started_at) SELECT user_id, name, now() - age FROM users, (VALUES ('old', interval '25 hours'), ('new', interval '0')) f (name, age) WHERE server_bot IS NULL")
 	if err := s.Forget(t.Context()); err != nil {
 		t.Fatal(err)
 	}
