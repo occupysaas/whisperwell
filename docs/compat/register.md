@@ -95,7 +95,7 @@ A field comes if the program asks for its type in `fetch_event_types`, or for no
 | `realm_can_invite_users_group` | `realm` | The value |
 | `realm_can_manage_all_groups` | `realm` | The value |
 | `realm_can_manage_billing_group` | `realm` | Left out: only for Zulip Cloud |
-| `realm_can_mention_many_users_group` | `realm` | Missing until M3 |
+| `realm_can_mention_many_users_group` | `realm` | The value |
 | `realm_can_move_messages_between_channels_group` | `realm` | Missing until M6 |
 | `realm_can_move_messages_between_topics_group` | `realm` | Missing until M6 |
 | `realm_can_resolve_topics_group` | `realm` | Missing until M6 |
