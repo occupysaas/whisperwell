@@ -24,7 +24,7 @@
   "email.noPassword": "Ihr Whisperwell-Konto hat kein Passwort",
   "email.noPasswordNote": "Jemand hat einen Link angefordert, um ein neues Passwort für Ihr Konto festzulegen. Sie melden sich stattdessen über den Anmeldeanbieter Ihrer Organisation an. Wenn Sie das nicht waren, können Sie diese Nachricht ignorieren.",
   "email.off": "E-Mail ist nicht eingerichtet",
-  "email.offText": "Wer diesen Server betreibt, kann einen Mailserver anbinden. Dann kann Whisperwell Passwort-Links und Einladungen senden.",
+  "email.offText": "Wer diesen Server betreibt, kann einen Mailserver anbinden. Dann kann Whisperwell Passwortlinks und Einladungen senden.",
   "email.send": "Per E-Mail senden",
   "email.sent": "Der Mailserver hat die Nachricht an {address} angenommen.",
   "email.server": "Mailserver",

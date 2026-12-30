@@ -1,6 +1,6 @@
 # D1: Keeping, exporting and auditing
 
-Issue: {{issue:D1}}
+Issue: [#43](https://github.com/occupysaas/whisperwell/issues/43)
 
 - **Area:** Administration
 - **Size:** Large
@@ -33,4 +33,4 @@ If this seems to need more, raise it on the issue rather than widening the item.
 2. Spec: run `superpowers:brainstorming` and settle the decisions above in `docs/superpowers/specs/YYYY-MM-DD-d1-retention-audit-design.md`.
 3. Plan: run `superpowers:writing-plans` on the approved spec and save `docs/superpowers/plans/YYYY-MM-DD-d1-retention-audit.md`.
 4. Build it as [Working with agents](../agents.md) describes.
-5. Branch: `d1-retention-audit`. The pull request says `Closes {{ref:D1}}`.
+5. Branch: `d1-retention-audit`. The pull request says `Closes #43`.

@@ -1,6 +1,6 @@
 # I1: Import from Zulip
 
-Issue: {{issue:I1}}
+Issue: [#40](https://github.com/occupysaas/whisperwell/issues/40)
 
 - **Area:** Moving in
 - **Size:** Large
@@ -33,4 +33,4 @@ If this seems to need more, raise it on the issue rather than widening the item.
 2. Spec: run `superpowers:brainstorming` and settle the decisions above in `docs/superpowers/specs/YYYY-MM-DD-i1-import-zulip-design.md`.
 3. Plan: run `superpowers:writing-plans` on the approved spec and save `docs/superpowers/plans/YYYY-MM-DD-i1-import-zulip.md`.
 4. Build it as [Working with agents](../agents.md) describes.
-5. Branch: `i1-import-zulip`. The pull request says `Closes {{ref:I1}}`.
+5. Branch: `i1-import-zulip`. The pull request says `Closes #40`.

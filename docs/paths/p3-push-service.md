@@ -1,6 +1,6 @@
 # P3: Push notification service
 
-Issue: {{issue:P3}}
+Issue: [#30](https://github.com/occupysaas/whisperwell/issues/30)
 
 - **Area:** Apps and notifications
 - **Size:** Large
@@ -34,4 +34,4 @@ If this seems to need more, raise it on the issue rather than widening the item.
 2. Spec: run `superpowers:brainstorming` and settle the decisions above in `docs/superpowers/specs/YYYY-MM-DD-p3-push-service-design.md`.
 3. Plan: run `superpowers:writing-plans` on the approved spec and save `docs/superpowers/plans/YYYY-MM-DD-p3-push-service.md`.
 4. Build it as [Working with agents](../agents.md) describes.
-5. Branch: `p3-push-service`. The pull request says `Closes {{ref:P3}}`.
+5. Branch: `p3-push-service`. The pull request says `Closes #30`.

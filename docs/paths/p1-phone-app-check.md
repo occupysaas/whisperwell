@@ -1,6 +1,6 @@
 # P1: Zulip's phone app against our server
 
-Issue: {{issue:P1}}
+Issue: [#28](https://github.com/occupysaas/whisperwell/issues/28)
 
 - **Area:** Apps and notifications
 - **Size:** Large
@@ -34,4 +34,4 @@ If this seems to need more, raise it on the issue rather than widening the item.
 2. Spec: run `superpowers:brainstorming` and settle the decisions above in `docs/superpowers/specs/YYYY-MM-DD-p1-phone-app-check-design.md`.
 3. Plan: run `superpowers:writing-plans` on the approved spec and save `docs/superpowers/plans/YYYY-MM-DD-p1-phone-app-check.md`.
 4. Build it as [Working with agents](../agents.md) describes.
-5. Branch: `p1-phone-app-check`. The pull request says `Closes {{ref:P1}}`.
+5. Branch: `p1-phone-app-check`. The pull request says `Closes #28`.

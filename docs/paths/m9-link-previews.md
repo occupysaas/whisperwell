@@ -1,6 +1,6 @@
 # M9: Link previews
 
-Issue: {{issue:M9}}
+Issue: [#20](https://github.com/occupysaas/whisperwell/issues/20)
 
 - **Area:** Messages
 - **Size:** Medium
@@ -32,4 +32,4 @@ If this seems to need more, raise it on the issue rather than widening the item.
 2. Spec: run `superpowers:brainstorming` and settle the decisions above in `docs/superpowers/specs/YYYY-MM-DD-m9-link-previews-design.md`.
 3. Plan: run `superpowers:writing-plans` on the approved spec and save `docs/superpowers/plans/YYYY-MM-DD-m9-link-previews.md`.
 4. Build it as [Working with agents](../agents.md) describes.
-5. Branch: `m9-link-previews`. The pull request says `Closes {{ref:M9}}`.
+5. Branch: `m9-link-previews`. The pull request says `Closes #20`.
