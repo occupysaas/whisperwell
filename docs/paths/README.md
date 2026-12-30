@@ -68,7 +68,7 @@ gh issue list -R occupysaas/whisperwell --label path --state open --limit 100
 | Item | Size | Needs | 0.1.0 | Issue |
 |---|---|---|---|---|
 | [N1 Notifications in the browser and by email](n1-email-notifications.md) | Medium | M5 | yes | {{issue:N1}} |
-| [P1 Zulip's phone app against our server](p1-phone-app-check.md) | Large | M6, M8, M7, U2 | yes | {{issue:P1}} |
+| [P1 Zulip's phone app against our server](p1-phone-app-check.md) | Large | M6, M8, M7, U2 | later | {{issue:P1}} |
 | [P2 Our own phone apps](p2-own-phone-apps.md) (maintainer-only) | Large | P1 | later | {{issue:P2}} |
 | [P3 Push notification service](p3-push-service.md) | Large | P2 | later | {{issue:P3}} |
 | [P4 Desktop app](p4-desktop-app.md) | Medium | W5 | later | {{issue:P4}} |
@@ -111,7 +111,7 @@ gh issue list -R occupysaas/whisperwell --label path --state open --limit 100
 | Item | Size | Needs | 0.1.0 | Issue |
 |---|---|---|---|---|
 | [L1 Release pipeline](l1-release-pipeline.md) | Medium | F3 | yes | {{issue:L1}} |
-| [L2 Security review](l2-security-review.md) (maintainer-only) | Large | I3, P1, N1, B1, D1, D2 | yes | {{issue:L2}} |
+| [L2 Security review](l2-security-review.md) (maintainer-only) | Large | I3, N1, B1, D1, D2 | yes | {{issue:L2}} |
 | [L3 Release 0.1.0](l3-release-0-1-0.md) (maintainer-only) | Medium | L1, L2 | yes | {{issue:L3}} |
 
 ## Claiming
