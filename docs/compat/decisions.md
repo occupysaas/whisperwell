@@ -25,7 +25,6 @@ answers differently on purpose. Each roadmap item adds its own differences.
 | An owner's email address, and bringing an owner back | An administrator can change it with the permission, and bring them back | Only an owner can | Whoever has the address can get into the account |
 | Changing the address of an administrator who has a permission from the server | Everyone with the permission can | Only someone with the same permissions, and the permission ends sessions, keys and password links from before. The password and the links to providers stay, and the command says so | They could get into the account, and use a permission that the server didn't give them |
 | `avatar_url` | A picture that is made for each person | `/avatar.png` for everyone, until U3 | Not built yet |
-| `max_message_id` | The newest message | Always -1, until M2 | There are no messages yet |
 | Email addresses with capitals | Kept as they were typed | Saved in small letters | One address belongs to one account |
 | "The password is too weak." | A guess of how hard it is to find, from 6 characters | Fewer than 12 or more than 128 characters | The rule of the rest of the server |
 | Deactivating someone and deleting their messages or profile at the same time | Does it | Refused, until M6 | Leaving it out silently would look as if it was done |
@@ -41,14 +40,22 @@ answers differently on purpose. Each roadmap item adds its own differences.
 | `link_url` in the list of invitations | Every administrator gets it | Only someone who could give the role and all groups and channels of the link; others see the invitation without it | They could give an account groups and channels that they can't add people to |
 | Sending an invitation again | The same link | A new link, and the old one stops working | The server only keeps a hash of the secret, so nobody can read it from the database |
 | How many invitations | No limit on a server of one's own | 100 addresses at once, one email to an address in 5 minutes, and in 24 hours 100 emails for a member and 1,000 for an administrator | Nobody can use the server to flood someone |
-| Old messages of a private channel with protected history | Whoever has a row for the message in `zerver_usermessage` | Whoever was in the channel when it arrived there. Rows that come from a reaction, a star or a new account's first messages give nothing, and neither does a move while the account was turned off. No operation reads messages before M2 | One rule, which costs nothing when a message is sent |
+| Old messages of a private channel with protected history | Whoever has a row for the message in `zerver_usermessage` | Whoever was in the channel when it arrived there. Rows that come from a reaction, a star or a new account's first messages give nothing, and neither does a move while the account was turned off. | One rule, which costs nothing when a message is sent |
+| A new account's combined feed | Starts with some older messages | Starts empty | Those messages can be read in their channels |
+| A channel that someone doesn't know of | Sending says that they aren't authorized, with its name for its number, and a list of its messages is empty. For a channel that isn't there both say so | The same answer as for a channel that isn't there | Nobody finds out which channels exist |
+| Filters `has`, `search`, `mentions`, `in`, and `is` for anything but `dm` and `resolved` | Work | Refused, until M5, M7 and M8 | Not built yet, and a wrong list would be worse |
+| `sender` and `forged` when sending | Work for programs with a special right | Always refused | Nobody sends in someone else's name |
+| `flags` of a message | What each person has read, starred and so on | `read`, and `historical` for what they didn't receive, until M5 | Not built yet |
+| `queue_id`, `local_id` and `read_by_sender` when sending | Work | Named in `ignored_parameters_unsupported`, until M4 and M5 | Not built yet |
+| `rendered_content` of messages | Has formatting | The text with paragraphs and lines, until M3 | Not built yet |
+| People in one direct message | Any number | At most 100 | More belongs in a channel |
 | Accepting an invitation whose inviter lost the right to make it | Works | Doesn't work | The inviter may not invite any more, or could no longer give the role, the groups or the channels. It works again if they get the right back. A channel that was archived meanwhile is left out |
-| `welcome_message_custom_text` | Used | Named in `ignored_parameters_unsupported`, until there are messages (M2) | Not built yet |
+| `welcome_message_custom_text` | Used | Named in `ignored_parameters_unsupported`, until the second part of M2 | Not built yet |
 | The channels of a new server | `general` and two about Zulip | Only `general`. Everyone starts in it | The other two are about Zulip |
 | `message_retention_days` of a channel | Deletes messages after that many days | Refused, except `"realm_default"` | Nothing deletes messages yet, and an owner would think that it was done |
 | Public channels on the web | Can be turned on | Always off | We have no visitors |
 | `rendered_description` | Has formatting | The text without it, until M3 | Not built yet |
-| `announce` and the messages to people who were added to a channel or taken out | Sent | Named in `ignored_parameters_unsupported` when a program asks for them, and the answer says that none were sent, until M2 | There are no messages yet |
+| `announce` and the messages to people who were added to a channel or taken out | Sent | Named in `ignored_parameters_unsupported` when a program asks for them, and the answer says that none were sent, until the second part of M2 | There are no messages yet |
 | `include_owner_subscribed` for a bot | Also the owner's channels | Named in `ignored_parameters_unsupported`, until B1 | Someone who gave a bot away could use it to see the new owner's channels |
 | Why a group can't be deactivated | Names every channel that uses it | Leaves out channels that the person doesn't know of | It would tell them about private channels |
 | Taking others out of several channels at once | Refused if someone administers one and may only remove people from another | Works if each alone would | The same two requests one after the other work in Zulip too |
@@ -56,7 +63,7 @@ answers differently on purpose. Each roadmap item adds its own differences.
 | Making an archived channel a default one while changing it | Works | Refused | New accounts would start in a channel that is closed |
 | A folder with other capitals, or one that comes back while another has its name | The first is refused, the second works | The first works, the second is refused | Two folders with one name can't be told apart |
 | `include_subscribers=partial` | May leave people out of large channels | Always has everyone | Nothing here needs it |
-| `notify_referrer_on_join` | The inviter gets a message | Saved, but nobody gets a message until M2 | Not built yet |
+| `notify_referrer_on_join` | The inviter gets a message | Saved, but nobody gets a message until the second part of M2 | Not built yet |
 | How long an invitation works | Any number of minutes | From one minute to ten years, or without an end | A number outside that is a mistake |
 | Several missing values | Names the first in Zulip's order | Names the first in the alphabet | It only decides which one is named first |
 

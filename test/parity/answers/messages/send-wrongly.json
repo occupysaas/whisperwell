@@ -1,0 +1,384 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/channels/create as Mei",
+      "values": {
+        "name": "Public",
+        "subscribers": "[{{Mei}}]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Public",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Mei",
+      "values": {
+        "name": "Old",
+        "subscribers": "[{{Mei}}]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Old",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/streams/{Old} as Ada",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": " \n",
+        "to": "Public",
+        "topic": "Plan",
+        "type": "channel"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Message must not be empty",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": "a\u0000b",
+        "to": "Public",
+        "topic": "Plan",
+        "type": "channel"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Message must not contain null bytes",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": "x",
+        "to": "Public",
+        "topic": "a\nb",
+        "type": "channel"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid character in topic, at position 2!",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": "x",
+        "to": "Public",
+        "type": "channel"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Missing topic",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": "x",
+        "to": "999999999",
+        "topic": "Plan",
+        "type": "channel"
+      },
+      "status": 400,
+      "body": {
+        "code": "STREAM_DOES_NOT_EXIST",
+        "msg": "Channel with ID '999999999' does not exist",
+        "result": "error",
+        "stream_id": 999999999
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": "x",
+        "to": "Nowhere",
+        "topic": "Plan",
+        "type": "channel"
+      },
+      "status": 400,
+      "body": {
+        "code": "STREAM_DOES_NOT_EXIST",
+        "msg": "Channel 'Nowhere' does not exist",
+        "result": "error",
+        "stream": "Nowhere"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": "x",
+        "to": "[\"Public\", \"Old\"]",
+        "topic": "Plan",
+        "type": "channel"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Expected exactly one channel",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": "x",
+        "to": "[1.5]",
+        "topic": "Plan",
+        "type": "channel"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid data type for channel",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": "x",
+        "to": "Old",
+        "topic": "Plan",
+        "type": "channel"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Not authorized to send to channel 'Old'",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": "x",
+        "to": "[]",
+        "topic": "Plan",
+        "type": "channel"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Expected exactly one channel",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": "x",
+        "to": "Public",
+        "topic": "Plan",
+        "type": "letter"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid type",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": "x",
+        "topic": "Plan",
+        "type": "channel"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Missing channel",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "to": "Public",
+        "topic": "Plan",
+        "type": "channel"
+      },
+      "status": 400,
+      "body": {
+        "code": "REQUEST_VARIABLE_MISSING",
+        "msg": "Missing 'content' argument",
+        "result": "error",
+        "var_name": "content"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": "x",
+        "sender": "ada@example.com",
+        "to": "Public",
+        "topic": "Plan",
+        "type": "channel"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "User not authorized for this query",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": "x",
+        "to": "[]",
+        "topic": "Plan",
+        "type": "direct"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Message must have recipients",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": "x",
+        "to": "[999999999]",
+        "topic": "Plan",
+        "type": "direct"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid user ID 999999999",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": "x",
+        "to": "nobody@example.com",
+        "topic": "Plan",
+        "type": "direct"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid email 'nobody@example.com'",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": "x",
+        "to": "[{{Noam}}, \"gus@example.com\"]",
+        "topic": "Plan",
+        "type": "direct"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Recipient lists may contain emails or user IDs, but not both.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": "x",
+        "to": "[\"gus@example.com\", {{Noam}}]",
+        "topic": "Plan",
+        "type": "direct"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Recipient lists may contain emails or user IDs, but not both.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": "x",
+        "to": "[{{Dora}}]",
+        "topic": "Plan",
+        "type": "direct"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "'user(Dora)@site-name' is no longer using Zulip.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": "x",
+        "to": "[1.5]",
+        "topic": "Plan",
+        "type": "direct"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid data type for recipients",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": "x",
+        "to": "{\"a\": 1}",
+        "topic": "Plan",
+        "type": "direct"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid data type for recipients",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": "x",
+        "to": " , ",
+        "topic": "Plan",
+        "type": "direct"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Message must have recipients",
+        "result": "error"
+      }
+    }
+  ]
+}

@@ -53,6 +53,28 @@ func (n *names) sameTime(message map[string]any) error {
 	return nil
 }
 
+// nameConversation calls the place of a message by its channel or people, unless the
+// case has a name for it. So one place has one number, and the other way round.
+func (n *names) nameConversation(message map[string]any) error {
+	id, err := strconv.ParseInt(fmt.Sprint(message["recipient_id"]), 10, 64)
+	if _, known := n.byID[fmt.Sprint("conversation ", id)]; err != nil || known {
+		return nil
+	}
+	switch to := message["display_recipient"].(type) {
+	case string:
+		return n.add("conversation", id, "in "+to)
+	case []any:
+		people := []string{}
+		for _, one := range to {
+			person, _ := one.(map[string]any)
+			people = append(people, n.byID[fmt.Sprint("person ", person["id"])])
+		}
+		slices.Sort(people)
+		return n.add("conversation", id, "of "+strings.Join(people, ", "))
+	}
+	return nil
+}
+
 func (n *names) id(name string) (string, bool) {
 	id, ok := n.byName[name]
 	return id, ok
@@ -68,6 +90,8 @@ var identifiers = map[string]string{
 	"message_id":             "message",
 	"messages[].id":          "message",
 	"recipient_id":           "conversation",
+	"max_id":                 "message",
+	"anchor":                 "message",
 
 	"user_groups[].id":         "group",
 	"group_id":                 "group",
@@ -195,6 +219,9 @@ func (c cleaner) value(at string, value any) (any, error) {
 		if err := c.names.sameTime(value); err != nil {
 			return nil, fmt.Errorf("%s: %w", at, err)
 		}
+		if err := c.names.nameConversation(value); err != nil {
+			return nil, fmt.Errorf("%s: %w", at, err)
+		}
 		out := map[string]any{}
 		for _, name := range slices.Sorted(maps.Keys(value)) {
 			if slices.Contains(ours, name) {
@@ -276,6 +303,12 @@ func (c cleaner) number(at string, value json.Number) (any, error) {
 		}
 		return "a message", nil
 	}
+	if at == "anchor" && (value == "0" || value == "10000000000000000") {
+		return value, nil // before and after all messages
+	}
+	if value == "999999999" {
+		return value, nil // belongs to nothing
+	}
 	last := strings.TrimSuffix(at[strings.LastIndex(at, ".")+1:], "[]")
 	if !ok && !slices.Contains(counters, at) && (last == "id" || last == "ids" || strings.HasSuffix(last, "_id") || strings.HasSuffix(last, "_ids")) {
 		return nil, fmt.Errorf("%s looks like an identifier. Add it to a table in clean.go", at)
@@ -316,10 +349,11 @@ var (
 	hiddenEmail = regexp.MustCompile(`user(\d+)@site-name`)
 	// Links to a conversation and a message in it.
 	linkPeople  = regexp.MustCompile(`#narrow/dm/([\d,]+)`)
+	linkChannel = regexp.MustCompile(`#narrow/channel/(\d+)`)
 	linkMessage = regexp.MustCompile(`/near/(\d+)`)
 	digits      = regexp.MustCompile(`\d+`)
 	// Refusals name the person or group. The number that belongs to nobody stays.
-	inRefusal = regexp.MustCompile(`(User group|user group ID:|channel ID) \d+|(User|user ID:|member) '?\d+`)
+	inRefusal = regexp.MustCompile(`(User group|user group ID:|channel ID|unknown channel) \d+|Channel with ID '\d+|(User|user ID:|member) '?\d+`)
 	// Names of pictures come from the person or organization and a secret.
 	picture = regexp.MustCompile(`(/user_avatars/)\d+/[0-9a-f]{40,64}(\.png)|(gravatar\.com/avatar/)[0-9a-f]{32,64}`)
 )
@@ -363,12 +397,12 @@ func (c cleaner) text(at, value string) (any, error) {
 			})
 		})
 	}
-	if at == "msg" && !strings.Contains(value, "999999999") {
+	if (at == "msg" || at == "desc") && !strings.Contains(value, "999999999") {
 		for _, found := range inRefusal.FindAllString(value, -1) {
 			kind := "person"
 			if strings.Contains(strings.ToLower(found), "group") {
 				kind = "group"
-			} else if strings.HasPrefix(found, "channel") {
+			} else if strings.Contains(strings.ToLower(found), "channel") {
 				kind = "channel"
 			}
 			named(regexp.MustCompile(regexp.QuoteMeta(found)), kind)
@@ -376,6 +410,7 @@ func (c cleaner) text(at, value string) (any, error) {
 	}
 	named(hiddenEmail, "person")
 	named(linkPeople, "person")
+	named(linkChannel, "channel")
 	named(linkMessage, "message")
 	return value, err
 }

@@ -34,7 +34,26 @@ var (
 	peopleOperators  = []string{"dm", "pm-with", "pm_with"}
 )
 
-func (t *term) UnmarshalJSON(data []byte) error {
+// filters are the terms of a request.
+type filters []term
+
+func (f *filters) UnmarshalJSON(data []byte) error {
+	var list []json.RawMessage
+	if err := json.Unmarshal(data, &list); err != nil {
+		return err
+	}
+	*f = make(filters, len(list))
+	for i, one := range list {
+		if err := (*f)[i].read(fmt.Sprintf("narrow[%d]", i), one); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// read takes one of the list. name is its place in an error.
+func (t *term) read(name string, data []byte) error {
+	wrongTerm := func(what string) error { return zulipapi.Fail("Invalid " + name + ": Value error, " + what) }
 	var pair []json.RawMessage
 	if json.Unmarshal(data, &pair) == nil {
 		if len(pair) != 2 || json.Unmarshal(pair[0], &t.operator) != nil || !isText(pair[1]) {
@@ -61,7 +80,7 @@ func (t *term) UnmarshalJSON(data []byte) error {
 		return zulipapi.Fail("operator is not a string")
 	}
 	if object.Negated != nil && (string(object.Negated) == "null" || json.Unmarshal(object.Negated, &t.negated) != nil) {
-		return zulipapi.Fail("negated is not a boolean")
+		return zulipapi.Fail(name + `["negated"] is not a boolean`)
 	}
 	t.operand = *object.Operand
 	number := json.Unmarshal(t.operand, new(int64)) == nil
@@ -83,8 +102,6 @@ func (t *term) UnmarshalJSON(data []byte) error {
 func isText(raw json.RawMessage) bool {
 	return string(raw) != "null" && json.Unmarshal(raw, new(string)) == nil
 }
-
-func wrongTerm(what string) error { return zulipapi.Fail("Invalid narrow: Value error, " + what) }
 
 func (t term) text() (text string) {
 	_ = json.Unmarshal(t.operand, &text)

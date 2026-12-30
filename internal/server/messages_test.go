@@ -107,8 +107,9 @@ func TestSendAndRead(t *testing.T) {
 	ada.zulip(200, "DELETE", "/users/"+noamID, "")
 	answer := mei.zulip(400, "POST", "/messages", form("type", "direct", "to", "["+noamID+"]", "content", "x")).at("msg").(string)
 	equal(t, "turned off", strings.Contains(answer, "user"+noamID+"@") && strings.HasSuffix(answer, "is no longer using Whisperwell."), true)
-	equal(t, "nobody forges", fmt.Sprint(mei.zulip(200, "POST", "/messages", form("type", "channel", "to", id, "topic", "x", "content", "x", "sender", "ada@example.com", "forged", "true")).at("ignored_parameters_unsupported")), "[forged sender]")
-	equal(t, "sender", number(mei.zulip(200, "GET", "/messages?"+form("anchor", "newest", "num_before", "1"), "").at("messages", 0, "sender_id")), s.mei)
+	for _, more := range [][]string{{"sender", "ada@example.com"}, {"sender", "mei@example.com"}, {"forged", "yes"}} {
+		mei.refused("User not authorized for this query", "POST", "/messages", form(append([]string{"type", "channel", "to", id, "topic", "x", "content", "x"}, more...)...))
+	}
 }
 
 func quotedOne(text string) string {

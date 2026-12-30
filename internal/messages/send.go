@@ -60,6 +60,11 @@ func (s *Service) send(c *zulipapi.Call) (any, error) {
 	if err := c.Read(&in); err != nil {
 		return nil, err
 	}
+	// Only programs that import may do this in Zulip, and nobody may here.
+	_, sender := c.Undocumented("sender")
+	if forged, _ := c.Undocumented("forged"); sender || forged == "yes" || forged == "true" {
+		return nil, zulipapi.Fail("User not authorized for this query")
+	}
 	for name, sent := range map[string]bool{"queue_id": in.Queue != nil, "local_id": in.Local != nil, "read_by_sender": in.Read != nil} {
 		if sent {
 			c.Ignore(name) // M4 and M5
@@ -256,6 +261,9 @@ func readPeople(raw json.RawMessage) (ids []int64, addresses []string, err error
 	var text string
 	var list []json.RawMessage
 	if json.Unmarshal(raw, &text) == nil && string(raw) != "null" {
+		if json.Unmarshal([]byte(text), &map[string]any{}) == nil {
+			return nil, nil, zulipapi.Fail("Invalid data type for recipients")
+		}
 		addresses = strings.Split(text, ",")
 	} else if json.Unmarshal(raw, &list) != nil || list == nil {
 		return nil, nil, zulipapi.Fail("Invalid data type for recipients")

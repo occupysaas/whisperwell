@@ -286,6 +286,13 @@ func typeError(wrong *json.UnmarshalTypeError) error {
 // Ignore names a value that the contract has but this server does nothing with yet.
 func (c *Call) Ignore(name string) { c.ignored = append(c.ignored, name) }
 
+// Undocumented returns a value that the contract doesn't have, for those that a request
+// must not have either.
+func (c *Call) Undocumented(name string) (string, bool) {
+	value, ok := c.values[name]
+	return value, ok
+}
+
 var agent = regexp.MustCompile(`^[^/ ]*[^0-9/(]*`)
 
 // Client is the name of the program that sent the request: what it calls itself, or

@@ -98,7 +98,7 @@ func (s *Service) list(c *zulipapi.Call) (any, error) {
 		With        bool     `json:"include_anchor"`
 		Before      int64    `json:"num_before"`
 		After       int64    `json:"num_after"`
-		Narrow      []term   `json:"narrow"`
+		Narrow      filters  `json:"narrow"`
 		Gravatar    bool     `json:"client_gravatar"`
 		Markdown    bool     `json:"apply_markdown"`
 		FirstUnread bool     `json:"use_first_unread_anchor"`

@@ -1,0 +1,548 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "name": "Public",
+        "subscribers": "[]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Public",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "can_subscribe_group": "{\"direct_members\": [{{Noam}}], \"direct_subgroups\": []}",
+        "history_public_to_subscribers": "true",
+        "invite_only": "true",
+        "name": "Shared",
+        "subscribers": "[{{Mei}}, {{Gus}}]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Shared",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "can_subscribe_group": "{\"direct_members\": [{{Noam}}], \"direct_subgroups\": []}",
+        "invite_only": "true",
+        "name": "Protected",
+        "subscribers": "[{{Mei}}, {{Gus}}]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Protected",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "can_send_message_group": "{\"direct_members\": [{{Mei}}], \"direct_subgroups\": []}",
+        "name": "News",
+        "subscribers": "[{{Gus}}]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel News",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "can_create_topic_group": "{\"direct_members\": [{{Mei}}], \"direct_subgroups\": []}",
+        "name": "Fixed",
+        "subscribers": "[]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Fixed",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "name": "Named",
+        "subscribers": "[]",
+        "topics_policy": "\"disable_empty_topic\""
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Named",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "name": "Unnamed",
+        "subscribers": "[]",
+        "topics_policy": "\"empty_topic_only\""
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Unnamed",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Gus",
+      "values": {
+        "content": "x",
+        "to": "{{Public}}",
+        "topic": "Plan",
+        "type": "channel"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Not authorized to send to channel 'Public'",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Gus",
+      "values": {
+        "content": "x",
+        "to": "{{Public}}",
+        "topic": "",
+        "type": "channel"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Not authorized to send to channel 'Public'",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Ines",
+      "values": {
+        "content": "x",
+        "to": "{{Shared}}",
+        "topic": "Plan",
+        "type": "channel"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Not authorized to send to channel 'Shared'",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Ines",
+      "values": {
+        "content": "x",
+        "to": "{{Shared}}",
+        "topic": "",
+        "type": "channel"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Not authorized to send to channel 'Shared'",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Ines",
+      "values": {
+        "content": "x",
+        "to": "{{Protected}}",
+        "topic": "Plan",
+        "type": "channel"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Not authorized to send to channel 'Protected'",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Ines",
+      "values": {
+        "content": "x",
+        "to": "{{Protected}}",
+        "topic": "",
+        "type": "channel"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Not authorized to send to channel 'Protected'",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Noam",
+      "values": {
+        "content": "x",
+        "to": "{{Protected}}",
+        "topic": "Plan",
+        "type": "channel"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Not authorized to send to channel 'Protected'",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Noam",
+      "values": {
+        "content": "x",
+        "to": "{{Protected}}",
+        "topic": "",
+        "type": "channel"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Not authorized to send to channel 'Protected'",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Ines",
+      "values": {
+        "content": "x",
+        "to": "{{News}}",
+        "topic": "Plan",
+        "type": "channel"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "You do not have permission to post in this channel.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Ines",
+      "values": {
+        "content": "x",
+        "to": "{{News}}",
+        "topic": "",
+        "type": "channel"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "You do not have permission to post in this channel.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Noam",
+      "values": {
+        "content": "x",
+        "to": "{{News}}",
+        "topic": "Plan",
+        "type": "channel"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "You do not have permission to post in this channel.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Noam",
+      "values": {
+        "content": "x",
+        "to": "{{News}}",
+        "topic": "",
+        "type": "channel"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "You do not have permission to post in this channel.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Gus",
+      "values": {
+        "content": "x",
+        "to": "{{News}}",
+        "topic": "Plan",
+        "type": "channel"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "You do not have permission to post in this channel.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Gus",
+      "values": {
+        "content": "x",
+        "to": "{{News}}",
+        "topic": "",
+        "type": "channel"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "You do not have permission to post in this channel.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Ines",
+      "values": {
+        "content": "x",
+        "to": "{{Fixed}}",
+        "topic": "Plan",
+        "type": "channel"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "You do not have permission to create new topics in this channel.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Ines",
+      "values": {
+        "content": "x",
+        "to": "{{Fixed}}",
+        "topic": "",
+        "type": "channel"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "You do not have permission to create new topics in this channel.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Gus",
+      "values": {
+        "content": "x",
+        "to": "{{Fixed}}",
+        "topic": "Plan",
+        "type": "channel"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Not authorized to send to channel 'Fixed'",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Gus",
+      "values": {
+        "content": "x",
+        "to": "{{Fixed}}",
+        "topic": "",
+        "type": "channel"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Not authorized to send to channel 'Fixed'",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Ines",
+      "values": {
+        "content": "x",
+        "to": "{{Named}}",
+        "topic": "",
+        "type": "channel"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "empty_topic_display_name": "general chat",
+        "msg": "Sending messages to the general chat is not allowed in this channel.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": "x",
+        "to": "{{Named}}",
+        "topic": "",
+        "type": "channel"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "empty_topic_display_name": "general chat",
+        "msg": "Sending messages to the general chat is not allowed in this channel.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Noam",
+      "values": {
+        "content": "x",
+        "to": "{{Named}}",
+        "topic": "",
+        "type": "channel"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "empty_topic_display_name": "general chat",
+        "msg": "Sending messages to the general chat is not allowed in this channel.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Gus",
+      "values": {
+        "content": "x",
+        "to": "{{Named}}",
+        "topic": "Plan",
+        "type": "channel"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Not authorized to send to channel 'Named'",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Gus",
+      "values": {
+        "content": "x",
+        "to": "{{Named}}",
+        "topic": "",
+        "type": "channel"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Not authorized to send to channel 'Named'",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Ines",
+      "values": {
+        "content": "x",
+        "to": "{{Unnamed}}",
+        "topic": "Plan",
+        "type": "channel"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "empty_topic_display_name": "general chat",
+        "msg": "Only the general chat topic is allowed in this channel.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": "x",
+        "to": "{{Unnamed}}",
+        "topic": "Plan",
+        "type": "channel"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "empty_topic_display_name": "general chat",
+        "msg": "Only the general chat topic is allowed in this channel.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Noam",
+      "values": {
+        "content": "x",
+        "to": "{{Unnamed}}",
+        "topic": "Plan",
+        "type": "channel"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "empty_topic_display_name": "general chat",
+        "msg": "Only the general chat topic is allowed in this channel.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Gus",
+      "values": {
+        "content": "x",
+        "to": "{{Unnamed}}",
+        "topic": "Plan",
+        "type": "channel"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Not authorized to send to channel 'Unnamed'",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Gus",
+      "values": {
+        "content": "x",
+        "to": "{{Unnamed}}",
+        "topic": "",
+        "type": "channel"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Not authorized to send to channel 'Unnamed'",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/me/{Fixed}/topics as Mei",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "topics": [
+          {
+            "max_id": "message message 38",
+            "name": "general chat"
+          },
+          {
+            "max_id": "message message 37",
+            "name": "Plan"
+          }
+        ]
+      }
+    }
+  ]
+}
