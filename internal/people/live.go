@@ -182,16 +182,17 @@ func settingsLive(live *events.Service) {
 			return []map[string]any{body}, nil
 		})
 		live.State(kind, func(ctx context.Context, tx pgx.Tx, c *zulipapi.Call, _ events.Wishes, state map[string]any) error {
-			id := c.User.ID
+			ids := []int64{c.User.ID}
 			if kind == "realm_user_settings_defaults" {
-				id = 0
+				ids = nil
 			}
-			values, _, err := storedSettings(ctx, tx, id, false)
+			all, err := storedSettings(ctx, tx, ids, false)
 			if err != nil {
 				return err
 			}
+			values := all[0].values
 			for k, d := range settings {
-				if id == 0 && k == "timezone" {
+				if ids == nil && k == "timezone" {
 					continue
 				}
 				if _, ok := values[k]; !ok {

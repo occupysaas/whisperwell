@@ -44,8 +44,8 @@ func zone(v any) bool {
 	return err == nil
 }
 
-// The pinned tests use these two sounds. The asset directory is not in this port.
-var sounds = []string{"ding", "zulip"}
+// The names of Zulip's sounds. N1 brings sounds of our own for them.
+var sounds = []string{"ascend", "beep_boop", "bink", "bright", "brlip", "chime", "deep tom", "ding", "double tap", "down", "dry bongos", "dutdut", "fast ascend", "flute", "friendly", "kick roll", "loud tintong", "metallic snare", "pan", "shaker", "simple", "stairs", "subtle", "swish", "tintong", "up", "wood block", "zaping", "zing", "zulip"}
 
 func sound(v any) bool         { return v == "none" || slices.Contains(sounds, v.(string)) }
 func knownLanguage(v any) bool { return mail.Known(v.(string)) }
@@ -228,13 +228,13 @@ func (s *Service) changeSettings(c *zulipapi.Call, defaults bool) (any, error) {
 			return errNotAllowed
 		}
 		if defaults {
-			return saveSettings(ctx, tx, 0, patch, false, true)
+			return saveSettings(ctx, tx, nil, patch, false, true)
 		}
 		ids := []int64{u.ID}
 		if bulk {
 			var err error
 			ids, err = target.people(ctx, tx)
-			if err != nil {
+			if err != nil || len(ids) == 0 {
 				return err
 			}
 		}
@@ -243,91 +243,109 @@ func (s *Service) changeSettings(c *zulipapi.Call, defaults bool) (any, error) {
 				return err
 			}
 		}
-		for _, id := range ids {
-			if err := saveSettings(ctx, tx, id, patch, bulk && *target.Skip, bulk); err != nil {
-				return err
-			}
-		}
-		return nil
+		return saveSettings(ctx, tx, ids, patch, bulk && *target.Skip, bulk)
 	})
 }
 
-// Zero denotes the defaults for future accounts.
-func storedSettings(ctx context.Context, tx pgx.Tx, id int64, lock bool) (map[string]any, []string, error) {
-	sql := `SELECT settings || jsonb_build_object('email_address_visibility',email_visibility,
-		'default_language',coalesce(language,'en'),'timezone',time_zone),edited_settings FROM users WHERE user_id=$1`
-	args := []any{id}
-	if id == 0 {
-		sql = "SELECT settings || jsonb_build_object('email_address_visibility',email_visibility),'{}'::text[] FROM user_defaults"
+// stored is what someone chose, or what new people get if there is no ID.
+type stored struct {
+	id     int64
+	values map[string]any
+	edited []string
+}
+
+func storedSettings(ctx context.Context, tx pgx.Tx, ids []int64, lock bool) ([]stored, error) {
+	sql := `SELECT user_id,settings || jsonb_build_object('email_address_visibility',email_visibility,
+		'default_language',coalesce(language,'en'),'timezone',time_zone),edited_settings FROM users WHERE user_id=ANY($1) ORDER BY user_id`
+	args := []any{ids}
+	if ids == nil {
+		sql = "SELECT 0::bigint,settings || jsonb_build_object('email_address_visibility',email_visibility),'{}'::text[] FROM user_defaults"
 		args = nil
 	}
 	if lock {
 		sql += " FOR NO KEY UPDATE"
 	}
-	var values map[string]any
-	var edited []string
-	err := tx.QueryRow(ctx, sql, args...).Scan(&values, &edited)
-	return values, edited, err
+	rows, err := tx.Query(ctx, sql, args...)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, func(row pgx.CollectableRow) (s stored, err error) {
+		err = row.Scan(&s.id, &s.values, &s.edited)
+		return s, err
+	})
 }
 
-func saveSettings(ctx context.Context, tx pgx.Tx, id int64, patch map[string]any, skip, admin bool) error {
-	values, edited, err := storedSettings(ctx, tx, id, true)
+// saveSettings changes the settings of these people, or what new people get if ids is nil.
+func saveSettings(ctx context.Context, tx pgx.Tx, ids []int64, patch map[string]any, skip, admin bool) error {
+	all, err := storedSettings(ctx, tx, ids, true)
 	if err != nil {
 		return err
 	}
-	before, after := map[string]any{"id": id}, map[string]any{"id": id}
-	for _, k := range slices.Sorted(maps.Keys(patch)) {
-		v := patch[k]
-		previous, ok := values[k]
-		if !ok {
-			previous = settings[k].initial
+	var people []int64
+	var values, before, after []map[string]any
+	var edited []string // one list in JSON for each person
+	hear := map[string][]int64{}
+	for _, one := range all {
+		old, new := map[string]any{"id": one.id}, map[string]any{"id": one.id}
+		for k, v := range patch {
+			previous, ok := one.values[k]
+			if !ok {
+				previous = settings[k].initial
+			}
+			if previous == v || skip && slices.Contains(one.edited, k) {
+				continue
+			}
+			old[k], new[k] = previous, v
+			if v == settings[k].initial {
+				delete(one.values, k)
+			} else {
+				one.values[k] = v
+			}
+			if !admin && !slices.Contains(one.edited, k) {
+				one.edited = append(one.edited, k)
+			}
+			hear[k] = append(hear[k], one.id)
 		}
-		if previous == v || skip && slices.Contains(edited, k) {
+		if len(new) == 1 {
 			continue
 		}
-		before[k], after[k] = previous, v
-		if v == settings[k].initial {
-			delete(values, k)
-		} else {
-			values[k] = v
+		for _, k := range []string{"email_address_visibility", "default_language", "timezone"} {
+			delete(one.values, k)
 		}
-		if !admin && !slices.Contains(edited, k) {
-			edited = append(edited, k)
-		}
-		// The database also sends this event for the language page.
-		if k == "default_language" {
-			continue
-		}
-		data, _ := json.Marshal(v)
-		if id == 0 {
+		list, _ := json.Marshal(one.edited)
+		people, values, edited = append(people, one.id), append(values, one.values), append(edited, string(list))
+		before, after = append(before, old), append(after, new)
+	}
+	if len(people) == 0 {
+		return nil
+	}
+	for _, k := range slices.Sorted(maps.Keys(hear)) {
+		data, _ := json.Marshal(patch[k])
+		if ids == nil {
 			_, err = tx.Exec(ctx, "SELECT tell_everyone('realm_user_settings_defaults','update',NULL,$1,$2)", k, string(data))
-		} else {
-			_, err = tx.Exec(ctx, "INSERT INTO events(kind,op,people,property,note) VALUES ('user_settings','update',ARRAY[$1::bigint],$2,$3)", id, k, string(data))
+		} else if k != "default_language" { // the database tells that, also for the language page
+			_, err = tx.Exec(ctx, "INSERT INTO events(kind,op,people,property,note) VALUES ('user_settings','update',$1,$2,$3)", hear[k], k, string(data))
 		}
 		if err != nil {
 			return err
 		}
 	}
-	if len(after) == 1 {
-		return nil
-	}
 	if admin {
 		kind := "user_settings"
-		if id == 0 {
+		if ids == nil {
 			kind = "user_defaults"
 		}
-		if _, err = tx.Exec(ctx, `SELECT append_audit('people',$1,'UPDATE',$2,$3,NULL,NULL)`, kind, before, after); err != nil {
+		if _, err = tx.Exec(ctx, `SELECT append_audit('people',$1,'UPDATE',b,a,NULL,NULL) FROM unnest($2::jsonb[],$3::jsonb[]) AS c(b,a)`, kind, before, after); err != nil {
 			return err
 		}
 	}
-	for _, k := range []string{"email_address_visibility", "default_language", "timezone"} {
-		delete(values, k)
+	if ids == nil {
+		_, err = tx.Exec(ctx, "UPDATE user_defaults SET settings=$1,email_visibility=coalesce($2,email_visibility)", values[0], after[0]["email_address_visibility"])
+		return err
 	}
-	if id == 0 {
-		_, err = tx.Exec(ctx, "UPDATE user_defaults SET settings=$1,email_visibility=coalesce($2,email_visibility)", values, after["email_address_visibility"])
-	} else {
-		_, err = tx.Exec(ctx, `UPDATE users SET settings=$2,edited_settings=$3,email_visibility=coalesce($4,email_visibility),
-			language=coalesce($5,language),time_zone=coalesce($6,time_zone) WHERE user_id=$1`, id, values, edited, after["email_address_visibility"], after["default_language"], after["timezone"])
-	}
+	_, err = tx.Exec(ctx, `UPDATE users u SET settings=c.settings,edited_settings=ARRAY(SELECT jsonb_array_elements_text(c.edited)),
+			email_visibility=coalesce((c.changed->>'email_address_visibility')::smallint,email_visibility),
+			language=coalesce(c.changed->>'default_language',language),time_zone=coalesce(c.changed->>'timezone',time_zone)
+		FROM unnest($1::bigint[],$2::jsonb[],$3::jsonb[],$4::jsonb[]) AS c(id,settings,edited,changed) WHERE user_id=c.id`, people, values, edited, after)
 	return err
 }

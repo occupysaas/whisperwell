@@ -37,7 +37,7 @@ CREATE FUNCTION muted_readers() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
     PERFORM pg_advisory_xact_lock_shared(hashtextextended('muting ' || NEW.sender_id, 0));
     SELECT array_agg(m.user_id ORDER BY m.user_id) INTO NEW.muted_by
-    FROM user_mutes m WHERE m.muted = NEW.sender_id AND CASE WHEN NEW.channel_id IS NULL THEN
+    FROM user_mutes m JOIN users u ON u.user_id = m.user_id AND u.active WHERE m.muted = NEW.sender_id AND CASE WHEN NEW.channel_id IS NULL THEN
         EXISTS (SELECT FROM conversation_people p WHERE p.conversation_id = NEW.conversation_id AND p.user_id = m.user_id)
     ELSE EXISTS (SELECT FROM subscriptions s WHERE s.channel_id = NEW.channel_id AND s.user_id = m.user_id AND s.active) END;
     RETURN NEW;
@@ -45,21 +45,64 @@ END;
 $$;
 CREATE TRIGGER muted_readers BEFORE INSERT ON messages FOR EACH ROW EXECUTE FUNCTION muted_readers();
 
--- Take the reading locks in the same order even when two people mute each other.
-DROP TRIGGER read_own_message ON messages;
-CREATE OR REPLACE FUNCTION read_own_message() RETURNS trigger LANGUAGE plpgsql AS $$
-DECLARE
-    person bigint;
+-- One message can be read for thousands of people at once. PostgreSQL has room for only
+-- a few thousand advisory locks, so everyone has a row to lock here.
+CREATE TABLE readers (user_id bigint PRIMARY KEY REFERENCES users ON DELETE CASCADE);
+INSERT INTO readers SELECT user_id FROM users;
+CREATE FUNCTION add_reader() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
-    FOR person IN SELECT unnest(NEW.muted_by) UNION ALL SELECT NEW.sender_id WHERE NEW.read_by_sender ORDER BY 1 LOOP
-        PERFORM lock_reading(person);
-        PERFORM add_to_ranges(person, ARRAY(SELECT unread_among(person, ARRAY[NEW.message_id])));
-    END LOOP;
+    INSERT INTO readers VALUES (NEW.user_id);
+    RETURN NULL;
+END;
+$$;
+CREATE TRIGGER add_reader AFTER INSERT ON users FOR EACH ROW EXECUTE FUNCTION add_reader();
+CREATE OR REPLACE FUNCTION lock_reading(person bigint) RETURNS void LANGUAGE sql AS $$
+    SELECT FROM readers WHERE user_id = person FOR UPDATE
+$$;
+
+-- Everyone who has a new message as read from the start. It's the newest of its place, so
+-- it makes someone's last range longer, or begins one if there is something unread between.
+DROP TRIGGER read_own_message ON messages;
+CREATE OR REPLACE FUNCTION read_own_message() RETURNS trigger LANGUAGE plpgsql SET jit = off AS $$
+DECLARE
+    people bigint[] := NEW.muted_by;
+    at     bigint := coalesce(NEW.channel_id * 2, NEW.conversation_id * 2 + 1);
+    before bigint;
+BEGIN
+    IF NEW.read_by_sender AND EXISTS (SELECT FROM places_of(NEW.sender_id) p WHERE p.place = at) THEN
+        people := array_append(people, NEW.sender_id);
+    END IF;
+    -- In one order, also when two people mute each other.
+    PERFORM FROM readers r WHERE r.user_id = ANY(people) ORDER BY r.user_id FOR UPDATE;
+    IF NEW.channel_id IS NOT NULL THEN
+        before := (SELECT max(m.message_id) FROM messages m WHERE m.channel_id = NEW.channel_id AND m.message_id < NEW.message_id);
+    ELSE
+        before := (SELECT max(m.message_id) FROM messages m WHERE m.conversation_id = NEW.conversation_id AND m.message_id < NEW.message_id);
+    END IF;
+    WITH ends AS MATERIALIZED (
+        SELECT p.person, r.first, r.last, r.last >= coalesce(before, 0) IS TRUE AS longer
+        FROM unnest(people) AS p(person) LEFT JOIN LATERAL (
+            SELECT r.first, r.last FROM read_ranges r WHERE r.user_id = p.person AND r.place = at ORDER BY r.first DESC LIMIT 1) r ON true
+        WHERE r.last IS NULL OR r.last < NEW.message_id
+    ), extended AS (
+        UPDATE read_ranges r SET last = NEW.message_id FROM ends e WHERE e.longer AND r.user_id = e.person AND r.place = at AND r.first = e.first
+    )
+    INSERT INTO read_ranges SELECT e.person, at, NEW.message_id, NEW.message_id FROM ends e WHERE NOT e.longer;
     RETURN NULL;
 END;
 $$;
 CREATE TRIGGER read_own_message AFTER INSERT ON messages FOR EACH ROW
     WHEN (NEW.read_by_sender OR NEW.muted_by IS NOT NULL) EXECUTE FUNCTION read_own_message();
+
+-- What someone hasn't read from a person whom they mute.
+CREATE FUNCTION mark_sender_read(person bigint, sender bigint) RETURNS void LANGUAGE sql SET jit = off AS $$
+    WITH gaps AS MATERIALIZED (SELECT * FROM unread_gaps(person))
+    SELECT mark_read(person, ARRAY(
+        SELECT m.message_id FROM gaps g JOIN messages m ON m.sender_id = sender AND m.channel_id = g.channel_id AND m.message_id > g.after AND m.message_id < g.before
+        UNION ALL
+        SELECT m.message_id FROM gaps g JOIN messages m ON m.sender_id = sender AND m.conversation_id = g.conversation_id AND m.message_id > g.after AND m.message_id < g.before
+    ))
+$$;
 
 CREATE OR REPLACE FUNCTION follow_own_topic(message bigint) RETURNS smallint LANGUAGE plpgsql AS $$
 DECLARE
@@ -118,10 +161,12 @@ BEGIN
     IF nullif(current_setting('whisperwell.actor', true), '') IS NULL AND NOT ('default_language' = ANY(NEW.edited_settings)) THEN
         NEW.edited_settings := array_append(NEW.edited_settings, 'default_language');
     END IF;
-    INSERT INTO events(kind, op, people, property, note)
-    VALUES ('user_settings', 'update', ARRAY[NEW.user_id], 'default_language', to_json(coalesce(NEW.language, 'en'))::text);
+    IF coalesce(NEW.language, 'en') <> coalesce(OLD.language, 'en') THEN
+        INSERT INTO events(kind, op, people, property, note)
+        VALUES ('user_settings', 'update', ARRAY[NEW.user_id], 'default_language', to_json(coalesce(NEW.language, 'en'))::text);
+    END IF;
     RETURN NEW;
 END;
 $$;
 CREATE TRIGGER tell_language BEFORE UPDATE OF language ON users FOR EACH ROW
-    WHEN (coalesce(NEW.language, 'en') <> coalesce(OLD.language, 'en')) EXECUTE FUNCTION tell_language();
+    WHEN (NEW.language IS DISTINCT FROM OLD.language) EXECUTE FUNCTION tell_language();

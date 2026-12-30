@@ -70,6 +70,26 @@ func TestMutedPeople(t *testing.T) {
 	mei.zulip(400, "DELETE", path, "")
 	last := ada.say(ch, "Plan", "last")
 	equal(t, "unmuted", mei.find(unread), last)
+
+	// Two who mute each other, one of them away for a while.
+	mei.zulip(200, "POST", path, "")
+	ada.zulip(200, "POST", "/users/me/muted_users/"+s.mei, "")
+	missed := noam.say(ch, "Plan", "for later")
+	s.deactivate(s.mei)
+	ada.say(ch, "Plan", "while away")
+	s.exec("UPDATE users SET active=true WHERE user_id=$1", s.mei)
+	mei = s.signIn("mei@example.com")
+	equal(t, "what was unread before", mei.find(unread), missed)
+	mei.say(ch, "Plan", "back")
+	equal(t, "the other", ada.find(unread), missed)
+}
+
+// Choosing the language that someone has anyway is a choice too.
+func TestLanguageIsAChoice(t *testing.T) {
+	s, ada, _, _, _ := newPeopleSite(t)
+	s.exec("UPDATE users SET language='en' WHERE user_id=$1", s.mei)
+	ada.zulip(200, "PATCH", "/settings", form("target_users", `{"user_ids":[`+s.mei+`],"skip_if_already_edited":true}`, "default_language", "de"))
+	equal(t, "language", s.one("SELECT language FROM users WHERE user_id=$1", s.mei), "en")
 }
 
 func TestFollowPolicies(t *testing.T) {

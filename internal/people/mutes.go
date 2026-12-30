@@ -62,8 +62,7 @@ func (s *Service) mute(c *zulipapi.Call) (any, error) {
 			if tag.RowsAffected() == 0 {
 				return zulipapi.Fail("User already muted")
 			}
-			if _, err = tx.Exec(ctx, `SELECT mark_read($1,ARRAY(SELECT message_id FROM unread_messages($1,0,NULL)
-JOIN messages USING(message_id) WHERE sender_id=$2))`, u.ID, id); err != nil {
+			if _, err = tx.Exec(ctx, "SELECT mark_sender_read($1,$2)", u.ID, id); err != nil {
 				return err
 			}
 		} else {
