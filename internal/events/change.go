@@ -13,7 +13,7 @@ type Change struct {
 	Kind, Op, Property string
 	Object             int64   // the channel or folder
 	Note               string  // what nobody can read any more
-	About              []int64 // who came or went. Nil is everyone who is there now
+	About              []int64 // who came or went, or an order. Nil is everyone who is there now
 	Everyone           bool    // it isn't only for certain people
 }
 

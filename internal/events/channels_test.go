@@ -97,6 +97,84 @@ func begin(t *testing.T, n *node, db *pgxpool.Pool, who person, archived bool) *
 	return p
 }
 
+// Changes that random ones rarely meet.
+func TestChannelChanges(t *testing.T) {
+	db := storetest.New(t)
+	n := serve(t, db)
+	ada, mei, zoe := add(t, db, "ada", auth.Owner), add(t, db, "mei", auth.Member), add(t, db, "zoe", auth.Member)
+	did := func(status int, answer object) object {
+		t.Helper()
+		if status != 200 {
+			t.Fatal(answer)
+		}
+		return answer
+	}
+	id := number(did(ada.call(t, n, "POST", "channels/create", object{"name": "Tea", "subscribers": []int64{ada.id},
+		"can_send_message_group": object{"direct_members": []int64{ada.id, zoe.id}, "direct_subgroups": []int64{}}}))["id"])
+
+	t.Run("folders in another order, and then a new one", func(t *testing.T) {
+		first := number(did(ada.call(t, n, "POST", "channel_folders/create", object{"name": "One"}))["channel_folder_id"])
+		second := number(did(ada.call(t, n, "POST", "channel_folders/create", object{"name": "Two"}))["channel_folder_id"])
+		p := begin(t, n, db, mei, true)
+		did(ada.call(t, n, "PATCH", "channel_folders", object{"order": []int64{second, first}}))
+		did(ada.call(t, n, "POST", "channel_folders/create", object{"name": "Three"}))
+		settled(t, db)
+		p.same(t, n, nil)
+	})
+	t.Run("a name and someone in a setting at once", func(t *testing.T) {
+		p := begin(t, n, db, mei, true)
+		tx, err := db.Begin(t.Context())
+		if err != nil {
+			t.Fatal(err)
+		}
+		for sql, arg := range map[string]int64{"UPDATE channels SET name = 'Coffee' WHERE channel_id = $1": id, "UPDATE users SET active = false WHERE user_id = $1": zoe.id} {
+			if _, err := tx.Exec(t.Context(), sql, arg); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := tx.Commit(t.Context()); err != nil {
+			t.Fatal(err)
+		}
+		settled(t, db)
+		p.same(t, n, nil)
+	})
+	t.Run("an account that comes back", func(t *testing.T) {
+		exec(t, db, "UPDATE users SET active = true WHERE user_id = $1", zoe.id)
+		exec(t, db, "INSERT INTO event_queues (name, user_id, options, started, place, known, lifetime) VALUES ('hers', $1, '{}', 0, 0, '{}', '1 hour')", zoe.id)
+		exec(t, db, "UPDATE users SET active = false WHERE user_id = $1", zoe.id)
+		equal(t, "queues", ids(t, db, "SELECT count(*) FROM event_queues WHERE user_id = $1", zoe.id), []int64{0})
+	})
+	t.Run("two changes of one row", func(t *testing.T) {
+		tx, err := db.Begin(t.Context())
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer func() { _ = tx.Rollback(t.Context()) }()
+		if _, err := tx.Exec(t.Context(), "SELECT pg_advisory_xact_lock(hashtext('account administration'))"); err != nil {
+			t.Fatal(err)
+		}
+		other := make(chan error, 1)
+		go func() {
+			_, err := db.Exec(t.Context(), "UPDATE channels SET description = 'second' WHERE channel_id = $1", id)
+			other <- err
+		}()
+		for end := time.Now().Add(10 * time.Second); ids(t, db, "SELECT count(*) FROM pg_stat_activity WHERE datname = current_database() AND wait_event = 'advisory'")[0] == 0; time.Sleep(5 * time.Millisecond) {
+			if time.Now().After(end) {
+				t.Fatal("the other one doesn't wait")
+			}
+		}
+		if _, err := tx.Exec(t.Context(), "UPDATE channels SET description = 'first' WHERE channel_id = $1", id); err != nil {
+			t.Fatal(err)
+		}
+		if err := tx.Commit(t.Context()); err != nil {
+			t.Fatal(err)
+		}
+		if err := <-other; err != nil {
+			t.Fatal(err)
+		}
+	})
+}
+
 func numbers(list any) []int64 {
 	all := []int64{}
 	for _, one := range list.([]any) {
@@ -139,7 +217,9 @@ func (p *program) folder(one object) {
 	one = maps.Clone(one)
 	delete(one, "order")
 	p.folders[id] = one
-	p.order = append(p.order, id)
+	if !slices.Contains(p.order, id) {
+		p.order = append(p.order, id)
+	}
 }
 
 // hear takes one event. It complains about whatever a program can't use.

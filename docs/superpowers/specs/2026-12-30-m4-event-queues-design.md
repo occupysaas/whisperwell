@@ -77,6 +77,7 @@ Each server has one connection that listens (`LISTEN`), and it also reads the lo
 **How long:**
 
 - A queue ends after 10 minutes without a request, or what was asked for: up to 7 days, and 12 hours for `mobile`. Servers write once a minute, together, which queues were used or have a request waiting. A queue ends two minutes later than promised, so it never ends too early because of that.
+- Turning off an account ends its queues.
 - A person has at most 200 queues. If there are more, those that were unused for the longest time end.
 - An event stays while a queue needs it, and at least for 15 minutes. `register` may take one minute, so it can't lose an event to the clean-up.
 - After 7 days, or if there are more than 5 million, the oldest go in any case. A queue that needed one of them has ended: the program gets `BAD_EVENT_QUEUE_ID` and registers again, as after a long break. So a program that never confirms anything can't fill the disk. A new queue whose events are gone already has ended in the same way.
@@ -217,4 +218,4 @@ With 5,000 people, 1,000 channels and a busy computer, a change of one channel o
 
 ## Review
 
-Codex reviewed it twice. In the first version it found 16 problems. 14 changed the design, most of all the numbers, `register`, content and access. Two are answered here instead: numbers of another queue (above, at the numbers), and queues made by `GET /events`, which Zulip doesn't document. In the second it found five smaller ones, and all are changed. In the details for channels it found six, among them two ways to see something of a private channel, and all are changed.
+Codex reviewed it twice. In the first version it found 16 problems. 14 changed the design, most of all the numbers, `register`, content and access. Two are answered here instead: numbers of another queue (above, at the numbers), and queues made by `GET /events`, which Zulip doesn't document. In the second it found five smaller ones, and all are changed. In the details for channels it found six, among them two ways to see something of a private channel, and all are changed. Of the code for channels it found six problems. Five are changed. The sixth isn't one: Zulip sends `null` for unset settings when somebody joins, also to older programs.

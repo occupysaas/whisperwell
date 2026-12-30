@@ -251,12 +251,7 @@ func readSubscription(ctx context.Context, tx pgx.Tx, to *events.Reader, c event
 
 func readFolder(ctx context.Context, tx pgx.Tx, _ *events.Reader, c events.Change) ([]map[string]any, error) {
 	if c.Op == "reorder" {
-		rows, err := tx.Query(ctx, "SELECT folder_id FROM channel_folders ORDER BY place, folder_id")
-		if err != nil {
-			return nil, err
-		}
-		order, err := pgx.CollectRows(rows, pgx.RowTo[int64])
-		return []map[string]any{{"op": "reorder", "order": order}}, err
+		return []map[string]any{{"op": "reorder", "order": c.About}}, nil
 	}
 	all, err := foldersIn(ctx, tx, true, &c.Object)
 	if err != nil || len(all) == 0 {

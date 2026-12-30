@@ -10,7 +10,7 @@ ALTER TABLE events
     ADD COLUMN object_id bigint,   -- the channel or folder
     ADD COLUMN property  text,     -- what changed
     ADD COLUMN note      text,     -- what nobody can read later, such as an old name
-    ADD COLUMN about     bigint[], -- who came or went
+    ADD COLUMN about     bigint[], -- who came or went, or the folders in their new order
     ADD COLUMN archived  boolean NOT NULL DEFAULT false, -- the channel was, then
     ADD COLUMN skipped   bigint[]; -- who doesn't get it, although public says so
 COMMENT ON COLUMN events.public IS 'For a message: it came to a channel that was public. For others: everyone gets it who isn''t in skipped, which has the guests of that moment who don''t.';
@@ -104,6 +104,21 @@ CREATE FUNCTION opened_by(wanted bigint) RETURNS bigint[] LANGUAGE sql STABLE AS
         OR can_subscribe_group IN (SELECT id FROM around) OR can_administer_channel_group IN (SELECT id FROM around))
 $$;
 
+-- The lock comes before those on the rows, and before anyone looks at what is
+-- concerned. Otherwise two changes could wait for each other, or miss each other.
+CREATE FUNCTION lock_changes() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+    PERFORM pg_advisory_xact_lock(hashtext('account administration'));
+    RETURN NULL;
+END;
+$$;
+CREATE TRIGGER a_lock BEFORE INSERT OR UPDATE ON channels FOR EACH STATEMENT EXECUTE FUNCTION lock_changes();
+CREATE TRIGGER a_lock BEFORE INSERT OR DELETE OR UPDATE OF active ON subscriptions FOR EACH STATEMENT EXECUTE FUNCTION lock_changes();
+CREATE TRIGGER a_lock BEFORE UPDATE OF role, active ON users FOR EACH STATEMENT EXECUTE FUNCTION lock_changes();
+CREATE TRIGGER a_lock BEFORE UPDATE OF deactivated ON groups FOR EACH STATEMENT EXECUTE FUNCTION lock_changes();
+CREATE TRIGGER a_lock BEFORE INSERT OR DELETE ON group_members FOR EACH STATEMENT EXECUTE FUNCTION lock_changes();
+CREATE TRIGGER a_lock BEFORE INSERT OR DELETE ON group_groups FOR EACH STATEMENT EXECUTE FUNCTION lock_changes();
+
 CREATE FUNCTION watch_channel() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
     PERFORM start_watch();
@@ -138,6 +153,11 @@ BEGIN
     PERFORM start_watch();
     INSERT INTO watched_people VALUES (OLD.user_id, OLD.role = 600, OLD.active) ON CONFLICT DO NOTHING;
     PERFORM note_pairs(ARRAY[OLD.user_id], ARRAY(SELECT channel_id FROM channels));
+    IF NOT NEW.active THEN
+        -- If they come back, their programs begin again. They may not hear what was in between.
+        WITH theirs AS (SELECT name FROM event_queues WHERE user_id = OLD.user_id ORDER BY name FOR UPDATE)
+        DELETE FROM event_queues q USING theirs WHERE q.name = theirs.name;
+    END IF;
     RETURN NEW;
 END;
 $$;
@@ -228,7 +248,7 @@ BEGIN
                 WHERE post_policy((w.before->>'can_send_message_group')::bigint) <> post_policy(c.can_send_message_group)
             UNION ALL SELECT 0, 'is_archived', c.archived::text WHERE (w.before->>'archived')::boolean <> c.archived
         ) d WHERE w.before IS NOT NULL
-        UNION SELECT channel_id, 7, property, NULL FROM named WHERE channel_id NOT IN (SELECT channel_id FROM watched_channels)
+        UNION SELECT channel_id, 7, property, NULL FROM named WHERE channel_id NOT IN (SELECT channel_id FROM new)
     ), found AS (
         SELECT 1 AS n, 0 AS m, 'stream' AS kind, 'create' AS op, a.channel_id, NULL AS property, 'new' AS note, NULL::bigint[] AS about, a.public, a.people, NULL::bigint[] AS skipped
         FROM audience a JOIN new USING (channel_id)
@@ -302,7 +322,9 @@ CREATE TRIGGER tell AFTER INSERT OR UPDATE ON channel_folders FOR EACH ROW EXECU
 CREATE FUNCTION tell_folder_order() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
     IF EXISTS (SELECT FROM now_so n JOIN so_before b USING (folder_id) WHERE n.place <> b.place) THEN
-        INSERT INTO events (kind, op, public, people) VALUES ('channel_folder', 'reorder', true, ARRAY(SELECT user_id FROM users WHERE active AND role = 600));
+        -- As it is now: a later one may have folders that programs don't know yet.
+        INSERT INTO events (kind, op, about, public, people) VALUES ('channel_folder', 'reorder', ARRAY(SELECT folder_id FROM channel_folders ORDER BY place, folder_id), true,
+            ARRAY(SELECT user_id FROM users WHERE active AND role = 600));
     END IF;
     RETURN NULL;
 END;

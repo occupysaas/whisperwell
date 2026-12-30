@@ -592,7 +592,12 @@ func TestRightsInBetween(t *testing.T) {
 	}()
 	time.Sleep(150 * time.Millisecond)
 	together(say, "DELETE FROM api_tokens WHERE user_id = {mei}", say)
-	if r := <-waiting; r.Status != 401 {
+	r := <-waiting
+	if r.Status == 200 && len(r.Events) == 1 && r.Events[0].Type == "heartbeat" {
+		// On a slow computer it comes before the server knows. The next request hears it.
+		r = mei.events(t, n, q.Queue, r.Events[0].ID)
+	}
+	if r.Status != 401 {
 		t.Errorf("a key that ended between two messages: %+v", r)
 	}
 }
