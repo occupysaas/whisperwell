@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"log/slog"
+	"net/http"
 	"slices"
 	"strings"
 	"time"
@@ -173,32 +174,13 @@ func setAdministrator(ctx context.Context, tx pgx.Tx, id int64, admin bool) erro
 	return err
 }
 
+var errNotManaged = httpapi.Fail(http.StatusForbidden, "Only someone who manages a group can connect it to a provider, or change that.")
+
 // mapGroups saves the parts of the settings about groups that were sent.
 // The caller holds lockAdministration.
-func (o *openID) mapGroups(ctx context.Context, tx pgx.Tx, in api.SignInChange) error {
-	if in.Groups != nil {
-		ids := []int64{}
-		for _, m := range *in.Groups {
-			ids = append(ids, m.GroupId)
-		}
-		// Wait for changes by hand to these groups. Later ones are refused.
-		found, err := tx.Exec(ctx, "SELECT FROM groups WHERE group_id = ANY($1) AND built_in IS NULL ORDER BY group_id FOR UPDATE", ids)
-		if err != nil {
-			return err
-		}
-		slices.Sort(ids)
-		if int(found.RowsAffected()) != len(slices.Compact(ids)) {
-			return httpapi.Invalid(map[string]string{"groups": "Choose groups that exist and aren't built in."})
-		}
-		if _, err := tx.Exec(ctx, "DELETE FROM provider_groups"); err != nil {
-			return err
-		}
-		for _, m := range *in.Groups {
-			if _, err := tx.Exec(ctx, `INSERT INTO provider_groups (provider_group, group_id)
-				SELECT $1::text, group_id FROM groups WHERE group_id = $2 ON CONFLICT DO NOTHING`, m.ProviderGroup, m.GroupId); err != nil {
-				return err
-			}
-		}
+func (o *openID) mapGroups(ctx context.Context, tx pgx.Tx, u User, in api.SignInChange) error {
+	if err := connectGroups(ctx, tx, u, in); err != nil {
+		return err
 	}
 	if in.AdministratorGroups != nil {
 		admins := append([]string{}, *in.AdministratorGroups...)
@@ -213,15 +195,70 @@ func (o *openID) mapGroups(ctx context.Context, tx pgx.Tx, in api.SignInChange) 
 			}
 		}
 	}
-	if in.GroupsProvider != nil {
-		if _, err := tx.Exec(ctx, "UPDATE sign_in_settings SET groups_provider = $1", *in.GroupsProvider); err != nil {
-			return err
-		}
-	}
 	// Sessions that began before must not outlast the ones that begin now.
 	_, err := tx.Exec(ctx, `UPDATE sessions SET expires_at = least(expires_at, $1) WHERE issuer IS NOT NULL
 		AND (EXISTS (SELECT FROM provider_groups) OR EXISTS (SELECT FROM sign_in_settings WHERE administrator_groups <> '{}'))`,
 		time.Now().Add(groupSessionLife))
+	return err
+}
+
+// connectGroups saves which groups a provider manages, and which provider. Whoever
+// changes that for a group could get into it that way, so they have to manage it.
+func connectGroups(ctx context.Context, tx pgx.Tx, u User, in api.SignInChange) error {
+	names, ids := []string{}, []int64{}
+	if in.Groups != nil {
+		for _, m := range *in.Groups {
+			names, ids = append(names, m.ProviderGroup), append(ids, m.GroupId)
+		}
+	}
+	// The groups whose connection changes, and those among them that are connected
+	// only now, also because another provider decides.
+	var changed, begun []int64
+	err := tx.QueryRow(ctx, `WITH wanted AS (
+			SELECT * FROM unnest($1::text[], $2::bigint[]) AS w(provider_group, group_id) WHERE $3
+			UNION SELECT provider_group, group_id FROM provider_groups WHERE NOT $3
+		), other AS (SELECT groups_provider <> coalesce($4, groups_provider) AS provider FROM sign_in_settings)
+		SELECT ARRAY(SELECT DISTINCT group_id FROM (SELECT *, true AS found FROM wanted) w
+				FULL JOIN (SELECT *, true AS found FROM provider_groups) p USING (provider_group, group_id)
+				WHERE w.found IS NULL OR p.found IS NULL OR (SELECT provider FROM other)),
+			ARRAY(SELECT DISTINCT group_id FROM wanted WHERE (SELECT provider FROM other)
+				OR group_id NOT IN (SELECT group_id FROM provider_groups))`,
+		names, ids, in.Groups != nil, in.GroupsProvider).Scan(&changed, &begun)
+	if err != nil {
+		return err
+	}
+	var usable, managed bool
+	err = tx.QueryRow(ctx, `SELECT
+		NOT EXISTS (SELECT FROM unnest($1::bigint[]) AS i(id) WHERE NOT EXISTS (SELECT FROM groups g WHERE g.group_id = id AND g.name IS NOT NULL
+			AND NOT g.system AND NOT g.deactivated AND NOT EXISTS (SELECT FROM group_groups s WHERE s.group_id = id))),
+		NOT EXISTS (SELECT FROM unnest($2::bigint[]) AS i(id) WHERE NOT manages_group($3, id))`, begun, changed, u.ID).Scan(&usable, &managed)
+	if err != nil {
+		return err
+	}
+	if !usable {
+		return httpapi.Invalid(map[string]string{"groups": "Choose active groups that exist, aren't built in and have no groups inside."})
+	}
+	if !managed {
+		return errNotManaged
+	}
+	// Someone whom the provider doesn't know would stay in the group forever. The
+	// others come back when they next sign in.
+	if _, err := tx.Exec(ctx, "DELETE FROM group_members WHERE group_id = ANY($1)", begun); err != nil {
+		return err
+	}
+	if in.Groups != nil {
+		if _, err := tx.Exec(ctx, `DELETE FROM provider_groups WHERE (provider_group, group_id) NOT IN
+			(SELECT * FROM unnest($1::text[], $2::bigint[]))`, names, ids); err != nil {
+			return err
+		}
+		if _, err := tx.Exec(ctx, `INSERT INTO provider_groups (provider_group, group_id)
+			SELECT * FROM unnest($1::text[], $2::bigint[]) ON CONFLICT DO NOTHING`, names, ids); err != nil {
+			return err
+		}
+	}
+	if in.GroupsProvider != nil {
+		_, err = tx.Exec(ctx, "UPDATE sign_in_settings SET groups_provider = $1", *in.GroupsProvider)
+	}
 	return err
 }
 

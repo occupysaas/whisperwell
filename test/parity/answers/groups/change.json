@@ -1,0 +1,759 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/user_groups/create as Mei",
+      "values": {
+        "description": "About Crew",
+        "members": "[{{Mei}}]",
+        "name": "Crew"
+      },
+      "status": 200,
+      "body": {
+        "group_id": "group Crew",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/create as Noam",
+      "values": {
+        "description": "About Pilots",
+        "members": "[{{Noam}}]",
+        "name": "Pilots"
+      },
+      "status": 200,
+      "body": {
+        "group_id": "group Pilots",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/user_groups/{Crew} as Mei",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "No new data supplied",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/user_groups/{Crew} as Noam",
+      "values": {
+        "description": "By Noam",
+        "name": "Crew of Noam"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Insufficient permission",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/user_groups/{Crew} as Ines",
+      "values": {
+        "description": "By Ines",
+        "name": "Crew of Ines"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Insufficient permission",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/user_groups/{Crew} as Gus",
+      "values": {
+        "description": "By Gus",
+        "name": "Crew of Gus"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Not allowed for guest users",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/user_groups/{Crew} as Ada",
+      "values": {
+        "description": "By Ada",
+        "name": "Crew of Ada"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/user_groups/{Crew} as Mei",
+      "values": {
+        "description": "By Mei",
+        "name": "Crew of Mei"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/user_groups/{Crew} as Mei",
+      "values": {
+        "name": "Pilots"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "User group 'Pilots' already exists.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/user_groups/{Crew} as Mei",
+      "values": {
+        "name": ""
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "User group name can't be empty!",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/user_groups/{Crew} as Mei",
+      "values": {
+        "name": "role:x"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "User group name cannot start with 'role:'.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/user_groups/{Crew} as Mei",
+      "values": {
+        "name": "Crew of Mei"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/user_groups/{Crew} as Mei",
+      "values": {
+        "can_join_group": "{\"new\": {{role:members}}}"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/user_groups/{Crew} as Mei",
+      "values": {
+        "can_join_group": "{\"new\": {{Pilots}}, \"old\": {{role:nobody}}}"
+      },
+      "status": 400,
+      "body": {
+        "code": "EXPECTATION_MISMATCH",
+        "field_name": "old",
+        "msg": "'old' value does not match the expected value.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/user_groups/{Crew} as Mei",
+      "values": {
+        "can_join_group": "{\"new\": {{Pilots}}, \"old\": {{role:members}}}"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/user_groups/{Crew} as Mei",
+      "values": {
+        "can_join_group": "{\"new\": {\"direct_members\": [{{Noam}}], \"direct_subgroups\": [{{Pilots}}]}, \"old\": {\"direct_members\": [], \"direct_subgroups\": [{{Pilots}}]}}"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/user_groups/{Crew} as Mei",
+      "values": {
+        "can_join_group": "{\"new\": {\"direct_members\": [{{Mei}}, {{Gus}}], \"direct_subgroups\": []}, \"old\": {\"direct_members\": [{{Noam}}], \"direct_subgroups\": [{{Pilots}}]}}"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/user_groups/{Crew} as Mei",
+      "values": {
+        "can_join_group": "{\"new\": {{role:internet}}}"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "'can_join_group' setting cannot be set to 'role:internet' group.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/user_groups/{Crew} as Mei",
+      "values": {
+        "can_leave_group": "{\"new\": {{role:everyone}}}"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/user_groups/{Crew} as Mei",
+      "values": {
+        "can_add_members_group": "{\"new\": 999999999}",
+        "description": "Not kept"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid user group",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/user_groups as Mei",
+      "values": {
+        "include_deactivated_groups": "true"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "user_groups": [
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Nobody",
+            "direct_subgroup_ids": [],
+            "id": "group role:nobody",
+            "is_system_group": true,
+            "members": [],
+            "name": "role:nobody"
+          },
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Owners of this organization",
+            "direct_subgroup_ids": [],
+            "id": "group role:owners",
+            "is_system_group": true,
+            "members": [
+              "person Ada"
+            ],
+            "name": "role:owners"
+          },
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Administrators of this organization, including owners",
+            "direct_subgroup_ids": [
+              "group role:owners"
+            ],
+            "id": "group role:administrators",
+            "is_system_group": true,
+            "members": [
+              "person Ines"
+            ],
+            "name": "role:administrators"
+          },
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Moderators of this organization, including administrators",
+            "direct_subgroup_ids": [
+              "group role:administrators"
+            ],
+            "id": "group role:moderators",
+            "is_system_group": true,
+            "members": [],
+            "name": "role:moderators"
+          },
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Members of this organization, not including new accounts and guests",
+            "direct_subgroup_ids": [
+              "group role:moderators"
+            ],
+            "id": "group role:fullmembers",
+            "is_system_group": true,
+            "members": [
+              "person Mei",
+              "person Noam"
+            ],
+            "name": "role:fullmembers"
+          },
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Members of this organization, not including guests",
+            "direct_subgroup_ids": [
+              "group role:fullmembers"
+            ],
+            "id": "group role:members",
+            "is_system_group": true,
+            "members": [
+              "person Mei",
+              "person Noam"
+            ],
+            "name": "role:members"
+          },
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Everyone in this organization, including guests",
+            "direct_subgroup_ids": [
+              "group role:members"
+            ],
+            "id": "group role:everyone",
+            "is_system_group": true,
+            "members": [
+              "person Gus"
+            ],
+            "name": "role:everyone"
+          },
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Everyone on the Internet",
+            "direct_subgroup_ids": [
+              "group role:everyone"
+            ],
+            "id": "group role:internet",
+            "is_system_group": true,
+            "members": [],
+            "name": "role:internet"
+          },
+          {
+            "can_add_members_group": {
+              "direct_members": [
+                "person Mei"
+              ],
+              "direct_subgroups": []
+            },
+            "can_join_group": {
+              "direct_members": [
+                "person Gus",
+                "person Mei"
+              ],
+              "direct_subgroups": []
+            },
+            "can_leave_group": "group role:everyone",
+            "can_manage_group": {
+              "direct_members": [
+                "person Mei"
+              ],
+              "direct_subgroups": []
+            },
+            "can_mention_group": "group role:everyone",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": "person Mei",
+            "date_created": "time",
+            "deactivated": false,
+            "description": "By Mei",
+            "direct_subgroup_ids": [],
+            "id": "group Crew",
+            "is_system_group": false,
+            "members": [
+              "person Mei"
+            ],
+            "name": "Crew of Mei"
+          },
+          {
+            "can_add_members_group": {
+              "direct_members": [
+                "person Noam"
+              ],
+              "direct_subgroups": []
+            },
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:everyone",
+            "can_manage_group": {
+              "direct_members": [
+                "person Noam"
+              ],
+              "direct_subgroups": []
+            },
+            "can_mention_group": "group role:everyone",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": "person Noam",
+            "date_created": "time",
+            "deactivated": false,
+            "description": "About Pilots",
+            "direct_subgroup_ids": [],
+            "id": "group Pilots",
+            "is_system_group": false,
+            "members": [
+              "person Noam"
+            ],
+            "name": "Pilots"
+          }
+        ]
+      }
+    },
+    {
+      "request": "PATCH /api/v1/user_groups/{Crew} as Mei",
+      "values": {
+        "can_manage_group": "{\"new\": {{Pilots}}}"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/user_groups/{Crew} as Mei",
+      "values": {
+        "description": "Mine"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Insufficient permission",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/user_groups/{Crew} as Noam",
+      "values": {
+        "description": "Now mine"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/user_groups/999999999 as Ada",
+      "values": {
+        "name": "x"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid user group",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/user_groups as Mei",
+      "values": {
+        "include_deactivated_groups": "true"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "user_groups": [
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Nobody",
+            "direct_subgroup_ids": [],
+            "id": "group role:nobody",
+            "is_system_group": true,
+            "members": [],
+            "name": "role:nobody"
+          },
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Owners of this organization",
+            "direct_subgroup_ids": [],
+            "id": "group role:owners",
+            "is_system_group": true,
+            "members": [
+              "person Ada"
+            ],
+            "name": "role:owners"
+          },
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Administrators of this organization, including owners",
+            "direct_subgroup_ids": [
+              "group role:owners"
+            ],
+            "id": "group role:administrators",
+            "is_system_group": true,
+            "members": [
+              "person Ines"
+            ],
+            "name": "role:administrators"
+          },
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Moderators of this organization, including administrators",
+            "direct_subgroup_ids": [
+              "group role:administrators"
+            ],
+            "id": "group role:moderators",
+            "is_system_group": true,
+            "members": [],
+            "name": "role:moderators"
+          },
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Members of this organization, not including new accounts and guests",
+            "direct_subgroup_ids": [
+              "group role:moderators"
+            ],
+            "id": "group role:fullmembers",
+            "is_system_group": true,
+            "members": [
+              "person Mei",
+              "person Noam"
+            ],
+            "name": "role:fullmembers"
+          },
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Members of this organization, not including guests",
+            "direct_subgroup_ids": [
+              "group role:fullmembers"
+            ],
+            "id": "group role:members",
+            "is_system_group": true,
+            "members": [
+              "person Mei",
+              "person Noam"
+            ],
+            "name": "role:members"
+          },
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Everyone in this organization, including guests",
+            "direct_subgroup_ids": [
+              "group role:members"
+            ],
+            "id": "group role:everyone",
+            "is_system_group": true,
+            "members": [
+              "person Gus"
+            ],
+            "name": "role:everyone"
+          },
+          {
+            "can_add_members_group": "group role:nobody",
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:nobody",
+            "can_manage_group": "group role:nobody",
+            "can_mention_group": "group role:nobody",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": null,
+            "deactivated": false,
+            "description": "Everyone on the Internet",
+            "direct_subgroup_ids": [
+              "group role:everyone"
+            ],
+            "id": "group role:internet",
+            "is_system_group": true,
+            "members": [],
+            "name": "role:internet"
+          },
+          {
+            "can_add_members_group": {
+              "direct_members": [
+                "person Mei"
+              ],
+              "direct_subgroups": []
+            },
+            "can_join_group": {
+              "direct_members": [
+                "person Gus",
+                "person Mei"
+              ],
+              "direct_subgroups": []
+            },
+            "can_leave_group": "group role:everyone",
+            "can_manage_group": "group Pilots",
+            "can_mention_group": "group role:everyone",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": "person Mei",
+            "date_created": "time",
+            "deactivated": false,
+            "description": "Now mine",
+            "direct_subgroup_ids": [],
+            "id": "group Crew",
+            "is_system_group": false,
+            "members": [
+              "person Mei"
+            ],
+            "name": "Crew of Mei"
+          },
+          {
+            "can_add_members_group": {
+              "direct_members": [
+                "person Noam"
+              ],
+              "direct_subgroups": []
+            },
+            "can_join_group": "group role:nobody",
+            "can_leave_group": "group role:everyone",
+            "can_manage_group": {
+              "direct_members": [
+                "person Noam"
+              ],
+              "direct_subgroups": []
+            },
+            "can_mention_group": "group role:everyone",
+            "can_remove_members_group": "group role:nobody",
+            "creator_id": "person Noam",
+            "date_created": "time",
+            "deactivated": false,
+            "description": "About Pilots",
+            "direct_subgroup_ids": [],
+            "id": "group Pilots",
+            "is_system_group": false,
+            "members": [
+              "person Noam"
+            ],
+            "name": "Pilots"
+          }
+        ]
+      }
+    }
+  ]
+}

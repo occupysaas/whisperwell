@@ -63,3 +63,14 @@ Not asked:
 | Creating an account needs a permission that only the server gives. Ines has it | differs on purpose in 2 places | `test_users.py: AdminCreateUserTest` |
 | Who may deactivate whom, and what is left of them | same | `test_users.py: ActivateTest` |
 | Anyone can end their own account, except the last owner | same | `test_users.py: ActivateTest`, `test_users.py: DeactivateActionsTest` |
+
+## Groups
+
+| Case | State | From |
+|---|---|---|
+| The groups that follow from the roles, and who is in them | same | `test_user_groups.py: UserGroupAPITestCase.test_user_group_get`, `test_user_groups.py: UserGroupAPITestCase.test_editing_system_user_groups`, `test_user_groups.py: UserGroupAPITestCase.test_get_user_group_members` |
+| Who may make a group, and what its name, people and settings can be | same | `test_user_groups.py: UserGroupAPITestCase.test_user_group_create`, `test_user_groups.py: UserGroupAPITestCase.test_creating_groups_with_subgroups`, `test_user_groups.py: UserGroupAPITestCase.test_set_group_settings_during_user_group_creation` |
+| Name, description and settings, by someone who manages the group and others | same | `test_user_groups.py: UserGroupAPITestCase.test_user_group_update`, `test_user_groups.py: UserGroupAPITestCase.test_update_user_group_permission_settings`, `test_user_groups.py: UserGroupAPITestCase.test_update_can_mention_group_setting_with_previous_value_passed`, `test_user_groups.py: UserGroupAPITestCase.test_user_group_update_to_already_existing_name` |
+| Adding, removing, joining and leaving, by each setting | same | `test_user_groups.py: UserGroupAPITestCase.test_update_members_of_user_group`, `test_user_groups.py: UserGroupAPITestCase.test_adding_yourself_to_group`, `test_user_groups.py: UserGroupAPITestCase.test_leaving_a_group` |
+| Putting groups inside others, never in a circle, and who is then in which | same | `test_user_groups.py: UserGroupAPITestCase.test_updating_subgroups_of_user_group`, `test_user_groups.py: UserGroupAPITestCase.test_get_is_user_group_member_status`, `test_user_groups.py: UserGroupAPITestCase.test_get_subgroups_of_user_group`, `test_user_groups.py: UserGroupAPITestCase.test_guest_users_cannot_access_user_group_endpoints` |
+| A group that something uses stays. Others can be deactivated and come back | same | `test_user_groups.py: UserGroupAPITestCase.test_user_group_deactivation`, `test_user_groups.py: UserGroupAPITestCase.test_user_group_deactivation_with_group_used_for_settings`, `test_user_groups.py: UserGroupAPITestCase.test_user_group_reactivation` |

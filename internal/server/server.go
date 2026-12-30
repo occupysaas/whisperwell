@@ -116,6 +116,7 @@ func New(c Config) (http.Handler, error) {
 func registerZulip(a *zulipapi.API, everyone *people.Service, version string) {
 	a.ServerSettings(version)
 	everyone.Users(a)
+	everyone.Groups(a)
 }
 
 // webApp serves the built files. Any other path gets index.html, because the
