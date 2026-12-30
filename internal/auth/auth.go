@@ -1,0 +1,184 @@
+// Package auth knows who is making a request: people signed in through the web
+// app, and API clients with an email address and an API token.
+package auth
+
+import (
+	"context"
+	"crypto/rand"
+	"crypto/sha256"
+	"errors"
+	"net/http"
+	netmail "net/mail"
+	"net/netip"
+	"strings"
+	"time"
+	"unicode/utf8"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
+	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/occupysaas/whisperwell/internal/api"
+	"github.com/occupysaas/whisperwell/internal/audit"
+	"github.com/occupysaas/whisperwell/internal/httpapi"
+	"github.com/occupysaas/whisperwell/internal/mail"
+)
+
+const (
+	cookieName  = "whisperwell_session"
+	sessionLife = 30 * 24 * time.Hour
+	tokenPrefix = "whisperwell_"
+
+	minPassword = 12
+	maxPassword = 128
+)
+
+// User is a person with an account.
+type User struct {
+	ID            int64
+	Email         string
+	DisplayName   string
+	Administrator bool
+	Active        bool
+	TimeZone      string
+}
+
+// API returns u in the API's format. The email address and the time zone are
+// only for u and for administrators.
+func (u User) API(viewer User) api.User {
+	out := api.User{UserId: u.ID, DisplayName: u.DisplayName, Active: u.Active}
+	if u.ID == viewer.ID || viewer.Administrator {
+		out.EmailAddress, out.TimeZone = &u.Email, &u.TimeZone
+	}
+	return out
+}
+
+// Service signs people in and checks requests.
+type Service struct {
+	DB *pgxpool.Pool
+	// Origin is the site's address as the client sees it, without a final slash.
+	Origin func(*http.Request) string
+	// Mail is nil if email isn't set up.
+	Mail *mail.Sender
+	// Proxies are the networks of proxies that say where a request comes from.
+	Proxies []netip.Prefix
+	// openID is set by OIDCRoutes.
+	openID *openID
+	// waiting and sending have a place for each email about a forgotten password.
+	waiting, sending chan struct{}
+}
+
+var errSignIn = httpapi.Fail(http.StatusUnauthorized, "Sign in, or send an email address and API token that work.")
+
+// Require passes the signed-in user to h, and answers 401 if there is none.
+func (s *Service) Require(h func(http.ResponseWriter, *http.Request, User) error) http.HandlerFunc {
+	return httpapi.Handle(func(w http.ResponseWriter, r *http.Request) error {
+		user, ok, err := s.user(r)
+		if err != nil {
+			return err
+		}
+		if !ok {
+			if r.Header.Get("Authorization") != "" {
+				return s.wrongSecret(w, r, errSignIn)
+			}
+			return errSignIn
+		}
+		return h(w, r, user)
+	})
+}
+
+// user finds who sent r. A request with an Authorization header never falls
+// back to the session, so a client with a bad token finds out.
+func (s *Service) user(r *http.Request) (User, bool, error) {
+	if r.Header.Get("Authorization") != "" {
+		scheme, value, _ := strings.Cut(r.Header.Get("Authorization"), " ")
+		if strings.EqualFold(scheme, "Bearer") {
+			if strings.HasPrefix(value, tokenPrefix) {
+				return s.userByToken(r.Context(), "", value)
+			}
+		}
+		email, token, ok := r.BasicAuth()
+		if !ok || email == "" {
+			return User{}, false, nil
+		}
+		return s.userByToken(r.Context(), email, token)
+	}
+	cookie, err := r.Cookie(cookieName)
+	if err != nil {
+		return User{}, false, nil
+	}
+	return s.one(r.Context(), `SELECT `+Columns+` FROM users u JOIN sessions s USING (user_id)
+		WHERE s.token_hash = $1 AND s.expires_at > now() AND u.active`, hashSecret(cookie.Value))
+}
+
+func (s *Service) userByToken(ctx context.Context, email, token string) (User, bool, error) {
+	hash := hashSecret(token)
+	user, ok, err := s.one(ctx, `SELECT `+Columns+` FROM users u JOIN api_tokens t USING (user_id)
+		WHERE t.token_hash = $1 AND ($2 = '' OR email_matches(u.email, $2)) AND u.active`, hash, email)
+	if err != nil || !ok {
+		return user, ok, err
+	}
+	// Once a minute is exact enough, and saves a write on most requests.
+	_, err = s.DB.Exec(ctx, `UPDATE api_tokens SET last_used_at = now()
+		WHERE token_hash = $1 AND (last_used_at IS NULL OR last_used_at < now() - interval '1 minute')`, hash)
+	return user, true, err
+}
+
+// Columns are the columns of users, as u, that ScanUser reads.
+const Columns = "u.user_id, u.email::text, u.display_name, u.administrator, u.active, u.time_zone"
+
+// ScanUser reads a row of Columns.
+func ScanUser(row pgx.CollectableRow) (User, error) {
+	var u User
+	err := row.Scan(&u.ID, &u.Email, &u.DisplayName, &u.Administrator, &u.Active, &u.TimeZone)
+	return u, err
+}
+
+func (s *Service) one(ctx context.Context, sql string, args ...any) (User, bool, error) {
+	rows, err := s.DB.Query(ctx, sql, args...)
+	if err != nil {
+		return User{}, false, err
+	}
+	user, err := pgx.CollectExactlyOneRow(rows, ScanUser)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return User{}, false, nil
+	}
+	return user, err == nil, err
+}
+
+// ErrEmailTaken means that an account already has the email address.
+var ErrEmailTaken = errors.New("another account uses this email address")
+
+// AddUser creates an account and returns its ID.
+func AddUser(ctx context.Context, db *pgxpool.Pool, u User, password string) (int64, error) {
+	if a, err := netmail.ParseAddress(u.Email); err != nil || a.Address != u.Email {
+		return 0, errors.New("the email address is not valid")
+	}
+	u.DisplayName = strings.TrimSpace(u.DisplayName)
+	if u.DisplayName == "" {
+		return 0, errors.New("the name is empty")
+	}
+	if n := utf8.RuneCountInString(password); n < minPassword || n > maxPassword {
+		return 0, errors.New("the password must have at least 12 and at most 128 characters")
+	}
+	var id int64
+	err := pgx.BeginFunc(ctx, db, func(tx pgx.Tx) error {
+		if err := audit.Record(ctx, tx, 0, "cli"); err != nil {
+			return err
+		}
+		return tx.QueryRow(ctx, `INSERT INTO users (email, display_name, password_hash, administrator)
+		VALUES ($1, $2, $3, $4) RETURNING user_id`, u.Email, u.DisplayName, hashPassword(password), u.Administrator).Scan(&id)
+	})
+	var pg *pgconn.PgError
+	if errors.As(err, &pg) && pg.ConstraintName == "users_email" {
+		return 0, ErrEmailTaken
+	}
+	return id, err
+}
+
+// Secrets have 130 random bits or more, so a fast hash is enough for them.
+func hashSecret(secret string) []byte {
+	sum := sha256.Sum256([]byte(secret))
+	return sum[:]
+}
+
+func newSecret() string { return rand.Text() + rand.Text() }

@@ -1,0 +1,15 @@
+# Only what the Dockerfile needs.
+*
+!cmd/
+!internal/
+!web/
+!go.mod
+!go.sum
+!LICENSE
+!NOTICE
+!scripts/notices.sh
+web/node_modules/
+web/dist/
+web/e2e/
+web/provider/
+**/.env*

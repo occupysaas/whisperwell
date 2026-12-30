@@ -1,0 +1,42 @@
+{
+  "name": "whisperwell-web",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc --runExternalCode --noEmit",
+    "check:canary": "node scripts/check-canary.mjs",
+    "check:locales": "node scripts/check-locales.mjs",
+    "missing": "node scripts/check-locales.mjs --missing",
+    "reviewed": "node scripts/check-locales.mjs --reviewed",
+    "check:ui": "node scripts/check-ui.mjs",
+    "check:licenses": "node scripts/check-licenses.mjs",
+    "test": "vitest run && node --test scripts/*.test.mjs",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "openapi-fetch": "0.17.0",
+    "pinia": "4.1.1",
+    "vue": "3.5.48",
+    "vue-i18n": "11.6.0",
+    "vue-router": "5.7.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/node": "26.6.12",
+    "@vitejs/plugin-vue": "6.1.2",
+    "@vue/content-mapper": "4.0.0-alpha.19",
+    "happy-dom": "21.0.4",
+    "tailwindcss": "4.3.5",
+    "typescript": "7.1.2",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  }
+}

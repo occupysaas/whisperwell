@@ -1,0 +1,8 @@
+package: api
+generate:
+  models: true
+compatibility:
+  # Names don't change when another enum gets the same value.
+  always-prefix-enum-values: true
+output-options:
+  skip-prune: true
