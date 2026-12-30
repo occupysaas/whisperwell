@@ -58,3 +58,22 @@ it('sends proof and explains a refusal', async () => {
   expect(api.POST).toHaveBeenCalledWith(path, { body: { name: 'Script', current: 'wrong' } })
   expect(form.textContent).toContain('Check your current password')
 })
+
+it('deletes a key that arrives after someone cancelled', async () => {
+  root.querySelector('button')!.click()
+  await settle()
+  const form = root.querySelector('form')!
+  const field = form.querySelector('input')!
+  field.value = 'Script'
+  field.dispatchEvent(new Event('input'))
+  let answer = (_: unknown) => {}
+  vi.mocked(api.POST).mockReturnValueOnce(new Promise((resolve) => (answer = resolve)) as never)
+  vi.mocked(api.DELETE).mockResolvedValueOnce({ response: { ok: true } } as never)
+  form.dispatchEvent(new Event('submit'))
+  await settle()
+  root.querySelector<HTMLButtonElement>('dialog[open] footer button')!.click()
+  await settle()
+  answer({ data: { id: '3', name: 'Script', token: 'secret' }, response: { status: 201 } })
+  await settle()
+  expect(api.DELETE).toHaveBeenCalledWith(`${path}/{tokenId}`, { params: { path: { tokenId: '3' } } })
+})
