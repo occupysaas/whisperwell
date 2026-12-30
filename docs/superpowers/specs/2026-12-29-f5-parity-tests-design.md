@@ -1,6 +1,6 @@
 # F5: Compare with a real Zulip server
 
-Design for [F5](../../paths/f5-parity-tests.md), issue [#7](https://github.com/occupysaas/whisperwell/issues/7). Waiting for the maintainer's approval.
+Design for [F5](../../paths/f5-parity-tests.md), issue [#7](https://github.com/occupysaas/whisperwell/issues/7). Approved by the maintainer on 2026-12-29.
 
 Codex reviewed the first draft against Zulip's files. Its ten findings are
 answered here.
@@ -138,7 +138,8 @@ If a case finds a difference that isn't wanted, F5 fixes it.
 - Moving to a newer Zulip. D2 watches for that, and saving again shows what changed.
 - Load and speed.
 
-## Needs the maintainer's permission
+## Sources
 
-PORTING.md lists the repository `zulip/zulip`. It doesn't list the server image,
-nor the repository `zulip/docker-zulip` (Apache-2.0) that explains its settings.
+The maintainer allowed running Zulip's official server image for testing, and reading
+the repository `zulip/docker-zulip` (Apache-2.0), which explains its settings.
+PORTING.md doesn't list them.
