@@ -98,7 +98,9 @@ func (s *Service) writePieces(ctx context.Context, id int64, declared string, sr
 			kind = typeOf(piece.Bytes(), declared)
 		}
 		if n > 0 {
-			if _, err := s.DB.Exec(ctx, "INSERT INTO file_pieces (file_id, number, data) VALUES ($1, $2, $3)", id, number, piece.Bytes()); err != nil {
+			// started_at becomes the time of the last piece, so a slow upload isn't
+			// taken for one whose server stopped.
+			if _, err := s.DB.Exec(ctx, "WITH alive AS (UPDATE files SET started_at = clock_timestamp() WHERE id = $1) INSERT INTO file_pieces (file_id, number, data) VALUES ($1, $2, $3)", id, number, piece.Bytes()); err != nil {
 				return 0, "", err
 			}
 		}

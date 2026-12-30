@@ -167,6 +167,7 @@ func (c *Call) ReadFile(use func(name, declared string, body io.Reader) error) e
 		return ErrNoFile
 	}
 	saw := false
+	left := maxForm // for all other fields together
 	for {
 		part, err := reader.NextPart()
 		if err == io.EOF {
@@ -177,12 +178,12 @@ func (c *Call) ReadFile(use func(name, declared string, body io.Reader) error) e
 		}
 		name, file := partFileName(part)
 		if !file {
-			data, err := io.ReadAll(io.LimitReader(part, maxForm+1))
-			_ = part.Close()
+			data, err := io.ReadAll(io.LimitReader(part, int64(left)+1))
 			if err != nil {
 				return bodyError(err)
 			}
-			if int64(len(data)) > maxForm {
+			// 100 for what a field needs besides its text.
+			if left -= len(part.FormName()) + len(data) + 100; left < 0 {
 				return &Error{Status: http.StatusRequestEntityTooLarge, Code: "BAD_REQUEST", Message: "The request is too large."}
 			}
 			if c.values == nil {
@@ -196,20 +197,16 @@ func (c *Call) ReadFile(use func(name, declared string, body io.Reader) error) e
 			continue
 		}
 		if saw {
-			_ = part.Close()
-			return ErrTwoFiles
+			return ErrTwoFiles // closing the part would read the rest of it first
 		}
 		saw = true
 		err = use(name, part.Header.Get("Content-Type"), part)
 		if err != nil {
-			_ = part.Close()
 			return err // the first failure is the answer; a later file isn't checked
 		}
 		if _, err = io.Copy(io.Discard, part); err != nil {
-			_ = part.Close()
 			return bodyError(err)
 		}
-		_ = part.Close()
 	}
 	if !saw {
 		return ErrNoFile

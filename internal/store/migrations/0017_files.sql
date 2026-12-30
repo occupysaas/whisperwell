@@ -9,7 +9,6 @@
 -- have none. It is unique so an address points at one file.
 ALTER TABLE files ADD COLUMN path text;
 CREATE UNIQUE INDEX files_path ON files (path) WHERE path IS NOT NULL;
-CREATE INDEX files_unclaimed ON files (created_at) WHERE path IS NOT NULL AND created_at IS NOT NULL;
 
 -- Which messages carry which file. Deleting either side drops the link.
 CREATE TABLE message_files (
@@ -17,7 +16,27 @@ CREATE TABLE message_files (
     file_id    bigint NOT NULL REFERENCES files ON DELETE CASCADE,
     PRIMARY KEY (message_id, file_id)
 );
-CREATE INDEX message_files_file ON message_files (file_id);
+CREATE INDEX message_files_file ON message_files (file_id, message_id);
+
+-- How many bytes all finished attachments have together. Adding them up each time
+-- would be slow, and every upload with a quota needs the number.
+CREATE TABLE file_space (used bigint NOT NULL, one boolean PRIMARY KEY DEFAULT true CHECK (one));
+INSERT INTO file_space (used) VALUES (0);
+
+CREATE FUNCTION count_file_space() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+    IF TG_OP = 'DELETE' THEN
+        UPDATE file_space SET used = used - OLD.size;
+    ELSE
+        UPDATE file_space SET used = used + NEW.size;
+    END IF;
+    RETURN NULL;
+END;
+$$;
+CREATE TRIGGER file_finished AFTER UPDATE OF created_at ON files FOR EACH ROW
+    WHEN (NEW.path IS NOT NULL AND OLD.created_at IS NULL AND NEW.created_at IS NOT NULL) EXECUTE FUNCTION count_file_space();
+CREATE TRIGGER file_deleted AFTER DELETE ON files FOR EACH ROW
+    WHEN (OLD.path IS NOT NULL AND OLD.created_at IS NOT NULL) EXECUTE FUNCTION count_file_space();
 
 -- A temporary address. Only the hash of the token is stored. GET does not delete it.
 CREATE TABLE file_links (

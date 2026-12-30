@@ -242,14 +242,14 @@ func (s *Service) SweepUnused(ctx context.Context) error {
 	if _, err := s.DB.Exec(ctx, "DELETE FROM file_links WHERE expires_at <= now()"); err != nil {
 		return err
 	}
-	for {
+	for last := int64(0); ; {
 		var id, owner int64
 		removed := false
 		err := s.tx(ctx, func(tx pgx.Tx) error {
 			err := tx.QueryRow(ctx, `SELECT id, uploaded_by FROM files
-				WHERE path IS NOT NULL AND created_at IS NOT NULL AND created_at < now() - interval '5 weeks'
+				WHERE path IS NOT NULL AND created_at IS NOT NULL AND created_at < now() - interval '5 weeks' AND id > $1
 				  AND NOT EXISTS (SELECT FROM message_files m WHERE m.file_id = files.id)
-				ORDER BY id FOR UPDATE SKIP LOCKED LIMIT 1`).Scan(&id, &owner)
+				ORDER BY id FOR UPDATE SKIP LOCKED LIMIT 1`, last).Scan(&id, &owner)
 			if errors.Is(err, pgx.ErrNoRows) {
 				return io.EOF
 			}
@@ -274,6 +274,7 @@ func (s *Service) SweepUnused(ctx context.Context) error {
 		if err != nil {
 			return err
 		}
+		last = id // those before it are in messages, or locked until the next time
 		if removed && s.Saved != nil {
 			s.Saved()
 		}

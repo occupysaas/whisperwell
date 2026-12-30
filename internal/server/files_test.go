@@ -168,8 +168,8 @@ func TestFileAccess(t *testing.T) {
 	if n := s.ties(ada.say(secret, "code", "```\n"+fileURL+"\n```"), fileURL); n != 1 {
 		t.Fatalf("a link in code is %d links", n)
 	}
-	if n := s.ties(ada.say(secret, "period", fileURL+"."), fileURL); n != 0 {
-		t.Fatalf("a period after a real name linked the file %d times", n)
+	if n := s.ties(ada.say(secret, "period", fileURL+"."), fileURL); n != 1 {
+		t.Fatalf("a file at the end of a sentence linked the file %d times", n)
 	}
 	if n := s.ties(ada.say(secret, "query", fileURL+"?x=1"), fileURL); n != 1 {
 		t.Fatalf("a query linked the file %d times", n)
@@ -353,6 +353,14 @@ func TestFileUploads(t *testing.T) {
 		}
 	}
 
+	// A whole file, and then something wrong: nothing stays of it.
+	before := s.counts()
+	file := "--x\r\nContent-Disposition: form-data; name=\"f\"; filename=\"a.txt\"\r\n\r\nhello\r\n"
+	field := "--x\r\nContent-Disposition: form-data; name=\"n\"\r\n\r\n"
+	ada.postRaw(400, "multipart/form-data; boundary=x", []byte(file+field+"cut off"))
+	ada.postRaw(413, "multipart/form-data; boundary=x", []byte(file+strings.Repeat(field+strings.Repeat("a", 300_000)+"\r\n", 4)+"--x--\r\n"))
+	equal(t, "after refused forms", s.counts(), before)
+
 	stoppedSite := newFileSite(t, nil, nil)
 	stopped := stoppedSite.signIn("ada@example.com")
 	pr, pw := io.Pipe()
@@ -477,6 +485,25 @@ func TestFileUploads(t *testing.T) {
 	sixth := uploader.postFiles(400, filePart{name: "sixth.txt", body: []byte("no")})
 	if time.Since(started) > 2*time.Second || sixth.at("msg") != "You can only upload 5 files at once." {
 		t.Fatalf("sixth after %s: %v", time.Since(started), sixth.body)
+	}
+	// The answer comes while the refused file is still being sent.
+	open, more := io.Pipe()
+	t.Cleanup(func() { _ = more.Close() })
+	go func() {
+		_, _ = io.WriteString(more, file[:len(file)-2])
+	}()
+	refusal := make(chan []byte, 1)
+	go func() {
+		_, data, _ := uploader.postPipe(open, "multipart/form-data; boundary=x")
+		refusal <- data
+	}()
+	select {
+	case data := <-refusal:
+		if !bytes.Contains(data, []byte("You can only upload 5 files at once.")) {
+			t.Fatalf("the seventh: %s", data)
+		}
+	case <-time.After(20 * time.Second):
+		t.Fatal("the refusal waited for the rest of the file")
 	}
 	drop()
 	for range 5 {

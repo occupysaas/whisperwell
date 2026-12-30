@@ -17,7 +17,9 @@ import (
 	"io"
 	"net/url"
 	"regexp"
+	"slices"
 	"strings"
+	"time"
 	"unicode"
 	"unicode/utf8"
 
@@ -38,7 +40,8 @@ const (
 	linkLife = "60 seconds"
 )
 
-const usedSQL = `SELECT coalesce(sum(size), 0) FROM files WHERE path IS NOT NULL AND created_at IS NOT NULL`
+// A trigger keeps this number.
+const usedSQL = "SELECT used FROM file_space"
 
 var (
 	errQuota   = &zulipapi.Error{Code: "REALM_UPLOAD_QUOTA", Message: "Upload would exceed your organization's upload quota."}
@@ -205,7 +208,10 @@ func (s *Service) finish(ctx context.Context, a *arrived) (any, error) {
 }
 
 func (s *Service) drop(ctx context.Context, id int64) {
-	_, _ = s.DB.Exec(context.WithoutCancel(ctx), "DELETE FROM files WHERE id = $1 AND created_at IS NULL", id)
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 10*time.Second)
+	defer cancel()
+	// After an error Forget deletes it, a day later.
+	_, _ = s.DB.Exec(ctx, "DELETE FROM files WHERE id = $1 AND created_at IS NULL", id)
 }
 
 func usedSpace(ctx context.Context, tx pgx.Tx) (used int64, err error) {
@@ -322,24 +328,30 @@ func validPath(path string) bool {
 // them now. An address that isn't theirs stays text, and this doesn't say whether
 // the file exists. It runs inside the transaction that sends the message.
 func (s *Service) Claim(ctx context.Context, tx pgx.Tx, sender, message int64, content, origin string) error {
-	for _, path := range linksIn(content, origin) {
-		var id, owner int64
-		err := tx.QueryRow(ctx, `SELECT id, uploaded_by FROM files
-			WHERE path = $1 AND created_at IS NOT NULL AND may_open($2, id) FOR UPDATE`, path, sender).Scan(&id, &owner)
-		if errors.Is(err, pgx.ErrNoRows) {
-			continue
-		}
-		if err != nil {
-			return err
-		}
-		tag, err := tx.Exec(ctx, `INSERT INTO message_files (message_id, file_id) VALUES ($1, $2) ON CONFLICT DO NOTHING`, message, id)
+	paths := linksIn(content, origin)
+	if len(paths) == 0 {
+		return nil
+	}
+	// In order, so that two messages with the same files don't wait for each other.
+	rows, err := tx.Query(ctx, `SELECT id, uploaded_by FROM files
+		WHERE path = ANY($1) AND created_at IS NOT NULL AND may_open($2, id) ORDER BY id FOR UPDATE`, paths, sender)
+	if err != nil {
+		return err
+	}
+	type file struct{ ID, Owner int64 }
+	found, err := pgx.CollectRows(rows, pgx.RowToStructByPos[file])
+	if err != nil {
+		return err
+	}
+	for _, f := range found {
+		tag, err := tx.Exec(ctx, "INSERT INTO message_files (message_id, file_id) VALUES ($1, $2) ON CONFLICT DO NOTHING", message, f.ID)
 		if err != nil {
 			return err
 		}
 		if tag.RowsAffected() == 0 {
-			continue // the same file twice is one row, and one event
+			continue
 		}
-		if err := noteFile(ctx, tx, "update", id, owner); err != nil {
+		if err := noteFile(ctx, tx, "update", f.ID, f.Owner); err != nil {
 			return err
 		}
 	}
@@ -354,12 +366,12 @@ func linksIn(content, origin string) []string {
 	var found []string
 	seen := map[string]bool{}
 	add := func(raw string) {
-		path, ok := acceptedPath(raw)
-		if !ok || seen[path] {
-			return
+		for _, path := range acceptedPaths(raw) {
+			if !seen[path] {
+				seen[path] = true
+				found = append(found, path)
+			}
 		}
-		seen[path] = true
-		found = append(found, path)
 	}
 	for _, at := range indexes(content, marker) {
 		if boundary(content, at) {
@@ -412,24 +424,23 @@ func takePath(s string) string {
 	return s[:i]
 }
 
-func acceptedPath(raw string) (string, bool) {
+// acceptedPaths returns the path, and the path without the marks at its end, which
+// can belong to the sentence. Only one of them can be a file, since the random part
+// is the same.
+func acceptedPaths(raw string) (paths []string) {
 	raw, _, _ = strings.Cut(raw, "?")
 	raw, _, _ = strings.Cut(raw, "#")
 	path, err := url.PathUnescape(raw)
 	if err != nil {
-		return "", false
+		return nil
 	}
 	path = normalizePath(path)
-	if validPath(path) {
-		return path, true
+	for _, p := range []string{path, strings.TrimRight(path, ".,;:!?")} {
+		if validPath(p) && !slices.Contains(paths, p) {
+			paths = append(paths, p)
+		}
 	}
-	// A mark after the address counts only when the longer text isn't a path
-	// and the shorter one is. A name that really ends with one of these stays.
-	trimmed := normalizePath(strings.TrimRight(path, ".,;:!?"))
-	if trimmed != path && validPath(trimmed) {
-		return trimmed, true
-	}
-	return "", false
+	return paths
 }
 
 // lookup finds a finished file the person may open. A missing file and one they
@@ -501,10 +512,10 @@ func (s *Service) upload(c *zulipapi.Call) (any, error) {
 		got, err = s.accept(c.Request.Context(), c.User.ID, name, declared, body)
 		return err
 	})
+	if err != nil && got != nil {
+		s.drop(c.Request.Context(), got.id)
+	}
 	if errors.Is(err, zulipapi.ErrTwoFiles) {
-		if got != nil {
-			s.drop(c.Request.Context(), got.id)
-		}
 		return nil, zulipapi.Fail("You may only upload one file at a time")
 	}
 	if errors.Is(err, zulipapi.ErrNoFile) {
@@ -530,7 +541,10 @@ func (s *Service) list(c *zulipapi.Call) (any, error) {
 	if err := s.DB.QueryRow(ctx, usedSQL).Scan(&used); err != nil {
 		return nil, err
 	}
-	return map[string]any{"attachments": append([]map[string]any{}, list...), "upload_space_used": used}, nil
+	if list == nil {
+		list = []map[string]any{}
+	}
+	return map[string]any{"attachments": list, "upload_space_used": used}, nil
 }
 
 // attachmentSQL reads what a program sees of a finished file.

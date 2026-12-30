@@ -42,8 +42,8 @@ func (s *Service) Run(ctx context.Context) {
 	all.Wait()
 }
 
-// Forget deletes uploads that began a day ago and never finished, because their
-// server stopped.
+// Forget deletes uploads that never finished and got nothing for a day, because
+// their server stopped.
 func (s *Service) Forget(ctx context.Context) error {
 	_, err := s.DB.Exec(ctx, "DELETE FROM files WHERE created_at IS NULL AND started_at < now() - interval '1 day'")
 	return err

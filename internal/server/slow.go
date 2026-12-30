@@ -10,6 +10,9 @@ import (
 // kilobyte that has arrived.
 const grace = 30 * time.Second
 
+// pause is how long nothing may arrive.
+const pause = time.Minute
+
 // answer is how long working on a request and sending the answer may take.
 const answer = 5 * time.Minute
 
@@ -21,13 +24,6 @@ func inTime(next http.Handler, grace time.Duration) http.Handler {
 		conn := http.NewResponseController(w)
 		_ = conn.SetWriteDeadline(time.Now().Add(answer))
 		if r.Body == nil || r.Body == http.NoBody {
-			next.ServeHTTP(w, r)
-			return
-		}
-		// An upload may be large. Each read may take a minute, and a read that
-		// arrives resets that, so a slow but moving upload continues.
-		if r.Method == http.MethodPost && (r.URL.Path == "/json/user_uploads" || r.URL.Path == "/api/v1/user_uploads") {
-			r.Body = &uploadBody{ReadCloser: r.Body, conn: conn}
 			next.ServeHTTP(w, r)
 			return
 		}
@@ -49,25 +45,11 @@ type slowBody struct {
 	ended bool
 }
 
-type uploadBody struct {
-	io.ReadCloser
-	conn *http.ResponseController
-}
-
-func (b *uploadBody) Read(p []byte) (int, error) {
-	now := time.Now()
-	_ = b.conn.SetReadDeadline(now.Add(time.Minute))
-	_ = b.conn.SetWriteDeadline(now.Add(time.Minute + answer))
-	n, err := b.ReadCloser.Read(p)
-	if err == io.EOF {
-		_ = b.conn.SetReadDeadline(time.Time{})
-		_ = b.conn.SetWriteDeadline(time.Now().Add(answer))
-	}
-	return n, err
-}
-
 func (b *slowBody) Read(p []byte) (int, error) {
 	until := b.until.Add(b.bytes * time.Second / 1024)
+	if soon := time.Now().Add(pause); soon.Before(until) {
+		until = soon // a large file has earned hours, but may not stop for long
+	}
 	_ = b.conn.SetReadDeadline(until)
 	_ = b.conn.SetWriteDeadline(until.Add(answer))
 	n, err := b.ReadCloser.Read(p)

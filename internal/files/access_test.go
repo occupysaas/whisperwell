@@ -40,8 +40,7 @@ func TestNamesAndLinks(t *testing.T) {
 	const path = "1/ab/ABCDEFGHIJKLMNOPQRSTUVWX/notes.txt"
 	link := "/user_uploads/" + path
 	origin := "http://127.0.0.1:9"
-	// A name that really ends with a period is its own path, so the file is not
-	// claimed. The shorter path is only tried when the longer text isn't a path.
+	// A period can be the end of the name or of the sentence, so both are looked up.
 	for _, tt := range []struct {
 		text string
 		want []string
@@ -52,7 +51,7 @@ func TestNamesAndLinks(t *testing.T) {
 		{"```\n" + link + "\n```", []string{path}}, // a link in code counts until M3
 		{link + "?x=1", []string{path}},
 		{link + "#part", []string{path}},
-		{link + ".", []string{path + "."}},
+		{link + ".", []string{path + ".", path}},
 		{origin + link, []string{path}},
 		{"not" + origin + link, nil},
 		{"http://127.0.0.1:9.evil" + link, nil},
@@ -118,6 +117,17 @@ func TestClaimAndSweep(t *testing.T) {
 	}
 	if got := s.n("SELECT count(*) FROM events WHERE kind = 'attachment' AND op = 'update'"); got != events {
 		t.Fatalf("%d update events after claiming the same file again, want %d", got, events)
+	}
+
+	// The period belongs to the sentence.
+	stop := s.message("see " + publicURL(path) + ".")
+	if err := s.inTx(func(tx pgx.Tx) error {
+		return s.Claim(ctx, tx, s.user, stop, "see "+publicURL(path)+".", "")
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if n := s.n("SELECT count(*) FROM message_files WHERE message_id = $1", stop); n != 1 {
+		t.Fatalf("%d links for a file at the end of a sentence", n)
 	}
 
 	// A file kept for something else has no address, so cleanup leaves it.
@@ -259,6 +269,9 @@ func TestClaimAndSweep(t *testing.T) {
 	}
 	if n := s.n("SELECT count(*) FROM files WHERE id = $1", fresh); n != 1 {
 		t.Fatal("cleanup removed a file that is under five weeks")
+	}
+	if used, sum := s.n("SELECT used FROM file_space"), s.n("SELECT sum(size) FROM files WHERE path IS NOT NULL AND created_at IS NOT NULL"); used != sum || used == 0 {
+		t.Fatalf("%d bytes counted, %d there", used, sum)
 	}
 }
 
