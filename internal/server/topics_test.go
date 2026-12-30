@@ -176,6 +176,7 @@ func TestTopicSettings(t *testing.T) {
 	s.exec("UPDATE subscriptions SET active = false WHERE channel_id = $1 AND user_id = $2", secret, noamID)
 	equal(t, "names", names(noam), "")
 	equal(t, "not another", fmt.Sprint(set(noam, 400, secret, "y", "1")["msg"]), "Invalid channel ID")
+	noam.refused("Topic is not muted", "PATCH", "/users/me/subscriptions/muted_topics", form("stream", "Secret", "topic", "x", "op", "remove")) // nor what it's called
 	set(noam, 200, secret, "x", "0")
 	equal(t, "none", topics(noam), "")
 }
@@ -231,6 +232,37 @@ func TestFollowingOwnTopics(t *testing.T) {
 		}()
 	}
 	equal(t, "who started it", <-started+<-started+<-started, 1)
+}
+
+// Someone mutes a topic while a message of theirs starts it.
+func TestMutingWhileStartingATopic(t *testing.T) {
+	t.Parallel()
+	s, ada, mei, _, _ := newPeopleSite(t)
+	lobby := s.newChannel(ada, "Lobby")
+	s.putIn(lobby, s.mei)
+	tx, err := s.db.Begin(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = tx.Rollback(t.Context()) }()
+	if _, err := tx.Exec(t.Context(), "SELECT set_topic($1, $2, 'Plan', 1::smallint)", s.mei, lobby); err != nil {
+		t.Fatal(err)
+	}
+	sent := make(chan struct{})
+	go func() {
+		defer close(sent)
+		mei.zulip(200, "POST", "/messages", form("type", "stream", "to", lobby, "topic", "plan", "content", "x"))
+	}()
+	for end := time.Now().Add(10 * time.Second); s.one("SELECT count(*)::text FROM pg_stat_activity WHERE datname = current_database() AND wait_event = 'advisory'") == "0"; time.Sleep(5 * time.Millisecond) {
+		if time.Now().After(end) {
+			t.Fatal("the message doesn't wait")
+		}
+	}
+	if err := tx.Commit(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	<-sent
+	equal(t, "still muted", s.one("SELECT string_agg(topic || ' ' || policy, ', ') FROM user_topics"), "Plan 1")
 }
 
 func TestRecentConversations(t *testing.T) {

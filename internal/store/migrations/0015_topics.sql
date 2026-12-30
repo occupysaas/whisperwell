@@ -16,13 +16,18 @@ CREATE TABLE user_topics (
 CREATE UNIQUE INDEX user_topics_one ON user_topics (user_id, channel_id, lower(topic));
 CREATE INDEX user_topics_channel ON user_topics (channel_id, lower(topic));
 
+-- What one person sets for topics comes one after the other, also if there is no row yet.
+CREATE FUNCTION lock_topics(person bigint) RETURNS void LANGUAGE sql AS $$
+    SELECT pg_advisory_xact_lock(hashtextextended('topics of ' || person, 0))
+$$;
+
 -- Changes what someone set for a topic; 0 is nothing. Returns whether it was something
--- else. The event has the values of now, so that several changes keep their order: whoever
--- changes the same topic waits for the commit.
+-- else. The event has the values of now, so that several changes keep their order.
 CREATE FUNCTION set_topic(person bigint, channel bigint, wanted text, new smallint) RETURNS boolean LANGUAGE plpgsql AS $$
 DECLARE
     saved text;
 BEGIN
+    PERFORM lock_topics(person);
     IF new = 0 THEN
         DELETE FROM user_topics t WHERE t.user_id = person AND t.channel_id = channel AND lower(t.topic) = lower(wanted) RETURNING t.topic INTO saved;
     ELSE
@@ -65,8 +70,30 @@ BEGIN
         new := 2;
     END IF;
     IF new IS NOT NULL THEN
+        -- What they set themselves at the same moment is what counts.
+        PERFORM lock_topics(m.sender_id);
+        IF current IS DISTINCT FROM (SELECT t.policy FROM user_topics t WHERE t.user_id = m.sender_id AND t.channel_id = m.channel_id AND lower(t.topic) = lower(m.topic)) THEN
+            RETURN NULL;
+        END IF;
         PERFORM set_topic(m.sender_id, m.channel_id, m.topic, new);
     END IF;
     RETURN new;
 END;
 $$;
+
+-- New programs don't get topics of archived channels, so those that began while a
+-- channel was archived hear of them when it's back. The older list has names of channels.
+CREATE FUNCTION tell_topics_of_channel() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+    INSERT INTO events (kind, people) SELECT 'muted_topics', array_agg(DISTINCT t.user_id ORDER BY t.user_id) FROM user_topics t
+    WHERE t.channel_id = NEW.channel_id AND t.policy = 1 HAVING count(*) > 0;
+    IF OLD.archived AND NOT NEW.archived THEN
+        INSERT INTO events (kind, object_id, property, about, people)
+        SELECT 'user_topic', t.channel_id, t.topic, ARRAY[t.policy, extract(epoch FROM t.updated_at)::bigint], ARRAY[t.user_id] FROM user_topics t
+        WHERE t.channel_id = NEW.channel_id ORDER BY t.user_id, t.updated_at;
+    END IF;
+    RETURN NULL;
+END;
+$$;
+CREATE CONSTRAINT TRIGGER tell_topics AFTER UPDATE ON channels DEFERRABLE INITIALLY DEFERRED FOR EACH ROW
+    WHEN (NEW.archived <> OLD.archived OR NEW.name <> OLD.name) EXECUTE FUNCTION tell_topics_of_channel();

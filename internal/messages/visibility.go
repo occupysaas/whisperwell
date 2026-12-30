@@ -28,8 +28,9 @@ const (
 
 // Conditions for a message m of person $1.
 const (
-	inMutedTopic   = "EXISTS (SELECT FROM user_topics t WHERE t.user_id = $1 AND t.channel_id = m.channel_id AND lower(t.topic) = lower(m.topic) AND t.policy = 1)"
-	inMutedChannel = `(EXISTS (SELECT FROM subscriptions s WHERE s.user_id = $1 AND s.channel_id = m.channel_id AND s.active AND s.muted)
+	inFollowedTopic = "EXISTS (SELECT FROM user_topics t WHERE t.user_id = $1 AND t.channel_id = m.channel_id AND lower(t.topic) = lower(m.topic) AND t.policy = 3)"
+	inMutedTopic    = "EXISTS (SELECT FROM user_topics t WHERE t.user_id = $1 AND t.channel_id = m.channel_id AND lower(t.topic) = lower(m.topic) AND t.policy = 1)"
+	inMutedChannel  = `(EXISTS (SELECT FROM subscriptions s WHERE s.user_id = $1 AND s.channel_id = m.channel_id AND s.active AND s.muted)
 		AND NOT EXISTS (SELECT FROM user_topics t WHERE t.user_id = $1 AND t.channel_id = m.channel_id AND lower(t.topic) = lower(m.topic) AND t.policy > 1))`
 
 	// silentRange and loudRange say that nothing in a range r can be loud, or silent.
@@ -96,9 +97,10 @@ func (s *Service) setVisibility(c *zulipapi.Call, to channelName, topic string, 
 	return nil, s.People.Auth.Begin(ctx, func(tx pgx.Tx) error {
 		var id int64
 		var open, had bool
-		// Whoever left a channel can still take back what they set there.
+		// Whoever left a channel can still take back what they set there, but only by its
+		// number. By name, they could try out what it's called now.
 		err := tx.QueryRow(ctx, `SELECT c.channel_id, coalesce(f.can_open, false) AND NOT c.archived,
-				f.channel_id IS NOT NULL OR EXISTS (SELECT FROM user_topics t WHERE t.user_id = $1 AND t.channel_id = c.channel_id)
+				f.channel_id IS NOT NULL OR NOT $4 AND EXISTS (SELECT FROM user_topics t WHERE t.user_id = $1 AND t.channel_id = c.channel_id)
 			FROM channels c LEFT JOIN channels_for($1) f USING (channel_id) WHERE CASE WHEN $4 THEN lower(c.name) = lower($3) ELSE c.channel_id = $2 END`,
 			c.User.ID, to.id, strings.ReplaceAll(to.name, "\x00", "\uFFFD"), to.name != "").Scan(&id, &open, &had)
 		if errors.Is(err, pgx.ErrNoRows) || err == nil && (policy != inherit && !open || !had) {

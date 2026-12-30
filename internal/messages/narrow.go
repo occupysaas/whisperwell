@@ -159,10 +159,22 @@ func (n *narrow) from() string {
 		gaps := "SELECT r.*, g.after AS low, g.before AS high FROM " + from + " r JOIN unread_gaps($1) g ON "
 		from = "(" + gaps + "g.channel_id = r.channel_id UNION ALL " + gaps + "g.conversation_id = r.conversation_id)"
 	}
-	if n.followed {
+	if n.byTopic() {
 		from = "(SELECT r.*, t.topic AS followed FROM " + from + " r JOIN user_topics t ON t.user_id = $1 AND t.policy = 3 AND t.channel_id = r.channel_id)"
 	}
 	return from
+}
+
+// byTopic says whether it goes through the topics that they follow. With the gaps of what
+// they read, each of those would come with each topic.
+func (n *narrow) byTopic() bool { return n.followed && !n.unread }
+
+// conditions are those for a message m.
+func (n *narrow) conditions() []string {
+	if n.followed && n.unread {
+		return append(slices.Clone(n.messages), inFollowedTopic)
+	}
+	return n.messages
 }
 
 // inRange is the condition for a message m in a range r.
@@ -170,7 +182,7 @@ func (n *narrow) inRange() (is string) {
 	if n.unread {
 		is = " AND m.message_id > r.low AND m.message_id < r.high"
 	}
-	if n.followed {
+	if n.byTopic() {
 		is += " AND lower(m.topic) = lower(r.followed)"
 	}
 	return is
@@ -302,7 +314,7 @@ func (s *Service) narrow(ctx context.Context, tx pgx.Tx, c *zulipapi.Call, terms
 				}
 			case "followed":
 				if t.negated {
-					n.messages = append(n.messages, "NOT EXISTS (SELECT FROM user_topics t WHERE t.user_id = $1 AND t.channel_id = m.channel_id AND lower(t.topic) = lower(m.topic) AND t.policy = 3)")
+					n.messages = append(n.messages, "NOT "+inFollowedTopic)
 				} else {
 					n.followed = true
 				}
@@ -453,7 +465,7 @@ func (n *narrow) find(ctx context.Context, tx pgx.Tx, down bool, from int64, lim
 	}
 	most := "$" + strconv.Itoa(len(args))
 	where := bound + n.inRange()
-	for _, condition := range n.messages {
+	for _, condition := range n.conditions() {
 		where += " AND " + condition
 	}
 	// A range of a channel has two parts: what was sent in it, and what was moved into
@@ -469,7 +481,7 @@ func (n *narrow) find(ctx context.Context, tx pgx.Tx, down bool, from int64, lim
 	}
 	if n.starred {
 		rows, err := tx.Query(ctx, "WITH mine AS MATERIALIZED (SELECT * FROM "+n.from()+" r"+n.chosen()+") SELECT m.message_id FROM messages m JOIN message_flags f USING (message_id) WHERE f.user_id = $1 AND 'starred' = ANY(f.flags) AND "+
-			strings.Join(append([]string{bound}, n.messages...), " AND ")+n.reached()+" "+order+" LIMIT "+most, args...)
+			strings.Join(append([]string{bound}, n.conditions()...), " AND ")+n.reached()+" "+order+" LIMIT "+most, args...)
 		if err != nil {
 			return nil, err
 		}
@@ -503,7 +515,7 @@ func (n *narrow) chosen() string {
 func (n *narrow) among(ctx context.Context, tx pgx.Tx, ids []int64) ([]int64, error) {
 	args := append(slices.Clone(n.args), ids)
 	where := fmt.Sprintf("m.message_id = ANY($%d)", len(args))
-	for _, condition := range n.messages {
+	for _, condition := range n.conditions() {
 		where += " AND " + condition
 	}
 	if n.starred {

@@ -443,6 +443,25 @@ func TestChannelChanges(t *testing.T) {
 		p.same(t, n, nil)
 		exec(t, db, "UPDATE users SET role = 400 WHERE user_id = $1", mei.id)
 	})
+	t.Run("topics of a channel that comes back", func(t *testing.T) {
+		_, made := ada.call(t, n, "POST", "channels/create", object{"name": "coming back", "subscribers": []int64{ada.id, mei.id}})
+		channel := number(made["id"])
+		if status, answer := mei.call(t, n, "POST", "user_topics", object{"stream_id": channel, "topic": "Plan", "visibility_policy": 1}); status != 200 {
+			t.Fatal(answer)
+		}
+		exec(t, db, "UPDATE channels SET archived = true WHERE channel_id = $1", channel)
+		settled(t, db)
+		p := begin(t, n, db, mei, false)
+		exec(t, db, "UPDATE channels SET archived = false WHERE channel_id = $1", channel)
+		settled(t, db)
+		if p.same(t, n, nil); len(p.topics) != 1 {
+			t.Fatal(p.topics)
+		}
+		created := slices.IndexFunc(p.seen, func(e string) bool { return strings.Contains(e, "op:create") })
+		if told := slices.IndexFunc(p.seen, func(e string) bool { return strings.Contains(e, "type:user_topic") }); created < 0 || told < created {
+			t.Fatal("the topic comes before its channel", p.seen)
+		}
+	})
 	t.Run("a history closes over unread messages", func(t *testing.T) {
 		_, made := ada.call(t, n, "POST", "channels/create", object{"name": "closing", "subscribers": []int64{ada.id}})
 		channel := number(made["id"])
