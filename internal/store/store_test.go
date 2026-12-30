@@ -127,11 +127,11 @@ func TestAuditHistory(t *testing.T) {
 	for _, sql := range []string{
 		"BEGIN; SELECT set_config('whisperwell.actor', '7', true), set_config('whisperwell.actor_name', 'Ada', true), set_config('whisperwell.origin', 'api', true)" +
 			"; INSERT INTO users (email, display_name, password_hash) VALUES ('Bo@Example.com', 'Bo', 'secret-hash')" +
-			"; UPDATE users SET password_hash = 'other-hash'; UPDATE users SET role = 100; UPDATE users SET role = 300; UPDATE users SET can_create_users = true; UPDATE users SET active = false" +
-			"; INSERT INTO groups (name, can_add_members_group, can_join_group, can_leave_group, can_manage_group, can_mention_group, can_remove_members_group) SELECT 'Crew', n, n, n, n, n, n FROM system_group('role:nobody') AS n; INSERT INTO group_members SELECT group_id, user_id FROM groups, users WHERE name = 'Crew'" +
+			"; UPDATE users SET password_hash = 'other-hash' WHERE server_bot IS NULL; UPDATE users SET role = 100 WHERE server_bot IS NULL; UPDATE users SET role = 300 WHERE server_bot IS NULL; UPDATE users SET can_create_users = true WHERE server_bot IS NULL; UPDATE users SET active = false WHERE server_bot IS NULL" +
+			"; INSERT INTO groups (name, can_add_members_group, can_join_group, can_leave_group, can_manage_group, can_mention_group, can_remove_members_group) SELECT 'Crew', n, n, n, n, n, n FROM system_group('role:nobody') AS n; INSERT INTO group_members SELECT group_id, user_id FROM groups, users WHERE name = 'Crew' AND server_bot IS NULL" +
 			"; UPDATE sign_in_settings SET passwords = false; INSERT INTO account_domains VALUES ('example.com', 'main')" +
 			"; INSERT INTO provider_groups SELECT 'crew', group_id FROM groups WHERE name = 'Crew'" +
-			"; INSERT INTO oidc_links SELECT 'https://id.example.com', 'subject', user_id FROM users; COMMIT",
+			"; INSERT INTO oidc_links SELECT 'https://id.example.com', 'subject', user_id FROM users WHERE server_bot IS NULL; COMMIT",
 	} {
 		if _, err := db.Exec(ctx, sql); err != nil {
 			t.Fatal(err)
@@ -151,7 +151,7 @@ func TestAuditHistory(t *testing.T) {
 	if leaks {
 		t.Error("the history has a hash or an address")
 	}
-	if err := db.QueryRow(ctx, "SELECT email FROM users").Scan(&email); err != nil || email != "bo@example.com" {
+	if err := db.QueryRow(ctx, "SELECT email FROM users WHERE server_bot IS NULL").Scan(&email); err != nil || email != "bo@example.com" {
 		t.Errorf("email = %q, %v", email, err)
 	}
 	for _, sql := range []string{"DELETE FROM audit_entries", "UPDATE audit_entries SET actor = ''", "TRUNCATE audit_entries"} {

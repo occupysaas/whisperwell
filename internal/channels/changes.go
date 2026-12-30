@@ -10,6 +10,7 @@ package channels
 import (
 	"context"
 	"fmt"
+	"maps"
 	"regexp"
 	"slices"
 	"strconv"
@@ -18,6 +19,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/occupysaas/whisperwell/internal/access"
 	"github.com/occupysaas/whisperwell/internal/auth"
+	"github.com/occupysaas/whisperwell/internal/notices"
 	"github.com/occupysaas/whisperwell/internal/people"
 	"github.com/occupysaas/whisperwell/internal/zulipapi"
 )
@@ -261,7 +263,7 @@ func (s *Service) create(c *zulipapi.Call) (any, error) {
 		return err
 	})
 	if in.Announce {
-		c.Ignore("announce") // M2
+		c.Ignore("announce") // W4 brings the channel for it
 	}
 	return map[string]any{"id": id}, err
 }
@@ -321,6 +323,7 @@ func (s *Service) subscribe(c *zulipapi.Call) (any, error) {
 	others := len(in.Principals.Addresses) > 0 || slices.ContainsFunc(in.Principals.IDs, func(id int64) bool { return id != c.User.ID })
 	var joined, already map[string][]string
 	var refused []string
+	tell, told := in.Tell == nil || *in.Tell, false
 	ctx := c.Request.Context()
 	err := s.People.Auth.Change(ctx, c.User, func(tx pgx.Tx, u auth.User) error {
 		if u.Role == auth.Guest {
@@ -415,7 +418,19 @@ func (s *Service) subscribe(c *zulipapi.Call) (any, error) {
 				list[person] = append(list[person], one.name)
 			}
 		}
-		return nil
+		told = len(joined) <= notices.MostPeople
+		if !tell || !told {
+			return nil
+		}
+		// Nobody hears about a channel that this request made.
+		maps.DeleteFunc(isNew, func(p pair, _ bool) bool {
+			return slices.ContainsFunc(into, func(one *found) bool { return one.id == p.channel && one.isNew })
+		})
+		about, err := concerned(ctx, tx, u, isNew, into)
+		if err != nil {
+			return err
+		}
+		return notices.Added(ctx, tx, notices.Person{ID: u.ID, Name: u.DisplayName}, about)
 	})
 	if err != nil {
 		return nil, err
@@ -424,17 +439,37 @@ func (s *Service) subscribe(c *zulipapi.Call) (any, error) {
 	if !in.Fatal {
 		answer["unauthorized"] = refused
 	}
-	// M2 brings the messages about it.
-	if in.Tell == nil || *in.Tell {
-		answer["new_subscription_messages_sent"] = false
-	}
-	if in.Tell != nil && *in.Tell {
-		c.Ignore("send_new_subscription_messages")
+	if tell {
+		answer["new_subscription_messages_sent"] = told
 	}
 	if in.Announce {
-		c.Ignore("announce")
+		c.Ignore("announce") // W4
 	}
 	return answer, nil
+}
+
+// concerned is who gets a message about what u changed: people other than u, no bots.
+func concerned(ctx context.Context, tx pgx.Tx, u auth.User, changed map[pair]bool, channels []*found) (map[int64][]notices.Channel, error) {
+	ids := []int64{}
+	for one := range changed {
+		if one.person != u.ID {
+			ids = append(ids, one.person)
+		}
+	}
+	rows, err := tx.Query(ctx, "SELECT user_id FROM users WHERE user_id = ANY($1) AND bot_type IS NULL", ids)
+	if err != nil {
+		return nil, err
+	}
+	ids, err = pgx.CollectRows(rows, pgx.RowTo[int64])
+	about := map[int64][]notices.Channel{}
+	for _, id := range ids {
+		for _, one := range channels {
+			if changed[pair{id, one.id}] {
+				about[id] = append(about[id], notices.Channel{ID: one.id, Name: one.name})
+			}
+		}
+	}
+	return about, err
 }
 
 func (s *Service) unsubscribe(c *zulipapi.Call) (any, error) {
@@ -450,6 +485,7 @@ func (s *Service) unsubscribe(c *zulipapi.Call) (any, error) {
 		in.Names[i] = strings.TrimSpace(name)
 	}
 	removed, not := []string{}, []string{}
+	tell, told := in.Tell == nil || *in.Tell, false
 	ctx := c.Request.Context()
 	err := s.People.Auth.Change(ctx, c.User, func(tx pgx.Tx, u auth.User) error {
 		removed, not = []string{}, []string{}
@@ -517,17 +553,24 @@ func (s *Service) unsubscribe(c *zulipapi.Call) (any, error) {
 				}
 			}
 		}
-		return nil
+		if !tell {
+			return nil
+		}
+		about, err := concerned(ctx, tx, u, were, channels)
+		if err != nil {
+			return err
+		}
+		if told = len(about) > 0 && len(about) <= notices.MostPeople; !told {
+			return nil
+		}
+		return notices.Removed(ctx, tx, notices.Person{ID: u.ID, Name: u.DisplayName}, about)
 	})
 	if err != nil {
 		return nil, err
 	}
 	answer := map[string]any{"removed": removed, "not_removed": not}
-	if in.Tell == nil || *in.Tell {
-		answer["messages_sent_to_removed_subscribers"] = false // M2
-	}
-	if in.Tell != nil && *in.Tell {
-		c.Ignore("send_messages_to_removed_subscribers")
+	if tell {
+		answer["messages_sent_to_removed_subscribers"] = told
 	}
 	return answer, nil
 }

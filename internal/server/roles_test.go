@@ -277,7 +277,7 @@ func TestNewAddress(t *testing.T) {
 	for _, action := range []string{"delete_profile", "delete_public_channel_messages", "delete_private_channel_messages", "delete_direct_messages"} {
 		ada.zulip(400, "DELETE", "/users/"+noamID+"?actions="+url.QueryEscape(`{"`+action+`":true}`), "")
 	}
-	equal(t, "still active", s.count("SELECT count(*) FROM users WHERE active"), 3)
+	equal(t, "still active", s.count("SELECT count(*) FROM users WHERE active AND server_bot IS NULL"), 3)
 	ada.zulip(200, "DELETE", "/users/"+noamID+"?actions="+url.QueryEscape(`{"delete_profile":false}`), comment)
 	for until := time.Now().Add(10 * time.Second); len(smtp.Messages()) < 2 && time.Now().Before(until); {
 		time.Sleep(10 * time.Millisecond)

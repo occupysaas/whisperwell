@@ -326,7 +326,7 @@ func (p *provider) linkedAccount(ctx context.Context, tx pgx.Tx, person *identit
 	var guarded bool
 	find := func() error {
 		return tx.QueryRow(ctx, `SELECT user_id, active, password_hash <> '' OR administrator
-			FROM users WHERE email_matches(email, $1) FOR NO KEY UPDATE`, person.email).Scan(&id, &active, &guarded)
+			FROM users WHERE email_matches(email, $1) AND bot_type IS NULL FOR NO KEY UPDATE`, person.email).Scan(&id, &active, &guarded)
 	}
 	err = find()
 	if err == pgx.ErrNoRows && (trusted || p.ID == mainProvider) {

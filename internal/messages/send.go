@@ -20,6 +20,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/occupysaas/whisperwell/internal/markup"
 	"github.com/occupysaas/whisperwell/internal/people"
 	"github.com/occupysaas/whisperwell/internal/zulipapi"
 )
@@ -39,9 +40,8 @@ func (s *Service) Messages(a *zulipapi.API) {
 }
 
 const (
-	maxContent = 10000
-	maxTopic   = 60
-	maxPeople  = 100
+	maxTopic  = 60
+	maxPeople = 100
 
 	// emptyTopic stands for the topic without a name, for programs that don't know it.
 	emptyTopic = "general chat"
@@ -101,14 +101,6 @@ func (m *message) save(ctx context.Context, tx pgx.Tx) error {
 		VALUES ($1, $2, $3, $4, $5, $6) RETURNING message_id`, m.channel, m.conversation, m.sender, m.topic, m.content, m.client).Scan(&m.id)
 }
 
-// cut shortens text to a number of characters, and ends it with mark if it did.
-func cut(text string, limit int, mark string) string {
-	if all := []rune(text); len(all) > limit {
-		return string(all[:limit-len([]rune(mark))]) + mark
-	}
-	return text
-}
-
 func cleanContent(text string) (string, error) {
 	text = strings.TrimLeft(strings.TrimRightFunc(text, unicode.IsSpace), "\n")
 	if text == "" {
@@ -117,7 +109,7 @@ func cleanContent(text string) (string, error) {
 	if strings.ContainsRune(text, 0) {
 		return "", zulipapi.Fail("Message must not contain null bytes")
 	}
-	return cut(text, maxContent, "\n[message truncated]"), nil
+	return markup.Content(text), nil
 }
 
 // cleanTopic is a topic as it's saved. Older programs have two names for the one
@@ -130,7 +122,7 @@ func cleanTopic(text string) (string, error) {
 	if at := people.InvalidCharacter(text); at > 0 {
 		return "", zulipapi.Fail(fmt.Sprintf("Invalid character in topic, at position %d!", at))
 	}
-	return cut(text, maxTopic, "..."), nil
+	return markup.Cut(text, maxTopic, "..."), nil
 }
 
 // channelName is a channel in a request: its number, or its name with or without
@@ -236,9 +228,9 @@ func (s *Service) toChannel(c *zulipapi.Call, tx pgx.Tx, m *message, raw json.Ra
 	}
 	place := fmt.Sprint(id)
 	if knows {
-		place += "-" + inHash(strings.ReplaceAll(name, " ", "-"))
+		place = markup.ChannelInHash(id, name)
 	}
-	url = fmt.Sprintf("%s/#narrow/channel/%s/topic/%s/near/%d", s.People.Auth.Origin(c.Request), place, inHash(topic), m.id)
+	url = fmt.Sprintf("%s/#narrow/channel/%s/topic/%s/near/%d", s.People.Auth.Origin(c.Request), place, markup.InHash(topic), m.id)
 	if !knows {
 		return url, url, nil
 	}
@@ -246,23 +238,7 @@ func (s *Service) toChannel(c *zulipapi.Call, tx pgx.Tx, m *message, raw json.Ra
 	if shown == "" {
 		shown = emptyTopic
 	}
-	return url, fmt.Sprintf("[#%s > %s @ 💬](%s)", inLabel.Replace(name), inLabel.Replace(shown), url), nil
-}
-
-// inLabel keeps names from ending the label of a link in Markdown.
-var inLabel = strings.NewReplacer("`", "&#96;", ">", "&gt;", "*", "&#42;", "&", "&amp;", "$$", "&#36;&#36;", "[", "&#91;", "]", "&#93;")
-
-// inHash writes text for the part of an address after #, in Zulip's way.
-func inHash(text string) string {
-	var out strings.Builder
-	for _, b := range []byte(text) {
-		if b >= 'a' && b <= 'z' || b >= 'A' && b <= 'Z' || b >= '0' && b <= '9' || b == '-' || b == '_' || b == '~' {
-			out.WriteByte(b)
-		} else {
-			fmt.Fprintf(&out, ".%02X", b)
-		}
-	}
-	return out.String()
+	return url, fmt.Sprintf("[#%s > %s @ 💬](%s)", markup.Label(name), markup.Label(shown), url), nil
 }
 
 // readPeople reads the people of a request: numbers or addresses in a list, or

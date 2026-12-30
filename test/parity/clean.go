@@ -242,6 +242,10 @@ func (c cleaner) value(at string, value any) (any, error) {
 					return nil, fmt.Errorf("%s: person %s has no name in this case", at, name)
 				}
 				name = "person " + who
+				if list, ok := clean.([]any); ok {
+					// Zulip keeps the channels in a set, so their order is by chance.
+					slices.SortFunc(list, func(a, b any) int { return strings.Compare(text(a), text(b)) })
+				}
 			}
 			out[name] = clean
 		}
@@ -254,6 +258,11 @@ func (c cleaner) value(at string, value any) (any, error) {
 		}
 		out := []any{}
 		for _, item := range value {
+			if item == "read" && (at == "flags" || strings.HasSuffix(at, ".flags")) {
+				// Zulip marks what someone left behind as read a little later, so this is
+				// by chance. M5 compares it.
+				continue
+			}
 			clean, err := c.value(at+"[]", item)
 			if err != nil {
 				return nil, err
@@ -351,7 +360,9 @@ var (
 	linkPeople  = regexp.MustCompile(`#narrow/dm/([\d,]+)`)
 	linkChannel = regexp.MustCompile(`#narrow/channel/(\d+)`)
 	linkMessage = regexp.MustCompile(`/near/(\d+)`)
-	digits      = regexp.MustCompile(`\d+`)
+	// People in the text of a message.
+	mention = regexp.MustCompile(`\|\d+\*\*`)
+	digits  = regexp.MustCompile(`\d+`)
 	// Refusals name the person or group. The number that belongs to nobody stays.
 	inRefusal = regexp.MustCompile(`(User group|user group ID:|channel ID|unknown channel) \d+|Channel with ID '\d+|(User|user ID:|member) '?\d+`)
 	// Names of pictures come from the person or organization and a secret.
@@ -366,6 +377,9 @@ func (c cleaner) text(at, value string) (any, error) {
 		return "secret", nil
 	}
 	if at == "sender_realm_str" || strings.HasSuffix(at, ".sender_realm_str") {
+		if value == "zulipinternal" {
+			return value, nil // where Zulip keeps its own bots
+		}
 		if value != c.org.Realm {
 			return nil, fmt.Errorf("%s: %q isn't this organization", at, value)
 		}
@@ -412,5 +426,6 @@ func (c cleaner) text(at, value string) (any, error) {
 	named(linkPeople, "person")
 	named(linkChannel, "channel")
 	named(linkMessage, "message")
+	named(mention, "person")
 	return value, err
 }

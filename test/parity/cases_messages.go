@@ -46,6 +46,16 @@ func getTopics(r *Run, who, channel string, values Values) {
 	r.Send(Request{Who: Key(who), Method: "GET", Path: people + "/me/" + place(channel) + "/topics", Values: values, Waits: "get-stream-topics"})
 }
 
+// getNotice reads the newest direct message to someone, which the server's bot wrote.
+func getNotice(r *Run, who, name string) {
+	values := Values{"anchor": "newest", "num_before": "1", "num_after": "0", "narrow": `[{"operator": "is", "operand": "dm"}]`, "apply_markdown": "false"}
+	request := Request{Who: Key(who), Method: "GET", Path: messages, Values: values, Waits: "get-messages"}
+	_, answer := r.ask(request)
+	answer.Name("person", "messages[0].sender_id", "the server's bot")
+	answer.Name("message", "messages[0].id", name)
+	r.Send(request)
+}
+
 func getMessage(r *Run, who, message string, values Values) {
 	r.Send(Request{Who: Key(who), Method: "GET", Path: messages + "/" + place(message), Values: values, Waits: "get-message"})
 }
@@ -53,6 +63,33 @@ func getMessage(r *Run, who, message string, values Values) {
 func in(channel string) string { return `{"operator": "channel", "operand": {{` + channel + `}}}` }
 
 var messageCases = []Case{
+	{
+		Area: "messages", Name: "notices", Shows: "What people are told by message when someone puts them in a channel or takes them out",
+		From: []string{"test_subs.py: StreamAdminTest.test_notification_multiple_channels_unsubscription", "test_subs.py: StreamAdminTest.test_no_notification_when_send_messages_disabled",
+			"test_subs.py: SubscriptionAPITest.test_successful_subscriptions_notifies_pm"},
+		Waits: []string{"create-channel", "subscribe", "unsubscribe", "get-messages", "get-user"},
+		Run: func(r *Run) {
+			for _, name := range []string{"Plan", "Team", "A*B"} {
+				makeChannel(r, "Ada", name, Values{"subscribers": "[{{Ada}}]"})
+			}
+			others := Values{"principals": "[{{Ada}}, {{Mei}}, {{Noam}}]"}
+			join(r, "Ada", `{"name": "Plan"}`, others)
+			getNotice(r, "Mei", "to one")
+			join(r, "Ada", `{"name": "Plan"}, {"name": "Team"}, {"name": "A*B"}`, others)
+			getNotice(r, "Mei", "to two")
+			join(r, "Ada", `{"name": "Team"}`, others) // nothing new
+			leave(r, "Ada", `"Plan"`, others)
+			getNotice(r, "Mei", "out of one")
+			leave(r, "Ada", `"Team", "A*B"`, others)
+			getNotice(r, "Mei", "out of two")
+			leave(r, "Ada", `"Team"`, others)
+			quiet := Values{"principals": "[{{Mei}}]", "send_new_subscription_messages": "false"}
+			join(r, "Ada", `{"name": "Team"}`, quiet)
+			leave(r, "Ada", `"Team"`, Values{"principals": "[{{Mei}}]", "send_messages_to_removed_subscribers": "false"})
+			getNotice(r, "Mei", "out of two")
+			r.Send(Request{Who: Key("Ada"), Method: "GET", Path: people + "/{the server's bot}", Waits: "get-user"})
+		},
+	},
 	{
 		Area: "messages", Name: "send and read", Shows: "A message to a channel, to one person, to several and to oneself, and what it looks like",
 		From: []string{"test_message_send.py: MessagePOSTTest.test_long_topic", "test_message_send.py: PersonalMessageSendTest.test_group_direct_message",

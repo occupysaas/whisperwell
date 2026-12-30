@@ -216,7 +216,7 @@ func TestJoinAndLeave(t *testing.T) {
 	r := mei.zulip(200, "POST", mySubscriptions, form("subscriptions", `[{"name":"Lunch","color":"#123456","description":"Food"},{"name":"lunch"},{"name":"general"}]`))
 	equal(t, "joined", fmt.Sprint(r.at("subscribed", s.mei)), "[Lunch]")
 	equal(t, "already", fmt.Sprint(r.at("already_subscribed", s.mei)), "[general]")
-	equal(t, "messages", r.at("new_subscription_messages_sent"), false)
+	equal(t, "messages", r.at("new_subscription_messages_sent"), true)
 	mine := mei.zulip(200, "GET", mySubscriptions+"?include_subscribers=true", "")
 	equal(t, "color", mine.at("subscriptions", 0, "color"), "#123456")
 	equal(t, "in home view", mine.at("subscriptions", 0, "in_home_view"), true)
@@ -306,7 +306,7 @@ func TestNewAccountsStartInGeneral(t *testing.T) {
 	s, ada, _, _, _ := newPeopleSite(t)
 	s.exec("UPDATE users SET can_create_users = true WHERE email = 'ada@example.com'")
 	ada.zulip(200, "POST", "/users", form("email", "new@example.com", "full_name", "New", "password", "a long password here"))
-	equal(t, "without general", s.count(`SELECT count(*) FROM users u WHERE NOT EXISTS (SELECT FROM subscriptions s JOIN channels c USING (channel_id) WHERE s.user_id = u.user_id AND c.name = 'general')`), 0)
+	equal(t, "without general", s.count(`SELECT count(*) FROM users u WHERE server_bot IS NULL AND NOT EXISTS (SELECT FROM subscriptions s JOIN channels c USING (channel_id) WHERE s.user_id = u.user_id AND c.name = 'general')`), 0)
 }
 
 // A group that says who may do something in a channel stays.

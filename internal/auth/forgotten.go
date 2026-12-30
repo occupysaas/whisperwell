@@ -115,7 +115,7 @@ func (s *Service) SendForgotten(ctx context.Context, email, language, site strin
 		// The lock lets one request at a time look for the last email.
 		err := tx.QueryRow(ctx, `SELECT user_id, email::text, coalesce(language, $2),
 				password_hash = '' AND EXISTS (SELECT FROM oidc_links l WHERE l.user_id = u.user_id)
-			FROM users u WHERE email_matches(email, $1) AND active FOR UPDATE OF u`, email, language).Scan(&id, &to, &chosen, &elsewhere)
+			FROM users u WHERE email_matches(email, $1) AND active AND bot_type IS NULL FOR UPDATE OF u`, email, language).Scan(&id, &to, &chosen, &elsewhere)
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil
 		}

@@ -22,12 +22,8 @@ Everywhere:
 - `body.user.avatar_url`: Zulip has `"/user_avatars/(secret).png"`, we have `"/avatar.png"`. U3 brings pictures. Until then there is one for everyone.
 - `body.members[].avatar_url`: Zulip has `"/user_avatars/(secret).png"`, we have `"/avatar.png"`. U3 brings pictures. Until then there is one for everyone.
 - `body.max_message_id`: Zulip has `"a message"`, we have `"no message"`. Zulip writes to new people. M2 brings messages.
-- `body.new_subscription_messages_sent`: Zulip has `true`, we have `false`. Zulip writes to people about it. M2 brings messages.
-- `body.messages_sent_to_removed_subscribers`: Zulip has `true`, we have `false`. Zulip writes to people about it. M2 brings messages.
 - `body.message.avatar_url`: Zulip has `"/user_avatars/(secret).png"`, we have `"/avatar.png"`. U3 brings pictures. Until then there is one for everyone.
 - `body.messages[].avatar_url`: Zulip has `"/user_avatars/(secret).png"`, we have `"/avatar.png"`. U3 brings pictures. Until then there is one for everyone.
-- `body.message.flags`: Zulip has `[]`, we have `["read"]`. M5 brings unread messages. Until then everything is read.
-- `body.messages[].flags`: Zulip has `[]`, we have `["read"]`. M5 brings unread messages. Until then everything is read.
 - `body.automatic_new_visibility_policy`: Zulip has `3`, we have `"(missing)"`. Zulip follows a topic for whoever starts it. M5 brings following.
 
 ## Access
@@ -118,6 +114,7 @@ Not asked:
 
 | Case | State | From |
 |---|---|---|
+| What people are told by message when someone puts them in a channel or takes them out | differs on purpose in 8 places | `test_subs.py: StreamAdminTest.test_notification_multiple_channels_unsubscription`, `test_subs.py: StreamAdminTest.test_no_notification_when_send_messages_disabled`, `test_subs.py: SubscriptionAPITest.test_successful_subscriptions_notifies_pm` |
 | A message to a channel, to one person, to several and to oneself, and what it looks like | same | `test_message_send.py: MessagePOSTTest.test_long_topic`, `test_message_send.py: PersonalMessageSendTest.test_group_direct_message`, `test_message_dict.py: TestMessageForIdsDisplayRecipientFetching`, `test_message_topics.py: EmptyTopicNameTest` |
 | Messages that can't be sent | differs on purpose in 4 places | `test_message_send.py: MessagePOSTTest`, `test_message_send.py: ExtractTest`, `test_message_send.py: SendToStrTest` |
 | Each kind of person, to each kind of channel | differs on purpose in 9 places | `test_message_send.py: MessagePOSTTest.test_can_send_message_group_permission`, `test_message_send.py: MessagePOSTTest.test_can_create_topic_group_permission`, `test_message_send.py: CheckMessageTest.test_guest_user_can_send_message`, `test_message_send.py: CheckMessageTest.test_message_send_in_channel_with_topics_disabled` |

@@ -110,8 +110,13 @@ the first match of each range, the N ranges with the nearest, N from each, sorte
 ## Notices (part 2)
 
 Zulip tells people by message when they're added to or taken out of a channel, when a channel is made, and when someone joins by their invitation. M1 and U1 promised these for now.
-They come from a bot of the server, "Notification Bot", which is made with the database, can't sign in and isn't counted as a person. Texts are in the reader's language, in all 31.
-`welcome_message_custom_text` goes to whoever joins, from the same bot.
+
+- They come from a bot of the server, "Notification Bot", which is made with the database. It can't sign in, be changed, or be put in a channel or group, and it isn't in lists of people. People can answer it.
+- People hear about channels that existed before the request, from someone else, and only if a request concerns at most 100 of them. Bots hear nothing.
+- Texts are in the reader's language, in all 31. They're saved as text, so they stay in the language of that day.
+- `welcome_message_custom_text` goes to whoever joins, from the same bot, as a quotation of the administrator who wrote it. Someone new has no language yet, so it's that of the inviter, as in the email.
+- They're saved in the same transaction as what they tell about, so there is never one without the other.
+- **Corrected while building:** Zulip writes about a new channel only in organizations that turned that on or chose a channel for it. These settings come with W4, and the messages with them.
 
 ## Testing
 

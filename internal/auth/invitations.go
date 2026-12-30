@@ -15,6 +15,7 @@ import (
 	"github.com/occupysaas/whisperwell/internal/audit"
 	"github.com/occupysaas/whisperwell/internal/httpapi"
 	"github.com/occupysaas/whisperwell/internal/mail"
+	"github.com/occupysaas/whisperwell/internal/notices"
 )
 
 const (
@@ -47,15 +48,17 @@ type Invitation struct {
 	Defaults bool
 	Ends     *time.Time
 	Notify   bool
+	// Welcome is a message for whoever joins, or nothing.
+	Welcome string
 }
 
 // Invite saves an invitation and returns its secret. The caller has checked that
 // u may make it.
 func Invite(ctx context.Context, tx pgx.Tx, u User, i Invitation) (token string, err error) {
 	token = newSecret()
-	_, err = tx.Exec(ctx, `INSERT INTO invitations (several, email, name, role, groups, invited_by, expires_at, notify, token_hash, token, channels, default_channels)
-		VALUES ($1 = '', lower(nullif($1, '')), $2, $3, coalesce($4::bigint[], '{}'), $5, $6, $7, $8, CASE WHEN $1 = '' THEN $9 END, coalesce($10::bigint[], '{}'), $11)`,
-		i.Email, i.Name, i.Role, i.Groups, u.ID, i.Ends, i.Notify, hashSecret(token), token, i.Channels, i.Defaults)
+	_, err = tx.Exec(ctx, `INSERT INTO invitations (several, email, name, role, groups, invited_by, expires_at, notify, token_hash, token, channels, default_channels, welcome)
+		VALUES ($1 = '', lower(nullif($1, '')), $2, $3, coalesce($4::bigint[], '{}'), $5, $6, $7, $8, CASE WHEN $1 = '' THEN $9 END, coalesce($10::bigint[], '{}'), $11, $12)`,
+		i.Email, i.Name, i.Role, i.Groups, u.ID, i.Ends, i.Notify, hashSecret(token), token, i.Channels, i.Defaults, i.Welcome)
 	return token, err
 }
 
@@ -199,8 +202,11 @@ func findInvited(ctx context.Context, db querier, hash []byte) (invited, error) 
 // lockAdministration and has just found the invitation in the same transaction.
 func accept(ctx context.Context, tx pgx.Tx, i invited, name, password string) (int64, error) {
 	// First, because an account ends the other invitations to its address.
-	if _, err := tx.Exec(ctx, `UPDATE invitations SET status = CASE WHEN several THEN status ELSE 'used' END, used_at = clock_timestamp()
-		WHERE invitation_id = $1`, i.id); err != nil {
+	var inviter int64
+	var notify bool
+	var welcome string
+	if err := tx.QueryRow(ctx, `UPDATE invitations SET status = CASE WHEN several THEN status ELSE 'used' END, used_at = clock_timestamp()
+		WHERE invitation_id = $1 RETURNING invited_by, notify, welcome`, i.id).Scan(&inviter, &notify, &welcome); err != nil {
 		return 0, err
 	}
 	id, err := addAccount(ctx, tx, i.email, name, password, i.role)
@@ -213,6 +219,12 @@ func accept(ctx context.Context, tx pgx.Tx, i invited, name, password string) (i
 	}
 	_, err = tx.Exec(ctx, `SELECT join_channels(ARRAY[$1::bigint], ARRAY(SELECT channel_id FROM channels
 		WHERE NOT archived AND (channel_id = ANY($2) OR $3 AND is_default)), NULL)`, id, i.channels, i.defaults)
+	if err == nil && notify {
+		err = notices.Joined(ctx, tx, inviter, notices.Person{ID: id, Name: name})
+	}
+	if err == nil && welcome != "" {
+		err = notices.Welcome(ctx, tx, id, notices.Person{ID: inviter, Name: i.inviter}, welcome)
+	}
 	return id, err
 }
 

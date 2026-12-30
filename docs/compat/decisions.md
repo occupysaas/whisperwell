@@ -50,12 +50,12 @@ answers differently on purpose. Each roadmap item adds its own differences.
 | `rendered_content` of messages | Has formatting | The text with paragraphs and lines, until M3 | Not built yet |
 | People in one direct message | Any number | At most 100 | More belongs in a channel |
 | Accepting an invitation whose inviter lost the right to make it | Works | Doesn't work | The inviter may not invite any more, or could no longer give the role, the groups or the channels. It works again if they get the right back. A channel that was archived meanwhile is left out |
-| `welcome_message_custom_text` | Used | Named in `ignored_parameters_unsupported`, until the second part of M2 | Not built yet |
+| `welcome_message_custom_text` | The Welcome Bot sends it, as a note from the administrators | The Notification Bot sends it, as a note from the administrator who wrote it | People see who welcomes them. There is no other welcome message |
 | The channels of a new server | `general` and two about Zulip | Only `general`. Everyone starts in it | The other two are about Zulip |
 | `message_retention_days` of a channel | Deletes messages after that many days | Refused, except `"realm_default"` | Nothing deletes messages yet, and an owner would think that it was done |
 | Public channels on the web | Can be turned on | Always off | We have no visitors |
 | `rendered_description` | Has formatting | The text without it, until M3 | Not built yet |
-| `announce` and the messages to people who were added to a channel or taken out | Sent | Named in `ignored_parameters_unsupported` when a program asks for them, and the answer says that none were sent, until the second part of M2 | There are no messages yet |
+| `announce`, and the messages in a channel about a new channel or person | Sent, if the organization chose a channel or turned them on | `announce` is named in `ignored_parameters_unsupported`, until W4 | The settings for them come with W4 |
 | `include_owner_subscribed` for a bot | Also the owner's channels | Named in `ignored_parameters_unsupported`, until B1 | Someone who gave a bot away could use it to see the new owner's channels |
 | Why a group can't be deactivated | Names every channel that uses it | Leaves out channels that the person doesn't know of | It would tell them about private channels |
 | Taking others out of several channels at once | Refused if someone administers one and may only remove people from another | Works if each alone would | The same two requests one after the other work in Zulip too |
@@ -63,7 +63,8 @@ answers differently on purpose. Each roadmap item adds its own differences.
 | Making an archived channel a default one while changing it | Works | Refused | New accounts would start in a channel that is closed |
 | A folder with other capitals, or one that comes back while another has its name | The first is refused, the second works | The first works, the second is refused | Two folders with one name can't be told apart |
 | `include_subscribers=partial` | May leave people out of large channels | Always has everyone | Nothing here needs it |
-| `notify_referrer_on_join` | The inviter gets a message | Saved, but nobody gets a message until the second part of M2 | Not built yet |
+| The Notification Bot | In an organization of its own, as `notification-bot@zulip.com` | An account of this server that nobody can change, sign in as, or find in a list of people | There is one organization |
+| Messages about channels and invitations | In Zulip's words | In our words, in the reader's language. A link to a channel with `*` and the like in its name works | |
 | How long an invitation works | Any number of minutes | From one minute to ten years, or without an end | A number outside that is a mistake |
 | Several missing values | Names the first in Zulip's order | Names the first in the alphabet | It only decides which one is named first |
 
