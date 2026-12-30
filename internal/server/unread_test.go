@@ -298,6 +298,62 @@ func TestUnreadOfAnAccountThatWasOff(t *testing.T) {
 	equal(t, "unread", unreadIDs(noam.zulip(200, "POST", "/register", form("fetch_event_types", `["message","update_message_flags"]`, "event_types", "[]"))), old+" "+later)
 }
 
+// The same, but a channel closes its history meanwhile, and opens it again.
+func TestUnreadOfAnAccountThatWasOffWhileAHistoryClosed(t *testing.T) {
+	t.Parallel()
+	s, ada, _, noam, noamID := newPeopleSite(t)
+	channel := s.newChannel(ada, "Lobby")
+	s.putIn(channel, s.ada)
+	old := number(ada.zulip(200, "POST", "/messages", form("type", "channel", "to", channel, "topic", "Plan", "content", "x")).at("id"))
+	s.putIn(channel, noamID)
+	noam.zulip(200, "POST", "/messages/flags", form("messages", "["+old+"]", "op", "remove", "flag", "read"))
+	s.exec("UPDATE users SET active = false WHERE user_id = $1", noamID)
+	s.exec("UPDATE channels SET private = true, shared_history = false WHERE channel_id = $1", channel)
+	s.exec("UPDATE users SET active = true WHERE user_id = $1", noamID)
+	s.exec("UPDATE channels SET private = false, shared_history = true WHERE channel_id = $1", channel)
+	noam = s.signIn("noam@example.com")
+	equal(t, "unread", unreadIDs(noam.zulip(200, "POST", "/register", form("fetch_event_types", `["message","update_message_flags"]`, "event_types", "[]"))), "")
+}
+
+// Whoever leaves several channels locks them in the order of someone who reads everything.
+// Otherwise each could wait for the other.
+func TestLeavingLocksInOrder(t *testing.T) {
+	t.Parallel()
+	s, ada, mei, _, _ := newPeopleSite(t)
+	first, second := s.newChannel(ada, "First"), s.newChannel(ada, "Second")
+	s.putIn(second, s.mei) // so that the table has them the other way round
+	s.putIn(first, s.mei)
+	// Without indexes, the database takes them as the table has them.
+	s.exec("DO $$ BEGIN EXECUTE format('ALTER DATABASE %I SET enable_indexscan = off', current_database()); EXECUTE format('ALTER DATABASE %I SET enable_bitmapscan = off', current_database()); END $$")
+	s.db.Reset()
+	tx, err := s.db.Begin(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = tx.Rollback(t.Context()) }()
+	lock := "SELECT FROM subscriptions WHERE user_id = $1 AND channel_id = $2 FOR SHARE NOWAIT"
+	if _, err := tx.Exec(t.Context(), lock, s.mei, first); err != nil {
+		t.Fatal(err)
+	}
+	left := make(chan struct{})
+	go func() {
+		defer close(left)
+		mei.zulip(200, "DELETE", "/users/me/subscriptions", form("subscriptions", `["First", "Second"]`))
+	}()
+	for end := time.Now().Add(10 * time.Second); s.one("SELECT count(*)::text FROM pg_stat_activity WHERE datname = current_database() AND wait_event = 'transactionid'") == "0"; time.Sleep(5 * time.Millisecond) {
+		if time.Now().After(end) {
+			t.Fatal("nobody waits")
+		}
+	}
+	if _, err := tx.Exec(t.Context(), lock, s.mei, second); err != nil {
+		t.Errorf("the second channel is locked before the first: %v", err)
+	}
+	if err := tx.Rollback(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	<-left
+}
+
 func TestFlags(t *testing.T) {
 	t.Parallel()
 	s, ada, mei, noam, noamID := newPeopleSite(t)

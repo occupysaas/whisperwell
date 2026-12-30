@@ -26,6 +26,9 @@ A range says: this person has read all messages of this channel or conversation 
 - **An account that comes back** finds what was unread before, but not what was sent meanwhile.
 - **Older messages** of a channel can be marked as unread by whoever is in it, as in Zulip.
 - **Everything so far** counts as read when the server is upgraded. There is no release yet, so this concerns nobody.
+- **Accounts that are off:** the server notes the newest message when an account goes off. What came later counts as read when it comes back, and what was unread before still is.
+- **Closed histories:** when a channel closes its history, messages that someone can't read any more become read, and programs hear that.
+- **Measured with the real tables,** a million messages in 200 channels, all unread: a program starts in 0.2 s, one topic takes 2 ms, and everything takes 6 s. With every third message read, which makes 333,000 ranges, a program starts in 0.9 s, and marking 1,000 messages takes 55 ms.
 - **Moved messages:** nothing can move them yet. M6 has to carry over who hasn't read a message, because in its new channel its old number can be inside a range.
 - Changes to one person's ranges wait for each other. The lock comes after those for the administration and the channel.
 

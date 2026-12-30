@@ -308,7 +308,7 @@ CREATE FUNCTION unread_in(person bigint, channel bigint) RETURNS SETOF bigint LA
     SELECT m.message_id FROM gaps g JOIN messages m ON m.channel_id = channel AND m.message_id > g.after AND m.message_id < coalesce(g.before, 9223372036854775807)
     WHERE EXISTS (SELECT FROM channels c WHERE c.channel_id = channel AND (NOT c.private OR c.shared_history))
         OR EXISTS (SELECT FROM channel_times t WHERE t.user_id = person AND t.channel_id = channel AND m.arrival > t.after AND m.arrival <= coalesce(t.until, 9223372036854775807))
-    ORDER BY 1 DESC LIMIT 50000
+    ORDER BY 1
 $$;
 
 -- As in 0008. Whoever joins a channel begins with everything read, and whoever leaves
@@ -353,6 +353,9 @@ BEGIN
         WITH times AS (
             SELECT t.user_id, coalesce(lag(t.until) OVER (PARTITION BY t.user_id ORDER BY t.after), 0) AS low, t.after AS high
             FROM channel_times t JOIN subscriptions s USING (user_id, channel_id) WHERE t.channel_id = NEW.channel_id AND s.active
+            UNION ALL -- while an account is off, also what came before
+            SELECT s.user_id, coalesce((SELECT max(t.until) FROM channel_times t WHERE t.user_id = s.user_id AND t.channel_id = s.channel_id), 0), o.newest
+            FROM subscriptions s JOIN accounts_off o USING (user_id) WHERE s.channel_id = NEW.channel_id AND s.active
         ), ranges AS MATERIALIZED (
             SELECT r.user_id, r.first, r.last FROM read_ranges r JOIN subscriptions s ON s.user_id = r.user_id AND s.channel_id = NEW.channel_id AND s.active
             WHERE r.place = NEW.channel_id * 2
