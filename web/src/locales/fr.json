@@ -137,6 +137,7 @@
   "people.lastOwner": "Gardez au moins un propriétaire actif qui peut se connecter.",
   "people.link": "Lien de création du mot de passe",
   "people.linkHint": "Copiez ce lien maintenant et transmettez-le en privé. Il ne sera affiché qu’une fois et peut être utilisé une seule fois dans les 7 jours.",
+  "people.linkRefused": "Le serveur a accordé à ce compte une autorisation que le vôtre n’a pas. Vous ne pouvez donc pas créer de lien pour ce compte.",
   "people.linkedTo": "Fournisseurs de connexion associés :",
   "people.nameError": "Saisissez un nom.",
   "people.nameWrong": "Ce nom est trop long ou contient des caractères non autorisés.",

@@ -137,6 +137,7 @@
   "people.lastOwner": "Behold mindst én aktiv ejer, der kan logge ind.",
   "people.link": "Adgangskodelink",
   "people.linkHint": "Kopier linket nu, og del det privat. Det vises kun én gang og virker én gang inden for 7 dage.",
+  "people.linkRefused": "Serveren har givet denne konto en tilladelse, som din ikke har, så du kan ikke oprette et link til den.",
   "people.linkedTo": "Tilknyttede loginudbydere:",
   "people.nameError": "Angiv et navn.",
   "people.nameWrong": "Dette navn er for langt eller indeholder tegn, der ikke er tilladt.",

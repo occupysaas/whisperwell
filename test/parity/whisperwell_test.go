@@ -51,6 +51,14 @@ func (w whisperwell) Start(ctx context.Context) (*Organization, error) {
 			return nil, err
 		}
 		a := Account{ID: id, Email: p.Email}
+		// First, because a new permission ends sessions and keys.
+		if role == auth.Administrator {
+			for _, p := range []auth.Permission{auth.CreateUsers, auth.ChangeEmails} {
+				if err := auth.Allow(ctx, db, p, a.Email, true); err != nil {
+					return nil, err
+				}
+			}
+		}
 		cookies, err := o.SignIn(ctx, a)
 		if err != nil {
 			return nil, err
@@ -68,13 +76,6 @@ func (w whisperwell) Start(ctx context.Context) (*Organization, error) {
 			}
 			if _, err := call(ctx, o, owner, "DELETE", fmt.Sprint("/json/users/", id), nil, nil); err != nil {
 				return nil, err
-			}
-		}
-		if role == auth.Administrator {
-			for _, p := range []auth.Permission{auth.CreateUsers, auth.ChangeEmails} {
-				if err := auth.Allow(ctx, db, p, a.Email, true); err != nil {
-					return nil, err
-				}
 			}
 		}
 		o.Accounts[first(p)] = a

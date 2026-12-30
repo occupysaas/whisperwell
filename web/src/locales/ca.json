@@ -137,6 +137,7 @@
   "people.lastOwner": "Mantingueu com a mínim un propietari actiu que pugui iniciar la sessió.",
   "people.link": "Enllaç per definir la contrasenya",
   "people.linkHint": "Copieu aquest enllaç ara i compartiu-lo en privat. Només es mostra una vegada i es pot utilitzar una sola vegada en un termini de 7 dies.",
+  "people.linkRefused": "El servidor ha donat a aquest compte un permís que el vostre no té i, per tant, no podeu crear-hi cap enllaç.",
   "people.linkedTo": "Proveïdors d’inici de sessió vinculats:",
   "people.nameError": "Introduïu un nom.",
   "people.nameWrong": "Aquest nom és massa llarg o conté caràcters no permesos.",

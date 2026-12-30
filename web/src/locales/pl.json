@@ -137,6 +137,7 @@
   "people.lastOwner": "Pozostaw co najmniej jednego aktywnego właściciela, który może się zalogować.",
   "people.link": "Link do ustawienia hasła",
   "people.linkHint": "Skopiuj ten link teraz i przekaż go prywatnie. Jest pokazywany tylko raz i można go użyć jeden raz w ciągu 7 dni.",
+  "people.linkRefused": "Serwer nadał temu kontu uprawnienie, którego Twoje konto nie ma, dlatego nie możesz utworzyć dla niego linku.",
   "people.linkedTo": "Powiązani dostawcy logowania:",
   "people.nameError": "Wpisz nazwę.",
   "people.nameWrong": "Ta nazwa jest za długa lub zawiera niedozwolone znaki.",

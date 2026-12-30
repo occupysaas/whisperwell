@@ -142,7 +142,7 @@ func (s *Service) passwordLink(w http.ResponseWriter, r *http.Request, u User) e
 		if person, err := touch(r.Context(), tx, u, httpapi.ID(r, "userId")); err != nil {
 			return err
 		} else if !u.MayEnter(person) {
-			return ErrOwnerOnly
+			return errMorePermissions
 		}
 		return issueLink(r.Context(), tx, httpapi.ID(r, "userId"), token)
 	})

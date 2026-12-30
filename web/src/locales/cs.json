@@ -137,6 +137,7 @@
   "people.lastOwner": "Ponechte alespoň jednoho aktivního vlastníka, který se může přihlásit.",
   "people.link": "Odkaz k nastavení hesla",
   "people.linkHint": "Zkopírujte tento odkaz hned a předejte ho soukromě. Zobrazí se jen jednou a lze ho použít jednou během 7 dnů.",
+  "people.linkRefused": "Server dal tomuto účtu oprávnění, které váš účet nemá, proto pro něj nemůžete vytvořit odkaz.",
   "people.linkedTo": "Propojení poskytovatelé přihlášení:",
   "people.nameError": "Zadejte jméno.",
   "people.nameWrong": "Toto jméno je příliš dlouhé nebo obsahuje nepovolené znaky.",

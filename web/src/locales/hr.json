@@ -137,6 +137,7 @@
   "people.lastOwner": "Mora ostati barem jedan aktivni vlasnik koji se može prijaviti.",
   "people.link": "Poveznica za postavljanje lozinke",
   "people.linkHint": "Kopirajte ovu poveznicu sada i podijelite je privatno. Prikazuje se samo jednom i može se iskoristiti jednom u roku od 7 dana.",
+  "people.linkRefused": "Poslužitelj je ovom računu dao dopuštenje koje vaš nema, pa za njega ne možete izraditi poveznicu.",
   "people.linkedTo": "Povezani pružatelji prijave:",
   "people.nameError": "Unesite ime.",
   "people.nameWrong": "Ovo je ime predugo ili sadrži znakove koji nisu dopušteni.",

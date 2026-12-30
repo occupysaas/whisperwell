@@ -86,10 +86,12 @@ func New(c Config) (http.Handler, error) {
 	if err := accounts.OIDCRoutes(mux, c.URL, c.OIDC); err != nil {
 		return nil, err
 	}
-	starting, cancel := context.WithTimeout(context.Background(), time.Minute)
-	defer cancel()
-	if err := accounts.FirstOwner(starting); err != nil {
-		return nil, fmt.Errorf("choose the first owner: %w", err)
+	if c.DB != nil { // tests of the web app have none
+		starting, cancel := context.WithTimeout(context.Background(), time.Minute)
+		defer cancel()
+		if err := accounts.FirstOwner(starting); err != nil {
+			return nil, fmt.Errorf("choose the first owner: %w", err)
+		}
 	}
 	accounts.PeopleRoutes(mux)
 	accounts.OIDCAdminRoutes(mux)

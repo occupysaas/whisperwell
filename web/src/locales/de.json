@@ -137,6 +137,7 @@
   "people.lastOwner": "Mindestens ein aktiver Inhaber muss sich anmelden können.",
   "people.link": "Passwortlink",
   "people.linkHint": "Kopieren Sie den Link jetzt und geben Sie ihn vertraulich weiter. Er wird nur einmal angezeigt und kann innerhalb von 7 Tagen einmal verwendet werden.",
+  "people.linkRefused": "Der Server hat diesem Konto eine Berechtigung gegeben, die Ihres nicht hat. Deshalb können Sie keinen Link dafür erstellen.",
   "people.linkedTo": "Verknüpfte Anmeldeanbieter:",
   "people.nameError": "Geben Sie einen Namen ein.",
   "people.nameWrong": "Dieser Name ist zu lang oder enthält unzulässige Zeichen.",

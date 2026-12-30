@@ -137,6 +137,7 @@
   "people.lastOwner": "请至少保留一名已启用且可以登录的所有者。",
   "people.link": "密码设置链接",
   "people.linkHint": "请立即复制此链接，并通过私密方式发送给对方。链接仅显示一次，7 天内有效，且只能使用一次。",
+  "people.linkRefused": "服务器授予了此账号一项您的账号没有的权限，因此您无法为其创建链接。",
   "people.linkedTo": "已关联的登录提供方：",
   "people.nameError": "请输入姓名。",
   "people.nameWrong": "此名称过长或包含不允许使用的字符。",

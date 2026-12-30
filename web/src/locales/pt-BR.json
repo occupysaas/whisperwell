@@ -137,6 +137,7 @@
   "people.lastOwner": "Mantenha pelo menos um proprietário ativo que consiga entrar.",
   "people.link": "Link para definir a senha",
   "people.linkHint": "Copie o link agora e compartilhe em particular. Ele só será exibido uma vez e pode ser usado uma única vez em até 7 dias.",
+  "people.linkRefused": "O servidor deu a esta conta uma permissão que a sua não tem. Por isso, você não pode criar um link para ela.",
   "people.linkedTo": "Provedores de acesso vinculados:",
   "people.nameError": "Informe um nome.",
   "people.nameWrong": "Este nome é longo demais ou contém caracteres não permitidos.",

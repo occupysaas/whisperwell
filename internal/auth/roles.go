@@ -46,7 +46,8 @@ func (u User) Administrator() bool { return u.Role == Owner || u.Role == Adminis
 var (
 	adminOnly = httpapi.Fail(http.StatusForbidden, "Only server administrators can manage accounts.")
 	// ErrOwnerOnly means that only an owner may do that.
-	ErrOwnerOnly = httpapi.Fail(http.StatusForbidden, "Only an owner can do this.")
+	ErrOwnerOnly       = httpapi.Fail(http.StatusForbidden, "Only an owner can do this.")
+	errMorePermissions = httpapi.Fail(http.StatusConflict, "The server gave this account a permission that yours doesn't have.")
 	// ErrLastOwner means that a change would leave no owner who can sign in.
 	ErrLastOwner = httpapi.Fail(http.StatusConflict, "Keep at least one active owner who can sign in.")
 )
@@ -105,9 +106,10 @@ func FindUser(ctx context.Context, tx pgx.Tx, id int64) (User, error) {
 
 // MayEnter says whether u may get a way into the account of person: a password
 // link, or its email address. Whoever is in has the rights of that account, so it
-// can't have more than u. Owners may enter every account.
+// can't have more than u. Not even an owner gets a permission from the server
+// that way. They can deactivate the account, which ends the permission.
 func (u User) MayEnter(person User) bool {
-	return u.Role == Owner || person.Role != Owner &&
+	return u.ID == person.ID || (u.Role == Owner || person.Role != Owner) &&
 		(u.CanCreateUsers || !person.CanCreateUsers) && (u.CanChangeEmails || !person.CanChangeEmails)
 }
 
@@ -261,14 +263,23 @@ func Allow(ctx context.Context, db *pgxpool.Pool, p Permission, email string, al
 		if err := lockAdministration(ctx, tx); err != nil {
 			return err
 		}
-		done, err := tx.Exec(ctx, "UPDATE users SET "+column+" = $2 WHERE email_matches(email, $1) AND ($2 = false OR active AND administrator)", email, allow)
-		if err == nil && done.RowsAffected() == 0 {
+		var id int64
+		var had bool
+		err := tx.QueryRow(ctx, "SELECT user_id, "+column+" FROM users WHERE email_matches(email, $1) AND ($2 = false OR active AND administrator) FOR NO KEY UPDATE", email, allow).Scan(&id, &had)
+		if errors.Is(err, pgx.ErrNoRows) {
 			if allow {
 				return errors.New("no active administrator has this address")
 			}
 			return errors.New("nobody has this address")
 		}
-		return err
+		if err != nil || had == allow {
+			return err
+		}
+		if _, err := tx.Exec(ctx, "UPDATE users SET "+column+" = $2 WHERE user_id = $1", id, allow); err != nil || !allow {
+			return err
+		}
+		// Another administrator may have a link, a session or a key from before.
+		return endAccess(ctx, tx, id)
 	})
 }
 

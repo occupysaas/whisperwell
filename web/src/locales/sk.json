@@ -137,6 +137,7 @@
   "people.lastOwner": "Ponechajte aspoň jedného aktívneho vlastníka, ktorý sa môže prihlásiť.",
   "people.link": "Odkaz na nastavenie hesla",
   "people.linkHint": "Skopírujte tento odkaz teraz a pošlite ho súkromne. Zobrazí sa iba raz a dá sa použiť len raz do 7 dní.",
+  "people.linkRefused": "Server dal tomuto účtu oprávnenie, ktoré váš účet nemá, preto preň nemôžete vytvoriť odkaz.",
   "people.linkedTo": "Prepojení poskytovatelia prihlásenia:",
   "people.nameError": "Zadajte meno.",
   "people.nameWrong": "Toto meno je príliš dlhé alebo obsahuje nepovolené znaky.",

@@ -137,6 +137,7 @@
   "people.lastOwner": "Ostati mora vsaj en aktiven lastnik, ki se lahko prijavi.",
   "people.link": "Povezava za nastavitev gesla",
   "people.linkHint": "Kopirajte to povezavo zdaj in jo posredujte zasebno. Prikazana je samo enkrat in jo je mogoče uporabiti enkrat v 7 dneh.",
+  "people.linkRefused": "Strežnik je temu računu dal dovoljenje, ki ga vaš nima, zato zanj ne morete ustvariti povezave.",
   "people.linkedTo": "Povezani ponudniki prijave:",
   "people.nameError": "Vnesite ime.",
   "people.nameWrong": "To ime je predolgo ali vsebuje nedovoljene znake.",

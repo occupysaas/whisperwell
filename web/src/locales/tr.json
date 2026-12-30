@@ -137,6 +137,7 @@
   "people.lastOwner": "Oturum açabilen en az bir etkin sahip bırakın.",
   "people.link": "Parola belirleme bağlantısı",
   "people.linkHint": "Bu bağlantıyı şimdi kopyalayın ve yalnızca ilgili kişiyle paylaşın. Bağlantı yalnızca bir kez gösterilir ve 7 gün içinde bir kez kullanılabilir.",
+  "people.linkRefused": "Sunucu bu hesaba sizin hesabınızda olmayan bir izin verdiği için bu hesap için bağlantı oluşturamazsınız.",
   "people.linkedTo": "Bağlı oturum açma sağlayıcıları:",
   "people.nameError": "Bir ad girin.",
   "people.nameWrong": "Bu ad çok uzun veya izin verilmeyen karakterler içeriyor.",

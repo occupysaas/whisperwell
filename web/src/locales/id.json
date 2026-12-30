@@ -137,6 +137,7 @@
   "people.lastOwner": "Pastikan setidaknya satu pemilik aktif tetap dapat masuk.",
   "people.link": "Tautan untuk menetapkan kata sandi",
   "people.linkHint": "Salin tautan ini sekarang dan bagikan secara pribadi. Tautan ini hanya ditampilkan sekali dan dapat digunakan satu kali dalam waktu 7 hari.",
+  "people.linkRefused": "Server memberi akun ini izin yang tidak dimiliki akun Anda, sehingga Anda tidak dapat membuat tautan untuk akun ini.",
   "people.linkedTo": "Penyedia layanan masuk yang tertaut:",
   "people.nameError": "Masukkan nama.",
   "people.nameWrong": "Nama ini terlalu panjang atau berisi karakter yang tidak diizinkan.",

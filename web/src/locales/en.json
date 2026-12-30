@@ -137,6 +137,7 @@
   "people.lastOwner": "Keep at least one active owner who can sign in.",
   "people.link": "Password link",
   "people.linkHint": "Copy this link now and share it privately. It is shown only once and works once within 7 days.",
+  "people.linkRefused": "The server gave this account a permission that yours doesn’t have, so you can’t make a link for it.",
   "people.linkedTo": "Linked sign-in providers:",
   "people.nameError": "Enter a name.",
   "people.nameWrong": "This name is too long, or has characters that aren’t allowed.",

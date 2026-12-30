@@ -137,6 +137,7 @@
   "people.lastOwner": "Behold minst én aktiv eier som kan logge inn.",
   "people.link": "Passordlenke",
   "people.linkHint": "Kopier denne lenken nå, og del den privat. Den vises bare én gang og kan brukes én gang innen 7 dager.",
+  "people.linkRefused": "Serveren har gitt denne kontoen en tillatelse som din ikke har, så du kan ikke lage en lenke til den.",
   "people.linkedTo": "Tilkoblede innloggingsleverandører:",
   "people.nameError": "Skriv inn et navn.",
   "people.nameWrong": "Dette navnet er for langt eller inneholder tegn som ikke er tillatt.",

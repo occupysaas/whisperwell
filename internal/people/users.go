@@ -78,9 +78,9 @@ func (s *Service) byEmail(c *zulipapi.Call) condition {
 	email := strings.TrimSpace(c.Path("email"))
 	if found := placeholder.FindStringSubmatch(email); found != nil && found[2] == s.domain(c) {
 		if id, err := strconv.ParseInt(found[1], 10, 64); err == nil {
-			// Unless it is someone's real address.
-			return condition{"(email_matches(u.email, $1) AND " + sees(c) + ` OR u.user_id = $2
-				AND NOT EXISTS (SELECT FROM users r WHERE email_matches(r.email, $1)))`, []any{email, id}}
+			// If it is also someone else's real address, it finds neither of them.
+			return condition{"(u.user_id = $2 OR email_matches(u.email, $1) AND " + sees(c) + `)
+				AND (SELECT count(*) FROM users r WHERE r.user_id = $2 OR email_matches(r.email, $1)) = 1`, []any{email, id}}
 		}
 	}
 	return condition{"email_matches(u.email, $1) AND " + sees(c), []any{email}}
@@ -349,9 +349,12 @@ func (s *Service) updateUser(c *zulipapi.Call, who condition) (any, error) {
 
 // changeEmail returns the message to the old address, if email is set up.
 func (s *Service) changeEmail(ctx context.Context, tx pgx.Tx, u, person auth.User, email string) (*mail.Message, error) {
-	if !u.MayEnter(person) {
-		// Whoever has the address of an account can get into it.
+	// Whoever has the address of an account can get into it.
+	if person.Role == auth.Owner && u.Role != auth.Owner {
 		return nil, errOwnerOnly
+	}
+	if !u.MayEnter(person) {
+		return nil, errNotAllowed
 	}
 	if !validEmail(email) {
 		return nil, zulipapi.Fail("Invalid new email address.")

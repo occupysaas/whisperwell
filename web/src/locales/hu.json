@@ -137,6 +137,7 @@
   "people.lastOwner": "Legalább egy aktív tulajdonosnak maradnia kell, aki be tud jelentkezni.",
   "people.link": "Jelszóbeállító hivatkozás",
   "people.linkHint": "Másolja ki most ezt a hivatkozást, és bizalmasan ossza meg. Csak egyszer jelenik meg, és 7 napon belül egyszer használható fel.",
+  "people.linkRefused": "A szerver olyan jogosultságot adott ennek a fióknak, amellyel az Öné nem rendelkezik, ezért nem hozhat létre hozzá hivatkozást.",
   "people.linkedTo": "Összekapcsolt bejelentkezési szolgáltatók:",
   "people.nameError": "Adjon meg egy nevet.",
   "people.nameWrong": "Ez a név túl hosszú, vagy nem engedélyezett karaktereket tartalmaz.",

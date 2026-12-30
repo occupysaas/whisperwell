@@ -137,6 +137,7 @@
   "people.lastOwner": "Phải giữ lại ít nhất một chủ sở hữu đang hoạt động và có thể đăng nhập.",
   "people.link": "Liên kết đặt mật khẩu",
   "people.linkHint": "Sao chép liên kết này ngay và gửi riêng cho người nhận. Liên kết chỉ hiển thị một lần và chỉ dùng được một lần trong vòng 7 ngày.",
+  "people.linkRefused": "Máy chủ đã cấp cho tài khoản này một quyền mà tài khoản của bạn không có, nên bạn không thể tạo liên kết cho tài khoản này.",
   "people.linkedTo": "Nhà cung cấp dịch vụ đăng nhập đã liên kết:",
   "people.nameError": "Nhập tên.",
   "people.nameWrong": "Tên này quá dài hoặc có ký tự không được phép.",

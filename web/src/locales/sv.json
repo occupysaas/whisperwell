@@ -137,6 +137,7 @@
   "people.lastOwner": "Behåll minst en aktiv ägare som kan logga in.",
   "people.link": "Lösenordslänk",
   "people.linkHint": "Kopiera länken nu och dela den privat. Den visas bara en gång och kan användas en gång inom 7 dagar.",
+  "people.linkRefused": "Servern har gett det här kontot en behörighet som ditt inte har, så du kan inte skapa en länk för det.",
   "people.linkedTo": "Kopplade inloggningstjänster:",
   "people.nameError": "Ange ett namn.",
   "people.nameWrong": "Det här namnet är för långt eller innehåller tecken som inte är tillåtna.",

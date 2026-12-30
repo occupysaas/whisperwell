@@ -31,6 +31,7 @@ func TestOnlyOwnersTouchOwners(t *testing.T) {
 	if err := auth.Allow(t.Context(), s.db, auth.ChangeEmails, "mei@example.com", true); err != nil {
 		t.Fatal(err)
 	}
+	mei = s.signIn("mei@example.com")
 	mei.want(403, "POST", peoplePath+"/"+noamID+"/link", "")
 	mei.want(403, "DELETE", peoplePath+"/"+noamID+"/oidc-link", "")
 	mei.want(403, "POST", peoplePath, `{"name":"Kim","email":"kim@example.com","role":100}`)
@@ -104,10 +105,13 @@ func TestAddressLikeAStandIn(t *testing.T) {
 	t.Parallel()
 	s, ada, _, _, noamID := newPeopleSite(t)
 	s.exec("UPDATE users SET email = 'user" + s.mei + "@whisperwell.invalid' WHERE user_id = " + noamID)
-	for address, want := range map[string]string{"user" + s.mei: noamID, "user" + noamID: noamID, "user" + s.ada: s.ada} {
-		got := ada.zulip(200, "GET", "/users/"+address+"@whisperwell.invalid", "").at("user", "user_id")
-		equal(t, address, got, want)
+	for address, want := range map[string]string{"user" + noamID: noamID, "user" + s.ada: s.ada} {
+		equal(t, address, ada.zulip(200, "GET", "/users/"+address+"@whisperwell.invalid", "").at("user", "user_id"), want)
 	}
+	// It could be either of them.
+	ada.zulip(400, "GET", "/users/user"+s.mei+"@whisperwell.invalid", "")
+	s.exec("UPDATE users SET email = 'user999@whisperwell.invalid' WHERE user_id = " + noamID)
+	equal(t, "real", ada.zulip(200, "GET", "/users/user999@whisperwell.invalid", "").at("user", "user_id"), noamID)
 }
 
 func TestLastOwner(t *testing.T) {
@@ -214,6 +218,10 @@ func TestPermissionsFromTheServer(t *testing.T) {
 	ada.zulip(200, "PATCH", "/users/"+s.mei, "role=200")
 	mei.zulip(400, "POST", "/users", kim)
 	allow(true, auth.CreateUsers, "MEI@example.com", true)
+	mei.want(401, "GET", "/whisperwell/1/me", "") // someone else could have had this session
+	mei = s.signIn("mei@example.com")
+	allow(true, auth.CreateUsers, "mei@example.com", true)
+	mei.want(200, "GET", "/whisperwell/1/me", "")
 	mei.zulip(400, "PATCH", "/users/"+noamID, "new_email=other@example.com") // that is the other one
 	ada.zulip(200, "PATCH", "/users/"+s.mei, "role=300")
 	mei.zulip(400, "POST", "/users", kim)
@@ -225,10 +233,13 @@ func TestPermissionsFromTheServer(t *testing.T) {
 	// Another administrator can't get the permission by getting into the account.
 	ada.zulip(200, "PATCH", "/users/"+noamID, "role=200")
 	noam := s.signIn("noam@example.com")
-	noam.want(403, "POST", peoplePath+"/"+s.mei+"/link", "")
+	noam.want(409, "POST", peoplePath+"/"+s.mei+"/link", "")
+	ada.want(409, "POST", peoplePath+"/"+s.mei+"/link", "")
 	allow(true, auth.ChangeEmails, "noam@example.com", true)
+	noam = s.signIn("noam@example.com")
 	noam.zulip(400, "PATCH", "/users/"+s.mei, "new_email=mine@example.com")
 	allow(true, auth.CreateUsers, "noam@example.com", true)
+	noam = s.signIn("noam@example.com")
 	noam.want(200, "POST", peoplePath+"/"+s.mei+"/link", "")
 	allow(true, auth.CreateUsers, "noam@example.com", false)
 
@@ -246,10 +257,10 @@ func TestNewAddress(t *testing.T) {
 	s := newSite(t)
 	smtp, _ := withMail(s)
 	noamID := s.addUser("noam@example.com", "Noam Levy", auth.Member)
-	ada, noam := s.signIn("ada@example.com"), s.signIn("noam@example.com")
 	if err := auth.Allow(t.Context(), s.db, auth.ChangeEmails, "ada@example.com", true); err != nil {
 		t.Fatal(err)
 	}
+	ada, noam := s.signIn("ada@example.com"), s.signIn("noam@example.com")
 	link := ada.want(200, "POST", peoplePath+"/"+noamID+"/link", "").at("token").(string)
 	s.exec("INSERT INTO oidc_links VALUES ('https://id.example.com', 'noam', $1)", noamID)
 	// A change that is refused changes nothing.

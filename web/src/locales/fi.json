@@ -137,6 +137,7 @@
   "people.lastOwner": "Vähintään yhden aktiivisen omistajan on voitava kirjautua sisään.",
   "people.link": "Salasanalinkki",
   "people.linkHint": "Kopioi tämä linkki nyt ja jaa se yksityisesti. Se näytetään vain kerran, ja sitä voi käyttää yhden kerran 7 päivän kuluessa.",
+  "people.linkRefused": "Palvelin on antanut tälle tilille oikeuden, jota omalla tililläsi ei ole, joten et voi luoda sille linkkiä.",
   "people.linkedTo": "Yhdistetyt kirjautumispalvelut:",
   "people.nameError": "Anna nimi.",
   "people.nameWrong": "Tämä nimi on liian pitkä tai sisältää merkkejä, joita ei sallita.",

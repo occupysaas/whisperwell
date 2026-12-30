@@ -137,6 +137,7 @@
   "people.lastOwner": "Behoud ten minste één actieve eigenaar die kan inloggen.",
   "people.link": "Wachtwoordlink",
   "people.linkHint": "Kopieer deze link nu en deel hem privé. De link wordt maar één keer getoond en werkt één keer, binnen 7 dagen.",
+  "people.linkRefused": "De server heeft dit account een recht gegeven dat uw account niet heeft. Daarom kunt u er geen link voor maken.",
   "people.linkedTo": "Gekoppelde inlogproviders:",
   "people.nameError": "Voer een naam in.",
   "people.nameWrong": "Deze naam is te lang of bevat tekens die niet zijn toegestaan.",
