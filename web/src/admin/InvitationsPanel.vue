@@ -65,10 +65,18 @@ async function load() {
     if (mine === latest) failed.value = true
   }
 }
-async function loadChoices() {
+async function loadRights() {
   try {
-    const [found, connected, rights, { data }] = await Promise.all([loadGroups(), groupsConnected(), loadPermissions(), api.GET('/whisperwell/1/oidc')])
+    const [found, rights] = await Promise.all([loadGroups(), loadPermissions()])
     permissions.value = held(rights, found, session.user?.userId)
+    void loadChoices(found)
+  } catch {
+    failed.value = true
+  }
+}
+async function loadChoices(found: Group[]) {
+  try {
+    const [connected, { data }] = await Promise.all([groupsConnected(), api.GET('/whisperwell/1/oidc')])
     const user = { id: session.user?.userId, permissions: permissions.value }
     groups.value = found.filter((g) => !g.deactivated && !connected.groups.includes(g.id) && may(found, g, user, 'can_add_members_group'))
     sharing.value = session.email && !!data?.passwords
@@ -76,7 +84,11 @@ async function loadChoices() {
     // People can be invited without them.
   }
 }
-onMounted(() => Promise.all([load(), loadChoices()]))
+async function loadAll() {
+  await load()
+  if (!failed.value) await loadRights()
+}
+onMounted(loadAll)
 
 function saved(skipped: string) {
   message.value = t('invitations.done') + (skipped ? ' ' + t('invitations.skipped', { addresses: skipped }) : '')
@@ -158,7 +170,7 @@ async function run() {
     </FormActions>
   </FormRow>
   <p role="status" class="wrap-anywhere" :class="{ 'mb-3': message }">{{ message }}</p>
-  <EmptyState v-if="failed" :title="t('error.title')" :text="t('error.text')"><AppButton @click="load">{{ t('error.retry') }}</AppButton></EmptyState>
+  <EmptyState v-if="failed" :title="t('error.title')" :text="t('error.text')"><AppButton @click="loadAll">{{ t('error.retry') }}</AppButton></EmptyState>
   <LoadingSpinner v-else-if="!all" />
   <EmptyState v-else-if="!list.length" :title="t(all.length ? 'picker.none' : 'invitations.empty')" />
   <ul v-else>
