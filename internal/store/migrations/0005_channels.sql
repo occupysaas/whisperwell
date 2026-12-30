@@ -132,15 +132,15 @@ RETURNS TABLE (person bigint, channel bigint) LANGUAGE sql AS $$
         '#9987e1', '#e4523d', '#c2c2c2', '#4f8de4', '#c6a8ad', '#e7cc4d', '#c8bebf', '#a47462']) WITH ORDINALITY AS p(color, n)
     ), persons AS (
         SELECT DISTINCT user_id FROM unnest(people) AS user_id
-    ), free AS (
-        SELECT p.user_id, c.color, row_number() OVER (PARTITION BY p.user_id ORDER BY c.n) AS place
-        FROM persons p CROSS JOIN palette c
-        WHERE NOT EXISTS (SELECT FROM subscriptions s WHERE s.user_id = p.user_id AND s.color = c.color)
-            AND NOT EXISTS (SELECT FROM wanted w WHERE w.color = c.color)
     ), missing AS (
         SELECT p.user_id, w.channel_id, w.color, row_number() OVER (PARTITION BY p.user_id, w.color IS NULL ORDER BY w.channel_id) AS place
         FROM persons p CROSS JOIN wanted w
         WHERE NOT EXISTS (SELECT FROM subscriptions s WHERE s.user_id = p.user_id AND s.channel_id = w.channel_id)
+    ), free AS (
+        SELECT p.user_id, c.color, row_number() OVER (PARTITION BY p.user_id ORDER BY c.n) AS place
+        FROM persons p CROSS JOIN palette c
+        WHERE NOT EXISTS (SELECT FROM subscriptions s WHERE s.user_id = p.user_id AND lower(s.color) = c.color)
+            AND NOT EXISTS (SELECT FROM missing m WHERE m.user_id = p.user_id AND lower(m.color) = c.color)
     ), added AS (
         INSERT INTO subscriptions (user_id, channel_id, color, push_notifications)
         SELECT m.user_id, m.channel_id, coalesce(m.color, f.color, (SELECT color FROM palette WHERE n = m.channel_id % 24 + 1)), CASE WHEN c.default_push THEN true END

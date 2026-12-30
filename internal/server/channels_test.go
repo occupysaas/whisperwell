@@ -240,6 +240,10 @@ func TestJoinAndLeave(t *testing.T) {
 	mei.zulip(200, "POST", mySubscriptions, form("subscriptions", `[{"name":"Lunch","color":"#ffffff"}]`))
 	equal(t, "color", mei.zulip(200, "GET", mySubscriptions, "").at("subscriptions", 0, "color"), "#123456")
 
+	// A color that someone chose isn't given again, whatever its capitals.
+	noam.zulip(200, "POST", mySubscriptions, form("subscriptions", `[{"name":"One","color":"#A6C7E5"},{"name":"Two"},{"name":"Three"}]`))
+	equal(t, "colors", s.one("SELECT string_agg(color, ' ' ORDER BY channel_id) FROM subscriptions JOIN channels USING (channel_id) WHERE user_id = $1 AND name IN ('One', 'Two', 'Three')", noamID), "#A6C7E5 #e79ab5 #bfd56f")
+
 	// Taking others out: not another member or a guest, but whoever administers it.
 	equal(t, "another member", noam.zulip(400, "DELETE", mySubscriptions, form("subscriptions", quoted("Lunch"), "principals", "["+guestID+"]")).at("msg"), "Insufficient permission")
 	guest.zulip(400, "DELETE", mySubscriptions, form("subscriptions", quoted("Lunch"), "principals", "["+noamID+"]"))
