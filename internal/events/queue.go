@@ -30,6 +30,7 @@ type Message struct {
 	channel    *string
 	topic      string
 	client     string
+	read       bool // by its sender
 	show       func(Format) any
 	size       int
 
@@ -46,11 +47,11 @@ type made struct {
 const mostForms = 4
 
 // NewMessage makes a message. show gives it the form for a program, once for each.
-// length is how long its text is.
-func NewMessage(id, sender int64, channel *string, topic, client string, length int, show func(Format) any) *Message {
+// read is whether its sender had read it at once, and length is how long its text is.
+func NewMessage(id, sender int64, channel *string, topic, client string, read bool, length int, show func(Format) any) *Message {
 	// Each form is kept with some more than the text.
 	size := 1000 + (1+mostForms)*(length+1000)
-	return &Message{id: id, sender: sender, channel: channel, topic: topic, client: client, size: size, show: show, made: map[Format]made{}}
+	return &Message{id: id, sender: sender, channel: channel, topic: topic, client: client, read: read, size: size, show: show, made: map[Format]made{}}
 }
 
 func (m *Message) in(f Format) (made, error) {
@@ -175,11 +176,16 @@ func (q *queue) matches(operator, operand string, m *Message) bool {
 	switch operand {
 	case "dm", "private":
 		return m.channel == nil
+	case "unread":
+		return !q.hasRead(m)
 	case "resolved":
 		return m.channel != nil && strings.HasPrefix(m.topic, "✔ ")
 	}
 	return false
 }
+
+// hasRead says whether the person had read the message when it was sent.
+func (q *queue) hasRead(m *Message) bool { return m.sender == q.person && m.read }
 
 // emptyTopic stands for the topic without a name.
 const emptyTopic = "general chat"
@@ -190,8 +196,9 @@ func checkNarrow(narrow [][2]string) error {
 		switch term[0] {
 		case "channel", "stream", "topic", "sender":
 		case "is":
-			// Zulip takes any other text and then finds nothing. M5 brings the rest.
-			if !slices.Contains([]string{"dm", "private", "resolved"}, term[1]) {
+			// Zulip takes any other text and then finds nothing. For starred it
+			// always does, because no message has a star when it's sent.
+			if !slices.Contains([]string{"dm", "private", "resolved", "unread", "starred"}, term[1]) {
 				return zulipapi.Fail(fmt.Sprintf("Operand %s not supported.", term[1]))
 			}
 		default:

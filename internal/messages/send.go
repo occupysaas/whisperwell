@@ -38,6 +38,12 @@ func (s *Service) Messages(a *zulipapi.API) {
 	a.Handle("get-messages", s.list)
 	a.Handle("get-message", s.get)
 	a.Handle("get-stream-topics", s.topics)
+	a.Handle("update-message-flags", s.flag)
+	a.Handle("update-message-flags-for-narrow", s.flagNarrow)
+	a.Handle("mark-all-as-read", s.readAll)
+	a.Handle("mark-stream-as-read", s.readChannel)
+	a.Handle("mark-topic-as-read", s.readTopic)
+	a.Handle("get-read-receipts", s.receipts)
 }
 
 // Live gives live events the messages that they are about, and what a program reads
@@ -48,10 +54,11 @@ func (s *Service) Live(live *events.Service) {
 		all := make([]*events.Message, len(posts))
 		for i := range posts {
 			p := posts[i] // a copy: memory may keep this one and not the others
-			all[i] = events.NewMessage(p.id, p.sender.id, p.channelName, p.topic, p.client, len(p.content), func(f format) any { return p.show(f) })
+			all[i] = events.NewMessage(p.id, p.sender.id, p.channelName, p.topic, p.client, p.read, len(p.content), func(f format) any { return p.show(f) })
 		}
 		return all, err
 	}
+	s.liveFlags(live)
 	live.State("message", func(ctx context.Context, tx pgx.Tx, c *zulipapi.Call, _ events.Wishes, state map[string]any) error {
 		var newest *int64
 		if err := tx.QueryRow(ctx, "SELECT newest_received($1)", c.User.ID).Scan(&newest); err != nil {
@@ -92,10 +99,11 @@ func (s *Service) send(c *zulipapi.Call) (any, error) {
 	if forged, _ := c.Undocumented("forged"); sender || forged == "yes" || forged == "true" {
 		return nil, zulipapi.Fail("User not authorized for this query")
 	}
-	if in.Read != nil {
-		c.Ignore("read_by_sender") // M5
-	}
 	m := message{sender: c.User.ID, client: c.Client()}
+	m.read = readBySender(m.client)
+	if in.Read != nil {
+		m.read = *in.Read
+	}
 	var url, link string
 	err := s.People.Auth.Begin(c.Request.Context(), func(tx pgx.Tx) (err error) {
 		if in.Type == "direct" || in.Type == "private" {
@@ -122,11 +130,12 @@ type message struct {
 	sender                int64
 	topic                 *string
 	content, client       string
+	read                  bool // by the sender
 }
 
 func (m *message) save(ctx context.Context, tx pgx.Tx) error {
-	return tx.QueryRow(ctx, `INSERT INTO messages (channel_id, conversation_id, sender_id, topic, content, client)
-		VALUES ($1, $2, $3, $4, $5, $6) RETURNING message_id`, m.channel, m.conversation, m.sender, m.topic, m.content, m.client).Scan(&m.id)
+	return tx.QueryRow(ctx, `INSERT INTO messages (channel_id, conversation_id, sender_id, topic, content, client, read_by_sender)
+		VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING message_id`, m.channel, m.conversation, m.sender, m.topic, m.content, m.client, m.read).Scan(&m.id)
 }
 
 func cleanContent(text string) (string, error) {

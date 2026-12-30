@@ -128,7 +128,7 @@ func (s *Service) register(c *zulipapi.Call) (any, error) {
 		fetch = in.Fetch
 	}
 	// "partial" lets a server leave out people in large channels. This one doesn't.
-	wishes := Wishes{Archived: o.Archived, Subscribers: in.Subscribers == "true" || in.Subscribers == "partial", Unset: in.Capabilities["notification_settings_null"], Deactivated: o.Deactivated}
+	wishes := Wishes{Archived: o.Archived, Subscribers: in.Subscribers == "true" || in.Subscribers == "partial", Unset: in.Capabilities["notification_settings_null"], Deactivated: o.Deactivated, EmptyTopic: o.EmptyTopic}
 	name := newName()
 	life := time.Duration(in.Life)
 	state := zulipapi.Versions()
@@ -421,8 +421,8 @@ func (q *queue) message(e *event) (sent, error) {
 		return sent{}, err
 	}
 	one := sent{ID: e.place * steps, Type: e.kind, Message: form.json, Flags: []string{}}
-	if e.message.sender == q.person {
-		one.Flags = []string{"read"} // M5
+	if q.hasRead(e.message) {
+		one.Flags = []string{"read"} // as it was sent. What changed since has its own events
 	}
 	if e.queue != nil && *e.queue == q.name && e.message.sender == q.person {
 		one.Local = e.local

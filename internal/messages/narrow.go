@@ -131,6 +131,10 @@ type narrow struct {
 	// history is whether it looks at all that they may read, and not only at what
 	// they received.
 	history bool
+	// unread is whether it looks only at what is between the ranges of what they read.
+	unread bool
+	// starred is whether it begins at the messages with a star, which are few.
+	starred bool
 	// ranges are conditions for a range r, and messages for a message m.
 	ranges, messages []string
 	// nothing is set if they may not read the channel that they ask for.
@@ -143,10 +147,23 @@ func (n *narrow) arg(value any) string {
 }
 
 func (n *narrow) from() string {
+	from := "received($1)"
 	if n.history {
-		return "readable($1)"
+		from = "readable($1)"
 	}
-	return "received($1)"
+	if n.unread { // it can be older than when they came, if they marked it
+		const gaps = "SELECT r.*, g.after AS low, g.before AS high FROM readable($1) r JOIN unread_gaps($1) g ON "
+		from = "(" + gaps + "g.channel_id = r.channel_id UNION ALL " + gaps + "g.conversation_id = r.conversation_id)"
+	}
+	return from
+}
+
+// inRange is the condition for a message m in a range r.
+func (n *narrow) inRange() string {
+	if n.unread {
+		return " AND m.message_id > r.low AND m.message_id < r.high"
+	}
+	return ""
 }
 
 // unless turns a condition around. One that is null counts as false.
@@ -175,7 +192,7 @@ func (s *Service) narrow(ctx context.Context, tx pgx.Tx, c *zulipapi.Call, terms
 		}
 		return id, err
 	}
-	places, channels, direct, onlyReceived := 0, false, false, false
+	places, channels, direct, onlyReceived, marked := 0, false, false, false, false
 	for _, t := range terms {
 		rangeIs := func(condition string) { n.ranges = append(n.ranges, unless(t.negated, condition)) }
 		messageIs := func(condition string) { n.messages = append(n.messages, unless(t.negated, condition)) }
@@ -237,7 +254,20 @@ func (s *Service) narrow(ctx context.Context, tx pgx.Tx, c *zulipapi.Call, terms
 				onlyReceived = true
 				channels, direct = channels || t.negated, direct || !t.negated
 				rangeIs("r.conversation_id IS NOT NULL")
-			case "starred", "unread", "mentioned", "alerted", "followed", "muted":
+			case "unread":
+				if t.negated {
+					n.messages = append(n.messages, `(coalesce(m.channel_id * 2, m.conversation_id * 2 + 1) NOT IN (SELECT place FROM places_of($1))
+						OR in_a_range($1, coalesce(m.channel_id * 2, m.conversation_id * 2 + 1), m.message_id))`)
+				} else {
+					n.unread = true
+				}
+			case "starred":
+				if marked = marked || !t.negated; !t.negated {
+					n.starred = true
+				} else {
+					n.messages = append(n.messages, "NOT EXISTS (SELECT FROM message_flags f WHERE f.user_id = $1 AND f.message_id = m.message_id AND 'starred' = ANY(f.flags))")
+				}
+			case "mentioned", "alerted", "followed", "muted":
 				return nil, notYet("is:" + t.text())
 			default:
 				return nil, badNarrow("unknown 'is' operand " + t.text())
@@ -301,11 +331,12 @@ func (s *Service) narrow(ctx context.Context, tx pgx.Tx, c *zulipapi.Call, terms
 			return nil, badNarrow("No message can be both a channel message and direct message")
 		}
 	}
-	n.history = n.history && !onlyReceived
+	n.history = (n.history || marked) && !onlyReceived
 	return n, nil
 }
 
-// notYet refuses a filter instead of giving a wrong list. M5, M7 and M8 bring them.
+// notYet refuses a filter instead of giving a wrong list. M3, M5, M7, M8 and W4 bring
+// them.
 func notYet(what string) error {
 	return badNarrow("Whisperwell doesn't support " + what + " yet")
 }
@@ -372,7 +403,7 @@ func (n *narrow) find(ctx context.Context, tx pgx.Tx, down bool, from int64, lim
 		bound, order = "m.message_id <= $"+strconv.Itoa(len(args)-1), "ORDER BY m.message_id DESC"
 	}
 	most := "$" + strconv.Itoa(len(args))
-	where := bound
+	where := bound + n.inRange()
 	for _, condition := range n.messages {
 		where += " AND " + condition
 	}
@@ -387,6 +418,14 @@ func (n *narrow) find(ctx context.Context, tx pgx.Tx, down bool, from int64, lim
 			" UNION ALL " + part("m.conversation_id = r.conversation_id") +
 			" " + strings.ReplaceAll(order, "m.message_id", "message_id") + " LIMIT " + limit
 	}
+	if n.starred {
+		rows, err := tx.Query(ctx, "WITH mine AS MATERIALIZED (SELECT * FROM "+n.from()+" r"+n.chosen()+") SELECT m.message_id FROM messages m JOIN message_flags f USING (message_id) WHERE f.user_id = $1 AND 'starred' = ANY(f.flags) AND "+
+			strings.Join(append([]string{bound}, n.messages...), " AND ")+n.reached()+" "+order+" LIMIT "+most, args...)
+		if err != nil {
+			return nil, err
+		}
+		return pgx.CollectRows(rows, pgx.RowTo[int64])
+	}
 	// The first of each range, then as many ranges as could be needed, then from those.
 	sql := "WITH mine AS MATERIALIZED (SELECT * FROM " + n.from() + " r" + n.chosen() + `), nearest AS MATERIALIZED (
 			SELECT r.*, m.message_id FROM mine r CROSS JOIN LATERAL (` + pick("1") + ") m " + order + " LIMIT " + most + `
@@ -396,6 +435,12 @@ func (n *narrow) find(ctx context.Context, tx pgx.Tx, down bool, from int64, lim
 		return nil, err
 	}
 	return pgx.CollectRows(rows, pgx.RowTo[int64])
+}
+
+// reached is the condition that a message m is in one of the ranges.
+func (n *narrow) reached() string {
+	return ` AND (EXISTS (SELECT FROM mine r WHERE r.channel_id = m.channel_id AND m.arrival > r.after AND m.arrival <= coalesce(r.until, ` + noEnd + `)` + n.inRange() + `)
+		OR EXISTS (SELECT FROM mine r WHERE r.conversation_id = m.conversation_id` + n.inRange() + `))`
 }
 
 func (n *narrow) chosen() string {
@@ -412,10 +457,10 @@ func (n *narrow) among(ctx context.Context, tx pgx.Tx, ids []int64) ([]int64, er
 	for _, condition := range n.messages {
 		where += " AND " + condition
 	}
-	rows, err := tx.Query(ctx, "WITH mine AS MATERIALIZED (SELECT * FROM "+n.from()+" r"+n.chosen()+") SELECT m.message_id FROM messages m WHERE "+where+`
-		AND (EXISTS (SELECT FROM mine r WHERE r.channel_id = m.channel_id AND m.arrival > r.after AND m.arrival <= coalesce(r.until, `+noEnd+`))
-			OR EXISTS (SELECT FROM mine r WHERE r.conversation_id = m.conversation_id))
-		ORDER BY m.message_id`, args...)
+	if n.starred {
+		where += " AND EXISTS (SELECT FROM message_flags f WHERE f.user_id = $1 AND f.message_id = m.message_id AND 'starred' = ANY(f.flags))"
+	}
+	rows, err := tx.Query(ctx, "WITH mine AS MATERIALIZED (SELECT * FROM "+n.from()+" r"+n.chosen()+") SELECT m.message_id FROM messages m WHERE "+where+n.reached()+" ORDER BY m.message_id", args...)
 	if err != nil {
 		return nil, err
 	}

@@ -408,7 +408,7 @@ func TestWhatPrograms(t *testing.T) {
 	n := serve(t, db)
 	equal(t, "a guest wants all public channels", gus.do(t, n, "POST", "/register", "all_public_streams", "true").Msg, "User not authorized for this query")
 	for narrow, msg := range map[string]string{
-		`[["is","starred"]]`: "Operand starred not supported.", `[["near","1"]]`: "Operator near not supported.", `[["is"]]`: "Invalid narrow[0]: Value error, element is not a string pair",
+		`[["is","mentioned"]]`: "Operand mentioned not supported.", `[["near","1"]]`: "Operator near not supported.", `[["is"]]`: "Invalid narrow[0]: Value error, element is not a string pair",
 	} {
 		equal(t, narrow, mei.do(t, n, "POST", "/register", "narrow", narrow).Msg, msg)
 	}
@@ -510,8 +510,15 @@ func TestRights(t *testing.T) {
 		q := p.register(t, n)
 		waiting := make(chan reply)
 		go func() {
-			r, _ := p.ask(t.Context(), n, "GET", "/events", "queue_id", q.Queue, "last_event_id", fmt.Sprint(q.Last))
-			waiting <- r
+			last := q.Last
+			for {
+				r, err := p.ask(t.Context(), n, "GET", "/events", "queue_id", q.Queue, "last_event_id", fmt.Sprint(last))
+				if err != nil || r.Status != 200 || len(r.Events) != 1 || r.Events[0].Type != "heartbeat" {
+					waiting <- r
+					return
+				}
+				last = r.Events[0].ID // on a busy computer it can come first
+			}
 		}()
 		time.Sleep(150 * time.Millisecond)
 		exec(t, db, end, p.id)

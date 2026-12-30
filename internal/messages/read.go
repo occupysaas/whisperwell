@@ -40,15 +40,16 @@ func (s *Service) view(ctx context.Context, question func(pgx.Tx) error) error {
 	return pgx.BeginTxFunc(ctx, s.DB, pgx.TxOptions{IsoLevel: pgx.RepeatableRead, AccessMode: pgx.ReadOnly}, question)
 }
 
-// anchor is where a list begins: a message, or a time.
+// anchor is where a list begins: a message, a time, or the first unread message.
 type anchor struct {
-	id   int64
-	time *time.Time
+	id     int64
+	time   *time.Time
+	unread bool
 }
 
 func readAnchor(sent, date *string, firstUnread bool) (anchor, error) {
 	if firstUnread {
-		return anchor{id: newest}, nil // until M5, everything is read
+		return anchor{unread: true}, nil
 	}
 	if sent == nil {
 		return anchor{}, zulipapi.Fail("Missing 'anchor' argument.")
@@ -56,7 +57,9 @@ func readAnchor(sent, date *string, firstUnread bool) (anchor, error) {
 	switch *sent {
 	case "oldest":
 		return anchor{}, nil
-	case "newest", "first_unread":
+	case "first_unread":
+		return anchor{unread: true}, nil
+	case "newest":
 		return anchor{id: newest}, nil
 	case "date":
 		if date == nil {
@@ -197,6 +200,17 @@ func (n *narrow) page(ctx context.Context, tx pgx.Tx, from anchor, before, after
 		}
 		p.anchor = found[0]
 	}
+	if from.unread {
+		first := *n
+		first.unread = true
+		found, err := first.find(ctx, tx, false, 0, 1)
+		if err != nil {
+			return p, err
+		}
+		if p.anchor = newest; len(found) > 0 {
+			p.anchor = found[0]
+		}
+	}
 	first, last := p.anchor == 0, p.anchor >= newest
 	if last {
 		after = 0
@@ -283,10 +297,10 @@ type shown struct {
 	IsMe        bool     `json:"is_me_message"`
 	Timestamp   int64    `json:"timestamp"`
 	Client      string   `json:"client"`
-	Flags       []string `json:"flags,omitempty"` // an event has them beside the message
-	Reactions   []any    `json:"reactions"`       // M8
-	Submessages []any    `json:"submessages"`     // none are planned
-	TopicLinks  []any    `json:"topic_links"`     // M3
+	Flags       []string `json:"flags,omitzero"` // an event has them beside the message
+	Reactions   []any    `json:"reactions"`      // M8
+	Submessages []any    `json:"submessages"`    // none are planned
+	TopicLinks  []any    `json:"topic_links"`    // M3
 
 	raw string
 }
@@ -317,6 +331,7 @@ type post struct {
 	topic, content        string
 	sent                  int64
 	client                string
+	read                  bool // by its sender, when it was sent
 }
 
 // fetch returns these messages in the order of their numbers. The caller has made sure
@@ -326,7 +341,7 @@ func fetch(ctx context.Context, tx pgx.Tx, ids []int64) ([]post, error) {
 		return nil, nil
 	}
 	rows, err := tx.Query(ctx, `SELECT m.message_id, m.sender_id, u.display_name, u.email, u.email_visibility = 1, u.server_bot IS NOT NULL,
-			m.channel_id, c.name, m.conversation_id, coalesce(m.topic, ''), m.content, floor(extract(epoch FROM m.sent_at))::bigint, m.client
+			m.channel_id, c.name, m.conversation_id, coalesce(m.topic, ''), m.content, floor(extract(epoch FROM m.sent_at))::bigint, m.client, m.read_by_sender
 		FROM messages m JOIN users u ON u.user_id = m.sender_id LEFT JOIN channels c ON c.channel_id = m.channel_id
 		WHERE m.message_id = ANY($1) ORDER BY m.message_id`, ids)
 	if err != nil {
@@ -334,7 +349,7 @@ func fetch(ctx context.Context, tx pgx.Tx, ids []int64) ([]post, error) {
 	}
 	conversations := map[int64][]someone{}
 	all, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (p post, err error) {
-		err = row.Scan(&p.id, &p.sender.id, &p.sender.name, &p.sender.email, &p.sender.everyone, &p.server, &p.channel, &p.channelName, &p.conversation, &p.topic, &p.content, &p.sent, &p.client)
+		err = row.Scan(&p.id, &p.sender.id, &p.sender.name, &p.sender.email, &p.sender.everyone, &p.server, &p.channel, &p.channelName, &p.conversation, &p.topic, &p.content, &p.sent, &p.client, &p.read)
 		if p.conversation != nil {
 			conversations[*p.conversation] = nil
 		}
@@ -397,13 +412,7 @@ func (s *Service) read(ctx context.Context, tx pgx.Tx, c *zulipapi.Call, ids []i
 	if err != nil {
 		return nil, err
 	}
-	rows, err := tx.Query(ctx, `WITH mine AS MATERIALIZED (SELECT * FROM received($1))
-		SELECT m.message_id FROM messages m WHERE m.message_id = ANY($2) AND m.channel_id IS NOT NULL
-			AND NOT EXISTS (SELECT FROM mine r WHERE r.channel_id = m.channel_id AND m.arrival > r.after AND m.arrival <= coalesce(r.until, `+noEnd+`))`, c.User.ID, ids)
-	if err != nil {
-		return nil, err
-	}
-	historical, err := pgx.CollectRows(rows, pgx.RowTo[int64])
+	mine, err := flags(ctx, tx, c.User.ID, ids)
 	if err != nil {
 		return nil, err
 	}
@@ -411,10 +420,7 @@ func (s *Service) read(ctx context.Context, tx pgx.Tx, c *zulipapi.Call, ids []i
 	all := make([]shown, len(posts))
 	for i := range posts {
 		all[i] = posts[i].show(f)
-		all[i].Flags = []string{"read"} // M5
-		if slices.Contains(historical, posts[i].id) {
-			all[i].Flags = append(all[i].Flags, "historical")
-		}
+		all[i].Flags = mine[posts[i].id]
 	}
 	return all, nil
 }

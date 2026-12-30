@@ -566,6 +566,7 @@ type Wishes struct {
 	Archived    bool // archived channels too
 	Subscribers bool // who is in which channel
 	Deactivated bool // groups that are turned off too
+	EmptyTopic  bool // the topic without a name
 	Unset       bool // it knows that a setting for one channel can have no value
 }
 

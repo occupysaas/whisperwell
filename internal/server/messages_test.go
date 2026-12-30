@@ -61,7 +61,7 @@ func TestSendAndRead(t *testing.T) {
 	equal(t, "channel", got.at("message", "display_recipient").(string), "Tea & cake")
 	equal(t, "program", got.at("message", "client").(string), "A program")
 	equal(t, "flags of someone who wasn't there", fmt.Sprint(got.at("message", "flags")), "[read historical]")
-	equal(t, "flags", fmt.Sprint(mei.zulip(200, "GET", "/messages/"+m, "").at("message", "flags")), "[read]")
+	equal(t, "flags", fmt.Sprint(mei.zulip(200, "GET", "/messages/"+m, "").at("message", "flags")), "[]") // it doesn't say that someone wrote this
 
 	long := mei.say(id, strings.Repeat("ä", 61), strings.Repeat("ö", 10001))
 	got = mei.zulip(200, "GET", "/messages/"+long, "")
@@ -288,7 +288,7 @@ func TestReadersOutside(t *testing.T) {
 		"unknown operator colour":                                     `[["colour","red"]]`,
 		"unknown 'is' operand red":                                    `[["is","red"]]`,
 		"Whisperwell doesn't support search yet":                      `[["search","x"]]`,
-		"Whisperwell doesn't support is:starred yet":                  `[["is","starred"]]`,
+		"Whisperwell doesn't support is:mentioned yet":                `[["is","mentioned"]]`,
 		"No message can be both a channel message and direct message": `[["channel","Lobby"],["is","dm"]]`,
 		"unknown user nobody@example.com":                             `[["sender","nobody@example.com"]]`,
 		"unknown user ada@example.com":                                `[["sender","ada@example.com"]]`,
