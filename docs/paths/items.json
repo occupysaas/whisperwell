@@ -1,0 +1,523 @@
+[
+ {
+  "id": "F1",
+  "title": "F1: Port rules and notices",
+  "slug": "f1-port-rules",
+  "needs": [],
+  "labels": [
+   "path",
+   "maintainer-only"
+  ]
+ },
+ {
+  "id": "F2",
+  "title": "F2: Run stock Zulip for the team",
+  "slug": "f2-run-stock-zulip",
+  "needs": [],
+  "labels": [
+   "path",
+   "maintainer-only"
+  ]
+ },
+ {
+  "id": "F3",
+  "title": "F3: Server and app skeleton from Gidora",
+  "slug": "f3-skeleton-from-gidora",
+  "needs": [
+   "F1"
+  ],
+  "labels": [
+   "path"
+  ]
+ },
+ {
+  "id": "F4",
+  "title": "F4: API contract from Zulip",
+  "slug": "f4-api-contract",
+  "needs": [
+   "F3"
+  ],
+  "labels": [
+   "path"
+  ]
+ },
+ {
+  "id": "F5",
+  "title": "F5: Compare with a real Zulip server",
+  "slug": "f5-parity-tests",
+  "needs": [
+   "F4"
+  ],
+  "labels": [
+   "path"
+  ]
+ },
+ {
+  "id": "U1",
+  "title": "U1: People, roles and groups",
+  "slug": "u1-people-groups",
+  "needs": [
+   "F5"
+  ],
+  "labels": [
+   "path"
+  ]
+ },
+ {
+  "id": "U2",
+  "title": "U2: Sign-in for browsers, apps and bots",
+  "slug": "u2-sign-in",
+  "needs": [
+   "U1"
+  ],
+  "labels": [
+   "path"
+  ]
+ },
+ {
+  "id": "U3",
+  "title": "U3: Profiles, status and settings",
+  "slug": "u3-profiles-presence",
+  "needs": [
+   "U1"
+  ],
+  "labels": [
+   "path"
+  ]
+ },
+ {
+  "id": "M1",
+  "title": "M1: Channels and subscriptions",
+  "slug": "m1-channels",
+  "needs": [
+   "U1"
+  ],
+  "labels": [
+   "path"
+  ]
+ },
+ {
+  "id": "A1",
+  "title": "A1: Roles and access",
+  "slug": "a1-roles-access",
+  "needs": [
+   "M1"
+  ],
+  "labels": [
+   "path"
+  ]
+ },
+ {
+  "id": "M2",
+  "title": "M2: Messages and topics",
+  "slug": "m2-messages-topics",
+  "needs": [
+   "A1"
+  ],
+  "labels": [
+   "path"
+  ]
+ },
+ {
+  "id": "M3",
+  "title": "M3: Message formatting",
+  "slug": "m3-formatting",
+  "needs": [
+   "M2"
+  ],
+  "labels": [
+   "path"
+  ]
+ },
+ {
+  "id": "M4",
+  "title": "M4: Live events",
+  "slug": "m4-event-queues",
+  "needs": [
+   "M2"
+  ],
+  "labels": [
+   "path"
+  ]
+ },
+ {
+  "id": "M5",
+  "title": "M5: Unread counts and flags",
+  "slug": "m5-unread-counts",
+  "needs": [
+   "M4"
+  ],
+  "labels": [
+   "path"
+  ]
+ },
+ {
+  "id": "M6",
+  "title": "M6: Edit, move and delete",
+  "slug": "m6-edit-move-delete",
+  "needs": [
+   "M4",
+   "M3"
+  ],
+  "labels": [
+   "path"
+  ]
+ },
+ {
+  "id": "M7",
+  "title": "M7: Search and filters",
+  "slug": "m7-search",
+  "needs": [
+   "M2",
+   "M3"
+  ],
+  "labels": [
+   "path"
+  ]
+ },
+ {
+  "id": "M8",
+  "title": "M8: Reactions, emoji and files",
+  "slug": "m8-reactions-files",
+  "needs": [
+   "M4"
+  ],
+  "labels": [
+   "path"
+  ]
+ },
+ {
+  "id": "M9",
+  "title": "M9: Link previews",
+  "slug": "m9-link-previews",
+  "needs": [
+   "M3"
+  ],
+  "labels": [
+   "path"
+  ]
+ },
+ {
+  "id": "M10",
+  "title": "M10: Drafts, scheduled messages and reminders",
+  "slug": "m10-drafts-scheduled",
+  "needs": [
+   "M4"
+  ],
+  "labels": [
+   "path"
+  ]
+ },
+ {
+  "id": "W1",
+  "title": "W1: Reading messages",
+  "slug": "w1-message-view",
+  "needs": [
+   "M5"
+  ],
+  "labels": [
+   "path"
+  ]
+ },
+ {
+  "id": "W2",
+  "title": "W2: Writing messages",
+  "slug": "w2-compose",
+  "needs": [
+   "W1",
+   "M8"
+  ],
+  "labels": [
+   "path"
+  ]
+ },
+ {
+  "id": "W3",
+  "title": "W3: Sidebar, inbox and recent conversations",
+  "slug": "w3-sidebar-inbox",
+  "needs": [
+   "W1",
+   "M1"
+  ],
+  "labels": [
+   "path"
+  ]
+ },
+ {
+  "id": "W4",
+  "title": "W4: Search, settings and administration",
+  "slug": "w4-search-settings",
+  "needs": [
+   "W3",
+   "M7",
+   "U3"
+  ],
+  "labels": [
+   "path"
+  ]
+ },
+ {
+  "id": "W5",
+  "title": "W5: Keyboard and screen readers",
+  "slug": "w5-keyboard-accessibility",
+  "needs": [
+   "W2",
+   "W3"
+  ],
+  "labels": [
+   "path"
+  ]
+ },
+ {
+  "id": "N1",
+  "title": "N1: Notifications in the browser and by email",
+  "slug": "n1-email-notifications",
+  "needs": [
+   "M5"
+  ],
+  "labels": [
+   "path"
+  ]
+ },
+ {
+  "id": "P1",
+  "title": "P1: Zulip's phone app against our server",
+  "slug": "p1-phone-app-check",
+  "needs": [
+   "M6",
+   "M8",
+   "M7",
+   "U2"
+  ],
+  "labels": [
+   "path"
+  ]
+ },
+ {
+  "id": "P2",
+  "title": "P2: Our own phone apps",
+  "slug": "p2-own-phone-apps",
+  "needs": [
+   "P1"
+  ],
+  "labels": [
+   "path",
+   "maintainer-only"
+  ]
+ },
+ {
+  "id": "P3",
+  "title": "P3: Push notification service",
+  "slug": "p3-push-service",
+  "needs": [
+   "P2"
+  ],
+  "labels": [
+   "path"
+  ]
+ },
+ {
+  "id": "P4",
+  "title": "P4: Desktop app",
+  "slug": "p4-desktop-app",
+  "needs": [
+   "W5"
+  ],
+  "labels": [
+   "path"
+  ]
+ },
+ {
+  "id": "B1",
+  "title": "B1: Bots and incoming webhooks",
+  "slug": "b1-bots-webhooks",
+  "needs": [
+   "M3",
+   "U2"
+  ],
+  "labels": [
+   "path"
+  ]
+ },
+ {
+  "id": "B2",
+  "title": "B2: Outgoing webhooks and commands",
+  "slug": "b2-outgoing-webhooks",
+  "needs": [
+   "B1"
+  ],
+  "labels": [
+   "path"
+  ]
+ },
+ {
+  "id": "B3",
+  "title": "B3: Messages from the rest of the suite",
+  "slug": "b3-suite-messages",
+  "needs": [
+   "B1"
+  ],
+  "labels": [
+   "path"
+  ]
+ },
+ {
+  "id": "B4",
+  "title": "B4: Voice and video calls",
+  "slug": "b4-calls",
+  "needs": [
+   "W2"
+  ],
+  "labels": [
+   "path"
+  ]
+ },
+ {
+  "id": "S1",
+  "title": "S1: Slack API contract",
+  "slug": "s1-slack-contract",
+  "needs": [
+   "B1"
+  ],
+  "labels": [
+   "path"
+  ]
+ },
+ {
+  "id": "S2",
+  "title": "S2: Slack's main methods",
+  "slug": "s2-slack-methods",
+  "needs": [
+   "S1",
+   "M6",
+   "M8"
+  ],
+  "labels": [
+   "path"
+  ]
+ },
+ {
+  "id": "S3",
+  "title": "S3: Slack events and socket mode",
+  "slug": "s3-slack-events",
+  "needs": [
+   "S2"
+  ],
+  "labels": [
+   "path"
+  ]
+ },
+ {
+  "id": "S4",
+  "title": "S4: Slack's buttons and forms",
+  "slug": "s4-slack-blocks",
+  "needs": [
+   "S3"
+  ],
+  "labels": [
+   "path"
+  ]
+ },
+ {
+  "id": "I1",
+  "title": "I1: Import from Zulip",
+  "slug": "i1-import-zulip",
+  "needs": [
+   "M6",
+   "M8"
+  ],
+  "labels": [
+   "path"
+  ]
+ },
+ {
+  "id": "I2",
+  "title": "I2: Import from Slack",
+  "slug": "i2-import-slack",
+  "needs": [
+   "I1"
+  ],
+  "labels": [
+   "path"
+  ]
+ },
+ {
+  "id": "I3",
+  "title": "I3: Move OccupySaaS from Zulip, and a guide",
+  "slug": "i3-move-ourselves",
+  "needs": [
+   "I1",
+   "F2",
+   "W4",
+   "W5"
+  ],
+  "labels": [
+   "path",
+   "maintainer-only"
+  ]
+ },
+ {
+  "id": "D1",
+  "title": "D1: Keeping, exporting and auditing",
+  "slug": "d1-retention-audit",
+  "needs": [
+   "M6"
+  ],
+  "labels": [
+   "path"
+  ]
+ },
+ {
+  "id": "D2",
+  "title": "D2: Watch Zulip's security fixes",
+  "slug": "d2-upstream-watch",
+  "needs": [
+   "F5"
+  ],
+  "labels": [
+   "path",
+   "maintainer-only"
+  ]
+ },
+ {
+  "id": "L1",
+  "title": "L1: Release pipeline",
+  "slug": "l1-release-pipeline",
+  "needs": [
+   "F3"
+  ],
+  "labels": [
+   "path"
+  ]
+ },
+ {
+  "id": "L2",
+  "title": "L2: Security review",
+  "slug": "l2-security-review",
+  "needs": [
+   "I3",
+   "P1",
+   "N1",
+   "B1",
+   "D1",
+   "D2"
+  ],
+  "labels": [
+   "path",
+   "maintainer-only"
+  ]
+ },
+ {
+  "id": "L3",
+  "title": "L3: Release 0.1.0",
+  "slug": "l3-release-0-1-0",
+  "needs": [
+   "L1",
+   "L2"
+  ],
+  "labels": [
+   "path",
+   "maintainer-only"
+  ]
+ }
+]
