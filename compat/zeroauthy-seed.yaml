@@ -1,0 +1,54 @@
+# People and an application for compat/zeroauthy.sh. Only for that check: the
+# passwords and the secret are public.
+tenants:
+  - name: whisperwell
+    domains: ["localhost:8443"]
+    default_directory: Username-Password-Authentication
+    # Otherwise it asks before returning to an address on this computer.
+    skip_non_verifiable_callback_uri_confirmation_prompt: true
+    clients:
+      - client_id: whisperwell
+        name: Whisperwell
+        app_type: regular_web
+        client_secret: only-for-the-whisperwell-check
+        # What a new application in zeroauthy has.
+        token_endpoint_auth_method: client_secret_post
+        grant_types: [authorization_code]
+        callbacks: ["http://127.0.0.1:8080/whisperwell/1/oidc/callback"]
+        allowed_logout_urls: ["http://127.0.0.1:8080/whisperwell/1/oidc/signed-out"]
+    # Puts groups inside a claim whose own name is a URL.
+    actions:
+      - name: groups
+        supported_triggers: [{ id: post-login, version: v3 }]
+        runtime: node22
+        deploy: true
+        code: |
+          exports.onExecutePostLogin = async (event, api) => {
+            const teams = event.user.email === 'ada@example.test' ? ['Team A'] : []
+            api.idToken.setCustomClaim('https://whisperwell.example/access', { teams })
+          }
+    triggers:
+      post-login:
+        bindings:
+          - ref: { type: action_name, value: groups }
+            display_name: groups
+    connections:
+      - name: Username-Password-Authentication
+        enabled_clients: [whisperwell]
+    users:
+      - connection: Username-Password-Authentication
+        email: ada@example.test
+        password: Only-For-The-Check-1
+        email_verified: true
+        name: Ada Bello
+      - connection: Username-Password-Authentication
+        email: bob@example.test
+        password: Only-For-The-Check-1
+        email_verified: false
+        name: Bob Unverified
+      # Has no account in Whisperwell.
+      - connection: Username-Password-Authentication
+        email: carol@example.test
+        password: Only-For-The-Check-1
+        email_verified: true
+        name: Carol Elsewhere
