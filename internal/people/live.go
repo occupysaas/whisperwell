@@ -17,11 +17,15 @@ import (
 	"github.com/occupysaas/whisperwell/internal/auth"
 	"github.com/occupysaas/whisperwell/internal/events"
 	"github.com/occupysaas/whisperwell/internal/zulipapi"
+	"golang.org/x/text/language"
+	"golang.org/x/text/language/display"
 )
 
 // Live adds the events and the state about people and groups, and the events about
 // invitations.
 func (s *Service) Live(live *events.Service) {
+	settingsLive(live)
+	mutesLive(live)
 	live.Kind("realm_user", readPerson)
 	live.Kind("user_group", readGroup)
 	live.Kind("invites_changed", func(context.Context, pgx.Tx, *events.Reader, events.Change) ([]map[string]any, error) {
@@ -161,4 +165,43 @@ func readGroup(ctx context.Context, tx pgx.Tx, to *events.Reader, c events.Chang
 		return []map[string]any{{"op": "update", "group_id": c.Object, "data": map[string]any{c.Property: off}}}, nil
 	}
 	return []map[string]any{{"op": "update", "group_id": c.Object, "data": map[string]any{c.Property: value}}}, nil
+}
+
+func settingsLive(live *events.Service) {
+	for _, kind := range []string{"user_settings", "realm_user_settings_defaults"} {
+		live.Kind(kind, func(_ context.Context, _ pgx.Tx, _ *events.Reader, c events.Change) ([]map[string]any, error) {
+			value := json.RawMessage(c.Note)
+			body := map[string]any{"op": "update", "property": c.Property, "value": value}
+			if c.Property == "default_language" {
+				var code string
+				if err := json.Unmarshal(value, &code); err != nil {
+					return nil, err
+				}
+				body["language_name"] = display.English.Languages().Name(language.Make(code))
+			}
+			return []map[string]any{body}, nil
+		})
+		live.State(kind, func(ctx context.Context, tx pgx.Tx, c *zulipapi.Call, _ events.Wishes, state map[string]any) error {
+			id := c.User.ID
+			if kind == "realm_user_settings_defaults" {
+				id = 0
+			}
+			values, _, err := storedSettings(ctx, tx, id, false)
+			if err != nil {
+				return err
+			}
+			for k, d := range settings {
+				if id == 0 && k == "timezone" {
+					continue
+				}
+				if _, ok := values[k]; !ok {
+					values[k] = d.initial
+				}
+			}
+			values["available_notification_sounds"] = sounds
+			values["emojiset_choices"] = []map[string]string{{"key": "google", "text": "Google"}, {"key": "twitter", "text": "Twitter"}, {"key": "text", "text": "Plain text"}}
+			state[kind] = values
+			return nil
+		})
+	}
 }

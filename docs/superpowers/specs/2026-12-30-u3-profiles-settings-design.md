@@ -20,7 +20,7 @@ People say who they are, what they're doing and how Whisperwell should behave fo
 - `PATCH /settings` can also change the name, email address and password. They go through the same code as our own pages: the password is asked for, a new address has to be confirmed.
 - **`PATCH /realm/user_settings_defaults`** (administrators) applies to people who join later, as in Zulip. It's copied when they join.
 - `target_users`, with which administrators change settings of others, works for everything except what Zulip protects: privacy, email visibility, name, address and password. It's written to the history of administration.
-- Each change is one event to the person: `user_settings`, and the older `update_display_settings` and `update_global_notifications` for apps that don't ask for the new one.
+- Each change is one event to the person: `user_settings`. Zulip no longer sends the older two kinds, so we don't either.
 
 ## Who is online
 

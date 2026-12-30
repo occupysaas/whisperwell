@@ -87,9 +87,30 @@ answers differently on purpose. Each roadmap item adds its own differences.
 | The Notification Bot | In an organization of its own, as `notification-bot@zulip.com` | An account of this server that nobody can change, sign in as, or find in a list of people | There is one organization |
 | Messages about channels and invitations | In Zulip's words | In our words, in the reader's language. A link to a channel with `*` and the like in its name works | |
 | How long an invitation works | Any number of minutes | From one minute to ten years, or without an end | A number outside that is a mistake |
+| Email or password in `PATCH /settings` | Changes a password or requests confirmation of a new address | Rejects the whole request | The existing sign-in flows cannot share this transaction with their limits and session checks |
+| Language, sounds and time zones | Uses Zulip’s language and sound directories and canonical time zone names | Accepts the mail languages, `ding`, `zulip` and `none`, and Go time zones. Converts Montreal to Toronto but preserves other aliases | The pinned sources here lack the complete sound directory and time zone links |
 | Several missing values | Names the first in Zulip's order | Names the first in the alphabet | It only decides which one is named first |
 
 [parity.md](parity.md) shows the comparison with a real Zulip. `test/parity/differences.json` lists each
 place where an answer may differ.
 
 B1 decides whether a session may read or replace the API key of a bot.
+
+
+## Personal settings
+
+The server applies `email_address_visibility` (initially administrators only),
+`default_language`, `timezone`, `automatically_follow_topics_policy` and
+`automatically_unmute_topics_in_muted_streams_policy`. Sending counts as participation.
+All other settings round-trip through state and events. Their effects belong to these items.
+
+| Settings | Where they take effect |
+|---|---|
+| `presence_enabled` | U3 presence |
+| `automatically_follow_topics_where_mentioned` | M3 mention handling |
+| `resolved_topic_notice_auto_read_policy` | M6 topic resolution |
+| `enable_drafts_synchronization` | M10 drafts |
+| `allow_private_data_export` | D1 export |
+| Desktop, stream, followed topic, wildcard mention, sound, email and push notification preferences, including batching and icon counts | N1 notifications and P1 phone support |
+| Typing, read receipts, emoji, layout, navigation, appearance, time format, compose and sidebar choices | W1–W4 clients. Typing and read receipts still need server support |
+| `hide_ai_features` | No AI features are planned here |

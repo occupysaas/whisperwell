@@ -163,6 +163,13 @@ Not asked:
 
 - Everything but one direct message. M4 adds the rest. This case shows that the tool can save events.
 
+## Settings
+
+| Case | State | From |
+|---|---|---|
+| Settings, defaults, and changes for another person | same | `test_settings.py: ChangeSettingsTest`, `test_realm.py: RealmAPITest` |
+| Only the person muting hears about it | same | `test_muted_users.py: MutedUsersTests` |
+
 ## Topics
 
 | Case | State | From |

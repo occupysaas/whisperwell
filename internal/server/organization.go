@@ -34,7 +34,6 @@ var absent = map[string]object{
 	"drafts":                      {"drafts": []any{}},
 	"giphy":                       {"giphy_api_key": ""},
 	"klipy":                       {"klipy_api_key": ""},
-	"muted_users":                 {"muted_users": []any{}},
 	"navigation_views":            {"navigation_views": []any{}},
 	"onboarding_steps":            {"onboarding_steps": []any{}, "navigation_tour_video_url": nil},
 	"realm_bot":                   {"realm_bots": []any{}},

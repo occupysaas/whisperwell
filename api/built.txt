@@ -37,6 +37,7 @@ mark-all-as-read
 mark-stream-as-read
 mark-topic-as-read
 mute-topic
+mute-user
 patch-channel-folders
 reactivate-user
 register-queue
@@ -47,10 +48,13 @@ revoke-invite-link
 send-invites
 send-message
 subscribe
+unmute-user
 unsubscribe
 update-channel-folder
 update-message-flags
 update-message-flags-for-narrow
+update-realm-user-settings-defaults
+update-settings
 update-stream
 update-subscription-property
 update-subscription-settings

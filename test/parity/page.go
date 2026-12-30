@@ -98,6 +98,11 @@ inside.
 		if operation := waitsFor(c, built); operation != "" {
 			state = append(state, "not yet: `"+operation+"`")
 		}
+		if _, err := os.Stat(filepath.Join(root, "test/parity/answers", c.ID()+".json")); os.IsNotExist(err) {
+			state = append(state, "awaiting recording")
+		} else if err != nil {
+			return nil, err
+		}
 		if len(state) == 0 {
 			state = append(state, "same")
 		}
