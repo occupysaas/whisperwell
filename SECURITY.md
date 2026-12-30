@@ -20,6 +20,9 @@ Whisperwell is a port of Zulip, so a problem here may exist there too. Say so if
 you think it does. Report that one to Zulip as well, in private, as
 [its security policy](https://github.com/zulip/zulip/security/policy) describes.
 
+We look each day for security notices of Zulip, and [write down](docs/upstream.md#answering) whether each is
+about us. One person maintains this, and nobody stands in for them yet.
+
 ## Supported versions
 
 There is no release yet. Until 0.1.0, fixes go to `main` only. After that:
