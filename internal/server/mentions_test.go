@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/occupysaas/whisperwell/internal/auth"
+	"github.com/occupysaas/whisperwell/internal/markup"
 )
 
 func TestRenderMentions(t *testing.T) {
@@ -74,6 +75,49 @@ func TestMentionThreshold(t *testing.T) {
 	a.say(c, "Plan", "@**all** @**topic**")
 	s.exec("UPDATE permissions SET can_mention_many_users_group=system_group('role:everyone')")
 	b.say(c, "Plan", "@**all** @**topic**")
+}
+
+// Whoever can't read the older messages of a channel doesn't learn how many people wrote them.
+func TestMentionHiddenAuthors(t *testing.T) {
+	s, a, b, _, _ := newPeopleSite(t)
+	c := s.newChannel(a, "Secret", "invite_only", "true", "history_public_to_subscribers", "false")
+	for i := range 16 {
+		id := s.addUser(fmt.Sprintf("member%d@example.com", i), fmt.Sprintf("Member %d", i), auth.Member)
+		s.putIn(c, id)
+		s.exec("INSERT INTO messages(channel_id,sender_id,topic,content) VALUES($1,$2,'Plan','Hi')", c, id)
+	}
+	s.putIn(c, s.ada, s.mei)
+	a.say(c, "Plan", "Welcome")
+	m := b.say(c, "plan", "@**topic**")
+	equal(t, "told", s.one("SELECT string_agg(user_id::text, ',' ORDER BY user_id) FROM message_flags WHERE message_id=$1 AND 'topic_wildcard_mentioned'=ANY(flags)", m),
+		s.one("SELECT string_agg(user_id::text, ',' ORDER BY user_id) FROM users WHERE user_id IN ($1,$2)", s.ada, s.mei))
+	s.exec("UPDATE channels SET shared_history=true WHERE channel_id=$1", c)
+	b.refused("You do not have permission to use topic wildcard mentions in this topic.", "POST", "/messages", form("type", "channel", "to", c, "topic", "Plan", "content", "@**topic**"))
+}
+
+func TestMentionSimilarGroups(t *testing.T) {
+	s, a, _, n, id := newPeopleSite(t)
+	c := s.newChannel(a, "Tea")
+	s.putIn(c, s.ada, id)
+	s.newGroup(a, "Ops", "members=["+id+"]")
+	a.say(c, "Plan", "@*ops*")
+	equal(t, "one group", len(strings.Fields(n.find(`[["is","mentioned"]]`))), 1)
+	s.newGroup(a, "ops")
+	a.say(c, "Plan", "@*Ops* @*ops*")
+	equal(t, "neither", len(strings.Fields(n.find(`[["is","mentioned"]]`))), 1)
+}
+
+// Not parallel, because it changes what all the tests share.
+func TestUnsafeHTML(t *testing.T) {
+	s, a, _, _, _ := newPeopleSite(t)
+	c := s.newChannel(a, "Tea")
+	s.putIn(c, s.ada)
+	m := a.say(c, "Plan", "**hello**")
+	content := func() any { return a.zulip(200, "GET", "/messages/"+m, "").at("message", "content") }
+	equal(t, "HTML", content(), "<p><strong>hello</strong></p>")
+	defer func(old []int32) { markup.Unsafe = old }(markup.Unsafe)
+	markup.Unsafe = []int32{markup.Version}
+	equal(t, "as written", content(), "<p>**hello**</p>")
 }
 
 func TestMentionFollowing(t *testing.T) {

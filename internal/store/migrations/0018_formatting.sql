@@ -10,6 +10,32 @@ ALTER TABLE permissions ADD COLUMN can_mention_many_users_group bigint NOT NULL
 CREATE INDEX message_flags_mentions ON message_flags (user_id, message_id)
     WHERE flags && '{mentioned,group_mentioned,stream_wildcard_mentioned,topic_wildcard_mentioned}';
 
+-- Finds who wrote in a topic without reading all of its messages.
+CREATE INDEX messages_authors ON messages (channel_id, lower(topic), sender_id, arrival) WHERE channel_id IS NOT NULL;
+
+-- Those whose messages in the topic the sender of m can read. A count of the others would
+-- tell about hidden messages.
+CREATE FUNCTION topic_authors(m messages) RETURNS bigint[] LANGUAGE plpgsql STABLE AS $$
+DECLARE
+    author bigint := 0;
+    found_authors bigint[] := ARRAY[m.sender_id];
+    open boolean := (SELECT NOT private OR shared_history FROM channels WHERE channel_id = m.channel_id);
+BEGIN
+    LOOP
+        SELECT o.sender_id INTO author FROM messages o
+            WHERE o.channel_id = m.channel_id AND lower(o.topic) = lower(m.topic) AND o.sender_id > author
+            ORDER BY o.sender_id LIMIT 1;
+        EXIT WHEN NOT FOUND;
+        IF author <> m.sender_id AND (open OR EXISTS (SELECT FROM channel_times t JOIN messages o
+                ON o.channel_id = t.channel_id AND o.arrival > t.after AND o.arrival <= coalesce(t.until, 9223372036854775807)
+                WHERE t.user_id = m.sender_id AND t.channel_id = m.channel_id AND o.sender_id = author AND lower(o.topic) = lower(m.topic))) THEN
+            found_authors := found_authors || author;
+        END IF;
+    END LOOP;
+    RETURN found_authors;
+END;
+$$;
+
 -- The insert already holds the place lock, so this sender counts as a participant.
 CREATE FUNCTION save_mentions(mid bigint, named bigint[], teams bigint[], everyone boolean, participants boolean)
 RETURNS text LANGUAGE plpgsql SET jit = off AS $$
@@ -20,8 +46,7 @@ DECLARE
 BEGIN
     SELECT * INTO STRICT m FROM messages WHERE message_id = mid;
     IF participants AND m.channel_id IS NOT NULL THEN
-        authors := ARRAY(SELECT DISTINCT sender_id FROM messages
-            WHERE channel_id = m.channel_id AND lower(topic) = lower(m.topic));
+        authors := topic_authors(m);
     END IF;
     IF m.channel_id IS NOT NULL AND (everyone OR participants) AND NOT has_permission(m.sender_id, 'can_mention_many_users_group') THEN
         IF everyone AND (SELECT count(*) FROM subscriptions s JOIN users u USING (user_id)
@@ -67,7 +92,10 @@ BEGIN
     people := ARRAY(SELECT user_id FROM message_flags JOIN users USING (user_id)
         WHERE message_id = mid AND 'mentioned' = ANY(flags) AND bot_type IS NULL
             AND coalesce((settings->>'automatically_follow_topics_where_mentioned')::boolean, true));
-    PERFORM lock_topics(id) FROM (SELECT unnest(people) AS id UNION SELECT m.sender_id) p ORDER BY id;
+    -- One after the other in order, so that two messages can't wait for each other.
+    FOR person IN SELECT id FROM (SELECT unnest(people) AS id UNION SELECT m.sender_id) p ORDER BY id LOOP
+        PERFORM lock_topics(person);
+    END LOOP;
     mine := follow_own_topic(mid);
     FOREACH person IN ARRAY people LOOP
         IF NOT EXISTS (SELECT FROM user_topics t WHERE t.user_id = person AND t.channel_id = m.channel_id

@@ -65,7 +65,7 @@ func (s *Service) Live(live *events.Service) {
 		all := make([]*events.Message, len(posts))
 		for i := range posts {
 			p := posts[i] // a copy: memory may keep this one and not the others
-			all[i] = events.NewMessage(p.id, p.sender.id, p.channelName, p.topic, p.client, p.read, len(p.content)+len(p.html), func(f format) any { return p.show(f) })
+			all[i] = events.NewMessage(p.id, p.sender.id, p.channelName, p.topic, p.client, p.read, len(p.content)+p.htmlSize(), func(f format) any { return p.show(f) })
 			all[i].MutedBy = p.mutedBy
 			byID[p.id] = all[i]
 		}
@@ -174,7 +174,7 @@ func (m *message) save(ctx context.Context, tx pgx.Tx) error {
 		return err
 	}
 	err = tx.QueryRow(ctx, `INSERT INTO messages (channel_id, conversation_id, sender_id, topic, content, client, read_by_sender, rendered_content, rendered_content_version)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 1) RETURNING message_id`, m.channel, m.conversation, m.sender, m.topic, m.content, m.client, m.read, r.HTML).Scan(&m.id)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING message_id`, m.channel, m.conversation, m.sender, m.topic, m.content, m.client, m.read, r.HTML, markup.Version).Scan(&m.id)
 	if err != nil || len(r.People)+len(r.Groups) == 0 && !r.StreamWildcard && !r.TopicWildcard {
 		return err
 	}
