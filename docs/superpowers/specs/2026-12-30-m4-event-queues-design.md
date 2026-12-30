@@ -125,6 +125,42 @@ State is asked for by type (`fetch_event_types`, or else `event_types`). `docs/c
 
 A channel appears and disappears for people when they're let in or taken out, become a guest, or when it turns private. Zulip has one place in its code for each of these. Here one function compares which channels someone knows before and after a change, and makes the events from the difference. A test does random changes and checks that the state of a program that only listens is the same as that of a new one.
 
+### Channels, in detail
+
+To *know* a channel is to see its name and settings, as `channels_for` in the database says. It can change through the channel, its settings, who is in it, a role, an account, and who is in which group.
+
+**Comparing.** Three ways:
+
+| Way | For | Against |
+|---|---|---|
+| 1. A trigger for each table | Nobody can forget it | A trigger sees its own rows, and not who knew the channel before |
+| 2. A table of everyone and every channel that they know | The old state is always there | Millions of rows, and one more truth that can be wrong |
+| **3. Whoever changes something says before it what the change is about** | Only looks at what is concerned | Can be forgotten |
+
+**3.** `watch_channels(channels)`, `watch_people(people)` and `watch_groups(groups)` save the state before the change, for this transaction only: the channels, who is in them, and who knows them. A trigger that waits until the commit compares it with the state then, and saves the events. So a change can call them more than once, and what is undone in the same transaction makes no event. For a group, only private channels count whose settings lead to it, and most groups have none. All these changes already run one at a time.
+
+Against forgetting: a trigger on the tables refuses a change to a channel, to who is in it or to a role if nobody has said it before. New accounts are the exception, because no program can wait for them yet.
+
+**Order at the commit**, for each person: `stream` create, `subscription` add, `peer_add`, updates, `peer_remove`, `subscription` remove, `stream` delete. So a program always knows a channel before it hears of anything in it.
+
+| Change | Who | Event |
+|---|---|---|
+| Now knows the channel | They | `stream` create, and `peer_add` with all who were in it before |
+| Doesn't know it any more | They | `stream` delete, with its number only |
+| Is in it, or isn't any more | They | `subscription` add or remove |
+| The same | All others who know it | `peer_add` or `peer_remove` |
+| Name, description, privacy, folder, settings and so on | All who know it and did before | `stream` update, one for each. A new group that may send also changes the two old fields for that |
+| Archived, or back | All who know it | `stream` update for programs that know archived channels, and for others delete or create |
+| Default channels | All but guests | `default_streams` with the new list |
+| Own settings, such as muted | They | `subscription` update. Muting also sends the old `in_home_view` |
+| Folders | Everyone | `channel_folder` add, update, reorder |
+
+**Who gets it is asked twice**, as for messages. The first two and `subscription` have a list of people. The others go to all who know the channel now and did then: whoever got to know it later has a `create` with the newest values after it. `delete` and `remove` are always sent, also to someone who is back since then, because a new `create` follows.
+
+**What is read when it's sent:** the newest values. Once for everyone, but for each person alone what depends on them: their own settings of a channel, and the first message that they may read.
+
+**State:** `subscriptions`, `unsubscribed` and `never_subscribed`, `streams`, `channel_folders` and `realm_default_streams`. `include_subscribers` works, and `partial` gives everyone, as in `get-subscriptions`. Marking messages as read when somebody leaves is for M5.
+
 ## Load
 
 - One request that waits is a goroutine and a connection, about 30 kB. 5,000 are 150 MB, more or less.
