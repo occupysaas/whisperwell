@@ -307,16 +307,21 @@ func TestMessagesAndJoiningInOrder(t *testing.T) {
 	}
 }
 
-// Turning off someone and their bots while messages move in both directions.
-func TestMovingWhileAccountsChange(t *testing.T) {
+// Someone and their bot are turned off and on, and others join and leave two channels
+// at once, while messages move in both directions.
+func TestMovingWhilePeopleChange(t *testing.T) {
 	t.Parallel()
 	s := newSite(t)
 	ada := s.signIn("ada@example.com")
-	a, b := s.newChannel(ada, "A"), s.newChannel(ada, "B")
-	s.putIn(a, s.mei)
-	s.putIn(b, s.addUser("noam@example.com", "Noam", auth.Member))
+	hidden := []string{"invite_only", "true", "history_public_to_subscribers", "false"}
+	a, b := s.newChannel(ada, "A", hidden...), s.newChannel(ada, "B", hidden...)
+	bot := s.addUser("bot@example.com", "Bot", auth.Member)
+	noam := s.addUser("noam@example.com", "Noam", auth.Member)
+	s.exec("UPDATE users SET bot_type = 1, bot_owner_id = $2 WHERE user_id = $1", bot, s.mei)
+	s.putIn(b, s.mei)
+	s.putIn(a, bot)
 	first, second := s.post(a), s.post(b)
-	done := make(chan error, 3)
+	done := make(chan error, 4)
 	run := func(sql string, args func(n int) []any) {
 		for n := range 100 {
 			if _, err := s.db.Exec(context.Background(), sql, args(n)...); err != nil {
@@ -329,12 +334,86 @@ func TestMovingWhileAccountsChange(t *testing.T) {
 	to := func(n int, x, y string) string { return []string{x, y}[n%2] }
 	go run("UPDATE messages SET channel_id = $2 WHERE message_id = $1", func(n int) []any { return []any{first, to(n, b, a)} })
 	go run("UPDATE messages SET channel_id = $2 WHERE message_id = $1", func(n int) []any { return []any{second, to(n, a, b)} })
-	go run("UPDATE users SET active = $2 WHERE user_id <> $1", func(n int) []any { return []any{s.ada, n%2 == 1} })
-	for range 3 {
+	go func() {
+		for range 20 {
+			for _, step := range [][2]string{{"DELETE", "/json/users/" + s.mei}, {"POST", "/json/users/" + s.mei + "/reactivate"}} {
+				if status, err := ada.send(step[0], step[1], ""); err != nil || status != 200 {
+					done <- fmt.Errorf("%s %s = %d %w", step[0], step[1], status, err)
+					return
+				}
+			}
+			if _, err := s.db.Exec(context.Background(), "UPDATE users SET active = true WHERE user_id = $1", bot); err != nil {
+				done <- err
+				return
+			}
+		}
+		done <- nil
+	}()
+	// Back in the later channel and new in the earlier one, by one call. Like all who
+	// change that, it holds the lock on the administration.
+	go func() {
+		for n := range 90 {
+			step := []string{
+				"SELECT join_channels(ARRAY[$1]::bigint[], ARRAY[$2, $3]::bigint[], NULL)",
+				"DELETE FROM subscriptions WHERE user_id = $1 AND channel_id = $2 AND $3 <> 0",
+				"UPDATE subscriptions SET active = false WHERE user_id = $1 AND channel_id IN ($2, $3)",
+			}[n%3]
+			if err := pgx.BeginFunc(context.Background(), s.db, func(tx pgx.Tx) error {
+				if _, err := tx.Exec(context.Background(), "SELECT pg_advisory_xact_lock(hashtext('account administration'))"); err != nil {
+					return err
+				}
+				_, err := tx.Exec(context.Background(), step, noam, a, b)
+				return err
+			}); err != nil {
+				done <- err
+				return
+			}
+		}
+		done <- nil
+	}()
+	for range 4 {
 		if err := <-done; err != nil {
 			t.Error(err)
 		}
 	}
 	equal(t, "times that disagree", s.count(`SELECT count(*) FROM (SELECT user_id, channel_id FROM subscriptions JOIN users u USING (user_id) WHERE subscriptions.active AND u.active) s
 		FULL JOIN (SELECT user_id, channel_id FROM channel_times WHERE until IS NULL) t USING (user_id, channel_id) WHERE s IS NULL OR t IS NULL`), 0)
+
+	ada.zulip(200, "DELETE", "/users/"+s.mei, "")
+	missed, alsoMissed := s.post(a), s.post(b)
+	ada.zulip(200, "POST", "/users/"+s.mei+"/reactivate", "")
+	s.exec("UPDATE users SET active = true WHERE user_id = $1", bot)
+	equal(t, "the person while turned off", s.reads(s.mei, alsoMissed, s.post(b)), "2")
+	equal(t, "their bot", s.reads(bot, missed, s.post(a)), "2")
+}
+
+// What would let someone read more isn't possible, whatever the code does.
+func TestMessageAccessIsKept(t *testing.T) {
+	t.Parallel()
+	s, ada, _, _, noamID := newPeopleSite(t)
+	id := s.newChannel(ada, "Protected", "invite_only", "true", "history_public_to_subscribers", "false")
+	s.putIn(id, s.mei)
+	s.exec("DELETE FROM subscriptions WHERE user_id = $1 AND channel_id = $2", s.mei, id)
+	missed := s.post(id)
+	s.putIn(id, s.mei)
+	equal(t, "after a deleted row", s.reads(s.mei, missed), "")
+	between := s.one("SELECT conversation_of(ARRAY[$1, $2]::bigint[])::text", s.mei, s.ada)
+	for _, wrong := range []string{
+		"UPDATE subscriptions SET user_id = " + noamID + " WHERE channel_id = " + id,
+		"INSERT INTO conversation_people (user_id, conversation_id) VALUES (" + noamID + ", " + between + ")",
+		"DELETE FROM conversation_people WHERE user_id = " + s.mei,
+		"UPDATE conversation_people SET user_id = " + noamID + " WHERE user_id = " + s.mei,
+		"UPDATE conversations SET people = ARRAY[" + noamID + "]",
+	} {
+		if _, err := s.db.Exec(t.Context(), wrong); err == nil {
+			t.Errorf("this worked: %s", wrong)
+		}
+	}
+	err := pgx.BeginTxFunc(t.Context(), s.db, pgx.TxOptions{IsoLevel: pgx.RepeatableRead}, func(tx pgx.Tx) error {
+		_, err := tx.Exec(t.Context(), "UPDATE users SET active = false WHERE user_id = $1", s.mei)
+		return err
+	})
+	if err == nil {
+		t.Error("an account was turned off with an old view of who is where")
+	}
 }

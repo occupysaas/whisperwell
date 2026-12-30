@@ -17,6 +17,27 @@ CREATE TABLE conversation_people (
 );
 CREATE INDEX conversation_people_conversation ON conversation_people (conversation_id);
 
+-- The second table only repeats the first, to find someone's conversations.
+CREATE FUNCTION list_conversation_people() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+    INSERT INTO conversation_people SELECT id, NEW.conversation_id FROM unnest(NEW.people) AS id;
+    RETURN NULL;
+END;
+$$;
+CREATE TRIGGER list_people AFTER INSERT ON conversations FOR EACH ROW EXECUTE FUNCTION list_conversation_people();
+CREATE FUNCTION keep_conversation() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+    IF TG_OP = 'INSERT' THEN
+        IF EXISTS (SELECT FROM conversations WHERE conversation_id = NEW.conversation_id AND NEW.user_id = ANY(people)) THEN
+            RETURN NEW;
+        END IF;
+    END IF;
+    RAISE 'who is in a conversation never changes';
+END;
+$$;
+CREATE TRIGGER keep_people BEFORE UPDATE OR DELETE ON conversations FOR EACH ROW EXECUTE FUNCTION keep_conversation();
+CREATE TRIGGER keep_people BEFORE INSERT OR UPDATE OR DELETE ON conversation_people FOR EACH ROW EXECUTE FUNCTION keep_conversation();
+
 -- The conversation of exactly these people, which is made if there is none.
 CREATE FUNCTION conversation_of(wanted bigint[]) RETURNS bigint LANGUAGE plpgsql AS $$
 DECLARE
@@ -28,8 +49,6 @@ BEGIN
         INSERT INTO conversations (people) VALUES (sorted) ON CONFLICT DO NOTHING RETURNING conversation_id INTO found;
         IF found IS NULL THEN -- someone else just made it
             SELECT conversation_id INTO STRICT found FROM conversations WHERE people = sorted;
-        ELSE
-            INSERT INTO conversation_people SELECT id, found FROM unnest(sorted) AS id;
         END IF;
     END IF;
     RETURN found;
@@ -65,6 +84,8 @@ CREATE TABLE channel_times (
 CREATE UNIQUE INDEX channel_times_open ON channel_times (channel_id, user_id) WHERE until IS NULL;
 
 -- Everyone who is in a channel now has always been there: there are no messages yet.
+-- Another server may still run, and must not change that before the triggers are there.
+LOCK TABLE users, subscriptions IN SHARE ROW EXCLUSIVE MODE;
 INSERT INTO channel_times (user_id, channel_id, after)
 SELECT s.user_id, s.channel_id, 0 FROM subscriptions s JOIN users u USING (user_id) WHERE s.active AND u.active;
 
@@ -97,6 +118,9 @@ CREATE FUNCTION keep_times(people bigint[], places bigint[]) RETURNS void LANGUA
 DECLARE
     newest bigint;
 BEGIN
+    IF current_setting('transaction_isolation') <> 'read committed' THEN
+        RAISE 'who is in a channel only changes in a transaction that is read committed'; -- others see an old state here
+    END IF;
     PERFORM FROM channels WHERE channel_id = ANY(places) ORDER BY channel_id FOR NO KEY UPDATE;
     -- Only now, and not in the statement that waited.
     SELECT CASE WHEN is_called THEN last_value ELSE 0 END INTO newest FROM message_numbers;
@@ -122,7 +146,12 @@ DECLARE
 BEGIN
     IF TG_OP = 'INSERT' THEN
         SELECT array_agg(DISTINCT user_id), array_agg(DISTINCT channel_id) INTO people, places FROM now_there WHERE active;
+    ELSIF TG_OP = 'DELETE' THEN
+        SELECT array_agg(DISTINCT user_id), array_agg(DISTINCT channel_id) INTO people, places FROM there_before WHERE active;
     ELSE
+        IF EXISTS (SELECT FROM now_there n WHERE NOT EXISTS (SELECT FROM there_before b WHERE b.user_id = n.user_id AND b.channel_id = n.channel_id)) THEN
+            RAISE 'a subscription stays with its person and channel';
+        END IF;
         SELECT array_agg(DISTINCT n.user_id), array_agg(DISTINCT n.channel_id) INTO people, places
         FROM now_there n JOIN there_before b USING (user_id, channel_id) WHERE n.active <> b.active;
     END IF;
@@ -136,6 +165,17 @@ CREATE TRIGGER keep_times_joined AFTER INSERT ON subscriptions REFERENCING NEW T
     FOR EACH STATEMENT EXECUTE FUNCTION keep_times_of_subscriptions();
 CREATE TRIGGER keep_times_changed AFTER UPDATE ON subscriptions REFERENCING OLD TABLE AS there_before NEW TABLE AS now_there
     FOR EACH STATEMENT EXECUTE FUNCTION keep_times_of_subscriptions();
+CREATE TRIGGER keep_times_deleted AFTER DELETE ON subscriptions REFERENCING OLD TABLE AS there_before
+    FOR EACH STATEMENT EXECUTE FUNCTION keep_times_of_subscriptions();
+
+-- Joining makes some rows and changes others, and each of the two has a trigger. So
+-- the channels are locked first, all in one order, or it could block a move.
+ALTER FUNCTION join_channels(bigint[], bigint[], text[]) RENAME TO add_subscriptions;
+CREATE FUNCTION join_channels(people bigint[], channels bigint[], colors text[])
+RETURNS TABLE (person bigint, channel bigint) LANGUAGE sql AS $$
+    SELECT FROM channels c WHERE c.channel_id = ANY(channels) ORDER BY c.channel_id FOR NO KEY UPDATE;
+    SELECT * FROM add_subscriptions(people, channels, colors);
+$$;
 
 -- For a whole statement, because an account is turned off together with its bots, and
 -- all channels have to be locked in one order.
