@@ -15,7 +15,6 @@ import (
 	"net/netip"
 	"net/url"
 	"regexp"
-	"slices"
 	"strconv"
 	"strings"
 	"unicode/utf8"
@@ -62,19 +61,13 @@ type condition struct {
 
 func byID(c *zulipapi.Call) condition { return condition{"u.user_id = $1", []any{c.ID("user_id")}} }
 
-// visibleTo says whose addresses someone with this role sees: the values of
-// email_visibility.
-func visibleTo(role auth.Role) []int {
-	const everyone, members, administrators, moderators = 1, 2, 3, 5 // and nobody is 4
-	switch role {
-	case auth.Owner, auth.Administrator:
-		return []int{everyone, members, moderators, administrators}
-	case auth.Moderator:
-		return []int{everyone, members, moderators}
-	case auth.Member:
-		return []int{everyone, members}
-	}
-	return []int{everyone}
+// sees is SQL that is true if the caller sees the address of u. It asks for the
+// caller's role again, because they may just have lost it. The values of
+// email_visibility are everyone (1), members (2), administrators (3), nobody (4)
+// and moderators (5).
+func sees(c *zulipapi.Call) string {
+	return fmt.Sprintf(`u.email_visibility = ANY(CASE (SELECT v.role FROM users v WHERE v.user_id = %d AND v.active)
+		WHEN 100 THEN '{1,2,3,5}'::int[] WHEN 200 THEN '{1,2,3,5}' WHEN 300 THEN '{1,2,5}' WHEN 400 THEN '{1,2}' ELSE '{1}' END)`, c.User.ID)
 }
 
 var placeholder = regexp.MustCompile(`^user(\d+)@(.+)$`)
@@ -85,10 +78,12 @@ func (s *Service) byEmail(c *zulipapi.Call) condition {
 	email := strings.TrimSpace(c.Path("email"))
 	if found := placeholder.FindStringSubmatch(email); found != nil && found[2] == s.domain(c) {
 		if id, err := strconv.ParseInt(found[1], 10, 64); err == nil {
-			return condition{"u.user_id = $1", []any{id}}
+			// Unless it is someone's real address.
+			return condition{"(email_matches(u.email, $1) AND " + sees(c) + ` OR u.user_id = $2
+				AND NOT EXISTS (SELECT FROM users r WHERE email_matches(r.email, $1)))`, []any{email, id}}
 		}
 	}
-	return condition{"email_matches(u.email, $1) AND u.email_visibility = ANY($2)", []any{email, visibleTo(c.User.Role)}}
+	return condition{"email_matches(u.email, $1) AND " + sees(c), []any{email}}
 }
 
 // domain is what follows the @ in an address that stands in for a hidden one.
@@ -131,15 +126,15 @@ type profile struct {
 
 // read returns the people that the condition chooses, as the caller sees them.
 func (s *Service) read(c *zulipapi.Call, who condition, fields bool) ([]profile, error) {
-	rows, err := s.DB.Query(c.Request.Context(), "SELECT "+auth.Columns+", u.email_visibility FROM users u WHERE "+who.sql+" ORDER BY u.user_id", who.args...)
+	rows, err := s.DB.Query(c.Request.Context(), "SELECT "+auth.Columns+", u.email_visibility = 1, "+sees(c)+" FROM users u WHERE "+who.sql+" ORDER BY u.user_id", who.args...)
 	if err != nil {
 		return nil, err
 	}
-	visible, domain := visibleTo(c.User.Role), s.domain(c)
+	domain := s.domain(c)
 	return pgx.CollectRows(rows, func(row pgx.CollectableRow) (profile, error) {
 		var u auth.User
-		var visibility int
-		if err := row.Scan(append(u.Fields(), &visibility)...); err != nil {
+		var everyone, visible bool
+		if err := row.Scan(append(u.Fields(), &everyone, &visible)...); err != nil {
 			return profile{}, err
 		}
 		p := profile{
@@ -149,10 +144,10 @@ func (s *Service) read(c *zulipapi.Call, who condition, fields bool) ([]profile,
 			// U3 brings pictures. The address is ours, so nobody else learns who uses the server.
 			AvatarURL: "/avatar.png", AvatarVersion: 1,
 		}
-		if visibility == 1 {
+		if everyone {
 			p.Email = u.Email
 		}
-		if u.ID == c.User.ID || slices.Contains(visible, visibility) {
+		if u.ID == c.User.ID || visible {
 			p.DeliveryEmail = &u.Email
 		}
 		if p.IsBot {
@@ -354,7 +349,7 @@ func (s *Service) updateUser(c *zulipapi.Call, who condition) (any, error) {
 
 // changeEmail returns the message to the old address, if email is set up.
 func (s *Service) changeEmail(ctx context.Context, tx pgx.Tx, u, person auth.User, email string) (*mail.Message, error) {
-	if person.Role == auth.Owner && u.Role != auth.Owner {
+	if !u.MayEnter(person) {
 		// Whoever has the address of an account can get into it.
 		return nil, errOwnerOnly
 	}

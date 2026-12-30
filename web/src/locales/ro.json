@@ -139,6 +139,7 @@
   "people.linkHint": "Copiați acum acest link și trimiteți-l în mod privat. Este afișat o singură dată și poate fi folosit o singură dată, în termen de 7 zile.",
   "people.linkedTo": "Furnizori de conectare asociați:",
   "people.nameError": "Introduceți un nume.",
+  "people.nameWrong": "Acest nume este prea lung sau conține caractere nepermise.",
   "people.notLinked": "Acest cont nu este asociat cu niciun furnizor de conectare.",
   "people.ownerWarning": "Parola, sesiunile și cheile API ale acestei persoane nu vor mai funcționa. Se va conecta din nou printr-un furnizor asociat sau cu un link nou pentru setarea parolei, primit de la un proprietar.",
   "people.reset": "Resetare parolă",

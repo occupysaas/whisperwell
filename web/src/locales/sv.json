@@ -139,6 +139,7 @@
   "people.linkHint": "Kopiera länken nu och dela den privat. Den visas bara en gång och kan användas en gång inom 7 dagar.",
   "people.linkedTo": "Kopplade inloggningstjänster:",
   "people.nameError": "Ange ett namn.",
+  "people.nameWrong": "Det här namnet är för långt eller innehåller tecken som inte är tillåtna.",
   "people.notLinked": "Det här kontot är inte kopplat till någon inloggningstjänst.",
   "people.ownerWarning": "Personens lösenord, sessioner och API-nycklar slutar fungera. Personen loggar in igen via en kopplad inloggningstjänst eller med en ny lösenordslänk från en ägare.",
   "people.reset": "Återställ lösenord",

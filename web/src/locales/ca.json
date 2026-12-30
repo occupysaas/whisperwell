@@ -139,6 +139,7 @@
   "people.linkHint": "Copieu aquest enllaç ara i compartiu-lo en privat. Només es mostra una vegada i es pot utilitzar una sola vegada en un termini de 7 dies.",
   "people.linkedTo": "Proveïdors d’inici de sessió vinculats:",
   "people.nameError": "Introduïu un nom.",
+  "people.nameWrong": "Aquest nom és massa llarg o conté caràcters no permesos.",
   "people.notLinked": "Aquest compte no està vinculat a cap proveïdor d’inici de sessió.",
   "people.ownerWarning": "La contrasenya, les sessions i les claus d’API d’aquesta persona deixaran de funcionar. Tornarà a iniciar la sessió amb un proveïdor vinculat o amb un enllaç nou per definir la contrasenya que li doni un propietari.",
   "people.reset": "Restableix la contrasenya",

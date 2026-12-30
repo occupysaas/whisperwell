@@ -139,6 +139,7 @@
   "people.linkHint": "Kopieren Sie den Link jetzt und geben Sie ihn vertraulich weiter. Er wird nur einmal angezeigt und kann innerhalb von 7 Tagen einmal verwendet werden.",
   "people.linkedTo": "Verknüpfte Anmeldeanbieter:",
   "people.nameError": "Geben Sie einen Namen ein.",
+  "people.nameWrong": "Dieser Name ist zu lang oder enthält unzulässige Zeichen.",
   "people.notLinked": "Dieses Konto ist mit keinem Anmeldeanbieter verknüpft.",
   "people.ownerWarning": "Passwort, Sitzungen und API-Schlüssel dieser Person werden ungültig. Sie meldet sich danach über einen verknüpften Anbieter oder mit einem neuen Passwortlink eines Inhabers wieder an.",
   "people.reset": "Passwort zurücksetzen",

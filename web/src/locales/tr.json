@@ -139,6 +139,7 @@
   "people.linkHint": "Bu bağlantıyı şimdi kopyalayın ve yalnızca ilgili kişiyle paylaşın. Bağlantı yalnızca bir kez gösterilir ve 7 gün içinde bir kez kullanılabilir.",
   "people.linkedTo": "Bağlı oturum açma sağlayıcıları:",
   "people.nameError": "Bir ad girin.",
+  "people.nameWrong": "Bu ad çok uzun veya izin verilmeyen karakterler içeriyor.",
   "people.notLinked": "Bu hesap herhangi bir oturum açma sağlayıcısına bağlı değil.",
   "people.ownerWarning": "Bu kişinin parolası, oturumları ve API anahtarları geçersiz olur. Kişi, bağlı bir sağlayıcı üzerinden veya bir sahipten alacağı yeni parola belirleme bağlantısıyla yeniden oturum açar.",
   "people.reset": "Parolayı sıfırla",

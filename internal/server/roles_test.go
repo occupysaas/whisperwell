@@ -2,6 +2,8 @@ package server
 
 import (
 	"fmt"
+	"io"
+	"net/http"
 	"net/url"
 	"strings"
 	"testing"
@@ -46,6 +48,66 @@ func TestOnlyOwnersTouchOwners(t *testing.T) {
 	s.exec("UPDATE users SET role = 200 WHERE user_id = $1", s.mei)
 	mei.zulip(400, "POST", "/users/"+s.ada+"/reactivate", "")
 	noam.zulip(200, "POST", "/users/"+s.ada+"/reactivate", "")
+}
+
+// A request that began before its person became an owner must not finish as one.
+func TestRequestsWhileBecomingAnOwner(t *testing.T) {
+	t.Parallel()
+	for _, tt := range []struct{ method, path, kind, body string }{
+		{"PATCH", "/json/users/", "application/x-www-form-urlencoded", "role=100"},
+		{"POST", "/whisperwell/1/tokens", "application/json", `{"name":"mine"}`},
+	} {
+		s, ada, mei, noam, noamID := newPeopleSite(t)
+		if tt.method == "PATCH" {
+			tt.path += s.mei
+		}
+		// The client sends the body when the server asks for it, and the server
+		// does that once it knows who is asking.
+		body := &lateBody{Reader: strings.NewReader(tt.body), before: func() {
+			if status, err := ada.send("PATCH", "/json/users/"+noamID, "role=100"); status != 200 {
+				t.Errorf("becoming an owner = %d %v", status, err)
+			}
+		}}
+		req, err := http.NewRequestWithContext(t.Context(), tt.method, s.url+tt.path, body)
+		if err != nil {
+			t.Fatal(err)
+		}
+		req.Header = noam.header.Clone()
+		req.Header.Set("Content-Type", tt.kind)
+		req.Header.Set("Expect", "100-continue")
+		answer, err := (&http.Client{Jar: noam.http.Jar, Transport: &http.Transport{ExpectContinueTimeout: time.Minute, DisableKeepAlives: true}}).Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_ = answer.Body.Close()
+		equal(t, tt.path, answer.StatusCode, 401)
+		equal(t, "keys", s.count("SELECT count(*) FROM api_tokens"), 0)
+		mei.want(403, "GET", peoplePath, "")
+	}
+}
+
+type lateBody struct {
+	io.Reader
+	before func()
+}
+
+func (b *lateBody) Read(p []byte) (int, error) {
+	if b.before != nil {
+		b.before()
+		b.before = nil
+	}
+	return b.Reader.Read(p)
+}
+
+// Someone's real address can look like one that stands in for a hidden one.
+func TestAddressLikeAStandIn(t *testing.T) {
+	t.Parallel()
+	s, ada, _, _, noamID := newPeopleSite(t)
+	s.exec("UPDATE users SET email = 'user" + s.mei + "@whisperwell.invalid' WHERE user_id = " + noamID)
+	for address, want := range map[string]string{"user" + s.mei: noamID, "user" + noamID: noamID, "user" + s.ada: s.ada} {
+		got := ada.zulip(200, "GET", "/users/"+address+"@whisperwell.invalid", "").at("user", "user_id")
+		equal(t, address, got, want)
+	}
 }
 
 func TestLastOwner(t *testing.T) {
@@ -126,7 +188,10 @@ func TestFirstOwner(t *testing.T) {
 	owner("nobody can sign in", "")
 	s.exec("UPDATE users SET password_hash = 'something', reset_hash = 'x', reset_until = now() + interval '1 day' WHERE user_id = $1", second)
 	s.exec("INSERT INTO password_requests (hash, user_id) VALUES ('y', $1)", second)
+	s.exec("INSERT INTO sessions (token_hash, user_id, expires_at) VALUES ('a', $1, now() + interval '1 day')", second)
+	s.exec("INSERT INTO api_tokens (user_id, name, token_hash) VALUES ($1, 'old', 'b')", second)
 	owner("the oldest who can", second)
+	equal(t, "sessions and keys", s.count("SELECT count(*) FROM sessions")+s.count("SELECT count(*) FROM api_tokens"), 0)
 	equal(t, "links", s.count("SELECT count(*) FROM users WHERE reset_hash IS NOT NULL")+s.count("SELECT count(*) FROM password_requests"), 0)
 	equal(t, "password", s.one("SELECT password_hash FROM users WHERE user_id = $1", second), "something")
 	s.exec("UPDATE users SET active = true, password_hash = 'something' WHERE user_id IN ($1, $2)", s.ada, first)
@@ -156,6 +221,16 @@ func TestPermissionsFromTheServer(t *testing.T) {
 	id := number(mei.zulip(200, "POST", "/users", kim).at("user_id"))
 	equal(t, "role", s.one("SELECT role::text FROM users WHERE user_id = $1", id), "400")
 	s.signIn("kim@example.com")
+
+	// Another administrator can't get the permission by getting into the account.
+	ada.zulip(200, "PATCH", "/users/"+noamID, "role=200")
+	noam := s.signIn("noam@example.com")
+	noam.want(403, "POST", peoplePath+"/"+s.mei+"/link", "")
+	allow(true, auth.ChangeEmails, "noam@example.com", true)
+	noam.zulip(400, "PATCH", "/users/"+s.mei, "new_email=mine@example.com")
+	allow(true, auth.CreateUsers, "noam@example.com", true)
+	noam.want(200, "POST", peoplePath+"/"+s.mei+"/link", "")
+	allow(true, auth.CreateUsers, "noam@example.com", false)
 
 	// Deactivating ends it.
 	ada.zulip(200, "DELETE", "/users/"+s.mei, "")

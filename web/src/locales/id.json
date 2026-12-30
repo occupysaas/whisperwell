@@ -139,6 +139,7 @@
   "people.linkHint": "Salin tautan ini sekarang dan bagikan secara pribadi. Tautan ini hanya ditampilkan sekali dan dapat digunakan satu kali dalam waktu 7 hari.",
   "people.linkedTo": "Penyedia layanan masuk yang tertaut:",
   "people.nameError": "Masukkan nama.",
+  "people.nameWrong": "Nama ini terlalu panjang atau berisi karakter yang tidak diizinkan.",
   "people.notLinked": "Akun ini tidak tertaut ke penyedia layanan masuk.",
   "people.ownerWarning": "Kata sandi, sesi, dan kunci API pengguna ini tidak akan berlaku lagi. Pengguna masuk kembali melalui penyedia yang tertaut atau dengan tautan baru dari pemilik untuk menetapkan kata sandi.",
   "people.reset": "Atur ulang kata sandi",

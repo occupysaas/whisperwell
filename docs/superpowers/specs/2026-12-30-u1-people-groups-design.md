@@ -51,7 +51,13 @@ the first pull request changes everything that writes it: `AddUser`, `changeAcco
   used a password link and got into the account before. The person comes back through their provider, or with a new link that only an
   owner can make. Before confirming, the owner sees which providers the account is linked to. Zulip keeps all of these, so this is a listed
   difference. The first owner of an existing database keeps their password.
-- **Only an owner can touch an owner.** That includes a new password link and
+- **What an owner's confirmation can't show:** a link to a provider stays, and the page names the provider but not whose
+  identity it is. Someone who had got into the account before could have linked their own. An owner in doubt removes the links
+  first. The page says which there are when it was opened.
+- **An administrator from before roles** who got that from a provider's group looks like one who was made by hand: the old
+  database didn't keep the difference. Emptying the list of groups leaves them administrators, as it did until now. Their next
+  sign-in while the list has groups settles it.
+- **Only an owner can touch an owner's role, account or ways in.** (Administrators can change their name, as in Zulip.) That includes a new password link and
   removing a link to a provider, which Zulip has no operation for: otherwise an
   administrator could take over an owner's account.
 - **A provider's groups make administrators, not owners.** The account keeps the role it had before, and gets it back when
@@ -61,7 +67,7 @@ the first pull request changes everything that writes it: `AddUser`, `changeAcco
 - `whisperwell add-user -admin` makes an owner. In an existing database one administrator becomes the owner, and the others
   stay administrators: the oldest active account that can sign in, by the same test as today (a password while passwords are
   on, or a link to a provider that is set up). Only the running server knows the providers, so it does this at its first
-  start and not in the migration. That account's open password links end. If there is nobody, the server's log says to run
+  start and not in the migration. That account's open password links, sessions and keys end. If there is nobody, the server's log says to run
   `allow-passwords` and `add-user -admin`.
 - Custom roles are A1's.
 

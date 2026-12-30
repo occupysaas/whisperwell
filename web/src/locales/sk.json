@@ -139,6 +139,7 @@
   "people.linkHint": "Skopírujte tento odkaz teraz a pošlite ho súkromne. Zobrazí sa iba raz a dá sa použiť len raz do 7 dní.",
   "people.linkedTo": "Prepojení poskytovatelia prihlásenia:",
   "people.nameError": "Zadajte meno.",
+  "people.nameWrong": "Toto meno je príliš dlhé alebo obsahuje nepovolené znaky.",
   "people.notLinked": "Tento účet nie je prepojený so žiadnym poskytovateľom prihlásenia.",
   "people.ownerWarning": "Heslo, relácie a kľúče API tejto osoby prestanú platiť. Znova sa prihlási cez prepojeného poskytovateľa alebo pomocou nového odkazu na nastavenie hesla od vlastníka.",
   "people.reset": "Obnoviť heslo",

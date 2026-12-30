@@ -143,7 +143,7 @@ async function submit() {
   error.value = ''
   try {
     if (!person || action.value === 'people.reset') {
-      const { data, response } = person
+      const { data, response, error: refusal } = person
         ? await api.POST('/whisperwell/1/people/{userId}/link', { params })
         : await api.POST(path, { body: { name: name.value, email: email.value, role: Number(role.value) } })
       if (data) {
@@ -154,7 +154,7 @@ async function submit() {
         link.value = location.origin + '/password#' + data.token
         await nextTick()
         document.querySelector<HTMLInputElement>('[data-password-link]')?.focus()
-      } else error.value = response.status === 400 ? 'people.emailError' : person && response.status === 403 ? 'signIn.passwordsOff' : 'error.save'
+      } else error.value = response.status === 400 && 'name' in ((refusal as { errors?: object } | undefined)?.errors ?? {}) ? 'people.nameWrong' : response.status === 400 ? 'people.emailError' : person && response.status === 403 ? 'signIn.passwordsOff' : 'error.save'
     } else if (action.value === 'oidc.remove') {
       const { response } = await api.DELETE('/whisperwell/1/people/{userId}/oidc-link', { params })
       if (response.ok || response.status === 404) {
@@ -181,7 +181,7 @@ async function submit() {
   }
   if (error.value) void focusError('#person')
 }
-const fieldErrors = ['people.nameError', 'people.emailError']
+const fieldErrors = ['people.nameError', 'people.nameWrong', 'people.emailError']
 </script>
 
 <template>
@@ -216,7 +216,7 @@ const fieldErrors = ['people.nameError', 'people.emailError']
     <form v-else id="person" novalidate @submit.prevent="submit">
       <p v-if="chosen" class="wrap-anywhere"><bdi>{{ chosen.user.displayName }}</bdi> · <bdi>{{ chosen.user.emailAddress }}</bdi></p>
       <template v-else>
-        <FormField :label="t('field.name')" :error="error === 'people.nameError' ? t(error) : ''"><TextInput v-model="name" dir="auto" autocomplete="off" /></FormField>
+        <FormField :label="t('field.name')" :error="['people.nameError', 'people.nameWrong'].includes(error) ? t(error) : ''"><TextInput v-model="name" dir="auto" autocomplete="off" /></FormField>
         <FormField :label="t('signIn.email')" :error="error === 'people.emailError' ? t(error) : ''"><TextInput v-model="email" type="email" dir="ltr" autocomplete="off" /></FormField>
       </template>
       <FormField v-if="!chosen || action === 'people.changeRole'" :class="{ 'mt-3': chosen }" :label="t('people.role')"><SelectInput v-model="role" :options="roleOptions" /></FormField>

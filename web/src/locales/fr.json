@@ -139,6 +139,7 @@
   "people.linkHint": "Copiez ce lien maintenant et transmettez-le en privé. Il ne sera affiché qu’une fois et peut être utilisé une seule fois dans les 7 jours.",
   "people.linkedTo": "Fournisseurs de connexion associés :",
   "people.nameError": "Saisissez un nom.",
+  "people.nameWrong": "Ce nom est trop long ou contient des caractères non autorisés.",
   "people.notLinked": "Ce compte n’est associé à aucun fournisseur de connexion.",
   "people.ownerWarning": "Son mot de passe, ses sessions et ses clés API ne fonctionneront plus. Cette personne se reconnectera via un fournisseur associé ou avec un nouveau lien de création du mot de passe envoyé par un propriétaire.",
   "people.reset": "Réinitialiser le mot de passe",

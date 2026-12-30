@@ -61,7 +61,16 @@ func (s *Service) Change(ctx context.Context, u User, do func(tx pgx.Tx, u User)
 		if err := lockAdministration(ctx, tx); err != nil {
 			return err
 		}
-		now, err := FindUser(ctx, tx, u.ID)
+		if err := stillIn(ctx, tx, u); err != nil {
+			return err
+		}
+		// Without a lock on the row, which others take after the one on the sign-in
+		// settings. Roles only change under the lock on the administration.
+		rows, err := tx.Query(ctx, "SELECT "+Columns+" FROM users u WHERE u.user_id = $1", u.ID)
+		if err != nil {
+			return err
+		}
+		now, err := pgx.CollectExactlyOneRow(rows, ScanUser)
 		if errors.Is(err, pgx.ErrNoRows) || err == nil && !now.Active {
 			return errSignIn
 		}
@@ -92,6 +101,14 @@ func FindUser(ctx context.Context, tx pgx.Tx, id int64) (User, error) {
 		return User{}, err
 	}
 	return pgx.CollectExactlyOneRow(rows, ScanUser)
+}
+
+// MayEnter says whether u may get a way into the account of person: a password
+// link, or its email address. Whoever is in has the rights of that account, so it
+// can't have more than u. Owners may enter every account.
+func (u User) MayEnter(person User) bool {
+	return u.Role == Owner || person.Role != Owner &&
+		(u.CanCreateUsers || !person.CanCreateUsers) && (u.CanChangeEmails || !person.CanChangeEmails)
 }
 
 // touch finds an account that u is about to change. Only owners may change owners,
@@ -204,14 +221,13 @@ func (s *Service) FirstOwner(ctx context.Context) error {
 		if err != nil {
 			return err
 		}
-		// Someone else may still have a link to set the password. The password itself stays.
-		for _, sql := range []string{
-			"UPDATE users SET role = 100, kept_role = NULL, reset_hash = NULL, reset_until = NULL WHERE user_id = $1",
-			"DELETE FROM password_requests WHERE user_id = $1",
-		} {
-			if _, err := tx.Exec(ctx, sql, id); err != nil {
-				return err
-			}
+		// Someone else may still have a link to set the password, a session or a key.
+		// The password itself stays, or nobody could get in.
+		if _, err := tx.Exec(ctx, "UPDATE users SET role = 100, kept_role = NULL WHERE user_id = $1", id); err != nil {
+			return err
+		}
+		if err := endAccess(ctx, tx, id); err != nil {
+			return err
 		}
 		slog.Info("The oldest administrator who can sign in is now the owner", "user", id)
 		return nil

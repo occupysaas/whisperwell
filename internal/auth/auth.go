@@ -45,6 +45,8 @@ type User struct {
 	// The rest is about bots, whose type isn't 0, and what the server allows someone.
 	BotType, BotOwner               int64
 	CanCreateUsers, CanChangeEmails bool
+	// session or key is the hash of what the request came with.
+	session, key []byte
 }
 
 // API returns u in the API's format. The email address and the time zone are
@@ -116,8 +118,24 @@ func (s *Service) SessionUser(r *http.Request) (User, bool, error) {
 	if err != nil {
 		return User{}, false, nil
 	}
-	return s.one(r.Context(), `SELECT `+Columns+` FROM users u JOIN sessions s USING (user_id)
-		WHERE s.token_hash = $1 AND s.expires_at > now() AND u.active`, hashSecret(cookie.Value))
+	hash := hashSecret(cookie.Value)
+	user, ok, err := s.one(r.Context(), `SELECT `+Columns+` FROM users u JOIN sessions s USING (user_id)
+		WHERE s.token_hash = $1 AND s.expires_at > now() AND u.active`, hash)
+	user.session = hash
+	return user, ok, err
+}
+
+// stillIn fails if the session or key that u came with has ended since. Call it
+// after taking a lock that whoever ends them waits for: a request can begin
+// before someone becomes an owner, and finish after.
+func stillIn(ctx context.Context, tx pgx.Tx, u User) error {
+	var in bool
+	err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT FROM sessions WHERE token_hash = $2 AND user_id = $1 AND expires_at > now())
+		OR EXISTS (SELECT FROM api_tokens WHERE token_hash = $3 AND user_id = $1)`, u.ID, u.session, u.key).Scan(&in)
+	if err == nil && !in {
+		return errSignIn
+	}
+	return err
 }
 
 // ErrKeyForm means that a request has something that can't be an API key.
@@ -147,6 +165,7 @@ func (s *Service) userByToken(ctx context.Context, email, token string) (User, b
 	if err != nil || !ok {
 		return user, ok, err
 	}
+	user.key = hash
 	// Once a minute is exact enough, and saves a write on most requests.
 	_, err = s.DB.Exec(ctx, `UPDATE api_tokens SET last_used_at = now()
 		WHERE token_hash = $1 AND (last_used_at IS NULL OR last_used_at < now() - interval '1 minute')`, hash)

@@ -139,6 +139,7 @@
   "people.linkHint": "Másolja ki most ezt a hivatkozást, és bizalmasan ossza meg. Csak egyszer jelenik meg, és 7 napon belül egyszer használható fel.",
   "people.linkedTo": "Összekapcsolt bejelentkezési szolgáltatók:",
   "people.nameError": "Adjon meg egy nevet.",
+  "people.nameWrong": "Ez a név túl hosszú, vagy nem engedélyezett karaktereket tartalmaz.",
   "people.notLinked": "Ez a fiók nincs bejelentkezési szolgáltatóhoz kapcsolva.",
   "people.ownerWarning": "A felhasználó jelszava, munkamenetei és API-kulcsai érvényüket vesztik. Egy összekapcsolt szolgáltatón keresztül vagy egy tulajdonostól kapott új jelszóbeállító hivatkozással jelentkezhet be újra.",
   "people.reset": "Jelszó visszaállítása",

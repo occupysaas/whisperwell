@@ -139,6 +139,7 @@
   "people.linkHint": "Copy this link now and share it privately. It is shown only once and works once within 7 days.",
   "people.linkedTo": "Linked sign-in providers:",
   "people.nameError": "Enter a name.",
+  "people.nameWrong": "This name is too long, or has characters that aren’t allowed.",
   "people.notLinked": "This account isn’t linked to a sign-in provider.",
   "people.ownerWarning": "This ends their password, sessions and API keys. They sign in again through a linked provider, or with a new password link from an owner.",
   "people.reset": "Reset password",

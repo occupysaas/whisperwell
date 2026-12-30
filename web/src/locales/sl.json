@@ -139,6 +139,7 @@
   "people.linkHint": "Kopirajte to povezavo zdaj in jo posredujte zasebno. Prikazana je samo enkrat in jo je mogoče uporabiti enkrat v 7 dneh.",
   "people.linkedTo": "Povezani ponudniki prijave:",
   "people.nameError": "Vnesite ime.",
+  "people.nameWrong": "To ime je predolgo ali vsebuje nedovoljene znake.",
   "people.notLinked": "Ta račun ni povezan z nobenim ponudnikom prijave.",
   "people.ownerWarning": "Geslo, seje in ključi API te osebe bodo prenehali veljati. Znova se bo prijavila prek povezanega ponudnika ali z novo povezavo za nastavitev gesla, ki jo dobi od lastnika.",
   "people.reset": "Ponastavi geslo",

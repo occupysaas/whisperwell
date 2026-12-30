@@ -139,6 +139,7 @@
   "people.linkHint": "Copiare subito questo link e condividerlo in privato. Viene mostrato una sola volta e funziona una sola volta, entro 7 giorni.",
   "people.linkedTo": "Provider di accesso collegati:",
   "people.nameError": "Inserire un nome.",
+  "people.nameWrong": "Questo nome è troppo lungo o contiene caratteri non consentiti.",
   "people.notLinked": "Questo account non è collegato a nessun provider di accesso.",
   "people.ownerWarning": "La password, le sessioni e le chiavi API di questa persona non funzioneranno più. Potrà accedere di nuovo tramite un provider collegato o con un nuovo link per la password creato da un proprietario.",
   "people.reset": "Reimposta password",

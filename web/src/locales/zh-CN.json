@@ -139,6 +139,7 @@
   "people.linkHint": "请立即复制此链接，并通过私密方式发送给对方。链接仅显示一次，7 天内有效，且只能使用一次。",
   "people.linkedTo": "已关联的登录提供方：",
   "people.nameError": "请输入姓名。",
+  "people.nameWrong": "此名称过长或包含不允许使用的字符。",
   "people.notLinked": "此账号未关联任何登录提供方。",
   "people.ownerWarning": "该用户的密码、会话和 API 密钥都将失效。该用户需要通过已关联的提供方，或使用所有者提供的新密码设置链接重新登录。",
   "people.reset": "重置密码",

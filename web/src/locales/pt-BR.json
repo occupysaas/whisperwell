@@ -139,6 +139,7 @@
   "people.linkHint": "Copie o link agora e compartilhe em particular. Ele só será exibido uma vez e pode ser usado uma única vez em até 7 dias.",
   "people.linkedTo": "Provedores de acesso vinculados:",
   "people.nameError": "Informe um nome.",
+  "people.nameWrong": "Este nome é longo demais ou contém caracteres não permitidos.",
   "people.notLinked": "Esta conta não está vinculada a nenhum provedor de acesso.",
   "people.ownerWarning": "A senha, as sessões e as chaves de API dessa pessoa deixarão de funcionar. Ela entrará novamente por um provedor vinculado ou com um novo link para definir a senha, criado por um proprietário.",
   "people.reset": "Redefinir senha",

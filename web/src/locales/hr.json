@@ -139,6 +139,7 @@
   "people.linkHint": "Kopirajte ovu poveznicu sada i podijelite je privatno. Prikazuje se samo jednom i može se iskoristiti jednom u roku od 7 dana.",
   "people.linkedTo": "Povezani pružatelji prijave:",
   "people.nameError": "Unesite ime.",
+  "people.nameWrong": "Ovo je ime predugo ili sadrži znakove koji nisu dopušteni.",
   "people.notLinked": "Ovaj račun nije povezan ni s jednim pružateljem prijave.",
   "people.ownerWarning": "Lozinka, sesije i API ključevi ove osobe prestat će vrijediti. Ponovno će se prijaviti putem povezanog pružatelja ili novom poveznicom za postavljanje lozinke koju dobije od vlasnika.",
   "people.reset": "Ponovno postavi lozinku",

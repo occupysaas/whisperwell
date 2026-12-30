@@ -139,6 +139,7 @@
   "people.linkHint": "Kopieer deze link nu en deel hem privé. De link wordt maar één keer getoond en werkt één keer, binnen 7 dagen.",
   "people.linkedTo": "Gekoppelde inlogproviders:",
   "people.nameError": "Voer een naam in.",
+  "people.nameWrong": "Deze naam is te lang of bevat tekens die niet zijn toegestaan.",
   "people.notLinked": "Dit account is niet aan een inlogprovider gekoppeld.",
   "people.ownerWarning": "Het wachtwoord, de sessies en de API-sleutels van deze persoon werken dan niet meer. Deze persoon logt opnieuw in via een gekoppelde provider of met een nieuwe wachtwoordlink van een eigenaar.",
   "people.reset": "Wachtwoord opnieuw instellen",

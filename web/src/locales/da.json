@@ -139,6 +139,7 @@
   "people.linkHint": "Kopier linket nu, og del det privat. Det vises kun én gang og virker én gang inden for 7 dage.",
   "people.linkedTo": "Tilknyttede loginudbydere:",
   "people.nameError": "Angiv et navn.",
+  "people.nameWrong": "Dette navn er for langt eller indeholder tegn, der ikke er tilladt.",
   "people.notLinked": "Denne konto er ikke tilknyttet en loginudbyder.",
   "people.ownerWarning": "Personens adgangskode, sessioner og API-nøgler holder op med at virke. Vedkommende logger ind igen via en tilknyttet udbyder eller med et nyt adgangskodelink fra en ejer.",
   "people.reset": "Nulstil adgangskode",

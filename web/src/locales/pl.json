@@ -139,6 +139,7 @@
   "people.linkHint": "Skopiuj ten link teraz i przekaż go prywatnie. Jest pokazywany tylko raz i można go użyć jeden raz w ciągu 7 dni.",
   "people.linkedTo": "Powiązani dostawcy logowania:",
   "people.nameError": "Wpisz nazwę.",
+  "people.nameWrong": "Ta nazwa jest za długa lub zawiera niedozwolone znaki.",
   "people.notLinked": "To konto nie jest powiązane z żadnym dostawcą logowania.",
   "people.ownerWarning": "Hasło, sesje i klucze API tej osoby przestaną działać. Zaloguje się ona ponownie przez powiązanego dostawcę lub za pomocą nowego linku do ustawienia hasła od właściciela.",
   "people.reset": "Zresetuj hasło",

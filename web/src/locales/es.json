@@ -139,6 +139,7 @@
   "people.linkHint": "Copie este enlace ahora y compártalo en privado. Solo se muestra una vez y se puede usar una sola vez en un plazo de 7 días.",
   "people.linkedTo": "Proveedores de inicio de sesión vinculados:",
   "people.nameError": "Introduzca un nombre.",
+  "people.nameWrong": "Este nombre es demasiado largo o contiene caracteres no permitidos.",
   "people.notLinked": "Esta cuenta no está vinculada a ningún proveedor de inicio de sesión.",
   "people.ownerWarning": "La contraseña, las sesiones y las claves de API de esta persona dejarán de funcionar. Volverá a iniciar sesión a través de un proveedor vinculado o con un nuevo enlace para establecer una contraseña que le dé un propietario.",
   "people.reset": "Restablecer contraseña",
