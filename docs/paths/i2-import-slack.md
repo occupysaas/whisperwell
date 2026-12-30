@@ -1,6 +1,6 @@
 # I2: Import from Slack
 
-Issue: {{issue:I2}}
+Issue: [#41](https://github.com/occupysaas/whisperwell/issues/41)
 
 - **Area:** Moving in
 - **Size:** Large
@@ -32,4 +32,4 @@ If this seems to need more, raise it on the issue rather than widening the item.
 2. Spec: run `superpowers:brainstorming` and settle the decisions above in `docs/superpowers/specs/YYYY-MM-DD-i2-import-slack-design.md`.
 3. Plan: run `superpowers:writing-plans` on the approved spec and save `docs/superpowers/plans/YYYY-MM-DD-i2-import-slack.md`.
 4. Build it as [Working with agents](../agents.md) describes.
-5. Branch: `i2-import-slack`. The pull request says `Closes {{ref:I2}}`.
+5. Branch: `i2-import-slack`. The pull request says `Closes #41`.

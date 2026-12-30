@@ -1,6 +1,6 @@
 # L3: Release 0.1.0
 
-Issue: {{issue:L3}}
+Issue: [#47](https://github.com/occupysaas/whisperwell/issues/47)
 
 - **Area:** Release
 - **Size:** Medium
@@ -33,4 +33,4 @@ If this seems to need more, raise it on the issue rather than widening the item.
 2. Spec: run `superpowers:brainstorming` and settle the decisions above in `docs/superpowers/specs/YYYY-MM-DD-l3-release-0-1-0-design.md`.
 3. Plan: run `superpowers:writing-plans` on the approved spec and save `docs/superpowers/plans/YYYY-MM-DD-l3-release-0-1-0.md`.
 4. Build it as [Working with agents](../agents.md) describes.
-5. Branch: `l3-release-0-1-0`. The pull request says `Closes {{ref:L3}}`.
+5. Branch: `l3-release-0-1-0`. The pull request says `Closes #47`.

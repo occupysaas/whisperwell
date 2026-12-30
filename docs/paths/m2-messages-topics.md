@@ -1,6 +1,6 @@
 # M2: Messages and topics
 
-Issue: {{issue:M2}}
+Issue: [#13](https://github.com/occupysaas/whisperwell/issues/13)
 
 - **Area:** Messages
 - **Size:** Large
@@ -33,4 +33,4 @@ If this seems to need more, raise it on the issue rather than widening the item.
 2. Spec: run `superpowers:brainstorming` and settle the decisions above in `docs/superpowers/specs/YYYY-MM-DD-m2-messages-topics-design.md`.
 3. Plan: run `superpowers:writing-plans` on the approved spec and save `docs/superpowers/plans/YYYY-MM-DD-m2-messages-topics.md`.
 4. Build it as [Working with agents](../agents.md) describes.
-5. Branch: `m2-messages-topics`. The pull request says `Closes {{ref:M2}}`.
+5. Branch: `m2-messages-topics`. The pull request says `Closes #13`.

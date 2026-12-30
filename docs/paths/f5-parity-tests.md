@@ -1,6 +1,6 @@
 # F5: Compare with a real Zulip server
 
-Issue: {{issue:F5}}
+Issue: [#7](https://github.com/occupysaas/whisperwell/issues/7)
 
 - **Area:** Foundation
 - **Size:** Large
@@ -34,4 +34,4 @@ If this seems to need more, raise it on the issue rather than widening the item.
 2. Spec: run `superpowers:brainstorming` and settle the decisions above in `docs/superpowers/specs/YYYY-MM-DD-f5-parity-tests-design.md`.
 3. Plan: run `superpowers:writing-plans` on the approved spec and save `docs/superpowers/plans/YYYY-MM-DD-f5-parity-tests.md`.
 4. Build it as [Working with agents](../agents.md) describes.
-5. Branch: `f5-parity-tests`. The pull request says `Closes {{ref:F5}}`.
+5. Branch: `f5-parity-tests`. The pull request says `Closes #7`.

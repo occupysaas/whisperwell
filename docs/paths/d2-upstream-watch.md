@@ -1,6 +1,6 @@
 # D2: Watch Zulip's security fixes
 
-Issue: {{issue:D2}}
+Issue: [#44](https://github.com/occupysaas/whisperwell/issues/44)
 
 - **Area:** Administration
 - **Size:** Small
@@ -34,4 +34,4 @@ If this seems to need more, raise it on the issue rather than widening the item.
 2. Spec: run `superpowers:brainstorming` and settle the decisions above in `docs/superpowers/specs/YYYY-MM-DD-d2-upstream-watch-design.md`.
 3. Plan: run `superpowers:writing-plans` on the approved spec and save `docs/superpowers/plans/YYYY-MM-DD-d2-upstream-watch.md`.
 4. Build it as [Working with agents](../agents.md) describes.
-5. Branch: `d2-upstream-watch`. The pull request says `Closes {{ref:D2}}`.
+5. Branch: `d2-upstream-watch`. The pull request says `Closes #44`.
