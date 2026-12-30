@@ -151,8 +151,8 @@ func (n *narrow) from() string {
 	if n.history {
 		from = "readable($1)"
 	}
-	if n.unread { // it can be older than when they came, if they marked it
-		const gaps = "SELECT r.*, g.after AS low, g.before AS high FROM readable($1) r JOIN unread_gaps($1) g ON "
+	if n.unread {
+		gaps := "SELECT r.*, g.after AS low, g.before AS high FROM " + from + " r JOIN unread_gaps($1) g ON "
 		from = "(" + gaps + "g.channel_id = r.channel_id UNION ALL " + gaps + "g.conversation_id = r.conversation_id)"
 	}
 	return from
@@ -260,6 +260,7 @@ func (s *Service) narrow(ctx context.Context, tx pgx.Tx, c *zulipapi.Call, terms
 						OR in_a_range($1, coalesce(m.channel_id * 2, m.conversation_id * 2 + 1), m.message_id))`)
 				} else {
 					n.unread = true
+					marked = true // it can be from before they came
 				}
 			case "starred":
 				if marked = marked || !t.negated; !t.negated {

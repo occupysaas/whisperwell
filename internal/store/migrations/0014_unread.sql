@@ -41,6 +41,14 @@ LOCK TABLE users, subscriptions, messages IN SHARE ROW EXCLUSIVE MODE;
 INSERT INTO read_ranges SELECT user_id, channel_id * 2, 0, newest_number() FROM subscriptions WHERE active;
 INSERT INTO read_ranges SELECT user_id, conversation_id * 2 + 1, 0, newest_number() FROM conversation_people;
 
+-- The newest message when an account was turned off. What came later was missed, and what
+-- was unread before still is.
+CREATE TABLE accounts_off (
+    user_id bigint PRIMARY KEY REFERENCES users ON DELETE CASCADE,
+    newest  bigint NOT NULL
+);
+INSERT INTO accounts_off SELECT user_id, newest_number() FROM users WHERE NOT active;
+
 -- Where someone can have unread messages: the channels they are in, and conversations.
 CREATE FUNCTION places_of(person bigint) RETURNS TABLE (place bigint, channel_id bigint, conversation_id bigint) LANGUAGE sql STABLE AS $$
     SELECT s.channel_id * 2, s.channel_id, NULL::bigint FROM subscriptions s JOIN channels_for(person) f ON f.channel_id = s.channel_id
@@ -64,7 +72,7 @@ RETURNS TABLE (channel_id bigint, conversation_id bigint, after bigint, before b
     gaps AS (
         SELECT l.place, l.last AS after, lead(l.first) OVER (PARTITION BY l.place ORDER BY l.first) AS before FROM late l
         UNION ALL
-        SELECT p.place, since - 1, (SELECT min(l.first) FROM late l WHERE l.place = p.place) FROM mine p
+        SELECT p.place, since - 1, b.first FROM mine p LEFT JOIN (SELECT l.place, min(l.first) AS first FROM late l GROUP BY l.place) b USING (place)
     )
     SELECT p.channel_id, p.conversation_id, g.after, coalesce(g.before, 9223372036854775807) FROM gaps g JOIN mine p USING (place)
     WHERE g.before IS NULL OR g.before > g.after + 1
@@ -167,6 +175,17 @@ BEGIN
 END;
 $$;
 
+-- Everything in these places is read, up to the newest messages that were unread. A
+-- newer one can have come since, so the numbers are of messages that the caller saw.
+CREATE FUNCTION fill_ranges(person bigint, places bigint[], newest bigint[]) RETURNS void LANGUAGE sql AS $$
+    WITH ends AS (
+        SELECT n.place, greatest(n.last, (SELECT max(r.last) FROM read_ranges r WHERE r.user_id = person AND r.place = n.place)) AS last FROM unnest(places, newest) AS n(place, last)
+    ), others AS (
+        DELETE FROM read_ranges r USING ends e WHERE r.user_id = person AND r.place = e.place AND r.first > 0
+    )
+    INSERT INTO read_ranges SELECT person, e.place, 0, e.last FROM ends e ON CONFLICT (user_id, place, first) DO UPDATE SET last = excluded.last
+$$;
+
 -- The same for all of a channel, or one topic of it.
 CREATE FUNCTION mark_channel_read(person bigint, channel bigint, wanted text DEFAULT NULL) RETURNS void LANGUAGE plpgsql SET jit = off AS $$
 DECLARE
@@ -178,8 +197,7 @@ BEGIN
     IF changed = '{}' THEN
         RETURN;
     ELSIF wanted IS NULL THEN
-        DELETE FROM read_ranges WHERE user_id = person AND place = channel * 2;
-        INSERT INTO read_ranges SELECT person, channel * 2, 0, max(m.message_id) FROM messages m WHERE m.channel_id = channel;
+        PERFORM fill_ranges(person, ARRAY[channel * 2], ARRAY[changed[cardinality(changed)]]);
     ELSE
         PERFORM add_to_ranges(person, changed);
     END IF;
@@ -187,16 +205,23 @@ BEGIN
 END;
 $$;
 
+-- Programs hear the numbers, and not that it's everything: a message can be saved at the
+-- same moment that this didn't see.
 CREATE FUNCTION mark_all_read(person bigint) RETURNS void LANGUAGE plpgsql SET jit = off AS $$
+DECLARE
+    changed bigint[]; places bigint[]; newest bigint[];
 BEGIN
     PERFORM stay_in(person, NULL);
-    DELETE FROM read_ranges WHERE user_id = person;
-    INSERT INTO read_ranges
-    SELECT person, p.place, 0, n.newest FROM places_of(person) p CROSS JOIN LATERAL (
-        SELECT CASE WHEN p.channel_id IS NOT NULL THEN (SELECT max(m.message_id) FROM messages m WHERE m.channel_id = p.channel_id)
-            ELSE (SELECT max(m.message_id) FROM messages m WHERE m.conversation_id = p.conversation_id) END AS newest) n
-    WHERE n.newest IS NOT NULL;
-    INSERT INTO events (kind, op, property, note, about, people) VALUES ('update_message_flags', 'add', 'read', 'all', '{}', ARRAY[person]);
+    WITH unread AS MATERIALIZED (
+        SELECT m.message_id, g.channel_id * 2 AS place FROM unread_gaps(person) g JOIN messages m ON m.channel_id = g.channel_id AND m.message_id > g.after AND m.message_id < g.before
+        UNION ALL
+        SELECT m.message_id, g.conversation_id * 2 + 1 FROM unread_gaps(person) g JOIN messages m ON m.conversation_id = g.conversation_id AND m.message_id > g.after AND m.message_id < g.before
+    ), ends AS (
+        SELECT u.place, max(u.message_id) AS last FROM unread u GROUP BY u.place
+    )
+    SELECT ARRAY(SELECT u.message_id FROM unread u), ARRAY(SELECT e.place FROM ends e ORDER BY e.place), ARRAY(SELECT e.last FROM ends e ORDER BY e.place) INTO changed, places, newest;
+    PERFORM fill_ranges(person, places, newest);
+    PERFORM tell_flags(person, 'add', 'read', ARRAY(SELECT may_read(person, changed)));
 END;
 $$;
 
@@ -207,12 +232,17 @@ DECLARE
     changed bigint[];
     places bigint[]; firsts bigint[]; lasts bigint[];
     old_places bigint[]; old_firsts bigint[];
+    channels bigint[] := ARRAY(SELECT DISTINCT m.channel_id FROM messages m WHERE m.message_id = ANY(wanted) AND m.channel_id IS NOT NULL);
 BEGIN
-    PERFORM stay_in(person, ARRAY(SELECT DISTINCT m.channel_id FROM messages m WHERE m.message_id = ANY(wanted) AND m.channel_id IS NOT NULL));
+    -- The channels too, so that none closes its history meanwhile. After the subscriptions,
+    -- as for someone who leaves.
+    PERFORM FROM subscriptions s WHERE s.user_id = person AND s.active AND s.channel_id = ANY(channels) ORDER BY s.channel_id FOR SHARE;
+    PERFORM FROM channels c WHERE c.channel_id = ANY(channels) ORDER BY c.channel_id FOR SHARE;
+    PERFORM lock_reading(person);
     WITH mine AS MATERIALIZED (SELECT * FROM places_of(person)), cuts AS (
         SELECT r.place, r.first, r.last, m.message_id FROM messages m JOIN mine p ON p.place = coalesce(m.channel_id * 2, m.conversation_id * 2 + 1)
             CROSS JOIN LATERAL (SELECT * FROM read_ranges r WHERE r.user_id = person AND r.place = p.place AND r.first <= m.message_id ORDER BY r.first DESC LIMIT 1) r
-        WHERE m.message_id = ANY(wanted) AND r.last >= m.message_id
+        WHERE m.message_id IN (SELECT may_read(person, wanted)) AND r.last >= m.message_id
     ), pieces AS (
         SELECT c.place, coalesce(lag(c.message_id) OVER w + 1, c.first) AS first, c.message_id - 1 AS last FROM cuts c WINDOW w AS (PARTITION BY c.place, c.first ORDER BY c.message_id)
         UNION ALL
@@ -270,11 +300,14 @@ $$;
 CREATE TRIGGER read_own_message AFTER INSERT ON messages FOR EACH ROW WHEN (NEW.read_by_sender) EXECUTE FUNCTION read_own_message();
 
 -- What someone hadn't read in a channel, whether they are still in it or not.
+-- Only what they could read: what came while they were there, or a history that is open.
 CREATE FUNCTION unread_in(person bigint, channel bigint) RETURNS SETOF bigint LANGUAGE sql STABLE AS $$
     WITH ranges AS (SELECT r.first, r.last FROM read_ranges r WHERE r.user_id = person AND r.place = channel * 2), gaps AS (
         SELECT last AS after, lead(first) OVER (ORDER BY first) AS before FROM ranges UNION ALL SELECT -1, (SELECT min(first) FROM ranges)
     )
     SELECT m.message_id FROM gaps g JOIN messages m ON m.channel_id = channel AND m.message_id > g.after AND m.message_id < coalesce(g.before, 9223372036854775807)
+    WHERE EXISTS (SELECT FROM channels c WHERE c.channel_id = channel AND (NOT c.private OR c.shared_history))
+        OR EXISTS (SELECT FROM channel_times t WHERE t.user_id = person AND t.channel_id = channel AND m.arrival > t.after AND m.arrival <= coalesce(t.until, 9223372036854775807))
     ORDER BY 1 DESC LIMIT 50000
 $$;
 
@@ -308,6 +341,45 @@ BEGIN
 END;
 $$;
 
+-- Nothing is unread that its person can't read. So when a channel closes its history, what
+-- they had marked from before they came, or from between two times, becomes read. The
+-- update has locked the channel, so nobody comes, leaves or marks more as unread.
+CREATE FUNCTION close_history() RETURNS trigger LANGUAGE plpgsql SET jit = off AS $$
+DECLARE
+    one     record;
+    changed bigint[];
+BEGIN
+    FOR one IN
+        WITH times AS (
+            SELECT t.user_id, coalesce(lag(t.until) OVER (PARTITION BY t.user_id ORDER BY t.after), 0) AS low, t.after AS high
+            FROM channel_times t JOIN subscriptions s USING (user_id, channel_id) WHERE t.channel_id = NEW.channel_id AND s.active
+        ), ranges AS MATERIALIZED (
+            SELECT r.user_id, r.first, r.last FROM read_ranges r JOIN subscriptions s ON s.user_id = r.user_id AND s.channel_id = NEW.channel_id AND s.active
+            WHERE r.place = NEW.channel_id * 2
+        ), gaps AS (
+            SELECT user_id, last AS after, lead(first) OVER (PARTITION BY user_id ORDER BY first) AS before FROM ranges
+            UNION ALL
+            SELECT s.user_id, -1, min(r.first) FROM subscriptions s LEFT JOIN ranges r USING (user_id) WHERE s.channel_id = NEW.channel_id AND s.active GROUP BY s.user_id
+        )
+        SELECT t.user_id, array_agg(m.message_id) AS messages FROM times t
+            JOIN gaps g ON g.user_id = t.user_id AND g.after < t.high AND coalesce(g.before, 9223372036854775807) > t.low
+            JOIN messages m ON m.channel_id = NEW.channel_id AND m.message_id > g.after AND m.message_id < coalesce(g.before, 9223372036854775807)
+                AND m.message_id <= t.high AND m.arrival > t.low AND m.arrival <= t.high
+        WHERE t.high > t.low GROUP BY t.user_id ORDER BY t.user_id
+    LOOP
+        PERFORM lock_reading(one.user_id);
+        changed := ARRAY(SELECT id FROM unnest(one.messages) AS id WHERE NOT in_a_range(one.user_id, NEW.channel_id * 2, id) ORDER BY id);
+        IF changed <> '{}' THEN
+            PERFORM add_to_ranges(one.user_id, changed);
+            PERFORM tell_flags(one.user_id, 'add', 'read', changed);
+        END IF;
+    END LOOP;
+    RETURN NULL;
+END;
+$$;
+CREATE TRIGGER close_history AFTER UPDATE ON channels FOR EACH ROW
+    WHEN (NEW.private AND NOT NEW.shared_history AND (NOT OLD.private OR OLD.shared_history)) EXECUTE FUNCTION close_history();
+
 -- An account that comes back missed what was sent meanwhile. What was unread before
 -- still is.
 CREATE OR REPLACE FUNCTION keep_times_of_people() RETURNS trigger LANGUAGE plpgsql AS $$
@@ -317,13 +389,16 @@ BEGIN
     SELECT array_agg(n.user_id) INTO people FROM now_so n JOIN so_before b USING (user_id) WHERE n.active <> b.active;
     IF people IS NOT NULL THEN
         PERFORM keep_times(people, ARRAY(SELECT DISTINCT channel_id FROM subscriptions WHERE user_id = ANY(people) AND active));
+        INSERT INTO accounts_off SELECT user_id, newest_number() FROM now_so WHERE user_id = ANY(people) AND NOT active
+        ON CONFLICT (user_id) DO UPDATE SET newest = excluded.newest;
         WITH missed AS (
             SELECT t.user_id, t.channel_id * 2 AS place, t.after AS until,
-                greatest(0, (SELECT max(b.until) FROM channel_times b WHERE b.user_id = t.user_id AND b.channel_id = t.channel_id),
+                greatest(0, (SELECT o.newest FROM accounts_off o WHERE o.user_id = t.user_id),
                     (SELECT max(r.last) FROM read_ranges r WHERE r.user_id = t.user_id AND r.place = t.channel_id * 2)) AS since
             FROM channel_times t JOIN now_so n USING (user_id) WHERE t.user_id = ANY(people) AND n.active AND t.until IS NULL
         )
         INSERT INTO read_ranges SELECT user_id, place, since + 1, until FROM missed WHERE until > since AND any_between(place, since, until + 1);
+        DELETE FROM accounts_off o USING now_so n WHERE o.user_id = n.user_id AND n.user_id = ANY(people) AND n.active;
     END IF;
     RETURN NULL;
 END;

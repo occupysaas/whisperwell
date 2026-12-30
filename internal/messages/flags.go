@@ -349,15 +349,21 @@ func (s *Service) liveFlags(live *events.Service) {
 		if c.About == nil {
 			c.About = []int64{}
 		}
-		body := map[string]any{"op": c.Op, "operation": c.Op, "flag": c.Property, "messages": c.About, "all": c.Note == "all"}
+		body := map[string]any{"op": c.Op, "operation": c.Op, "flag": c.Property, "messages": c.About, "all": false}
 		if c.Op == "remove" && c.Property == "read" && to != nil {
 			rows, err := tx.Query(ctx, unreadColumns+` FROM (SELECT m.* FROM messages m WHERE m.message_id IN (SELECT may_read($1, $2))) u`+unreadJoins, to.ID, c.About)
 			all, err := collectUnread(rows, err)
 			if err != nil {
 				return nil, err
 			}
-			details := map[string]any{}
+			if len(all) == 0 {
+				return nil, nil
+			}
+			// Without those that they can't read any more. Another event has marked these
+			// as read since then.
+			details, still := map[string]any{}, []int64{}
 			for _, u := range all {
+				still = append(still, u.id)
 				one := map[string]any{"type": "private", "user_ids": u.others(to.ID)}
 				if u.channel != nil {
 					if u.topic == "" && !to.EmptyTopic {
@@ -370,7 +376,7 @@ func (s *Service) liveFlags(live *events.Service) {
 				}
 				details[strconv.FormatInt(u.id, 10)] = one
 			}
-			body["message_details"] = details
+			body["message_details"], body["messages"] = details, still
 		}
 		return []map[string]any{body}, nil
 	})

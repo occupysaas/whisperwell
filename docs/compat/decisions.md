@@ -47,8 +47,9 @@ answers differently on purpose. Each roadmap item adds its own differences.
 | `sender` and `forged` when sending | Work for programs with a special right | Always refused | Nobody sends in someone else's name |
 | `flags` of a message | What each person has read, starred and so on | The same, without mentions until M3 | Not built yet |
 | Who has read a message | Everyone who marked it, also if they left the channel or never got it | Those who got it and are still in the channel | What someone has read is kept only for channels that they are in |
-| Marking everything as read | In parts, and `complete` can be false | Always done at once | It's one short change here |
+| Marking everything as read | In parts, `complete` can be false, and programs hear `all` | Always done at once, and programs hear which messages | A message that comes at the same moment stays unread everywhere |
 | `POST /messages/flags` for messages that someone may not read | To mark them as unread works, and tells their channel | Refused as if there were none | Nobody should learn that a message exists |
+| Unread messages that someone can't read any more, because the channel closed its history | Stay unread, and aren't shown | Become read, and programs hear that | Every program has the same counts |
 | Changing a flag that is already so | An event without messages | No event | Nothing changed |
 | Numbers of events | From 0 in each queue | From one count for the whole server, so they are large and have gaps. `last_event_id` of `POST /register` isn't -1 | Any server can go on with any queue, also after a restart. Programs may only rely on them growing |
 | A number from another queue as `last_event_id` | Refused | Only refused if it's larger than any number given out, or smaller than what was confirmed | A queue is a place in one log, and has no list of its own |

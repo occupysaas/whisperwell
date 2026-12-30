@@ -25,6 +25,7 @@ type reader struct {
 	id, email       string
 	c               *client
 	off             bool
+	back            bool            // the account was off for a while
 	in              map[string]bool // channels
 	unread, starred map[int]bool
 }
@@ -213,7 +214,7 @@ func readAtRandom(t *testing.T) {
 		case 19:
 			s.exec("UPDATE users SET active = $1 WHERE user_id = $2", r.off, r.id)
 			if r.off = !r.off; !r.off {
-				r.c = s.signIn(r.email)
+				r.c, r.back = s.signIn(r.email), true
 			}
 			note("is off", r.off)
 		}
@@ -230,8 +231,13 @@ func readAtRandom(t *testing.T) {
 		check("unread", unreadIDs(r.c.zulip(200, "POST", "/register", form("fetch_event_types", `["message","update_message_flags"]`, "event_types", "[]"))), inOrder(r.unread))
 		check("is:unread", r.c.find(`[["is","unread"]]`), inOrder(r.unread))
 		first := strconv.Itoa(newestMessage)
-		if len(r.unread) > 0 {
-			first = strconv.Itoa(slices.Min(slices.Collect(maps.Keys(r.unread))))
+		// The list of everything has only what someone received, and not what they marked
+		// from before they came.
+		for _, id := range numbers("SELECT m.message_id FROM messages m WHERE EXISTS (SELECT FROM received($1) r WHERE r.conversation_id = m.conversation_id OR r.channel_id = m.channel_id AND m.arrival > r.after AND m.arrival <= coalesce(r.until, m.arrival)) ORDER BY 1", r.id) {
+			if r.unread[id] {
+				first = strconv.Itoa(id)
+				break
+			}
 		}
 		check("first unread", number(r.c.zulip(200, "GET", "/messages?"+form("anchor", "first_unread", "num_before", "1", "num_after", "1"), "").at("anchor")), first)
 		starred, plain := map[int]bool{}, map[int]bool{}
@@ -261,9 +267,35 @@ func readAtRandom(t *testing.T) {
 	for _, r := range readers {
 		if !r.off {
 			r.c.zulip(200, "POST", "/mark_all_as_read", "")
-			equal(t, "ranges", s.one("SELECT coalesce(max(n), 0)::text FROM (SELECT count(*) AS n FROM read_ranges WHERE user_id = $1 GROUP BY place) c", r.id) <= "1", true)
+			most := s.one("SELECT coalesce(max(n), 0)::text FROM (SELECT count(*) AS n FROM read_ranges WHERE user_id = $1 GROUP BY place) c", r.id)
+			t.Logf("%s has at most %s ranges for a place, back: %v", r.email, most, r.back)
+			if !r.back && most > "1" {
+				t.Errorf("%s has %s ranges for a place where everything is read", r.email, most)
+			}
+			equal(t, "unread after all", unreadIDs(r.c.zulip(200, "POST", "/register", form("fetch_event_types", `["message","update_message_flags"]`, "event_types", "[]"))), inOrder(map[int]bool{}))
 		}
 	}
+}
+
+// What was unread stays unread while an account is off, also if nothing came between
+// marking it and turning the account off.
+func TestUnreadOfAnAccountThatWasOff(t *testing.T) {
+	t.Parallel()
+	s, ada, _, noam, noamID := newPeopleSite(t)
+	channel := s.newChannel(ada, "Lobby")
+	s.putIn(channel, s.ada)
+	say := func() string {
+		return number(ada.zulip(200, "POST", "/messages", form("type", "channel", "to", channel, "topic", "Plan", "content", "x")).at("id"))
+	}
+	old := say()
+	s.putIn(channel, noamID)
+	noam.zulip(200, "POST", "/messages/flags", form("messages", "["+old+"]", "op", "remove", "flag", "read"))
+	s.exec("UPDATE users SET active = false WHERE user_id = $1", noamID)
+	say()
+	s.exec("UPDATE users SET active = true WHERE user_id = $1", noamID)
+	noam = s.signIn("noam@example.com")
+	later := say()
+	equal(t, "unread", unreadIDs(noam.zulip(200, "POST", "/register", form("fetch_event_types", `["message","update_message_flags"]`, "event_types", "[]"))), old+" "+later)
 }
 
 func TestFlags(t *testing.T) {

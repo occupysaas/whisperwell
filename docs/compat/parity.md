@@ -149,7 +149,7 @@ Not asked:
 | Other flags, those that nobody can set, and messages that someone may not read | differs on purpose in 1 place | `test_message_flags.py: MessageAccessTests`, `test_message_flags.py: MarkUnreadTest`, `test_message_flags.py: PersonalMessagesFlagTest` |
 | Filters for unread messages and stars, and lists that begin at the first unread message | same | `test_message_fetch.py: GetOldMessagesTest.test_use_first_unread_anchor_with_some_unread_messages`, `test_message_fetch.py: GetOldMessagesTest.test_use_first_unread_anchor_with_no_unread_messages` |
 | Messages from before someone joined, and who has read a message | same | `test_message_flags.py: MarkUnreadTest`, `test_read_receipts.py: TestReadReceipts` |
-| What the other programs of a person hear | same | `test_events.py: NormalActionsTest` |
+| What the other programs of a person hear | differs on purpose in 2 places | `test_events.py: NormalActionsTest` |
 
 ## Events
 

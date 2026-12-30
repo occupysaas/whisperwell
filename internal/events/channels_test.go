@@ -169,8 +169,6 @@ func (p *program) hearMessages(e object) error {
 		mark(p.starred, ids, add)
 	case e["flag"] != "read":
 		return fmt.Errorf("another flag: %v", e)
-	case e["all"] == true:
-		clear(p.unread)
 	default:
 		if details, _ := e["message_details"].(object); !add && len(details) != len(numbers(ids)) {
 			return fmt.Errorf("details are missing: %v", e)
@@ -265,9 +263,10 @@ func invite(t *testing.T, db *pgxpool.Pool, by int64) {
 }
 
 // blocked waits until something waits for the lock on the administration.
-func blocked(t *testing.T, db *pgxpool.Pool) {
+// blocked waits until someone waits for a lock: an advisory one, or transactionid for a row.
+func blocked(t *testing.T, db *pgxpool.Pool, lock string) {
 	t.Helper()
-	for end := time.Now().Add(10 * time.Second); ids(t, db, "SELECT count(*) FROM pg_stat_activity WHERE datname = current_database() AND wait_event = 'advisory'")[0] == 0; time.Sleep(5 * time.Millisecond) {
+	for end := time.Now().Add(10 * time.Second); ids(t, db, "SELECT count(*) FROM pg_stat_activity WHERE datname = current_database() AND wait_event = $1", lock)[0] == 0; time.Sleep(5 * time.Millisecond) {
 		if time.Now().After(end) {
 			t.Fatal("the other one doesn't wait")
 		}
@@ -418,7 +417,7 @@ func TestChannelChanges(t *testing.T) {
 			_, err := db.Exec(t.Context(), "UPDATE users SET email_visibility = 3 WHERE user_id = $1", zoe.id)
 			other <- err
 		}()
-		blocked(t, db)
+		blocked(t, db, "advisory")
 		if err := tx.Commit(t.Context()); err != nil {
 			t.Fatal(err)
 		}
@@ -428,6 +427,82 @@ func TestChannelChanges(t *testing.T) {
 		settled(t, db)
 		p.same(t, n, nil)
 		exec(t, db, "UPDATE users SET role = 400 WHERE user_id = $1", mei.id)
+	})
+	t.Run("a history closes over unread messages", func(t *testing.T) {
+		_, made := ada.call(t, n, "POST", "channels/create", object{"name": "closing", "subscribers": []int64{ada.id}})
+		channel := number(made["id"])
+		_, sent := ada.call(t, n, "POST", "messages", object{"type": "stream", "to": channel, "topic": "x", "content": "x"})
+		old := number(sent["id"])
+		exec(t, db, "SELECT join_channels(ARRAY[$1::bigint], ARRAY[$2::bigint], ARRAY['#000000'])", mei.id, channel)
+		settled(t, db)
+		quick, late := begin(t, n, db, mei, true), begin(t, n, db, mei, true)
+		unread := func() (int, object) {
+			return mei.call(t, n, "POST", "messages/flags", object{"messages": []int64{old}, "op": "remove", "flag": "read"})
+		}
+		if status, answer := unread(); status != 200 {
+			t.Fatal(answer)
+		}
+		settled(t, db)
+		if quick.same(t, n, nil); !quick.unread[old] {
+			t.Fatal("it isn't unread")
+		}
+		exec(t, db, "UPDATE channels SET private = true, shared_history = false WHERE channel_id = $1", channel)
+		settled(t, db)
+		if quick.same(t, n, nil); quick.unread[old] {
+			t.Fatal("it's still unread")
+		}
+		late.same(t, n, nil) // it hears of both only now
+		exec(t, db, "UPDATE channels SET private = false, shared_history = true WHERE channel_id = $1", channel)
+		settled(t, db)
+		quick.same(t, n, nil)
+		late.same(t, n, nil)
+
+		// Someone marks it while the history closes.
+		tx, err := db.Begin(t.Context())
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer func() { _ = tx.Rollback(t.Context()) }()
+		if _, err := tx.Exec(t.Context(), "UPDATE channels SET private = true, shared_history = false WHERE channel_id = $1", channel); err != nil {
+			t.Fatal(err)
+		}
+		done := make(chan struct{})
+		go func() { defer close(done); unread() }()
+		defer func() { _ = tx.Rollback(t.Context()); <-done }()
+		blocked(t, db, "transactionid")
+		if err := tx.Commit(t.Context()); err != nil {
+			t.Fatal(err)
+		}
+		<-done
+		exec(t, db, "UPDATE channels SET private = false, shared_history = true WHERE channel_id = $1", channel)
+		settled(t, db)
+		if quick.same(t, n, nil); quick.unread[old] {
+			t.Fatal("it was marked although it couldn't be read")
+		}
+	})
+	t.Run("reading everything while someone sends", func(t *testing.T) {
+		lobby := ids(t, db, "SELECT min(channel_id) FROM channels")[0]
+		exec(t, db, "SELECT join_channels(ARRAY[$1::bigint, $2], ARRAY[$3::bigint], ARRAY['#000000'])", ada.id, mei.id, lobby)
+		settled(t, db)
+		p := begin(t, n, db, mei, true)
+		var all sync.WaitGroup
+		for _, sender := range []person{ada, zoe} {
+			all.Go(func() {
+				for range 40 {
+					sender.call(t, n, "POST", "messages", object{"type": "stream", "to": lobby, "topic": "x", "content": "x"})
+					sender.call(t, n, "POST", "messages", object{"type": "direct", "to": []int64{mei.id}, "content": "x"})
+				}
+			})
+		}
+		all.Go(func() {
+			for range 25 {
+				mei.call(t, n, "POST", "mark_all_as_read", nil)
+				mei.call(t, n, "POST", "mark_stream_as_read", object{"stream_id": lobby})
+			}
+		})
+		all.Wait()
+		settled(t, db)
+		p.same(t, n, nil)
 	})
 	t.Run("who hears of invitations", func(t *testing.T) {
 		mine, others := begin(t, n, db, ada, true), begin(t, n, db, mei, true)
@@ -471,7 +546,7 @@ func TestChannelChanges(t *testing.T) {
 			_, err := db.Exec(t.Context(), "UPDATE channels SET description = 'second' WHERE channel_id = $1", id)
 			other <- err
 		}()
-		blocked(t, db)
+		blocked(t, db, "advisory")
 		if _, err := tx.Exec(t.Context(), "UPDATE channels SET description = 'first' WHERE channel_id = $1", id); err != nil {
 			t.Fatal(err)
 		}
