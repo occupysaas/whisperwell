@@ -227,7 +227,7 @@ func readAtRandom(t *testing.T) {
 					s.one("SELECT coalesce(string_agg(place || ': ' || first || '-' || last, ', ' ORDER BY place, first), '') FROM read_ranges WHERE user_id = $1", r.id))
 			}
 		}
-		check("unread", unreadIDs(r.c.zulip(200, "POST", "/register", form("fetch_event_types", `["update_message_flags"]`, "event_types", "[]"))), inOrder(r.unread))
+		check("unread", unreadIDs(r.c.zulip(200, "POST", "/register", form("fetch_event_types", `["message","update_message_flags"]`, "event_types", "[]"))), inOrder(r.unread))
 		check("is:unread", r.c.find(`[["is","unread"]]`), inOrder(r.unread))
 		first := strconv.Itoa(newestMessage)
 		if len(r.unread) > 0 {
@@ -288,13 +288,13 @@ func TestFlags(t *testing.T) {
 
 	equal(t, "own", flags(ada, first), "[read]")
 	equal(t, "new", flags(mei, first), "[]")
-	got := mei.zulip(200, "POST", "/register", form("event_types", "[]", "fetch_event_types", `["update_message_flags"]`))
+	got := mei.zulip(200, "POST", "/register", form("event_types", "[]", "fetch_event_types", `["message","update_message_flags"]`))
 	equal(t, "topics", fmt.Sprint(got.at("unread_msgs", "streams")), fmt.Sprintf("[map[stream_id:%s topic:Plan unread_message_ids:[%s %s]]]", lobby, first, second))
 	equal(t, "people", fmt.Sprint(got.at("unread_msgs", "pms")), fmt.Sprintf("[map[other_user_id:%s sender_id:%s unread_message_ids:[%s]]]", s.ada, s.ada, direct))
 	equal(t, "several people", fmt.Sprint(got.at("unread_msgs", "huddles")), fmt.Sprintf("[map[unread_message_ids:[%s] user_ids_string:%s,%s,%s]]", group, s.ada, s.mei, noamID))
 	equal(t, "count", fmt.Sprint(got.at("unread_msgs", "count"), got.at("unread_msgs", "old_unreads_missing"), got.at("unread_msgs", "mentions")), "4 false []")
 	s.exec("UPDATE subscriptions SET muted = true WHERE user_id = $1 AND channel_id = $2", s.mei, lobby)
-	equal(t, "count without a muted channel", fmt.Sprint(mei.zulip(200, "POST", "/register", form("event_types", "[]", "fetch_event_types", `["update_message_flags"]`)).at("unread_msgs", "count")), "2")
+	equal(t, "count without a muted channel", fmt.Sprint(mei.zulip(200, "POST", "/register", form("event_types", "[]", "fetch_event_types", `["message","update_message_flags"]`)).at("unread_msgs", "count")), "2")
 
 	// Nobody learns that a message exists which they may not read.
 	for _, id := range []string{hidden, "999999"} {

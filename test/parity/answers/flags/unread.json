@@ -1,0 +1,642 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "name": "Tea",
+        "subscribers": "[{{Ada}}, {{Mei}}, {{Gus}}]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Tea",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "invite_only": "true",
+        "name": "Closed",
+        "subscribers": "[{{Ada}}]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Closed",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Ada",
+      "values": {
+        "content": "one",
+        "to": "{{Tea}}",
+        "topic": "Plan",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "automatic_new_visibility_policy": 3,
+        "id": "message one",
+        "message_link": "[#Tea > Plan @ 💬](site/#narrow/channel/(Tea)-Tea/topic/Plan/near/(one))",
+        "message_url": "site/#narrow/channel/(Tea)-Tea/topic/Plan/near/(one)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Ada",
+      "values": {
+        "content": "two",
+        "to": "{{Tea}}",
+        "topic": "plan",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "id": "message two",
+        "message_link": "[#Tea > plan @ 💬](site/#narrow/channel/(Tea)-Tea/topic/plan/near/(two))",
+        "message_url": "site/#narrow/channel/(Tea)-Tea/topic/plan/near/(two)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Ada",
+      "values": {
+        "content": "three",
+        "to": "{{Tea}}",
+        "topic": "Lunch",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "automatic_new_visibility_policy": 3,
+        "id": "message three",
+        "message_link": "[#Tea > Lunch @ 💬](site/#narrow/channel/(Tea)-Tea/topic/Lunch/near/(three))",
+        "message_url": "site/#narrow/channel/(Tea)-Tea/topic/Lunch/near/(three)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Ada",
+      "values": {
+        "content": "hidden",
+        "to": "{{Closed}}",
+        "topic": "Plan",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "automatic_new_visibility_policy": 3,
+        "id": "message hidden",
+        "message_link": "[#Closed > Plan @ 💬](site/#narrow/channel/(Closed)-Closed/topic/Plan/near/(hidden))",
+        "message_url": "site/#narrow/channel/(Closed)-Closed/topic/Plan/near/(hidden)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Ada",
+      "values": {
+        "content": "direct",
+        "to": "[{{Mei}}]",
+        "type": "direct"
+      },
+      "status": 200,
+      "body": {
+        "id": "message direct",
+        "message_link": "site/#narrow/dm/(Ada),(Mei)/near/(direct)",
+        "message_url": "site/#narrow/dm/(Ada),(Mei)/near/(direct)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Ada",
+      "values": {
+        "content": "group",
+        "to": "[{{Mei}},{{Gus}}]",
+        "type": "direct"
+      },
+      "status": 200,
+      "body": {
+        "id": "message group",
+        "message_link": "site/#narrow/dm/(Ada),(Mei),(Gus)-group/near/(group)",
+        "message_url": "site/#narrow/dm/(Ada),(Mei),(Gus)-group/near/(group)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Mei",
+      "values": {
+        "event_types": "[]",
+        "fetch_event_types": "[\"message\", \"update_message_flags\"]"
+      },
+      "status": 200,
+      "body": {
+        "unread_msgs": {
+          "count": 5,
+          "huddles": [
+            {
+              "unread_message_ids": [
+                "message group"
+              ],
+              "user_ids_string": "of Ada, Gus, Mei"
+            }
+          ],
+          "mentions": [],
+          "old_unreads_missing": false,
+          "pms": [
+            {
+              "other_user_id": "person Ada",
+              "sender_id": "person Ada",
+              "unread_message_ids": [
+                "message direct"
+              ]
+            }
+          ],
+          "streams": [
+            {
+              "stream_id": "channel Tea",
+              "topic": "Lunch",
+              "unread_message_ids": [
+                "message three"
+              ]
+            },
+            {
+              "stream_id": "channel Tea",
+              "topic": "Plan",
+              "unread_message_ids": [
+                "message one",
+                "message two"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Tea}}}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>one</p>",
+            "content_type": "text/html",
+            "display_recipient": "Tea",
+            "flags": [],
+            "id": "message one",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Tea",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Tea",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>two</p>",
+            "content_type": "text/html",
+            "display_recipient": "Tea",
+            "flags": [],
+            "id": "message two",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Tea",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Tea",
+            "subject": "plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>three</p>",
+            "content_type": "text/html",
+            "display_recipient": "Tea",
+            "flags": [],
+            "id": "message three",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Tea",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Tea",
+            "subject": "Lunch",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages/flags as Mei",
+      "values": {
+        "flag": "read",
+        "messages": "[{{one}},{{direct}}]",
+        "op": "add"
+      },
+      "status": 200,
+      "body": {
+        "ignored_because_not_subscribed_channels": [],
+        "messages": [
+          "message one",
+          "message direct"
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Mei",
+      "values": {
+        "event_types": "[]",
+        "fetch_event_types": "[\"message\", \"update_message_flags\"]"
+      },
+      "status": 200,
+      "body": {
+        "unread_msgs": {
+          "count": 3,
+          "huddles": [
+            {
+              "unread_message_ids": [
+                "message group"
+              ],
+              "user_ids_string": "of Ada, Gus, Mei"
+            }
+          ],
+          "mentions": [],
+          "old_unreads_missing": false,
+          "pms": [],
+          "streams": [
+            {
+              "stream_id": "channel Tea",
+              "topic": "Lunch",
+              "unread_message_ids": [
+                "message three"
+              ]
+            },
+            {
+              "stream_id": "channel Tea",
+              "topic": "plan",
+              "unread_message_ids": [
+                "message two"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": "POST /api/v1/messages/flags as Mei",
+      "values": {
+        "flag": "read",
+        "messages": "[{{one}}]",
+        "op": "remove"
+      },
+      "status": 200,
+      "body": {
+        "ignored_because_not_subscribed_channels": [],
+        "messages": [
+          "message one"
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/mark_topic_as_read as Mei",
+      "values": {
+        "stream_id": "{{Tea}}",
+        "topic_name": "PLAN"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Mei",
+      "values": {
+        "event_types": "[]",
+        "fetch_event_types": "[\"message\", \"update_message_flags\"]"
+      },
+      "status": 200,
+      "body": {
+        "unread_msgs": {
+          "count": 2,
+          "huddles": [
+            {
+              "unread_message_ids": [
+                "message group"
+              ],
+              "user_ids_string": "of Ada, Gus, Mei"
+            }
+          ],
+          "mentions": [],
+          "old_unreads_missing": false,
+          "pms": [],
+          "streams": [
+            {
+              "stream_id": "channel Tea",
+              "topic": "Lunch",
+              "unread_message_ids": [
+                "message three"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": "POST /api/v1/mark_topic_as_read as Mei",
+      "values": {
+        "stream_id": "{{Tea}}",
+        "topic_name": "Nothing"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "No such topic 'Nothing'",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/mark_topic_as_read as Mei",
+      "values": {
+        "stream_id": "{{Closed}}",
+        "topic_name": "Plan"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid channel ID",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/mark_stream_as_read as Mei",
+      "values": {
+        "stream_id": "{{Closed}}"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid channel ID",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/mark_stream_as_read as Mei",
+      "values": {
+        "stream_id": "{{Tea}}"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Mei",
+      "values": {
+        "event_types": "[]",
+        "fetch_event_types": "[\"message\", \"update_message_flags\"]"
+      },
+      "status": 200,
+      "body": {
+        "unread_msgs": {
+          "count": 1,
+          "huddles": [
+            {
+              "unread_message_ids": [
+                "message group"
+              ],
+              "user_ids_string": "of Ada, Gus, Mei"
+            }
+          ],
+          "mentions": [],
+          "old_unreads_missing": false,
+          "pms": [],
+          "streams": []
+        }
+      }
+    },
+    {
+      "request": "POST /api/v1/messages/flags/narrow as Mei",
+      "values": {
+        "anchor": "oldest",
+        "flag": "read",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Tea}}}]",
+        "num_after": "10",
+        "num_before": "0",
+        "op": "remove"
+      },
+      "status": 200,
+      "body": {
+        "first_processed_id": "message one",
+        "found_newest": true,
+        "found_oldest": true,
+        "ignored_because_not_subscribed_channels": [],
+        "last_processed_id": "message three",
+        "msg": "",
+        "processed_count": 3,
+        "result": "success",
+        "updated_count": 3
+      }
+    },
+    {
+      "request": "POST /api/v1/messages/flags/narrow as Mei",
+      "values": {
+        "anchor": "oldest",
+        "flag": "read",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Tea}}}]",
+        "num_after": "10",
+        "num_before": "0",
+        "op": "remove"
+      },
+      "status": 200,
+      "body": {
+        "first_processed_id": "message one",
+        "found_newest": true,
+        "found_oldest": true,
+        "ignored_because_not_subscribed_channels": [],
+        "last_processed_id": "message three",
+        "msg": "",
+        "processed_count": 3,
+        "result": "success",
+        "updated_count": 0
+      }
+    },
+    {
+      "request": "POST /api/v1/messages/flags/narrow as Mei",
+      "values": {
+        "anchor": "{{two}}",
+        "flag": "read",
+        "include_anchor": "false",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Tea}}}, {\"operator\": \"topic\", \"operand\": \"Plan\"}]",
+        "num_after": "0",
+        "num_before": "5",
+        "op": "add"
+      },
+      "status": 200,
+      "body": {
+        "first_processed_id": "message one",
+        "found_newest": false,
+        "found_oldest": true,
+        "ignored_because_not_subscribed_channels": [],
+        "last_processed_id": "message one",
+        "msg": "",
+        "processed_count": 1,
+        "result": "success",
+        "updated_count": 1
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Mei",
+      "values": {
+        "event_types": "[]",
+        "fetch_event_types": "[\"message\", \"update_message_flags\"]"
+      },
+      "status": 200,
+      "body": {
+        "unread_msgs": {
+          "count": 3,
+          "huddles": [
+            {
+              "unread_message_ids": [
+                "message group"
+              ],
+              "user_ids_string": "of Ada, Gus, Mei"
+            }
+          ],
+          "mentions": [],
+          "old_unreads_missing": false,
+          "pms": [],
+          "streams": [
+            {
+              "stream_id": "channel Tea",
+              "topic": "Lunch",
+              "unread_message_ids": [
+                "message three"
+              ]
+            },
+            {
+              "stream_id": "channel Tea",
+              "topic": "plan",
+              "unread_message_ids": [
+                "message two"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": "POST /api/v1/mark_all_as_read as Mei",
+      "status": 200,
+      "body": {
+        "complete": true,
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Mei",
+      "values": {
+        "event_types": "[]",
+        "fetch_event_types": "[\"message\", \"update_message_flags\"]"
+      },
+      "status": 200,
+      "body": {
+        "unread_msgs": {
+          "count": 0,
+          "huddles": [],
+          "mentions": [],
+          "old_unreads_missing": false,
+          "pms": [],
+          "streams": []
+        }
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Gus",
+      "values": {
+        "event_types": "[]",
+        "fetch_event_types": "[\"message\", \"update_message_flags\"]"
+      },
+      "status": 200,
+      "body": {
+        "unread_msgs": {
+          "count": 4,
+          "huddles": [
+            {
+              "unread_message_ids": [
+                "message group"
+              ],
+              "user_ids_string": "of Ada, Gus, Mei"
+            }
+          ],
+          "mentions": [],
+          "old_unreads_missing": false,
+          "pms": [],
+          "streams": [
+            {
+              "stream_id": "channel Tea",
+              "topic": "Lunch",
+              "unread_message_ids": [
+                "message three"
+              ]
+            },
+            {
+              "stream_id": "channel Tea",
+              "topic": "Plan",
+              "unread_message_ids": [
+                "message one",
+                "message two"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

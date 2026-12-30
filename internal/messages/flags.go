@@ -330,6 +330,9 @@ func allUnread(ctx context.Context, tx pgx.Tx, person int64) (all []unread, err 
 
 func (s *Service) liveFlags(live *events.Service) {
 	live.State("update_message_flags", func(ctx context.Context, tx pgx.Tx, c *zulipapi.Call, w events.Wishes, state map[string]any) error {
+		if !w.Messages {
+			return nil // without new messages, no program can keep it right
+		}
 		all, err := allUnread(ctx, tx, c.User.ID)
 		state["unread_msgs"] = count(all, c.User.ID, w.EmptyTopic)
 		return err

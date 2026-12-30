@@ -73,6 +73,7 @@
           "content_type": "text/html",
           "display_recipient": "Tea & cake",
           "flags": [
+            "read",
             "historical"
           ],
           "id": "message plain",
@@ -668,6 +669,7 @@
             "content_type": "text/x-markdown",
             "display_recipient": "Tea & cake",
             "flags": [
+              "read",
               "historical"
             ],
             "id": "message plain",
@@ -692,6 +694,7 @@
             "content_type": "text/x-markdown",
             "display_recipient": "Tea & cake",
             "flags": [
+              "read",
               "historical"
             ],
             "id": "message no topic",
@@ -716,6 +719,7 @@
             "content_type": "text/x-markdown",
             "display_recipient": "Tea & cake",
             "flags": [
+              "read",
               "historical"
             ],
             "id": "message old",
@@ -740,6 +744,7 @@
             "content_type": "text/x-markdown",
             "display_recipient": "Tea & cake",
             "flags": [
+              "read",
               "historical"
             ],
             "id": "message older",
@@ -764,6 +769,7 @@
             "content_type": "text/x-markdown",
             "display_recipient": "Tea & cake",
             "flags": [
+              "read",
               "historical"
             ],
             "id": "message long",
@@ -788,6 +794,7 @@
             "content_type": "text/x-markdown",
             "display_recipient": "Tea & cake",
             "flags": [
+              "read",
               "historical"
             ],
             "id": "message again",
@@ -901,6 +908,7 @@
             "content_type": "text/x-markdown",
             "display_recipient": "Tea & cake",
             "flags": [
+              "read",
               "historical"
             ],
             "id": "message plain",
@@ -925,6 +933,7 @@
             "content_type": "text/x-markdown",
             "display_recipient": "Tea & cake",
             "flags": [
+              "read",
               "historical"
             ],
             "id": "message again",
@@ -1060,6 +1069,7 @@
             "content_type": "text/x-markdown",
             "display_recipient": "Tea & cake",
             "flags": [
+              "read",
               "historical"
             ],
             "id": "message no topic",
@@ -1084,6 +1094,7 @@
             "content_type": "text/x-markdown",
             "display_recipient": "Tea & cake",
             "flags": [
+              "read",
               "historical"
             ],
             "id": "message old",
@@ -1108,6 +1119,7 @@
             "content_type": "text/x-markdown",
             "display_recipient": "Tea & cake",
             "flags": [
+              "read",
               "historical"
             ],
             "id": "message older",

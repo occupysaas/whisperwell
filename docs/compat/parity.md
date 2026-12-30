@@ -136,6 +136,25 @@ Not asked:
 | What a program may ask for when it registers, and what is refused | differs on purpose in 2 places | `test_event_system.py: EventsEndpointTest`, `test_event_system.py: GetEventsTest` |
 | What a program confirms with its next request, and whose queue it is | same | `test_event_queue.py: EventQueueTest`, `test_event_system.py: GetEventsTest` |
 | Who gets a message to a channel, and with which filters | same | `test_event_queue.py: EventQueueTest` |
+
+Not asked:
+
+- Everything but one direct message. M4 adds the rest. This case shows that the tool can save events.
+
+## Flags
+
+| Case | State | From |
+|---|---|---|
+| What counts as unread, and each way to mark it as read or unread | same | `test_message_flags.py: UnreadCountTests`, `test_message_flags.py: MarkAllAsReadEndpointTest`, `test_message_flags.py: FixUnreadTests`, `test_message_flags.py: GetUnreadMsgsTest` |
+| Other flags, those that nobody can set, and messages that someone may not read | differs on purpose in 1 place | `test_message_flags.py: MessageAccessTests`, `test_message_flags.py: MarkUnreadTest`, `test_message_flags.py: PersonalMessagesFlagTest` |
+| Filters for unread messages and stars, and lists that begin at the first unread message | same | `test_message_fetch.py: GetOldMessagesTest.test_use_first_unread_anchor_with_some_unread_messages`, `test_message_fetch.py: GetOldMessagesTest.test_use_first_unread_anchor_with_no_unread_messages` |
+| Messages from before someone joined, and who has read a message | same | `test_message_flags.py: MarkUnreadTest`, `test_read_receipts.py: TestReadReceipts` |
+| What the other programs of a person hear | same | `test_events.py: NormalActionsTest` |
+
+## Events
+
+| Case | State | From |
+|---|---|---|
 | Other names and roles, and accounts that end and come back | differs on purpose in 2 places | `test_events.py: NormalActionsTest`, `test_events.py: UserDisplayActionTest` |
 | Groups that begin, change and end, for programs that know groups that are turned off and for others | same | `test_events.py: NormalActionsTest` |
 | Who hears that there are other invitations | same | `test_events.py: NormalActionsTest` |

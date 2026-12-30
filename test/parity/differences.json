@@ -85,5 +85,6 @@
   {"case": "events/state-of-the-organization", "request": "any", "at": "body.realm_users[].avatar_url", "zulip": "/user_avatars/(secret).png", "ours": "/avatar.png", "why": "U3 brings pictures. Until then there is one for everyone"},
   {"case": "events/state-of-the-organization", "request": "any", "at": "body.realm_non_active_users[].avatar_url", "zulip": "/user_avatars/(secret).png", "ours": "/avatar.png", "why": "U3 brings pictures. Until then there is one for everyone"},
   {"case": "events/people", "request": "any", "at": "body.events[].group_id", "zulip": "group role:fullmembers", "ours": "group Team", "why": "The groups of an account that comes back are in another order. Programs end up with the same"},
-  {"case": "events/people", "request": "any", "at": "body.events[].group_id", "zulip": "group Team", "ours": "group role:fullmembers", "why": "The groups of an account that comes back are in another order. Programs end up with the same"}
+  {"case": "events/people", "request": "any", "at": "body.events[].group_id", "zulip": "group Team", "ours": "group role:fullmembers", "why": "The groups of an account that comes back are in another order. Programs end up with the same"},
+  {"case": "flags/stars-and-others", "request": "any", "at": "body.msg", "zulip": "Invalid message flag operation: 'turn'", "ours": "Invalid op", "why": "The description of the API allows only add and remove, and we check that first for all operations"}
 ]

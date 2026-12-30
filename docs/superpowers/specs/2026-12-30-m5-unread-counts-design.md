@@ -22,7 +22,7 @@ A range says: this person has read all messages of this channel or conversation 
 
 **Unread** is what is in none of the ranges, and only in channels that someone is in now and in their conversations.
 
-- **Joining** marks everything before it as read. **Leaving** marks everything as read, as Zulip does shortly after.
+- **Joining** marks everything before it as read. **Leaving** marks everything as read, and programs hear that. Zulip does it shortly after.
 - **An account that comes back** finds what was unread before, but not what was sent meanwhile.
 - **Older messages** of a channel can be marked as unread by whoever is in it, as in Zulip.
 - **Everything so far** counts as read when the server is upgraded. There is no release yet, so this concerns nobody.
@@ -52,10 +52,10 @@ Few messages have them, so they are rows for one person and message: `starred`, 
 |---|---|
 | `POST /messages/flags` and `/messages/flags/narrow` | As Zulip, with its limit of 5,000 for a filter. A message that someone may not read answers like one that isn't there |
 | `POST /mark_all_as_read`, `/mark_stream_as_read`, `/mark_topic_as_read` | As Zulip. Marking all is one short change here, so `complete` is always true |
-| `GET /messages/{id}/read_receipts` | Everyone who may read the message and has read it, but not its sender. People can't turn that off for themselves until W4 |
+| `GET /messages/{id}/read_receipts` | Those who got the message, are still there and have read it, but not its sender. People can't turn that off for themselves until W4 |
 | `POST /user_topics` and `PATCH /users/me/subscriptions/muted_topics` | Mute, unmute, follow |
 | `POST /messages` | `read_by_sender`, and `automatic_new_visibility_policy` if a topic is followed because of it |
-| `GET /messages` | The anchor `first_unread`. The filters `is:unread`, `is:starred`, `is:mentioned`, `is:followed`, `is:muted`, `in:home` and `in:all` |
+| `GET /messages` | The anchor `first_unread`. The filters `is:unread`, `is:starred`, `is:followed`, `is:muted`, `in:home` and `in:all`. `is:mentioned` comes with M3, which finds mentions |
 
 `is:unread` and `first_unread` choose the gaps between ranges, and don't go through what was read.
 

@@ -90,7 +90,7 @@ func TestRegisterPage(t *testing.T) {
 		}
 		if ok && kind != "" {
 			if alone[kind] == nil {
-				alone[kind] = ada.zulip(200, "POST", "/register", `fetch_event_types=["`+kind+`"]`).body.(object)
+				alone[kind] = ada.zulip(200, "POST", "/register", `fetch_event_types=["message","`+kind+`"]`).body.(object)
 			}
 			if _, ok := alone[kind][name]; !ok {
 				t.Errorf("%s doesn't come with %s", name, kind)

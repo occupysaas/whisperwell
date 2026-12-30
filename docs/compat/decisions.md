@@ -43,10 +43,13 @@ answers differently on purpose. Each roadmap item adds its own differences.
 | Old messages of a private channel with protected history | Whoever has a row for the message in `zerver_usermessage` | Whoever was in the channel when it arrived there. Rows that come from a reaction, a star or a new account's first messages give nothing, and neither does a move while the account was turned off. | One rule, which costs nothing when a message is sent |
 | A new account's combined feed | Starts with some older messages | Starts empty | Those messages can be read in their channels |
 | A channel that someone doesn't know of | Sending says that they aren't authorized, with its name for its number, and a list of its messages is empty. For a channel that isn't there both say so | The same answer as for a channel that isn't there | Nobody finds out which channels exist |
-| Filters `has`, `search`, `mentions`, `in`, and `is` for anything but `dm` and `resolved` | Work | Refused, until M5, M7 and M8 | Not built yet, and a wrong list would be worse |
+| Filters `has`, `search`, `mentions`, `in`, `is:mentioned`, `is:alerted`, `is:followed` and `is:muted` | Work | Refused, until M3, M5, M7, M8 and W4 | Not built yet, and a wrong list would be worse |
 | `sender` and `forged` when sending | Work for programs with a special right | Always refused | Nobody sends in someone else's name |
-| `flags` of a message | What each person has read, starred and so on | `read`, and `historical` for what they didn't receive, until M5 | Not built yet |
-| `read_by_sender` when sending | Works | Named in `ignored_parameters_unsupported`, until M5 | Not built yet |
+| `flags` of a message | What each person has read, starred and so on | The same, without mentions until M3 | Not built yet |
+| Who has read a message | Everyone who marked it, also if they left the channel or never got it | Those who got it and are still in the channel | What someone has read is kept only for channels that they are in |
+| Marking everything as read | In parts, and `complete` can be false | Always done at once | It's one short change here |
+| `POST /messages/flags` for messages that someone may not read | To mark them as unread works, and tells their channel | Refused as if there were none | Nobody should learn that a message exists |
+| Changing a flag that is already so | An event without messages | No event | Nothing changed |
 | Numbers of events | From 0 in each queue | From one count for the whole server, so they are large and have gaps. `last_event_id` of `POST /register` isn't -1 | Any server can go on with any queue, also after a restart. Programs may only rely on them growing |
 | A number from another queue as `last_event_id` | Refused | Only refused if it's larger than any number given out, or smaller than what was confirmed | A queue is a place in one log, and has no list of its own |
 | Losing access to a channel | What is already in the queue still arrives | Whatever hasn't been sent is left out | Rights count when an event is sent |
@@ -59,7 +62,7 @@ answers differently on purpose. Each roadmap item adds its own differences.
 | Channels that come back from the archive, for programs that don't know archived channels | They hear of the channel, and not that they are in it until they register again | They also hear who is in it, and their own settings of it | Otherwise it would look as if they had left |
 | Default channels when someone becomes a guest, or isn't one any more | Programs hear nothing | `default_streams`, empty for guests | It's what they would get if they registered |
 | Joining several channels at once | One `subscription` event with all of them | One event for each channel | Programs end up with the same |
-| Filters `is:starred`, `is:unread`, `is:mentioned` and `is:alerted` for events | Work | Refused, until M5 | Not built yet |
+| Filters `is:mentioned` and `is:alerted` for events | Work | Refused, until M3 and W4 | Not built yet |
 | `rendered_content` of messages | Has formatting | The text with paragraphs and lines, until M3 | Not built yet |
 | People in one direct message | Any number | At most 100 | More belongs in a channel |
 | Accepting an invitation whose inviter lost the right to make it | Works | Doesn't work | The inviter may not invite any more, or could no longer give the role, the groups or the channels. It works again if they get the right back. A channel that was archived meanwhile is left out |

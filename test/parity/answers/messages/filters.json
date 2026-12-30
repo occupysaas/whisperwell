@@ -2474,6 +2474,7 @@
             "content_type": "text/html",
             "display_recipient": "Public",
             "flags": [
+              "read",
               "historical"
             ],
             "id": "message one",
@@ -2498,6 +2499,7 @@
             "content_type": "text/html",
             "display_recipient": "Public",
             "flags": [
+              "read",
               "historical"
             ],
             "id": "message three",
@@ -2522,6 +2524,7 @@
             "content_type": "text/html",
             "display_recipient": "Other",
             "flags": [
+              "read",
               "historical"
             ],
             "id": "message four",
