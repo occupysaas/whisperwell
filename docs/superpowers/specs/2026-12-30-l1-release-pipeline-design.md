@@ -99,6 +99,10 @@ nothing tries an upgrade of the whole server. U1 brings the first test that upgr
 
 `parity.yml` comes with F5 (#50), so **L1 is built after F5 is merged**, although the brief only names F3.
 
+While building it, the part that builds and tries became a workflow of its own,
+`package.yml`, and `check-files` turned out to be for buckets only. A release calls `package.yml`, and so do pull requests that change how a release is made. Otherwise the first
+release would have been its first run. `actionlint` runs in `ci.yml`.
+
 The brief names a folder `deploy/`. There is nothing to put in it: `compose.yaml` stays at the top, where
 Compose looks for it.
 

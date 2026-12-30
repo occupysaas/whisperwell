@@ -22,4 +22,20 @@ you think it does. Report that one to Zulip as well, in private, as
 
 ## Supported versions
 
-There is no release yet. Until 0.1.0, fixes go to `main` only.
+There is no release yet. Until 0.1.0, fixes go to `main` only. After that:
+
+| Version | Security fixes |
+| --- | --- |
+| The latest release | Yes, while it is the latest |
+| From 1.0.0 on, the release before that | For 90 days after the newer release |
+| Pre-releases, and anything else | No |
+
+A published version is never replaced. The fix is a new release.
+
+## How soon
+
+One person maintains Whisperwell, so these are targets, not a contract.
+
+- We confirm that a report arrived within 7 days.
+- If someone who is not signed in can read or change other people's data, or take over an account: a fix, or a way to block it, within 30 days.
+- Any other security problem: a fix in the next release, and within 90 days.

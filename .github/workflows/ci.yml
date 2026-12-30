@@ -1,8 +1,9 @@
 name: ci
-# Runs on every pull request, and by hand. Every job has a 15 minute limit: split
-# a job that gets close to it.
+# Runs on every pull request, before a release, and by hand. Every job has a 15
+# minute limit: split a job that gets close to it.
 on:
   pull_request:
+  workflow_call: # before a release
   workflow_dispatch:
 
 permissions: {}
@@ -36,6 +37,8 @@ jobs:
       - name: Formatting
         run: test -z "$(gofmt -l .)" || (gofmt -d . && exit 1)
       - run: go vet ./...
+      - name: Workflows
+        run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
       - name: Generated code matches the API contract
         run: go generate ./... && go mod tidy && git diff --exit-code
       # Nothing has to survive a crash here, and hundreds of databases come and go.
