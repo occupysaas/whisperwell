@@ -143,6 +143,7 @@ func (s *Service) list(c *zulipapi.Call) (any, error) {
 		}
 		var found page
 		switch {
+		case n.nothing && in.IDs != nil:
 		case n.nothing:
 			found = page{anchor: newest, oldest: true, newest: true}
 		case in.IDs != nil:
@@ -153,7 +154,7 @@ func (s *Service) list(c *zulipapi.Call) (any, error) {
 		if err != nil {
 			return err
 		}
-		if in.IDs == nil || n.nothing {
+		if in.IDs == nil {
 			answer["anchor"] = found.anchor
 		}
 		answer["found_anchor"], answer["found_oldest"], answer["found_newest"] = found.hasAnchor, found.oldest, found.newest

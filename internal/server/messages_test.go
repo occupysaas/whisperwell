@@ -1,9 +1,11 @@
 package server
 
 import (
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"math/rand/v2"
+	"net/http"
 	"slices"
 	"strconv"
 	"strings"
@@ -188,6 +190,17 @@ func TestWhoSendsToAChannel(t *testing.T) {
 	equal(t, "bot of someone outside", why(), "unknown")
 	s.putIn(secret, ids["inside"])
 	equal(t, "bot of someone inside", why(), "")
+	robot := &client{site: s, http: people["inside"].http, header: http.Header{}}
+	robot.header.Set("Content-Type", "application/x-www-form-urlencoded")
+	robot.header.Set("Authorization", "Basic "+base64.StdEncoding.EncodeToString([]byte("bot@example.com:whisperwell_"+strings.Repeat("B", 52))))
+	s.exec("INSERT INTO api_tokens (user_id, name, token_hash) VALUES ($1, 'bot', sha256($2::text::bytea))", bot, "whisperwell_"+strings.Repeat("B", 52))
+	sending := form("type", "channel", "to", secret, "topic", "x", "content", "x")
+	if got := robot.want(200, "POST", "/api/v1/messages", sending).at("message_link").(string); strings.Contains(got, "Secret") {
+		t.Errorf("a bot learned the name of its owner's channel: %s", got)
+	}
+	s.exec("UPDATE channels SET archived = true WHERE channel_id = $1", secret)
+	equal(t, "a refused bot", robot.want(400, "POST", "/api/v1/messages", sending).at("msg").(string), "Not authorized to send to channel '"+secret+"'")
+	s.exec("UPDATE channels SET archived = false WHERE channel_id = $1", secret)
 	s.exec("UPDATE users SET active = false WHERE user_id = $1", ids["inside"])
 	equal(t, "bot of someone who left", why(), "unknown")
 }
@@ -282,6 +295,8 @@ func TestReadersOutside(t *testing.T) {
 	} {
 		mei.refused("Invalid narrow operator: "+want, "GET", "/messages?"+form("anchor", "newest", "num_before", "1", "narrow", narrow), "")
 	}
+	got := mei.zulip(200, "GET", "/messages?"+form("message_ids", "["+hidden+"]", "narrow", `[["channel","Lobby"],["channel","Secret"]]`), "")
+	equal(t, "by number in two channels", fmt.Sprint(got.at("messages"), got.at("anchor"), got.at("found_oldest"), got.at("found_newest")), "[] <nil> false false")
 	// Another channel isn't there to be found by leaving one out.
 	equal(t, "without one channel", s.signInNew("late@example.com").find(`[{"operator":"channel","operand":"Lobby","negated":true}]`), "")
 }
@@ -479,4 +494,39 @@ func TestMessagesAreSavedInOrder(t *testing.T) {
 			t.Errorf("got %d after %d", n, one)
 		}
 	}
+}
+
+// An account that is being turned off sends and gets nothing more.
+func TestSendingWhileSomeoneIsTurnedOff(t *testing.T) {
+	t.Parallel()
+	s, ada, mei, _, noamID := newPeopleSite(t)
+	id := s.newChannel(ada, "Public")
+	for _, c := range []struct{ off, body string }{
+		{noamID, form("type", "direct", "to", "["+noamID+"]", "content", "x")},
+		{s.mei, form("type", "channel", "to", id, "topic", "x", "content", "x")},
+	} {
+		tx, err := s.db.Begin(t.Context())
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := tx.Exec(t.Context(), "UPDATE users SET active = false WHERE user_id = $1", c.off); err != nil {
+			t.Fatal(err)
+		}
+		status := make(chan int, 1)
+		go func() {
+			got, _ := mei.send("POST", "/json/messages", c.body)
+			status <- got
+		}()
+		select {
+		case got := <-status:
+			t.Errorf("it didn't wait: %d", got)
+			status <- got
+		case <-time.After(300 * time.Millisecond):
+		}
+		if err := tx.Commit(t.Context()); err != nil {
+			t.Fatal(err)
+		}
+		equal(t, "status", <-status, 400)
+	}
+	equal(t, "messages", s.count("SELECT count(*) FROM messages"), 0)
 }

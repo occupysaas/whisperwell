@@ -186,6 +186,12 @@ func (s *Service) toChannel(c *zulipapi.Call, tx pgx.Tx, m *message, raw json.Ra
 		return "", "", zulipapi.Fail("Channel name can't be empty.")
 	}
 	ctx := c.Request.Context()
+	// Nobody turns off the sender, or the owner of a bot, until this is saved. People come
+	// before channels, as when an account is turned off.
+	if _, err := tx.Exec(ctx, `SELECT FROM users WHERE user_id = $1 OR user_id = (SELECT bot_owner_id FROM users WHERE user_id = $1)
+		ORDER BY user_id FOR SHARE`, m.sender); err != nil {
+		return "", "", err
+	}
 	// Nobody archives the channel or changes who is in it until this is saved.
 	var id int64
 	var name string
@@ -218,6 +224,10 @@ func (s *Service) toChannel(c *zulipapi.Call, tx pgx.Tx, m *message, raw json.Ra
 	case "only empty topic":
 		return "", "", about("Only the " + emptyTopic + " topic is allowed in this channel.")
 	default:
+		// A bot whose owner is in the channel may not know its name.
+		if !knows && to.name == "" {
+			name = fmt.Sprint(id)
+		}
 		return "", "", zulipapi.Fail("Not authorized to send to channel '" + name + "'")
 	}
 	m.channel, m.topic = &id, &topic
@@ -313,9 +323,10 @@ func (s *Service) toPeople(c *zulipapi.Call, tx pgx.Tx, m *message, raw json.Raw
 		}
 		ids = append(ids, id)
 	}
+	// Nobody turns one of them off until this is saved.
 	var bot bool // the sender is one
 	others := 0  // people other than the sender who aren't
-	rows, err := tx.Query(ctx, "SELECT user_id, active, bot_type IS NOT NULL, email, email_visibility = 1 FROM users WHERE user_id = ANY($1) OR user_id = $2", ids, m.sender)
+	rows, err := tx.Query(ctx, "SELECT user_id, active, bot_type IS NOT NULL, email, email_visibility = 1 FROM users WHERE user_id = ANY($1) OR user_id = $2 ORDER BY user_id FOR SHARE", ids, m.sender)
 	if err != nil {
 		return "", err
 	}
