@@ -228,6 +228,16 @@ func validDomain(d string) bool {
 	return err == nil && a.Address == "someone@"+d && !strings.ContainsAny(d, "[]@*")
 }
 
+// accountName is what the provider calls someone, or else what their inviter did.
+func accountName(person *identity, invited string) string {
+	for _, name := range []string{person.name, invited, person.email[:strings.LastIndexByte(person.email, '@')]} {
+		if name = cleanName(name); name != "" {
+			return name
+		}
+	}
+	return "?" // an address such as *@example.com
+}
+
 // newAccount makes an account for someone whose verified address is in a domain
 // that the provider is trusted with. It finds no rows if the address can't be
 // used, or if another request has just made the account.
@@ -236,14 +246,7 @@ func newAccount(ctx context.Context, tx pgx.Tx, person *identity) (id int64, err
 	if err != nil || a.Address != person.email {
 		return 0, pgx.ErrNoRows
 	}
-	name := cleanName(person.name)
-	if name == "" {
-		name = cleanName(person.email[:strings.LastIndexByte(person.email, '@')])
-	}
-	if name == "" {
-		name = "?" // an address such as *@example.com
-	}
 	err = tx.QueryRow(ctx, `INSERT INTO users (email, display_name, password_hash)
-		VALUES ($1, $2, '') ON CONFLICT DO NOTHING RETURNING user_id`, person.email, name).Scan(&id)
+		VALUES ($1, $2, '') ON CONFLICT DO NOTHING RETURNING user_id`, person.email, accountName(person, "")).Scan(&id)
 	return id, err
 }

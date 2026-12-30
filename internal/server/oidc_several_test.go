@@ -155,9 +155,8 @@ func TestAnnouncedIssuer(t *testing.T) {
 func TestTakeoverByAddress(t *testing.T) {
 	s := newSite(t)
 	main, partners := twoProviders(t, s)
-	ada := s.signIn("ada@example.com")
-	ada.want(200, "POST", peoplePath, `{"name":"Kim","email":"kim@example.com"}`)
-	ada.want(200, "POST", peoplePath, `{"name":"Root","email":"root@example.com","role":200}`)
+	s.addBare("kim@example.com", "Kim", auth.Member)
+	s.addBare("root@example.com", "Root", auth.Administrator)
 
 	// Mei has a password, so only the main provider links her by address.
 	partners.signIn(t, s, asMei, noAccount)
@@ -191,7 +190,7 @@ func TestTakeoverByAddress(t *testing.T) {
 func TestFirstLinkThroughBothAtOnce(t *testing.T) {
 	s := newSite(t)
 	main, partners := twoProviders(t, s)
-	s.signIn("ada@example.com").want(200, "POST", peoplePath, `{"name":"Kim","email":"kim@example.com"}`)
+	s.addBare("kim@example.com", "Kim", auth.Member)
 	results := make(chan string, 2)
 	for _, p := range []*fakeIssuer{main, partners} {
 		c := s.anonymous()
@@ -215,7 +214,7 @@ func TestDomainsNameProviders(t *testing.T) {
 	s := newSite(t)
 	main, partners := twoProviders(t, s)
 	ada := s.signIn("ada@example.com")
-	ada.want(200, "POST", peoplePath, `{"name":"Kim","email":"kim@example.com"}`)
+	s.addBare("kim@example.com", "Kim", auth.Member)
 	domains := func(pairs string) string { return `{"passwords":true,"accountDomains":[` + pairs + `]}` }
 	const own, theirs = `{"domain":"example.com","provider":"main"}`, `{"domain":"example.org","provider":"partners"}`
 	ada.want(400, "PUT", settingsPath, domains(`{"domain":"example.com","provider":"other"}`))
@@ -326,7 +325,7 @@ func TestLinkNeedsTheSameSession(t *testing.T) {
 func TestUnlinkOneOfSeveral(t *testing.T) {
 	s := newSite(t)
 	main, partners := twoProviders(t, s)
-	s.signIn("ada@example.com").want(200, "POST", peoplePath, `{"name":"Kim","email":"kim@example.com"}`)
+	s.addBare("kim@example.com", "Kim", auth.Member)
 	kim := main.signIn(t, s, `{"sub":"kim","email":"kim@example.com"}`, oidcDest)
 	id := number(kim.want(200, "GET", "/whisperwell/1/me", "").at("userId"))
 	const first, second = `{"provider":"main"}`, `{"provider":"partners"}`

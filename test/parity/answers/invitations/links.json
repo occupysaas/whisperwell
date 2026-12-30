@@ -1,0 +1,194 @@
+{
+  "steps": [
+    {
+      "request": "PATCH /api/v1/users/{Noam} as Ada",
+      "values": {
+        "role": "300"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites/multiuse as Noam",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Insufficient permission",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites/multiuse as Mei",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Insufficient permission",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites/multiuse as Gus",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Not allowed for guest users",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites/multiuse as Ines",
+      "values": {
+        "invite_as": "100"
+      },
+      "status": 400,
+      "body": {
+        "code": "UNAUTHORIZED_PRINCIPAL",
+        "msg": "Must be an organization owner",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites/multiuse as Ines",
+      "values": {
+        "stream_ids": "[999999999]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid channel ID 999999999. No invites were sent.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites/multiuse as Ines",
+      "values": {
+        "group_ids": "[999999999]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid user group",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites/multiuse as Ines",
+      "status": 200,
+      "body": {
+        "invite_link": "secret",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites/multiuse as Ada",
+      "values": {
+        "invite_as": "300",
+        "invite_expires_in_minutes": "null"
+      },
+      "status": 200,
+      "body": {
+        "invite_link": "secret",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/invites as Ada",
+      "status": 200,
+      "body": {
+        "invites": [
+          {
+            "expiry_date": "days after the start: 10",
+            "id": "invitation link 0",
+            "invited": "time",
+            "invited_as": 400,
+            "invited_by_user_id": "person Ines",
+            "is_multiuse": true,
+            "link_url": "secret"
+          },
+          {
+            "expiry_date": null,
+            "id": "invitation link 1",
+            "invited": "time",
+            "invited_as": 300,
+            "invited_by_user_id": "person Ada",
+            "is_multiuse": true,
+            "link_url": "secret"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/invites as Mei",
+      "status": 200,
+      "body": {
+        "invites": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/invites/multiuse/{link 0} as Mei",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Must be an organization administrator",
+        "result": "error"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/invites/multiuse/{link 0} as Ada",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/invites/multiuse/{link 0} as Ada",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invitation has already been revoked",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/invites as Ines",
+      "status": 200,
+      "body": {
+        "invites": [
+          {
+            "expiry_date": null,
+            "id": "invitation link 1",
+            "invited": "time",
+            "invited_as": 300,
+            "invited_by_user_id": "person Ada",
+            "is_multiuse": true,
+            "link_url": "secret"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites/multiuse as Ada",
+      "values": {
+        "invite_as": "200"
+      },
+      "status": 200,
+      "body": {
+        "invite_link": "secret",
+        "msg": "",
+        "result": "success"
+      }
+    }
+  ]
+}

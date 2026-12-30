@@ -31,7 +31,8 @@ var leftOut = map[string][]string{
 		"Rate limits. Ours only count wrong keys so far, and the real Zulip in the tests has none.",
 		"Incoming webhooks and their keys. B1 adds them.",
 	},
-	"events": {"Everything but one direct message. M4 adds the rest. This case shows that the tool can save events."},
+	"events":      {"Everything but one direct message. M4 adds the rest. This case shows that the tool can save events."},
+	"invitations": {"Accepting one. Zulip has pages for that and no operations, and ours is our own."},
 }
 
 // Page writes docs/compat/parity.md. TestParity makes sure that it's true: a

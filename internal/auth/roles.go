@@ -165,7 +165,7 @@ func (s *Service) SetRole(ctx context.Context, tx pgx.Tx, person User, role Role
 }
 
 // Deactivate turns off a person's account and those of their bots, and ends every
-// way into them. The caller has checked that it's allowed.
+// way into them and the invitations that they made. The caller has checked that it's allowed.
 func (s *Service) Deactivate(ctx context.Context, tx pgx.Tx, person User) error {
 	rows, err := tx.Query(ctx, `UPDATE users SET active = false, can_create_users = false, can_change_emails = false
 		WHERE active AND (user_id = $1 OR bot_owner_id = $1) RETURNING user_id`, person.ID)
@@ -180,6 +180,9 @@ func (s *Service) Deactivate(ctx context.Context, tx pgx.Tx, person User) error 
 		if err := endAccess(ctx, tx, id); err != nil {
 			return err
 		}
+	}
+	if _, err := tx.Exec(ctx, "UPDATE invitations SET status = 'revoked' WHERE status = 'open' AND invited_by = ANY($1)", ended); err != nil {
+		return err
 	}
 	if person.Role == Owner {
 		return s.openID.ownerLeft(ctx, tx)

@@ -1,0 +1,271 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/invites as Mei",
+      "values": {
+        "invitee_emails": "one@example.org, two@example.org",
+        "stream_ids": "[]"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites as Ines",
+      "values": {
+        "invite_as": "200",
+        "invitee_emails": "three@example.org",
+        "stream_ids": "[]"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/invites as Ada",
+      "status": 200,
+      "body": {
+        "invites": [
+          {
+            "email": "one@example.org",
+            "expiry_date": "days after the start: 10",
+            "id": "invitation one",
+            "invited": "time",
+            "invited_as": 400,
+            "invited_by_user_id": "person Mei",
+            "is_multiuse": false,
+            "notify_referrer_on_join": true
+          },
+          {
+            "email": "three@example.org",
+            "expiry_date": "days after the start: 10",
+            "id": "invitation three",
+            "invited": "time",
+            "invited_as": 200,
+            "invited_by_user_id": "person Ines",
+            "is_multiuse": false,
+            "notify_referrer_on_join": true
+          },
+          {
+            "email": "two@example.org",
+            "expiry_date": "days after the start: 10",
+            "id": "invitation two",
+            "invited": "time",
+            "invited_as": 400,
+            "invited_by_user_id": "person Mei",
+            "is_multiuse": false,
+            "notify_referrer_on_join": true
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/invites as Ines",
+      "status": 200,
+      "body": {
+        "invites": [
+          {
+            "email": "one@example.org",
+            "expiry_date": "days after the start: 10",
+            "id": "invitation one",
+            "invited": "time",
+            "invited_as": 400,
+            "invited_by_user_id": "person Mei",
+            "is_multiuse": false,
+            "notify_referrer_on_join": true
+          },
+          {
+            "email": "three@example.org",
+            "expiry_date": "days after the start: 10",
+            "id": "invitation three",
+            "invited": "time",
+            "invited_as": 200,
+            "invited_by_user_id": "person Ines",
+            "is_multiuse": false,
+            "notify_referrer_on_join": true
+          },
+          {
+            "email": "two@example.org",
+            "expiry_date": "days after the start: 10",
+            "id": "invitation two",
+            "invited": "time",
+            "invited_as": 400,
+            "invited_by_user_id": "person Mei",
+            "is_multiuse": false,
+            "notify_referrer_on_join": true
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/invites as Mei",
+      "status": 200,
+      "body": {
+        "invites": [
+          {
+            "email": "one@example.org",
+            "expiry_date": "days after the start: 10",
+            "id": "invitation one",
+            "invited": "time",
+            "invited_as": 400,
+            "invited_by_user_id": "person Mei",
+            "is_multiuse": false,
+            "notify_referrer_on_join": true
+          },
+          {
+            "email": "two@example.org",
+            "expiry_date": "days after the start: 10",
+            "id": "invitation two",
+            "invited": "time",
+            "invited_as": 400,
+            "invited_by_user_id": "person Mei",
+            "is_multiuse": false,
+            "notify_referrer_on_join": true
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/invites as Noam",
+      "status": 200,
+      "body": {
+        "invites": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/invites/{one} as Noam",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Must be an organization administrator",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites/{one}/resend as Noam",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Must be an organization administrator",
+        "result": "error"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/invites/{one} as Gus",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Not allowed for guest users",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites/{one}/resend as Gus",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Not allowed for guest users",
+        "result": "error"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/invites/{three} as Mei",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Must be an organization administrator",
+        "result": "error"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/invites/{one} as Mei",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/invites/{one} as Mei",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invitation already used or deactivated.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites/{one}/resend as Mei",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invitation already used or deactivated.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/invites/{two} as Ines",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/invites/{three} as Ada",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/invites/999999999 as Ada",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "No such invitation",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites/999999999/resend as Ada",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "No such invitation",
+        "result": "error"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/invites/multiuse/999999999 as Ada",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "No such invitation",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/invites as Ada",
+      "status": 200,
+      "body": {
+        "invites": [],
+        "msg": "",
+        "result": "success"
+      }
+    }
+  ]
+}

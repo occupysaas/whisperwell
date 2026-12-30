@@ -3,7 +3,7 @@
 Written by `api/extract.mjs`. Don't edit it: `api/built.txt` says what is built.
 
 Whisperwell follows the API of the Zulip version in [upstream.md](../upstream.md).
-20 of the 114 operations planned for 0.1.0 work. The others, and those left out,
+26 of the 114 operations planned for 0.1.0 work. The others, and those left out,
 answer 404 with the code `NOT_SUPPORTED`.
 
 ## Planned for 0.1.0
@@ -91,12 +91,12 @@ answer 404 with the code `NOT_SUPPORTED`.
 | `GET /export/realm` | not yet | D1 | `/api/v1` and `/json` |
 | `POST /export/realm` | not yet | D1 | `/api/v1` and `/json` |
 | `GET /export/realm/consents` | not yet | D1 | `/api/v1` and `/json` |
-| `GET /invites` | not yet | U1 | `/api/v1` and `/json` |
-| `POST /invites` | not yet | U1 | `/api/v1` and `/json` |
-| `POST /invites/multiuse` | not yet | U1 | `/api/v1` and `/json` |
-| `DELETE /invites/{invite_id}` | not yet | U1 | `/api/v1` and `/json` |
-| `DELETE /invites/multiuse/{invite_id}` | not yet | U1 | `/api/v1` and `/json` |
-| `POST /invites/{invite_id}/resend` | not yet | U1 | `/api/v1` and `/json` |
+| `GET /invites` | yes | U1 | `/api/v1` and `/json` |
+| `POST /invites` | yes | U1 | `/api/v1` and `/json` |
+| `POST /invites/multiuse` | yes | U1 | `/api/v1` and `/json` |
+| `DELETE /invites/{invite_id}` | yes | U1 | `/api/v1` and `/json` |
+| `DELETE /invites/multiuse/{invite_id}` | yes | U1 | `/api/v1` and `/json` |
+| `POST /invites/{invite_id}/resend` | yes | U1 | `/api/v1` and `/json` |
 | `POST /register` | not yet | M4, W1 | `/api/v1` and `/json` |
 | `GET /server_settings` | yes | F4 | `/api/v1` without signing in |
 | `PATCH /settings` | not yet | U3, W4 | `/api/v1` and `/json` |

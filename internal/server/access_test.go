@@ -15,10 +15,11 @@ var (
 		"GET /whisperwell/1/session", "POST /whisperwell/1/session", "DELETE /whisperwell/1/session",
 		"GET /whisperwell/1/oidc",
 		"POST /whisperwell/1/password", "POST /whisperwell/1/password/forgotten",
+		"POST /whisperwell/1/join", "POST /whisperwell/1/join/look", "POST /whisperwell/1/join/address", "POST /whisperwell/1/join/provider",
 	}
 	adminOperations = []string{
-		"GET /whisperwell/1/people", "POST /whisperwell/1/people", "POST /whisperwell/1/people/{userId}/link",
-		"POST /whisperwell/1/people/{userId}/invitation", "DELETE /whisperwell/1/people/{userId}/oidc-link",
+		"GET /whisperwell/1/people", "POST /whisperwell/1/people/{userId}/link",
+		"POST /whisperwell/1/invitation/{invitationId}/link", "DELETE /whisperwell/1/people/{userId}/oidc-link",
 		"GET /whisperwell/1/group/{groupId}/member",
 		"GET /whisperwell/1/sign-in-settings", "PUT /whisperwell/1/sign-in-settings",
 		"GET /whisperwell/1/email", "POST /whisperwell/1/email/test", "POST /whisperwell/1/email/password-link",
@@ -50,7 +51,7 @@ func TestWhoMayUseOperations(t *testing.T) {
 				seen++
 				continue
 			}
-			address := strings.NewReplacer("{userId}", s.ada, "{groupId}", "1", "{tokenId}", "1").Replace(path)
+			address := strings.NewReplacer("{userId}", s.ada, "{groupId}", "1", "{tokenId}", "1", "{invitationId}", "1").Replace(path)
 			stranger.want(401, strings.ToUpper(method), address, "{}")
 			if slices.Contains(adminOperations, op) {
 				seen++

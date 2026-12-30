@@ -96,6 +96,7 @@ func New(c Config) (http.Handler, error) {
 	accounts.PeopleRoutes(mux)
 	accounts.OIDCAdminRoutes(mux)
 	accounts.EmailRoutes(mux)
+	accounts.InvitationRoutes(mux)
 	everyone := &people.Service{DB: c.DB, Auth: accounts}
 	everyone.Routes(mux)
 	// API paths never fall back to the web app: a client that asks for a
@@ -117,6 +118,7 @@ func registerZulip(a *zulipapi.API, everyone *people.Service, version string) {
 	a.ServerSettings(version)
 	everyone.Users(a)
 	everyone.Groups(a)
+	everyone.Invitations(a)
 }
 
 // webApp serves the built files. Any other path gets index.html, because the

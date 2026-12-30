@@ -84,6 +84,9 @@ var identifiers = map[string]string{
 	"can_manage_group":         "group",
 	"can_mention_group":        "group",
 	"can_remove_members_group": "group",
+
+	"invites[].id":       "invitation",
+	"invited_by_user_id": "person",
 }
 
 // created says what the id at the top of an answer is.
@@ -100,6 +103,7 @@ type when int
 const (
 	during when = iota // it's within the case
 	before             // it's before the case, or at its start
+	later              // it's after the case
 )
 
 // times are the values that are times in seconds.
@@ -109,16 +113,21 @@ var times = map[string]when{
 	"server_generation": before,
 	"date_joined":       before,
 	"date_created":      during,
+	"invited":           during,
+	"expiry_date":       later,
 }
 
 // secrets have to have one of these forms.
 var secrets = map[string]*regexp.Regexp{
 	"queue_id": regexp.MustCompile(`^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$|^\d+:\d+$|^[A-Za-z0-9]{16,}$`),
 	"api_key":  regexp.MustCompile(`^[A-Za-z0-9_-]{32,}$`),
+	// The page of an invitation. Zulip has the secret in the path.
+	"invite_link": regexp.MustCompile(`^https?://[^/]+/join(/|#)[A-Za-z0-9]{20,}/?$`),
+	"link_url":    regexp.MustCompile(`^https?://[^/]+/join(/|#)[A-Za-z0-9]{20,}/?$`),
 }
 
 // sets are lists whose order means nothing.
-var sets = []string{"allowed_methods", "members", "subgroups", "direct_members", "direct_subgroups", "direct_subgroup_ids", "supergroup_ids"}
+var sets = []string{"allowed_methods", "members", "subgroups", "direct_members", "direct_subgroups", "direct_subgroup_ids", "supergroup_ids", "errors", "invites"}
 
 // ours are fields that only Whisperwell has.
 var ours = []string{"whisperwell_version"}
@@ -242,6 +251,12 @@ func (c cleaner) number(at string, value json.Number) (any, error) {
 		// The clocks of two containers are the same, but a time may be cut to
 		// whole seconds.
 		first, last := float64(c.began.Unix())-2, float64(c.ended.Unix())+2
+		if when == later {
+			if seconds < last {
+				return nil, fmt.Errorf("%s: %s isn't after the case", at, value)
+			}
+			return "days after the start: " + strconv.Itoa(int((seconds-first+60)/(24*3600))), nil
+		}
 		if seconds > last || when == before && seconds > first+4 || when == during && seconds < first || seconds < first-366*24*3600 {
 			return nil, fmt.Errorf("%s: %s isn't a time in seconds within its limits", at, value)
 		}

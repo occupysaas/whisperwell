@@ -16,6 +16,8 @@ import (
 	"time"
 
 	"github.com/occupysaas/whisperwell/internal/auth"
+	"github.com/occupysaas/whisperwell/internal/mail"
+	"github.com/occupysaas/whisperwell/internal/mail/mailtest"
 	"github.com/occupysaas/whisperwell/internal/server"
 	"github.com/occupysaas/whisperwell/internal/store/storetest"
 )
@@ -30,7 +32,12 @@ func (w whisperwell) Built(operation string) bool { return slices.Contains(w.bui
 
 func (w whisperwell) Start(ctx context.Context) (*Organization, error) {
 	db := storetest.New(w.t)
-	handler, err := server.New(server.Config{App: fstest.MapFS{}, DB: db})
+	// Zulip sends emails, and some invitations need them.
+	sender, err := mail.New(mail.Config{Addr: mailtest.New(w.t).Addr, From: "whisperwell@example.com", TLS: "off"}, "https://whisperwell.example.com")
+	if err != nil {
+		return nil, err
+	}
+	handler, err := server.New(server.Config{App: fstest.MapFS{}, DB: db, Mail: sender})
 	if err != nil {
 		return nil, err
 	}
