@@ -82,5 +82,5 @@ test('an administrator lets a domain in and turns passwords off', async ({ page,
   await expect(other.getByLabel('Password')).toHaveCount(0)
   await signIn(other, 'carol')
   await expect(other).toHaveURL('/account')
-  await expect(other.getByText('Carol Elsewhere')).toBeVisible()
+  await expect(other.getByRole('dialog').getByText('Carol Elsewhere')).toBeVisible()
 })
