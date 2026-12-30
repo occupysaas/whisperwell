@@ -5,8 +5,8 @@ Issue: {{issue:P1}}
 - **Area:** Apps and notifications
 - **Size:** Large
 - **Needs:** [M6](m6-edit-move-delete.md), [M8](m8-reactions-files.md), [M7](m7-search.md), [U2](u2-sign-in.md)
-- **For 0.1.0:** yes
-- **Unblocks:** [P2](p2-own-phone-apps.md), [L2](l2-security-review.md)
+- **For 0.1.0:** no
+- **Unblocks:** [P2](p2-own-phone-apps.md)
 
 ## Scope
 

@@ -11,11 +11,12 @@ Issue: {{issue:P4}}
 
 If this seems to need more, raise it on the issue rather than widening the item.
 
-- Fork the Apache-2.0 `zulip-desktop` app with our name and update channel.
+- If a desktop app is needed, write our own in Rust around the web app, with our name and update channel.
 
 ## Out of scope
 
-- A new desktop app.
+- Forking `zulip-desktop`.
+- A second interface beside the web app.
 
 ## Code areas
 
@@ -24,6 +25,7 @@ If this seems to need more, raise it on the issue rather than widening the item.
 ## Decisions needed
 
 - Whether an installable web page is enough.
+- Which Rust framework.
 
 ## How to start
 

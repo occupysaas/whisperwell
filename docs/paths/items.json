@@ -496,7 +496,6 @@
   "slug": "l2-security-review",
   "needs": [
    "I3",
-   "P1",
    "N1",
    "B1",
    "D1",
