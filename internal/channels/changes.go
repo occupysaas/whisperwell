@@ -235,6 +235,11 @@ func (s *Service) create(c *zulipapi.Call) (any, error) {
 		if err := checkName(name); err != nil {
 			return err
 		}
+		// Before the name, or someone who can't make channels could find out the names
+		// of private ones.
+		if err := in.check(ctx, tx, u); err != nil {
+			return err
+		}
 		taken, err := findByName(ctx, tx, u, []string{name})
 		if err != nil {
 			return err
@@ -243,9 +248,6 @@ func (s *Service) create(c *zulipapi.Call) (any, error) {
 			return nameTaken(name)
 		}
 		if err := in.checkAlways(ctx, tx, u); err != nil {
-			return err
-		}
-		if err := in.check(ctx, tx, u); err != nil {
 			return err
 		}
 		if id, err = in.newChannel(ctx, tx, u, name, description); err != nil {

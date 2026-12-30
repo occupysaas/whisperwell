@@ -248,6 +248,7 @@ func TestCopyNeedsAllRights(t *testing.T) {
 	ada.invite(200, "kim@example.com", "group_ids=["+group+"]")
 	id := s.invitation("kim@example.com")
 	noam.want(409, "POST", "/whisperwell/1/invitation/"+id+"/link", "")
+	equal(t, "sending again", noam.zulip(400, "POST", invites+"/"+id+"/resend", "").at("msg"), "Insufficient permission")
 	first := ada.copyLink(id)
 	second := ada.copyLink(id)
 	s.anonymous().want(400, "POST", lookPath, holding(first))

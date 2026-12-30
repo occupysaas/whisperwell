@@ -107,7 +107,7 @@ async function submit() {
     </form>
     <template #footer="{ close }">
       <AppButton @click="close">{{ t('action.cancel') }}</AppButton>
-      <AppButton type="submit" :form="form" variant="primary" :busy="busy">{{ t('action.save') }}</AppButton>
+      <AppButton type="submit" :form="form" variant="primary" :disabled="who === 'some' && !members.length && !groups.length && !chosen?.nobody" :busy="busy">{{ t('action.save') }}</AppButton>
     </template>
   </AppDialog>
 </template>

@@ -24,7 +24,7 @@ import GroupForm from './GroupForm.vue'
 import PermissionDialog from './PermissionDialog.vue'
 
 // Everything about one group. Each change is saved at once.
-const props = defineProps<{ group: Group; all: readonly Group[]; managers: Value; managed: boolean; provider: string }>()
+const props = defineProps<{ group: Group; all: readonly Group[]; permissions: readonly string[]; managed: boolean; provider: string }>()
 const emit = defineEmits<{ changed: [] }>()
 const open = defineModel<boolean>('open', { required: true })
 const { t, locale } = useI18n()
@@ -46,7 +46,7 @@ const message = ref('')
 const { names, learn } = useNames()
 let latest = 0
 
-const user = computed(() => ({ id: session.user?.userId, managers: props.managers }))
+const user = computed(() => ({ id: session.user?.userId, permissions: props.permissions }))
 const manages = computed(() => may(props.all, props.group, user.value))
 const adds = computed(() => !props.managed && may(props.all, props.group, user.value, 'can_add_members_group'))
 const takes = (id: number) => !props.managed && may(props.all, props.group, user.value, 'can_remove_members_group', ...(id === session.user?.userId ? ['can_leave_group' as const] : []))

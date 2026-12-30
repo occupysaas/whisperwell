@@ -4,8 +4,8 @@ import { useI18n } from 'vue-i18n'
 import { api, type Schemas } from '../api/client'
 import { useDates } from '../app/dates'
 import { catchFocus, focusError } from '../app/focus'
-import { groupName, loadGroups, may, type Group, type Value } from '../people/groups'
-import { loadManagers } from '../people/permissions'
+import { groupName, loadGroups, may, type Group } from '../people/groups'
+import { held, loadPermissions } from '../people/permissions'
 import { useSessionStore } from '../stores/session'
 import AppButton from '../ui/AppButton.vue'
 import AppDialog from '../ui/AppDialog.vue'
@@ -35,7 +35,7 @@ type Mapping = { key: number; name: string; group: string }
 const mappings = ref<Mapping[]>([])
 const admins = ref('')
 const groups = ref<Group[]>([])
-const managers = ref<Value>(0)
+const permissions = ref<string[]>([])
 let lastKey = 0
 const passwords = ref(true)
 const failed = ref(false)
@@ -66,7 +66,7 @@ const dirty = computed(() => !!saved.value && (JSON.stringify(domains.value) !==
   || JSON.stringify(mappings.value.map((m) => [m.name, m.group])) !== JSON.stringify(rows(saved.value))))
 // Only groups that the server accepts, and those that are connected already.
 const isConnected = (id: number) => !!saved.value?.groups.some((m) => m.groupId === id)
-const choices = computed(() => groups.value.filter((g) => isConnected(g.id) || (!g.deactivated && !g.direct_subgroup_ids.length && may(groups.value, g, { id: session.user?.userId, managers: managers.value })))
+const choices = computed(() => groups.value.filter((g) => isConnected(g.id) || (!g.deactivated && !g.direct_subgroup_ids.length && may(groups.value, g, { id: session.user?.userId, permissions: permissions.value })))
   .map((g) => ({ value: String(g.id), label: groupName(g, t) })))
 /** Groups that lose their members when this is saved, because a provider begins to decide
  * about them or one of their names there goes away. Empty ones
@@ -90,10 +90,10 @@ const locked = computed(() => !!saved.value?.passwords && !saved.value.viaProvid
 async function load() {
   failed.value = false
   try {
-    const [{ data }, all, everyGroup] = await Promise.all([api.GET(path), loadGroups(), loadManagers()])
+    const [{ data }, all, rights] = await Promise.all([api.GET(path), loadGroups(), loadPermissions()])
     if (data) {
       groups.value = all
-      managers.value = everyGroup
+      permissions.value = held(rights, all, session.user?.userId)
       saved.value = data
     } else failed.value = true
   } catch {

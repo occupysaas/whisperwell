@@ -466,13 +466,20 @@ func (s *Service) sendInvitationAgain(c *zulipapi.Call) (any, error) {
 		if err := stillInvites(u); err != nil {
 			return err
 		}
+		// Revoking doesn't need the permission, but this makes a link that works.
+		if ok, err := access.May(ctx, tx, u.ID, access.Invite); err != nil || !ok {
+			return cmpError(err, errNotAllowed)
+		}
 		email, err := accessInvitation(ctx, tx, u, id, false)
 		if err != nil {
 			return err
 		}
-		// Revoking doesn't need the permission, but this makes a link that works.
-		if ok, err := access.May(ctx, tx, u.ID, access.Invite); err != nil || !ok {
-			return cmpError(err, errNotAllowed)
+		var may bool
+		if err := tx.QueryRow(ctx, "SELECT may_invite_as($2, role) AND may_give_all($3, i) FROM invitations i WHERE invitation_id = $1", id, u.Role, u.ID).Scan(&may); err != nil {
+			return err
+		}
+		if !may {
+			return errNotAllowed
 		}
 		if s.Auth.Mail == nil {
 			return zulipapi.Fail("Email isn't set up.")

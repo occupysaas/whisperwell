@@ -120,6 +120,10 @@ func TestPermissionsBesideOthers(t *testing.T) {
 	add(400, "Other")
 	equal(t, "in both", s.isIn(own, noamID) && s.isIn(named, noamID), true)
 	ines.zulip(200, "PATCH", "/streams/"+own, form("topics_policy", "disable_empty_topic", "can_delete_own_message_group", newValue(s.systemGroup("everyone"))))
+	s.newChannel(ada, "Hidden", "invite_only", "true")
+	for _, name := range []string{"New", "Hidden"} {
+		equal(t, "whether the name is free", mei.zulip(400, "POST", "/channels/create", form("name", name, "subscribers", "[]")).at("msg"), "Insufficient permission")
+	}
 	ines.zulip(400, "POST", "/channels/create", form("name", "New", "subscribers", "[]"))
 
 	// Naming a guest gives them nothing, except for topics.
@@ -216,6 +220,7 @@ func TestInvitationsNeedPermission(t *testing.T) {
 	s.anonymous().want(400, "POST", lookPath, holding(token))
 	ines.want(409, "POST", "/whisperwell/1/invitation/"+id+"/link", "")
 	s.exec("UPDATE invitation_emails SET sent_at = sent_at - interval '6 minutes'")
+	equal(t, "one that isn't there", mei.zulip(400, "POST", invites+"/999999/resend", "").at("msg"), "Insufficient permission")
 	equal(t, "sending again", mei.zulip(400, "POST", invites+"/"+id+"/resend", "").at("msg"), "Insufficient permission")
 	ines.zulip(400, "POST", invites+"/"+id+"/resend", "")
 	mei.zulip(200, "DELETE", invites+"/"+id, "")

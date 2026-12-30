@@ -48,15 +48,16 @@ export function peopleIn(all: readonly Group[], ids: readonly number[]) {
 }
 
 const active = (all: readonly Group[], ids: readonly number[]) => ids.filter((id) => !all.find((g) => g.id === id)?.deactivated)
-const allows = (all: readonly Group[], value: Value, user: number) => typeof value === 'number'
+/** Whether someone is in the group, or among the people and groups, of a value. */
+export const allows = (all: readonly Group[], value: Value, user: number) => typeof value === 'number'
   ? peopleIn(all, active(all, [value])).has(user)
   : value.direct_members.includes(user) || peopleIn(all, active(all, value.direct_subgroups)).has(user)
 
 /** Whether an administrator may do what one of the settings guards. Whoever manages
- * a group may do all of it, and managers manage every group. The server checks it again. */
-export function may(all: readonly Group[], group: Group, user: { id?: number; managers: Value }, ...by: Setting[]) {
+ * a group may do all of it, and so does whoever manages every group. The server checks it again. */
+export function may(all: readonly Group[], group: Group, user: { id?: number; permissions: readonly string[] }, ...by: Setting[]) {
   if (group.is_system_group || user.id === undefined) return false
-  return [user.managers, ...(['can_manage_group', ...by] as Setting[]).map((setting) => group[setting])].some((value) => allows(all, value, user.id!))
+  return user.permissions.includes('can_manage_all_groups') || (['can_manage_group', ...by] as Setting[]).some((setting) => allows(all, group[setting], user.id!))
 }
 
 export type NameProblem = '' | 'groups.nameLimit' | 'groups.taken'

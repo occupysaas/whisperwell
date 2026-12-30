@@ -1,5 +1,5 @@
 import { api, type Schemas } from '../api/client'
-import type { Value } from './groups'
+import { allows, type Group } from './groups'
 
 export type Permission = Schemas['Permission']
 
@@ -24,7 +24,6 @@ export async function loadPermissions() {
   return data.permissions
 }
 
-/** Who manages every group. */
-export async function loadManagers(): Promise<Value> {
-  return (await loadPermissions()).find((p) => p.name === 'can_manage_all_groups')?.value ?? { direct_members: [], direct_subgroups: [] }
-}
+/** The permissions that someone who isn't a guest has. */
+export const held = (all: readonly Permission[], groups: readonly Group[], user?: number) =>
+  user === undefined ? [] : all.filter((p) => allows(groups, p.value, user)).map((p) => p.name)

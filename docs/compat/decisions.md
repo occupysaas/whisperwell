@@ -34,7 +34,7 @@ answers differently on purpose. Each roadmap item adds its own differences.
 | People in a deactivated group that is inside another | Also in the other one | Not in it | A deactivated group gives nobody a right |
 | Full members | Members who have waited as long as the organization says | All members, until W4 | There is no waiting time to set yet |
 | Permissions of the organization | In what `POST /register` answers, and changed by `PATCH /realm`, which isn't documented | Nine of them with Zulip's names, defaults and limits, at our own `/whisperwell/1/permissions`. M4 adds them to `POST /register` | There is no `POST /register` yet. The others come with what asks for them |
-| Who sends an invitation again, and sees the link of one for several people | Its maker and every administrator | They also need the permission to make one like it | Otherwise someone without the permission could use what others made |
+| Who sends an invitation again, and sees the link of one for several people | Its maker and every administrator | They must also be able to make one like it | Otherwise someone without the permission could use what others made |
 | Invitations for owners | Administrators see them, with the link to a shared one | Only owners see, revoke, copy or send them again | An administrator could accept one in someone's place |
 | A link for several people that makes owners or administrators | Allowed | Refused | Anyone who gets hold of the link can use it |
 | A link for several people without email, or with passwords turned off | Is made | Refused, and one from before doesn't work | Nobody could show that an address is theirs |
