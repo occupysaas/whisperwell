@@ -19,8 +19,8 @@ counts (M5), formatting (M3), editing (M6) and search (M7) all build on what is 
 
 Also the fields that waited for messages: `first_message_id`, `stream_weekly_traffic`, `is_recently_active` and `max_message_id`.
 
-**Filters:** `channel`, `topic`, `dm`, `dm-including`, `sender`, `id`, `near`, `with` and `channels:public`, with their older names, and each of them negated where Zulip allows it.
-These find a conversation. The others (`is`, `has`, `search`, `mentions`, `in`) need flags, formatting or an index. They answer that they aren't supported yet, never with a wrong list. They come with M5, M7 and M8.
+**Filters:** `channel`, `topic`, `dm`, `dm-including`, `sender`, `id`, `near` (does nothing, as in Zulip), `with`, `channels:public`, `is:dm` and `is:resolved`, with their older names, and negated where Zulip allows it.
+The others (`has`, `search`, `mentions`, `in`, the rest of `is`) need flags, formatting or an index. They answer that they aren't supported yet, never with a wrong list. They come with M5, M7 and M8.
 
 **Not here:** a page to read and write is W1 and W2.
 
@@ -36,8 +36,10 @@ If a server ever outgrows that, the table can be split by number later without a
 
 ## Storing
 
-- `messages` gets `topic` (null for direct ones), `content` and `client`. A topic is the same whatever its capitals, and shows the ones of its newest message.
-- Numbers come from A1's trigger, so they rise in the order in which messages came to their channel, and every message has a greater one than those that were already readable there.
+- `messages` gets `topic` (null for direct ones), `content` and `client`. A topic is the same whatever its capitals. Each message keeps its own spelling, and a list of topics shows that of the newest message *that the reader may read*.
+- **In one channel or conversation, messages become readable in the order of their numbers.** A1's lock for sharing doesn't give that: the one with 101 could be saved before the one with 100, and someone who
+  had read up to 101 would miss 100. So the trigger also takes a lock of that channel or conversation until the message is saved. Sending waits only for sending in the same place. The time of sending is set after
+  that lock too. A transaction that sends to several places does so in a fixed order.
 - **Across channels** two messages that are sent at the same moment can become readable in the other order. A program that only asks "after number N" could miss the smaller one. Zulip has the same, and its programs
   ask by event queue for that. M4 gives events their own order.
 - **Formatting is M3's.** Until then `content` as HTML is the text itself, escaped, with paragraphs and line breaks. Only the text is stored, so M3 changes nothing that is saved.
@@ -52,15 +54,17 @@ In one transaction: lock the channel for sharing, look at the channel and the se
 2. `can_send_message_group`, for bots also through their owner.
 3. Not archived.
 4. Public and not a guest, or in it, or a bot whose owner is in it, or the history is shared and they may open it.
-5. A new topic needs `can_create_topic_group`. Whether a topic is new is only answered from what the sender may read. Otherwise the refusal would tell whether a topic exists.
-6. The rule for the empty topic. A channel that says "inherit" allows it, until W4 has the setting for all channels.
+5. A new topic needs `can_create_topic_group`, for bots also through their owner. Whether it's new is answered from what the sender may read. Channels with protected history let everyone start topics, in Zulip and here, so this is only a second lock on that door.
+6. The rule for the empty topic. `(no topic)` and `general chat` mean the empty one, as in Zulip, and are changed to it before 5. A channel that says "inherit" allows it, until W4 has the setting for all channels.
 
-**To people:** all active, up to 100 at once. The sender is always one of them, and alone it's a note to oneself. Two new permissions, both for everyone as in Zulip:
+**To people:** all active, up to 100 at once, by number or by the address that the sender sees. An address that is hidden from them answers like one that nobody has. The sender is always one of them, and alone it's a note to oneself. Two new permissions, both for everyone as in Zulip:
 
 | Permission | |
 |---|---|
-| `direct_message_permission_group` | At least one person in the conversation has it. Bots don't count for either |
+| `direct_message_permission_group` | At least one account in the conversation has it, the sender and bots included |
 | `direct_message_initiator_group` | Who may start a conversation that has no messages yet |
+
+Neither is asked when a bot sends, or when all others are bots, or for a note to oneself.
 
 - **Text:** empty and null bytes are refused, more than 10,000 characters are cut, as in Zulip. A topic has at most 60.
 - **Nobody writes in someone else's name.** `sender` and `forged` are refused. Imports (I1) go another way.
@@ -71,19 +75,29 @@ In one transaction: lock the channel for sharing, look at the channel and the se
 
 Every list joins A1's rule and nothing else decides. Two lists of ranges:
 
-- **With a channel** (or `channels:public`): all that someone may read there.
-- **Without one:** what they *received*: what arrived while they were in the channel, and their conversations. That is Zulip's combined feed. A new function `received(person)` beside `readable` answers it from the same table,
+- **With a filter for one channel** (or `channels:public`, unless they're a guest): all that someone may read there. A negated filter never opens this list.
+- **Otherwise:** what they *received*: what arrived while they were in the channel, and their conversations. That is Zulip's combined feed. A new function `received(person)` beside `readable` answers it from the same table,
   and never gives more than `readable`. A test compares them.
 
-The query takes the newest or oldest of each range first, as in A1's trial. A filter on topic goes by an index of its own. `sender` alone goes through an index on the sender.
+Filters for channels and people choose ranges. Those for topic, sender and number, and the anchor, go inside each range *before* the newest or oldest is taken, or matches would be lost. Then as in A1's trial:
+the first match of each range, the N ranges with the nearest, N from each, sorted. Moved messages go through their own index.
+
+| Filter | Index |
+|---|---|
+| Channel and topic | channel, topic in small letters, number |
+| Sender | sender, channel, number |
+| Negated ones | None. They go through the range, which is slow only if nearly everything is left out |
+
+**`with`** is replaced before anything else. If the asker may read the message, its channel and topic, or its people, take the place of the ones asked for. If not, or if there is none, what they asked for stays, and without that it's refused, both with the same words.
 
 - Order, anchors, limits (5,000 at once), `found_oldest`, `found_newest` and `found_anchor` are Zulip's. `first_unread` is the newest, until M5. `date` is by the time of sending.
 - One transaction with one view of the database for the whole answer, so nobody gets the new text of a message that they could only read before.
 - A filter that names a channel or person that the asker doesn't know of answers as if there were none.
+- `allow_empty_topic_name` works on all three operations. Without it the empty topic is called `general chat`, for older programs.
 - `flags` is `["read"]` until M5, with `historical` for what someone didn't receive. `reactions`, `submessages` and `topic_links` are empty until M8, never, and M3.
 - **Guests** see the names of senders in what they read, as everywhere.
 
-**Topics:** one step through the index for each topic, not through every message. Each has the number of its newest message *that the person may read*, and topics without one are left out.
+**Topics:** for each topic in the index, a jump to its newest message in each range, and then to the next topic. That isn't bound by the number of messages, except where a topic has many moved ones. Someone with many ranges makes several jumps for each topic. Each has the number of its newest message *that the person may read*, and topics without one are left out.
 
 ## Mistakes in Zulip that this must not have
 
@@ -106,7 +120,7 @@ They come from a bot of the server, "Notification Bot", which is made with the d
 - Random questions (filters, anchors, amounts) against a plain list that applies Zulip's rules to all messages.
 - Sending while the channel is archived, made private or left.
 - **Against a real Zulip:** sending and its refusals, ranges and anchors, filters, topics, and A1's rule for private channels in both kinds of history.
-- **Speed**, by hand: 5 million messages with text. A page of a channel, topic, conversation, the combined feed and the topics of a channel with 10,000 of them, each under 50 ms.
+- **Speed**, by hand: 5 million messages with text. A page of a channel, topic, conversation, the combined feed and the topics of a channel with 10,000 of them, each under 50 ms. Then the bad cases: a sender who wrote much elsewhere and little here, a sender with nothing, a negated filter, an old anchor, and topics hidden by a gap. Their times are written down with the plans.
 
 ## Build order
 
@@ -116,9 +130,12 @@ They come from a bot of the server, "Notification Bot", which is made with the d
 ## Decisions for the maintainer
 
 1. One table for all years.
-2. Whether a topic is new is told only as far as someone may read. Zulip lets someone find out that a topic exists before they joined.
-3. Filters that need later items are refused until then.
+2. Filters that need later items are refused until then.
 
 ## Sources
 
 Zulip at the pinned commit: `zerver/views/{message_send,message_fetch,streams}.py`, `zerver/actions/message_send.py`, `zerver/lib/{addressee,recipient_users,message,message_cache,narrow,topic,streams,url_encoding}.py`. Nothing else.
+
+## Review
+
+Codex found eleven problems in the first version on 2026-12-30. Ten are answered above. One stays: a new account's combined feed is empty at first, while Zulip puts some older messages there. A1 decided that, and they can be read in their channels.
