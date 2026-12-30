@@ -259,6 +259,7 @@
   "permissions.inviteSeveral": "Créer des liens d’invitation partagés",
   "permissions.manageGroups": "Gérer tous les groupes",
   "permissions.owners": "Seuls les propriétaires peuvent modifier cela.",
+  "permissions.presence": "Afficher qui est en ligne",
   "permissions.setDeleting": "Définir qui peut supprimer des messages dans les canaux gérés par les titulaires de cette autorisation",
   "permissions.setTopics": "Définir les règles des sujets dans les canaux gérés par les titulaires de cette autorisation",
   "permissions.startDirect": "Démarrer des conversations par messages directs",

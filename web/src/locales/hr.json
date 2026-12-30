@@ -259,6 +259,7 @@
   "permissions.inviteSeveral": "Stvaranje zajedničkih poveznica za pozivnice",
   "permissions.manageGroups": "Upravljanje svim grupama",
   "permissions.owners": "Samo vlasnici mogu ovo promijeniti.",
+  "permissions.presence": "Prikaži tko je na mreži",
   "permissions.setDeleting": "Određivanje tko može brisati poruke u kanalima kojima upravljaju",
   "permissions.setTopics": "Određivanje pravila za teme u kanalima kojima upravljaju",
   "permissions.startDirect": "Započinjanje razgovora izravnim porukama",

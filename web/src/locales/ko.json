@@ -259,6 +259,7 @@
   "permissions.inviteSeveral": "공유 초대 링크 만들기",
   "permissions.manageGroups": "모든 그룹 관리",
   "permissions.owners": "소유자만 변경할 수 있습니다.",
+  "permissions.presence": "온라인 상태인 사람 표시",
   "permissions.setDeleting": "자신이 관리하는 채널에서 메시지를 삭제할 수 있는 사람 설정",
   "permissions.setTopics": "자신이 관리하는 채널의 주제 규칙 설정",
   "permissions.startDirect": "다이렉트 메시지 대화 시작",

@@ -259,6 +259,7 @@
   "permissions.inviteSeveral": "创建共享邀请链接",
   "permissions.manageGroups": "管理所有用户组",
   "permissions.owners": "只有所有者可以更改此项。",
+  "permissions.presence": "显示谁在线",
   "permissions.setDeleting": "设置谁可以在自己管理的频道中删除消息",
   "permissions.setTopics": "设置自己管理的频道中的话题规则",
   "permissions.startDirect": "发起私信对话",

@@ -259,6 +259,7 @@
   "permissions.inviteSeveral": "Ortak davet bağlantısı oluşturma",
   "permissions.manageGroups": "Tüm grupları yönetme",
   "permissions.owners": "Bunu yalnızca sahipler değiştirebilir.",
+  "permissions.presence": "Kimlerin çevrimiçi olduğunu göster",
   "permissions.setDeleting": "Yönettikleri kanallarda kimlerin mesaj silebileceğini belirleme",
   "permissions.setTopics": "Yönettikleri kanallarda konu kurallarını belirleme",
   "permissions.startDirect": "Doğrudan mesajlarla konuşma başlatma",

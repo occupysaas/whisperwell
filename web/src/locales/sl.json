@@ -259,6 +259,7 @@
   "permissions.inviteSeveral": "Ustvarjanje skupnih povezav s povabilom",
   "permissions.manageGroups": "Upravljanje vseh skupin",
   "permissions.owners": "To lahko spreminjajo samo lastniki.",
+  "permissions.presence": "Pokaži, kdo je na spletu",
   "permissions.setDeleting": "Določanje, kdo lahko briše sporočila v kanalih, ki jih upravljajo",
   "permissions.setTopics": "Določanje pravil za teme v kanalih, ki jih upravljajo",
   "permissions.startDirect": "Začenjanje pogovorov z neposrednimi sporočili",

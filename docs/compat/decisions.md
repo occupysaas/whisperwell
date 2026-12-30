@@ -100,13 +100,12 @@ B1 decides whether a session may read or replace the API key of a bot.
 ## Personal settings
 
 The server applies `email_address_visibility` (initially administrators only),
-`default_language`, `timezone`, `automatically_follow_topics_policy` and
+`default_language`, `timezone`, `presence_enabled`, `automatically_follow_topics_policy` and
 `automatically_unmute_topics_in_muted_streams_policy`. Sending counts as participation.
 All other settings round-trip through state and events. Their effects belong to these items.
 
 | Settings | Where they take effect |
 |---|---|
-| `presence_enabled` | U3 presence |
 | `automatically_follow_topics_where_mentioned` | M3 mention handling |
 | `resolved_topic_notice_auto_read_policy` | M6 topic resolution |
 | `enable_drafts_synchronization` | M10 drafts |
@@ -114,3 +113,11 @@ All other settings round-trip through state and events. Their effects belong to 
 | Desktop, stream, followed topic, wildcard mention, sound, email and push notification preferences, including batching and icon counts | N1 notifications and P1 phone support |
 | Typing, read receipts, emoji, layout, navigation, appearance, time format, compose and sidebar choices | W1–W4 clients. Typing and read receipts still need server support |
 | `hide_ai_features` | No AI features are planned here |
+
+## Presence
+
+- Switching presence off deletes the stored times for that person or for the whole organization. Zulip keeps them. Switching it back on starts with the next report. Deactivation also clears the times.
+- Administrators use the Permissions page and `PUT /whisperwell/1/presence`. Zulip's general operation for changing the organization isn't part of this API.
+- Guests see their own presence and that of people with whom they share a current channel or a direct conversation. Zulip makes this restriction optional. A person outside that set looks like an unknown user.
+- The server accepts `new_user_input` without keeping an activity history. The only times it needs are the last connection and the last activity.
+- A queued event reads the current presence when delivered, like other events here. This lets the server check visibility again and omit someone who switched off.

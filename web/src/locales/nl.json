@@ -259,6 +259,7 @@
   "permissions.inviteSeveral": "Gedeelde uitnodigingslinks maken",
   "permissions.manageGroups": "Alle groepen beheren",
   "permissions.owners": "Alleen eigenaren kunnen dit wijzigen.",
+  "permissions.presence": "Tonen wie online is",
   "permissions.setDeleting": "Instellen wie berichten kan verwijderen in kanalen die ze beheren",
   "permissions.setTopics": "De regels voor onderwerpen instellen in kanalen die ze beheren",
   "permissions.startDirect": "Gesprekken met directe berichten beginnen",

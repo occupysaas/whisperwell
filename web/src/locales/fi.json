@@ -259,6 +259,7 @@
   "permissions.inviteSeveral": "Jaettujen kutsulinkkien luominen",
   "permissions.manageGroups": "Kaikkien ryhmien hallinta",
   "permissions.owners": "Vain omistajat voivat muuttaa tätä.",
+  "permissions.presence": "Näytä, ketkä ovat paikalla",
   "permissions.setDeleting": "Sen määrittäminen, kuka voi poistaa viestejä kanavissa, joita he hallitsevat",
   "permissions.setTopics": "Aiheiden sääntöjen määrittäminen kanavissa, joita he hallitsevat",
   "permissions.startDirect": "Yksityisviestikeskustelujen aloittaminen",

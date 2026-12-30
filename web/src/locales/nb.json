@@ -259,6 +259,7 @@
   "permissions.inviteSeveral": "Opprette delte invitasjonslenker",
   "permissions.manageGroups": "Administrere alle grupper",
   "permissions.owners": "Bare eiere kan endre dette.",
+  "permissions.presence": "Vis hvem som er pålogget",
   "permissions.setDeleting": "Angi hvem som kan slette meldinger i kanaler de administrerer",
   "permissions.setTopics": "Angi reglene for emner i kanaler de administrerer",
   "permissions.startDirect": "Starte samtaler med direktemeldinger",

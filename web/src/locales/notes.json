@@ -100,6 +100,7 @@
   "permissions.inviteSeveral": "What a permission allows. Follows no other words; the answer to “Who can do this” stands below. “They” are the people who have it.",
   "permissions.manageGroups": "What a permission allows. Follows no other words; the answer to “Who can do this” stands below. “They” are the people who have it.",
   "permissions.owners": "Shown to an administrator beside a permission.",
+  "permissions.presence": "Label of a checkbox on the page of permissions. Turned off, nobody sees who is online.",
   "permissions.setDeleting": "What a permission allows. Follows no other words; the answer to “Who can do this” stands below. “They” are the people who have it.",
   "permissions.setTopics": "What a permission allows. Follows no other words; the answer to “Who can do this” stands below. “They” are the people who have it.",
   "permissions.startDirect": "What a permission allows. Follows no other words; the answer to “Who can do this” stands below. Whoever has it may write first; others only answer.",

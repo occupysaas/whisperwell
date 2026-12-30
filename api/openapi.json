@@ -11242,6 +11242,65 @@
         "x-source": "Whisperwell's own operation"
       }
     },
+    "/whisperwell/1/presence": {
+      "put": {
+        "operationId": "changePresence",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "disabled"
+                ],
+                "properties": {
+                  "disabled": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-source": "Whisperwell's own operation"
+      }
+    },
     "/whisperwell/1/session": {
       "get": {
         "operationId": "getSession",
@@ -19491,7 +19550,8 @@
       "Permissions": {
         "type": "object",
         "required": [
-          "permissions"
+          "permissions",
+          "presenceDisabled"
         ],
         "properties": {
           "permissions": {
@@ -19499,6 +19559,9 @@
             "items": {
               "$ref": "#/components/schemas/Permission"
             }
+          },
+          "presenceDisabled": {
+            "type": "boolean"
           }
         }
       },

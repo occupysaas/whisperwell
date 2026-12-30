@@ -259,6 +259,7 @@
   "permissions.inviteSeveral": "Create shared invitation links",
   "permissions.manageGroups": "Manage all groups",
   "permissions.owners": "Only owners can change this.",
+  "permissions.presence": "Show who is online",
   "permissions.setDeleting": "Set who can delete messages in channels that they manage",
   "permissions.setTopics": "Set the rules for topics in channels that they manage",
   "permissions.startDirect": "Start conversations of direct messages",

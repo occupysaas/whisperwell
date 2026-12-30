@@ -17,6 +17,7 @@ get-is-user-group-member
 get-message
 get-messages
 get-own-user
+get-presence
 get-read-receipts
 get-server-settings
 get-stream-by-id
@@ -32,6 +33,7 @@ get-user-channels
 get-user-group-members
 get-user-group-subgroups
 get-user-groups
+get-user-presence
 get-users
 mark-all-as-read
 mark-stream-as-read
@@ -53,6 +55,7 @@ unsubscribe
 update-channel-folder
 update-message-flags
 update-message-flags-for-narrow
+update-presence
 update-realm-user-settings-defaults
 update-settings
 update-stream

@@ -163,6 +163,13 @@ Not asked:
 
 - Everything but one direct message. M4 adds the rest. This case shows that the tool can save events.
 
+## Presence
+
+| Case | State | From |
+|---|---|---|
+| Reports, history, one person and the whole organization | same | `test_presence.py: UserPresenceTests`, `test_presence.py: SingleUserPresenceTests`, `test_presence.py: GetRealmStatusesTest` |
+| Coming online in both event formats | same | `test_presence.py: UserPresenceTests` |
+
 ## Settings
 
 | Case | State | From |

@@ -172,7 +172,7 @@ var created = map[string]string{
 
 // counters only say what comes before what. Zulip counts within a queue, and we within
 // the whole log.
-var counters = []string{"last_event_id", "events[].id"}
+var counters = []string{"last_event_id", "events[].id", "presence_last_update_id"}
 
 // when says what is true of a time.
 type when int
@@ -186,6 +186,7 @@ const (
 
 // times are the values that are times in seconds.
 var times = map[string]when{
+	"active_timestamp": recent, "idle_timestamp": during,
 	"timestamp":         during,
 	"server_timestamp":  during,
 	"server_generation": before,
@@ -279,7 +280,13 @@ func (c cleaner) value(at string, value any) (any, error) {
 			if err != nil {
 				return nil, err
 			}
-			if at == "subscribed" || at == "already_subscribed" {
+			if (at == "presences" || at == "events[].presences") && strings.Contains(name, "@") {
+				address, err := c.text("email", name)
+				if err != nil {
+					return nil, err
+				}
+				name = address.(string)
+			} else if at == "presences" || at == "events[].presences" || at == "subscribed" || at == "already_subscribed" {
 				// The keys are people.
 				who, ok := c.names.byID["person "+name]
 				if !ok {

@@ -259,6 +259,7 @@
   "permissions.inviteSeveral": "יצירת קישורי הזמנה משותפים",
   "permissions.manageGroups": "ניהול כל הקבוצות",
   "permissions.owners": "רק בעלים יכולים לשנות את זה.",
+  "permissions.presence": "הצגת המשתמשים המחוברים",
   "permissions.setDeleting": "קביעה מי יכול למחוק הודעות בערוצים שהם מנהלים",
   "permissions.setTopics": "קביעת הכללים לנושאים בערוצים שהם מנהלים",
   "permissions.startDirect": "פתיחת שיחות בהודעות ישירות",

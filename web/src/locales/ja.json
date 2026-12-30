@@ -259,6 +259,7 @@
   "permissions.inviteSeveral": "共有の招待リンクの作成",
   "permissions.manageGroups": "すべてのグループの管理",
   "permissions.owners": "これを変更できるのはオーナーだけです。",
+  "permissions.presence": "オンラインの人を表示する",
   "permissions.setDeleting": "自分が管理するチャンネルでメッセージを削除できる人の設定",
   "permissions.setTopics": "自分が管理するチャンネルでのトピックのルールの設定",
   "permissions.startDirect": "ダイレクトメッセージでの会話の開始",

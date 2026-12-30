@@ -563,12 +563,14 @@ var patience = func() time.Duration { return 45*time.Second + rand.N(10*time.Sec
 
 // Wishes are what a program wants to have in its state.
 type Wishes struct {
-	Archived    bool // archived channels too
-	Subscribers bool // who is in which channel
-	Deactivated bool // groups that are turned off too
-	EmptyTopic  bool // the topic without a name
-	Messages    bool // what is there with new messages: it registers for both
-	Unset       bool // it knows that a setting for one channel can have no value
+	SlimPresence bool
+	PresenceDays *int64
+	Archived     bool // archived channels too
+	Subscribers  bool // who is in which channel
+	Deactivated  bool // groups that are turned off too
+	EmptyTopic   bool // the topic without a name
+	Messages     bool // what is there with new messages: it registers for both
+	Unset        bool // it knows that a setting for one channel can have no value
 }
 
 // State reads something for a program that registers, as it is in tx.

@@ -1,0 +1,161 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/users/me/presence as Mei",
+      "values": {
+        "status": "away"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid status: away",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/presence as Mei",
+      "values": {
+        "ping_only": "true",
+        "status": "idle"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/presence as Mei",
+      "values": {
+        "last_update_id": "-1",
+        "status": "active"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "presence_last_update_id": "a place",
+        "presences": {
+          "person Mei": {
+            "active_timestamp": "time",
+            "idle_timestamp": "time"
+          }
+        },
+        "result": "success",
+        "server_timestamp": "time with a fraction"
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/presence as Mei",
+      "values": {
+        "last_update_id": "2",
+        "status": "active"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "presence_last_update_id": "a place",
+        "presences": {},
+        "result": "success",
+        "server_timestamp": "time with a fraction"
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/presence as Mei",
+      "values": {
+        "history_limit_days": "0",
+        "status": "active"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "presence_last_update_id": "a place",
+        "presences": {},
+        "result": "success",
+        "server_timestamp": "time with a fraction"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/{Mei}/presence as Ada",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "presence": {
+          "active_timestamp": "time",
+          "aggregated": {
+            "status": "active",
+            "timestamp": "time"
+          },
+          "idle_timestamp": "time",
+          "website": {
+            "status": "active",
+            "timestamp": "time"
+          }
+        },
+        "result": "success",
+        "server_timestamp": "time with a fraction"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/999999999/presence as Ada",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "No such user",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/realm/presence as Ada",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "presences": {
+          "user(Mei)@site-name": {
+            "aggregated": {
+              "client": "website",
+              "status": "active",
+              "timestamp": "time"
+            },
+            "website": {
+              "client": "website",
+              "pushable": false,
+              "status": "active",
+              "timestamp": "time"
+            }
+          }
+        },
+        "result": "success",
+        "server_timestamp": "time with a fraction"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Ada",
+      "values": {
+        "event_types": "[]",
+        "fetch_event_types": "[\"presence\"]",
+        "slim_presence": "true"
+      },
+      "status": 200,
+      "body": {
+        "presences": {
+          "person Mei": {
+            "active_timestamp": "time",
+            "idle_timestamp": "time"
+          }
+        }
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Ada",
+      "values": {
+        "event_types": "[]",
+        "fetch_event_types": "[\"presence\"]",
+        "presence_history_limit_days": "0"
+      },
+      "status": 200,
+      "body": {
+        "presences": {}
+      }
+    }
+  ]
+}

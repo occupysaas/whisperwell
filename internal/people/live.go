@@ -25,6 +25,7 @@ import (
 // invitations.
 func (s *Service) Live(live *events.Service) {
 	settingsLive(live)
+	s.presenceLive(live)
 	mutesLive(live)
 	live.Kind("realm_user", readPerson)
 	live.Kind("user_group", readGroup)

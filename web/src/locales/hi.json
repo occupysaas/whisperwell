@@ -259,6 +259,7 @@
   "permissions.inviteSeveral": "साझा निमंत्रण लिंक बनाना",
   "permissions.manageGroups": "सभी समूहों का प्रबंधन करना",
   "permissions.owners": "इसे सिर्फ़ मालिक बदल सकते हैं।",
+  "permissions.presence": "दिखाएँ कि कौन ऑनलाइन है",
   "permissions.setDeleting": "जिन चैनलों का वे प्रबंधन करते हैं, उनमें संदेश कौन मिटा सकता है, यह तय करना",
   "permissions.setTopics": "जिन चैनलों का वे प्रबंधन करते हैं, उनमें विषयों के नियम तय करना",
   "permissions.startDirect": "सीधे संदेशों में बातचीत शुरू करना",

@@ -259,6 +259,7 @@
   "permissions.inviteSeveral": "สร้างลิงก์คำเชิญที่ใช้ร่วมกัน",
   "permissions.manageGroups": "จัดการทุกกลุ่ม",
   "permissions.owners": "เฉพาะเจ้าของเท่านั้นที่เปลี่ยนสิ่งนี้ได้",
+  "permissions.presence": "แสดงว่าใครออนไลน์อยู่",
   "permissions.setDeleting": "กำหนดว่าใครลบข้อความได้ในช่องที่ตนเองจัดการ",
   "permissions.setTopics": "กำหนดกฎของหัวข้อในช่องที่ตนเองจัดการ",
   "permissions.startDirect": "เริ่มการสนทนาด้วยข้อความส่วนตัว",

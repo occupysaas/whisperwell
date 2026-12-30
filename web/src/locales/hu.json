@@ -259,6 +259,7 @@
   "permissions.inviteSeveral": "Közös meghívóhivatkozások létrehozása",
   "permissions.manageGroups": "Az összes csoport kezelése",
   "permissions.owners": "Ezt csak a tulajdonosok módosíthatják.",
+  "permissions.presence": "Az online felhasználók megjelenítése",
   "permissions.setDeleting": "Annak megadása, hogy ki törölhet üzeneteket az általuk kezelt csatornákon",
   "permissions.setTopics": "A témák szabályainak megadása az általuk kezelt csatornákon",
   "permissions.startDirect": "Beszélgetések kezdeményezése közvetlen üzenetekben",

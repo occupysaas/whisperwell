@@ -259,6 +259,7 @@
   "permissions.inviteSeveral": "Skapa delade inbjudningslänkar",
   "permissions.manageGroups": "Hantera alla grupper",
   "permissions.owners": "Bara ägare kan ändra det här.",
+  "permissions.presence": "Visa vilka som är online",
   "permissions.setDeleting": "Ange vem som kan ta bort meddelanden i kanaler som de hanterar",
   "permissions.setTopics": "Ange reglerna för ämnen i kanaler som de hanterar",
   "permissions.startDirect": "Starta konversationer med direktmeddelanden",

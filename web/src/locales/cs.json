@@ -259,6 +259,7 @@
   "permissions.inviteSeveral": "Vytvářet sdílené odkazy s pozvánkou",
   "permissions.manageGroups": "Spravovat všechny skupiny",
   "permissions.owners": "Toto mohou měnit jen vlastníci.",
+  "permissions.presence": "Zobrazovat, kdo je online",
   "permissions.setDeleting": "Nastavovat, kdo může mazat zprávy v kanálech, které spravují",
   "permissions.setTopics": "Nastavovat pravidla pro témata v kanálech, které spravují",
   "permissions.startDirect": "Zahajovat konverzace v přímých zprávách",

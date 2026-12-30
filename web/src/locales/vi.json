@@ -259,6 +259,7 @@
   "permissions.inviteSeveral": "Tạo liên kết mời chung",
   "permissions.manageGroups": "Quản lý tất cả các nhóm",
   "permissions.owners": "Chỉ chủ sở hữu mới có thể thay đổi mục này.",
+  "permissions.presence": "Hiển thị ai đang trực tuyến",
   "permissions.setDeleting": "Quy định ai có thể xóa tin nhắn trong các kênh mà họ quản lý",
   "permissions.setTopics": "Đặt quy tắc về chủ đề trong các kênh mà họ quản lý",
   "permissions.startDirect": "Bắt đầu cuộc trò chuyện bằng tin nhắn trực tiếp",

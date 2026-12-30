@@ -259,6 +259,7 @@
   "permissions.inviteSeveral": "Membuat tautan undangan bersama",
   "permissions.manageGroups": "Mengelola semua grup",
   "permissions.owners": "Hanya pemilik yang dapat mengubah ini.",
+  "permissions.presence": "Tampilkan siapa yang sedang online",
   "permissions.setDeleting": "Menetapkan siapa yang dapat menghapus pesan di saluran yang mereka kelola",
   "permissions.setTopics": "Menetapkan aturan topik di saluran yang mereka kelola",
   "permissions.startDirect": "Memulai percakapan melalui pesan langsung",

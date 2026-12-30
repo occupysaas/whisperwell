@@ -41,6 +41,9 @@ var (
 
 // Users adds Zulip's operations for people.
 func (s *Service) Users(a *zulipapi.API) {
+	a.Handle("get-presence", s.realmPresence)
+	a.Handle("update-presence", s.updatePresence)
+	a.Handle("get-user-presence", s.userPresence)
 	a.Handle("mute-user", s.mute)
 	a.Handle("unmute-user", s.mute)
 	a.Handle("update-settings", func(c *zulipapi.Call) (any, error) { return s.changeSettings(c, false) })

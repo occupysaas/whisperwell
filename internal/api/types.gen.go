@@ -7794,7 +7794,8 @@ type PermissionValue1 struct {
 
 // Permissions defines model for Permissions.
 type Permissions struct {
-	Permissions []Permission `json:"permissions"`
+	Permissions      []Permission `json:"permissions"`
+	PresenceDisabled bool         `json:"presenceDisabled"`
 }
 
 // Person defines model for Person.
@@ -11710,6 +11711,11 @@ type ListPeopleParams struct {
 	Active *bool `form:"active,omitempty" json:"active,omitempty"`
 }
 
+// ChangePresenceJSONBody defines body for ChangePresence for application/json ContentType.
+type ChangePresenceJSONBody struct {
+	Disabled bool `json:"disabled"`
+}
+
 // GetChannelFoldersFormdataRequestBody defines body for GetChannelFolders for application/x-www-form-urlencoded ContentType.
 type GetChannelFoldersFormdataRequestBody GetChannelFoldersFormdataBody
 
@@ -11922,6 +11928,9 @@ type ForgottenPasswordJSONRequestBody = ForgottenPassword
 
 // ChangePermissionJSONRequestBody defines body for ChangePermission for application/json ContentType.
 type ChangePermissionJSONRequestBody = PermissionChange
+
+// ChangePresenceJSONRequestBody defines body for ChangePresence for application/json ContentType.
+type ChangePresenceJSONRequestBody ChangePresenceJSONBody
 
 // SignInJSONRequestBody defines body for SignIn for application/json ContentType.
 type SignInJSONRequestBody = SignInDetails

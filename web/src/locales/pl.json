@@ -259,6 +259,7 @@
   "permissions.inviteSeveral": "Tworzenie wspólnych linków do zaproszeń",
   "permissions.manageGroups": "Zarządzanie wszystkimi grupami",
   "permissions.owners": "Tylko właściciele mogą to zmienić.",
+  "permissions.presence": "Pokazuj, kto jest online",
   "permissions.setDeleting": "Ustalanie, kto może usuwać wiadomości w kanałach, którymi zarządzają",
   "permissions.setTopics": "Ustalanie zasad dotyczących tematów w kanałach, którymi zarządzają",
   "permissions.startDirect": "Rozpoczynanie rozmów w wiadomościach bezpośrednich",

@@ -70,8 +70,8 @@ A field comes if the program asks for its type in `fetch_event_types`, or for no
 | `password_max_length` | `realm` | The value |
 | `password_min_guesses` | `realm` | The value |
 | `password_min_length` | `realm` | The value |
-| `presence_last_update_id` | `presence` | None: `-1` |
-| `presences` | `presence` | None: `{}` |
+| `presence_last_update_id` | `presence` | The value |
+| `presences` | `presence` | The value |
 | `queue_id` | always | The value |
 | `realm_allow_edit_history` | `realm` | Missing until M6 |
 | `realm_allow_message_editing` | `realm` | Missing until M6 |
@@ -163,7 +163,7 @@ A field comes if the program asks for its type in `fetch_event_types`, or for no
 | `realm_password_auth_enabled` | `realm` | The value |
 | `realm_plan_type` | `realm` | None: `1` |
 | `realm_playgrounds` | `realm_playgrounds` | None: `[]` |
-| `realm_presence_disabled` | `realm` | Missing until U3 |
+| `realm_presence_disabled` | `realm` | The value |
 | `realm_push_notifications_enabled` | `realm` | None: `false` |
 | `realm_push_notifications_enabled_end_timestamp` | `realm` | None: `null` |
 | `realm_require_e2ee_push_notifications` | `realm` | None: `false` |
@@ -203,8 +203,8 @@ A field comes if the program asks for its type in `fetch_event_types`, or for no
 | `server_min_deactivated_realm_deletion_days` | `realm` | Left out: only for Zulip Cloud |
 | `server_name_changes_disabled` | `realm` | Missing until U3 |
 | `server_needs_upgrade` | `realm` | Missing until L3 |
-| `server_presence_offline_threshold_seconds` | `realm` | Missing until U3 |
-| `server_presence_ping_interval_seconds` | `realm` | Missing until U3 |
+| `server_presence_offline_threshold_seconds` | `realm` | The value |
+| `server_presence_ping_interval_seconds` | `realm` | The value |
 | `server_report_message_types` | `realm` | Left out: no item has reports |
 | `server_supported_permission_settings` | `realm` | Missing until W4 |
 | `server_thumbnail_formats` | `realm` | Missing until M8 |

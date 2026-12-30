@@ -259,6 +259,7 @@
   "permissions.inviteSeveral": "Crear enllaços d’invitació compartits",
   "permissions.manageGroups": "Gestionar tots els grups",
   "permissions.owners": "Només els propietaris poden canviar això.",
+  "permissions.presence": "Mostra qui està en línia",
   "permissions.setDeleting": "Definir qui pot suprimir missatges als canals que gestionen",
   "permissions.setTopics": "Definir les regles dels temes als canals que gestionen",
   "permissions.startDirect": "Iniciar converses per missatges directes",
