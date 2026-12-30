@@ -9,6 +9,10 @@ ALTER TABLE messages
 
 CREATE INDEX messages_topic ON messages (channel_id, lower(topic), message_id DESC) INCLUDE (arrival) WHERE channel_id IS NOT NULL;
 CREATE INDEX messages_sender ON messages (sender_id, channel_id, message_id DESC) INCLUDE (arrival) WHERE channel_id IS NOT NULL;
+CREATE INDEX messages_sender_direct ON messages (sender_id, conversation_id, message_id DESC) WHERE conversation_id IS NOT NULL;
+-- Few messages are in these two. Without them, a list that finds little reads everything.
+CREATE INDEX messages_resolved ON messages (channel_id, message_id DESC) INCLUDE (arrival) WHERE starts_with(topic, '✔ ');
+CREATE INDEX messages_moved_topic ON messages (channel_id, lower(topic), message_id DESC) INCLUDE (arrival) WHERE arrival > message_id;
 CREATE INDEX messages_sent ON messages (sent_at, message_id);
 
 -- How many messages were sent to a channel on a day, in UTC.

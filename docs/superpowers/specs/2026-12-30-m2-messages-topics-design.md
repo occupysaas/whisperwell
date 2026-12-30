@@ -139,3 +139,22 @@ Zulip at the pinned commit: `zerver/views/{message_send,message_fetch,streams}.p
 ## Review
 
 Codex found eleven problems in the first version on 2026-12-30. Ten are answered above. One stays: a new account's combined feed is empty at first, while Zulip puts some older messages there. A1 decided that, and they can be read in their channels.
+
+## Measured
+
+On 2026-12-30, on the maintainer's computer, through the API: 5 million messages with text (2.7 GB with indexes), 5,000 people, 2,000 channels, and someone in 400 channels and 300 conversations. Best of three after a first try.
+
+| List of 100, unless it says otherwise | |
+|---|---|
+| Combined feed: newest, in the middle, oldest, by date | 9–15 ms |
+| Combined feed, 1,000 | 45 ms |
+| A channel, topic or conversation, also around an old message | 2–7 ms |
+| By sender: many, few or none | 4–12 ms |
+| Resolved topics, when there are none | 4–7 ms. Without an index of their own it took 2 to 18 seconds |
+| Everything except a channel, sender or topic | 8–17 ms |
+| Topics of a channel: 5, and 7 beside one with hundreds of thousands of hidden messages | 2–4 ms |
+| Topics of a channel with 10,000 | **250 ms, five times the aim.** Few channels have so many, and the web app can show the newest first when W1 is built |
+| All 1,468 channels | 200 ms, of which about 30 ms are new. Most is counting people, from M1 |
+| Sending | About 2,200 a second from 20 programs, in one channel or in 20 |
+
+A negated filter that leaves out nearly everything still reads the whole range. That wasn't measured.
