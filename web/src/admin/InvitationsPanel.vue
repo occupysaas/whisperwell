@@ -48,12 +48,15 @@ async function load() {
   failed.value = false
   try {
     const { invites } = await zulip('get', '/invites', {})
-    const ids = [...new Set((invites ?? []).map((i) => i.invited_by_user_id!))].filter((id) => !names.value[id])
+    const known = { ...names.value }
+    const ids = [...new Set((invites ?? []).map((i) => i.invited_by_user_id!))].filter((id) => !known[id])
     if (ids.length) {
       const { members } = await zulip('get', '/users', { values: { user_ids: ids } })
-      for (const m of members ?? []) names.value[m.user_id!] = m.full_name ?? ''
+      for (const m of members ?? []) known[m.user_id!] = m.full_name ?? ''
     }
-    if (mine === latest) all.value = invites ?? []
+    if (mine !== latest) return
+    names.value = known
+    all.value = invites ?? []
   } catch {
     if (mine === latest) failed.value = true
   }

@@ -271,3 +271,11 @@ test('a shared link asks for an address first', async ({ page }) => {
   await expect(page.getByRole('status')).toContainText('A message to kim@example.com is on its way.')
   await checkPage(page)
 })
+
+test('someone who is signed in sees why a provider refused another account', async ({ page }) => {
+  await open(page, '/sign-in?error=oidc-other-address')
+  await expect(page.getByText('The invitation is for another email address.')).toBeVisible()
+  await expect(page).toHaveURL('/sign-in')
+  await page.goto('/sign-in')
+  await expect(page).toHaveURL('/')
+})

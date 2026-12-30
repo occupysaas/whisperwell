@@ -39,10 +39,13 @@ export const router = createRouter({
 export const afterSignIn = (to: unknown) => (typeof to === 'string' && /^\/(?![/\\])/.test(to) ? to : '/')
 
 // This only decides what to show. The server checks every request itself.
-router.beforeEach(async (to) => {
+router.beforeEach(async (to, from) => {
   const session = useSessionStore()
   if (session.status === 'unknown') await session.load()
   if (to.meta.dialog === 'administration' && session.status === 'signedIn' && !session.administrator) return '/'
   if (session.status === 'signedOut' && !to.meta.public) return { path: '/sign-in', query: to.fullPath === '/' ? {} : { to: to.fullPath } }
-  if (session.status === 'signedIn' && to.path === '/sign-in') return afterSignIn(to.query.to)
+  // Someone who is signed in may try another account, from an invitation, and has
+  // to see what went wrong. The page takes the error out of its address.
+  const failed = to.query.error !== undefined || from.path === '/sign-in'
+  if (session.status === 'signedIn' && to.path === '/sign-in' && !failed) return afterSignIn(to.query.to)
 })
