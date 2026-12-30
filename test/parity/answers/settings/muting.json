@@ -1,0 +1,150 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/register as Mei",
+      "values": {
+        "event_types": "[\"muted_users\",\"message\"]",
+        "fetch_event_types": "[]"
+      },
+      "status": 200,
+      "body": {
+        "idle_queue_timeout_secs": 600,
+        "last_event_id": "a place",
+        "msg": "",
+        "queue_id": "secret",
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Ada",
+      "values": {
+        "event_types": "[\"muted_users\",\"message\"]",
+        "fetch_event_types": "[]"
+      },
+      "status": 200,
+      "body": {
+        "idle_queue_timeout_secs": 600,
+        "last_event_id": "a place",
+        "msg": "",
+        "queue_id": "secret",
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/muted_users/{Mei} as Mei",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Cannot mute self",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/muted_users/{Ada} as Mei",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/muted_users/{Ada} as Mei",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "User already muted",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Mei",
+      "values": {
+        "event_types": "[]",
+        "fetch_event_types": "[\"muted_users\"]"
+      },
+      "status": 200,
+      "body": {
+        "muted_users": [
+          {
+            "id": "person Ada",
+            "timestamp": "time"
+          }
+        ]
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Ada",
+      "values": {
+        "event_types": "[]",
+        "fetch_event_types": "[\"muted_users\"]"
+      },
+      "status": 200,
+      "body": {
+        "muted_users": []
+      }
+    },
+    {
+      "request": "DELETE /api/v1/users/me/muted_users/{Ada} as Mei",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/users/me/muted_users/{Ada} as Mei",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "User is not muted",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "muted_users": [
+              {
+                "id": "person Ada",
+                "timestamp": "time"
+              }
+            ],
+            "type": "muted_users"
+          },
+          {
+            "id": "a place",
+            "muted_users": [],
+            "type": "muted_users"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Ada",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [],
+        "msg": "",
+        "result": "success"
+      }
+    }
+  ]
+}
