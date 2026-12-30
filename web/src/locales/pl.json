@@ -259,7 +259,7 @@
   "permissions.invite": "Zapraszanie osób e-mailem",
   "permissions.inviteSeveral": "Tworzenie wspólnych linków do zaproszeń",
   "permissions.manageGroups": "Zarządzanie wszystkimi grupami",
-  "permissions.mentionMany": "Use wildcard mentions for more than 15 people",
+  "permissions.mentionMany": "Wspominanie wszystkich w kanale lub temacie z ponad 15 osobami",
   "permissions.owners": "Tylko właściciele mogą to zmienić.",
   "permissions.setDeleting": "Ustalanie, kto może usuwać wiadomości w kanałach, którymi zarządzają",
   "permissions.setTopics": "Ustalanie zasad dotyczących tematów w kanałach, którymi zarządzają",

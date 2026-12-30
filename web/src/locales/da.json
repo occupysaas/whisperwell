@@ -259,7 +259,7 @@
   "permissions.invite": "Invitere personer via e-mail",
   "permissions.inviteSeveral": "Oprette delte invitationslinks",
   "permissions.manageGroups": "Administrere alle grupper",
-  "permissions.mentionMany": "Use wildcard mentions for more than 15 people",
+  "permissions.mentionMany": "Omtale alle i en kanal eller et emne med mere end 15 personer",
   "permissions.owners": "Kun ejere kan ændre dette.",
   "permissions.setDeleting": "Angive, hvem der kan slette beskeder i kanaler, som de administrerer",
   "permissions.setTopics": "Angive reglerne for emner i kanaler, som de administrerer",

@@ -259,7 +259,7 @@
   "permissions.invite": "Invitarea de persoane prin e-mail",
   "permissions.inviteSeveral": "Crearea de linkuri de invitație comune",
   "permissions.manageGroups": "Gestionarea tuturor grupurilor",
-  "permissions.mentionMany": "Use wildcard mentions for more than 15 people",
+  "permissions.mentionMany": "Menționarea tuturor într-un canal sau subiect cu peste 15 persoane",
   "permissions.owners": "Numai proprietarii pot modifica acest lucru.",
   "permissions.setDeleting": "Stabilirea celor care pot șterge mesaje în canalele pe care le gestionează",
   "permissions.setTopics": "Stabilirea regulilor pentru subiecte în canalele pe care le gestionează",

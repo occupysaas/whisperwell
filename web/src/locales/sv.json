@@ -259,7 +259,7 @@
   "permissions.invite": "Bjuda in personer via e-post",
   "permissions.inviteSeveral": "Skapa delade inbjudningslänkar",
   "permissions.manageGroups": "Hantera alla grupper",
-  "permissions.mentionMany": "Use wildcard mentions for more than 15 people",
+  "permissions.mentionMany": "Nämna alla i en kanal eller ett ämne med fler än 15 personer",
   "permissions.owners": "Bara ägare kan ändra det här.",
   "permissions.setDeleting": "Ange vem som kan ta bort meddelanden i kanaler som de hanterar",
   "permissions.setTopics": "Ange reglerna för ämnen i kanaler som de hanterar",

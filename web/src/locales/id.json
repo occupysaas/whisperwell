@@ -259,7 +259,7 @@
   "permissions.invite": "Mengundang pengguna melalui email",
   "permissions.inviteSeveral": "Membuat tautan undangan bersama",
   "permissions.manageGroups": "Mengelola semua grup",
-  "permissions.mentionMany": "Use wildcard mentions for more than 15 people",
+  "permissions.mentionMany": "Menyebut semua orang di saluran atau topik dengan lebih dari 15 orang",
   "permissions.owners": "Hanya pemilik yang dapat mengubah ini.",
   "permissions.setDeleting": "Menetapkan siapa yang dapat menghapus pesan di saluran yang mereka kelola",
   "permissions.setTopics": "Menetapkan aturan topik di saluran yang mereka kelola",

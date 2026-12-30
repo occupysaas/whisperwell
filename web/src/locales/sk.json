@@ -259,7 +259,7 @@
   "permissions.invite": "Pozývať ľudí e-mailom",
   "permissions.inviteSeveral": "Vytvárať zdieľané odkazy na pozvánky",
   "permissions.manageGroups": "Spravovať všetky skupiny",
-  "permissions.mentionMany": "Use wildcard mentions for more than 15 people",
+  "permissions.mentionMany": "Spomínať všetkých v kanáli alebo téme s viac ako 15 ľuďmi",
   "permissions.owners": "Toto môžu meniť iba vlastníci.",
   "permissions.setDeleting": "Nastavovať, kto môže odstraňovať správy v kanáloch, ktoré spravujú",
   "permissions.setTopics": "Nastavovať pravidlá pre témy v kanáloch, ktoré spravujú",

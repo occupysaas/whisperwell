@@ -259,7 +259,7 @@
   "permissions.invite": "Felhasználók meghívása e-mailben",
   "permissions.inviteSeveral": "Közös meghívóhivatkozások létrehozása",
   "permissions.manageGroups": "Az összes csoport kezelése",
-  "permissions.mentionMany": "Use wildcard mentions for more than 15 people",
+  "permissions.mentionMany": "Mindenki megemlítése 15 főnél nagyobb csatornában vagy témában",
   "permissions.owners": "Ezt csak a tulajdonosok módosíthatják.",
   "permissions.setDeleting": "Annak megadása, hogy ki törölhet üzeneteket az általuk kezelt csatornákon",
   "permissions.setTopics": "A témák szabályainak megadása az általuk kezelt csatornákon",
