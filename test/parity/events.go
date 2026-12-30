@@ -3,6 +3,7 @@ package parity
 import (
 	"encoding/json"
 	"fmt"
+	"slices"
 	"time"
 )
 
@@ -15,8 +16,12 @@ type Queue struct {
 	helper *Queue
 }
 
-// Queue starts to collect events of these types for a person.
+// Queue starts to collect events of these types for a person, and always
+// messages, because the marks of Settle are messages.
 func (r *Run) Queue(owner string, types ...string) *Queue {
+	if !slices.Contains(types, "message") {
+		types = append(types, "message")
+	}
 	q := r.register(owner, types, true)
 	// Reading a queue can change it: Zulip joins some events until they are
 	// read. So a second one shows when the first has everything.
@@ -36,7 +41,7 @@ func (r *Run) register(owner string, types []string, save bool) *Queue {
 	if save {
 		answer = r.Send(request)
 	} else {
-		_, answer = r.send(request)
+		_, answer = r.ask(request)
 	}
 	id, _ := lookup(answer.body, "queue_id")
 	last, ok := lookup(answer.body, "last_event_id")
@@ -68,14 +73,14 @@ func (r *Run) Settle() {
 	if err != nil {
 		r.fail("%w", err)
 	}
-	if step, answer := r.send(Request{Who: Key("Ada"), Method: "POST", Path: "/api/v1/messages",
+	if step, answer := r.ask(Request{Who: Key("Ada"), Method: "POST", Path: "/api/v1/messages", Waits: "send-message",
 		Values: Values{"type": "direct", "to": string(list), "content": mark}}); step.Status != 200 {
 		r.fail("the mark wasn't sent: %d %v", step.Status, answer.body)
 	}
 	until := time.Now().Add(settleFor)
 	for _, q := range r.queues {
 		for arrived := false; !arrived; {
-			_, answer := r.send(q.helper.request())
+			_, answer := r.ask(q.helper.request())
 			for _, event := range q.helper.take(answer) {
 				arrived = arrived || isMark(event, mark)
 			}
@@ -92,8 +97,23 @@ func (r *Run) Settle() {
 
 // Read gives what has arrived since the last time. Settle comes before it.
 func (q *Queue) Read() Answer {
-	answer := q.run.Send(q.request())
-	events := q.take(answer)
+	var step Step
+	var answer Answer
+	mark := fmt.Sprintf("mark %d", q.run.marks)
+	// The second queue has the mark, but this one may be later. Asking again after
+	// the same event gives everything again.
+	for until, from := time.Now().Add(settleFor), q.last; ; time.Sleep(50 * time.Millisecond) {
+		q.last = from
+		step, answer = q.run.ask(q.request())
+		if slices.ContainsFunc(q.take(answer), func(event any) bool { return isMark(event, mark) }) {
+			break
+		}
+		if time.Now().After(until) {
+			q.run.fail("the queue of %s didn't get %q in %s", q.owner, mark, settleFor)
+		}
+	}
+	list, _ := lookup(answer.body, "events")
+	events, _ := list.([]any)
 	kept := []any{}
 	for _, event := range events {
 		object, _ := event.(map[string]any)
@@ -108,8 +128,8 @@ func (q *Queue) Read() Answer {
 	if body, ok := answer.body.(map[string]any); ok && body["events"] != nil {
 		body["events"] = kept
 	}
-	step := &q.run.steps[len(q.run.steps)-1]
 	step.Values = Values{"dont_block": "true"} // the others are different each time
+	q.run.steps = append(q.run.steps, step)
 	return answer
 }
 

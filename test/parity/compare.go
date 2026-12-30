@@ -16,7 +16,7 @@ import (
 // Missing means that the place isn't there.
 type Difference struct {
 	Case string `json:"case"`
-	// Request is the text of the request, as in the saved answers. In
+	// Request is the request and its values, as in the saved answers. In
 	// differences.json, this and Case can be "any".
 	Request string `json:"request"`
 	At      string `json:"at"`
@@ -59,9 +59,31 @@ func Compare(c Case, zulip, ours Result) []Difference {
 		return []Difference{{Case: c.ID(), Request: "all", At: "requests", Zulip: len(zulip.Steps), Ours: len(ours.Steps)}}
 	}
 	for i, step := range ours.Steps {
+		request := step.question()
 		compare("", plain(zulip.Steps[i]), plain(step), func(at string, a, b any) {
-			all = append(all, Difference{Case: c.ID(), Request: step.Request, At: at, Zulip: a, Ours: b})
+			all = append(all, Difference{Case: c.ID(), Request: request, At: at, Zulip: a, Ours: b})
 		})
+	}
+	return all
+}
+
+// question is the request with its values.
+func (s Step) question() string {
+	if len(s.Values) == 0 {
+		return s.Request
+	}
+	return s.Request + " " + text(s.Values)
+}
+
+// Stale returns the wanted differences that weren't found although their request
+// was compared. reached has the requests of each case that waits for something.
+func Stale(wanted []Difference, used map[int]int, reached map[string][]string) []Difference {
+	var all []Difference
+	for i, w := range wanted {
+		requests, waits := reached[w.Case]
+		if used[i] == 0 && (!waits || w.Request != "any" && slices.Contains(requests, w.Request)) {
+			all = append(all, w)
+		}
 	}
 	return all
 }

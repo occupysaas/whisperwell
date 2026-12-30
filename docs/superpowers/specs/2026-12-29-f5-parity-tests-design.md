@@ -90,7 +90,7 @@ several things or only its inside, so a count would say little.
 - In a job of its own, beside the others. It runs on every pull request that
   changes `test/parity`, `api/` or `internal/`, and by hand. It must stay under
   15 minutes; if it doesn't, the areas are split over several jobs.
-- No email, push or internet access for the test server, and no rate limits except in the
+- No email, push or internet access (the script checks this) for the test server, and no rate limits except in the
   cases about them.
 - Zulip listens under several names, one for each realm. The runner sends the
   name in the `Host` header, so nothing needs DNS.

@@ -38,7 +38,7 @@ Not asked:
 
 | Case | State | From |
 |---|---|---|
-| A direct message arrives at the one it's for, and at nobody else | not yet: `register-queue` | `test_event_queue.py: EventQueueTest` |
+| A direct message arrives at the two people it's between, and at nobody else, the owner included | not yet: `register-queue` | `test_event_queue.py: EventQueueTest` |
 
 Not asked:
 

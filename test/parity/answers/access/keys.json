@@ -37,6 +37,18 @@
       }
     },
     {
+      "request": "GET /api/v1/users/me as Mei with a key that is too short",
+      "status": 401,
+      "headers": {
+        "WWW-Authenticate": "Basic realm=\"zulip\""
+      },
+      "body": {
+        "code": "UNAUTHORIZED",
+        "msg": "Malformed API key",
+        "result": "error"
+      }
+    },
+    {
       "request": "GET /api/v1/users/me as Mei with the key of Noam",
       "status": 401,
       "headers": {

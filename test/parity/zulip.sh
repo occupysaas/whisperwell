@@ -30,6 +30,7 @@ stop() {
 	for part in zulip redis rabbitmq memcached database; do
 		"$run" rm --force --volumes "$name-$part" >/dev/null 2>&1 || true
 	done
+	"$run" network rm "$name" >/dev/null 2>&1 || true
 }
 
 # All of them share one network, so that each finds the others at 127.0.0.1.
@@ -45,8 +46,16 @@ start() {
 		"$run" pull --quiet "$image" >/dev/null &
 	done
 	wait
-	"$run" run --detach --name "$name-database" --publish "127.0.0.1:$port:443" --memory 512m \
+	"$run" network create "$name" >/dev/null
+	"$run" run --detach --name "$name-database" --network "$name" --publish "127.0.0.1:$port:443" --memory 512m \
 		--env POSTGRES_DB=zulip --env POSTGRES_USER=zulip --env "POSTGRES_PASSWORD=$password" "$database" >/dev/null
+	# Without this route only this computer can be reached, and not the internet. An
+	# internal network can't be used, because it publishes no port.
+	"$run" run --rm --network "container:$name-database" --cap-add NET_ADMIN --user root --entrypoint ip "$redis" route del default
+	if "$run" run --rm --network "container:$name-database" --entrypoint ping "$redis" -c 1 -W 2 1.1.1.1 >/dev/null 2>&1; then
+		echo "The test server can reach the internet." >&2
+		exit 1
+	fi
 	service memcached --memory 128m "$memcached" sh -euc "
 		export SASL_CONF_PATH=/home/memcache/memcached.conf MEMCACHED_SASL_PWDB=/home/memcache/memcached-sasl-db
 		echo 'mech_list: plain' >\$SASL_CONF_PATH

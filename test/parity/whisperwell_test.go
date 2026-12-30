@@ -108,7 +108,7 @@ func TestParity(t *testing.T) {
 		t.Fatal(err)
 	}
 	used := map[int]int{}
-	waiting := map[string]bool{}
+	reached := map[string][]string{}
 	var mu sync.Mutex
 	t.Run("cases", func(t *testing.T) {
 		for _, c := range Cases {
@@ -124,7 +124,12 @@ func TestParity(t *testing.T) {
 				}
 				mu.Lock()
 				defer mu.Unlock()
-				waiting[c.ID()] = ours.Waiting != ""
+				if ours.Waiting != "" {
+					reached[c.ID()] = []string{}
+					for _, step := range ours.Steps {
+						reached[c.ID()] = append(reached[c.ID()], step.question())
+					}
+				}
 				for _, d := range Unwanted(Compare(c, zulip, ours), wanted, used) {
 					t.Error(d)
 				}
@@ -134,10 +139,8 @@ func TestParity(t *testing.T) {
 	if t.Failed() {
 		return // a case that ended early didn't reach all of its differences
 	}
-	for i, w := range wanted {
-		if used[i] == 0 && !waiting[w.Case] {
-			t.Errorf("differences.json: %s, %s, %s is no longer different. Remove it.", w.Case, w.Request, w.At)
-		}
+	for _, w := range Stale(wanted, used, reached) {
+		t.Errorf("differences.json: %s, %s, %s is no longer different. Remove it.", w.Case, w.Request, w.At)
 	}
 }
 
@@ -221,11 +224,15 @@ func TestRefusesValues(t *testing.T) {
 		"milliseconds":             fmt.Sprintf(`"timestamp": %d`, now*1000),
 		"a time before the case":   fmt.Sprintf(`"timestamp": %d`, now-60),
 		"a time after the case":    fmt.Sprintf(`"server_generation": %d`, now+60),
+		"a queue that is none":     `"queue_id": "------------------------------------"`,
 		"a key that is none":       `"api_key": "short"`,
 	} {
 		if _, err := Do(t.Context(), always(`{"first": 77, `+body+`}`), ask); err == nil {
 			t.Errorf("%s was accepted", about)
 		}
+	}
+	if _, err := Do(t.Context(), always(fmt.Sprintf(`{"first": 77, "l": [{"message_id": 77, "timestamp": %d}, {"message_id": 77, "timestamp": %d}]}`, now, now+1)), ask); err == nil {
+		t.Error("a message with two times was accepted")
 	}
 	if _, err := Do(t.Context(), always(`{"first": 77, "message_id": 77, "server_generation": 1}`), ask); err == nil {
 		t.Error("a time in 1970 was accepted")
@@ -280,7 +287,23 @@ func TestWantedDifferences(t *testing.T) {
 	if len(left) != 2 || used[0] != 1 || used[1] != 0 {
 		t.Errorf("left %v, used %v", left, used)
 	}
+	for _, test := range []struct {
+		reached map[string][]string
+		want    int
+	}{{nil, 1}, {map[string][]string{"a": {"r"}}, 1}, {map[string][]string{"a": {"other"}}, 0}} {
+		if stale := Stale(list, used, test.reached); len(stale) != test.want {
+			t.Errorf("reached %v: %v is stale", test.reached, stale)
+		}
+	}
 }
+
+// partly is a fake without one operation.
+type partly struct {
+	fake
+	without string
+}
+
+func (p partly) Built(operation string) bool { return operation != p.without }
 
 // chat is a small server with messages and queues. extra is an event that
 // everyone gets once, and lost keeps marks from arriving.
@@ -290,6 +313,8 @@ type chat struct {
 	next   int
 	extra  string
 	lost   bool
+	// late hides what a person's first queue has, the first time it's read.
+	late bool
 }
 
 func (s *chat) answer(r *http.Request) (int, string) {
@@ -313,6 +338,10 @@ func (s *chat) answer(r *http.Request) (int, string) {
 		s.extra = ""
 		return 200, `{}`
 	}
+	if s.late && r.FormValue("queue_id") == "1:1" {
+		s.late = false
+		return 200, `{"events": []}`
+	}
 	out := []string{}
 	for i, event := range s.queues[r.FormValue("queue_id")] {
 		if fmt.Sprint(i) > r.FormValue("last_event_id") {
@@ -323,7 +352,7 @@ func (s *chat) answer(r *http.Request) (int, string) {
 }
 
 func TestEvents(t *testing.T) {
-	c := Case{Area: "tool", Name: "events", Waits: []string{"register-queue", "get-events"}, Run: func(r *Run) {
+	c := Case{Area: "tool", Name: "events", Waits: []string{"register-queue", "send-message", "get-events"}, Run: func(r *Run) {
 		q := r.Queue("Noam", "message")
 		for range 2 {
 			r.Settle()
@@ -345,6 +374,22 @@ func TestEvents(t *testing.T) {
 	}
 	if len(Compare(c, quiet, loud)) == 0 || len(Compare(c, loud, quiet)) == 0 {
 		t.Error("an event too many, or one missing, isn't found")
+	}
+	if d := Compare(c, loud, do(&chat{extra: `"type": "surprise"`, late: true})); len(d) != 0 {
+		t.Errorf("a queue that is late changes the answer: %v", d)
+	}
+	// It ends in the same way while only some of the operations are built.
+	for _, operation := range []string{"register-queue", "get-events"} {
+		s := &chat{queues: map[string][]string{}}
+		r, err := Do(t.Context(), partly{fake{answer: func(r *http.Request) (int, string) {
+			if strings.HasSuffix(r.URL.Path, map[string]string{"register-queue": "/register", "get-events": "/events"}[operation]) {
+				return 404, `{"code": "NOT_SUPPORTED"}`
+			}
+			return s.answer(r)
+		}}, operation}, c)
+		if err != nil || r.Waiting != operation {
+			t.Errorf("without %s: %q, %v", operation, r.Waiting, err)
+		}
 	}
 	old := settleFor
 	settleFor = 200 * time.Millisecond

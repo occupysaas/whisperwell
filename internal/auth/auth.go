@@ -129,7 +129,7 @@ func (s *Service) KeyUser(w http.ResponseWriter, r *http.Request) (User, bool, e
 		}
 	}
 	var refusal error
-	if !strings.HasPrefix(strings.TrimSpace(key), tokenPrefix) {
+	if secret, ok := strings.CutPrefix(strings.TrimSpace(key), tokenPrefix); !ok || len(secret) != len(newSecret()) {
 		refusal = ErrKeyForm
 	}
 	return User{}, false, s.wrongSecret(w, r, refusal)

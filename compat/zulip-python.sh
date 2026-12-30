@@ -34,7 +34,7 @@ import sys
 
 import zulip
 
-client = zulip.Client(email="mei@example.com", api_key="whisperwell_wrong", site=sys.argv[1], retry_on_errors=False)
+client = zulip.Client(email="mei@example.com", api_key="whisperwell_WRONGKEYWRONGKEYWRONGKEYWRONGKEYWRONGKEYWRONGKEYWXYZ", site=sys.argv[1], retry_on_errors=False)
 settings = client.call_endpoint(url="server_settings", method="GET")
 assert settings["result"] == "success", settings
 assert (settings["zulip_version"], settings["zulip_feature_level"]) == ("13.5", 517), settings

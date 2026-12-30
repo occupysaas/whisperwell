@@ -16,9 +16,12 @@ import (
 type names struct {
 	byID   map[string]string // "person 9" → "Mei"
 	byName map[string]string // "Mei" → "9"
+	times  map[string]string // when each message was sent
 }
 
-func newNames() *names { return &names{byID: map[string]string{}, byName: map[string]string{}} }
+func newNames() *names {
+	return &names{byID: map[string]string{}, byName: map[string]string{}, times: map[string]string{}}
+}
 
 func (n *names) add(kind string, id int64, name string) error {
 	key := fmt.Sprint(kind, " ", id)
@@ -29,6 +32,24 @@ func (n *names) add(kind string, id int64, name string) error {
 		return fmt.Errorf("%q is %s and %d", name, old, id)
 	}
 	n.byID[key], n.byName[name] = name, fmt.Sprint(id)
+	return nil
+}
+
+// sameTime checks that a message has the same time wherever it is.
+func (n *names) sameTime(message map[string]any) error {
+	sent, ok := message["timestamp"]
+	id := message["message_id"]
+	if id == nil {
+		id = message["id"]
+	}
+	name, known := n.byID[fmt.Sprint("message ", id)]
+	if !ok || !known {
+		return nil
+	}
+	if old, ok := n.times[name]; ok && old != fmt.Sprint(sent) {
+		return fmt.Errorf("%s was sent at %s and at %v", name, old, sent)
+	}
+	n.times[name] = fmt.Sprint(sent)
 	return nil
 }
 
@@ -75,7 +96,7 @@ var times = map[string]when{
 
 // secrets have to have one of these forms.
 var secrets = map[string]*regexp.Regexp{
-	"queue_id": regexp.MustCompile(`^[0-9a-f-]{36}$|^\d+:\d+$|^[A-Za-z0-9_-]{16,}$`),
+	"queue_id": regexp.MustCompile(`^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$|^\d+:\d+$|^[A-Za-z0-9]{16,}$`),
 	"api_key":  regexp.MustCompile(`^[A-Za-z0-9_-]{32,}$`),
 }
 
@@ -121,6 +142,9 @@ func (c cleaner) step(s Step) (Step, error) {
 func (c cleaner) value(at string, value any) (any, error) {
 	switch value := value.(type) {
 	case map[string]any:
+		if err := c.names.sameTime(value); err != nil {
+			return nil, fmt.Errorf("%s: %w", at, err)
+		}
 		out := map[string]any{}
 		for _, name := range slices.Sorted(maps.Keys(value)) {
 			if slices.Contains(ours, name) {
@@ -194,7 +218,7 @@ func (c cleaner) number(at string, value json.Number) (any, error) {
 		// The clocks of two containers are the same, but a time may be cut to
 		// whole seconds.
 		first, last := float64(c.began.Unix())-2, float64(c.ended.Unix())+2
-		if seconds > last || when == during && seconds < first || seconds < first-366*24*3600 {
+		if seconds > last || when == before && seconds > first+4 || when == during && seconds < first || seconds < first-366*24*3600 {
 			return nil, fmt.Errorf("%s: %s isn't a time in seconds within its limits", at, value)
 		}
 		if strings.Contains(value.String(), ".") {
@@ -212,7 +236,7 @@ var (
 	linkMessage = regexp.MustCompile(`/near/(\d+)`)
 	digits      = regexp.MustCompile(`\d+`)
 	// Names of pictures come from the person or organization and a secret.
-	picture = regexp.MustCompile(`(/user_avatars/)\d+/[0-9a-f]+(\.png)|(gravatar\.com/avatar/)[0-9a-f]+`)
+	picture = regexp.MustCompile(`(/user_avatars/)\d+/[0-9a-f]{40,64}(\.png)|(gravatar\.com/avatar/)[0-9a-f]{32,64}`)
 )
 
 func (c cleaner) text(at, value string) (any, error) {

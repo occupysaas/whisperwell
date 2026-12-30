@@ -4,8 +4,8 @@
   {"case": "any", "request": "any", "at": "body", "zulip": "a page", "ours": {"code": "BAD_REQUEST", "msg": "There is nothing at this address.", "result": "error"}, "why": "A program can always read the answer"},
   {"case": "access/server-settings", "request": "any", "at": "body.realm_description", "zulip": "<p>The coolest place in the universe.</p>", "ours": "", "why": "W4 lets administrators choose it"},
   {"case": "access/server-settings", "request": "any", "at": "body.realm_icon", "zulip": "https://secure.gravatar.com/avatar/(secret)?d=identicon", "ours": "site/icon.svg", "why": "We don't tell another company who uses the server"},
-  {"case": "access/server-settings", "request": "any", "at": "body.ignored_parameters_unsupported", "zulip": "(missing)", "ours": ["colour"], "why": "Our server says it for every operation. Zulip forgot this one"},
-  {"case": "access/server-settings", "request": "any", "at": "body", "zulip": null, "ours": {"allowed_methods": ["GET", "HEAD"], "msg": "Method Not Allowed", "result": "error"}, "why": "A program can always read the answer"},
+  {"case": "access/server-settings", "request": "GET /api/v1/server_settings without signing in {\"client\":\"Parity\",\"colour\":\"green\"}", "at": "body.ignored_parameters_unsupported", "zulip": "(missing)", "ours": ["colour"], "why": "Our server says it for every operation. Zulip forgot this one"},
+  {"case": "access/server-settings", "request": "POST /api/v1/server_settings without signing in", "at": "body", "zulip": null, "ours": {"allowed_methods": ["GET", "HEAD"], "msg": "Method Not Allowed", "result": "error"}, "why": "A program can always read the answer"},
   {"case": "any", "request": "any", "at": "headers.Content-Type", "zulip": "not JSON, although the body is", "ours": "(missing)", "why": "JSON is sent as JSON"},
   {"case": "access/keys", "request": "GET /api/v1/users/me as Dora", "at": "body.msg", "zulip": "Account is deactivated", "ours": "Invalid API key", "why": "Deactivating someone deletes their keys, so the server no longer knows whose it was"}
 ]

@@ -214,6 +214,14 @@ func OthersKey(name, other string) Who {
 	}}
 }
 
+// ShortKey is a person with a key that lacks its end.
+func ShortKey(name string) Who {
+	return Who{"as " + name + " with a key that is too short", func(r *Run, req *http.Request) {
+		a := r.account(name)
+		req.SetBasicAuth(a.Email, a.Key[:len(a.Key)-1])
+	}}
+}
+
 // MalformedKey is a person with something that can't be a key.
 func MalformedKey(name string) Who {
 	return Who{"as " + name + " with a malformed key", func(r *Run, req *http.Request) {
@@ -276,6 +284,13 @@ func (r *Run) fill(text string) string {
 
 // Send asks, and saves the answer.
 func (r *Run) Send(q Request) Answer {
+	step, answer := r.ask(q)
+	r.steps = append(r.steps, step)
+	return answer
+}
+
+// ask is Send without saving the answer.
+func (r *Run) ask(q Request) (Step, Answer) {
 	step, answer := r.send(q)
 	if q.Waits != "" && !slices.Contains(r.waits, q.Waits) {
 		r.fail("the case doesn't list %s in its Waits", q.Waits)
@@ -287,8 +302,7 @@ func (r *Run) Send(q Request) Answer {
 		}
 		panic(stop{waiting: q.Waits})
 	}
-	r.steps = append(r.steps, step)
-	return answer
+	return step, answer
 }
 
 func (r *Run) send(q Request) (Step, Answer) {

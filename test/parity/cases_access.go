@@ -26,7 +26,7 @@ var Cases = []Case{
 		From: []string{"test_decorators.py: ValidateApiKeyTest", "test_decorators.py: TestValidateApiKey", "test_decorators.py: RestAPITest"},
 		Run: func(r *Run) {
 			for _, who := range []Who{
-				Anyone, WrongKey("Mei"), MalformedKey("Mei"), OthersKey("Mei", "Noam"), Key("Dora"),
+				Anyone, WrongKey("Mei"), MalformedKey("Mei"), ShortKey("Mei"), OthersKey("Mei", "Noam"), Key("Dora"),
 				Authorization("Basic"), Authorization("Basic !"), Authorization("Bearer something"),
 			} {
 				r.Send(Request{Who: who, Method: "GET", Path: "/api/v1/users/me"})
@@ -77,17 +77,28 @@ var Cases = []Case{
 		},
 	},
 	{
-		Area: "events", Name: "direct message", Shows: "A direct message arrives at the one it's for, and at nobody else",
+		Area: "events", Name: "direct message", Shows: "A direct message arrives at the two people it's between, and at nobody else, the owner included",
 		From: []string{"test_event_queue.py: EventQueueTest"}, Waits: []string{"register-queue", "send-message", "get-events"},
 		Run: func(r *Run) {
-			noam, ines := r.Queue("Noam", "message"), r.Queue("Ines", "message")
-			sent := r.Send(Request{Who: Key("Mei"), Method: "POST", Path: "/api/v1/messages", Waits: "send-message",
-				Values: Values{"type": "direct", "to": "[{{Noam}}]", "content": "Lunch at **noon**?"}})
-			sent.Name("message", "id", "the question")
+			queues := map[string]*Queue{}
+			for _, name := range []string{"Ada", "Ines", "Mei", "Noam", "Gus"} {
+				queues[name] = r.Queue(name, "message")
+			}
+			for _, m := range []struct{ to, name, text string }{
+				{"Noam", "the question", "Lunch at **noon**?"}, {"Ines", "the other", "Not today"},
+			} {
+				r.Send(Request{Who: Key("Mei"), Method: "POST", Path: "/api/v1/messages", Waits: "send-message",
+					Values: Values{"type": "direct", "to": "[{{" + m.to + "}}]", "content": m.text}}).Name("message", "id", m.name)
+			}
 			r.Settle()
-			got := noam.Read()
-			got.Name("conversation", "events[0].message.recipient_id", "Mei and Noam")
-			ines.Read()
+			// The one who sends and the one who gets it see the same conversation, and
+			// the two conversations aren't the same.
+			mei := queues["Mei"].Read()
+			mei.Name("conversation", "events[0].message.recipient_id", "Mei and Noam")
+			mei.Name("conversation", "events[1].message.recipient_id", "Mei and Ines")
+			for _, name := range []string{"Noam", "Ines", "Ada", "Gus"} {
+				queues[name].Read()
+			}
 		},
 	},
 }
