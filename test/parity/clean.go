@@ -195,9 +195,6 @@ func (c cleaner) value(at string, value any) (any, error) {
 		if err := c.names.sameTime(value); err != nil {
 			return nil, fmt.Errorf("%s: %w", at, err)
 		}
-		if at == "channel_folders[]" && value["order"] == value["id"] {
-			value["order"] = "as it was made" // the first place is its own number
-		}
 		out := map[string]any{}
 		for _, name := range slices.Sorted(maps.Keys(value)) {
 			if slices.Contains(ours, name) {
@@ -223,6 +220,11 @@ func (c cleaner) value(at string, value any) (any, error) {
 		}
 		return out, nil
 	case []any:
+		if at == "channel_folders" && !slices.ContainsFunc(value, moved) {
+			for _, folder := range value {
+				folder.(map[string]any)["order"] = "as they were made"
+			}
+		}
 		out := []any{}
 		for _, item := range value {
 			clean, err := c.value(at+"[]", item)
@@ -243,6 +245,13 @@ func (c cleaner) value(at string, value any) (any, error) {
 		return c.text(at, value)
 	}
 	return value, nil
+}
+
+// moved says whether a folder has another place than its first, which is its own
+// number. One that was sorted can have that place by chance, but not all of them.
+func moved(folder any) bool {
+	f, ok := folder.(map[string]any)
+	return !ok || f["order"] != f["id"]
 }
 
 func text(value any) string {

@@ -129,7 +129,7 @@
             "id": "folder One",
             "is_archived": false,
             "name": "One",
-            "order": "as it was made",
+            "order": "as they were made",
             "rendered_description": "<p>The first</p>"
           },
           {
@@ -139,7 +139,7 @@
             "id": "folder Two",
             "is_archived": false,
             "name": "Two",
-            "order": "as it was made",
+            "order": "as they were made",
             "rendered_description": ""
           }
         ],
