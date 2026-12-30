@@ -249,6 +249,7 @@
   "people.show": "显示",
   "people.title": "人员",
   "permissions.addToChannels": "向自己可以打开的任何频道添加人员",
+  "permissions.addEmoji": "添加自定义表情",
   "permissions.allowDirect": "允许私信：每次对话都必须有这些人员中的至少一人参与",
   "permissions.always": "管理员始终可以执行此操作。",
   "permissions.createGroups": "创建用户组",

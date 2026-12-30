@@ -249,6 +249,7 @@
   "people.show": "Megjelenítés",
   "people.title": "Felhasználók",
   "permissions.addToChannels": "Felhasználók hozzáadása minden olyan csatornához, amelyet ők maguk is megnyithatnak",
+  "permissions.addEmoji": "Egyéni emodzsik hozzáadása",
   "permissions.allowDirect": "A közvetlen üzenetek engedélyezése: minden beszélgetésben részt kell vennie legalább egy személynek az itt felsoroltak közül",
   "permissions.always": "Az adminisztrátorok ezt mindig megtehetik.",
   "permissions.createGroups": "Csoportok létrehozása",

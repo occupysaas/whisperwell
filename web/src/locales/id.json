@@ -249,6 +249,7 @@
   "people.show": "Tampilkan",
   "people.title": "Pengguna",
   "permissions.addToChannels": "Menambahkan pengguna ke saluran mana pun yang dapat mereka buka sendiri",
+  "permissions.addEmoji": "Menambahkan emoji khusus",
   "permissions.allowDirect": "Mengizinkan pesan langsung: setiap percakapan harus diikuti setidaknya satu dari orang-orang ini",
   "permissions.always": "Administrator selalu dapat melakukan ini.",
   "permissions.createGroups": "Membuat grup",

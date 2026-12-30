@@ -249,6 +249,7 @@
   "people.show": "Näytä",
   "people.title": "Henkilöt",
   "permissions.addToChannels": "Henkilöiden lisääminen kaikkiin kanaviin, jotka he voivat itse avata",
+  "permissions.addEmoji": "Omien emojien lisääminen",
   "permissions.allowDirect": "Yksityisviestien salliminen: jokaisessa keskustelussa on oltava mukana vähintään yksi näistä henkilöistä",
   "permissions.always": "Ylläpitäjät voivat aina tehdä tämän.",
   "permissions.createGroups": "Ryhmien luominen",

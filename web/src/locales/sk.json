@@ -249,6 +249,7 @@
   "people.show": "Zobraziť",
   "people.title": "Ľudia",
   "permissions.addToChannels": "Pridávať ľudí do všetkých kanálov, ktoré môžu sami otvoriť",
+  "permissions.addEmoji": "Pridávať vlastné emoji",
   "permissions.allowDirect": "Umožňovať priame správy: na každej konverzácii sa musí zúčastniť aspoň jeden z týchto ľudí",
   "permissions.always": "Správcovia to môžu robiť vždy.",
   "permissions.createGroups": "Vytvárať skupiny",

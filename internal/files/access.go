@@ -465,6 +465,7 @@ func noteFile(ctx context.Context, tx pgx.Tx, op string, id, owner int64) error 
 
 // Live tells programs about files their owner uploaded.
 func (s *Service) Live(live *events.Service) {
+	liveEmoji(live)
 	live.Kind("attachment", readAttachment)
 }
 
@@ -497,6 +498,9 @@ func readAttachment(ctx context.Context, tx pgx.Tx, _ *events.Reader, c events.C
 // Handlers adds Zulip's operations for files.
 func (s *Service) Handlers(a *zulipapi.API) {
 	a.Handle("upload-file", s.upload)
+	a.Handle("upload-custom-emoji", s.uploadEmoji)
+	a.Handle("get-custom-emoji", s.listEmoji)
+	a.Handle("deactivate-custom-emoji", s.deactivateEmoji)
 	a.Handle("get-file-temporary-url", s.temporaryURL)
 	a.Handle("get-attachments", s.list)
 	a.Handle("remove-attachment", s.remove)

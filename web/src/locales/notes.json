@@ -91,6 +91,7 @@
   "people.role": "Label of a choice between owner, administrator, moderator, member and guest.",
   "people.show": "Label of a choice between active, inactive and all people in a list.",
   "permissions.addToChannels": "What a permission allows. Follows no other words; the answer to “Who can do this” stands below. “They” are the people who have it.",
+  "permissions.addEmoji": "What a permission allows. Follows no other words; the answer to “Who can do this” stands below. Custom emoji are pictures that members upload.",
   "permissions.allowDirect": "What a permission allows. Follows no other words; the answer to “Who can do this” stands below. “These people” are the ones named there. Nobody can write to each other directly unless one of them is in the conversation.",
   "permissions.createGroups": "What a permission allows. Follows no other words; the answer to “Who can do this” stands below. “They” are the people who have it.",
   "permissions.createPrivate": "What a permission allows. Follows no other words; the answer to “Who can do this” stands below. “They” are the people who have it.",

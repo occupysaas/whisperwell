@@ -249,6 +249,7 @@
   "people.show": "表示",
   "people.title": "ユーザー",
   "permissions.addToChannels": "自分が開けるすべてのチャンネルへのユーザーの追加",
+  "permissions.addEmoji": "カスタム絵文字の追加",
   "permissions.allowDirect": "ダイレクトメッセージの許可（どの会話にも、これらのユーザーのうち少なくとも誰かが参加している必要があります）",
   "permissions.always": "管理者はいつでもこれを実行できます。",
   "permissions.createGroups": "グループの作成",

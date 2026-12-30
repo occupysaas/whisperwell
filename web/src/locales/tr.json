@@ -249,6 +249,7 @@
   "people.show": "Göster",
   "people.title": "Kişiler",
   "permissions.addToChannels": "Kendilerinin açabildiği tüm kanallara kişi ekleme",
+  "permissions.addEmoji": "Özel emoji ekleme",
   "permissions.allowDirect": "Doğrudan mesajlara izin verme: her konuşmada bu kişilerden en az biri bulunmalıdır",
   "permissions.always": "Yöneticiler bunu her zaman yapabilir.",
   "permissions.createGroups": "Grup oluşturma",

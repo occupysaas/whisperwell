@@ -249,6 +249,7 @@
   "people.show": "แสดง",
   "people.title": "ผู้ใช้",
   "permissions.addToChannels": "เพิ่มผู้ใช้ในทุกช่องที่ตนเองเปิดได้",
+  "permissions.addEmoji": "เพิ่มอีโมจิที่กำหนดเอง",
   "permissions.allowDirect": "อนุญาตให้ใช้ข้อความส่วนตัว: ทุกการสนทนาต้องมีคนเหล่านี้อย่างน้อยหนึ่งคน",
   "permissions.always": "ผู้ดูแลระบบทำสิ่งนี้ได้เสมอ",
   "permissions.createGroups": "สร้างกลุ่ม",

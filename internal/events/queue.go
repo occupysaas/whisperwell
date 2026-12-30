@@ -86,8 +86,9 @@ type options struct {
 	Markdown bool        `json:"markdown,omitempty"`
 	Gravatar bool        `json:"gravatar,omitempty"`
 	// EmptyTopic says that it knows the topic without a name.
-	EmptyTopic bool `json:"empty_topic,omitempty"`
-	Archived   bool `json:"archived,omitempty"` // it knows archived channels
+	EmptyTopic      bool `json:"empty_topic,omitempty"`
+	IndividualEmoji bool `json:"individual_emoji,omitempty"`
+	Archived        bool `json:"archived,omitempty"` // it knows archived channels
 	// Deactivated says that it knows groups that are turned off.
 	Deactivated bool   `json:"deactivated,omitempty"`
 	Client      string `json:"client"`

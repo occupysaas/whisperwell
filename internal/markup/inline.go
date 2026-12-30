@@ -394,3 +394,9 @@ func utcString(t time.Time) string {
 	}
 	return t.Format(time.RFC3339)
 }
+
+// EmojiCode looks up a Unicode emoji, including aliases.
+func EmojiCode(name string) string { return names[name] }
+
+// KnownEmojiCode says whether a Unicode sequence has a name.
+func KnownEmojiCode(code string) bool { return canonical[code] != "" }

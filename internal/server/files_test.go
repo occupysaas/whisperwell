@@ -551,7 +551,7 @@ func TestFileEvents(t *testing.T) {
 	queue, last := reg.at("queue_id").(string), number(reg.at("last_event_id"))
 	const body = "hello notes\n"
 	fileURL, name := uploaded(t, ada.postFiles(200, filePart{name: "notes.txt", kind: "text/plain", body: []byte(body)}))
-	events, last := ada.attachmentEvents(queue, last)
+	events, last := ada.nextEvents(queue, last)
 	if len(events) != 1 {
 		t.Fatalf("upload events: %v", events)
 	}
@@ -570,7 +570,7 @@ func TestFileEvents(t *testing.T) {
 		t.Fatalf("create_time %v", att["create_time"])
 	}
 	msg := ada.say(channel, "notes", "see "+fileURL)
-	events, last = ada.attachmentEvents(queue, last)
+	events, last = ada.nextEvents(queue, last)
 	if len(events) != 1 || events[0].(map[string]any)["op"] != "update" {
 		t.Fatalf("claim events: %v", events)
 	}
@@ -588,7 +588,7 @@ func TestFileEvents(t *testing.T) {
 	}
 	id := number(att["id"])
 	ada.zulip(200, "DELETE", "/attachments/"+id, "")
-	events, _ = ada.attachmentEvents(queue, last)
+	events, _ = ada.nextEvents(queue, last)
 	if len(events) != 1 {
 		t.Fatalf("delete events: %v", events)
 	}
@@ -782,7 +782,7 @@ func tempURL(t *testing.T, c *client, path string) string {
 	return address
 }
 
-func (c *client) attachmentEvents(queue, last string) ([]any, string) {
+func (c *client) nextEvents(queue, last string) ([]any, string) {
 	t := c.site.t
 	t.Helper()
 	// The log is numbered after the response that saved the event. A request that

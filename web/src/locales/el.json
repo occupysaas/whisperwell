@@ -249,6 +249,7 @@
   "people.show": "Εμφάνιση",
   "people.title": "Άτομα",
   "permissions.addToChannels": "Προσθήκη ατόμων σε κάθε κανάλι που μπορούν να ανοίξουν οι ίδιοι",
+  "permissions.addEmoji": "Προσθήκη προσαρμοσμένων emoji",
   "permissions.allowDirect": "Ενεργοποίηση άμεσων μηνυμάτων: σε κάθε συνομιλία πρέπει να συμμετέχει τουλάχιστον ένα από αυτά τα άτομα",
   "permissions.always": "Οι διαχειριστές μπορούν πάντα να το κάνουν αυτό.",
   "permissions.createGroups": "Δημιουργία ομάδων",

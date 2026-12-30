@@ -249,6 +249,7 @@
   "people.show": "दिखाएँ",
   "people.title": "लोग",
   "permissions.addToChannels": "लोगों को हर उस चैनल में जोड़ना जिसे वे खुद खोल सकते हैं",
+  "permissions.addEmoji": "कस्टम इमोजी जोड़ना",
   "permissions.allowDirect": "सीधे संदेशों की अनुमति देना: हर बातचीत में इनमें से कम से कम एक व्यक्ति का होना ज़रूरी है",
   "permissions.always": "एडमिन यह हमेशा कर सकते हैं।",
   "permissions.createGroups": "समूह बनाना",

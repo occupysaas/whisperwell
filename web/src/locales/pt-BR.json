@@ -249,6 +249,7 @@
   "people.show": "Mostrar",
   "people.title": "Pessoas",
   "permissions.addToChannels": "Adicionar pessoas a qualquer canal que quem tem essa permissão possa abrir",
+  "permissions.addEmoji": "Adicionar emojis personalizados",
   "permissions.allowDirect": "Permitir mensagens diretas: cada conversa precisa incluir pelo menos uma destas pessoas",
   "permissions.always": "Administradores sempre podem fazer isso.",
   "permissions.createGroups": "Criar grupos",

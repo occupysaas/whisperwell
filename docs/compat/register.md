@@ -82,7 +82,7 @@ A field comes if the program asks for its type in `fetch_event_types`, or for no
 | `realm_bot_domain` | `realm` | Missing until B1 |
 | `realm_bots` | `realm_bot` | None: `[]` |
 | `realm_can_access_all_users_group` | `realm` | The value |
-| `realm_can_add_custom_emoji_group` | `realm` | Missing until M8 |
+| `realm_can_add_custom_emoji_group` | `realm` | The value |
 | `realm_can_add_subscribers_group` | `realm` | The value |
 | `realm_can_create_bots_group` | `realm` | Missing until B1 |
 | `realm_can_create_groups` | `realm` | The value |
@@ -124,7 +124,7 @@ A field comes if the program asks for its type in `fetch_event_types`, or for no
 | `realm_email_changes_disabled` | `realm` | Missing until U3 |
 | `realm_emails_restricted_to_domains` | `realm` | None: `false` |
 | `realm_embedded_bots` | `realm_embedded_bots` | None: `[]` |
-| `realm_emoji` | `realm_emoji` | None: `{}` |
+| `realm_emoji` | `realm_emoji` | The value |
 | `realm_empty_topic_display_name` | `realm` | The value |
 | `realm_enable_guest_user_dm_warning` | `realm` | Missing until W3 |
 | `realm_enable_guest_user_indicator` | `realm` | Missing until W3 |

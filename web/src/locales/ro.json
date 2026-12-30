@@ -249,6 +249,7 @@
   "people.show": "Afișare",
   "people.title": "Persoane",
   "permissions.addToChannels": "Adăugarea de persoane în orice canal pe care îl poate deschide titularul acestei permisiuni",
+  "permissions.addEmoji": "Adăugarea de emoji personalizate",
   "permissions.allowDirect": "Permiterea mesajelor directe: la fiecare conversație trebuie să participe cel puțin una dintre aceste persoane",
   "permissions.always": "Administratorii pot face întotdeauna acest lucru.",
   "permissions.createGroups": "Crearea de grupuri",

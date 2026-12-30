@@ -40,7 +40,6 @@ var absent = map[string]object{
 	"realm_bot":                   {"realm_bots": []any{}},
 	"realm_domains":               {"realm_domains": []any{}},
 	"realm_embedded_bots":         {"realm_embedded_bots": []any{}},
-	"realm_emoji":                 {"realm_emoji": object{}},
 	"realm_filters":               {"realm_filters": []any{}},
 	"realm_incoming_webhook_bots": {"realm_incoming_webhook_bots": []any{}},
 	"realm_linkifiers":            {"realm_linkifiers": []any{}},

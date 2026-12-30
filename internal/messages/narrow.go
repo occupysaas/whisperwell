@@ -384,10 +384,14 @@ func (s *Service) narrow(ctx context.Context, tx pgx.Tx, c *zulipapi.Call, terms
 				return nil, badNarrow("unknown 'in' operand " + t.text())
 			}
 		case "has":
-			if t.text() != "attachment" {
+			switch t.text() {
+			case "reaction":
+				messageIs("EXISTS (SELECT 1 FROM reactions r WHERE r.message_id = m.message_id)")
+			case "attachment":
+				messageIs("EXISTS (SELECT 1 FROM message_files mf WHERE mf.message_id = m.message_id)")
+			default:
 				return nil, notYet("has:" + t.text())
 			}
-			messageIs("EXISTS (SELECT 1 FROM message_files mf WHERE mf.message_id = m.message_id)")
 		case "search", "mentions":
 			return nil, notYet(t.operator)
 		default:
@@ -402,7 +406,7 @@ func (s *Service) narrow(ctx context.Context, tx pgx.Tx, c *zulipapi.Call, terms
 }
 
 // notYet refuses a filter instead of giving a wrong list. M3, M7 and W4 bring
-// the ones that are left. has:attachment already works.
+// the ones that are left.
 func notYet(what string) error {
 	return badNarrow("Whisperwell doesn't support " + what + " yet")
 }

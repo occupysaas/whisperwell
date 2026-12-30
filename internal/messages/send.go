@@ -37,6 +37,8 @@ type Service struct {
 
 // Messages adds Zulip's operations for messages.
 func (s *Service) Messages(a *zulipapi.API) {
+	a.Handle("add-reaction", s.react)
+	a.Handle("remove-reaction", s.react)
 	a.Handle("send-message", s.send)
 	a.Handle("get-messages", s.list)
 	a.Handle("get-message", s.get)
@@ -59,12 +61,15 @@ func (s *Service) Live(live *events.Service) {
 		all := make([]*events.Message, len(posts))
 		for i := range posts {
 			p := posts[i] // a copy: memory may keep this one and not the others
+			// As it was sent. Reactions since then have events of their own.
+			p.reactions = votes{}
 			all[i] = events.NewMessage(p.id, p.sender.id, p.channelName, p.topic, p.client, p.read, len(p.content), func(f format) any { return p.show(f) })
 			all[i].MutedBy = p.mutedBy
 		}
 		return all, err
 	}
 	s.liveFlags(live)
+	live.Kind("reaction", readReaction)
 	s.liveTopics(live)
 	live.State("message", func(ctx context.Context, tx pgx.Tx, c *zulipapi.Call, _ events.Wishes, state map[string]any) error {
 		var newest *int64

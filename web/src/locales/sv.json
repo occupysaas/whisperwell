@@ -249,6 +249,7 @@
   "people.show": "Visa",
   "people.title": "Personer",
   "permissions.addToChannels": "Lägga till personer i alla kanaler som de själva kan öppna",
+  "permissions.addEmoji": "Lägga till egna emojier",
   "permissions.allowDirect": "Tillåta direktmeddelanden: minst en av dessa personer måste delta i varje konversation",
   "permissions.always": "Administratörer kan alltid göra det här.",
   "permissions.createGroups": "Skapa grupper",

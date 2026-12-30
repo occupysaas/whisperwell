@@ -249,6 +249,7 @@
   "people.show": "Tonen",
   "people.title": "Personen",
   "permissions.addToChannels": "Personen toevoegen aan elk kanaal dat ze zelf kunnen openen",
+  "permissions.addEmoji": "Eigen emoji’s toevoegen",
   "permissions.allowDirect": "Directe berichten mogelijk maken: aan elk gesprek moet minstens één van deze personen deelnemen",
   "permissions.always": "Beheerders kunnen dit altijd doen.",
   "permissions.createGroups": "Groepen maken",

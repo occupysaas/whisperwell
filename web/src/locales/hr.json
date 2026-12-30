@@ -249,6 +249,7 @@
   "people.show": "Prikaži",
   "people.title": "Osobe",
   "permissions.addToChannels": "Dodavanje osoba u svaki kanal koji može otvoriti osoba s ovim dopuštenjem",
+  "permissions.addEmoji": "Dodavanje vlastitih emojija",
   "permissions.allowDirect": "Omogućavanje izravnih poruka: u svakom razgovoru mora sudjelovati barem jedna od ovih osoba",
   "permissions.always": "Administratori ovo uvijek mogu.",
   "permissions.createGroups": "Stvaranje grupa",

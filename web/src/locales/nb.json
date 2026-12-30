@@ -249,6 +249,7 @@
   "people.show": "Vis",
   "people.title": "Personer",
   "permissions.addToChannels": "Legge til personer i alle kanaler de selv kan åpne",
+  "permissions.addEmoji": "Legge til egne emojier",
   "permissions.allowDirect": "Tillate direktemeldinger: Minst én av disse personene må delta i hver samtale",
   "permissions.always": "Administratorer kan alltid gjøre dette.",
   "permissions.createGroups": "Opprette grupper",

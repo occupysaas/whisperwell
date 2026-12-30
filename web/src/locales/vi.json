@@ -249,6 +249,7 @@
   "people.show": "Hiển thị",
   "people.title": "Người dùng",
   "permissions.addToChannels": "Thêm người dùng vào mọi kênh mà chính họ có thể mở",
+  "permissions.addEmoji": "Thêm biểu tượng cảm xúc tùy chỉnh",
   "permissions.allowDirect": "Cho phép tin nhắn trực tiếp: mỗi cuộc trò chuyện phải có ít nhất một trong những người này",
   "permissions.always": "Quản trị viên luôn có thể làm việc này.",
   "permissions.createGroups": "Tạo nhóm",

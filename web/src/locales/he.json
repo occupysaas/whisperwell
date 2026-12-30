@@ -249,6 +249,7 @@
   "people.show": "הצגה",
   "people.title": "אנשים",
   "permissions.addToChannels": "הוספת אנשים לכל ערוץ שהם עצמם יכולים לפתוח",
+  "permissions.addEmoji": "הוספת אימוג׳ים מותאמים אישית",
   "permissions.allowDirect": "אישור הודעות ישירות: בכל שיחה צריך להשתתף לפחות אדם אחד מהרשימה הזו",
   "permissions.always": "מנהלים יכולים תמיד לעשות את זה.",
   "permissions.createGroups": "יצירת קבוצות",

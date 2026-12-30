@@ -175,6 +175,13 @@ Not asked:
 
 - Everything but one direct message. M4 adds the rest. This case shows that the tool can save events.
 
+## Reactions
+
+| Case | State | From |
+|---|---|---|
+| Two names for one reaction, duplicate votes and removal | same | `test_reactions.py: DefaultEmojiReactionTests` |
+| Upload, list and turn off an emoji | same | `test_realm_emoji.py: RealmEmojiTest` |
+
 ## Settings
 
 | Case | State | From |
