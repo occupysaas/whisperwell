@@ -86,11 +86,6 @@ func IsSystemGroup(ctx context.Context, tx pgx.Tx, group int64, name string) (is
 	return is, err
 }
 
-// MayInOrganization asks for a setting of the organization that has this group.
-func MayInOrganization(ctx context.Context, tx pgx.Tx, u auth.User, group string) (bool, error) {
-	return mayInOrganization(ctx, tx, u, group)
-}
-
 // Active returns the active person or bot with this number.
 func Active(ctx context.Context, tx pgx.Tx, id int64) error {
 	var active bool

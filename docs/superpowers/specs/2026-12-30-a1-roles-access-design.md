@@ -63,7 +63,7 @@ Nine, all that the server asks for today. Names, defaults and limits are Zulip's
   channels today. Whoever wants to end one for good revokes it, which never needs the permission.
 - **Whoever sees, copies or sends again an invitation needs the permission themselves**, for its kind. Otherwise an administrator could use the open link of someone who still has it.
 - **Naming a group hands the permission to whoever manages that group.** They can add people, and themselves. That is so in Zulip too, and is what a team lead
-  is for. The page says it beside the owners' permissions, and names who manages the chosen group. Anyone who doesn't want that chooses a group of the server, such as
+  is for. The page says it when a group is chosen. Anyone who doesn't want that chooses a group of the server, such as
   "Administrators", or people by name.
 
 ## Part 2: Who reads a message
@@ -166,7 +166,7 @@ All of these are about private channels with protected history, except for the f
 - **Later read paths:** each item adds its own to one table of tests with someone who isn't allowed. M2: lists, topics, first message. M4: events. M5: counts. M6: edits and moves. M7: results and their number. M8: files, previews, reactions. N1 and D1: email and exports.
 - **Order:** one transaction that waits while another joins, leaves or sends, in each order, and then many at once. Everyone reads exactly what arrived while they were there.
 - **Speed**, by hand and not as a required test: 5,000 people, 2,000 channels and 5 million messages. The newest 100 that someone may read in under 50 ms, for someone with busy channels, with only quiet ones, and with many times in protected ones.
-- **Against a real Zulip:** the permissions that change what the documented API answers. The rule for messages is compared in M2, when both can send.
+- **Against a real Zulip:** later. The permissions are compared in M4, which makes them part of the documented API. The rule for messages is compared in M2, when both can send.
 
 ## Build order
 

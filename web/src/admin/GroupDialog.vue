@@ -4,8 +4,10 @@ import { useI18n } from 'vue-i18n'
 import { api, type Schemas } from '../api/client'
 import { zulip, ZulipError } from '../api/zulip'
 import { focusError } from '../app/focus'
-import { groupName, may, settings, sorted, useful, within, type Group, type Setting } from '../people/groups'
+import { allowedNames, groupName, may, settings, sorted, useful, within, type Group, type Setting, type Value } from '../people/groups'
 import ManagedBy from '../people/ManagedBy.vue'
+import { useNames } from '../people/names'
+import { permissionLabels } from '../people/permissions'
 import { useSessionStore } from '../stores/session'
 import AppButton from '../ui/AppButton.vue'
 import AppDialog from '../ui/AppDialog.vue'
@@ -19,16 +21,16 @@ import SearchInput from '../ui/SearchInput.vue'
 import TabPanel from '../ui/TabPanel.vue'
 import { people } from '../ui/sources'
 import GroupForm from './GroupForm.vue'
-import GroupPermission from './GroupPermission.vue'
+import PermissionDialog from './PermissionDialog.vue'
 
 // Everything about one group. Each change is saved at once.
-const props = defineProps<{ group: Group; all: readonly Group[]; managed: boolean; provider: string }>()
+const props = defineProps<{ group: Group; all: readonly Group[]; managers: Value; managed: boolean; provider: string }>()
 const emit = defineEmits<{ changed: [] }>()
 const open = defineModel<boolean>('open', { required: true })
 const { t, locale } = useI18n()
 const session = useSessionStore()
 const editor = useTemplateRef<InstanceType<typeof GroupForm>>('editor')
-const permission = useTemplateRef<InstanceType<typeof GroupPermission>>('permission')
+const permission = useTemplateRef<InstanceType<typeof PermissionDialog>>('permission')
 const size = 25
 const start = ref(0)
 const tab = ref('')
@@ -41,10 +43,10 @@ const inside = ref('')
 const busy = ref('')
 const error = ref('')
 const message = ref('')
-const names = ref<Record<number, string>>({})
+const { names, learn } = useNames()
 let latest = 0
 
-const user = computed(() => ({ id: session.user?.userId, owner: session.owner }))
+const user = computed(() => ({ id: session.user?.userId, managers: props.managers }))
 const manages = computed(() => may(props.all, props.group, user.value))
 const adds = computed(() => !props.managed && may(props.all, props.group, user.value, 'can_add_members_group'))
 const takes = (id: number) => !props.managed && may(props.all, props.group, user.value, 'can_remove_members_group', ...(id === session.user?.userId ? ['can_leave_group' as const] : []))
@@ -66,11 +68,8 @@ const nameOf = (id: number) => {
   return found ? groupName(found, t) : String(id)
 }
 /** Who may do it, one name each. */
-function allowed(setting: Setting) {
-  const value = props.group[setting]
-  if (typeof value === 'number') return [nameOf(value)]
-  return [...value.direct_members.map((id) => names.value[id] ?? String(id)), ...value.direct_subgroups.map(nameOf)]
-}
+const allowed = (setting: Setting) => allowedNames(props.all, props.group[setting], names.value, t)
+const save = (key: string, now: Value, old: Value) => zulip('patch', '/user_groups/{user_group_id}', { ...at.value, values: { [key]: { new: now, old } } })
 
 async function load() {
   const mine = ++latest
@@ -97,17 +96,18 @@ watch(open, (shown) => {
   else void load()
 }, { immediate: true })
 
-// The settings have only numbers of people.
-watch(() => props.group, async (group) => {
-  const ids = [...new Set(settings.flatMap((s) => { const v = group[s]; return typeof v === 'number' ? [] : v.direct_members }))].filter((id) => !names.value[id])
-  if (!ids.length) return
-  try {
-    const { members } = await zulip('get', '/users', { values: { user_ids: ids } })
-    names.value = { ...names.value, ...Object.fromEntries((members ?? []).map((m) => [m.user_id, m.full_name])) }
-  } catch {
-    // The numbers stay.
-  }
-}, { immediate: true })
+watch(() => props.group, (group) => learn(settings.map((s) => group[s])), { immediate: true })
+
+type Use = { supergroup_ids?: number[]; group_id?: number; channel_id?: number; type: string; settings?: string[] }
+/** Says where the group is used. The server leaves out channels that this person doesn't know of. */
+async function inUse(uses: Use[]) {
+  const channels = await Promise.all(uses.flatMap((u) => u.channel_id ?? []).map((id) => zulip('get', '/streams/{stream_id}', { path: { stream_id: id } }).then((a) => '#' + a.stream!.name, () => `#${id}`)))
+  const places = [
+    ...[...new Set(uses.flatMap((u) => u.supergroup_ids ?? u.group_id ?? []))].map(nameOf), ...channels,
+    ...uses.filter((u) => u.type === 'realm').flatMap((u) => u.settings ?? []).map((s) => t(permissionLabels[s] ?? s)),
+  ]
+  return places.length ? t('groups.inUse', { names: places.map((p) => `\u2068${p}\u2069`).join(', ') }) : t('groups.inUseHidden')
+}
 
 /** Runs one change. What it returns is said afterwards. */
 async function run(key: string, change: () => Promise<string>) {
@@ -118,10 +118,7 @@ async function run(key: string, change: () => Promise<string>) {
     message.value = await change()
     emit('changed')
   } catch (e) {
-    const uses = e instanceof ZulipError && e.code === 'CANNOT_DEACTIVATE_GROUP_IN_USE' ? e.data.objections as { supergroup_ids?: number[]; group_id?: number }[] : undefined
-    error.value = uses
-      ? t('groups.inUse', { names: [...new Set(uses.flatMap((o) => o.supergroup_ids ?? (o.group_id ? [o.group_id] : [])))].map((id) => `\u2068${nameOf(id)}\u2069`).join(', ') })
-      : t('groups.refused')
+    error.value = e instanceof ZulipError && e.code === 'CANNOT_DEACTIVATE_GROUP_IN_USE' ? await inUse(e.data.objections as Use[]) : t('groups.refused')
   } finally {
     busy.value = ''
   }
@@ -233,11 +230,11 @@ const setActive = (active: boolean) => run('active', async () => {
             <p :id="`permission-${s}`" class="font-bold">{{ label(s) }}</p>
             <p v-for="(who, i) in allowed(s)" :key="i"><bdi>{{ who }}</bdi></p>
           </div>
-          <AppButton v-if="manages" :aria-describedby="`permission-${s}`" @click="permission?.begin(s)">{{ t('groups.change') }}</AppButton>
+          <AppButton v-if="manages" :aria-describedby="`permission-${s}`" @click="permission?.begin({ key: s, label: label(s), value: group[s], everyone: s === 'can_leave_group', nobody: true })">{{ t('groups.change') }}</AppButton>
         </li>
       </ul>
     </TabPanel>
     <GroupForm ref="editor" :all="all" @saved="emit('changed')" />
-    <GroupPermission ref="permission" :group="group" :all="all" :names="names" :label="label" @changed="emit('changed')" />
+    <PermissionDialog ref="permission" :all="all" :names="names" :save="save" @changed="emit('changed')" />
   </AppDialog>
 </template>

@@ -16,6 +16,7 @@ import (
 	"strings"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/occupysaas/whisperwell/internal/access"
 	"github.com/occupysaas/whisperwell/internal/auth"
 	"github.com/occupysaas/whisperwell/internal/people"
 	"github.com/occupysaas/whisperwell/internal/zulipapi"
@@ -139,11 +140,11 @@ func (s *Service) update(c *zulipapi.Call) (any, error) {
 			return errNoContent
 		}
 		if in.Private != nil {
-			group := createsPublic
+			kind := access.CreatePublicChannel
 			if is.private {
-				group = createsPrivate
+				kind = access.CreatePrivateChannel
 			}
-			if err := need(ctx, tx, u, group); err != nil {
+			if err := need(ctx, tx, u, kind); err != nil {
 				return err
 			}
 		}
@@ -151,7 +152,7 @@ func (s *Service) update(c *zulipapi.Call) (any, error) {
 			return errWebPublic
 		}
 		if in.TopicsPolicy != nil && *in.TopicsPolicy != "inherit" {
-			if err := need(ctx, tx, u, setsTopics); err != nil {
+			if err := need(ctx, tx, u, access.SetTopicsPolicy); err != nil {
 				return err
 			}
 		}
@@ -180,7 +181,7 @@ func (s *Service) update(c *zulipapi.Call) (any, error) {
 			}
 		}
 		if in.DeleteAny != nil || in.DeleteOwn != nil {
-			if err := need(ctx, tx, u, setsDeleting); err != nil {
+			if err := need(ctx, tx, u, access.SetDeletePolicy); err != nil {
 				return err
 			}
 		}

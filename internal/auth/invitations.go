@@ -117,7 +117,8 @@ func (s *Service) LinksForSeveral(ctx context.Context, tx pgx.Tx) (problem strin
 }
 
 // copyInvitation answers with a link to hand over in another way. Whoever has it
-// could accept the invitation themselves, so they must be able to give all of it.
+// could accept the invitation themselves, so they must be allowed to
+// make the same one.
 func (s *Service) copyInvitation(w http.ResponseWriter, r *http.Request, u User) error {
 	w.Header().Set("Cache-Control", "no-store")
 	ctx, id := r.Context(), httpapi.ID(r, "invitationId")
@@ -135,7 +136,7 @@ func (s *Service) copyInvitation(w http.ResponseWriter, r *http.Request, u User)
 			return err
 		}
 		if !may {
-			return httpapi.Fail(http.StatusConflict, "You can't add people to every group and channel of this invitation, so you can't have its link.")
+			return httpapi.Fail(http.StatusConflict, "You couldn't make an invitation like this one, so you can't have its link.")
 		}
 		if several {
 			token = saved

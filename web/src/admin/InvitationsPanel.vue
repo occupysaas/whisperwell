@@ -7,6 +7,7 @@ import { useDates } from '../app/dates'
 import { lower } from '../i18n'
 import { loadGroups, may, type Group } from '../people/groups'
 import { problemOf, type Invite } from '../people/invitations'
+import { loadManagers } from '../people/permissions'
 import { groupsConnected } from '../people/provider'
 import { roleName } from '../people/roles'
 import { useSessionStore } from '../stores/session'
@@ -63,8 +64,8 @@ async function load() {
 }
 async function loadChoices() {
   try {
-    const [found, connected, { data }] = await Promise.all([loadGroups(), groupsConnected(), api.GET('/whisperwell/1/oidc')])
-    const user = { id: session.user?.userId, owner: session.owner }
+    const [found, connected, managers, { data }] = await Promise.all([loadGroups(), groupsConnected(), loadManagers(), api.GET('/whisperwell/1/oidc')])
+    const user = { id: session.user?.userId, managers }
     groups.value = found.filter((g) => !g.deactivated && !connected.groups.includes(g.id) && may(found, g, user, 'can_add_members_group'))
     sharing.value = session.email && !!data?.passwords
   } catch {

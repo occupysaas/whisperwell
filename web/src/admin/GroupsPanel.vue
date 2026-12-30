@@ -2,8 +2,9 @@
 import { computed, onMounted, ref, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { groupsConnected } from '../people/provider'
-import { groupName, loadGroups, matches, peopleIn, sorted, useful, type Group } from '../people/groups'
+import { groupName, loadGroups, matches, peopleIn, sorted, useful, type Group, type Value } from '../people/groups'
 import ManagedBy from '../people/ManagedBy.vue'
+import { loadManagers } from '../people/permissions'
 import AppButton from '../ui/AppButton.vue'
 import EmptyState from '../ui/EmptyState.vue'
 import FormActions from '../ui/FormActions.vue'
@@ -19,6 +20,7 @@ const { t, locale } = useI18n()
 const editor = useTemplateRef<InstanceType<typeof GroupForm>>('editor')
 const all = ref<Group[]>()
 const connected = ref<{ provider: string; groups: number[] }>({ provider: '', groups: [] })
+const managers = ref<Value>(0)
 const failed = ref(false)
 const query = ref('')
 const shown = ref('active')
@@ -30,7 +32,7 @@ const list = computed(() => sorted((all.value ?? []).filter((g) => useful(g) && 
 async function load() {
   failed.value = false
   try {
-    [all.value, connected.value] = await Promise.all([loadGroups(), groupsConnected()])
+    [all.value, connected.value, managers.value] = await Promise.all([loadGroups(), groupsConnected(), loadManagers()])
   } catch {
     failed.value = true
   }
@@ -67,6 +69,6 @@ async function made(id: number) {
       <AppButton :aria-describedby="`group-${g.id}`" @click="show(g.id)">{{ t('groups.open') }}</AppButton>
     </li>
   </ul>
-  <GroupDialog v-if="group && all" :key="group.id" v-model:open="open" :group="group" :all="all" :managed="connected.groups.includes(group.id)" :provider="connected.provider" @changed="load" />
+  <GroupDialog v-if="group && all" :key="group.id" v-model:open="open" :group="group" :all="all" :managers="managers" :managed="connected.groups.includes(group.id)" :provider="connected.provider" @changed="load" />
   <GroupForm ref="editor" :all="all ?? []" @saved="made" />
 </template>

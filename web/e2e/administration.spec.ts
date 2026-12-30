@@ -141,6 +141,42 @@ test('groups inside a group, who may change it, and deactivating it', async ({ p
   await checkPage(page)
 })
 
+test('an owner gives a permission to a group', async ({ page }) => {
+  const id = unique()
+  await open(page, '/')
+  const made = await page.request.post('/json/user_groups/create', { form: { name: `Leads ${id}`, description: '', members: '[]' } })
+  expect(made.ok()).toBe(true)
+  await open(page, '/administration/permissions')
+  const row = page.getByRole('tabpanel').getByRole('listitem').filter({ hasText: 'Set the rules for topics' })
+  await expect(row).toContainText('Administrators can always do this.')
+  await checkPage(page)
+  await row.getByRole('button', { name: 'Change' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Set the rules for topics' })
+  await dialog.getByLabel('Who can do this').selectOption({ label: 'Chosen people and groups' })
+  await dialog.getByLabel('Group', { exact: true }).fill(id)
+  await dialog.getByRole('option', { name: `Leads ${id}` }).click()
+  await expect(dialog.getByText('Whoever manages a chosen group')).toBeVisible()
+  await checkPage(page)
+  await dialog.getByRole('button', { name: 'Save' }).click()
+  await expect(dialog).toBeHidden()
+  await expect(row).toContainText(`Leads ${id}`)
+
+  // The group is in use now, and its page says where.
+  await page.getByRole('tab', { name: 'Groups' }).click()
+  await page.getByLabel('Find by name').fill(id)
+  await page.getByRole('tabpanel').getByRole('listitem').filter({ hasText: `Leads ${id}` }).getByRole('button', { name: 'Open' }).click()
+  const group = page.getByRole('dialog', { name: `Leads ${id}` })
+  await group.getByRole('button', { name: 'Deactivate group' }).click()
+  await expect(group.getByRole('alert').filter({ hasText: 'Set the rules for topics' })).toBeVisible()
+  await group.locator('header').getByRole('button', { name: 'Close' }).click()
+
+  await page.getByRole('tab', { name: 'Permissions' }).click()
+  await row.getByRole('button', { name: 'Change' }).click()
+  await dialog.getByLabel('Who can do this').selectOption({ label: 'All members, without guests' })
+  await dialog.getByRole('button', { name: 'Save' }).click()
+  await expect(row).toContainText('All members, without guests')
+})
+
 test('an owner changes roles and deactivates someone', async ({ page }) => {
   const id = unique()
   await open(page, '/')

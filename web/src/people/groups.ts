@@ -19,6 +19,17 @@ const names: Record<string, string> = {
 /** A group's name, translated if the group follows from a role. */
 export const groupName = (group: Group, t: (key: string) => string) => (group.is_system_group && names[group.name] ? t(names[group.name]!) : group.name)
 
+/** Who has a setting with this value, one name each. */
+export function allowedNames(all: readonly Group[], value: Value, names: Record<number, string>, t: (key: string) => string) {
+  const nameOf = (id: number) => {
+    const found = all.find((g) => g.id === id)
+    return found ? groupName(found, t) : String(id)
+  }
+  if (typeof value === 'number') return [nameOf(value)]
+  const list = [...value.direct_members.map((id) => names[id] ?? String(id)), ...value.direct_subgroups.map(nameOf)]
+  return list.length ? list : [t('groups.nobody')]
+}
+
 /** The groups that someone can use: not nobody and the internet, which are only values of settings. */
 export const useful = (group: Group) => group.name !== 'role:nobody' && group.name !== 'role:internet'
 
@@ -42,10 +53,10 @@ const allows = (all: readonly Group[], value: Value, user: number) => typeof val
   : value.direct_members.includes(user) || peopleIn(all, active(all, value.direct_subgroups)).has(user)
 
 /** Whether an administrator may do what one of the settings guards. Whoever manages
- * a group may do all of it, and owners manage every group. The server checks it again. */
-export function may(all: readonly Group[], group: Group, user: { id?: number; owner: boolean }, ...by: Setting[]) {
+ * a group may do all of it, and managers manage every group. The server checks it again. */
+export function may(all: readonly Group[], group: Group, user: { id?: number; managers: Value }, ...by: Setting[]) {
   if (group.is_system_group || user.id === undefined) return false
-  return user.owner || (['can_manage_group', ...by] as Setting[]).some((setting) => allows(all, group[setting], user.id!))
+  return [user.managers, ...(['can_manage_group', ...by] as Setting[]).map((setting) => group[setting])].some((value) => allows(all, value, user.id!))
 }
 
 export type NameProblem = '' | 'groups.nameLimit' | 'groups.taken'

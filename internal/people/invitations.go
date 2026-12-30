@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/occupysaas/whisperwell/internal/access"
 	"github.com/occupysaas/whisperwell/internal/auth"
 	"github.com/occupysaas/whisperwell/internal/mail"
 	"github.com/occupysaas/whisperwell/internal/zulipapi"
@@ -212,7 +213,7 @@ func (s *Service) sendInvitations(c *zulipapi.Call) (any, error) {
 	var skipped [][]any
 	err = s.Auth.Change(ctx, c.User, func(tx pgx.Tx, u auth.User) error {
 		messages, skipped = nil, nil
-		if ok, err := mayInOrganization(ctx, tx, u, membersGroup); err != nil || !ok {
+		if ok, err := access.May(ctx, tx, u.ID, access.Invite); err != nil || !ok {
 			return cmpError(err, errNotAllowed)
 		}
 		if err := checkRole(u, *in.Role); err != nil {
@@ -337,8 +338,8 @@ func (s *Service) makeInvitationLink(c *zulipapi.Call) (any, error) {
 	ctx := c.Request.Context()
 	var token string
 	err = s.Auth.Change(ctx, c.User, func(tx pgx.Tx, u auth.User) error {
-		if !u.Administrator() { // W4 has the setting
-			return errNotAllowed
+		if ok, err := access.May(ctx, tx, u.ID, access.InviteSeveral); err != nil || !ok {
+			return cmpError(err, errNotAllowed)
 		}
 		if err := checkRole(u, *in.Role); err != nil {
 			return err
@@ -368,8 +369,7 @@ func (s *Service) makeInvitationLink(c *zulipapi.Call) (any, error) {
 
 // getInvitations lists what u can change: their own, and all for administrators.
 // Those for owners are only for owners. A link for several people is only for
-// someone who could give its role and all of its groups and channels, as when
-// copying it.
+// someone who could make the same one, as when copying it.
 func (s *Service) getInvitations(c *zulipapi.Call) (any, error) {
 	site := s.Auth.Origin(c.Request)
 	rows, err := s.DB.Query(c.Request.Context(), `SELECT invitation_id, several, coalesce(email::text, ''), role, invited_by, created_at, expires_at, notify,
@@ -469,6 +469,10 @@ func (s *Service) sendInvitationAgain(c *zulipapi.Call) (any, error) {
 		email, err := accessInvitation(ctx, tx, u, id, false)
 		if err != nil {
 			return err
+		}
+		// Revoking doesn't need the permission, but this makes a link that works.
+		if ok, err := access.May(ctx, tx, u.ID, access.Invite); err != nil || !ok {
+			return cmpError(err, errNotAllowed)
 		}
 		if s.Auth.Mail == nil {
 			return zulipapi.Fail("Email isn't set up.")
