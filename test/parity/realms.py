@@ -2,11 +2,14 @@
 # zulip.sh puts COUNT in front.
 import json
 import secrets
+import time
 
 from zerver.actions.create_realm import do_create_realm
 from zerver.actions.create_user import do_create_user
 from zerver.actions.users import do_deactivate_user
 from zerver.models import UserProfile
+from zerver.models.clients import get_client
+from zerver.tornado.django_api import get_user_events, request_event_queue, send_event_rollback_unsafe
 
 PEOPLE = [
     ("Ada Bello", "ada", UserProfile.ROLE_REALM_OWNER),
@@ -36,4 +39,23 @@ for _ in range(COUNT):  # noqa: F821
         if short == "dora":
             do_deactivate_user(user, acting_user=None)
     realms.append({"realm": name, "accounts": accounts})
+
+
+def wait_for_events(user):
+    """Waits until Zulip has handed out every event so far.
+
+    Welcome Bot writes to everyone, and the events of that come later, in order. Just
+    after a start that takes seconds, and a case would get them in its new queue.
+    """
+    queue = request_event_queue(user, get_client("internal"), False, False, False, None, event_types=["parity_mark"])
+    send_event_rollback_unsafe(user.realm, {"type": "parity_mark"}, [user.id])
+    until = time.monotonic() + 60
+    while not get_user_events(user, queue.queue_id, -1):
+        if time.monotonic() > until:
+            raise TimeoutError("Zulip didn't hand out its events in 60 seconds")
+        time.sleep(0.05)
+
+
+if realms:
+    wait_for_events(UserProfile.objects.get(id=realms[-1]["accounts"]["Ada"]["id"]))
 print(json.dumps(realms))
