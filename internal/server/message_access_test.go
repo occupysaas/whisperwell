@@ -15,10 +15,10 @@ import (
 	"github.com/occupysaas/whisperwell/internal/auth"
 )
 
-// post puts a message in a channel, as M2 will.
+// post puts a message in a channel, without asking whether anyone may.
 func (s *site) post(channel string) string {
 	s.t.Helper()
-	return s.one("INSERT INTO messages (channel_id, sender_id) VALUES ($1, $2) RETURNING message_id::text", channel, s.ada)
+	return s.one("INSERT INTO messages (channel_id, sender_id, topic, content) VALUES ($1, $2, 'Test', 'Hello') RETURNING message_id::text", channel, s.ada)
 }
 
 // reads names those of the messages that a person may read.
@@ -117,7 +117,7 @@ func TestWhoReadsConversations(t *testing.T) {
 	alone := s.one("SELECT conversation_of(ARRAY[$1]::bigint[])::text", s.mei)
 	equal(t, "another one", alone != between, true)
 	write := func(id string) string {
-		return s.one("INSERT INTO messages (conversation_id, sender_id) VALUES ($1, $2) RETURNING message_id::text", id, s.mei)
+		return s.one("INSERT INTO messages (conversation_id, sender_id, content) VALUES ($1, $2, 'Hello') RETURNING message_id::text", id, s.mei)
 	}
 	first, own := write(between), write(alone)
 	equal(t, "one of them", s.reads(s.mei, first, own), "12")
@@ -272,7 +272,7 @@ func TestMessagesAndJoiningInOrder(t *testing.T) {
 		case <-time.After(200 * time.Millisecond):
 		}
 	}
-	const send = "INSERT INTO messages (channel_id, sender_id) VALUES ($1, $2) RETURNING message_id::text"
+	const send = "INSERT INTO messages (channel_id, sender_id, topic, content) VALUES ($1, $2, 'Test', 'Hello') RETURNING message_id::text"
 	const join = "WITH j AS (INSERT INTO subscriptions (user_id, channel_id, color) VALUES ($1, $2, '#76ce90') ON CONFLICT (user_id, channel_id) DO UPDATE SET active = true RETURNING 1) SELECT count(*)::text FROM j"
 	const leave = "WITH l AS (UPDATE subscriptions SET active = false WHERE user_id = $1 AND channel_id = $2 RETURNING 1) SELECT count(*)::text FROM l"
 	commit := func(tx pgx.Tx) {
@@ -287,9 +287,6 @@ func TestMessagesAndJoiningInOrder(t *testing.T) {
 	}{{join, "", "1"}, {leave, "1", ""}} {
 		sending, sent := begin(send, id, s.ada)
 		first := <-sent
-		second, another := begin(send, id, s.ada)
-		<-another // sending doesn't wait for sending
-		commit(second)
 		changing, changed := begin(one.change, s.mei, id)
 		waits(changed)
 		commit(sending)

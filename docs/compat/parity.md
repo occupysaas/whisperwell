@@ -33,7 +33,7 @@ Everywhere:
 | Requests without a key, and with one that doesn't work | differs on purpose in 1 place | `test_decorators.py: TestValidateApiKey`, `test_decorators.py: RestAPITest` |
 | A session doesn't work for programs, and a key doesn't work for pages | same | `test_decorators.py: RestAPITest` |
 | Addresses and methods that don't exist | same | `test_decorators.py: RestAPITest` |
-| Values that are missing or have the wrong type | not yet: `send-message` | `test_message_send.py: MessagePOSTTest` |
+| Values that are missing or have the wrong type | same | `test_message_send.py: MessagePOSTTest` |
 
 Not asked:
 

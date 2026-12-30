@@ -10,6 +10,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"slices"
 	"strings"
 
@@ -35,7 +36,7 @@ var (
 // Name is the setting's name in the API and in the database.
 func (s setting) Name() string { return s.name }
 
-// The settings of a channel that this server looks at. M2 looks at the others.
+// The settings of a channel that Go looks at. The database looks at the others.
 var (
 	CanCreateTopic      = setting{name: "can_create_topic_group", everyone: true, usual: everyoneGroup}
 	CanDeleteAnyMessage = setting{name: "can_delete_any_message_group", everyone: true, usual: nobodyGroup}
@@ -114,18 +115,56 @@ func (p *Principals) UnmarshalJSON(data []byte) error {
 	return json.Unmarshal(data, &p.Addresses)
 }
 
+// ByAddress returns the number of the person or bot with an address that the caller
+// sees, or 0. It doesn't tell an address that they don't see from one that nobody has.
+func (s *Service) ByAddress(ctx context.Context, tx pgx.Tx, c *zulipapi.Call, address string) (id int64, err error) {
+	who := s.withEmail(c, strings.TrimSpace(savable(address)))
+	err = tx.QueryRow(ctx, "SELECT u.user_id FROM users u WHERE "+who.sql, who.args...).Scan(&id)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return 0, nil
+	}
+	return id, err
+}
+
+// savable is text that PostgreSQL can compare. No address has what is left out.
+func savable(text string) string { return strings.ReplaceAll(text, "\x00", "\uFFFF") }
+
+// PublicEmail returns what everyone sees as someone's address: their own if it's for
+// everyone, and else the one that stands in for it.
+func (s *Service) PublicEmail(c *zulipapi.Call, id int64, email string, everyone bool) string {
+	if everyone {
+		return email
+	}
+	return fmt.Sprintf("user%d@%s", id, s.domain(c))
+}
+
+// Picture is the picture of everyone, until U3 brings real ones. The address is ours,
+// so nobody else learns who uses the server.
+const Picture = "/avatar.png"
+
+// InvalidCharacter finds the first character that Zulip doesn't take in the name of a
+// channel or topic, counted from 1.
+func InvalidCharacter(text string) int {
+	position := 0
+	for _, r := range text {
+		position++
+		if r < 0x20 || r >= 0x7f && r < 0xa0 || r >= 0xfdd0 && r < 0xfdf0 || r&0xfffe == 0xfffe {
+			return position
+		}
+	}
+	return 0
+}
+
 // Find returns the numbers of active people and bots, each once.
 func (s *Service) Find(ctx context.Context, tx pgx.Tx, c *zulipapi.Call, p Principals) ([]int64, error) {
 	ids := slices.Clone(p.IDs)
 	for _, address := range p.Addresses {
-		who := s.withEmail(c, strings.TrimSpace(address))
-		var id int64
-		err := tx.QueryRow(ctx, "SELECT u.user_id FROM users u WHERE "+who.sql, who.args...).Scan(&id)
-		if errors.Is(err, pgx.ErrNoRows) {
-			return nil, errNobody
-		}
+		id, err := s.ByAddress(ctx, tx, c, address)
 		if err != nil {
 			return nil, err
+		}
+		if id == 0 {
+			return nil, errNobody
 		}
 		ids = append(ids, id)
 	}
