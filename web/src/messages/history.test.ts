@@ -91,6 +91,109 @@ it('keeps what arrives while an answer is on its way', async () => {
   expect(ids(h)).toEqual([...run(1, 120), 122])
 })
 
+it('takes nothing into another view', async () => {
+  const s = server(120)
+  const h = useHistory(s.load)
+  let go = () => {}
+  s.state.hold = new Promise((resolve) => (go = resolve))
+  const first = h.open('newest')
+  h.arrive(message(500), false)
+  h.reset()
+  s.state.hold = undefined
+  await h.open('newest')
+  go()
+  await first
+  expect(ids(h).at(-1)).toBe(120)
+})
+
+it('loses nothing that happens while it asks again', async () => {
+  const s = server(300)
+  const h = useHistory(s.load)
+  await h.open('newest')
+  let go = () => {}
+  s.state.hold = new Promise((resolve) => (go = resolve))
+  const asking = h.refresh(280)
+  h.arrive(message(301, { flags: [] }), false)
+  h.flag(new Set([290, 301]), 'starred', true)
+  await h.more('older') // waits until it's done
+  expect(s.state.asked).toHaveLength(2)
+  go()
+  await asking
+  expect(h.messages.value.filter((m) => m.flags.includes('starred')).map((m) => m.id)).toEqual([290, 301])
+  expect(ids(h)).toEqual(run(80, 301))
+})
+
+it('forgets what happened during a request that failed', async () => {
+  const s = server(150, 100)
+  const h = useHistory(s.load)
+  await h.open(20)
+  let go = () => {}
+  s.state.hold = new Promise((resolve) => (go = resolve))
+  s.state.fail = true
+  const asking = h.more('newer')
+  h.flag('all', 'read', true)
+  go()
+  await asking
+  s.state.hold = undefined
+  s.state.fail = false
+  h.retry()
+  await h.more('newer')
+  // The server is asked again, and knows better.
+  expect(h.messages.value.find((m) => m.id === 120)?.flags).toEqual([])
+})
+
+it('keeps a message unread that came after everything was read', async () => {
+  const s = server(10)
+  const h = useHistory(s.load)
+  let go = () => {}
+  s.state.hold = new Promise((resolve) => (go = resolve))
+  s.all.push(message(11, { flags: [] }))
+  const opening = h.open('newest')
+  h.flag('all', 'read', true)
+  h.arrive(message(11, { flags: [] }), false)
+  go()
+  await opening
+  expect(h.messages.value.at(-1)).toMatchObject({ id: 11, flags: [] })
+})
+
+it('says when asking again fails, but not in another view', async () => {
+  const s = server(300)
+  const h = useHistory(s.load)
+  await h.open('newest')
+  s.state.fail = true
+  await h.refresh(280)
+  expect(h.status.value).toBe('failed')
+
+  s.state.fail = false
+  await h.open('newest')
+  let go = () => {}
+  s.state.hold = new Promise((resolve) => (go = resolve))
+  const asking = h.refresh(280)
+  h.reset()
+  s.state.hold = undefined
+  await h.open(100)
+  s.state.fail = true
+  go()
+  await asking
+  expect([h.status.value, ids(h)[0]]).toEqual(['ready', 50])
+})
+
+it('never drops what someone reads when a message arrives', async () => {
+  const h = useHistory(server(1000).load)
+  await h.open('newest')
+  for (let i = 0; i < 4; i++) await h.more('older')
+  expect(h.messages.value).toHaveLength(most)
+  await h.open('newest', 200)
+  while (h.messages.value.length < most) await h.more('older')
+  h.newest.value = true
+  const first = ids(h)[0]!
+  h.arrive(message(1001), false, first + 5)
+  expect([ids(h)[0], h.newest.value]).toEqual([first, false])
+  h.newest.value = true
+  h.arrive(message(1001), false, first + 300)
+  expect([ids(h)[0], ids(h).at(-1)]).toEqual([first + 1, 1001])
+})
+
 it('forgets the answer for a view that was left', async () => {
   const s = server(300)
   const h = useHistory(s.load)

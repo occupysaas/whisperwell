@@ -160,7 +160,7 @@
   "language.label": "Dil",
   "messages.below": "Aşağıdaki yeni mesajlar: {n}",
   "messages.empty": "Burada henüz mesaj yok",
-  "messages.missing": "Bu konuşma mevcut değil veya siz açamıyorsunuz",
+  "messages.missing": "Bu konuşma mevcut değil veya bu konuşmayı açamıyorsunuz",
   "messages.more": "Daha fazla yükle",
   "messages.new": "Yeni mesajlar",
   "messages.noTopic": "Genel sohbet",

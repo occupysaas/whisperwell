@@ -151,6 +151,15 @@ test('catches up after a break', async ({ page, context }) => {
   await expect(page.getByText('No connection. Trying again…')).toBeHidden()
 })
 
+test('says that the connection is back, also when nothing happened', async ({ page, context }) => {
+  await readAll()
+  await read(page, plan())
+  await context.setOffline(true)
+  await expect(page.getByText('No connection. Trying again…')).toBeVisible({ timeout: 15_000 })
+  await context.setOffline(false)
+  await expect(page.getByText('No connection. Trying again…')).toBeHidden()
+})
+
 test('starts again when its event queue is gone', async ({ page }) => {
   await readAll()
   let queue = ''
@@ -171,6 +180,14 @@ test('starts again when its event queue is gone', async ({ page }) => {
   await expect(row(page, later)).toBeInViewport()
 })
 
+test('reads the first message of an empty topic', async ({ page }) => {
+  await open(page, `/channel/${channel}?topic=Fresh`)
+  await expect(page.getByText('No messages here yet')).toBeVisible()
+  const first = await send('Hello', 'Fresh')
+  await expect(row(page, first)).toBeInViewport()
+  await expect.poll(() => unread('Fresh')).toEqual([])
+})
+
 test('a channel shows its topics, and opens from the side and by old links', async ({ page }) => {
   await readAll()
   const other = await send('Something else', 'Lunch / dinner?')
@@ -181,6 +198,13 @@ test('a channel shows its topics, and opens from the side and by old links', asy
   await page.getByRole('heading', { name: 'Lunch / dinner?' }).getByRole('link').click()
   await expect(page.getByRole('heading', { level: 1, name: 'Lunch / dinner?' })).toBeFocused()
   expect(await shown(page)).toEqual([other])
+
+  // A link to a message in its topic doesn't keep what the channel had.
+  await page.goBack()
+  await expect(row(page, ids.at(-1)!)).toBeAttached()
+  await row(page, other).getByRole('link').click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Lunch / dinner?' })).toBeVisible()
+  await expect.poll(() => shown(page)).toEqual([other])
 
   await page.goto(`/#narrow/channel/${channel}-x/topic/Plan/near/${ids[300]}`)
   await expect(row(page, ids[300]!)).toBeInViewport()

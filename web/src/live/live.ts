@@ -75,7 +75,7 @@ export const useLiveStore = defineStore('live', () => {
         const answer = await zulip('post', '/register', { signal, values: { event_types: kinds, apply_markdown: true, client_gravatar: false, include_subscribers: 'false', client_capabilities: { empty_topic_name: true } as object as Record<string, never> } })
         return { queue: answer.queue_id!, last: answer.last_event_id!, state: answer as unknown as State }
       },
-      events: async (queue, last, signal) => (await zulip('get', '/events', { signal, values: { queue_id: queue, last_event_id: last } })).events as LiveEvent[],
+      events: async (queue, last, wait, signal) => (await zulip('get', '/events', { signal, values: { queue_id: queue, last_event_id: last, dont_block: !wait } })).events as LiveEvent[],
     }, {
       started: start,
       event: apply,

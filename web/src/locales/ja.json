@@ -163,7 +163,7 @@
   "messages.missing": "この会話は存在しないか、開くことができません",
   "messages.more": "さらに読み込む",
   "messages.new": "新着メッセージ",
-  "messages.noTopic": "全般チャット",
+  "messages.noTopic": "一般チャット",
   "messages.offline": "接続がありません。再試行しています…",
   "messages.start": "これより古いメッセージはありません。",
   "messages.title": "メッセージ",

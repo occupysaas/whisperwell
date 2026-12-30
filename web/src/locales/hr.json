@@ -164,7 +164,7 @@
   "messages.more": "Učitaj još",
   "messages.new": "Nove poruke",
   "messages.noTopic": "Opći razgovor",
-  "messages.offline": "Nema veze. Pokušavamo ponovno…",
+  "messages.offline": "Povezivanje nije uspjelo. Pokušavamo ponovno…",
   "messages.start": "Nema starijih poruka.",
   "messages.title": "Poruke",
   "messages.toNewest": "Idi na najnoviju poruku",

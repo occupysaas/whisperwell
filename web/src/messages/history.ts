@@ -25,15 +25,29 @@ export function useHistory(load: Load) {
   /** Whether nothing is older or newer than what is here. */
   const oldest = ref(false)
   const newest = ref(false)
-  const busy = ref<'older' | 'newer'>()
+  const busy = ref<'older' | 'newer' | 'all'>()
   /** Loading more failed. It is tried again when someone asks. */
   const stuck = ref(false)
   /** Where the line above the first unread message is. */
   const firstUnread = ref<number>()
-  // What arrives while an answer is on its way may not be in it.
-  let arrived: Message[] = []
+  // What happens while an answer is on its way may not be in it, and is done again.
+  // Each request has its own list, as what came before it is in its answer.
+  interface Meanwhile { arrived: Message[]; changes: ((m: Message) => Message)[] }
+  const asking = new Set<Meanwhile>()
   let latest = 0
 
+  async function ask(question: Question) {
+    const meanwhile: Meanwhile = { arrived: [], changes: [] }
+    asking.add(meanwhile)
+    try {
+      const page = await load(question)
+      // What arrived has had only the changes after it.
+      const known = new Map(meanwhile.arrived.map((m) => [m.id, m]))
+      return { ...page, messages: page.messages.map((m) => known.get(m.id) ?? meanwhile.changes.reduce((now, change) => change(now), m)), arrived: meanwhile.arrived }
+    } finally {
+      asking.delete(meanwhile)
+    }
+  }
   function add(more: Message[], end: 'older' | 'newer') {
     const known = new Set(messages.value.map((m) => m.id))
     const all = [...messages.value, ...more.filter((m) => !known.has(m.id))].sort((a, b) => a.id - b.id)
@@ -42,10 +56,24 @@ export function useHistory(load: Load) {
     if (extra > 0 && end === 'newer') oldest.value = false
     messages.value = extra <= 0 ? all : end === 'older' ? all.slice(0, most) : all.slice(extra)
   }
-  function takeArrived() {
+  function catchUp(arrived: Message[]) {
     const last = messages.value.at(-1)?.id ?? 0
     if (newest.value) add(arrived.filter((m) => m.id > last), 'newer')
-    arrived = []
+  }
+  function show(page: Page) {
+    messages.value = page.messages
+    oldest.value = page.oldest
+    newest.value = page.newest
+  }
+
+  /** Forgets everything, for another view. */
+  function reset() {
+    latest++
+    messages.value = []
+    status.value = 'loading'
+    busy.value = undefined
+    stuck.value = false
+    firstUnread.value = undefined
   }
 
   /** Opens at a message, the first unread one or the newest. Says where that is. */
@@ -55,13 +83,11 @@ export function useHistory(load: Load) {
     stuck.value = false
     status.value = 'loading'
     try {
-      const page = await load({ anchor, before: around, after: around })
+      const page = await ask({ anchor, before: around, after: around })
       if (mine !== latest) return
-      messages.value = page.messages
-      oldest.value = page.oldest
-      newest.value = page.newest
+      show(page)
       firstUnread.value = page.messages.find((m) => m.id >= page.anchor && !isRead(m))?.id
-      takeArrived()
+      catchUp(page.arrived)
       status.value = 'ready'
       return page.anchor
     } catch {
@@ -72,13 +98,18 @@ export function useHistory(load: Load) {
   /** Asks again for what is here, after a break in which anything can have happened. */
   async function refresh(anchor: number) {
     const mine = ++latest
-    busy.value = undefined
-    const page = await load({ anchor, before: most / 2, after: most / 2 - 1 })
-    if (mine !== latest) return
-    messages.value = page.messages
-    oldest.value = page.oldest
-    newest.value = page.newest
-    takeArrived()
+    busy.value = 'all'
+    try {
+      const page = await ask({ anchor, before: most / 2, after: most / 2 - 1 })
+      if (mine !== latest) return
+      show(page)
+      catchUp(page.arrived)
+      busy.value = undefined
+    } catch {
+      if (mine !== latest) return
+      reset()
+      status.value = 'failed'
+    }
   }
 
   async function more(end: 'older' | 'newer') {
@@ -87,12 +118,12 @@ export function useHistory(load: Load) {
     const mine = latest
     busy.value = end
     try {
-      const page = await load({ anchor: edge.id, before: end === 'older' ? step : 0, after: end === 'older' ? 0 : step, without: true })
+      const page = await ask({ anchor: edge.id, before: end === 'older' ? step : 0, after: end === 'older' ? 0 : step, without: true })
       if (mine !== latest) return
       if (end === 'older') oldest.value = page.oldest
       else newest.value = page.newest
       add(page.messages, end)
-      if (end === 'newer') takeArrived()
+      catchUp(page.arrived)
     } catch {
       if (mine === latest) stuck.value = true
     } finally {
@@ -103,10 +134,15 @@ export function useHistory(load: Load) {
     stuck.value = false
   }
 
-  /** A message that was just sent. `away` is whether nobody is looking. */
-  function arrive(message: Message, away: boolean) {
-    if (status.value === 'loading' || busy.value === 'newer') arrived.push(message)
+  /**
+   * A message that was just sent. `away` is whether nobody is looking, and `place` the
+   * message at the top of the screen.
+   */
+  function arrive(message: Message, away: boolean, place?: number) {
+    for (const meanwhile of asking) meanwhile.arrived.push(message)
     if (status.value !== 'ready' || !newest.value) return
+    // Full, and someone reads where messages would be dropped. It loads later.
+    if (messages.value.length >= most && place !== undefined && messages.value[step]!.id > place) return void (newest.value = false)
     const allRead = messages.value.every(isRead)
     add([message], 'newer')
     if (away && allRead && !isRead(message)) firstUnread.value = message.id
@@ -115,9 +151,12 @@ export function useHistory(load: Load) {
   function flag(ids: Set<number> | 'all', name: string, on: boolean) {
     const change = (m: Message) => (ids === 'all' || ids.has(m.id)) && m.flags.includes(name) !== on
       ? { ...m, flags: on ? [...m.flags, name] : m.flags.filter((f) => f !== name) } : m
-    arrived = arrived.map(change)
+    for (const meanwhile of asking) {
+      meanwhile.changes.push(change)
+      meanwhile.arrived = meanwhile.arrived.map(change)
+    }
     if (messages.value.some((m) => change(m) !== m)) messages.value = messages.value.map(change)
   }
 
-  return { messages, status, oldest, newest, busy, stuck, firstUnread, empty: computed(() => status.value === 'ready' && !messages.value.length), open, refresh, more, retry, arrive, flag }
+  return { messages, status, oldest, newest, busy, stuck, firstUnread, empty: computed(() => status.value === 'ready' && !messages.value.length), reset, open, refresh, more, retry, arrive, flag }
 }

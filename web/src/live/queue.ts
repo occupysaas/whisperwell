@@ -9,8 +9,8 @@ export interface LiveEvent { id: number; type: string; [field: string]: unknown 
 export interface Server<State> {
   /** Starts a queue. Its state is everything until the queue's first event. */
   register: (signal: AbortSignal) => Promise<{ queue: string; last: number; state: State }>
-  /** Waits for events after `last`. */
-  events: (queue: string, last: number, signal: AbortSignal) => Promise<LiveEvent[]>
+  /** Waits for events after `last`, or answers at once. */
+  events: (queue: string, last: number, wait: boolean, signal: AbortSignal) => Promise<LiveEvent[]>
 }
 export interface Listener<State> {
   started: (state: State) => void
@@ -33,7 +33,11 @@ export async function follow<State>(server: Server<State>, listener: Listener<St
   let failures = 0
   while (!stop.aborted) {
     // A computer that slept can leave a connection that never answers.
-    const signal = AbortSignal.any([stop, AbortSignal.timeout(patience)])
+    // Neither does one whose network went away.
+    const lost = new AbortController()
+    const lose = () => lost.abort()
+    addEventListener('offline', lose)
+    const signal = AbortSignal.any([stop, lost.signal, AbortSignal.timeout(patience)])
     try {
       if (queue === undefined) {
         const begun = await server.register(signal)
@@ -43,7 +47,7 @@ export async function follow<State>(server: Server<State>, listener: Listener<St
         if (failures > 1) listener.connected(true)
         listener.started(begun.state)
       } else {
-        const events = await server.events(queue, last, signal)
+        const events = await server.events(queue, last, !failures, signal) // after a failure, first see whether it works
         if (stop.aborted) return
         for (const event of events) {
           if (event.id <= last) continue
@@ -68,6 +72,8 @@ export async function follow<State>(server: Server<State>, listener: Listener<St
       }
       if (failures > 1) listener.connected(false) // one failure is nothing
       await wait(pause(failures), stop)
+    } finally {
+      removeEventListener('offline', lose)
     }
   }
 }

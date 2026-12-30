@@ -5,6 +5,7 @@ export function useReading(send = (messages: number[]) => zulip('post', '/messag
   let waiting = new Set<number>()
   let timer: ReturnType<typeof setTimeout> | undefined
   let sending = false
+  let stopped = false
 
   function plan(time: number) {
     timer ??= setTimeout(flush, time)
@@ -24,11 +25,18 @@ export function useReading(send = (messages: number[]) => zulip('post', '/messag
       waiting = new Set([...now, ...waiting])
     }
     sending = false
-    if (waiting.size) plan(failed ? 10_000 : 1000)
+    if (waiting.size && !stopped) plan(failed ? 10_000 : 1000)
   }
   function read(ids: number[]) {
     ids.forEach((id) => waiting.add(id))
     if (waiting.size) plan(1000)
   }
-  return { read, flush }
+  /** Sends the rest once. Later someone else may be signed in. */
+  function stop() {
+    stopped = true
+    clearTimeout(timer)
+    if (waiting.size) send([...waiting]).catch(() => {})
+    waiting = new Set()
+  }
+  return { read, flush, stop }
 }

@@ -16,7 +16,7 @@ test.describe('signed out', () => {
     await page.getByRole('button', { name: 'Sign in' }).click()
     await expect(page).toHaveURL('/')
     await expect(page.getByText('Choose a channel to read its messages.')).toBeVisible()
-    await expect(page.getByRole('navigation').getByText('No channels yet')).toBeVisible()
+    await expect(page.getByRole('navigation').getByRole('link', { name: 'general' })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Your account' })).toContainText('Ada Bello')
 
     // Only this session ends: the other tests share the one of the setup.

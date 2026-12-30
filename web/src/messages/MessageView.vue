@@ -75,6 +75,8 @@ function fill() {
 }
 watch(messages, settle, { flush: 'post' })
 watch(busy, (now) => !now && fill(), { flush: 'post' })
+// The first message of an empty conversation.
+watch(empty, (now, before) => before && !now && status.value === 'ready' && go(), { flush: 'post' })
 
 async function open(anchor: number | 'first_unread' | 'newest') {
   forget()
@@ -90,6 +92,8 @@ async function open(anchor: number | 'first_unread' | 'newest') {
 async function start() {
   const now = view.value
   const mine = key.value
+  history.reset()
+  missing.value = false
   if (!now) return void (missing.value = true)
   if (now.kind === 'channel' && !live.channels.has(now.channel)) {
     missing.value = true
@@ -106,9 +110,9 @@ async function start() {
   }
   await open(at.value!.near ?? 'first_unread')
 }
-watch([key, () => at.value?.near, () => live.ready], ([, near, ready], [, , was]) => {
+watch([key, () => at.value?.near, () => live.ready], ([now, near, ready], [before, , was]) => {
   if (!ready) return
-  if (was && near !== undefined && messages.value.some((m) => m.id === near && belongs(m, view.value!, live.me))) return void go(near)
+  if (was && now === before && near !== undefined && messages.value.some((m) => m.id === near && belongs(m, view.value!, live.me))) return void go(near)
   void start()
 }, { immediate: true })
 watch(key, async () => {
@@ -120,7 +124,7 @@ live.listen({
   event(event) {
     if (event.type === 'message') {
       const message = { ...(event.message as Message), flags: event.flags as string[] }
-      if (view.value && belongs(message, view.value, live.me)) history.arrive(message, !looking())
+      if (view.value && belongs(message, view.value, live.me)) history.arrive(message, !looking(), seen.value?.first)
     } else if (event.type === 'update_message_flags') {
       history.flag(event.all ? 'all' : new Set(event.messages as number[]), event.flag as string, event.op === 'add')
     }
@@ -128,7 +132,7 @@ live.listen({
   restarted() {
     const id = place()
     if (id === undefined || status.value !== 'ready') return void start()
-    history.refresh(id).catch(() => start())
+    void history.refresh(id)
   },
 })
 
@@ -143,7 +147,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   removeEventListener('focus', back)
   document.removeEventListener('visibilitychange', hidden)
-  void reading.flush()
+  reading.stop()
 })
 
 const names = (ids: number[]) => new Intl.ListFormat(locale.value).format(ids.map((id) => live.people.get(id) || t('messages.unknown')))

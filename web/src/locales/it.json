@@ -161,7 +161,7 @@
   "messages.below": "Nuovi messaggi più in basso: {n}",
   "messages.empty": "Ancora nessun messaggio qui",
   "messages.missing": "Questa conversazione non esiste o non è possibile aprirla",
-  "messages.more": "Carica altri",
+  "messages.more": "Carica altri messaggi",
   "messages.new": "Nuovi messaggi",
   "messages.noTopic": "Chat generale",
   "messages.offline": "Nessuna connessione. Nuovo tentativo in corso…",
