@@ -124,7 +124,7 @@ func TestZulipAddresses(t *testing.T) {
 	c.want(400, "GET", "/api/v1/messages", "")
 	c.header.Set("Authorization", "Basic !")
 	c.want(401, "GET", "/api/v1/messages", "")
-	c = s.withToken("ada@example.com", "whisperwell_wrong")
+	c = s.withToken("ada@example.com", "whisperwell_WRONGKEYWRONGKEYWRONGKEYWRONGKEYWRONGKEYWRONGKEYWXYZ")
 	equal(t, "wrong key", c.want(401, "GET", "/api/v1/messages", "").at("msg"), "Invalid API key")
 }
 
@@ -146,7 +146,7 @@ func TestZulipOtherSites(t *testing.T) {
 func TestZulipKeyLimit(t *testing.T) {
 	t.Parallel()
 	s := newSite(t)
-	c := s.withToken("ada@example.com", "whisperwell_wrong")
+	c := s.withToken("ada@example.com", "whisperwell_WRONGKEYWRONGKEYWRONGKEYWRONGKEYWRONGKEYWRONGKEYWXYZ")
 	for range 1000 {
 		status, err := func() (int, error) {
 			req, err := http.NewRequestWithContext(t.Context(), "GET", s.url+"/api/v1/messages", nil)

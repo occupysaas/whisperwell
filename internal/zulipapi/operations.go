@@ -11,6 +11,7 @@ package zulipapi
 import (
 	_ "embed"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/url"
@@ -286,6 +287,9 @@ func (a *API) user(c *Call, isJSON bool) (auth.User, error) {
 		return auth.User{}, unauthorized("Basic", "Invalid authorization header for basic auth")
 	}
 	user, ok, err := a.Auth.KeyUser(c.Writer, c.Request)
+	if errors.Is(err, auth.ErrKeyForm) {
+		err = unauthorized("Basic", "Malformed API key")
+	}
 	if err == nil && !ok {
 		err = unauthorized("Basic", "Invalid API key")
 	}

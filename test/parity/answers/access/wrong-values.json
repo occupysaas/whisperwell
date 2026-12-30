@@ -1,0 +1,104 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "to": "[{{Noam}}]",
+        "type": "direct"
+      },
+      "status": 400,
+      "body": {
+        "code": "REQUEST_VARIABLE_MISSING",
+        "msg": "Missing 'content' argument",
+        "result": "error",
+        "var_name": "content"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": "Hello",
+        "to": "[{{Noam}}]",
+        "type": "letter"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid type",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "num_after": "0",
+        "num_before": "many"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "num_before is not valid JSON",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "num_after": "0",
+        "num_before": "true"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "num_before is not an integer",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "num_after": "0",
+        "num_before": "1.0"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "num_before is not an integer",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "{}",
+        "num_after": "0",
+        "num_before": "1"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "narrow is not a list",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "apply_markdown": "yes",
+        "num_after": "0",
+        "num_before": "1"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "apply_markdown is not valid JSON",
+        "result": "error"
+      }
+    }
+  ]
+}

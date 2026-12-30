@@ -1,0 +1,66 @@
+{
+  "steps": [
+    {
+      "request": "GET /api/v1/nothing as Mei",
+      "status": 404,
+      "body": "a page"
+    },
+    {
+      "request": "GET /json/nothing as Mei",
+      "status": 404,
+      "body": "a page"
+    },
+    {
+      "request": "GET /api/v1/messages/x as Mei",
+      "status": 404,
+      "body": "a page"
+    },
+    {
+      "request": "GET /api/v2/messages as Mei",
+      "status": 404,
+      "body": "a page"
+    },
+    {
+      "request": "PUT /api/v1/messages as Mei",
+      "status": 405,
+      "headers": {
+        "Allow": "GET, HEAD, POST",
+        "Content-Type": "not JSON, although the body is"
+      },
+      "body": {
+        "allowed_methods": [
+          "GET",
+          "HEAD",
+          "POST"
+        ],
+        "msg": "Method Not Allowed",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PUT /api/v1/messages without signing in",
+      "status": 405,
+      "headers": {
+        "Allow": "GET, HEAD, POST",
+        "Content-Type": "not JSON, although the body is"
+      },
+      "body": {
+        "allowed_methods": [
+          "GET",
+          "HEAD",
+          "POST"
+        ],
+        "msg": "Method Not Allowed",
+        "result": "error"
+      }
+    },
+    {
+      "request": "OPTIONS /api/v1/messages without signing in",
+      "status": 204,
+      "headers": {
+        "Allow": "GET, HEAD, POST"
+      },
+      "body": null
+    }
+  ]
+}
