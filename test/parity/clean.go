@@ -127,6 +127,13 @@ var identifiers = map[string]string{
 	"can_send_message_group":                 "group",
 	"can_subscribe_group":                    "group",
 
+	"stream_ids[]":            "channel",
+	"default_streams[]":       "channel",
+	"realm_default_streams[]": "channel",
+	"user_ids[]":              "person",
+	"channel_folder.id":       "folder",
+	"events[].order[]":        "folder",
+
 	"invites[].id":       "invitation",
 	"invited_by_user_id": "person",
 }
@@ -159,11 +166,13 @@ var times = map[string]when{
 	"date_joined":       before,
 	"date_created":      during,
 	// The first channel is older than the case.
-	"stream.date_created":          recent,
-	"streams[].date_created":       recent,
-	"subscriptions[].date_created": recent,
-	"invited":                      during,
-	"expiry_date":                  later,
+	"stream.date_created":             recent,
+	"streams[].date_created":          recent,
+	"subscriptions[].date_created":    recent,
+	"unsubscribed[].date_created":     recent,
+	"never_subscribed[].date_created": recent,
+	"invited":                         during,
+	"expiry_date":                     later,
 }
 
 // secrets have to have one of these forms.
@@ -176,7 +185,7 @@ var secrets = map[string]*regexp.Regexp{
 }
 
 // sets are lists whose order means nothing.
-var sets = []string{"allowed_methods", "members", "subgroups", "direct_members", "direct_subgroups", "direct_subgroup_ids", "supergroup_ids", "errors", "invites", "subscribers", "subscribed_channel_ids", "removed", "not_removed"}
+var sets = []string{"allowed_methods", "members", "subgroups", "direct_members", "direct_subgroups", "direct_subgroup_ids", "supergroup_ids", "errors", "invites", "subscribers", "subscribed_channel_ids", "removed", "not_removed", "user_ids", "stream_ids", "default_streams", "realm_default_streams"}
 
 // ours are fields that only Whisperwell has.
 var ours = []string{"whisperwell_version"}
@@ -231,6 +240,12 @@ func (c cleaner) value(at string, value any) (any, error) {
 			place := name
 			if at != "" {
 				place = at + "." + name
+			}
+			if property, ok := value["property"].(string); ok && name == "value" && (strings.HasPrefix(property, "can_") || property == "folder_id") {
+				place = at + "." + property // the value of an event is what the property is
+			}
+			if place == "events[].channel_folder" && !moved(value[name]) {
+				value[name].(map[string]any)["order"] = "as it was made"
 			}
 			clean, err := c.value(place, value[name])
 			if err != nil {

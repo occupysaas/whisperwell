@@ -77,6 +77,7 @@ Each server has one connection that listens (`LISTEN`), and it also reads the lo
 **How long:**
 
 - A queue ends after 10 minutes without a request, or what was asked for: up to 7 days, and 12 hours for `mobile`. Servers write once a minute, together, which queues were used or have a request waiting. A queue ends two minutes later than promised, so it never ends too early because of that.
+- Turning off an account ends its queues.
 - A person has at most 200 queues. If there are more, those that were unused for the longest time end.
 - An event stays while a queue needs it, and at least for 15 minutes. `register` may take one minute, so it can't lose an event to the clean-up.
 - After 7 days, or if there are more than 5 million, the oldest go in any case. A queue that needed one of them has ended: the program gets `BAD_EVENT_QUEUE_ID` and registers again, as after a long break. So a program that never confirms anything can't fill the disk. A new queue whose events are gone already has ended in the same way.
@@ -124,6 +125,49 @@ State is asked for by type (`fetch_event_types`, or else `event_types`). `docs/c
 | Queues | `heartbeat`, `restart` |
 
 A channel appears and disappears for people when they're let in or taken out, become a guest, or when it turns private. Zulip has one place in its code for each of these. Here one function compares which channels someone knows before and after a change, and makes the events from the difference. A test does random changes and checks that the state of a program that only listens is the same as that of a new one.
+
+### Channels, in detail
+
+To *know* a channel is to see its name and settings, as `channels_for` in the database says. It can change through the channel, its settings, who is in it, a role, an account, and who is in which group.
+
+**Comparing.** The state before a change is needed at its end. Three ways:
+
+| Way | For | Against |
+|---|---|---|
+| 1. A table of everyone and every channel that they know | The old state is always there | Millions of rows, and one more truth that can be wrong |
+| 2. Whoever changes something says before it what it is about | Simple | Can be forgotten |
+| **3. Triggers note it right before each row changes, and only the first note counts** | Nobody can forget it, and it only looks at what is concerned | Rows changed one by one cost more |
+
+**3.** A trigger for a row runs before that row changes. If another row of the same statement has changed something about a person and a channel already, its trigger has noted that before. So the first note is always the state before the transaction. Triggers are on channels, on who is in them, on roles and accounts, and on groups. For a group, only private channels count whose settings lead to it, and most groups have none. Whoever adds or removes many people notes them all at once first, which is only faster.
+
+A trigger at the commit compares the notes with the state then, and saves the events. What is undone in the same transaction makes none. All these changes run one at a time, under the lock on the administration. The triggers take it if the caller hasn't, and refuse a transaction that isn't `READ COMMITTED`.
+
+A setting that names people shows only those whose account is on. So turning an account off or on also sends `stream` update for such settings.
+
+With 5,000 people, 1,000 channels and a busy computer, a change of one channel or of who is in it takes up to 0.1 seconds, turning off an account 1.2, and putting everyone into a channel 3.8 instead of 2.0.
+
+**Order at the commit**, for each person: `stream` create, `subscription` add, `peer_add`, updates, `peer_remove`, `subscription` remove, `stream` delete. So a program always knows a channel before it hears of anything in it.
+
+| Change | Who | Event |
+|---|---|---|
+| Now knows the channel | They | `stream` create, and `peer_add` with all who were in it before |
+| Doesn't know it any more | They | `stream` delete, with its number only |
+| Is in it, or isn't any more | They | `subscription` add or remove |
+| The same | All others who know it | `peer_add` or `peer_remove` |
+| Name, description, privacy, folder, settings and so on | All who know it and did before | `stream` update, one for each. A new group that may send also changes the two old fields for that |
+| Archived, or back | All who know it | `stream` update for programs that know archived channels. The others hear nothing about it while it's archived. They get delete, or create, `peer_add` and, for those in it, `subscription` add: they forgot all of that |
+| Default channels | All but guests | `default_streams` with the new list |
+| Becomes a guest, or isn't one any more | They | `default_streams`, empty for guests |
+| Own settings, such as muted | They | `subscription` update. Muting also sends the old `in_home_view` |
+| Folders | Everyone | `channel_folder` add, update, reorder |
+
+**Who gets it is asked twice**, as for messages. Each event saves who knew the channel when it happened: for a private channel a list, and for a public one "everyone but these", with the guests of that moment. Whoever was away, lost the channel and is back doesn't hear who came and went in between. They get a `create` and everyone who is in it now. When an event is sent, they must still know the channel. Only `delete` and `remove` are always sent.
+
+**The name of a channel that somebody left** is saved with `remove`, as it was then. They may not see a later one.
+
+**What is read when it's sent:** the newest values. Once for everyone, but for each person alone what depends on them: their own settings of a channel, and the first message that they may read.
+
+**State:** `subscriptions`, `unsubscribed` and `never_subscribed`, `streams`, `channel_folders` and `realm_default_streams`. `include_subscribers` works, and `partial` gives everyone, as in `get-subscriptions`. Marking messages as read when somebody leaves is for M5.
 
 ## Load
 
@@ -174,4 +218,4 @@ A channel appears and disappears for people when they're let in or taken out, be
 
 ## Review
 
-Codex reviewed it twice. In the first version it found 16 problems. 14 changed the design, most of all the numbers, `register`, content and access. Two are answered here instead: numbers of another queue (above, at the numbers), and queues made by `GET /events`, which Zulip doesn't document. In the second it found five smaller ones, and all are changed.
+Codex reviewed it twice. In the first version it found 16 problems. 14 changed the design, most of all the numbers, `register`, content and access. Two are answered here instead: numbers of another queue (above, at the numbers), and queues made by `GET /events`, which Zulip doesn't document. In the second it found five smaller ones, and all are changed. In the details for channels it found six, among them two ways to see something of a private channel, and all are changed. Of the code for channels it found six problems. Five are changed. The sixth isn't one: Zulip sends `null` for unset settings when somebody joins, also to older programs.

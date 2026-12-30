@@ -43,17 +43,22 @@ func (s *Service) folders(c *zulipapi.Call) (any, error) {
 	if err := c.Read(&in); err != nil {
 		return nil, err
 	}
-	rows, err := s.DB.Query(c.Request.Context(), `SELECT folder_id, name, description, place, creator_id, extract(epoch FROM created_at)::bigint, archived
-		FROM channel_folders WHERE $1 OR NOT archived ORDER BY place, folder_id`, in.Archived)
+	all, err := foldersIn(c.Request.Context(), s.DB, in.Archived, nil)
+	return map[string]any{"channel_folders": all}, err
+}
+
+// foldersIn reads all folders in their order, or only one.
+func foldersIn(ctx context.Context, db querier, archived bool, only *int64) ([]folder, error) {
+	rows, err := db.Query(ctx, `SELECT folder_id, name, description, place, creator_id, extract(epoch FROM created_at)::bigint, archived
+		FROM channel_folders WHERE ($1 OR NOT archived) AND ($2::bigint IS NULL OR folder_id = $2) ORDER BY place, folder_id`, archived, only)
 	if err != nil {
 		return nil, err
 	}
-	all, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (f folder, err error) {
+	return pgx.CollectRows(rows, func(row pgx.CollectableRow) (f folder, err error) {
 		err = row.Scan(&f.ID, &f.Name, &f.Description, &f.Order, &f.CreatorID, &f.DateCreated, &f.Archived)
 		f.RenderedDescription = rendered(f.Description)
 		return f, err
 	})
-	return map[string]any{"channel_folders": all}, err
 }
 
 // changeFolders runs a change that only administrators may make.

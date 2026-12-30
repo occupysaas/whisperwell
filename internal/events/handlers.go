@@ -9,6 +9,7 @@
 package events
 
 import (
+	"cmp"
 	"context"
 	"crypto/rand"
 	"encoding/json"
@@ -91,22 +92,22 @@ func (s *Service) register(c *zulipapi.Call) (any, error) {
 		Narrow       [][]string      `json:"narrow"`
 		Life         lifetime        `json:"idle_queue_timeout"`
 		Capabilities map[string]bool `json:"client_capabilities"`
-		Subscribers  *string         `json:"include_subscribers"`
+		Subscribers  string          `json:"include_subscribers"`
 		Slim         *bool           `json:"slim_presence"`
 		Presence     *int64          `json:"presence_history_limit_days"`
 	}{Life: lifetime(usualLife)}
 	if err := c.Read(&in); err != nil {
 		return nil, err
 	}
-	for name, sent := range map[string]bool{"include_subscribers": in.Subscribers != nil, "slim_presence": in.Slim != nil, "presence_history_limit_days": in.Presence != nil} {
+	for name, sent := range map[string]bool{"slim_presence": in.Slim != nil, "presence_history_limit_days": in.Presence != nil} {
 		if sent {
-			c.Ignore(name) // the next part of M4, and U3
+			c.Ignore(name) // U3
 		}
 	}
 	if in.Public && guest(c.User.Role) {
 		return nil, zulipapi.Fail("User not authorized for this query")
 	}
-	o := options{Public: in.Public, Markdown: in.Markdown, Gravatar: in.Gravatar == nil || *in.Gravatar, EmptyTopic: in.Capabilities["empty_topic_name"], Client: c.Client()}
+	o := options{Public: in.Public, Markdown: in.Markdown, Gravatar: in.Gravatar == nil || *in.Gravatar, EmptyTopic: in.Capabilities["empty_topic_name"], Archived: in.Capabilities["archived_channels"], Client: c.Client()}
 	if in.Types != nil {
 		o.Types = append([]string{}, *in.Types...)
 	}
@@ -126,6 +127,8 @@ func (s *Service) register(c *zulipapi.Call) (any, error) {
 	if in.Fetch != nil {
 		fetch = in.Fetch
 	}
+	// "partial" lets a server leave out people in large channels. This one doesn't.
+	wishes := Wishes{Archived: o.Archived, Subscribers: in.Subscribers == "true" || in.Subscribers == "partial", Unset: in.Capabilities["notification_settings_null"]}
 	name := newName()
 	life := time.Duration(in.Life)
 	state := zulipapi.Versions()
@@ -145,7 +148,7 @@ func (s *Service) register(c *zulipapi.Call) (any, error) {
 		state["last_event_id"] = place * steps
 		for _, kind := range slices.Sorted(maps.Keys(s.states)) {
 			if fetch == nil || slices.Contains(*fetch, kind) {
-				if err := s.states[kind](ctx, tx, c, state); err != nil {
+				if err := s.states[kind](ctx, tx, c, wishes, state); err != nil {
 					return err
 				}
 			}
@@ -202,6 +205,7 @@ func (s *Service) find(c *zulipapi.Call, db sender, name string) (q *queue, unti
 	case !known || q.place < removed:
 		return nil, nil, 0, badQueue(name)
 	}
+	q.guest = guest(now.Role)
 	q.wide = (q.Public || len(q.Narrow) > 0) && !guest(now.Role)
 	return q, now.Until, last, nil
 }
@@ -259,7 +263,7 @@ func (s *Service) get(c *zulipapi.Call) (any, error) {
 				return nil, err
 			}
 			if len(events) > 0 {
-				return s.answer(q, events)
+				return map[string]any{"events": events}, nil
 			}
 			after = reached
 			continue
@@ -287,7 +291,15 @@ func (s *Service) get(c *zulipapi.Call) (any, error) {
 		case until != nil && !time.Now().Before(*until):
 			return heartbeat(w.after) // the session has ended, and the next request hears it
 		case len(w.found) > 0:
-			return s.answer(q, w.found)
+			list, err := s.answer(c, q, w.found)
+			if err != nil {
+				return nil, err
+			}
+			if len(list) > 0 {
+				return map[string]any{"events": list}, nil
+			}
+			after = w.found[len(w.found)-1].place // nothing is left of them
+			continue
 		case w.why == replaced, in.DontBlock:
 			return map[string]any{"events": []any{}}, nil
 		}
@@ -331,7 +343,7 @@ func (s *Service) confirm(q *queue, last, newest int64) (int64, error) {
 
 // read finds events for a queue in the log, with the rights of now. If there are none,
 // reached says how far it has looked.
-func (s *Service) read(c *zulipapi.Call, q *queue, after int64) (all []*event, reached int64, err error) {
+func (s *Service) read(c *zulipapi.Call, q *queue, after int64) (list []any, reached int64, err error) {
 	ctx := c.Request.Context()
 	err = s.view(ctx, func(tx pgx.Tx) error {
 		// Access and events come from the same moment.
@@ -339,7 +351,7 @@ func (s *Service) read(c *zulipapi.Call, q *queue, after int64) (all []*event, r
 		if err != nil {
 			return err
 		}
-		if q.Types != nil && !slices.Contains(q.Types, "message") {
+		if q.Types != nil && len(q.Types) == 0 {
 			reached = last
 			return nil
 		}
@@ -365,17 +377,32 @@ func (s *Service) read(c *zulipapi.Call, q *queue, after int64) (all []*event, r
 		if err != nil {
 			return err
 		}
+		rows, err = tx.Query(ctx, `SELECT place, row_id, kind, coalesce(op, ''), coalesce(object_id, 0), coalesce(property, ''), coalesce(note, ''), about, public, hidden
+			FROM told_about_since($1, $2, $3)`, q.person, after, atOnce)
+		if err != nil {
+			return err
+		}
+		changes, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (*event, error) {
+			c := Change{}
+			e := event{change: &c, fromLog: true}
+			err := row.Scan(&e.place, &e.row, &e.kind, &c.Op, &c.Object, &c.Property, &c.Note, &c.About, &c.Everyone, &e.hidden)
+			c.Kind = e.kind
+			return &e, err
+		})
+		if err != nil {
+			return err
+		}
+		changes = slices.DeleteFunc(changes, func(e *event) bool { return q.Types != nil && !slices.Contains(q.Types, e.kind) })
+		found = append(found, changes...)
+		slices.SortFunc(found, func(a, b *event) int { return cmp.Compare(a.place, b.place) })
 		if err := s.fill(ctx, tx, found); err != nil {
 			return err
 		}
-		for _, e := range found {
-			if q.wants(e, after) == yes {
-				all = append(all, e)
-			}
-		}
-		return nil
+		found = slices.DeleteFunc(found, func(e *event) bool { return q.wants(e, after) != yes })
+		list, err = s.render(ctx, tx, q, found)
+		return err
 	})
-	return all, max(reached, after), err
+	return list, max(reached, after), err
 }
 
 // sent is an event of a message in Zulip's format.
@@ -387,20 +414,36 @@ type sent struct {
 	Local   *string         `json:"local_message_id,omitempty"`
 }
 
-func (s *Service) answer(q *queue, all []*event) (any, error) {
-	list := make([]sent, len(all))
-	for i, e := range all {
-		form, err := e.message.in(q.format())
-		if err != nil {
-			return nil, err
-		}
-		list[i] = sent{ID: e.place * steps, Type: e.kind, Message: form.json, Flags: []string{}}
-		if e.message.sender == q.person {
-			list[i].Flags = []string{"read"} // M5
-		}
-		if e.queue != nil && *e.queue == q.name && e.message.sender == q.person {
-			list[i].Local = e.local
-		}
+// message is what the program gets for the event of a message.
+func (q *queue) message(e *event) (sent, error) {
+	form, err := e.message.in(q.format())
+	if err != nil {
+		return sent{}, err
 	}
-	return map[string]any{"events": list}, nil
+	one := sent{ID: e.place * steps, Type: e.kind, Message: form.json, Flags: []string{}}
+	if e.message.sender == q.person {
+		one.Flags = []string{"read"} // M5
+	}
+	if e.queue != nil && *e.queue == q.name && e.message.sender == q.person {
+		one.Local = e.local
+	}
+	return one, nil
+}
+
+// answer makes what a waiting program gets. What depends on its person is read now,
+// with the rights of now, so it can be nothing.
+func (s *Service) answer(c *zulipapi.Call, q *queue, all []*event) (list []any, err error) {
+	ctx := c.Request.Context()
+	if !slices.ContainsFunc(all, func(e *event) bool { return e.change != nil && e.change.personal() }) {
+		return s.render(ctx, nil, q, all)
+	}
+	err = s.view(ctx, func(tx pgx.Tx) error {
+		now, _, _, err := s.find(c, tx, q.name)
+		if err != nil {
+			return err
+		}
+		list, err = s.render(ctx, tx, now, all)
+		return err
+	})
+	return list, err
 }

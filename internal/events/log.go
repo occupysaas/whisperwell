@@ -26,6 +26,7 @@ type Service struct {
 	Messages func(ctx context.Context, tx pgx.Tx, ids []int64) ([]*Message, error)
 
 	states map[string]State
+	kinds  map[string]Read
 
 	once sync.Once
 	// saved says that there may be events without a place, and placed that there may be
@@ -67,10 +68,22 @@ type event struct {
 	wide         bool    // so do others who ask for public channels
 	queue, local *string
 	message      *Message
+
+	// For all others.
+	change  *Change
+	members bool    // all others get it too
+	skipped []int64 // but not these, sorted
+	fromLog bool    // it was read for one person
+	hidden  bool    // its channel is archived, or was
+	filled  bool    // bodies has what it says, unless that depends on the reader
+	bodies  []map[string]any
 }
 
 func (e *event) size() int {
-	n := 200 + 8*len(e.people)
+	n := 200 + 8*(len(e.people)+len(e.skipped))
+	if e.change != nil {
+		n += 3000 + 40*len(e.change.About)
+	}
 	if e.message != nil {
 		n += e.message.size
 	}
@@ -286,14 +299,22 @@ func (s *Service) follow(ctx context.Context) error {
 			}
 			rows, err := tx.Query(ctx, `SELECT e.place, e.row_id, e.kind, e.message_id, e.queue, e.local_id,
 					e.public AND (e.kind = 'access' OR EXISTS (SELECT FROM messages m JOIN channels c USING (channel_id) WHERE m.message_id = e.message_id AND NOT c.private)),
-					CASE e.kind WHEN 'message' THEN ARRAY(SELECT told(e.message_id)) ELSE e.people END
-				FROM events e WHERE e.place > $1 ORDER BY e.place LIMIT $2`, place, atOnce)
+					CASE e.kind WHEN 'message' THEN ARRAY(SELECT told(e.message_id)) WHEN 'access' THEN e.people ELSE a.people END,
+					coalesce(e.op, ''), coalesce(e.object_id, 0), coalesce(e.property, ''), coalesce(e.note, ''), e.about, coalesce(a.members, false), e.skipped, coalesce(a.hidden, false)
+				FROM events e LEFT JOIN LATERAL told_about(e) a ON e.kind NOT IN ('message', 'access')
+				WHERE e.place > $1 ORDER BY e.place LIMIT $2`, place, atOnce)
 			if err != nil {
 				return err
 			}
 			fresh, err = pgx.CollectRows(rows, func(row pgx.CollectableRow) (*event, error) {
 				var e event
-				return &e, row.Scan(&e.place, &e.row, &e.kind, &e.messageID, &e.queue, &e.local, &e.wide, &e.people)
+				var c Change
+				err := row.Scan(&e.place, &e.row, &e.kind, &e.messageID, &e.queue, &e.local, &e.wide, &e.people,
+					&c.Op, &c.Object, &c.Property, &c.Note, &c.About, &e.members, &e.skipped, &e.hidden)
+				if e.kind != "message" && e.kind != "access" {
+					c.Kind, c.Everyone, e.change, e.wide = e.kind, e.members, &c, false
+				}
+				return &e, err
 			})
 			if err != nil || !some {
 				return err // whoever comes later reads the messages from the log
@@ -311,6 +332,7 @@ func (s *Service) follow(ctx context.Context) error {
 		}
 		for _, e := range fresh {
 			slices.Sort(e.people)
+			slices.Sort(e.skipped)
 		}
 		s.give(fresh)
 		if len(fresh) < atOnce {
@@ -319,10 +341,17 @@ func (s *Service) follow(ctx context.Context) error {
 	}
 }
 
-// fill reads the messages that events are about.
+// fill reads the messages that events are about, and what others say to everyone.
 func (s *Service) fill(ctx context.Context, tx pgx.Tx, all []*event) error {
 	ids := []int64{}
 	for _, e := range all {
+		if e.change != nil && !e.change.personal() {
+			var err error
+			if e.bodies, err = s.readChange(ctx, tx, nil, *e.change); err != nil {
+				return err
+			}
+		}
+		e.filled = true
 		if e.messageID != nil {
 			ids = append(ids, *e.messageID)
 		}
@@ -372,6 +401,13 @@ func (s *Service) give(fresh []*event) {
 				if e.kind == "access" {
 					s.end(w, again) // also if it has something: that isn't sent
 				} else {
+					offer(w, e)
+				}
+			}
+		}
+		if e.members {
+			for _, w := range s.waiting {
+				if _, named := slices.BinarySearch(e.people, w.queue.person); !named && w.queue.concerned(e) {
 					offer(w, e)
 				}
 			}
@@ -516,8 +552,15 @@ func (s *Service) leave(w *waiter) (reached int64) {
 // connections that are quiet for a minute, and not all should come back at once.
 var patience = func() time.Duration { return 45*time.Second + rand.N(10*time.Second) }
 
+// Wishes are what a program wants to have in its state.
+type Wishes struct {
+	Archived    bool // archived channels too
+	Subscribers bool // who is in which channel
+	Unset       bool // it knows that a setting for one channel can have no value
+}
+
 // State reads something for a program that registers, as it is in tx.
-type State func(ctx context.Context, tx pgx.Tx, c *zulipapi.Call, state map[string]any) error
+type State func(ctx context.Context, tx pgx.Tx, c *zulipapi.Call, w Wishes, state map[string]any) error
 
 // State adds what programs read under a name.
 func (s *Service) State(name string, read State) {

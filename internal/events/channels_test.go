@@ -1,0 +1,518 @@
+package events_test
+
+import (
+	"encoding/json"
+	"fmt"
+	"maps"
+	"math/rand/v2"
+	"net/http"
+	"net/url"
+	"reflect"
+	"slices"
+	"sort"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/occupysaas/whisperwell/internal/auth"
+	"github.com/occupysaas/whisperwell/internal/store/storetest"
+)
+
+type object = map[string]any
+
+// call sends a request and returns the status and the answer as it is.
+func (p person) call(t *testing.T, n *node, method, path string, values object) (int, object) {
+	t.Helper()
+	form := url.Values{}
+	for name, value := range values {
+		data, _ := json.Marshal(value)
+		if text, ok := value.(string); ok {
+			data = []byte(text)
+		}
+		form.Set(name, string(data))
+	}
+	target, body := n.url+"/api/v1/"+path, strings.NewReader("")
+	if method == "GET" {
+		target += "?" + form.Encode()
+	} else {
+		body = strings.NewReader(form.Encode())
+	}
+	r, err := http.NewRequestWithContext(t.Context(), method, target, body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r.SetBasicAuth(p.email, p.key)
+	r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	answer, err := http.DefaultClient.Do(r)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = answer.Body.Close() }()
+	var out object
+	if err := json.NewDecoder(answer.Body).Decode(&out); err != nil {
+		t.Fatal(err)
+	}
+	if answer.StatusCode >= 500 {
+		t.Fatalf("%s %s %v: %d %v", method, path, values, answer.StatusCode, out)
+	}
+	return answer.StatusCode, out
+}
+
+func number(v any) int64 { return int64(v.(float64)) }
+
+// program keeps what a program knows about channels, only from events.
+type program struct {
+	who             person
+	db              *pgxpool.Pool
+	archived        bool
+	queue           string
+	last            int64
+	known           map[int64]object // each with "inside" and "subscribers"
+	folders         map[int64]object
+	order, defaults []int64
+	seen            []string
+}
+
+var channelKinds = []string{"stream", "subscription", "channel_folder", "channel_folders", "default_streams"}
+
+// begin registers and takes the state.
+func begin(t *testing.T, n *node, db *pgxpool.Pool, who person, archived bool) *program {
+	t.Helper()
+	status, state := who.call(t, n, "POST", "register", object{"event_types": channelKinds, "include_subscribers": true, "client_capabilities": object{"archived_channels": archived, "notification_settings_null": true}})
+	if status != 200 {
+		t.Fatal(state)
+	}
+	p := &program{who: who, db: db, archived: archived, queue: state["queue_id"].(string), last: number(state["last_event_id"]), known: map[int64]object{}, folders: map[int64]object{}}
+	for _, name := range []string{"subscriptions", "unsubscribed", "never_subscribed"} {
+		for _, one := range state[name].([]any) {
+			p.learn(one.(object), name == "subscriptions")
+		}
+	}
+	for _, one := range state["channel_folders"].([]any) {
+		p.folder(one.(object))
+	}
+	p.defaults = numbers(state["realm_default_streams"])
+	return p
+}
+
+// Changes that random ones rarely meet.
+func TestChannelChanges(t *testing.T) {
+	db := storetest.New(t)
+	n := serve(t, db)
+	ada, mei, zoe := add(t, db, "ada", auth.Owner), add(t, db, "mei", auth.Member), add(t, db, "zoe", auth.Member)
+	did := func(status int, answer object) object {
+		t.Helper()
+		if status != 200 {
+			t.Fatal(answer)
+		}
+		return answer
+	}
+	id := number(did(ada.call(t, n, "POST", "channels/create", object{"name": "Tea", "subscribers": []int64{ada.id},
+		"can_send_message_group": object{"direct_members": []int64{ada.id, zoe.id}, "direct_subgroups": []int64{}}}))["id"])
+
+	t.Run("folders in another order, and then a new one", func(t *testing.T) {
+		first := number(did(ada.call(t, n, "POST", "channel_folders/create", object{"name": "One"}))["channel_folder_id"])
+		second := number(did(ada.call(t, n, "POST", "channel_folders/create", object{"name": "Two"}))["channel_folder_id"])
+		p := begin(t, n, db, mei, true)
+		did(ada.call(t, n, "PATCH", "channel_folders", object{"order": []int64{second, first}}))
+		did(ada.call(t, n, "POST", "channel_folders/create", object{"name": "Three"}))
+		settled(t, db)
+		p.same(t, n, nil)
+	})
+	t.Run("a name and someone in a setting at once", func(t *testing.T) {
+		p := begin(t, n, db, mei, true)
+		tx, err := db.Begin(t.Context())
+		if err != nil {
+			t.Fatal(err)
+		}
+		for sql, arg := range map[string]int64{"UPDATE channels SET name = 'Coffee' WHERE channel_id = $1": id, "UPDATE users SET active = false WHERE user_id = $1": zoe.id} {
+			if _, err := tx.Exec(t.Context(), sql, arg); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := tx.Commit(t.Context()); err != nil {
+			t.Fatal(err)
+		}
+		settled(t, db)
+		p.same(t, n, nil)
+	})
+	t.Run("an account that comes back", func(t *testing.T) {
+		exec(t, db, "UPDATE users SET active = true WHERE user_id = $1", zoe.id)
+		exec(t, db, "INSERT INTO event_queues (name, user_id, options, started, place, known, lifetime) VALUES ('hers', $1, '{}', 0, 0, '{}', '1 hour')", zoe.id)
+		exec(t, db, "UPDATE users SET active = false WHERE user_id = $1", zoe.id)
+		equal(t, "queues", ids(t, db, "SELECT count(*) FROM event_queues WHERE user_id = $1", zoe.id), []int64{0})
+	})
+	t.Run("two changes of one row", func(t *testing.T) {
+		tx, err := db.Begin(t.Context())
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer func() { _ = tx.Rollback(t.Context()) }()
+		if _, err := tx.Exec(t.Context(), "SELECT pg_advisory_xact_lock(hashtext('account administration'))"); err != nil {
+			t.Fatal(err)
+		}
+		other := make(chan error, 1)
+		go func() {
+			_, err := db.Exec(t.Context(), "UPDATE channels SET description = 'second' WHERE channel_id = $1", id)
+			other <- err
+		}()
+		for end := time.Now().Add(10 * time.Second); ids(t, db, "SELECT count(*) FROM pg_stat_activity WHERE datname = current_database() AND wait_event = 'advisory'")[0] == 0; time.Sleep(5 * time.Millisecond) {
+			if time.Now().After(end) {
+				t.Fatal("the other one doesn't wait")
+			}
+		}
+		if _, err := tx.Exec(t.Context(), "UPDATE channels SET description = 'first' WHERE channel_id = $1", id); err != nil {
+			t.Fatal(err)
+		}
+		if err := tx.Commit(t.Context()); err != nil {
+			t.Fatal(err)
+		}
+		if err := <-other; err != nil {
+			t.Fatal(err)
+		}
+	})
+}
+
+func numbers(list any) []int64 {
+	all := []int64{}
+	for _, one := range list.([]any) {
+		all = append(all, number(one))
+	}
+	return all
+}
+
+// own is what someone sets for themselves.
+var own = []string{"color", "is_muted", "in_home_view", "pin_to_top", "desktop_notifications", "audible_notifications", "push_notifications", "email_notifications", "wildcard_mentions_notify"}
+
+func (p *program) learn(one object, inside bool) {
+	one = maps.Clone(one)
+	// Clients count them from what they know.
+	for _, name := range []string{"subscriber_count", "stream_weekly_traffic", "is_recently_active", "first_message_id"} {
+		delete(one, name)
+	}
+	people := map[int64]bool{}
+	if list, ok := one["subscribers"]; ok {
+		for _, id := range numbers(list) {
+			people[id] = true
+		}
+	}
+	one["subscribers"], one["inside"] = people, inside
+	p.known[number(one["stream_id"])] = one
+	if !inside {
+		p.outside(one)
+	}
+}
+
+func (p *program) outside(one object) {
+	one["inside"] = false
+	for _, name := range own {
+		delete(one, name)
+	}
+}
+
+func (p *program) folder(one object) {
+	id := number(one["id"])
+	one = maps.Clone(one)
+	delete(one, "order")
+	p.folders[id] = one
+	if !slices.Contains(p.order, id) {
+		p.order = append(p.order, id)
+	}
+}
+
+// hear takes one event. It complains about whatever a program can't use.
+func (p *program) hear(e object) error {
+	what := fmt.Sprint(e["type"], " ", e["op"])
+	p.seen = append(p.seen, fmt.Sprint(e))
+	find := func(id any) (object, error) {
+		one := p.known[number(id)]
+		if one == nil {
+			return nil, fmt.Errorf("%v about a channel that isn't known", e)
+		}
+		return one, nil
+	}
+	switch what {
+	case "stream create":
+		for _, one := range e["streams"].([]any) {
+			p.learn(one.(object), false)
+		}
+	case "stream delete":
+		for _, id := range numbers(e["stream_ids"]) {
+			delete(p.known, id)
+		}
+	case "stream update":
+		one, err := find(e["stream_id"])
+		if err != nil {
+			return err
+		}
+		one[e["property"].(string)] = e["value"]
+		for _, more := range []string{"rendered_description", "history_public_to_subscribers", "is_web_public"} {
+			if value, ok := e[more]; ok {
+				one[more] = value
+			}
+		}
+	case "subscription add":
+		for _, one := range e["subscriptions"].([]any) {
+			if _, err := find(one.(object)["stream_id"]); err != nil {
+				return err
+			}
+			p.learn(one.(object), true)
+		}
+	case "subscription remove":
+		for _, one := range e["subscriptions"].([]any) {
+			if known := p.known[number(one.(object)["stream_id"])]; known != nil {
+				p.outside(known)
+				delete(known["subscribers"].(map[int64]bool), p.who.id)
+			}
+		}
+	case "subscription peer_add", "subscription peer_remove":
+		for _, id := range numbers(e["stream_ids"]) {
+			one, err := find(float64(id))
+			if err != nil {
+				return err
+			}
+			for _, person := range numbers(e["user_ids"]) {
+				if e["op"] == "peer_add" {
+					one["subscribers"].(map[int64]bool)[person] = true
+				} else {
+					delete(one["subscribers"].(map[int64]bool), person)
+				}
+			}
+		}
+	case "subscription update":
+		one, err := find(e["stream_id"])
+		if err != nil {
+			return err
+		}
+		one[e["property"].(string)] = e["value"]
+	case "channel_folder add":
+		p.folder(e["channel_folder"].(object))
+	case "channel_folder update":
+		maps.Copy(p.folders[number(e["channel_folder_id"])], e["data"].(object))
+	case "channel_folder reorder":
+		p.order = numbers(e["order"])
+	case "default_streams <nil>":
+		p.defaults = numbers(e["default_streams"])
+	case "heartbeat <nil>":
+	default:
+		return fmt.Errorf("an event of another kind: %v", e)
+	}
+	return nil
+}
+
+// listen asks once.
+func (p *program) listen(t *testing.T, n *node, block bool) (more bool) {
+	t.Helper()
+	status, answer := p.who.call(t, n, "GET", "events", object{"queue_id": p.queue, "last_event_id": p.last, "dont_block": !block})
+	if status != 200 {
+		t.Fatalf("%s, queue %s: %v; there are %d queues, and the log is from %d", p.who.email, p.queue, answer,
+			ids(t, p.db, "SELECT count(*) FROM event_queues WHERE name = $1", p.queue)[0], ids(t, p.db, "SELECT removed FROM event_log")[0])
+	}
+	for _, one := range answer["events"].([]any) {
+		e := one.(object)
+		if number(e["id"]) <= p.last {
+			t.Fatalf("event %v came after %d", e, p.last)
+		}
+		p.last = number(e["id"])
+		if err := p.hear(e); err != nil {
+			t.Fatalf("%s: %v\n%s", p.who.email, err, strings.Join(p.seen[max(0, len(p.seen)-12):], "\n"))
+		}
+		more = more || e["type"] != "heartbeat"
+	}
+	return more
+}
+
+// settled waits until every event has its place.
+func settled(t *testing.T, db *pgxpool.Pool) {
+	t.Helper()
+	for deadline := time.Now().Add(20 * time.Second); ids(t, db, "SELECT count(*) FROM events WHERE place IS NULL")[0] > 0; time.Sleep(5 * time.Millisecond) {
+		if time.Now().After(deadline) {
+			t.Fatal("events have no place")
+		}
+	}
+}
+
+// same compares a program that only listened with one that begins now.
+func (p *program) same(t *testing.T, n *node, changes []string) {
+	t.Helper()
+	fresh := begin(t, n, p.db, p.who, p.archived)
+	for p.last < fresh.last { // a heartbeat says how far it is
+		p.listen(t, n, true)
+	}
+	sort.Slice(p.defaults, func(i, j int) bool { return p.defaults[i] < p.defaults[j] })
+	for _, part := range []struct {
+		name      string
+		got, want any
+	}{{"channels", p.known, fresh.known}, {"folders", p.folders, fresh.folders}, {"order", p.order, fresh.order}, {"defaults", p.defaults, fresh.defaults}} {
+		if reflect.DeepEqual(part.got, part.want) {
+			continue
+		}
+		if part.name == "channels" {
+			for id := range maps.Keys(fresh.known) {
+				if p.known[id] == nil {
+					t.Errorf("channel %d is missing", id)
+					continue
+				}
+				for field, want := range fresh.known[id] {
+					if got := p.known[id][field]; !reflect.DeepEqual(got, want) {
+						t.Errorf("channel %d: %s is %v, want %v", id, field, got, want)
+					}
+				}
+			}
+			for id := range p.known {
+				if fresh.known[id] == nil {
+					t.Errorf("channel %d should be gone", id)
+				}
+			}
+		}
+		if part.name != "channels" {
+			t.Errorf("%s: %v, want %v", part.name, part.got, part.want)
+		}
+		t.Fatalf("%s (archived %v) has other %s than a new program\nthe last changes:\n%s\nthe last events:\n%s", p.who.email, p.archived, part.name,
+			strings.Join(changes[max(0, len(changes)-10):], "\n"), strings.Join(p.seen[max(0, len(p.seen)-15):], "\n"))
+	}
+	p.who.call(t, n, "DELETE", "events", object{"queue_id": fresh.queue})
+}
+
+// TestChannelsStayTrue makes random changes. Programs that only listen, some all the
+// time and some with long breaks, always know the same as a new one.
+func TestChannelsStayTrue(t *testing.T) {
+	for _, half := range []string{"one", "two"} {
+		t.Run(half, func(t *testing.T) {
+			t.Parallel()
+			stayTrue(t)
+		})
+	}
+}
+
+func stayTrue(t *testing.T) {
+	db := storetest.New(t)
+	n := serve(t, db)
+	ada := add(t, db, "ada", auth.Owner)
+	people := []person{add(t, db, "ines", auth.Administrator), add(t, db, "mei", auth.Member), add(t, db, "noam", auth.Member), add(t, db, "gus", auth.Guest)}
+	away := add(t, db, "zoe", auth.Member) // her account is turned off and on
+	seed := rand.Uint64()
+	t.Log("seed", seed)
+	r := rand.New(rand.NewPCG(seed, 1))
+	changes := []string{}
+	done := map[string]int{}
+	do := func(what, method, path string, values object) object {
+		status, answer := ada.call(t, n, method, path, values)
+		changes = append(changes, fmt.Sprintf("%d %s %s %v", status, method, path, values))
+		if status == 200 {
+			done[what]++
+		}
+		return answer
+	}
+	groups := []int64{}
+	for i := range 3 {
+		answer := do("group", "POST", "user_groups/create", object{"name": fmt.Sprint("team ", i), "description": "", "members": []int64{people[r.IntN(4)].id}})
+		groups = append(groups, number(answer["group_id"]))
+	}
+	programs := []*program{}
+	for _, who := range append([]person{ada}, people...) {
+		programs = append(programs, begin(t, n, db, who, true), begin(t, n, db, who, false))
+	}
+	someone := func() int64 { return append(slices.Clone(people), ada, away)[r.IntN(6)].id }
+	named := 0
+	name := func() string { named++; return fmt.Sprint("channel ", named) }
+	setting := func() string {
+		return []string{"can_add_subscribers_group", "can_administer_channel_group", "can_subscribe_group", "can_send_message_group"}[r.IntN(4)]
+	}
+	allowed := func() any {
+		if r.IntN(3) == 0 {
+			return object{"direct_members": []int64{someone()}, "direct_subgroups": []int64{groups[r.IntN(3)]}}
+		}
+		all := append(ids(t, db, "SELECT group_id FROM groups WHERE name IN ('role:nobody', 'role:administrators', 'role:members')"), groups...)
+		return all[r.IntN(len(all))]
+	}
+	folders := []int64{}
+	const steps = 150
+	for step := range steps {
+		all := ids(t, db, "SELECT channel_id FROM channels ORDER BY channel_id")
+		id := all[r.IntN(len(all))]
+		current := ids(t, db, "SELECT 1 FROM channels WHERE channel_id = $1 AND private", id)
+		path := fmt.Sprint("streams/", id)
+		var text string
+		if err := db.QueryRow(t.Context(), "SELECT name FROM channels WHERE channel_id = $1", id).Scan(&text); err != nil {
+			t.Fatal(err)
+		}
+		switch r.IntN(17) {
+		case 0:
+			if len(all) < 8 {
+				do("create", "POST", "channels/create", object{"name": name(), "subscribers": []int64{ada.id, someone()}, "invite_only": r.IntN(2) == 0, setting(): allowed()})
+			}
+		case 1, 2:
+			do("join", "POST", "users/me/subscriptions", object{"subscriptions": []object{{"name": text}}, "principals": []int64{someone(), someone()}, "send_new_subscription_messages": false})
+		case 3, 4:
+			do("leave", "DELETE", "users/me/subscriptions", object{"subscriptions": []string{text}, "principals": []int64{someone()}, "send_messages_to_removed_subscribers": false})
+		case 5:
+			do("privacy", "PATCH", path, object{"is_private": len(current) == 0})
+		case 6:
+			do("name", "PATCH", path, object{"new_name": name(), "description": name()})
+		case 7, 8:
+			do("setting", "PATCH", path, object{setting(): object{"new": allowed()}})
+		case 9:
+			do("archive", "DELETE", path, nil)
+		case 10:
+			do("back", "PATCH", path, object{"is_archived": false})
+		case 11:
+			do("default", []string{"POST", "DELETE"}[r.IntN(2)], "default_streams", object{"stream_id": id})
+		case 12:
+			do("role", "PATCH", fmt.Sprint("users/", people[r.IntN(4)].id), object{"role": []int{200, 400, 400, 600}[r.IntN(4)]})
+		case 13:
+			if r.IntN(2) == 0 {
+				do("off", "DELETE", fmt.Sprint("users/", away.id), nil)
+			} else {
+				do("on", "POST", fmt.Sprint("users/", away.id, "/reactivate"), nil)
+			}
+		case 14:
+			do("member", "POST", fmt.Sprint("user_groups/", groups[r.IntN(3)], "/members"), object{[]string{"add", "delete"}[r.IntN(2)]: []int64{someone()}})
+		case 15:
+			if r.IntN(2) == 0 {
+				do("inside", "POST", fmt.Sprint("user_groups/", groups[r.IntN(3)], "/subgroups"), object{[]string{"add", "delete"}[r.IntN(2)]: []int64{groups[r.IntN(3)]}})
+			} else {
+				do("own", "POST", "users/me/subscriptions/properties", object{"subscription_data": []object{{"stream_id": id, "property": []string{"is_muted", "pin_to_top"}[r.IntN(2)], "value": r.IntN(2) == 0}}})
+			}
+		case 16:
+			switch {
+			case len(folders) < 3:
+				answer := do("folder", "POST", "channel_folders/create", object{"name": name(), "description": "for *tests*"})
+				folders = append(folders, number(answer["channel_folder_id"]))
+			case r.IntN(3) == 0:
+				r.Shuffle(len(folders), func(i, j int) { folders[i], folders[j] = folders[j], folders[i] })
+				do("order", "PATCH", "channel_folders", object{"order": folders})
+			case r.IntN(2) == 0:
+				do("folder name", "PATCH", fmt.Sprint("channel_folders/", folders[0]), object{"name": name(), "is_archived": r.IntN(2) == 0})
+			default:
+				do("into folder", "PATCH", path, object{"folder_id": folders[r.IntN(3)]})
+			}
+		}
+		settled(t, db)
+		// The two ways to ask who knows a channel agree, and nothing is left of the comparison.
+		if wrong := ids(t, db, `WITH a AS (SELECT u.user_id, f.channel_id, f.subscribed FROM users u CROSS JOIN LATERAL channels_for(u.user_id) f),
+				b AS (SELECT person, channel, inside FROM who_knows(ARRAY(SELECT user_id FROM users), ARRAY(SELECT channel_id FROM channels)))
+			SELECT (SELECT count(*) FROM (TABLE a EXCEPT TABLE b) x) + (SELECT count(*) FROM (TABLE b EXCEPT TABLE a) y)
+				+ (SELECT count(*) FROM watch) + (SELECT count(*) FROM watched_pairs) + (SELECT count(*) FROM watched_channels) + (SELECT count(*) FROM watched_people)`)[0]; wrong != 0 {
+			t.Fatalf("%d differences after %s", wrong, changes[len(changes)-1])
+		}
+		var looking sync.WaitGroup
+		for i, p := range programs {
+			// Some look often, and others are away for longer and longer.
+			if step%(10*(1+2*(i%3))) == 9 || step == steps-1 {
+				looking.Go(func() { p.same(t, n, changes) })
+			}
+		}
+		if looking.Wait(); t.Failed() {
+			return
+		}
+	}
+	t.Log(done)
+	for _, what := range []string{"create", "join", "leave", "privacy", "name", "setting", "archive", "back", "default", "role", "off", "on", "member", "own", "folder", "into folder"} {
+		if done[what] == 0 {
+			t.Logf("no change of this kind worked: %s", what)
+		}
+	}
+}

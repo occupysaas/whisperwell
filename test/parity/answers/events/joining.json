@@ -1,0 +1,1048 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/register as Ada",
+      "values": {
+        "client_capabilities": "{\"notification_settings_null\": false, \"archived_channels\": true}",
+        "event_types": "[\"stream\",\"subscription\",\"channel_folder\",\"default_streams\",\"message\"]",
+        "fetch_event_types": "[]"
+      },
+      "status": 200,
+      "body": {
+        "idle_queue_timeout_secs": 600,
+        "last_event_id": "a place",
+        "msg": "",
+        "queue_id": "secret",
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Mei",
+      "values": {
+        "client_capabilities": "{\"notification_settings_null\": false, \"archived_channels\": true}",
+        "event_types": "[\"stream\",\"subscription\",\"channel_folder\",\"default_streams\",\"message\"]",
+        "fetch_event_types": "[]"
+      },
+      "status": 200,
+      "body": {
+        "idle_queue_timeout_secs": 600,
+        "last_event_id": "a place",
+        "msg": "",
+        "queue_id": "secret",
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Gus",
+      "values": {
+        "client_capabilities": "{\"notification_settings_null\": false, \"archived_channels\": true}",
+        "event_types": "[\"stream\",\"subscription\",\"channel_folder\",\"default_streams\",\"message\"]",
+        "fetch_event_types": "[]"
+      },
+      "status": 200,
+      "body": {
+        "idle_queue_timeout_secs": 600,
+        "last_event_id": "a place",
+        "msg": "",
+        "queue_id": "secret",
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "name": "Open",
+        "subscribers": "[{{Ada}}]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Open",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Ada",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "op": "create",
+            "streams": [
+              {
+                "can_add_subscribers_group": "group role:nobody",
+                "can_administer_channel_group": {
+                  "direct_members": [
+                    "person Ada"
+                  ],
+                  "direct_subgroups": []
+                },
+                "can_create_topic_group": "group role:everyone",
+                "can_delete_any_message_group": "group role:nobody",
+                "can_delete_own_message_group": "group role:nobody",
+                "can_move_messages_out_of_channel_group": "group role:nobody",
+                "can_move_messages_within_channel_group": "group role:nobody",
+                "can_remove_subscribers_group": "group role:administrators",
+                "can_resolve_topics_group": "group role:nobody",
+                "can_send_message_group": "group role:everyone",
+                "can_subscribe_group": "group role:nobody",
+                "creator_id": "person Ada",
+                "date_created": "time",
+                "default_push_notifications": false,
+                "description": "",
+                "first_message_id": null,
+                "folder_id": null,
+                "history_public_to_subscribers": true,
+                "invite_only": false,
+                "is_announcement_only": false,
+                "is_archived": false,
+                "is_recently_active": true,
+                "is_web_public": false,
+                "message_retention_days": null,
+                "name": "Open",
+                "rendered_description": "",
+                "stream_id": "channel Open",
+                "stream_post_policy": 1,
+                "stream_weekly_traffic": null,
+                "subscriber_count": 0,
+                "topics_policy": "inherit"
+              }
+            ],
+            "type": "stream"
+          },
+          {
+            "id": "a place",
+            "op": "add",
+            "subscriptions": [
+              {
+                "audible_notifications": null,
+                "can_add_subscribers_group": "group role:nobody",
+                "can_administer_channel_group": {
+                  "direct_members": [
+                    "person Ada"
+                  ],
+                  "direct_subgroups": []
+                },
+                "can_create_topic_group": "group role:everyone",
+                "can_delete_any_message_group": "group role:nobody",
+                "can_delete_own_message_group": "group role:nobody",
+                "can_move_messages_out_of_channel_group": "group role:nobody",
+                "can_move_messages_within_channel_group": "group role:nobody",
+                "can_remove_subscribers_group": "group role:administrators",
+                "can_resolve_topics_group": "group role:nobody",
+                "can_send_message_group": "group role:everyone",
+                "can_subscribe_group": "group role:nobody",
+                "color": "#fae589",
+                "creator_id": "person Ada",
+                "date_created": "time",
+                "default_push_notifications": false,
+                "description": "",
+                "desktop_notifications": null,
+                "email_notifications": null,
+                "first_message_id": null,
+                "folder_id": null,
+                "history_public_to_subscribers": true,
+                "in_home_view": true,
+                "invite_only": false,
+                "is_announcement_only": false,
+                "is_archived": false,
+                "is_muted": false,
+                "is_recently_active": true,
+                "is_web_public": false,
+                "message_retention_days": null,
+                "name": "Open",
+                "pin_to_top": false,
+                "push_notifications": null,
+                "rendered_description": "",
+                "stream_id": "channel Open",
+                "stream_post_policy": 1,
+                "stream_weekly_traffic": null,
+                "subscriber_count": 0,
+                "subscribers": [
+                  "person Ada"
+                ],
+                "topics_policy": "inherit",
+                "wildcard_mentions_notify": null
+              }
+            ],
+            "type": "subscription"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "op": "create",
+            "streams": [
+              {
+                "can_add_subscribers_group": "group role:nobody",
+                "can_administer_channel_group": {
+                  "direct_members": [
+                    "person Ada"
+                  ],
+                  "direct_subgroups": []
+                },
+                "can_create_topic_group": "group role:everyone",
+                "can_delete_any_message_group": "group role:nobody",
+                "can_delete_own_message_group": "group role:nobody",
+                "can_move_messages_out_of_channel_group": "group role:nobody",
+                "can_move_messages_within_channel_group": "group role:nobody",
+                "can_remove_subscribers_group": "group role:administrators",
+                "can_resolve_topics_group": "group role:nobody",
+                "can_send_message_group": "group role:everyone",
+                "can_subscribe_group": "group role:nobody",
+                "creator_id": "person Ada",
+                "date_created": "time",
+                "default_push_notifications": false,
+                "description": "",
+                "first_message_id": null,
+                "folder_id": null,
+                "history_public_to_subscribers": true,
+                "invite_only": false,
+                "is_announcement_only": false,
+                "is_archived": false,
+                "is_recently_active": true,
+                "is_web_public": false,
+                "message_retention_days": null,
+                "name": "Open",
+                "rendered_description": "",
+                "stream_id": "channel Open",
+                "stream_post_policy": 1,
+                "stream_weekly_traffic": null,
+                "subscriber_count": 0,
+                "topics_policy": "inherit"
+              }
+            ],
+            "type": "stream"
+          },
+          {
+            "id": "a place",
+            "op": "peer_add",
+            "stream_ids": [
+              "channel Open"
+            ],
+            "type": "subscription",
+            "user_ids": [
+              "person Ada"
+            ]
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Gus",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "invite_only": "true",
+        "name": "Closed",
+        "subscribers": "[{{Ada}}, {{Noam}}]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Closed",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Ada",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "op": "create",
+            "streams": [
+              {
+                "can_add_subscribers_group": "group role:nobody",
+                "can_administer_channel_group": {
+                  "direct_members": [
+                    "person Ada"
+                  ],
+                  "direct_subgroups": []
+                },
+                "can_create_topic_group": "group role:everyone",
+                "can_delete_any_message_group": "group role:nobody",
+                "can_delete_own_message_group": "group role:nobody",
+                "can_move_messages_out_of_channel_group": "group role:nobody",
+                "can_move_messages_within_channel_group": "group role:nobody",
+                "can_remove_subscribers_group": "group role:administrators",
+                "can_resolve_topics_group": "group role:nobody",
+                "can_send_message_group": "group role:everyone",
+                "can_subscribe_group": "group role:nobody",
+                "creator_id": "person Ada",
+                "date_created": "time",
+                "default_push_notifications": false,
+                "description": "",
+                "first_message_id": null,
+                "folder_id": null,
+                "history_public_to_subscribers": false,
+                "invite_only": true,
+                "is_announcement_only": false,
+                "is_archived": false,
+                "is_recently_active": true,
+                "is_web_public": false,
+                "message_retention_days": null,
+                "name": "Closed",
+                "rendered_description": "",
+                "stream_id": "channel Closed",
+                "stream_post_policy": 1,
+                "stream_weekly_traffic": null,
+                "subscriber_count": 0,
+                "topics_policy": "inherit"
+              }
+            ],
+            "type": "stream"
+          },
+          {
+            "id": "a place",
+            "op": "add",
+            "subscriptions": [
+              {
+                "audible_notifications": null,
+                "can_add_subscribers_group": "group role:nobody",
+                "can_administer_channel_group": {
+                  "direct_members": [
+                    "person Ada"
+                  ],
+                  "direct_subgroups": []
+                },
+                "can_create_topic_group": "group role:everyone",
+                "can_delete_any_message_group": "group role:nobody",
+                "can_delete_own_message_group": "group role:nobody",
+                "can_move_messages_out_of_channel_group": "group role:nobody",
+                "can_move_messages_within_channel_group": "group role:nobody",
+                "can_remove_subscribers_group": "group role:administrators",
+                "can_resolve_topics_group": "group role:nobody",
+                "can_send_message_group": "group role:everyone",
+                "can_subscribe_group": "group role:nobody",
+                "color": "#a6c7e5",
+                "creator_id": "person Ada",
+                "date_created": "time",
+                "default_push_notifications": false,
+                "description": "",
+                "desktop_notifications": null,
+                "email_notifications": null,
+                "first_message_id": null,
+                "folder_id": null,
+                "history_public_to_subscribers": false,
+                "in_home_view": true,
+                "invite_only": true,
+                "is_announcement_only": false,
+                "is_archived": false,
+                "is_muted": false,
+                "is_recently_active": true,
+                "is_web_public": false,
+                "message_retention_days": null,
+                "name": "Closed",
+                "pin_to_top": false,
+                "push_notifications": null,
+                "rendered_description": "",
+                "stream_id": "channel Closed",
+                "stream_post_policy": 1,
+                "stream_weekly_traffic": null,
+                "subscriber_count": 0,
+                "subscribers": [
+                  "person Ada",
+                  "person Noam"
+                ],
+                "topics_policy": "inherit",
+                "wildcard_mentions_notify": null
+              }
+            ],
+            "type": "subscription"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Gus",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/subscriptions as Ada",
+      "values": {
+        "principals": "[{{Gus}}]",
+        "subscriptions": "[{\"name\": \"Open\"}]"
+      },
+      "status": 200,
+      "body": {
+        "already_subscribed": {},
+        "msg": "",
+        "new_subscription_messages_sent": true,
+        "result": "success",
+        "subscribed": {
+          "person Gus": [
+            "Open"
+          ]
+        }
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Ada",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "op": "peer_add",
+            "stream_ids": [
+              "channel Open"
+            ],
+            "type": "subscription",
+            "user_ids": [
+              "person Gus"
+            ]
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "op": "peer_add",
+            "stream_ids": [
+              "channel Open"
+            ],
+            "type": "subscription",
+            "user_ids": [
+              "person Gus"
+            ]
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Gus",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "op": "create",
+            "streams": [
+              {
+                "can_add_subscribers_group": "group role:nobody",
+                "can_administer_channel_group": {
+                  "direct_members": [
+                    "person Ada"
+                  ],
+                  "direct_subgroups": []
+                },
+                "can_create_topic_group": "group role:everyone",
+                "can_delete_any_message_group": "group role:nobody",
+                "can_delete_own_message_group": "group role:nobody",
+                "can_move_messages_out_of_channel_group": "group role:nobody",
+                "can_move_messages_within_channel_group": "group role:nobody",
+                "can_remove_subscribers_group": "group role:administrators",
+                "can_resolve_topics_group": "group role:nobody",
+                "can_send_message_group": "group role:everyone",
+                "can_subscribe_group": "group role:nobody",
+                "creator_id": "person Ada",
+                "date_created": "time",
+                "default_push_notifications": false,
+                "description": "",
+                "first_message_id": null,
+                "folder_id": null,
+                "history_public_to_subscribers": true,
+                "invite_only": false,
+                "is_announcement_only": false,
+                "is_archived": false,
+                "is_recently_active": true,
+                "is_web_public": false,
+                "message_retention_days": null,
+                "name": "Open",
+                "rendered_description": "",
+                "stream_id": "channel Open",
+                "stream_post_policy": 1,
+                "stream_weekly_traffic": null,
+                "subscriber_count": 1,
+                "topics_policy": "inherit"
+              }
+            ],
+            "type": "stream"
+          },
+          {
+            "id": "a place",
+            "op": "add",
+            "subscriptions": [
+              {
+                "audible_notifications": null,
+                "can_add_subscribers_group": "group role:nobody",
+                "can_administer_channel_group": {
+                  "direct_members": [
+                    "person Ada"
+                  ],
+                  "direct_subgroups": []
+                },
+                "can_create_topic_group": "group role:everyone",
+                "can_delete_any_message_group": "group role:nobody",
+                "can_delete_own_message_group": "group role:nobody",
+                "can_move_messages_out_of_channel_group": "group role:nobody",
+                "can_move_messages_within_channel_group": "group role:nobody",
+                "can_remove_subscribers_group": "group role:administrators",
+                "can_resolve_topics_group": "group role:nobody",
+                "can_send_message_group": "group role:everyone",
+                "can_subscribe_group": "group role:nobody",
+                "color": "#fae589",
+                "creator_id": "person Ada",
+                "date_created": "time",
+                "default_push_notifications": false,
+                "description": "",
+                "desktop_notifications": null,
+                "email_notifications": null,
+                "first_message_id": null,
+                "folder_id": null,
+                "history_public_to_subscribers": true,
+                "in_home_view": true,
+                "invite_only": false,
+                "is_announcement_only": false,
+                "is_archived": false,
+                "is_muted": false,
+                "is_recently_active": true,
+                "is_web_public": false,
+                "message_retention_days": null,
+                "name": "Open",
+                "pin_to_top": false,
+                "push_notifications": null,
+                "rendered_description": "",
+                "stream_id": "channel Open",
+                "stream_post_policy": 1,
+                "stream_weekly_traffic": null,
+                "subscriber_count": 1,
+                "subscribers": [
+                  "person Ada",
+                  "person Gus"
+                ],
+                "topics_policy": "inherit",
+                "wildcard_mentions_notify": null
+              }
+            ],
+            "type": "subscription"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/subscriptions as Ada",
+      "values": {
+        "principals": "[{{Mei}}]",
+        "subscriptions": "[{\"name\": \"Closed\"}]"
+      },
+      "status": 200,
+      "body": {
+        "already_subscribed": {},
+        "msg": "",
+        "new_subscription_messages_sent": true,
+        "result": "success",
+        "subscribed": {
+          "person Mei": [
+            "Closed"
+          ]
+        }
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Ada",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "op": "peer_add",
+            "stream_ids": [
+              "channel Closed"
+            ],
+            "type": "subscription",
+            "user_ids": [
+              "person Mei"
+            ]
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "op": "create",
+            "streams": [
+              {
+                "can_add_subscribers_group": "group role:nobody",
+                "can_administer_channel_group": {
+                  "direct_members": [
+                    "person Ada"
+                  ],
+                  "direct_subgroups": []
+                },
+                "can_create_topic_group": "group role:everyone",
+                "can_delete_any_message_group": "group role:nobody",
+                "can_delete_own_message_group": "group role:nobody",
+                "can_move_messages_out_of_channel_group": "group role:nobody",
+                "can_move_messages_within_channel_group": "group role:nobody",
+                "can_remove_subscribers_group": "group role:administrators",
+                "can_resolve_topics_group": "group role:nobody",
+                "can_send_message_group": "group role:everyone",
+                "can_subscribe_group": "group role:nobody",
+                "creator_id": "person Ada",
+                "date_created": "time",
+                "default_push_notifications": false,
+                "description": "",
+                "first_message_id": null,
+                "folder_id": null,
+                "history_public_to_subscribers": false,
+                "invite_only": true,
+                "is_announcement_only": false,
+                "is_archived": false,
+                "is_recently_active": true,
+                "is_web_public": false,
+                "message_retention_days": null,
+                "name": "Closed",
+                "rendered_description": "",
+                "stream_id": "channel Closed",
+                "stream_post_policy": 1,
+                "stream_weekly_traffic": null,
+                "subscriber_count": 2,
+                "topics_policy": "inherit"
+              }
+            ],
+            "type": "stream"
+          },
+          {
+            "id": "a place",
+            "op": "add",
+            "subscriptions": [
+              {
+                "audible_notifications": null,
+                "can_add_subscribers_group": "group role:nobody",
+                "can_administer_channel_group": {
+                  "direct_members": [
+                    "person Ada"
+                  ],
+                  "direct_subgroups": []
+                },
+                "can_create_topic_group": "group role:everyone",
+                "can_delete_any_message_group": "group role:nobody",
+                "can_delete_own_message_group": "group role:nobody",
+                "can_move_messages_out_of_channel_group": "group role:nobody",
+                "can_move_messages_within_channel_group": "group role:nobody",
+                "can_remove_subscribers_group": "group role:administrators",
+                "can_resolve_topics_group": "group role:nobody",
+                "can_send_message_group": "group role:everyone",
+                "can_subscribe_group": "group role:nobody",
+                "color": "#fae589",
+                "creator_id": "person Ada",
+                "date_created": "time",
+                "default_push_notifications": false,
+                "description": "",
+                "desktop_notifications": null,
+                "email_notifications": null,
+                "first_message_id": null,
+                "folder_id": null,
+                "history_public_to_subscribers": false,
+                "in_home_view": true,
+                "invite_only": true,
+                "is_announcement_only": false,
+                "is_archived": false,
+                "is_muted": false,
+                "is_recently_active": true,
+                "is_web_public": false,
+                "message_retention_days": null,
+                "name": "Closed",
+                "pin_to_top": false,
+                "push_notifications": null,
+                "rendered_description": "",
+                "stream_id": "channel Closed",
+                "stream_post_policy": 1,
+                "stream_weekly_traffic": null,
+                "subscriber_count": 2,
+                "subscribers": [
+                  "person Ada",
+                  "person Mei",
+                  "person Noam"
+                ],
+                "topics_policy": "inherit",
+                "wildcard_mentions_notify": null
+              }
+            ],
+            "type": "subscription"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Gus",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/users/me/subscriptions as Ada",
+      "values": {
+        "principals": "[{{Noam}}]",
+        "subscriptions": "[\"Closed\"]"
+      },
+      "status": 200,
+      "body": {
+        "messages_sent_to_removed_subscribers": true,
+        "msg": "",
+        "not_removed": [],
+        "removed": [
+          "Closed"
+        ],
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Ada",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "op": "peer_remove",
+            "stream_ids": [
+              "channel Closed"
+            ],
+            "type": "subscription",
+            "user_ids": [
+              "person Noam"
+            ]
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "op": "peer_remove",
+            "stream_ids": [
+              "channel Closed"
+            ],
+            "type": "subscription",
+            "user_ids": [
+              "person Noam"
+            ]
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Gus",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/users/me/subscriptions as Ada",
+      "values": {
+        "principals": "[{{Mei}}]",
+        "subscriptions": "[\"Closed\"]"
+      },
+      "status": 200,
+      "body": {
+        "messages_sent_to_removed_subscribers": true,
+        "msg": "",
+        "not_removed": [],
+        "removed": [
+          "Closed"
+        ],
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Ada",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "op": "peer_remove",
+            "stream_ids": [
+              "channel Closed"
+            ],
+            "type": "subscription",
+            "user_ids": [
+              "person Mei"
+            ]
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "op": "remove",
+            "subscriptions": [
+              {
+                "name": "Closed",
+                "stream_id": "channel Closed"
+              }
+            ],
+            "type": "subscription"
+          },
+          {
+            "id": "a place",
+            "op": "delete",
+            "stream_ids": [
+              "channel Closed"
+            ],
+            "streams": [
+              {
+                "stream_id": "channel Closed"
+              }
+            ],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Gus",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/users/me/subscriptions as Ada",
+      "values": {
+        "principals": "[{{Gus}}]",
+        "subscriptions": "[\"Open\"]"
+      },
+      "status": 200,
+      "body": {
+        "messages_sent_to_removed_subscribers": true,
+        "msg": "",
+        "not_removed": [],
+        "removed": [
+          "Open"
+        ],
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Ada",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "op": "peer_remove",
+            "stream_ids": [
+              "channel Open"
+            ],
+            "type": "subscription",
+            "user_ids": [
+              "person Gus"
+            ]
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "op": "peer_remove",
+            "stream_ids": [
+              "channel Open"
+            ],
+            "type": "subscription",
+            "user_ids": [
+              "person Gus"
+            ]
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Gus",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "op": "remove",
+            "subscriptions": [
+              {
+                "name": "Open",
+                "stream_id": "channel Open"
+              }
+            ],
+            "type": "subscription"
+          },
+          {
+            "id": "a place",
+            "op": "delete",
+            "stream_ids": [
+              "channel Open"
+            ],
+            "streams": [
+              {
+                "stream_id": "channel Open"
+              }
+            ],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    }
+  ]
+}

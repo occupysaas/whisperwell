@@ -259,6 +259,9 @@ func AddUser(ctx context.Context, db *pgxpool.Pool, u User, password string) (in
 		if err := audit.Record(ctx, tx, 0, "cli"); err != nil {
 			return err
 		}
+		if err := lockAdministration(ctx, tx); err != nil { // it joins channels
+			return err
+		}
 		var err error
 		id, err = CreateUser(ctx, tx, u.Email, name, password, u.Role)
 		return err

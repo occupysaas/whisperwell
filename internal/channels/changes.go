@@ -536,6 +536,9 @@ func (s *Service) unsubscribe(c *zulipapi.Call) (any, error) {
 		for _, one := range channels {
 			numbers = append(numbers, one.id)
 		}
+		if _, err := tx.Exec(ctx, "SELECT watch_pairs($1, $2)", ids, numbers); err != nil {
+			return err
+		}
 		rows, err := tx.Query(ctx, "UPDATE subscriptions SET active = false WHERE user_id = ANY($1) AND channel_id = ANY($2) AND active RETURNING user_id, channel_id", ids, numbers)
 		if err != nil {
 			return err

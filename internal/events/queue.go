@@ -85,6 +85,7 @@ type options struct {
 	Gravatar bool        `json:"gravatar,omitempty"`
 	// EmptyTopic says that it knows the topic without a name.
 	EmptyTopic bool   `json:"empty_topic,omitempty"`
+	Archived   bool   `json:"archived,omitempty"` // it knows archived channels
 	Client     string `json:"client"`
 }
 
@@ -94,6 +95,7 @@ type queue struct {
 	name    string
 	person  int64
 	domain  string
+	guest   bool
 	wide    bool  // it also gets messages of public channels
 	started int64 // where it began
 	place   int64 // how far it has confirmed
@@ -114,8 +116,11 @@ const (
 
 // concerned says whether an event is for the person, as far as memory knows.
 func (q *queue) concerned(e *event) bool {
-	_, named := slices.BinarySearch(e.people, q.person)
-	return named || e.wide && q.wide
+	if _, named := slices.BinarySearch(e.people, q.person); named || e.wide && q.wide {
+		return true
+	}
+	_, skipped := slices.BinarySearch(e.skipped, q.person)
+	return e.members && !skipped
 }
 
 // wants says whether an event that the person may see is for this queue.
@@ -123,7 +128,19 @@ func (q *queue) wants(e *event, after int64) answer {
 	if e.place <= after || e.kind == "access" || slices.Contains(q.known, e.row) || q.Types != nil && !slices.Contains(q.Types, e.kind) {
 		return no
 	}
-	if e.messageID == nil {
+	if c := e.change; c != nil {
+		switch {
+		// For a program that doesn't know archived channels, it's gone.
+		case e.hidden && !q.Archived && c.Op != "delete" && c.Op != "remove" && c.Property != "is_archived":
+			return no
+		case !e.filled && !c.personal():
+			return maybe
+		case q.guest && e.members:
+			// They may have become one since then. The log knows what they may still see.
+			if _, named := slices.BinarySearch(e.people, q.person); !named && !e.fromLog {
+				return maybe
+			}
+		}
 		return yes
 	}
 	m := e.message

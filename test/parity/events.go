@@ -18,6 +18,8 @@ type Queue struct {
 	helper *Queue
 	// filtered is set if the marks of Settle may not pass its filter.
 	filtered bool
+	// quiet leaves out all messages, because the case asked only for other events.
+	quiet bool
 }
 
 // Queue starts to collect events of these types for a person, and always
@@ -29,14 +31,15 @@ func (r *Run) Queue(owner string, types ...string) *Queue {
 
 // QueueWith is Queue with more values for the registration.
 func (r *Run) QueueWith(owner string, more Values, types ...string) *Queue {
-	if !slices.Contains(types, "message") {
+	quiet := !slices.Contains(types, "message")
+	if quiet {
 		types = append(types, "message")
 	}
 	q := r.register(owner, types, more, true)
 	// Reading a queue can change it: Zulip joins some events until they are
 	// read. So a second one shows when the first has everything.
 	q.helper = r.register(owner, []string{"message"}, nil, false)
-	q.filtered = more["narrow"] != ""
+	q.filtered, q.quiet = more["narrow"] != "", quiet
 	r.queues = append(r.queues, q)
 	return q
 }
@@ -153,7 +156,7 @@ func (q *Queue) Read() Answer {
 	kept := []any{}
 	for _, event := range events {
 		object, _ := event.(map[string]any)
-		marked := false
+		marked := q.quiet && object["type"] == "message"
 		for n := range q.run.marks {
 			marked = marked || isMark(event, fmt.Sprintf("mark %d", n+1))
 		}
