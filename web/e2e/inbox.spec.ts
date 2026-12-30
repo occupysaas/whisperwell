@@ -106,6 +106,8 @@ test('an open channel shows its newest topics, and all on request', async ({ pag
 })
 
 test('goes to a channel, a topic or a person by a few letters', async ({ page }) => {
+  await send('Bed 7')
+  await send('Bed 8')
   await open(page, `/channel/${channel}`)
   await expect(side(page).getByRole('link', { name: 'Bed 8' })).toBeVisible()
   const dialog = page.getByRole('dialog', { name: 'Go to a conversation' })
