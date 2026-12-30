@@ -1,6 +1,6 @@
 # D2: Watch Zulip's security fixes
 
-Design for [D2](../../paths/d2-upstream-watch.md), issue [#44](https://github.com/occupysaas/whisperwell/issues/44). Waiting for the maintainer's approval.
+Design for [D2](../../paths/d2-upstream-watch.md), issue [#44](https://github.com/occupysaas/whisperwell/issues/44). Approved by the maintainer on 2026-12-30.
 
 ## Intent
 
