@@ -1,0 +1,234 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "name": "Tea",
+        "subscribers": "[{{Ada}}, {{Mei}}]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Tea",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": "first",
+        "to": "{{Tea}}",
+        "topic": "Plan",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "automatic_new_visibility_policy": 3,
+        "id": "message first",
+        "message_link": "[#Tea > Plan @ 💬](site/#narrow/channel/(Tea)-Tea/topic/Plan/near/(first))",
+        "message_url": "site/#narrow/channel/(Tea)-Tea/topic/Plan/near/(first)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": "second",
+        "to": "{{Tea}}",
+        "topic": "plan",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "id": "message second",
+        "message_link": "[#Tea > plan @ 💬](site/#narrow/channel/(Tea)-Tea/topic/plan/near/(second))",
+        "message_url": "site/#narrow/channel/(Tea)-Tea/topic/plan/near/(second)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Ada",
+      "values": {
+        "content": "third",
+        "to": "{{Tea}}",
+        "topic": "PLAN",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "id": "message third",
+        "message_link": "[#Tea > PLAN @ 💬](site/#narrow/channel/(Tea)-Tea/topic/PLAN/near/(third))",
+        "message_url": "site/#narrow/channel/(Tea)-Tea/topic/PLAN/near/(third)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_topics as Ada",
+      "values": {
+        "stream_id": "{{Tea}}",
+        "topic": "Plan",
+        "visibility_policy": "1"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Ada",
+      "values": {
+        "content": "in a muted topic",
+        "to": "{{Tea}}",
+        "topic": "Plan",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "id": "message in a muted topic",
+        "message_link": "[#Tea > Plan @ 💬](site/#narrow/channel/(Tea)-Tea/topic/Plan/near/(in a muted topic))",
+        "message_url": "site/#narrow/channel/(Tea)-Tea/topic/Plan/near/(in a muted topic)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/subscriptions/properties as Ada",
+      "values": {
+        "subscription_data": "[{\"stream_id\": {{Tea}}, \"property\": \"is_muted\", \"value\": true}]"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Ada",
+      "values": {
+        "content": "in a muted channel",
+        "to": "{{Tea}}",
+        "topic": "Plan",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "automatic_new_visibility_policy": 2,
+        "id": "message in a muted channel",
+        "message_link": "[#Tea > Plan @ 💬](site/#narrow/channel/(Tea)-Tea/topic/Plan/near/(in a muted channel))",
+        "message_url": "site/#narrow/channel/(Tea)-Tea/topic/Plan/near/(in a muted channel)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Ada",
+      "values": {
+        "content": "again",
+        "to": "{{Tea}}",
+        "topic": "Plan",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "id": "message again",
+        "message_link": "[#Tea > Plan @ 💬](site/#narrow/channel/(Tea)-Tea/topic/Plan/near/(again))",
+        "message_url": "site/#narrow/channel/(Tea)-Tea/topic/Plan/near/(again)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_topics as Ada",
+      "values": {
+        "stream_id": "{{Tea}}",
+        "topic": "Plan",
+        "visibility_policy": "0"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Ada",
+      "values": {
+        "content": "once more",
+        "to": "{{Tea}}",
+        "topic": "Plan",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "automatic_new_visibility_policy": 2,
+        "id": "message once more",
+        "message_link": "[#Tea > Plan @ 💬](site/#narrow/channel/(Tea)-Tea/topic/Plan/near/(once more))",
+        "message_url": "site/#narrow/channel/(Tea)-Tea/topic/Plan/near/(once more)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Ada",
+      "values": {
+        "content": "a new topic",
+        "to": "{{Tea}}",
+        "topic": "Lunch",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "automatic_new_visibility_policy": 3,
+        "id": "message a new topic",
+        "message_link": "[#Tea > Lunch @ 💬](site/#narrow/channel/(Tea)-Tea/topic/Lunch/near/(a new topic))",
+        "message_url": "site/#narrow/channel/(Tea)-Tea/topic/Lunch/near/(a new topic)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Ada",
+      "values": {
+        "event_types": "[]",
+        "fetch_event_types": "[\"user_topic\"]"
+      },
+      "status": 200,
+      "body": {
+        "user_topics": [
+          {
+            "last_updated": "time",
+            "stream_id": "channel Tea",
+            "topic_name": "Lunch",
+            "visibility_policy": 3
+          },
+          {
+            "last_updated": "time",
+            "stream_id": "channel Tea",
+            "topic_name": "Plan",
+            "visibility_policy": 2
+          }
+        ]
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Ada",
+      "values": {
+        "content": "direct",
+        "to": "[{{Mei}}]",
+        "type": "direct"
+      },
+      "status": 200,
+      "body": {
+        "id": "message direct",
+        "message_link": "site/#narrow/dm/(Ada),(Mei)/near/(direct)",
+        "message_url": "site/#narrow/dm/(Ada),(Mei)/near/(direct)",
+        "msg": "",
+        "result": "success"
+      }
+    }
+  ]
+}

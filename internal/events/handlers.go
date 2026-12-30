@@ -147,6 +147,9 @@ func (s *Service) register(c *zulipapi.Call) (any, error) {
 		}
 		state["last_event_id"] = place * steps
 		for _, kind := range slices.Sorted(maps.Keys(s.states)) {
+			if kind == "muted_topics" && fetch != nil && slices.Contains(*fetch, "user_topic") {
+				continue // the newer one has them too
+			}
 			if fetch == nil || slices.Contains(*fetch, kind) {
 				if err := s.states[kind](ctx, tx, c, wishes, state); err != nil {
 					return err
@@ -392,7 +395,7 @@ func (s *Service) read(c *zulipapi.Call, q *queue, after int64) (list []any, rea
 		if err != nil {
 			return err
 		}
-		changes = slices.DeleteFunc(changes, func(e *event) bool { return q.Types != nil && !slices.Contains(q.Types, e.kind) })
+		changes = slices.DeleteFunc(changes, func(e *event) bool { return !q.takes(e.kind) })
 		found = append(found, changes...)
 		slices.SortFunc(found, func(a, b *event) int { return cmp.Compare(a.place, b.place) })
 		if err := s.fill(ctx, tx, found); err != nil {

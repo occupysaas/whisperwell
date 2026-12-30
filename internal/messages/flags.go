@@ -275,7 +275,7 @@ type unread struct {
 	channel   *int64
 	topic     string
 	people    []int64 // of the conversation
-	muted     bool    // its channel is
+	muted     bool    // its channel or topic is
 	mentioned bool
 }
 
@@ -301,8 +301,9 @@ func collectUnread(rows pgx.Rows, err error) ([]unread, error) {
 }
 
 const (
-	unreadColumns = "SELECT u.message_id, u.channel_id, coalesce(u.topic, ''), v.people, coalesce(s.muted, false), coalesce(f.flags, '{}')"
+	unreadColumns = "SELECT u.message_id, u.channel_id, coalesce(u.topic, ''), v.people, coalesce(CASE WHEN s.muted THEN coalesce(t.policy, 1) ELSE t.policy END = 1, false), coalesce(f.flags, '{}')"
 	unreadJoins   = ` LEFT JOIN conversations v ON v.conversation_id = u.conversation_id LEFT JOIN subscriptions s ON s.user_id = $1 AND s.channel_id = u.channel_id
+		LEFT JOIN user_topics t ON t.user_id = $1 AND t.channel_id = u.channel_id AND lower(t.topic) = lower(u.topic)
 		LEFT JOIN message_flags f ON f.user_id = $1 AND f.message_id = u.message_id ORDER BY u.message_id`
 )
 

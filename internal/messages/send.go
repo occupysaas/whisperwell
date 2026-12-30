@@ -44,6 +44,8 @@ func (s *Service) Messages(a *zulipapi.API) {
 	a.Handle("mark-stream-as-read", s.readChannel)
 	a.Handle("mark-topic-as-read", s.readTopic)
 	a.Handle("get-read-receipts", s.receipts)
+	a.Handle("update-user-topic", s.setTopic)
+	a.Handle("mute-topic", s.muteTopic)
 }
 
 // Live gives live events the messages that they are about, and what a program reads
@@ -59,6 +61,7 @@ func (s *Service) Live(live *events.Service) {
 		return all, err
 	}
 	s.liveFlags(live)
+	s.liveTopics(live)
 	live.State("message", func(ctx context.Context, tx pgx.Tx, c *zulipapi.Call, _ events.Wishes, state map[string]any) error {
 		var newest *int64
 		if err := tx.QueryRow(ctx, "SELECT newest_received($1)", c.User.ID).Scan(&newest); err != nil {
@@ -120,7 +123,11 @@ func (s *Service) send(c *zulipapi.Call) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	return map[string]any{"id": m.id, "message_url": url, "message_link": link}, nil
+	answer := map[string]any{"id": m.id, "message_url": url, "message_link": link}
+	if m.policy != nil {
+		answer["automatic_new_visibility_policy"] = *m.policy
+	}
+	return answer, nil
 }
 
 // message is one that is about to be saved.
@@ -131,6 +138,7 @@ type message struct {
 	topic                 *string
 	content, client       string
 	read                  bool // by the sender
+	policy                *int // what the sender now has for the topic, if that is new
 }
 
 func (m *message) save(ctx context.Context, tx pgx.Tx) error {
@@ -261,6 +269,9 @@ func (s *Service) toChannel(c *zulipapi.Call, tx pgx.Tx, m *message, raw json.Ra
 	}
 	m.channel, m.topic = &id, &topic
 	if err := m.save(ctx, tx); err != nil {
+		return "", "", err
+	}
+	if err := tx.QueryRow(ctx, "SELECT follow_own_topic($1)", m.id).Scan(&m.policy); err != nil {
 		return "", "", err
 	}
 	place := fmt.Sprint(id)

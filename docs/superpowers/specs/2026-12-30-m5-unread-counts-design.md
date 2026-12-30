@@ -74,6 +74,11 @@ Few messages have them, so they are rows for one person and message: `starred`, 
 
 Whoever starts a topic follows it, and whoever writes in a topic of a channel that they muted unmutes it there. Those are Zulip's defaults for people. Changing them comes with W4.
 
+- **One row for each topic that someone set,** without regard to upper and lower case. Events carry what was set, so several changes arrive in their order.
+- **The messages of a channel are saved one after the other,** so of several people who start a topic at the same moment, only one follows it.
+- **Someone who can't read a topic's older messages** starts it as far as they know. Otherwise the answer would tell them that the topic exists.
+- **`is:followed`** looks up the followed topics, and doesn't go through whole channels.
+
 ## Testing
 
 - **Random changes** (sending, reading, marking as unread, joining, leaving, accounts off and on) against a plain list with one entry for each person and message. After each step the unread messages, the filters and `first_unread` have to agree, no two ranges overlap, and none that could merge are apart.

@@ -1,0 +1,323 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "name": "Tea",
+        "subscribers": "[{{Ada}}, {{Mei}}]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Tea",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Mei",
+      "values": {
+        "event_types": "[\"user_topic\",\"muted_topics\",\"message\"]",
+        "fetch_event_types": "[]"
+      },
+      "status": 200,
+      "body": {
+        "idle_queue_timeout_secs": 600,
+        "last_event_id": "a place",
+        "msg": "",
+        "queue_id": "secret",
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Mei",
+      "values": {
+        "event_types": "[\"muted_topics\",\"message\"]",
+        "fetch_event_types": "[]"
+      },
+      "status": 200,
+      "body": {
+        "idle_queue_timeout_secs": 600,
+        "last_event_id": "a place",
+        "msg": "",
+        "queue_id": "secret",
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_topics as Mei",
+      "values": {
+        "stream_id": "{{Tea}}",
+        "topic": "Plan",
+        "visibility_policy": "1"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "last_updated": "time",
+            "stream_id": "channel Tea",
+            "topic_name": "Plan",
+            "type": "user_topic",
+            "visibility_policy": 1
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "muted_topics": [
+              [
+                "Tea",
+                "Plan",
+                "time"
+              ]
+            ],
+            "type": "muted_topics"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_topics as Mei",
+      "values": {
+        "stream_id": "{{Tea}}",
+        "topic": "Plan",
+        "visibility_policy": "1"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_topics as Mei",
+      "values": {
+        "stream_id": "{{Tea}}",
+        "topic": "Plan",
+        "visibility_policy": "3"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "last_updated": "time",
+            "stream_id": "channel Tea",
+            "topic_name": "Plan",
+            "type": "user_topic",
+            "visibility_policy": 3
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "muted_topics": [],
+            "type": "muted_topics"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_topics as Mei",
+      "values": {
+        "stream_id": "{{Tea}}",
+        "topic": "Plan",
+        "visibility_policy": "0"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_topics as Mei",
+      "values": {
+        "stream_id": "{{Tea}}",
+        "topic": "",
+        "visibility_policy": "1"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "last_updated": "time",
+            "stream_id": "channel Tea",
+            "topic_name": "Plan",
+            "type": "user_topic",
+            "visibility_policy": 0
+          },
+          {
+            "id": "a place",
+            "last_updated": "time",
+            "stream_id": "channel Tea",
+            "topic_name": "general chat",
+            "type": "user_topic",
+            "visibility_policy": 1
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "muted_topics": [],
+            "type": "muted_topics"
+          },
+          {
+            "id": "a place",
+            "muted_topics": [
+              [
+                "Tea",
+                "",
+                "time"
+              ]
+            ],
+            "type": "muted_topics"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": "a new topic",
+        "to": "{{Tea}}",
+        "topic": "Lunch",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "automatic_new_visibility_policy": 3,
+        "id": "message a new topic",
+        "message_link": "[#Tea > Lunch @ 💬](site/#narrow/channel/(Tea)-Tea/topic/Lunch/near/(a new topic))",
+        "message_url": "site/#narrow/channel/(Tea)-Tea/topic/Lunch/near/(a new topic)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "last_updated": "time",
+            "stream_id": "channel Tea",
+            "topic_name": "Lunch",
+            "type": "user_topic",
+            "visibility_policy": 3
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "muted_topics": [
+              [
+                "Tea",
+                "",
+                "time"
+              ]
+            ],
+            "type": "muted_topics"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    }
+  ]
+}

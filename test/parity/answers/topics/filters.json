@@ -1,0 +1,1634 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "name": "Tea",
+        "subscribers": "[{{Ada}}, {{Mei}}]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Tea",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "name": "Cake",
+        "subscribers": "[{{Ada}}, {{Mei}}]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Cake",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Ada",
+      "values": {
+        "content": "Tea muted",
+        "to": "{{Tea}}",
+        "topic": "muted",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "automatic_new_visibility_policy": 3,
+        "id": "message Tea muted",
+        "message_link": "[#Tea > muted @ 💬](site/#narrow/channel/(Tea)-Tea/topic/muted/near/(Tea muted))",
+        "message_url": "site/#narrow/channel/(Tea)-Tea/topic/muted/near/(Tea muted)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Ada",
+      "values": {
+        "content": "Tea unmuted",
+        "to": "{{Tea}}",
+        "topic": "unmuted",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "automatic_new_visibility_policy": 3,
+        "id": "message Tea unmuted",
+        "message_link": "[#Tea > unmuted @ 💬](site/#narrow/channel/(Tea)-Tea/topic/unmuted/near/(Tea unmuted))",
+        "message_url": "site/#narrow/channel/(Tea)-Tea/topic/unmuted/near/(Tea unmuted)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Ada",
+      "values": {
+        "content": "Tea followed",
+        "to": "{{Tea}}",
+        "topic": "followed",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "automatic_new_visibility_policy": 3,
+        "id": "message Tea followed",
+        "message_link": "[#Tea > followed @ 💬](site/#narrow/channel/(Tea)-Tea/topic/followed/near/(Tea followed))",
+        "message_url": "site/#narrow/channel/(Tea)-Tea/topic/followed/near/(Tea followed)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Ada",
+      "values": {
+        "content": "Tea usual",
+        "to": "{{Tea}}",
+        "topic": "usual",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "automatic_new_visibility_policy": 3,
+        "id": "message Tea usual",
+        "message_link": "[#Tea > usual @ 💬](site/#narrow/channel/(Tea)-Tea/topic/usual/near/(Tea usual))",
+        "message_url": "site/#narrow/channel/(Tea)-Tea/topic/usual/near/(Tea usual)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_topics as Mei",
+      "values": {
+        "stream_id": "{{Tea}}",
+        "topic": "muted",
+        "visibility_policy": "1"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_topics as Mei",
+      "values": {
+        "stream_id": "{{Tea}}",
+        "topic": "unmuted",
+        "visibility_policy": "2"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_topics as Mei",
+      "values": {
+        "stream_id": "{{Tea}}",
+        "topic": "followed",
+        "visibility_policy": "3"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Ada",
+      "values": {
+        "content": "Cake muted",
+        "to": "{{Cake}}",
+        "topic": "muted",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "automatic_new_visibility_policy": 3,
+        "id": "message Cake muted",
+        "message_link": "[#Cake > muted @ 💬](site/#narrow/channel/(Cake)-Cake/topic/muted/near/(Cake muted))",
+        "message_url": "site/#narrow/channel/(Cake)-Cake/topic/muted/near/(Cake muted)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Ada",
+      "values": {
+        "content": "Cake unmuted",
+        "to": "{{Cake}}",
+        "topic": "unmuted",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "automatic_new_visibility_policy": 3,
+        "id": "message Cake unmuted",
+        "message_link": "[#Cake > unmuted @ 💬](site/#narrow/channel/(Cake)-Cake/topic/unmuted/near/(Cake unmuted))",
+        "message_url": "site/#narrow/channel/(Cake)-Cake/topic/unmuted/near/(Cake unmuted)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Ada",
+      "values": {
+        "content": "Cake followed",
+        "to": "{{Cake}}",
+        "topic": "followed",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "automatic_new_visibility_policy": 3,
+        "id": "message Cake followed",
+        "message_link": "[#Cake > followed @ 💬](site/#narrow/channel/(Cake)-Cake/topic/followed/near/(Cake followed))",
+        "message_url": "site/#narrow/channel/(Cake)-Cake/topic/followed/near/(Cake followed)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Ada",
+      "values": {
+        "content": "Cake usual",
+        "to": "{{Cake}}",
+        "topic": "usual",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "automatic_new_visibility_policy": 3,
+        "id": "message Cake usual",
+        "message_link": "[#Cake > usual @ 💬](site/#narrow/channel/(Cake)-Cake/topic/usual/near/(Cake usual))",
+        "message_url": "site/#narrow/channel/(Cake)-Cake/topic/usual/near/(Cake usual)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_topics as Mei",
+      "values": {
+        "stream_id": "{{Cake}}",
+        "topic": "muted",
+        "visibility_policy": "1"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_topics as Mei",
+      "values": {
+        "stream_id": "{{Cake}}",
+        "topic": "unmuted",
+        "visibility_policy": "2"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_topics as Mei",
+      "values": {
+        "stream_id": "{{Cake}}",
+        "topic": "followed",
+        "visibility_policy": "3"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/subscriptions/properties as Mei",
+      "values": {
+        "subscription_data": "[{\"stream_id\": {{Cake}}, \"property\": \"is_muted\", \"value\": true}]"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Tea}}}, {\"operator\": \"is\", \"operand\": \"followed\"}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Tea followed</p>",
+            "content_type": "text/html",
+            "display_recipient": "Tea",
+            "flags": [],
+            "id": "message Tea followed",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Tea",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Tea",
+            "subject": "followed",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Cake}}}, {\"operator\": \"is\", \"operand\": \"followed\"}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Cake followed</p>",
+            "content_type": "text/html",
+            "display_recipient": "Cake",
+            "flags": [],
+            "id": "message Cake followed",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Cake",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Cake",
+            "subject": "followed",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Tea}}}, {\"operator\": \"is\", \"operand\": \"muted\"}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Tea muted</p>",
+            "content_type": "text/html",
+            "display_recipient": "Tea",
+            "flags": [],
+            "id": "message Tea muted",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Tea",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Tea",
+            "subject": "muted",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Cake}}}, {\"operator\": \"is\", \"operand\": \"muted\"}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Cake muted</p>",
+            "content_type": "text/html",
+            "display_recipient": "Cake",
+            "flags": [],
+            "id": "message Cake muted",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Cake",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Cake",
+            "subject": "muted",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Cake usual</p>",
+            "content_type": "text/html",
+            "display_recipient": "Cake",
+            "flags": [],
+            "id": "message Cake usual",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Cake",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Cake",
+            "subject": "usual",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Tea}}}, {\"operator\": \"in\", \"operand\": \"home\"}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Tea unmuted</p>",
+            "content_type": "text/html",
+            "display_recipient": "Tea",
+            "flags": [],
+            "id": "message Tea unmuted",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Tea",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Tea",
+            "subject": "unmuted",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Tea followed</p>",
+            "content_type": "text/html",
+            "display_recipient": "Tea",
+            "flags": [],
+            "id": "message Tea followed",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Tea",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Tea",
+            "subject": "followed",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Tea usual</p>",
+            "content_type": "text/html",
+            "display_recipient": "Tea",
+            "flags": [],
+            "id": "message Tea usual",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Tea",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Tea",
+            "subject": "usual",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Cake}}}, {\"operator\": \"in\", \"operand\": \"home\"}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Cake unmuted</p>",
+            "content_type": "text/html",
+            "display_recipient": "Cake",
+            "flags": [],
+            "id": "message Cake unmuted",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Cake",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Cake",
+            "subject": "unmuted",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Cake followed</p>",
+            "content_type": "text/html",
+            "display_recipient": "Cake",
+            "flags": [],
+            "id": "message Cake followed",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Cake",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Cake",
+            "subject": "followed",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Tea}}}, {\"operator\": \"is\", \"operand\": \"followed\", \"negated\": true}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Tea muted</p>",
+            "content_type": "text/html",
+            "display_recipient": "Tea",
+            "flags": [],
+            "id": "message Tea muted",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Tea",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Tea",
+            "subject": "muted",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Tea unmuted</p>",
+            "content_type": "text/html",
+            "display_recipient": "Tea",
+            "flags": [],
+            "id": "message Tea unmuted",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Tea",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Tea",
+            "subject": "unmuted",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Tea usual</p>",
+            "content_type": "text/html",
+            "display_recipient": "Tea",
+            "flags": [],
+            "id": "message Tea usual",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Tea",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Tea",
+            "subject": "usual",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Cake}}}, {\"operator\": \"is\", \"operand\": \"followed\", \"negated\": true}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Cake muted</p>",
+            "content_type": "text/html",
+            "display_recipient": "Cake",
+            "flags": [],
+            "id": "message Cake muted",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Cake",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Cake",
+            "subject": "muted",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Cake unmuted</p>",
+            "content_type": "text/html",
+            "display_recipient": "Cake",
+            "flags": [],
+            "id": "message Cake unmuted",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Cake",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Cake",
+            "subject": "unmuted",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Cake usual</p>",
+            "content_type": "text/html",
+            "display_recipient": "Cake",
+            "flags": [],
+            "id": "message Cake usual",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Cake",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Cake",
+            "subject": "usual",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Tea}}}, {\"operator\": \"is\", \"operand\": \"muted\", \"negated\": true}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Tea unmuted</p>",
+            "content_type": "text/html",
+            "display_recipient": "Tea",
+            "flags": [],
+            "id": "message Tea unmuted",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Tea",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Tea",
+            "subject": "unmuted",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Tea followed</p>",
+            "content_type": "text/html",
+            "display_recipient": "Tea",
+            "flags": [],
+            "id": "message Tea followed",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Tea",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Tea",
+            "subject": "followed",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Tea usual</p>",
+            "content_type": "text/html",
+            "display_recipient": "Tea",
+            "flags": [],
+            "id": "message Tea usual",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Tea",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Tea",
+            "subject": "usual",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Cake}}}, {\"operator\": \"is\", \"operand\": \"muted\", \"negated\": true}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Cake unmuted</p>",
+            "content_type": "text/html",
+            "display_recipient": "Cake",
+            "flags": [],
+            "id": "message Cake unmuted",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Cake",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Cake",
+            "subject": "unmuted",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Cake followed</p>",
+            "content_type": "text/html",
+            "display_recipient": "Cake",
+            "flags": [],
+            "id": "message Cake followed",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Cake",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Cake",
+            "subject": "followed",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Tea}}}, {\"operator\": \"in\", \"operand\": \"home\", \"negated\": true}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Tea muted</p>",
+            "content_type": "text/html",
+            "display_recipient": "Tea",
+            "flags": [],
+            "id": "message Tea muted",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Tea",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Tea",
+            "subject": "muted",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Cake}}}, {\"operator\": \"in\", \"operand\": \"home\", \"negated\": true}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Cake muted</p>",
+            "content_type": "text/html",
+            "display_recipient": "Cake",
+            "flags": [],
+            "id": "message Cake muted",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Cake",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Cake",
+            "subject": "muted",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Cake usual</p>",
+            "content_type": "text/html",
+            "display_recipient": "Cake",
+            "flags": [],
+            "id": "message Cake usual",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Cake",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Cake",
+            "subject": "usual",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Tea}}}, {\"operator\": \"in\", \"operand\": \"all\"}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Tea muted</p>",
+            "content_type": "text/html",
+            "display_recipient": "Tea",
+            "flags": [],
+            "id": "message Tea muted",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Tea",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Tea",
+            "subject": "muted",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Tea unmuted</p>",
+            "content_type": "text/html",
+            "display_recipient": "Tea",
+            "flags": [],
+            "id": "message Tea unmuted",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Tea",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Tea",
+            "subject": "unmuted",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Tea followed</p>",
+            "content_type": "text/html",
+            "display_recipient": "Tea",
+            "flags": [],
+            "id": "message Tea followed",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Tea",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Tea",
+            "subject": "followed",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Tea usual</p>",
+            "content_type": "text/html",
+            "display_recipient": "Tea",
+            "flags": [],
+            "id": "message Tea usual",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Tea",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Tea",
+            "subject": "usual",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Cake}}}, {\"operator\": \"in\", \"operand\": \"all\"}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Cake muted</p>",
+            "content_type": "text/html",
+            "display_recipient": "Cake",
+            "flags": [],
+            "id": "message Cake muted",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Cake",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Cake",
+            "subject": "muted",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Cake unmuted</p>",
+            "content_type": "text/html",
+            "display_recipient": "Cake",
+            "flags": [],
+            "id": "message Cake unmuted",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Cake",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Cake",
+            "subject": "unmuted",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Cake followed</p>",
+            "content_type": "text/html",
+            "display_recipient": "Cake",
+            "flags": [],
+            "id": "message Cake followed",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Cake",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Cake",
+            "subject": "followed",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Cake usual</p>",
+            "content_type": "text/html",
+            "display_recipient": "Cake",
+            "flags": [],
+            "id": "message Cake usual",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Cake",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Cake",
+            "subject": "usual",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"is\", \"operand\": \"followed\"}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Tea followed</p>",
+            "content_type": "text/html",
+            "display_recipient": "Tea",
+            "flags": [],
+            "id": "message Tea followed",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Tea",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Tea",
+            "subject": "followed",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Cake followed</p>",
+            "content_type": "text/html",
+            "display_recipient": "Cake",
+            "flags": [],
+            "id": "message Cake followed",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Cake",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Cake",
+            "subject": "followed",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"is\", \"operand\": \"muted\"}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Tea muted</p>",
+            "content_type": "text/html",
+            "display_recipient": "Tea",
+            "flags": [],
+            "id": "message Tea muted",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Tea",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Tea",
+            "subject": "muted",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Cake muted</p>",
+            "content_type": "text/html",
+            "display_recipient": "Cake",
+            "flags": [],
+            "id": "message Cake muted",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Cake",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Cake",
+            "subject": "muted",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Cake usual</p>",
+            "content_type": "text/html",
+            "display_recipient": "Cake",
+            "flags": [],
+            "id": "message Cake usual",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Cake",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Cake",
+            "subject": "usual",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"in\", \"operand\": \"nowhere\"}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_NARROW",
+        "desc": "unknown 'in' operand nowhere",
+        "msg": "Invalid narrow operator: unknown 'in' operand nowhere",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "first_unread",
+        "narrow": "[]",
+        "num_after": "1",
+        "num_before": "0"
+      },
+      "status": 200,
+      "body": {
+        "anchor": "message Tea unmuted",
+        "found_anchor": true,
+        "found_newest": false,
+        "found_oldest": false,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Tea unmuted</p>",
+            "content_type": "text/html",
+            "display_recipient": "Tea",
+            "flags": [],
+            "id": "message Tea unmuted",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Tea",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Tea",
+            "subject": "unmuted",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Tea followed</p>",
+            "content_type": "text/html",
+            "display_recipient": "Tea",
+            "flags": [],
+            "id": "message Tea followed",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Tea",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Tea",
+            "subject": "followed",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "first_unread",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Cake}}}]",
+        "num_after": "1",
+        "num_before": "0"
+      },
+      "status": 200,
+      "body": {
+        "anchor": "message Cake unmuted",
+        "found_anchor": true,
+        "found_newest": false,
+        "found_oldest": false,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Cake unmuted</p>",
+            "content_type": "text/html",
+            "display_recipient": "Cake",
+            "flags": [],
+            "id": "message Cake unmuted",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Cake",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Cake",
+            "subject": "unmuted",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>Cake followed</p>",
+            "content_type": "text/html",
+            "display_recipient": "Cake",
+            "flags": [],
+            "id": "message Cake followed",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Cake",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Cake",
+            "subject": "followed",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Mei",
+      "values": {
+        "event_types": "[]",
+        "fetch_event_types": "[\"message\", \"update_message_flags\"]"
+      },
+      "status": 200,
+      "body": {
+        "unread_msgs": {
+          "count": 5,
+          "huddles": [],
+          "mentions": [],
+          "old_unreads_missing": false,
+          "pms": [],
+          "streams": [
+            {
+              "stream_id": "channel Tea",
+              "topic": "followed",
+              "unread_message_ids": [
+                "message Tea followed"
+              ]
+            },
+            {
+              "stream_id": "channel Tea",
+              "topic": "muted",
+              "unread_message_ids": [
+                "message Tea muted"
+              ]
+            },
+            {
+              "stream_id": "channel Tea",
+              "topic": "unmuted",
+              "unread_message_ids": [
+                "message Tea unmuted"
+              ]
+            },
+            {
+              "stream_id": "channel Tea",
+              "topic": "usual",
+              "unread_message_ids": [
+                "message Tea usual"
+              ]
+            },
+            {
+              "stream_id": "channel Cake",
+              "topic": "followed",
+              "unread_message_ids": [
+                "message Cake followed"
+              ]
+            },
+            {
+              "stream_id": "channel Cake",
+              "topic": "muted",
+              "unread_message_ids": [
+                "message Cake muted"
+              ]
+            },
+            {
+              "stream_id": "channel Cake",
+              "topic": "unmuted",
+              "unread_message_ids": [
+                "message Cake unmuted"
+              ]
+            },
+            {
+              "stream_id": "channel Cake",
+              "topic": "usual",
+              "unread_message_ids": [
+                "message Cake usual"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

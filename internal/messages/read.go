@@ -201,7 +201,7 @@ func (n *narrow) page(ctx context.Context, tx pgx.Tx, from anchor, before, after
 		p.anchor = found[0]
 	}
 	if from.unread {
-		first := *n
+		first := n.loud() // nobody wants to begin at a muted one
 		first.unread = true
 		found, err := first.find(ctx, tx, false, 0, 1)
 		if err != nil {
