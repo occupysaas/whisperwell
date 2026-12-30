@@ -3,7 +3,7 @@
 Written by `api/extract.mjs`. Don't edit it: `api/built.txt` says what is built.
 
 Whisperwell follows the API of the Zulip version in [upstream.md](../upstream.md).
-66 of the 114 operations planned for 0.1.0 work. The others, and those left out,
+75 of the 114 operations planned for 0.1.0 work. The others, and those left out,
 answer 404 with the code `NOT_SUPPORTED`.
 
 ## Planned for 0.1.0
@@ -27,8 +27,8 @@ answer 404 with the code `NOT_SUPPORTED`.
 | `POST /messages/flags` | yes | M5 | `/api/v1` and `/json` |
 | `POST /messages/flags/narrow` | yes | M5 | `/api/v1` and `/json` |
 | `POST /messages/render` | yes | M3, W2 | `/api/v1` and `/json` |
-| `POST /messages/{message_id}/reactions` | not yet | M8 | `/api/v1` and `/json` |
-| `DELETE /messages/{message_id}/reactions` | not yet | M8 | `/api/v1` and `/json` |
+| `POST /messages/{message_id}/reactions` | yes | M8 | `/api/v1` and `/json` |
+| `DELETE /messages/{message_id}/reactions` | yes | M8 | `/api/v1` and `/json` |
 | `GET /messages/{message_id}/read_receipts` | yes | M5 | `/api/v1` and `/json` |
 | `GET /messages/matches_narrow` | not yet | M7 | `/api/v1` and `/json` |
 | `GET /messages/{message_id}` | yes | M2 | `/api/v1` and `/json` |
