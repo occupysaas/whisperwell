@@ -9,7 +9,7 @@
       "status": 200,
       "body": {
         "idle_queue_timeout_secs": 600,
-        "last_event_id": -1,
+        "last_event_id": "a place",
         "msg": "",
         "queue_id": "secret",
         "result": "success",
@@ -27,7 +27,7 @@
       "status": 200,
       "body": {
         "idle_queue_timeout_secs": 600,
-        "last_event_id": -1,
+        "last_event_id": "a place",
         "msg": "",
         "queue_id": "secret",
         "result": "success",
@@ -45,7 +45,7 @@
       "status": 200,
       "body": {
         "idle_queue_timeout_secs": 600,
-        "last_event_id": -1,
+        "last_event_id": "a place",
         "msg": "",
         "queue_id": "secret",
         "result": "success",
@@ -63,7 +63,7 @@
       "status": 200,
       "body": {
         "idle_queue_timeout_secs": 600,
-        "last_event_id": -1,
+        "last_event_id": "a place",
         "msg": "",
         "queue_id": "secret",
         "result": "success",
@@ -81,7 +81,7 @@
       "status": 200,
       "body": {
         "idle_queue_timeout_secs": 600,
-        "last_event_id": -1,
+        "last_event_id": "a place",
         "msg": "",
         "queue_id": "secret",
         "result": "success",
@@ -132,7 +132,7 @@
         "events": [
           {
             "flags": [],
-            "id": 0,
+            "id": "a place",
             "message": {
               "avatar_url": "/user_avatars/(secret).png",
               "client": "ZulipParity",
@@ -170,7 +170,7 @@
           },
           {
             "flags": [],
-            "id": 1,
+            "id": "a place",
             "message": {
               "avatar_url": "/user_avatars/(secret).png",
               "client": "ZulipParity",
@@ -221,7 +221,7 @@
         "events": [
           {
             "flags": [],
-            "id": 0,
+            "id": "a place",
             "message": {
               "avatar_url": "/user_avatars/(secret).png",
               "client": "ZulipParity",
@@ -272,7 +272,7 @@
         "events": [
           {
             "flags": [],
-            "id": 0,
+            "id": "a place",
             "message": {
               "avatar_url": "/user_avatars/(secret).png",
               "client": "ZulipParity",

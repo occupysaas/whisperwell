@@ -46,7 +46,13 @@ answers differently on purpose. Each roadmap item adds its own differences.
 | Filters `has`, `search`, `mentions`, `in`, and `is` for anything but `dm` and `resolved` | Work | Refused, until M5, M7 and M8 | Not built yet, and a wrong list would be worse |
 | `sender` and `forged` when sending | Work for programs with a special right | Always refused | Nobody sends in someone else's name |
 | `flags` of a message | What each person has read, starred and so on | `read`, and `historical` for what they didn't receive, until M5 | Not built yet |
-| `queue_id`, `local_id` and `read_by_sender` when sending | Work | Named in `ignored_parameters_unsupported`, until M4 and M5 | Not built yet |
+| `read_by_sender` when sending | Works | Named in `ignored_parameters_unsupported`, until M5 | Not built yet |
+| Numbers of events | From 0 in each queue | From one count for the whole server, so they are large and have gaps. `last_event_id` of `POST /register` isn't -1 | Any server can go on with any queue, also after a restart. Programs may only rely on them growing |
+| A number from another queue as `last_event_id` | Refused | Only refused if it's larger than any number given out, or smaller than what was confirmed | A queue is a place in one log, and has no list of its own |
+| Losing access to a channel | What is already in the queue still arrives | Whatever hasn't been sent is left out | Rights count when an event is sent |
+| `GET /events` without `queue_id`, with `dont_block` | Makes a queue | Refused | Zulip's documentation doesn't have it |
+| What `POST /register` answers | Everything about the organization | Only `max_message_id`, until the next parts of M4 and the items that bring the rest | Not built yet |
+| Filters `is:starred`, `is:unread`, `is:mentioned` and `is:alerted` for events | Work | Refused, until M5 | Not built yet |
 | `rendered_content` of messages | Has formatting | The text with paragraphs and lines, until M3 | Not built yet |
 | People in one direct message | Any number | At most 100 | More belongs in a channel |
 | Accepting an invitation whose inviter lost the right to make it | Works | Doesn't work | The inviter may not invite any more, or could no longer give the role, the groups or the channels. It works again if they get the right back. A channel that was archived meanwhile is left out |

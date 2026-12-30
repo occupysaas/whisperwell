@@ -16,6 +16,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/occupysaas/whisperwell/internal/auth"
 	"github.com/occupysaas/whisperwell/internal/channels"
+	"github.com/occupysaas/whisperwell/internal/events"
 	"github.com/occupysaas/whisperwell/internal/httpapi"
 	"github.com/occupysaas/whisperwell/internal/mail"
 	"github.com/occupysaas/whisperwell/internal/messages"
@@ -42,6 +43,9 @@ type Config struct {
 	Version string
 	// S3 is the bucket that files move to. Nil keeps every file in the database.
 	S3 *s3.Client
+	// Live is for live events. The caller gives it the database and runs it. Without
+	// it they never arrive.
+	Live *events.Service
 }
 
 // New returns the handler for the whole site.
@@ -106,8 +110,14 @@ func New(c Config) (http.Handler, error) {
 	mux.HandleFunc("/whisperwell/", httpapi.Handle(func(http.ResponseWriter, *http.Request) error {
 		return httpapi.Fail(http.StatusNotFound, "There is nothing at this address.")
 	}))
+	live := c.Live
+	if live == nil {
+		live = &events.Service{DB: c.DB}
+	}
+	live.People = everyone
+	accounts.Committed = live.Saved
 	zulip := zulipapi.New(accounts)
-	registerZulip(zulip, everyone, &channels.Service{DB: c.DB, People: everyone}, &messages.Service{DB: c.DB, People: everyone}, c.Version)
+	registerZulip(zulip, everyone, &channels.Service{DB: c.DB, People: everyone}, &messages.Service{DB: c.DB, People: everyone}, live, c.Version)
 	mux.Handle("/api/", zulip)
 	mux.Handle("/json/", zulip)
 	mux.Handle("/", webApp(c.App))
@@ -116,13 +126,15 @@ func New(c Config) (http.Handler, error) {
 
 // registerZulip adds the operations of Zulip's API that work. api/built.txt names
 // the same ones.
-func registerZulip(a *zulipapi.API, everyone *people.Service, places *channels.Service, posts *messages.Service, version string) {
+func registerZulip(a *zulipapi.API, everyone *people.Service, places *channels.Service, posts *messages.Service, live *events.Service, version string) {
 	a.ServerSettings(version)
 	everyone.Users(a)
 	everyone.Groups(a)
 	everyone.Invitations(a)
 	places.Channels(a)
 	posts.Messages(a)
+	posts.Live(live)
+	live.Events(a)
 }
 
 // webApp serves the built files. Any other path gets index.html, because the

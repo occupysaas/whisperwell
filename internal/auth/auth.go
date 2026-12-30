@@ -68,6 +68,8 @@ type Service struct {
 	Mail *mail.Sender
 	// Proxies are the networks of proxies that say where a request comes from.
 	Proxies []netip.Prefix
+	// Committed is called after a change that programs may have to hear of.
+	Committed func()
 	// openID is set by OIDCRoutes.
 	openID *openID
 	// waiting and sending have a place for each email about a forgotten password.
@@ -138,6 +140,31 @@ func stillIn(ctx context.Context, tx pgx.Tx, u User) error {
 	return err
 }
 
+// Now is what is true of a request's session or key at this moment.
+type Now struct {
+	OK    bool // it's good, and the account is active
+	Role  Role
+	Until *time.Time // when it ends by itself
+}
+
+// Still asks whether the session or key that u came with is good now, together with
+// the other questions of a batch.
+func Still(batch *pgx.Batch, u User) *Now {
+	now := &Now{}
+	batch.Queue(`SELECT u.role, s.expires_at FROM users u
+		LEFT JOIN sessions s ON s.token_hash = $2 AND s.user_id = u.user_id AND s.expires_at > now()
+		LEFT JOIN api_tokens t ON t.token_hash = $3 AND t.user_id = u.user_id
+		WHERE u.user_id = $1 AND u.active AND (s.token_hash IS NOT NULL OR t.token_hash IS NOT NULL)`, u.ID, u.session, u.key).QueryRow(func(row pgx.Row) error {
+		err := row.Scan(&now.Role, &now.Until)
+		now.OK = err == nil
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil
+		}
+		return err
+	})
+	return now
+}
+
 // ErrKeyForm means that a request has something that can't be an API key.
 var ErrKeyForm = errors.New("the API key is malformed")
 
@@ -160,16 +187,26 @@ func (s *Service) KeyUser(w http.ResponseWriter, r *http.Request) (User, bool, e
 
 func (s *Service) userByToken(ctx context.Context, email, token string) (User, bool, error) {
 	hash := hashSecret(token)
-	user, ok, err := s.one(ctx, `SELECT `+Columns+` FROM users u JOIN api_tokens t USING (user_id)
-		WHERE t.token_hash = $1 AND ($2 = '' OR email_matches(u.email, $2)) AND u.active`, hash, email)
-	if err != nil || !ok {
-		return user, ok, err
+	var user User
+	var noted bool
+	err := s.DB.QueryRow(ctx, `SELECT `+Columns+`, coalesce(t.last_used_at > now() - interval '1 minute', false) FROM users u JOIN api_tokens t USING (user_id)
+		WHERE t.token_hash = $1 AND ($2 = '' OR email_matches(u.email, $2)) AND u.active`, hash, email).Scan(append(user.Fields(), &noted)...)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return User{}, false, nil
+	}
+	if err != nil {
+		return User{}, false, err
 	}
 	user.key = hash
-	// Once a minute is exact enough, and saves a write on most requests.
-	_, err = s.DB.Exec(ctx, `UPDATE api_tokens SET last_used_at = now()
-		WHERE token_hash = $1 AND (last_used_at IS NULL OR last_used_at < now() - interval '1 minute')`, hash)
-	return user, true, err
+	if noted { // once a minute is exact enough
+		return user, true, nil
+	}
+	// Thousands may do this at the same time, so it doesn't wait for the disk. All of a
+	// batch is one transaction.
+	batch := &pgx.Batch{}
+	batch.Queue("SELECT set_config('synchronous_commit', 'off', true)")
+	batch.Queue("UPDATE api_tokens SET last_used_at = now() WHERE token_hash = $1", hash)
+	return user, true, s.DB.SendBatch(ctx, batch).Close()
 }
 
 // Columns are the columns of users, as u, that ScanUser reads.

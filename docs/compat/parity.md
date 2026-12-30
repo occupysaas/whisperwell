@@ -25,6 +25,7 @@ Everywhere:
 - `body.message.avatar_url`: Zulip has `"/user_avatars/(secret).png"`, we have `"/avatar.png"`. U3 brings pictures. Until then there is one for everyone.
 - `body.messages[].avatar_url`: Zulip has `"/user_avatars/(secret).png"`, we have `"/avatar.png"`. U3 brings pictures. Until then there is one for everyone.
 - `body.automatic_new_visibility_policy`: Zulip has `3`, we have `"(missing)"`. Zulip follows a topic for whoever starts it. M5 brings following.
+- `body.events[].message.avatar_url`: Zulip has `"/user_avatars/(secret).png"`, we have `"/avatar.png"`. U3 brings pictures. Until then there is one for everyone.
 
 ## Access
 
@@ -45,7 +46,7 @@ Not asked:
 
 | Case | State | From |
 |---|---|---|
-| A direct message arrives at the two people it's between, and at nobody else, the owner included | not yet: `register-queue` | `test_event_queue.py: EventQueueTest` |
+| A direct message arrives at the two people it's between, and at nobody else, the owner included | same | `test_event_queue.py: EventQueueTest` |
 
 Not asked:
 
@@ -121,3 +122,15 @@ Not asked:
 | Parts of a list before, after and around a message, by number and by date | same | `test_message_fetch.py: GetOldMessagesTest`, `test_message_fetch.py: PostProcessTest` |
 | Filters for places and people, alone, together and turned around | same | `test_message_fetch.py: NarrowBuilderTest`, `test_message_fetch.py: IncludeHistoryTest.test_ok_to_include_history`, `test_message_fetch.py: GetOldMessagesTest` |
 | Messages from before someone came, while they were there, away and back, in each kind of channel | differs on purpose in 15 places | `test_message_fetch.py: IncludeHistoryTest.test_ok_to_include_history`, `test_message_topics.py: TopicHistoryTest.test_topics_history`, `test_message_fetch.py: GetOldMessagesTest.test_message_fetch_for_inaccessible_message_ids` |
+
+## Events
+
+| Case | State | From |
+|---|---|---|
+| What a program may ask for when it registers, and what is refused | differs on purpose in 2 places | `test_event_system.py: EventsEndpointTest`, `test_event_system.py: GetEventsTest` |
+| What a program confirms with its next request, and whose queue it is | same | `test_event_queue.py: EventQueueTest`, `test_event_system.py: GetEventsTest` |
+| Who gets a message to a channel, and with which filters | same | `test_event_queue.py: EventQueueTest` |
+
+Not asked:
+
+- Everything but one direct message. M4 adds the rest. This case shows that the tool can save events.

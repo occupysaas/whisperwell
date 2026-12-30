@@ -38,6 +38,8 @@ The text of each release has the commands: they fetch its `compose.yaml` into an
 folder, write the version into `.env`, start it and add your account. Other settings
 go into `.env` too. For others to reach it, put a proxy with HTTPS in front, and set
 `WHISPERWELL_URL` to the public address and `WHISPERWELL_PROXIES` to the proxy's network.
+Programs wait up to 55 seconds for new messages, so the proxy has to allow requests that
+take a minute.
 
 ### Install the program for Linux
 

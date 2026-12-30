@@ -1,0 +1,254 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/register as Mei",
+      "values": {
+        "event_types": "[\"message\"]",
+        "fetch_event_types": "[]"
+      },
+      "status": 200,
+      "body": {
+        "idle_queue_timeout_secs": 600,
+        "last_event_id": "a place",
+        "msg": "",
+        "queue_id": "secret",
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true",
+        "queue_id": "the queue of Mei"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Missing 'last_event_id' argument",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true",
+        "last_event_id": "x",
+        "queue_id": "the queue of Mei"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "last_event_id is not valid JSON",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true",
+        "last_event_id": "-1",
+        "queue_id": "the queue of Mei"
+      },
+      "status": 200,
+      "body": {
+        "events": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Noam",
+      "values": {
+        "dont_block": "true",
+        "last_event_id": "-1",
+        "queue_id": "the queue of Mei"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_EVENT_QUEUE_ID",
+        "msg": "Bad event queue ID: (the queue)",
+        "queue_id": "secret",
+        "result": "error"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/events as Noam",
+      "values": {
+        "queue_id": "the queue of Mei"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_EVENT_QUEUE_ID",
+        "msg": "Bad event queue ID: (the queue)",
+        "queue_id": "secret",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true",
+        "last_event_id": "-1",
+        "queue_id": "00000000-0000-4000-8000-000000000000"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_EVENT_QUEUE_ID",
+        "msg": "Bad event queue ID: 00000000-0000-4000-8000-000000000000",
+        "queue_id": "secret",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Noam",
+      "values": {
+        "content": "one",
+        "to": "[{{Mei}}]",
+        "type": "direct"
+      },
+      "status": 200,
+      "body": {
+        "id": "message one",
+        "message_link": "site/#narrow/dm/(Mei),(Noam)/near/(one)",
+        "message_url": "site/#narrow/dm/(Mei),(Noam)/near/(one)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "flags": [],
+            "id": "a place",
+            "message": {
+              "avatar_url": "/user_avatars/(secret).png",
+              "client": "ZulipParity",
+              "content": "one",
+              "content_type": "text/x-markdown",
+              "display_recipient": [
+                {
+                  "email": "user(Mei)@site-name",
+                  "full_name": "Mei Tanaka",
+                  "id": "person Mei",
+                  "is_mirror_dummy": false
+                },
+                {
+                  "email": "user(Noam)@site-name",
+                  "full_name": "Noam Levy",
+                  "id": "person Noam",
+                  "is_mirror_dummy": false
+                }
+              ],
+              "id": "message one",
+              "is_me_message": false,
+              "reactions": [],
+              "recipient_id": "conversation of Mei, Noam",
+              "sender_email": "user(Noam)@site-name",
+              "sender_full_name": "Noam Levy",
+              "sender_id": "person Noam",
+              "sender_realm_str": "realm",
+              "subject": "",
+              "submessages": [],
+              "timestamp": "time",
+              "topic_links": [],
+              "type": "private"
+            },
+            "type": "message"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true",
+        "last_event_id": "last",
+        "queue_id": "the queue of Mei"
+      },
+      "status": 200,
+      "body": {
+        "events": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true",
+        "last_event_id": "-1",
+        "queue_id": "the queue of Mei"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "An event newer than -1 has already been pruned!",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true",
+        "last_event_id": "900000000000000",
+        "queue_id": "the queue of Mei"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Event 900000000000000 was not in this queue",
+        "result": "error"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/events as Mei",
+      "values": {
+        "queue_id": "the queue of Mei"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/events as Mei",
+      "values": {
+        "queue_id": "the queue of Mei"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_EVENT_QUEUE_ID",
+        "msg": "Bad event queue ID: (the queue)",
+        "queue_id": "secret",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true",
+        "last_event_id": "last",
+        "queue_id": "the queue of Mei"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_EVENT_QUEUE_ID",
+        "msg": "Bad event queue ID: (the queue)",
+        "queue_id": "secret",
+        "result": "error"
+      }
+    }
+  ]
+}

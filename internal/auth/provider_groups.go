@@ -101,6 +101,9 @@ func lockAdministration(ctx context.Context, tx pgx.Tx) error {
 func (s *Service) Begin(ctx context.Context, change func(pgx.Tx) error) error {
 	for try := 1; ; try++ {
 		err := pgx.BeginFunc(ctx, s.DB, change)
+		if err == nil && s.Committed != nil {
+			s.Committed()
+		}
 		var pg *pgconn.PgError
 		if try == 3 || !errors.As(err, &pg) || pg.Code != "40P01" {
 			return err

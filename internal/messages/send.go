@@ -20,6 +20,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/occupysaas/whisperwell/internal/events"
 	"github.com/occupysaas/whisperwell/internal/markup"
 	"github.com/occupysaas/whisperwell/internal/people"
 	"github.com/occupysaas/whisperwell/internal/zulipapi"
@@ -37,6 +38,31 @@ func (s *Service) Messages(a *zulipapi.API) {
 	a.Handle("get-messages", s.list)
 	a.Handle("get-message", s.get)
 	a.Handle("get-stream-topics", s.topics)
+}
+
+// Live gives live events the messages that they are about, and what a program reads
+// before them.
+func (s *Service) Live(live *events.Service) {
+	live.Messages = func(ctx context.Context, tx pgx.Tx, ids []int64) ([]*events.Message, error) {
+		posts, err := fetch(ctx, tx, ids)
+		all := make([]*events.Message, len(posts))
+		for i := range posts {
+			p := posts[i] // a copy: memory may keep this one and not the others
+			all[i] = events.NewMessage(p.id, p.sender.id, p.channelName, p.topic, p.client, len(p.content), func(f format) any { return p.show(f) })
+		}
+		return all, err
+	}
+	live.State("message", func(ctx context.Context, tx pgx.Tx, c *zulipapi.Call, state map[string]any) error {
+		var newest *int64
+		if err := tx.QueryRow(ctx, "SELECT newest_received($1)", c.User.ID).Scan(&newest); err != nil {
+			return err
+		}
+		state["max_message_id"] = int64(-1)
+		if newest != nil {
+			state["max_message_id"] = *newest
+		}
+		return nil
+	})
 }
 
 const (
@@ -65,10 +91,8 @@ func (s *Service) send(c *zulipapi.Call) (any, error) {
 	if forged, _ := c.Undocumented("forged"); sender || forged == "yes" || forged == "true" {
 		return nil, zulipapi.Fail("User not authorized for this query")
 	}
-	for name, sent := range map[string]bool{"queue_id": in.Queue != nil, "local_id": in.Local != nil, "read_by_sender": in.Read != nil} {
-		if sent {
-			c.Ignore(name) // M4 and M5
-		}
+	if in.Read != nil {
+		c.Ignore("read_by_sender") // M5
 	}
 	m := message{sender: c.User.ID, client: c.Client()}
 	var url, link string
@@ -78,6 +102,9 @@ func (s *Service) send(c *zulipapi.Call) (any, error) {
 			link = url
 		} else {
 			url, link, err = s.toChannel(c, tx, &m, in.To, in.Topic, in.Content)
+		}
+		if err == nil && in.Queue != nil && in.Local != nil {
+			err = events.Local(c.Request.Context(), tx, m.id, m.sender, *in.Queue, *in.Local)
 		}
 		return err
 	})

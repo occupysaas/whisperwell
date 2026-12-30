@@ -23,6 +23,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/occupysaas/whisperwell/internal/auth"
+	"github.com/occupysaas/whisperwell/internal/events"
 	"github.com/occupysaas/whisperwell/internal/files"
 	"github.com/occupysaas/whisperwell/internal/mail"
 	"github.com/occupysaas/whisperwell/internal/outbound"
@@ -226,8 +227,10 @@ func run(ctx context.Context, ready func(address string)) error {
 	}
 	defer db.Close()
 	stored := &files.Service{DB: db, Store: bucket, KeepDays: keep}
+	live := &events.Service{DB: db}
 	handler, err := server.New(server.Config{
-		App: web.Dist(), DB: db, URL: site, Mail: sender, OIDC: providers, S3: bucket, Proxies: proxies, Version: version,
+		Live: live,
+		App:  web.Dist(), DB: db, URL: site, Mail: sender, OIDC: providers, S3: bucket, Proxies: proxies, Version: version,
 	})
 	if err != nil {
 		return err
@@ -251,6 +254,7 @@ func run(ctx context.Context, ready func(address string)) error {
 		}
 	})
 	work.Go(func() { stored.Run(working) })
+	work.Go(func() { live.Run(working) })
 	srv := &http.Server{
 		Handler:           handler,
 		ReadHeaderTimeout: 10 * time.Second,

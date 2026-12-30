@@ -23,14 +23,18 @@ func Open(ctx context.Context, url string) (*pgxpool.Pool, error) {
 	if err != nil {
 		return nil, fmt.Errorf("connect to the database: %w", err)
 	}
+	// Much here waits for a lock and then reads what whoever had it did. Set it
+	// afterwards, because connection poolers refuse connections with parameters that
+	// they don't know.
+	settings := "SET default_transaction_isolation = 'read committed'"
 	if config.ConnConfig.RuntimeParams["jit"] == "" {
 		// PostgreSQL overrates what a search costs. Compiling one takes longer than
-		// running it. An address with ?jit=on keeps that. Set it afterwards, because
-		// connection poolers refuse connections with parameters that they don't know.
-		config.AfterConnect = func(ctx context.Context, conn *pgx.Conn) error {
-			_, err := conn.Exec(ctx, "SET jit = off")
-			return err
-		}
+		// running it. An address with ?jit=on keeps that.
+		settings += "; SET jit = off"
+	}
+	config.AfterConnect = func(ctx context.Context, conn *pgx.Conn) error {
+		_, err := conn.Exec(ctx, settings)
+		return err
 	}
 	db, err := pgxpool.NewWithConfig(ctx, config)
 	if err != nil {
