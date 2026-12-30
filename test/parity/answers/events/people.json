@@ -1,0 +1,871 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/user_groups/create as Ada",
+      "values": {
+        "can_mention_group": "{\"direct_members\": [{{Noam}}], \"direct_subgroups\": []}",
+        "description": "About Team",
+        "members": "[{{Mei}}, {{Noam}}]",
+        "name": "Team"
+      },
+      "status": 200,
+      "body": {
+        "group_id": "group Team",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Ada",
+      "values": {
+        "client_capabilities": "{\"notification_settings_null\": true}",
+        "event_types": "[\"realm_user\",\"user_group\",\"realm\",\"message\"]",
+        "fetch_event_types": "[]"
+      },
+      "status": 200,
+      "body": {
+        "idle_queue_timeout_secs": 600,
+        "last_event_id": "a place",
+        "msg": "",
+        "queue_id": "secret",
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Mei",
+      "values": {
+        "client_capabilities": "{\"notification_settings_null\": true}",
+        "event_types": "[\"realm_user\",\"user_group\",\"realm\",\"message\"]",
+        "fetch_event_types": "[]"
+      },
+      "status": 200,
+      "body": {
+        "idle_queue_timeout_secs": 600,
+        "last_event_id": "a place",
+        "msg": "",
+        "queue_id": "secret",
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Gus",
+      "values": {
+        "client_capabilities": "{\"notification_settings_null\": true}",
+        "event_types": "[\"realm_user\",\"user_group\",\"realm\",\"message\"]",
+        "fetch_event_types": "[]"
+      },
+      "status": 200,
+      "body": {
+        "idle_queue_timeout_secs": 600,
+        "last_event_id": "a place",
+        "msg": "",
+        "queue_id": "secret",
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/{Noam} as Ada",
+      "values": {
+        "full_name": "Noam Levi"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Ada",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "op": "update",
+            "person": {
+              "full_name": "Noam Levi",
+              "user_id": "person Noam"
+            },
+            "type": "realm_user"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "op": "update",
+            "person": {
+              "full_name": "Noam Levi",
+              "user_id": "person Noam"
+            },
+            "type": "realm_user"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Gus",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "op": "update",
+            "person": {
+              "full_name": "Noam Levi",
+              "user_id": "person Noam"
+            },
+            "type": "realm_user"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/{Noam} as Ada",
+      "values": {
+        "role": "300"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Ada",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "op": "update",
+            "person": {
+              "role": 300,
+              "user_id": "person Noam"
+            },
+            "type": "realm_user"
+          },
+          {
+            "group_id": "group role:members",
+            "id": "a place",
+            "op": "remove_members",
+            "type": "user_group",
+            "user_ids": [
+              "person Noam"
+            ]
+          },
+          {
+            "group_id": "group role:moderators",
+            "id": "a place",
+            "op": "add_members",
+            "type": "user_group",
+            "user_ids": [
+              "person Noam"
+            ]
+          },
+          {
+            "group_id": "group role:fullmembers",
+            "id": "a place",
+            "op": "remove_members",
+            "type": "user_group",
+            "user_ids": [
+              "person Noam"
+            ]
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "op": "update",
+            "person": {
+              "role": 300,
+              "user_id": "person Noam"
+            },
+            "type": "realm_user"
+          },
+          {
+            "group_id": "group role:members",
+            "id": "a place",
+            "op": "remove_members",
+            "type": "user_group",
+            "user_ids": [
+              "person Noam"
+            ]
+          },
+          {
+            "group_id": "group role:moderators",
+            "id": "a place",
+            "op": "add_members",
+            "type": "user_group",
+            "user_ids": [
+              "person Noam"
+            ]
+          },
+          {
+            "group_id": "group role:fullmembers",
+            "id": "a place",
+            "op": "remove_members",
+            "type": "user_group",
+            "user_ids": [
+              "person Noam"
+            ]
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Gus",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "op": "update",
+            "person": {
+              "role": 300,
+              "user_id": "person Noam"
+            },
+            "type": "realm_user"
+          },
+          {
+            "group_id": "group role:members",
+            "id": "a place",
+            "op": "remove_members",
+            "type": "user_group",
+            "user_ids": [
+              "person Noam"
+            ]
+          },
+          {
+            "group_id": "group role:moderators",
+            "id": "a place",
+            "op": "add_members",
+            "type": "user_group",
+            "user_ids": [
+              "person Noam"
+            ]
+          },
+          {
+            "group_id": "group role:fullmembers",
+            "id": "a place",
+            "op": "remove_members",
+            "type": "user_group",
+            "user_ids": [
+              "person Noam"
+            ]
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/{Noam} as Ada",
+      "values": {
+        "role": "600"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Ada",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "op": "update",
+            "person": {
+              "role": 600,
+              "user_id": "person Noam"
+            },
+            "type": "realm_user"
+          },
+          {
+            "group_id": "group role:moderators",
+            "id": "a place",
+            "op": "remove_members",
+            "type": "user_group",
+            "user_ids": [
+              "person Noam"
+            ]
+          },
+          {
+            "group_id": "group role:everyone",
+            "id": "a place",
+            "op": "add_members",
+            "type": "user_group",
+            "user_ids": [
+              "person Noam"
+            ]
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "op": "update",
+            "person": {
+              "role": 600,
+              "user_id": "person Noam"
+            },
+            "type": "realm_user"
+          },
+          {
+            "group_id": "group role:moderators",
+            "id": "a place",
+            "op": "remove_members",
+            "type": "user_group",
+            "user_ids": [
+              "person Noam"
+            ]
+          },
+          {
+            "group_id": "group role:everyone",
+            "id": "a place",
+            "op": "add_members",
+            "type": "user_group",
+            "user_ids": [
+              "person Noam"
+            ]
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Gus",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "op": "update",
+            "person": {
+              "role": 600,
+              "user_id": "person Noam"
+            },
+            "type": "realm_user"
+          },
+          {
+            "group_id": "group role:moderators",
+            "id": "a place",
+            "op": "remove_members",
+            "type": "user_group",
+            "user_ids": [
+              "person Noam"
+            ]
+          },
+          {
+            "group_id": "group role:everyone",
+            "id": "a place",
+            "op": "add_members",
+            "type": "user_group",
+            "user_ids": [
+              "person Noam"
+            ]
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/{Noam} as Ada",
+      "values": {
+        "role": "400"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Ada",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "op": "update",
+            "person": {
+              "role": 400,
+              "user_id": "person Noam"
+            },
+            "type": "realm_user"
+          },
+          {
+            "group_id": "group role:everyone",
+            "id": "a place",
+            "op": "remove_members",
+            "type": "user_group",
+            "user_ids": [
+              "person Noam"
+            ]
+          },
+          {
+            "group_id": "group role:members",
+            "id": "a place",
+            "op": "add_members",
+            "type": "user_group",
+            "user_ids": [
+              "person Noam"
+            ]
+          },
+          {
+            "group_id": "group role:fullmembers",
+            "id": "a place",
+            "op": "add_members",
+            "type": "user_group",
+            "user_ids": [
+              "person Noam"
+            ]
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "op": "update",
+            "person": {
+              "role": 400,
+              "user_id": "person Noam"
+            },
+            "type": "realm_user"
+          },
+          {
+            "group_id": "group role:everyone",
+            "id": "a place",
+            "op": "remove_members",
+            "type": "user_group",
+            "user_ids": [
+              "person Noam"
+            ]
+          },
+          {
+            "group_id": "group role:members",
+            "id": "a place",
+            "op": "add_members",
+            "type": "user_group",
+            "user_ids": [
+              "person Noam"
+            ]
+          },
+          {
+            "group_id": "group role:fullmembers",
+            "id": "a place",
+            "op": "add_members",
+            "type": "user_group",
+            "user_ids": [
+              "person Noam"
+            ]
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Gus",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "op": "update",
+            "person": {
+              "role": 400,
+              "user_id": "person Noam"
+            },
+            "type": "realm_user"
+          },
+          {
+            "group_id": "group role:everyone",
+            "id": "a place",
+            "op": "remove_members",
+            "type": "user_group",
+            "user_ids": [
+              "person Noam"
+            ]
+          },
+          {
+            "group_id": "group role:members",
+            "id": "a place",
+            "op": "add_members",
+            "type": "user_group",
+            "user_ids": [
+              "person Noam"
+            ]
+          },
+          {
+            "group_id": "group role:fullmembers",
+            "id": "a place",
+            "op": "add_members",
+            "type": "user_group",
+            "user_ids": [
+              "person Noam"
+            ]
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/users/{Noam} as Ada",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Ada",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "op": "update",
+            "person": {
+              "is_active": false,
+              "user_id": "person Noam"
+            },
+            "type": "realm_user"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "op": "update",
+            "person": {
+              "is_active": false,
+              "user_id": "person Noam"
+            },
+            "type": "realm_user"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Gus",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "op": "update",
+            "person": {
+              "is_active": false,
+              "user_id": "person Noam"
+            },
+            "type": "realm_user"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/users/{Noam}/reactivate as Ada",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Ada",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "op": "update",
+            "person": {
+              "is_active": true,
+              "user_id": "person Noam"
+            },
+            "type": "realm_user"
+          },
+          {
+            "group_id": "group role:fullmembers",
+            "id": "a place",
+            "op": "add_members",
+            "type": "user_group",
+            "user_ids": [
+              "person Noam"
+            ]
+          },
+          {
+            "group_id": "group role:members",
+            "id": "a place",
+            "op": "add_members",
+            "type": "user_group",
+            "user_ids": [
+              "person Noam"
+            ]
+          },
+          {
+            "group_id": "group Team",
+            "id": "a place",
+            "op": "add_members",
+            "type": "user_group",
+            "user_ids": [
+              "person Noam"
+            ]
+          },
+          {
+            "data": {
+              "can_mention_group": {
+                "direct_members": [
+                  "person Noam"
+                ],
+                "direct_subgroups": []
+              }
+            },
+            "group_id": "group Team",
+            "id": "a place",
+            "op": "update",
+            "type": "user_group"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "op": "update",
+            "person": {
+              "is_active": true,
+              "user_id": "person Noam"
+            },
+            "type": "realm_user"
+          },
+          {
+            "group_id": "group role:fullmembers",
+            "id": "a place",
+            "op": "add_members",
+            "type": "user_group",
+            "user_ids": [
+              "person Noam"
+            ]
+          },
+          {
+            "group_id": "group role:members",
+            "id": "a place",
+            "op": "add_members",
+            "type": "user_group",
+            "user_ids": [
+              "person Noam"
+            ]
+          },
+          {
+            "group_id": "group Team",
+            "id": "a place",
+            "op": "add_members",
+            "type": "user_group",
+            "user_ids": [
+              "person Noam"
+            ]
+          },
+          {
+            "data": {
+              "can_mention_group": {
+                "direct_members": [
+                  "person Noam"
+                ],
+                "direct_subgroups": []
+              }
+            },
+            "group_id": "group Team",
+            "id": "a place",
+            "op": "update",
+            "type": "user_group"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Gus",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "op": "update",
+            "person": {
+              "is_active": true,
+              "user_id": "person Noam"
+            },
+            "type": "realm_user"
+          },
+          {
+            "group_id": "group role:fullmembers",
+            "id": "a place",
+            "op": "add_members",
+            "type": "user_group",
+            "user_ids": [
+              "person Noam"
+            ]
+          },
+          {
+            "group_id": "group role:members",
+            "id": "a place",
+            "op": "add_members",
+            "type": "user_group",
+            "user_ids": [
+              "person Noam"
+            ]
+          },
+          {
+            "group_id": "group Team",
+            "id": "a place",
+            "op": "add_members",
+            "type": "user_group",
+            "user_ids": [
+              "person Noam"
+            ]
+          },
+          {
+            "data": {
+              "can_mention_group": {
+                "direct_members": [
+                  "person Noam"
+                ],
+                "direct_subgroups": []
+              }
+            },
+            "group_id": "group Team",
+            "id": "a place",
+            "op": "update",
+            "type": "user_group"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    }
+  ]
+}

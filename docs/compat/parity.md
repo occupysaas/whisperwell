@@ -136,6 +136,10 @@ Not asked:
 | What a program may ask for when it registers, and what is refused | differs on purpose in 2 places | `test_event_system.py: EventsEndpointTest`, `test_event_system.py: GetEventsTest` |
 | What a program confirms with its next request, and whose queue it is | same | `test_event_queue.py: EventQueueTest`, `test_event_system.py: GetEventsTest` |
 | Who gets a message to a channel, and with which filters | same | `test_event_queue.py: EventQueueTest` |
+| Other names and roles, and accounts that end and come back | differs on purpose in 2 places | `test_events.py: NormalActionsTest`, `test_events.py: UserDisplayActionTest` |
+| Groups that begin, change and end, for programs that know groups that are turned off and for others | same | `test_events.py: NormalActionsTest` |
+| Who hears that there are other invitations | same | `test_events.py: NormalActionsTest` |
+| What a program gets about people, groups, permissions and limits when it registers | differs on purpose in 2 places | `test_event_system.py: FetchInitialStateDataTest` |
 
 Not asked:
 

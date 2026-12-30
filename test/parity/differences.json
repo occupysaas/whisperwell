@@ -81,5 +81,9 @@
   {"case": "events/joining", "request": "any", "at": "body.events[].streams[].subscriber_count", "zulip": 1, "ours": 2, "why": "Zulip says how many there were before. Ours counts those who join too, as its list of them does"},
   {"case": "events/joining", "request": "any", "at": "body.events[].subscriptions[].subscriber_count", "zulip": 1, "ours": 2, "why": "Zulip says how many there were before. Ours counts those who join too, as its list of them does"},
   {"case": "events/joining", "request": "any", "at": "body.events[].streams[].subscriber_count", "zulip": 2, "ours": 3, "why": "Zulip says how many there were before. Ours counts those who join too, as its list of them does"},
-  {"case": "events/joining", "request": "any", "at": "body.events[].subscriptions[].subscriber_count", "zulip": 2, "ours": 3, "why": "Zulip says how many there were before. Ours counts those who join too, as its list of them does"}
+  {"case": "events/joining", "request": "any", "at": "body.events[].subscriptions[].subscriber_count", "zulip": 2, "ours": 3, "why": "Zulip says how many there were before. Ours counts those who join too, as its list of them does"},
+  {"case": "events/state-of-the-organization", "request": "any", "at": "body.realm_users[].avatar_url", "zulip": "/user_avatars/(secret).png", "ours": "/avatar.png", "why": "U3 brings pictures. Until then there is one for everyone"},
+  {"case": "events/state-of-the-organization", "request": "any", "at": "body.realm_non_active_users[].avatar_url", "zulip": "/user_avatars/(secret).png", "ours": "/avatar.png", "why": "U3 brings pictures. Until then there is one for everyone"},
+  {"case": "events/people", "request": "any", "at": "body.events[].group_id", "zulip": "group role:fullmembers", "ours": "group Team", "why": "The groups of an account that comes back are in another order. Programs end up with the same"},
+  {"case": "events/people", "request": "any", "at": "body.events[].group_id", "zulip": "group Team", "ours": "group role:fullmembers", "why": "The groups of an account that comes back are in another order. Programs end up with the same"}
 ]

@@ -1,0 +1,197 @@
+// Adapted from Zulip: zerver/lib/events.py and zerver/models/realms.py, commit
+// 64fa112d55f151116fdddbfc2d11c62925195c46.
+// Copyright 2012-2015 Dropbox, Inc., 2015-2021 Kandra Labs, Inc., and contributors.
+// Licensed under the Apache License, Version 2.0.
+// Changed for Whisperwell: translated to Go, with what is true of this server.
+
+package server
+
+import (
+	"context"
+	"encoding/json"
+	"time"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/occupysaas/whisperwell/internal/access"
+	"github.com/occupysaas/whisperwell/internal/auth"
+	"github.com/occupysaas/whisperwell/internal/channels"
+	"github.com/occupysaas/whisperwell/internal/events"
+	"github.com/occupysaas/whisperwell/internal/markup"
+	"github.com/occupysaas/whisperwell/internal/messages"
+	"github.com/occupysaas/whisperwell/internal/people"
+	"github.com/occupysaas/whisperwell/internal/zulipapi"
+)
+
+type object = map[string]any
+
+// absent is what programs get for things that nobody can have here yet. The item that
+// brings one of them takes it out of this list. docs/compat/register.md has all fields.
+var absent = map[string]object{
+	"alert_words":                 {"alert_words": []any{}},
+	"custom_profile_fields":       {"custom_profile_fields": []any{}, "custom_profile_field_types": object{}},
+	"default_stream_groups":       {"realm_default_stream_groups": []any{}},
+	"device":                      {"devices": object{}},
+	"drafts":                      {"drafts": []any{}},
+	"giphy":                       {"giphy_api_key": ""},
+	"klipy":                       {"klipy_api_key": ""},
+	"muted_topics":                {"muted_topics": []any{}},
+	"muted_users":                 {"muted_users": []any{}},
+	"navigation_views":            {"navigation_views": []any{}},
+	"onboarding_steps":            {"onboarding_steps": []any{}, "navigation_tour_video_url": nil},
+	"realm_bot":                   {"realm_bots": []any{}},
+	"realm_domains":               {"realm_domains": []any{}},
+	"realm_embedded_bots":         {"realm_embedded_bots": []any{}},
+	"realm_emoji":                 {"realm_emoji": object{}},
+	"realm_filters":               {"realm_filters": []any{}},
+	"realm_incoming_webhook_bots": {"realm_incoming_webhook_bots": []any{}},
+	"realm_linkifiers":            {"realm_linkifiers": []any{}},
+	"realm_playgrounds":           {"realm_playgrounds": []any{}},
+	"reminders":                   {"reminders": []any{}},
+	"saved_snippets":              {"saved_snippets": []any{}},
+	"scheduled_messages":          {"scheduled_messages": []any{}},
+	"starred_messages":            {"starred_messages": []any{}},
+	"tenor":                       {"tenor_api_key": ""},
+	"user_status":                 {"user_status": object{}},
+	"user_topic":                  {"user_topics": []any{}},
+	"video_calls":                 {"has_google_meet_token": false, "has_webex_token": false, "has_zoom_token": false},
+
+	"realm": {
+		"development_environment":                        false,
+		"jitsi_server_url":                               nil,
+		"realm_available_video_chat_providers":           object{"disabled": object{"name": "None", "id": 0}},
+		"realm_description":                              "",
+		"realm_digest_emails_enabled":                    false,
+		"realm_disallow_disposable_email_addresses":      false,
+		"realm_emails_restricted_to_domains":             false,
+		"realm_enable_spectator_access":                  false,
+		"realm_jitsi_server_url":                         nil,
+		"realm_mandatory_topics":                         false,
+		"realm_message_retention_days":                   -1, // forever
+		"realm_moderation_request_channel_id":            -1,
+		"realm_new_stream_announcements_stream_id":       -1,
+		"realm_org_type":                                 0, // nobody said
+		"realm_owner_full_content_access":                false,
+		"realm_plan_type":                                1, // on one's own server
+		"realm_push_notifications_enabled":               false,
+		"realm_push_notifications_enabled_end_timestamp": nil,
+		"realm_require_e2ee_push_notifications":          false,
+		"realm_require_unique_names":                     false,
+		"realm_signup_announcements_stream_id":           -1,
+		"realm_video_chat_provider":                      0,
+		"realm_waiting_period_threshold":                 0, // everyone is a full member at once
+		"realm_want_advertise_in_communities_directory":  false,
+		"realm_zulip_update_announcements_stream_id":     -1,
+		"server_can_summarize_topics":                    false,
+		"server_google_meet_app_internal":                false,
+		"server_jitsi_server_url":                        nil,
+		"server_web_public_streams_enabled":              false,
+		"settings_send_digest_emails":                    false,
+		"zulip_plan_is_not_limited":                      true,
+	},
+}
+
+// organization adds the state about the organization and the server.
+func organization(a *zulipapi.API, everyone *people.Service, live *events.Service) {
+	for kind, fields := range absent {
+		live.State(kind, func(ctx context.Context, tx pgx.Tx, c *zulipapi.Call, _ events.Wishes, state map[string]any) error {
+			for name, value := range fields {
+				state[name] = value
+			}
+			if kind == "realm" {
+				return realm(ctx, tx, a.Auth, c, state)
+			}
+			return nil
+		})
+	}
+	live.State("presence", func(_ context.Context, _ pgx.Tx, _ *zulipapi.Call, _ events.Wishes, state map[string]any) error {
+		state["presences"], state["presence_last_update_id"] = object{}, -1 // U3
+		state["server_timestamp"] = float64(time.Now().UnixMilli()) / 1000
+		return nil
+	})
+	live.Kind("restart", func(ctx context.Context, tx pgx.Tx, _ *events.Reader, _ events.Change) ([]map[string]any, error) {
+		body := zulipapi.Versions()
+		since, err := generation(ctx, tx)
+		body["server_generation"] = since
+		return []map[string]any{body}, err
+	})
+}
+
+// generation is since when this version of the server runs.
+func generation(ctx context.Context, tx pgx.Tx) (since int64, err error) {
+	err = tx.QueryRow(ctx, "SELECT extract(epoch FROM since)::bigint FROM event_log").Scan(&since)
+	return since, err
+}
+
+func realm(ctx context.Context, tx pgx.Tx, accounts *auth.Service, c *zulipapi.Call, state map[string]any) error {
+	permissions, err := people.Permissions(ctx, tx)
+	if err != nil {
+		return err
+	}
+	for name, value := range permissions {
+		state["realm_"+string(name)] = value
+	}
+	// What older programs know instead of a permission. Other groups than these count
+	// as all members, as in Zulip.
+	policies := map[string]int{}
+	var nobody, all int64
+	rows, err := tx.Query(ctx, "SELECT group_id, name FROM groups WHERE system")
+	if err != nil {
+		return err
+	}
+	var id int64
+	var name string
+	if _, err := pgx.ForEachRow(rows, []any{&id, &name}, func() error {
+		data, err := json.Marshal(id)
+		policies[string(data)] = map[string]int{"role:administrators": 2, "role:fullmembers": 3, "role:moderators": 4}[name]
+		switch name {
+		case "role:nobody":
+			nobody = id
+		case "role:everyone":
+			all = id
+		}
+		return err
+	}); err != nil {
+		return err
+	}
+	for field, permission := range map[string]access.Permission{"realm_create_public_stream_policy": access.CreatePublicChannel, "realm_create_private_stream_policy": access.CreatePrivateChannel} {
+		if state[field] = policies[string(permissions[permission])]; state[field] == 0 {
+			state[field] = 1
+		}
+	}
+	state["realm_can_create_web_public_channel_group"], state["realm_create_web_public_stream_policy"] = nobody, 6 // nobody
+	state["realm_can_access_all_users_group"] = all
+
+	passwords, providers, err := accounts.SignInMethods(ctx, tx)
+	if err != nil {
+		return err
+	}
+	state["realm_authentication_methods"] = object{"Email": object{"enabled": passwords, "available": true}, "OpenID Connect": object{"enabled": len(providers) > 0, "available": len(providers) > 0}}
+	state["realm_email_auth_enabled"], state["realm_password_auth_enabled"] = passwords, passwords
+	var domains bool
+	var began *time.Time
+	if err := tx.QueryRow(ctx, "SELECT EXISTS (SELECT FROM account_domains), (SELECT min(created_at) FROM users WHERE server_bot IS NULL)").Scan(&domains, &began); err != nil {
+		return err
+	}
+	state["realm_invite_required"] = !domains // people with an address there need no invitation
+	if began != nil {
+		state["realm_date_created"] = began.Unix()
+	}
+	if state["server_generation"], err = generation(ctx, tx); err != nil {
+		return err
+	}
+
+	site := accounts.Origin(c.Request)
+	state["realm_url"], state["realm_uri"] = site, site
+	// W4 lets administrators choose these.
+	state["realm_name"], state["realm_icon_url"], state["realm_icon_source"] = siteName, site+"/icon.svg", "U"
+	state["realm_topics_policy"], state["realm_empty_topic_display_name"] = "allow_empty_topic", messages.EmptyTopic
+	state["max_message_length"], state["max_topic_length"] = markup.MaxContent, messages.MaxTopic
+	state["max_stream_name_length"], state["max_channel_folder_name_length"] = channels.MaxName, channels.MaxName
+	state["max_stream_description_length"], state["max_channel_folder_description_length"] = channels.MaxDescription, channels.MaxDescription
+	state["password_min_length"], state["password_max_length"], state["password_min_guesses"] = auth.MinPassword, auth.MaxPassword, 0
+	// Longer than any request waits.
+	state["event_queue_longpoll_timeout_seconds"] = 90
+	return nil
+}
+
+const siteName = "Whisperwell"

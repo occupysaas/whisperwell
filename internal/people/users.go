@@ -62,12 +62,13 @@ type condition struct {
 func byID(c *zulipapi.Call) condition { return condition{"u.user_id = $1", []any{c.ID("user_id")}} }
 
 // sees is SQL that is true if the caller sees the address of u. It asks for the
-// caller's role again, because they may just have lost it. The values of
-// email_visibility are everyone (1), members (2), administrators (3), nobody (4)
-// and moderators (5).
+// caller's role again, because they may just have lost it.
 func sees(c *zulipapi.Call) string {
-	return fmt.Sprintf(`u.email_visibility = ANY(CASE (SELECT v.role FROM users v WHERE v.user_id = %d AND v.active)
-		WHEN 100 THEN '{1,2,3,5}'::int[] WHEN 200 THEN '{1,2,3,5}' WHEN 300 THEN '{1,2,5}' WHEN 400 THEN '{1,2}' ELSE '{1}' END)`, c.User.ID)
+	return seenBy(c.User.ID)
+}
+
+func seenBy(person int64) string {
+	return fmt.Sprintf("sees_address((SELECT v.role FROM users v WHERE v.user_id = %d AND v.active), u.email_visibility)", person)
 }
 
 var placeholder = regexp.MustCompile(`^user(\d+)@(.+)$`)
@@ -112,7 +113,7 @@ type profile struct {
 	IsOwner       bool      `json:"is_owner"`
 	IsAdmin       bool      `json:"is_admin"`
 	IsGuest       bool      `json:"is_guest"`
-	IsActive      bool      `json:"is_active"`
+	IsActive      *bool     `json:"is_active,omitempty"`
 	IsBot         bool      `json:"is_bot"`
 	DateJoined    string    `json:"date_joined"`
 	Timezone      string    `json:"timezone"`
@@ -121,6 +122,7 @@ type profile struct {
 	// Imports aren't built yet.
 	IsImportedStub bool `json:"is_imported_stub"`
 
+	SystemBot    bool            `json:"is_system_bot,omitempty"`
 	BotType      *int64          `json:"bot_type,omitempty"`
 	BotOwnerID   json.RawMessage `json:"bot_owner_id,omitempty"`
 	ProfileData  *struct{}       `json:"profile_data,omitempty"`
@@ -129,23 +131,30 @@ type profile struct {
 
 // read returns the people that the condition chooses, as the caller sees them.
 func (s *Service) read(c *zulipapi.Call, who condition, fields bool) ([]profile, error) {
-	rows, err := s.DB.Query(c.Request.Context(), "SELECT "+auth.Columns+", u.email_visibility = 1, "+sees(c)+" FROM users u WHERE u.server_bot IS NULL AND ("+who.sql+") ORDER BY u.user_id", who.args...)
+	who.sql = "u.server_bot IS NULL AND (" + who.sql + ")"
+	return profiles(c.Request.Context(), s.DB, c.User.ID, s.domain(c), who, fields)
+}
+
+// profiles is read for a reader, with the domain of the site as they know it. It has
+// the server's own bot too, unless who leaves it out.
+func profiles(ctx context.Context, db querier, reader int64, domain string, who condition, fields bool) ([]profile, error) {
+	rows, err := db.Query(ctx, "SELECT "+auth.Columns+", u.server_bot IS NOT NULL, u.email_visibility = 1, "+seenBy(reader)+" FROM users u WHERE "+who.sql+" ORDER BY u.user_id", who.args...)
 	if err != nil {
 		return nil, err
 	}
 	return pgx.CollectRows(rows, func(row pgx.CollectableRow) (profile, error) {
 		var u auth.User
-		var everyone, visible bool
-		if err := row.Scan(append(u.Fields(), &everyone, &visible)...); err != nil {
+		var system, everyone, visible bool
+		if err := row.Scan(append(u.Fields(), &system, &everyone, &visible)...); err != nil {
 			return profile{}, err
 		}
 		p := profile{
-			UserID: u.ID, Email: s.PublicEmail(c, u.ID, u.Email, everyone), FullName: u.DisplayName, Role: u.Role,
+			UserID: u.ID, Email: Address(domain, u.ID, u.Email, everyone || system), FullName: u.DisplayName, Role: u.Role,
 			IsOwner: u.Role == auth.Owner, IsAdmin: u.Administrator(), IsGuest: u.Role == auth.Guest,
-			IsActive: u.Active, IsBot: u.BotType != 0, DateJoined: u.Created.UTC().Format("2006-01-02T15:04+00:00"), Timezone: u.TimeZone,
+			IsActive: &u.Active, SystemBot: system, IsBot: u.BotType != 0, DateJoined: u.Created.UTC().Format("2006-01-02T15:04+00:00"), Timezone: u.TimeZone,
 			AvatarURL: Picture, AvatarVersion: 1,
 		}
-		if u.ID == c.User.ID || visible {
+		if u.ID == reader || visible || system {
 			p.DeliveryEmail = &u.Email
 		}
 		if p.IsBot {

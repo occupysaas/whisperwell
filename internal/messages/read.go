@@ -375,7 +375,7 @@ func (p *post) show(f format) shown {
 	if p.channel != nil {
 		m.Type, m.To, m.RecipientID = "stream", *p.channelName, *p.channel*2
 		if m.Topic == "" && !f.EmptyTopic {
-			m.Topic = emptyTopic
+			m.Topic = EmptyTopic
 		}
 	} else {
 		m.RecipientID = *p.conversation*2 + 1
@@ -501,7 +501,7 @@ func (s *Service) topics(c *zulipapi.Call) (any, error) {
 		all, err = pgx.CollectRows(rows, func(row pgx.CollectableRow) (t topic, err error) {
 			err = row.Scan(&t.Name, &t.MaxID)
 			if t.Name == "" && !in.EmptyTopic {
-				t.Name = emptyTopic
+				t.Name = EmptyTopic
 			}
 			return t, err
 		})

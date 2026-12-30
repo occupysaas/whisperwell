@@ -11,7 +11,7 @@ import (
 // Change is an event that isn't a message.
 type Change struct {
 	Kind, Op, Property string
-	Object             int64   // the channel or folder
+	Object             int64   // the channel, folder, person or group
 	Note               string  // what nobody can read any more
 	About              []int64 // who came or went, or an order. Nil is everyone who is there now
 	Everyone           bool    // it isn't only for certain people
@@ -19,9 +19,11 @@ type Change struct {
 
 // Reader is the person whom an event is for.
 type Reader struct {
-	ID       int64
-	Guest    bool
-	Archived bool // the program knows archived channels
+	ID          int64
+	Guest       bool
+	Archived    bool   // the program knows archived channels
+	Deactivated bool   // it knows groups that are turned off
+	Domain      string // for addresses that stand in for hidden ones
 }
 
 // Read makes what programs get for a change, with the values that tx sees. For one
@@ -46,6 +48,10 @@ func (c *Change) personal() bool {
 		return c.Op == "add" || c.Op == "update" || c.Op == "peer_add" && c.About == nil
 	case "default_streams":
 		return !c.Everyone
+	case "realm_user":
+		return c.Op == "add" || c.Property == "delivery_email" || c.Property == "new_email" || c.Property == "timezone"
+	case "user_group":
+		return c.Note != "" // it's about a group that is turned off, or was
 	}
 	return false
 }
@@ -74,7 +80,7 @@ func (s *Service) render(ctx context.Context, tx pgx.Tx, q *queue, all []*event)
 		bodies := e.bodies
 		if e.change.personal() {
 			var err error
-			if bodies, err = s.readChange(ctx, tx, &Reader{ID: q.person, Guest: q.guest, Archived: q.Archived}, *e.change); err != nil {
+			if bodies, err = s.readChange(ctx, tx, &Reader{ID: q.person, Guest: q.guest, Archived: q.Archived, Deactivated: q.Deactivated, Domain: q.domain}, *e.change); err != nil {
 				return nil, err
 			}
 		}

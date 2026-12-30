@@ -134,6 +134,22 @@ var identifiers = map[string]string{
 	"channel_folder.id":       "folder",
 	"events[].order[]":        "folder",
 
+	"bot_owner_id":                              "person",
+	"realm_can_add_subscribers_group":           "group",
+	"realm_can_create_groups":                   "group",
+	"realm_can_create_private_channel_group":    "group",
+	"realm_can_create_public_channel_group":     "group",
+	"realm_can_invite_users_group":              "group",
+	"realm_can_manage_all_groups":               "group",
+	"realm_can_set_delete_message_policy_group": "group",
+	"realm_can_set_topics_policy_group":         "group",
+	"realm_create_multiuse_invite_group":        "group",
+	"realm_direct_message_initiator_group":      "group",
+	"realm_direct_message_permission_group":     "group",
+	"realm_can_access_all_users_group":          "group",
+	"group.id":                                  "group",
+	"realm_user_groups[].id":                    "group",
+
 	"invites[].id":       "invitation",
 	"invited_by_user_id": "person",
 }
@@ -185,7 +201,7 @@ var secrets = map[string]*regexp.Regexp{
 }
 
 // sets are lists whose order means nothing.
-var sets = []string{"allowed_methods", "members", "subgroups", "direct_members", "direct_subgroups", "direct_subgroup_ids", "supergroup_ids", "errors", "invites", "subscribers", "subscribed_channel_ids", "removed", "not_removed", "user_ids", "stream_ids", "default_streams", "realm_default_streams"}
+var sets = []string{"allowed_methods", "members", "subgroups", "direct_members", "direct_subgroups", "direct_subgroup_ids", "supergroup_ids", "errors", "invites", "subscribers", "subscribed_channel_ids", "removed", "not_removed", "user_ids", "stream_ids", "realm_users", "realm_non_active_users", "default_streams", "realm_default_streams"}
 
 // ours are fields that only Whisperwell has.
 var ours = []string{"whisperwell_version"}

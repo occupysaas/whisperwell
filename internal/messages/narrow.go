@@ -222,7 +222,7 @@ func (s *Service) narrow(ctx context.Context, tx pgx.Tx, c *zulipapi.Call, terms
 			}
 		case "topic":
 			topic := t.text()
-			if topic == emptyTopic {
+			if topic == EmptyTopic {
 				topic = ""
 			}
 			if !t.negated {

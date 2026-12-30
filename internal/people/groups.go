@@ -381,17 +381,28 @@ func (s *Service) getGroups(c *zulipapi.Call) (any, error) {
 	if err := c.Read(&in); err != nil {
 		return nil, err
 	}
+	all, err := groupsIn(c.Request.Context(), s.DB, in.Deactivated, nil)
+	return map[string]any{"user_groups": all}, err
+}
+
+// querier is the database, or one state of it.
+type querier interface {
+	Query(ctx context.Context, sql string, args ...any) (pgx.Rows, error)
+}
+
+// groupsIn reads the groups that people know, or one of them.
+func groupsIn(ctx context.Context, db querier, deactivated bool, only *int64) ([]userGroup, error) {
 	sql := `SELECT g.group_id, g.name, g.description, g.creator_id, g.created_at, g.system, g.deactivated,
 		ARRAY(SELECT p.user_id FROM group_people p WHERE p.group_id = g.group_id ORDER BY p.user_id),
 		ARRAY(SELECT i.inside FROM group_groups i WHERE i.group_id = g.group_id ORDER BY i.inside)`
 	for _, s := range groupSettings {
 		sql += ", " + valueSQL("g."+s.name)
 	}
-	rows, err := s.DB.Query(c.Request.Context(), sql+" FROM groups g WHERE g.name IS NOT NULL AND ($1 OR NOT g.deactivated) ORDER BY g.group_id", in.Deactivated)
+	rows, err := db.Query(ctx, sql+" FROM groups g WHERE g.name IS NOT NULL AND ($1 OR NOT g.deactivated) AND ($2::bigint IS NULL OR g.group_id = $2) ORDER BY g.group_id", deactivated, only)
 	if err != nil {
 		return nil, err
 	}
-	all, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (g userGroup, err error) {
+	return pgx.CollectRows(rows, func(row pgx.CollectableRow) (g userGroup, err error) {
 		var created *time.Time
 		err = row.Scan(&g.ID, &g.Name, &g.Description, &g.CreatorID, &created, &g.System, &g.Deactivated, &g.Members, &g.Subgroups,
 			&g.Add, &g.Join, &g.Leave, &g.Manage, &g.Mention, &g.Remove)
@@ -401,7 +412,6 @@ func (s *Service) getGroups(c *zulipapi.Call) (any, error) {
 		}
 		return g, err
 	})
-	return map[string]any{"user_groups": all}, err
 }
 
 func (s *Service) createGroup(c *zulipapi.Call) (any, error) {

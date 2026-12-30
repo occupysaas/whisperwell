@@ -56,9 +56,10 @@ func (s *Service) Channels(a *zulipapi.API) {
 	a.Handle("patch-channel-folders", s.sortFolders)
 }
 
+// Limits for channels and folders, in characters.
 const (
-	maxName        = 60
-	maxDescription = 1024
+	MaxName        = 60
+	MaxDescription = 1024
 )
 
 var errNoChannel = zulipapi.Fail("Invalid channel ID")
@@ -330,8 +331,8 @@ func checkName(name string) error {
 	if name == "" {
 		return zulipapi.Fail("Channel name can't be empty.")
 	}
-	if len([]rune(name)) > maxName {
-		return zulipapi.Fail(fmt.Sprintf("Channel name too long (limit: %d characters).", maxName))
+	if len([]rune(name)) > MaxName {
+		return zulipapi.Fail(fmt.Sprintf("Channel name too long (limit: %d characters).", MaxName))
 	}
 	if at := people.InvalidCharacter(name); at > 0 {
 		return zulipapi.Fail(fmt.Sprintf("Invalid character in channel name, at position %d.", at))
@@ -341,8 +342,8 @@ func checkName(name string) error {
 
 // cleanDescription makes one line of a description. where names the value in an error.
 func cleanDescription(where, text string) (string, error) {
-	if len([]rune(text)) > maxDescription {
-		return "", zulipapi.Fail(fmt.Sprintf("%s is too long (limit: %d characters)", where, maxDescription))
+	if len([]rune(text)) > MaxDescription {
+		return "", zulipapi.Fail(fmt.Sprintf("%s is too long (limit: %d characters)", where, MaxDescription))
 	}
 	if strings.ContainsRune(text, 0) {
 		return "", errDescription
