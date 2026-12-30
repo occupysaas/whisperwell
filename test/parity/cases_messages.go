@@ -11,7 +11,9 @@ package parity
 import (
 	"fmt"
 	"maps"
+	"slices"
 	"strings"
+	"time"
 )
 
 const messages = "/api/v1/messages"
@@ -58,6 +60,21 @@ func getNotice(r *Run, who, name string) {
 
 func getMessage(r *Run, who, message string, values Values) {
 	r.Send(Request{Who: Key(who), Method: "GET", Path: messages + "/" + place(message), Values: values, Waits: "get-message"})
+}
+
+// becomesRead waits until a message is read. Zulip marks what someone left behind a
+// little later.
+func becomesRead(r *Run, who, message string) {
+	for end := time.Now().Add(10 * time.Second); ; time.Sleep(50 * time.Millisecond) {
+		step, answer := r.ask(Request{Who: Key(who), Method: "GET", Path: messages + "/" + place(message), Waits: "get-message"})
+		flags, _ := lookup(answer.body, "message.flags")
+		if list, _ := flags.([]any); step.Status != 200 || slices.Contains(list, any("read")) {
+			return
+		}
+		if time.Now().After(end) {
+			r.fail("%s has %s still unread", who, message)
+		}
+	}
 }
 
 func in(channel string) string { return `{"operator": "channel", "operand": {{` + channel + `}}}` }
@@ -295,6 +312,9 @@ var messageCases = []Case{
 				say("there")
 				look()
 				leave(r, "Ada", `"`+kind.name+`"`, both)
+				for _, who := range []string{"Noam", "Gus"} {
+					becomesRead(r, who, kind.name+" there")
+				}
 				say("away")
 				look()
 				join(r, "Ada", channel, both)

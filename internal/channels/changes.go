@@ -539,6 +539,10 @@ func (s *Service) unsubscribe(c *zulipapi.Call) (any, error) {
 		if _, err := tx.Exec(ctx, "SELECT watch_pairs($1, $2)", ids, numbers); err != nil {
 			return err
 		}
+		// In this order, as someone who reads everything locks theirs.
+		if _, err := tx.Exec(ctx, "SELECT FROM subscriptions WHERE user_id = ANY($1) AND channel_id = ANY($2) AND active ORDER BY user_id, channel_id FOR NO KEY UPDATE", ids, numbers); err != nil {
+			return err
+		}
 		rows, err := tx.Query(ctx, "UPDATE subscriptions SET active = false WHERE user_id = ANY($1) AND channel_id = ANY($2) AND active RETURNING user_id, channel_id", ids, numbers)
 		if err != nil {
 			return err

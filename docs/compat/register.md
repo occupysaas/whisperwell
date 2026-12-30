@@ -128,7 +128,7 @@ A field comes if the program asks for its type in `fetch_event_types`, or for no
 | `realm_empty_topic_display_name` | `realm` | The value |
 | `realm_enable_guest_user_dm_warning` | `realm` | Missing until W3 |
 | `realm_enable_guest_user_indicator` | `realm` | Missing until W3 |
-| `realm_enable_read_receipts` | `realm` | Missing until M5 |
+| `realm_enable_read_receipts` | `realm` | The value |
 | `realm_enable_spectator_access` | `realm` | None: `false` |
 | `realm_filters` | `realm_filters` | None: `[]` |
 | `realm_gif_rating_policy` | `realm` | Left out: GIFs from other services |
@@ -214,12 +214,12 @@ A field comes if the program asks for its type in `fetch_event_types`, or for no
 | `server_typing_stopped_wait_period_milliseconds` | `realm` | Missing until U3 |
 | `server_web_public_streams_enabled` | `realm` | None: `false` |
 | `settings_send_digest_emails` | `realm` | None: `false` |
-| `starred_messages` | `starred_messages` | None: `[]` |
+| `starred_messages` | `starred_messages` | The value |
 | `stop_words` | `stop_words` | Missing until M7 |
 | `streams` | `stream` | The value |
 | `subscriptions` | `subscription` | The value |
 | `tenor_api_key` | `tenor` | None: `""` |
-| `unread_msgs` | `update_message_flags` | Missing until M5 |
+| `unread_msgs` | `update_message_flags` | The value |
 | `unsubscribed` | `subscription` | The value |
 | `upgrade_text_for_wide_organization_logo` | `realm` | Left out: only for Zulip Cloud |
 | `user_id` | `realm_user` | The value |

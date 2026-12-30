@@ -150,6 +150,15 @@ var identifiers = map[string]string{
 	"group.id":                                  "group",
 	"realm_user_groups[].id":                    "group",
 
+	"other_user_id":        "person",
+	"unread_message_ids[]": "message",
+	"mentions[]":           "message",
+	"starred_messages[]":   "message",
+	"first_processed_id":   "message",
+	"last_processed_id":    "message",
+	"messages[]":           "message",
+	"ignored_because_not_subscribed_channels[]": "channel",
+
 	"invites[].id":       "invitation",
 	"invited_by_user_id": "person",
 }
@@ -201,7 +210,7 @@ var secrets = map[string]*regexp.Regexp{
 }
 
 // sets are lists whose order means nothing.
-var sets = []string{"allowed_methods", "members", "subgroups", "direct_members", "direct_subgroups", "direct_subgroup_ids", "supergroup_ids", "errors", "invites", "subscribers", "subscribed_channel_ids", "removed", "not_removed", "user_ids", "stream_ids", "realm_users", "realm_non_active_users", "default_streams", "realm_default_streams"}
+var sets = []string{"allowed_methods", "members", "subgroups", "direct_members", "direct_subgroups", "direct_subgroup_ids", "supergroup_ids", "errors", "invites", "subscribers", "subscribed_channel_ids", "removed", "not_removed", "user_ids", "stream_ids", "realm_users", "realm_non_active_users", "default_streams", "realm_default_streams", "pms", "huddles", "ignored_because_not_subscribed_channels"}
 
 // ours are fields that only Whisperwell has.
 var ours = []string{"whisperwell_version"}
@@ -279,6 +288,22 @@ func (c cleaner) value(at string, value any) (any, error) {
 					slices.SortFunc(list, func(a, b any) int { return strings.Compare(text(a), text(b)) })
 				}
 			}
+			if strings.HasSuffix(at, "message_details") {
+				// The keys are messages.
+				message, ok := c.names.byID["message "+name]
+				if !ok {
+					return nil, fmt.Errorf("%s: message %s has no name in this case", at, name)
+				}
+				name = "message " + message
+			}
+			if name == "user_ids_string" {
+				people := []string{}
+				for _, id := range strings.Split(fmt.Sprint(clean), ",") {
+					people = append(people, c.names.byID["person "+id])
+				}
+				slices.Sort(people)
+				clean = "of " + strings.Join(people, ", ")
+			}
 			out[name] = clean
 		}
 		return out, nil
@@ -290,11 +315,6 @@ func (c cleaner) value(at string, value any) (any, error) {
 		}
 		out := []any{}
 		for _, item := range value {
-			if item == "read" && (at == "flags" || strings.HasSuffix(at, ".flags")) {
-				// Zulip marks what someone left behind as read a little later, so this is
-				// by chance. M5 compares it.
-				continue
-			}
 			clean, err := c.value(at+"[]", item)
 			if err != nil {
 				return nil, err

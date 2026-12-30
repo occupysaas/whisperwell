@@ -49,7 +49,6 @@ var absent = map[string]object{
 	"reminders":                   {"reminders": []any{}},
 	"saved_snippets":              {"saved_snippets": []any{}},
 	"scheduled_messages":          {"scheduled_messages": []any{}},
-	"starred_messages":            {"starred_messages": []any{}},
 	"tenor":                       {"tenor_api_key": ""},
 	"user_status":                 {"user_status": object{}},
 	"user_topic":                  {"user_topics": []any{}},
@@ -204,6 +203,7 @@ func realm(ctx context.Context, tx pgx.Tx, accounts *auth.Service, c *zulipapi.C
 
 	site := accounts.Origin(c.Request)
 	state["realm_url"], state["realm_uri"] = site, site
+	state["realm_enable_read_receipts"] = true // W4 lets an administrator turn them off
 	// W4 lets administrators choose these.
 	state["realm_name"], state["realm_icon_url"], state["realm_icon_source"] = siteName, site+"/icon.svg", "U"
 	state["realm_topics_policy"], state["realm_empty_topic_display_name"] = "allow_empty_topic", messages.EmptyTopic

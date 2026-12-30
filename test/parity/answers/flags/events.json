@@ -1,0 +1,505 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "name": "Tea",
+        "subscribers": "[{{Ada}}, {{Mei}}, {{Gus}}]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Tea",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "invite_only": "true",
+        "name": "Closed",
+        "subscribers": "[{{Ada}}]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Closed",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Ada",
+      "values": {
+        "content": "one",
+        "to": "{{Tea}}",
+        "topic": "Plan",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "automatic_new_visibility_policy": 3,
+        "id": "message one",
+        "message_link": "[#Tea > Plan @ 💬](site/#narrow/channel/(Tea)-Tea/topic/Plan/near/(one))",
+        "message_url": "site/#narrow/channel/(Tea)-Tea/topic/Plan/near/(one)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Ada",
+      "values": {
+        "content": "two",
+        "to": "{{Tea}}",
+        "topic": "plan",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "id": "message two",
+        "message_link": "[#Tea > plan @ 💬](site/#narrow/channel/(Tea)-Tea/topic/plan/near/(two))",
+        "message_url": "site/#narrow/channel/(Tea)-Tea/topic/plan/near/(two)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Ada",
+      "values": {
+        "content": "three",
+        "to": "{{Tea}}",
+        "topic": "Lunch",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "automatic_new_visibility_policy": 3,
+        "id": "message three",
+        "message_link": "[#Tea > Lunch @ 💬](site/#narrow/channel/(Tea)-Tea/topic/Lunch/near/(three))",
+        "message_url": "site/#narrow/channel/(Tea)-Tea/topic/Lunch/near/(three)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Ada",
+      "values": {
+        "content": "hidden",
+        "to": "{{Closed}}",
+        "topic": "Plan",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "automatic_new_visibility_policy": 3,
+        "id": "message hidden",
+        "message_link": "[#Closed > Plan @ 💬](site/#narrow/channel/(Closed)-Closed/topic/Plan/near/(hidden))",
+        "message_url": "site/#narrow/channel/(Closed)-Closed/topic/Plan/near/(hidden)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Ada",
+      "values": {
+        "content": "direct",
+        "to": "[{{Mei}}]",
+        "type": "direct"
+      },
+      "status": 200,
+      "body": {
+        "id": "message direct",
+        "message_link": "site/#narrow/dm/(Ada),(Mei)/near/(direct)",
+        "message_url": "site/#narrow/dm/(Ada),(Mei)/near/(direct)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Ada",
+      "values": {
+        "content": "group",
+        "to": "[{{Mei}},{{Gus}}]",
+        "type": "direct"
+      },
+      "status": 200,
+      "body": {
+        "id": "message group",
+        "message_link": "site/#narrow/dm/(Ada),(Mei),(Gus)-group/near/(group)",
+        "message_url": "site/#narrow/dm/(Ada),(Mei),(Gus)-group/near/(group)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Mei",
+      "values": {
+        "client_capabilities": "{\"notification_settings_null\": true, \"empty_topic_name\": true}",
+        "event_types": "[\"update_message_flags\",\"message\"]",
+        "fetch_event_types": "[]"
+      },
+      "status": 200,
+      "body": {
+        "idle_queue_timeout_secs": 600,
+        "last_event_id": "a place",
+        "msg": "",
+        "queue_id": "secret",
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages/flags as Mei",
+      "values": {
+        "flag": "read",
+        "messages": "[{{one}},{{two}},{{direct}},{{group}}]",
+        "op": "add"
+      },
+      "status": 200,
+      "body": {
+        "ignored_because_not_subscribed_channels": [],
+        "messages": [
+          "message one",
+          "message two",
+          "message direct",
+          "message group"
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "all": false,
+            "flag": "read",
+            "id": "a place",
+            "messages": [
+              "message one",
+              "message two",
+              "message direct",
+              "message group"
+            ],
+            "op": "add",
+            "operation": "add",
+            "type": "update_message_flags"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages/flags as Mei",
+      "values": {
+        "flag": "read",
+        "messages": "[{{one}},{{direct}},{{group}}]",
+        "op": "remove"
+      },
+      "status": 200,
+      "body": {
+        "ignored_because_not_subscribed_channels": [],
+        "messages": [
+          "message one",
+          "message direct",
+          "message group"
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "all": false,
+            "flag": "read",
+            "id": "a place",
+            "message_details": {
+              "message direct": {
+                "type": "private",
+                "user_ids": [
+                  "person Ada"
+                ]
+              },
+              "message group": {
+                "type": "private",
+                "user_ids": [
+                  "person Ada",
+                  "person Gus"
+                ]
+              },
+              "message one": {
+                "stream_id": "channel Tea",
+                "topic": "Plan",
+                "type": "stream",
+                "unmuted_stream_msg": true
+              }
+            },
+            "messages": [
+              "message one",
+              "message direct",
+              "message group"
+            ],
+            "op": "remove",
+            "operation": "remove",
+            "type": "update_message_flags"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages/flags as Mei",
+      "values": {
+        "flag": "starred",
+        "messages": "[{{three}}]",
+        "op": "add"
+      },
+      "status": 200,
+      "body": {
+        "ignored_because_not_subscribed_channels": [],
+        "messages": [
+          "message three"
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages/flags as Mei",
+      "values": {
+        "flag": "starred",
+        "messages": "[{{three}}]",
+        "op": "remove"
+      },
+      "status": 200,
+      "body": {
+        "ignored_because_not_subscribed_channels": [],
+        "messages": [
+          "message three"
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "all": false,
+            "flag": "starred",
+            "id": "a place",
+            "messages": [
+              "message three"
+            ],
+            "op": "add",
+            "operation": "add",
+            "type": "update_message_flags"
+          },
+          {
+            "all": false,
+            "flag": "starred",
+            "id": "a place",
+            "messages": [
+              "message three"
+            ],
+            "op": "remove",
+            "operation": "remove",
+            "type": "update_message_flags"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/mark_stream_as_read as Mei",
+      "values": {
+        "stream_id": "{{Tea}}"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "all": false,
+            "flag": "read",
+            "id": "a place",
+            "messages": [
+              "message one",
+              "message three"
+            ],
+            "op": "add",
+            "operation": "add",
+            "type": "update_message_flags"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/mark_all_as_read as Mei",
+      "status": 200,
+      "body": {
+        "complete": true,
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "all": true,
+            "flag": "read",
+            "id": "a place",
+            "messages": [],
+            "op": "add",
+            "operation": "add",
+            "type": "update_message_flags"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": "mine",
+        "read_by_sender": "true",
+        "to": "{{Tea}}",
+        "topic": "Plan",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "id": "message mine",
+        "message_link": "[#Tea > Plan @ 💬](site/#narrow/channel/(Tea)-Tea/topic/Plan/near/(mine))",
+        "message_url": "site/#narrow/channel/(Tea)-Tea/topic/Plan/near/(mine)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": "not mine",
+        "read_by_sender": "false",
+        "to": "{{Tea}}",
+        "topic": "Plan",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "id": "message not mine",
+        "message_link": "[#Tea > Plan @ 💬](site/#narrow/channel/(Tea)-Tea/topic/Plan/near/(not mine))",
+        "message_url": "site/#narrow/channel/(Tea)-Tea/topic/Plan/near/(not mine)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "flags": [
+              "read"
+            ],
+            "id": "a place",
+            "message": {
+              "avatar_url": "/user_avatars/(secret).png",
+              "client": "ZulipParity",
+              "content": "mine",
+              "content_type": "text/x-markdown",
+              "display_recipient": "Tea",
+              "id": "message mine",
+              "is_me_message": false,
+              "reactions": [],
+              "recipient_id": "conversation in Tea",
+              "sender_email": "user(Mei)@site-name",
+              "sender_full_name": "Mei Tanaka",
+              "sender_id": "person Mei",
+              "sender_realm_str": "realm",
+              "stream_id": "channel Tea",
+              "subject": "Plan",
+              "submessages": [],
+              "timestamp": "time",
+              "topic_links": [],
+              "type": "stream"
+            },
+            "type": "message"
+          },
+          {
+            "flags": [],
+            "id": "a place",
+            "message": {
+              "avatar_url": "/user_avatars/(secret).png",
+              "client": "ZulipParity",
+              "content": "not mine",
+              "content_type": "text/x-markdown",
+              "display_recipient": "Tea",
+              "id": "message not mine",
+              "is_me_message": false,
+              "reactions": [],
+              "recipient_id": "conversation in Tea",
+              "sender_email": "user(Mei)@site-name",
+              "sender_full_name": "Mei Tanaka",
+              "sender_id": "person Mei",
+              "sender_realm_str": "realm",
+              "stream_id": "channel Tea",
+              "subject": "Plan",
+              "submessages": [],
+              "timestamp": "time",
+              "topic_links": [],
+              "type": "stream"
+            },
+            "type": "message"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    }
+  ]
+}

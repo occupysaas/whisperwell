@@ -112,6 +112,8 @@ func (r *Run) Settle() {
 	if step, answer := r.ask(Request{Who: Key("Ada"), Method: "POST", Path: "/api/v1/messages", Waits: "send-message",
 		Values: Values{"type": "direct", "to": string(list), "content": mark}}); step.Status != 200 {
 		r.fail("the mark wasn't sent: %d %v", step.Status, answer.body)
+	} else {
+		answer.Name("message", "id", mark) // it can be among the unread ones
 	}
 	r.until = time.Now().Add(settleFor)
 	for _, q := range r.queues {

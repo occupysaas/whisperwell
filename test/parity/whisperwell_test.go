@@ -335,6 +335,7 @@ type chat struct {
 	mu     sync.Mutex
 	queues map[string][]string
 	next   int
+	sent   int
 	extra  string
 	lost   bool
 	// late hides what a person's first queue has, the first time it's read.
@@ -360,7 +361,8 @@ func (s *chat) answer(r *http.Request) (int, string) {
 			}
 		}
 		s.extra = ""
-		return 200, `{}`
+		s.sent++
+		return 200, fmt.Sprintf(`{"id": %d}`, s.sent)
 	}
 	if s.late && r.FormValue("queue_id") == "1:1" {
 		s.late = false
