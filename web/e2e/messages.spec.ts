@@ -1,5 +1,5 @@
 import { expect, request, test, type APIRequestContext, type Page } from '@playwright/test'
-import { checkPage, invite, open, unique } from './helpers'
+import { call, checkPage, invite, open, unique } from './helpers'
 
 // Ada reads what Noam wrote: 1,200 messages of different heights in one topic, of
 // which the first 800 are read.
@@ -11,11 +11,6 @@ let channel: number
 let ids: number[]
 const name = `Lobby ${unique()}`
 
-async function call(who: APIRequestContext, method: 'get' | 'post', path: string, values: Record<string, string>) {
-  const answer = await (await who[method](`/json${path}`, method === 'get' ? { params: values } : { form: values })).json() as Record<string, unknown>
-  expect(answer, path).toMatchObject({ result: 'success' })
-  return answer
-}
 const send = async (content: string, topic = 'Plan') => (await call(noam, 'post', '/messages', { type: 'channel', to: String(channel), topic, content })).id as number
 const text = (i: number) => `Message ${i}.${' Some more words to make it longer.'.repeat((i * 7) % 23)}`
 const unread = async (topic = 'Plan') => (await call(ada, 'get', '/messages', {

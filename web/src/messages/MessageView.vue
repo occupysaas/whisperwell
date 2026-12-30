@@ -4,8 +4,10 @@ import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { zulip, ZulipError } from '../api/zulip'
 import { useDates } from '../app/dates'
-import { useLiveStore } from '../live/live'
+import { policies, useLiveStore, type Policy } from '../live/live'
+import { useNames } from '../navigation/names'
 import AppButton from '../ui/AppButton.vue'
+import ChoiceMenu from '../ui/ChoiceMenu.vue'
 import EmptyState from '../ui/EmptyState.vue'
 import LoadingSpinner from '../ui/LoadingSpinner.vue'
 import { addressOf, belongs, narrowOf, others, viewAt, viewOf } from './addresses'
@@ -99,7 +101,7 @@ async function start() {
     missing.value = true
     try {
       const { stream } = await zulip('get', '/streams/{stream_id}', { path: { stream_id: now.channel } })
-      live.channels.set(now.channel, { id: now.channel, name: stream!.name!, subscribed: false })
+      live.channels.set(now.channel, { id: now.channel, name: stream!.name!, subscribed: false, muted: false, pinned: false })
     } catch (error) {
       if (mine !== key.value) return
       missing.value = error instanceof ZulipError
@@ -150,12 +152,10 @@ onBeforeUnmount(() => {
   reading.stop()
 })
 
-const names = (ids: number[]) => new Intl.ListFormat(locale.value).format(ids.map((id) => live.people.get(id) || t('messages.unknown')))
-const conversation = (ids: number[]) => (ids.join() === String(live.me) ? t('messages.withYourself') : names(ids))
-const topicName = (topic: string) => topic || t('messages.noTopic')
+const { topicName, peopleName } = useNames()
 const title = computed(() => {
   if (missing.value || !view.value) return t('messages.title')
-  if (view.value.kind === 'direct') return conversation(others(view.value.people, live.me))
+  if (view.value.kind === 'direct') return peopleName(others(view.value.people, live.me))
   return view.value.topic === undefined ? channel.value?.name ?? '' : topicName(view.value.topic)
 })
 const whole = computed(() => view.value?.kind === 'channel' && view.value.topic === undefined)
@@ -163,6 +163,26 @@ const topicAddress = (m: Message) => addressOf(viewOf(m, live.me), { name: chann
 watch([title, locale], () => {
   if (live.ready) document.title = `${title.value} · Whisperwell`
 }, { immediate: true, flush: 'post' })
+
+// Following and muting the topic that is open.
+const topic = computed(() => (view.value?.kind === 'channel' && view.value.topic !== undefined && !missing.value ? { channel: view.value.channel, name: view.value.topic } : undefined))
+const policy = computed(() => (topic.value ? live.policyOf(topic.value.channel, topic.value.name) : policies.usual))
+const policyOptions = computed(() => [
+  { value: '0', label: t('topic.usual') },
+  { value: '3', label: t('topic.follow') },
+  ...(channel.value?.muted || policy.value === policies.unmuted ? [{ value: '2', label: t('topic.unmute') }] : []),
+  { value: '1', label: t('topic.mute') },
+])
+const policyFailed = ref(false)
+watch(key, () => (policyFailed.value = false))
+async function setPolicy(value: string) {
+  policyFailed.value = false
+  try {
+    await zulip('post', '/user_topics', { values: { stream_id: topic.value!.channel, topic: topic.value!.name, visibility_policy: Number(value) as Policy } })
+  } catch {
+    policyFailed.value = true
+  }
+}
 
 const below = computed(() => (seen.value ? messages.value.filter((m) => m.id > seen.value!.last && !isRead(m)).length : 0))
 const farUp = ref(false)
@@ -180,10 +200,14 @@ const again = () => {
 
 <template>
   <section class="flex min-h-0 grow flex-col">
-    <header class="border-b border-hair px-4 py-2 sm:px-6">
+    <header class="flex items-center gap-2 border-b border-hair px-4 py-2 sm:px-6">
+      <div class="min-w-0 grow">
       <RouterLink v-if="channel && !whole && !missing" :to="addressOf({ kind: 'channel', channel: channel.id }, { name: channel.name })" class="inline-flex min-h-6 text-sm text-muted hover:underline"><bdi>{{ channel.name }}</bdi></RouterLink>
       <h1 ref="heading" tabindex="-1" class="truncate text-lg normal-case tracking-normal"><bdi>{{ title }}</bdi></h1>
+      </div>
+      <ChoiceMenu v-if="topic" icon="bell" :label="t('topic.menu')" :options="policyOptions" :model-value="String(policy)" @update:model-value="setPolicy" />
     </header>
+    <p v-if="policyFailed" role="alert" class="px-4 py-2 font-bold text-accent sm:px-6">{{ t('error.connection') }}</p>
     <div v-if="missing && live.ready" class="p-4 sm:p-6"><EmptyState :title="t('messages.missing')" /></div>
     <LoadingSpinner v-else-if="status === 'loading'" class="px-4 sm:px-6" />
     <div v-else-if="status === 'failed'" class="p-4 sm:p-6"><EmptyState :title="t('error.title')" :text="t('error.text')"><AppButton @click="start">{{ t('error.retry') }}</AppButton></EmptyState></div>

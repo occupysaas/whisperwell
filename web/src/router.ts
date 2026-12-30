@@ -26,7 +26,7 @@ export const adminTabs = ['people', 'invitations', 'groups', 'permissions', 'sig
 export const router = createRouter({
   history: createWebHistory(),
   routes: [
-    { path: '/', meta: { title: 'nav.home' }, component: HomePage },
+    { path: '/', meta: { title: 'nav.inbox' }, component: HomePage },
     { path: '/account', meta: { title: 'account.title', dialog: 'account' }, component: HomePage },
     { path: `/administration/:tab(${adminTabs.join('|')})?`, meta: { title: 'admin.title', dialog: 'administration' }, component: HomePage },
     { path: '/channel/:channel', name: 'channel', meta: { title: 'messages.title', fills: true }, component: MessageView },
