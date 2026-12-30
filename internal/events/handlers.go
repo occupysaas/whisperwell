@@ -335,16 +335,18 @@ func (s *Service) read(c *zulipapi.Call, q *queue, after int64) (all []*event, r
 	ctx := c.Request.Context()
 	err = s.view(ctx, func(tx pgx.Tx) error {
 		// Access and events come from the same moment.
-		if _, _, last, err := s.find(c, tx, q.name); err != nil {
+		q, _, last, err := s.find(c, tx, q.name)
+		if err != nil {
 			return err
-		} else if q.Types != nil && !slices.Contains(q.Types, "message") {
+		}
+		if q.Types != nil && !slices.Contains(q.Types, "message") {
 			reached = last
 			return nil
 		}
 		var removed int64
 		var full bool
 		// A full look ends at its last event, and any other at the end of the log.
-		err := tx.QueryRow(ctx, `SELECT l.removed, coalesce(e.place, l.last), e.place IS NOT NULL FROM event_log l
+		err = tx.QueryRow(ctx, `SELECT l.removed, coalesce(e.place, l.last), e.place IS NOT NULL FROM event_log l
 			LEFT JOIN LATERAL (SELECT place FROM events WHERE place > $1 ORDER BY place OFFSET $2 - 1 LIMIT 1) e ON true`, after, atOnce).Scan(&removed, &reached, &full)
 		if err != nil {
 			return err

@@ -102,7 +102,9 @@ BEGIN
         RETURN false;
     END IF;
     UPDATE event_log SET removed = upto;
-    WITH behind AS (SELECT name FROM event_queues WHERE place < upto ORDER BY name FOR UPDATE)
+    -- One that is in use right now has ended too, and goes the next time. Waiting for it
+    -- could block whoever saves which queues are used.
+    WITH behind AS (SELECT name FROM event_queues WHERE place < upto FOR UPDATE SKIP LOCKED)
     DELETE FROM event_queues q USING behind WHERE q.name = behind.name;
     RETURN looked = 10000;
 END;

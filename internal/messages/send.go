@@ -47,7 +47,7 @@ func (s *Service) Live(live *events.Service) {
 		posts, err := fetch(ctx, tx, ids)
 		all := make([]*events.Message, len(posts))
 		for i := range posts {
-			p := &posts[i]
+			p := posts[i] // a copy: memory may keep this one and not the others
 			all[i] = events.NewMessage(p.id, p.sender.id, p.channelName, p.topic, p.client, len(p.content), func(f format) any { return p.show(f) })
 		}
 		return all, err

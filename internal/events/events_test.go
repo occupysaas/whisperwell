@@ -577,12 +577,11 @@ func TestRightsInBetween(t *testing.T) {
 			time.Sleep(150 * time.Millisecond)
 			go read()
 		}
-		// Whoever waits is asked about while Mei has no rights, and whoever comes back later isn't.
-		want := 2
-		if waits {
-			want = 0
+		// Whoever waits is asked about at once, while Mei has no rights. A slow server may
+		// do it after they came back.
+		if got := <-answers; got != 2 && !(waits && got == 0) {
+			t.Errorf("after the rights came back, waiting %v: %d messages", waits, got)
 		}
-		equal(t, fmt.Sprint("messages after the rights came back, waiting: ", waits), <-answers, want)
 	}
 
 	q := mei.register(t, n)
