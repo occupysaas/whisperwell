@@ -137,7 +137,8 @@ var created = map[string]string{
 	"POST /api/v1/channels/create": "channel",
 }
 
-// counters look like identifiers, but only count within a queue.
+// counters only say what comes before what. Zulip counts within a queue, and we within
+// the whole log.
 var counters = []string{"last_event_id", "events[].id"}
 
 // when says what is true of a time.
@@ -318,8 +319,11 @@ func (c cleaner) number(at string, value json.Number) (any, error) {
 	if value == "999999999" {
 		return value, nil // belongs to nothing
 	}
+	if slices.Contains(counters, at) {
+		return "a place", nil
+	}
 	last := strings.TrimSuffix(at[strings.LastIndex(at, ".")+1:], "[]")
-	if !ok && !slices.Contains(counters, at) && (last == "id" || last == "ids" || strings.HasSuffix(last, "_id") || strings.HasSuffix(last, "_ids")) {
+	if !ok && (last == "id" || last == "ids" || strings.HasSuffix(last, "_id") || strings.HasSuffix(last, "_ids")) {
 		return nil, fmt.Errorf("%s looks like an identifier. Add it to a table in clean.go", at)
 	}
 	if ok {

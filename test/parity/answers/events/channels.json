@@ -1,0 +1,1017 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "name": "Tea",
+        "subscribers": "[{{Ada}},{{Mei}},{{Gus}}]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Tea",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "invite_only": "true",
+        "name": "Plan",
+        "subscribers": "[{{Ada}},{{Mei}}]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Plan",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Ada",
+      "values": {
+        "event_types": "[\"message\"]",
+        "fetch_event_types": "[]"
+      },
+      "status": 200,
+      "body": {
+        "idle_queue_timeout_secs": 600,
+        "last_event_id": "a place",
+        "msg": "",
+        "queue_id": "secret",
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Ines",
+      "values": {
+        "event_types": "[\"message\"]",
+        "fetch_event_types": "[]"
+      },
+      "status": 200,
+      "body": {
+        "idle_queue_timeout_secs": 600,
+        "last_event_id": "a place",
+        "msg": "",
+        "queue_id": "secret",
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Mei",
+      "values": {
+        "event_types": "[\"message\"]",
+        "fetch_event_types": "[]"
+      },
+      "status": 200,
+      "body": {
+        "idle_queue_timeout_secs": 600,
+        "last_event_id": "a place",
+        "msg": "",
+        "queue_id": "secret",
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Gus",
+      "values": {
+        "event_types": "[\"message\"]",
+        "fetch_event_types": "[]"
+      },
+      "status": 200,
+      "body": {
+        "idle_queue_timeout_secs": 600,
+        "last_event_id": "a place",
+        "msg": "",
+        "queue_id": "secret",
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Ines",
+      "values": {
+        "all_public_streams": "true",
+        "event_types": "[\"message\"]",
+        "fetch_event_types": "[]"
+      },
+      "status": 200,
+      "body": {
+        "idle_queue_timeout_secs": 600,
+        "last_event_id": "a place",
+        "msg": "",
+        "queue_id": "secret",
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Ines",
+      "values": {
+        "event_types": "[\"message\"]",
+        "fetch_event_types": "[]",
+        "narrow": "[[\"channel\", \"tea\"]]"
+      },
+      "status": 200,
+      "body": {
+        "idle_queue_timeout_secs": 600,
+        "last_event_id": "a place",
+        "msg": "",
+        "queue_id": "secret",
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Ines",
+      "values": {
+        "event_types": "[\"message\"]",
+        "fetch_event_types": "[]",
+        "narrow": "[[\"stream\", \"Plan\"]]"
+      },
+      "status": 200,
+      "body": {
+        "idle_queue_timeout_secs": 600,
+        "last_event_id": "a place",
+        "msg": "",
+        "queue_id": "secret",
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Ines",
+      "values": {
+        "apply_markdown": "true",
+        "event_types": "[\"message\"]",
+        "fetch_event_types": "[]",
+        "narrow": "[[\"topic\", \"LUNCH\"]]"
+      },
+      "status": 200,
+      "body": {
+        "idle_queue_timeout_secs": 600,
+        "last_event_id": "a place",
+        "msg": "",
+        "queue_id": "secret",
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Ines",
+      "values": {
+        "event_types": "[\"message\"]",
+        "fetch_event_types": "[]",
+        "narrow": "[[\"is\", \"resolved\"]]"
+      },
+      "status": 200,
+      "body": {
+        "idle_queue_timeout_secs": 600,
+        "last_event_id": "a place",
+        "msg": "",
+        "queue_id": "secret",
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Mei",
+      "values": {
+        "client_capabilities": "{\"notification_settings_null\": true, \"empty_topic_name\": true}",
+        "client_gravatar": "false",
+        "event_types": "[\"message\"]",
+        "fetch_event_types": "[]"
+      },
+      "status": 200,
+      "body": {
+        "idle_queue_timeout_secs": 600,
+        "last_event_id": "a place",
+        "msg": "",
+        "queue_id": "secret",
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Ada",
+      "values": {
+        "content": "tea 0",
+        "to": "{{Tea}}",
+        "topic": "Lunch",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "automatic_new_visibility_policy": 3,
+        "id": "message tea 0",
+        "message_link": "[#Tea > Lunch @ 💬](site/#narrow/channel/(Tea)-Tea/topic/Lunch/near/(tea 0))",
+        "message_url": "site/#narrow/channel/(Tea)-Tea/topic/Lunch/near/(tea 0)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Ada",
+      "values": {
+        "content": "tea 1",
+        "to": "{{Tea}}",
+        "topic": "✔ Lunch",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "automatic_new_visibility_policy": 3,
+        "id": "message tea 1",
+        "message_link": "[#Tea > ✔ Lunch @ 💬](site/#narrow/channel/(Tea)-Tea/topic/.E2.9C.94.20Lunch/near/(tea 1))",
+        "message_url": "site/#narrow/channel/(Tea)-Tea/topic/.E2.9C.94.20Lunch/near/(tea 1)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Ada",
+      "values": {
+        "content": "tea 2",
+        "to": "{{Tea}}",
+        "topic": "",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "automatic_new_visibility_policy": 3,
+        "id": "message tea 2",
+        "message_link": "[#Tea > general chat @ 💬](site/#narrow/channel/(Tea)-Tea/topic//near/(tea 2))",
+        "message_url": "site/#narrow/channel/(Tea)-Tea/topic//near/(tea 2)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": "plan",
+        "to": "{{Plan}}",
+        "topic": "Secret",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "automatic_new_visibility_policy": 3,
+        "id": "message plan",
+        "message_link": "[#Plan > Secret @ 💬](site/#narrow/channel/(Plan)-Plan/topic/Secret/near/(plan))",
+        "message_url": "site/#narrow/channel/(Plan)-Plan/topic/Secret/near/(plan)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Ada",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "flags": [],
+            "id": "a place",
+            "message": {
+              "avatar_url": "/user_avatars/(secret).png",
+              "client": "ZulipParity",
+              "content": "tea 0",
+              "content_type": "text/x-markdown",
+              "display_recipient": "Tea",
+              "id": "message tea 0",
+              "is_me_message": false,
+              "reactions": [],
+              "recipient_id": "conversation in Tea",
+              "sender_email": "user(Ada)@site-name",
+              "sender_full_name": "Ada Bello",
+              "sender_id": "person Ada",
+              "sender_realm_str": "realm",
+              "stream_id": "channel Tea",
+              "subject": "Lunch",
+              "submessages": [],
+              "timestamp": "time",
+              "topic_links": [],
+              "type": "stream"
+            },
+            "type": "message"
+          },
+          {
+            "flags": [],
+            "id": "a place",
+            "message": {
+              "avatar_url": "/user_avatars/(secret).png",
+              "client": "ZulipParity",
+              "content": "tea 1",
+              "content_type": "text/x-markdown",
+              "display_recipient": "Tea",
+              "id": "message tea 1",
+              "is_me_message": false,
+              "reactions": [],
+              "recipient_id": "conversation in Tea",
+              "sender_email": "user(Ada)@site-name",
+              "sender_full_name": "Ada Bello",
+              "sender_id": "person Ada",
+              "sender_realm_str": "realm",
+              "stream_id": "channel Tea",
+              "subject": "✔ Lunch",
+              "submessages": [],
+              "timestamp": "time",
+              "topic_links": [],
+              "type": "stream"
+            },
+            "type": "message"
+          },
+          {
+            "flags": [],
+            "id": "a place",
+            "message": {
+              "avatar_url": "/user_avatars/(secret).png",
+              "client": "ZulipParity",
+              "content": "tea 2",
+              "content_type": "text/x-markdown",
+              "display_recipient": "Tea",
+              "id": "message tea 2",
+              "is_me_message": false,
+              "reactions": [],
+              "recipient_id": "conversation in Tea",
+              "sender_email": "user(Ada)@site-name",
+              "sender_full_name": "Ada Bello",
+              "sender_id": "person Ada",
+              "sender_realm_str": "realm",
+              "stream_id": "channel Tea",
+              "subject": "general chat",
+              "submessages": [],
+              "timestamp": "time",
+              "topic_links": [],
+              "type": "stream"
+            },
+            "type": "message"
+          },
+          {
+            "flags": [],
+            "id": "a place",
+            "message": {
+              "avatar_url": "/user_avatars/(secret).png",
+              "client": "ZulipParity",
+              "content": "plan",
+              "content_type": "text/x-markdown",
+              "display_recipient": "Plan",
+              "id": "message plan",
+              "is_me_message": false,
+              "reactions": [],
+              "recipient_id": "conversation in Plan",
+              "sender_email": "user(Mei)@site-name",
+              "sender_full_name": "Mei Tanaka",
+              "sender_id": "person Mei",
+              "sender_realm_str": "realm",
+              "stream_id": "channel Plan",
+              "subject": "Secret",
+              "submessages": [],
+              "timestamp": "time",
+              "topic_links": [],
+              "type": "stream"
+            },
+            "type": "message"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Ines",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "flags": [],
+            "id": "a place",
+            "message": {
+              "avatar_url": "/user_avatars/(secret).png",
+              "client": "ZulipParity",
+              "content": "tea 0",
+              "content_type": "text/x-markdown",
+              "display_recipient": "Tea",
+              "id": "message tea 0",
+              "is_me_message": false,
+              "reactions": [],
+              "recipient_id": "conversation in Tea",
+              "sender_email": "user(Ada)@site-name",
+              "sender_full_name": "Ada Bello",
+              "sender_id": "person Ada",
+              "sender_realm_str": "realm",
+              "stream_id": "channel Tea",
+              "subject": "Lunch",
+              "submessages": [],
+              "timestamp": "time",
+              "topic_links": [],
+              "type": "stream"
+            },
+            "type": "message"
+          },
+          {
+            "flags": [],
+            "id": "a place",
+            "message": {
+              "avatar_url": "/user_avatars/(secret).png",
+              "client": "ZulipParity",
+              "content": "tea 1",
+              "content_type": "text/x-markdown",
+              "display_recipient": "Tea",
+              "id": "message tea 1",
+              "is_me_message": false,
+              "reactions": [],
+              "recipient_id": "conversation in Tea",
+              "sender_email": "user(Ada)@site-name",
+              "sender_full_name": "Ada Bello",
+              "sender_id": "person Ada",
+              "sender_realm_str": "realm",
+              "stream_id": "channel Tea",
+              "subject": "✔ Lunch",
+              "submessages": [],
+              "timestamp": "time",
+              "topic_links": [],
+              "type": "stream"
+            },
+            "type": "message"
+          },
+          {
+            "flags": [],
+            "id": "a place",
+            "message": {
+              "avatar_url": "/user_avatars/(secret).png",
+              "client": "ZulipParity",
+              "content": "tea 2",
+              "content_type": "text/x-markdown",
+              "display_recipient": "Tea",
+              "id": "message tea 2",
+              "is_me_message": false,
+              "reactions": [],
+              "recipient_id": "conversation in Tea",
+              "sender_email": "user(Ada)@site-name",
+              "sender_full_name": "Ada Bello",
+              "sender_id": "person Ada",
+              "sender_realm_str": "realm",
+              "stream_id": "channel Tea",
+              "subject": "general chat",
+              "submessages": [],
+              "timestamp": "time",
+              "topic_links": [],
+              "type": "stream"
+            },
+            "type": "message"
+          },
+          {
+            "flags": [],
+            "id": "a place",
+            "message": {
+              "avatar_url": "/user_avatars/(secret).png",
+              "client": "ZulipParity",
+              "content": "plan",
+              "content_type": "text/x-markdown",
+              "display_recipient": "Plan",
+              "id": "message plan",
+              "is_me_message": false,
+              "reactions": [],
+              "recipient_id": "conversation in Plan",
+              "sender_email": "user(Mei)@site-name",
+              "sender_full_name": "Mei Tanaka",
+              "sender_id": "person Mei",
+              "sender_realm_str": "realm",
+              "stream_id": "channel Plan",
+              "subject": "Secret",
+              "submessages": [],
+              "timestamp": "time",
+              "topic_links": [],
+              "type": "stream"
+            },
+            "type": "message"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Gus",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "flags": [],
+            "id": "a place",
+            "message": {
+              "avatar_url": "/user_avatars/(secret).png",
+              "client": "ZulipParity",
+              "content": "tea 0",
+              "content_type": "text/x-markdown",
+              "display_recipient": "Tea",
+              "id": "message tea 0",
+              "is_me_message": false,
+              "reactions": [],
+              "recipient_id": "conversation in Tea",
+              "sender_email": "user(Ada)@site-name",
+              "sender_full_name": "Ada Bello",
+              "sender_id": "person Ada",
+              "sender_realm_str": "realm",
+              "stream_id": "channel Tea",
+              "subject": "Lunch",
+              "submessages": [],
+              "timestamp": "time",
+              "topic_links": [],
+              "type": "stream"
+            },
+            "type": "message"
+          },
+          {
+            "flags": [],
+            "id": "a place",
+            "message": {
+              "avatar_url": "/user_avatars/(secret).png",
+              "client": "ZulipParity",
+              "content": "tea 1",
+              "content_type": "text/x-markdown",
+              "display_recipient": "Tea",
+              "id": "message tea 1",
+              "is_me_message": false,
+              "reactions": [],
+              "recipient_id": "conversation in Tea",
+              "sender_email": "user(Ada)@site-name",
+              "sender_full_name": "Ada Bello",
+              "sender_id": "person Ada",
+              "sender_realm_str": "realm",
+              "stream_id": "channel Tea",
+              "subject": "✔ Lunch",
+              "submessages": [],
+              "timestamp": "time",
+              "topic_links": [],
+              "type": "stream"
+            },
+            "type": "message"
+          },
+          {
+            "flags": [],
+            "id": "a place",
+            "message": {
+              "avatar_url": "/user_avatars/(secret).png",
+              "client": "ZulipParity",
+              "content": "tea 2",
+              "content_type": "text/x-markdown",
+              "display_recipient": "Tea",
+              "id": "message tea 2",
+              "is_me_message": false,
+              "reactions": [],
+              "recipient_id": "conversation in Tea",
+              "sender_email": "user(Ada)@site-name",
+              "sender_full_name": "Ada Bello",
+              "sender_id": "person Ada",
+              "sender_realm_str": "realm",
+              "stream_id": "channel Tea",
+              "subject": "general chat",
+              "submessages": [],
+              "timestamp": "time",
+              "topic_links": [],
+              "type": "stream"
+            },
+            "type": "message"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Ines",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "flags": [],
+            "id": "a place",
+            "message": {
+              "avatar_url": "/user_avatars/(secret).png",
+              "client": "ZulipParity",
+              "content": "tea 0",
+              "content_type": "text/x-markdown",
+              "display_recipient": "Tea",
+              "id": "message tea 0",
+              "is_me_message": false,
+              "reactions": [],
+              "recipient_id": "conversation in Tea",
+              "sender_email": "user(Ada)@site-name",
+              "sender_full_name": "Ada Bello",
+              "sender_id": "person Ada",
+              "sender_realm_str": "realm",
+              "stream_id": "channel Tea",
+              "subject": "Lunch",
+              "submessages": [],
+              "timestamp": "time",
+              "topic_links": [],
+              "type": "stream"
+            },
+            "type": "message"
+          },
+          {
+            "flags": [],
+            "id": "a place",
+            "message": {
+              "avatar_url": "/user_avatars/(secret).png",
+              "client": "ZulipParity",
+              "content": "tea 1",
+              "content_type": "text/x-markdown",
+              "display_recipient": "Tea",
+              "id": "message tea 1",
+              "is_me_message": false,
+              "reactions": [],
+              "recipient_id": "conversation in Tea",
+              "sender_email": "user(Ada)@site-name",
+              "sender_full_name": "Ada Bello",
+              "sender_id": "person Ada",
+              "sender_realm_str": "realm",
+              "stream_id": "channel Tea",
+              "subject": "✔ Lunch",
+              "submessages": [],
+              "timestamp": "time",
+              "topic_links": [],
+              "type": "stream"
+            },
+            "type": "message"
+          },
+          {
+            "flags": [],
+            "id": "a place",
+            "message": {
+              "avatar_url": "/user_avatars/(secret).png",
+              "client": "ZulipParity",
+              "content": "tea 2",
+              "content_type": "text/x-markdown",
+              "display_recipient": "Tea",
+              "id": "message tea 2",
+              "is_me_message": false,
+              "reactions": [],
+              "recipient_id": "conversation in Tea",
+              "sender_email": "user(Ada)@site-name",
+              "sender_full_name": "Ada Bello",
+              "sender_id": "person Ada",
+              "sender_realm_str": "realm",
+              "stream_id": "channel Tea",
+              "subject": "general chat",
+              "submessages": [],
+              "timestamp": "time",
+              "topic_links": [],
+              "type": "stream"
+            },
+            "type": "message"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Ines",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "flags": [],
+            "id": "a place",
+            "message": {
+              "avatar_url": "/user_avatars/(secret).png",
+              "client": "ZulipParity",
+              "content": "tea 0",
+              "content_type": "text/x-markdown",
+              "display_recipient": "Tea",
+              "id": "message tea 0",
+              "is_me_message": false,
+              "reactions": [],
+              "recipient_id": "conversation in Tea",
+              "sender_email": "user(Ada)@site-name",
+              "sender_full_name": "Ada Bello",
+              "sender_id": "person Ada",
+              "sender_realm_str": "realm",
+              "stream_id": "channel Tea",
+              "subject": "Lunch",
+              "submessages": [],
+              "timestamp": "time",
+              "topic_links": [],
+              "type": "stream"
+            },
+            "type": "message"
+          },
+          {
+            "flags": [],
+            "id": "a place",
+            "message": {
+              "avatar_url": "/user_avatars/(secret).png",
+              "client": "ZulipParity",
+              "content": "tea 1",
+              "content_type": "text/x-markdown",
+              "display_recipient": "Tea",
+              "id": "message tea 1",
+              "is_me_message": false,
+              "reactions": [],
+              "recipient_id": "conversation in Tea",
+              "sender_email": "user(Ada)@site-name",
+              "sender_full_name": "Ada Bello",
+              "sender_id": "person Ada",
+              "sender_realm_str": "realm",
+              "stream_id": "channel Tea",
+              "subject": "✔ Lunch",
+              "submessages": [],
+              "timestamp": "time",
+              "topic_links": [],
+              "type": "stream"
+            },
+            "type": "message"
+          },
+          {
+            "flags": [],
+            "id": "a place",
+            "message": {
+              "avatar_url": "/user_avatars/(secret).png",
+              "client": "ZulipParity",
+              "content": "tea 2",
+              "content_type": "text/x-markdown",
+              "display_recipient": "Tea",
+              "id": "message tea 2",
+              "is_me_message": false,
+              "reactions": [],
+              "recipient_id": "conversation in Tea",
+              "sender_email": "user(Ada)@site-name",
+              "sender_full_name": "Ada Bello",
+              "sender_id": "person Ada",
+              "sender_realm_str": "realm",
+              "stream_id": "channel Tea",
+              "subject": "general chat",
+              "submessages": [],
+              "timestamp": "time",
+              "topic_links": [],
+              "type": "stream"
+            },
+            "type": "message"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Ines",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Ines",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "flags": [],
+            "id": "a place",
+            "message": {
+              "avatar_url": "/user_avatars/(secret).png",
+              "client": "ZulipParity",
+              "content": "<p>tea 0</p>",
+              "content_type": "text/html",
+              "display_recipient": "Tea",
+              "id": "message tea 0",
+              "is_me_message": false,
+              "reactions": [],
+              "recipient_id": "conversation in Tea",
+              "sender_email": "user(Ada)@site-name",
+              "sender_full_name": "Ada Bello",
+              "sender_id": "person Ada",
+              "sender_realm_str": "realm",
+              "stream_id": "channel Tea",
+              "subject": "Lunch",
+              "submessages": [],
+              "timestamp": "time",
+              "topic_links": [],
+              "type": "stream"
+            },
+            "type": "message"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Ines",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "flags": [],
+            "id": "a place",
+            "message": {
+              "avatar_url": "/user_avatars/(secret).png",
+              "client": "ZulipParity",
+              "content": "tea 1",
+              "content_type": "text/x-markdown",
+              "display_recipient": "Tea",
+              "id": "message tea 1",
+              "is_me_message": false,
+              "reactions": [],
+              "recipient_id": "conversation in Tea",
+              "sender_email": "user(Ada)@site-name",
+              "sender_full_name": "Ada Bello",
+              "sender_id": "person Ada",
+              "sender_realm_str": "realm",
+              "stream_id": "channel Tea",
+              "subject": "✔ Lunch",
+              "submessages": [],
+              "timestamp": "time",
+              "topic_links": [],
+              "type": "stream"
+            },
+            "type": "message"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "flags": [],
+            "id": "a place",
+            "message": {
+              "avatar_url": "/user_avatars/(secret).png",
+              "client": "ZulipParity",
+              "content": "tea 0",
+              "content_type": "text/x-markdown",
+              "display_recipient": "Tea",
+              "id": "message tea 0",
+              "is_me_message": false,
+              "reactions": [],
+              "recipient_id": "conversation in Tea",
+              "sender_email": "user(Ada)@site-name",
+              "sender_full_name": "Ada Bello",
+              "sender_id": "person Ada",
+              "sender_realm_str": "realm",
+              "stream_id": "channel Tea",
+              "subject": "Lunch",
+              "submessages": [],
+              "timestamp": "time",
+              "topic_links": [],
+              "type": "stream"
+            },
+            "type": "message"
+          },
+          {
+            "flags": [],
+            "id": "a place",
+            "message": {
+              "avatar_url": "/user_avatars/(secret).png",
+              "client": "ZulipParity",
+              "content": "tea 1",
+              "content_type": "text/x-markdown",
+              "display_recipient": "Tea",
+              "id": "message tea 1",
+              "is_me_message": false,
+              "reactions": [],
+              "recipient_id": "conversation in Tea",
+              "sender_email": "user(Ada)@site-name",
+              "sender_full_name": "Ada Bello",
+              "sender_id": "person Ada",
+              "sender_realm_str": "realm",
+              "stream_id": "channel Tea",
+              "subject": "✔ Lunch",
+              "submessages": [],
+              "timestamp": "time",
+              "topic_links": [],
+              "type": "stream"
+            },
+            "type": "message"
+          },
+          {
+            "flags": [],
+            "id": "a place",
+            "message": {
+              "avatar_url": "/user_avatars/(secret).png",
+              "client": "ZulipParity",
+              "content": "tea 2",
+              "content_type": "text/x-markdown",
+              "display_recipient": "Tea",
+              "id": "message tea 2",
+              "is_me_message": false,
+              "reactions": [],
+              "recipient_id": "conversation in Tea",
+              "sender_email": "user(Ada)@site-name",
+              "sender_full_name": "Ada Bello",
+              "sender_id": "person Ada",
+              "sender_realm_str": "realm",
+              "stream_id": "channel Tea",
+              "subject": "",
+              "submessages": [],
+              "timestamp": "time",
+              "topic_links": [],
+              "type": "stream"
+            },
+            "type": "message"
+          },
+          {
+            "flags": [],
+            "id": "a place",
+            "message": {
+              "avatar_url": "/user_avatars/(secret).png",
+              "client": "ZulipParity",
+              "content": "plan",
+              "content_type": "text/x-markdown",
+              "display_recipient": "Plan",
+              "id": "message plan",
+              "is_me_message": false,
+              "reactions": [],
+              "recipient_id": "conversation in Plan",
+              "sender_email": "user(Mei)@site-name",
+              "sender_full_name": "Mei Tanaka",
+              "sender_id": "person Mei",
+              "sender_realm_str": "realm",
+              "stream_id": "channel Plan",
+              "subject": "Secret",
+              "submessages": [],
+              "timestamp": "time",
+              "topic_links": [],
+              "type": "stream"
+            },
+            "type": "message"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    }
+  ]
+}

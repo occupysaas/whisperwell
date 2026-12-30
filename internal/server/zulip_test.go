@@ -12,6 +12,7 @@ import (
 
 	"github.com/occupysaas/whisperwell/internal/auth"
 	"github.com/occupysaas/whisperwell/internal/channels"
+	"github.com/occupysaas/whisperwell/internal/events"
 	"github.com/occupysaas/whisperwell/internal/messages"
 	"github.com/occupysaas/whisperwell/internal/people"
 	"github.com/occupysaas/whisperwell/internal/zulipapi"
@@ -56,7 +57,7 @@ func TestZulipAccess(t *testing.T) {
 	}
 	slices.Sort(built)
 	a := zulipapi.New(&auth.Service{})
-	registerZulip(a, &people.Service{}, &channels.Service{}, &messages.Service{}, "")
+	registerZulip(a, &people.Service{}, &channels.Service{}, &messages.Service{}, &events.Service{}, "")
 	if !slices.Equal(built, a.Built()) {
 		t.Errorf("api/built.txt has %v, the server %v", built, a.Built())
 	}

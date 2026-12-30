@@ -57,9 +57,9 @@ The server can read the place from the number, so it saves nothing when it deliv
 
 ### Hearing of events
 
-Each server has one connection that listens (`LISTEN`). Whoever saved something sends a `NOTIFY` after its commit, not in the transaction, because PostgreSQL makes all transactions with a `NOTIFY` commit one after the other. If a server stops between the two, the next `NOTIFY`, or a look every second, finds the events.
+The server that saved something numbers it right after its commit. If it stops before that, any other one does, because all of them look every second. The transaction that numbers also sends a `NOTIFY`. PostgreSQL makes all transactions with a `NOTIFY` commit one after the other, but these do so anyway. Only lost access sends one with the change itself, because it's rare and matters at once.
 
-After numbering, a second `NOTIFY` tells every server to read on. The look every second covers that one too. Each server reads new events once for all its waiting requests, asks the database once for each event who gets it, and wakes only those.
+Each server has one connection that listens (`LISTEN`), and it also reads the log every second in case that a `NOTIFY` was lost. It reads new events once for all its waiting requests, asks the database once for each event who gets it, and wakes only those.
 
 **Memory and log.** The newest events stay in memory: one range without gaps, and the server knows its first and last place. A request that goes on from within the range uses it. Any other reads at most 1,000 events from the log, and then looks again. So a range that moves on in the meantime doesn't matter.
 
@@ -78,7 +78,7 @@ After numbering, a second `NOTIFY` tells every server to read on. The look every
 
 - A queue ends after 10 minutes without a request, or what was asked for: up to 7 days, and 12 hours for `mobile`. Servers write once a minute, together, which queues were used or have a request waiting. A queue ends two minutes later than promised, so it never ends too early because of that.
 - An event stays while a queue needs it, and at least for 15 minutes. `register` may take one minute, so it can't lose an event to the clean-up.
-- After 7 days, or if there are more than 5 million, the oldest go in any case. A queue that needed one of them has ended: the program gets `BAD_EVENT_QUEUE_ID` and registers again, as after a long break. So a program that never confirms anything can't fill the disk. `register` looks at the end whether the log still begins before the place of the new queue, and otherwise starts again.
+- After 7 days, or if there are more than 5 million, the oldest go in any case. A queue that needed one of them has ended: the program gets `BAD_EVENT_QUEUE_ID` and registers again, as after a long break. So a program that never confirms anything can't fill the disk. A new queue whose events are gone already has ended in the same way.
 
 ## Who may see an event
 
@@ -95,7 +95,7 @@ Two questions, and both must be answered with yes:
 
 ## The operations
 
-**`GET /events`** waits up to 45 to 55 seconds, by chance, and then answers with a `heartbeat`. It answers at once with `dont_block`, or if there is something. A new request for the same queue ends the one that waits, on another server too. If both answer, both say the same.
+**`GET /events`** waits up to 45 to 55 seconds, by chance, and then answers with a `heartbeat`. It answers at once with `dont_block`, or if there is something. A new request for the same queue ends the one that waits. If that one is on another server, it goes on until its next event or heartbeat, and both say the same.
 
 - Asking for something older than what was confirmed: `An event newer than … has already been pruned!`
 - A number that hasn't been given out: `Event … was not in this queue`.
@@ -128,7 +128,7 @@ A channel appears and disappears for people when they're let in or taken out, be
 
 - One request that waits is a goroutine and a connection, about 30 kB. 5,000 are 150 MB, more or less.
 - An event for a channel of 5,000 people wakes 5,000 requests. That is one question to the database about who gets it, not 5,000, and nothing is written.
-- **Asking again** needs a check of the key or session, as every request does. That is the most work: 5,000 people and 20 messages a second for all of them would be 100,000 checks a second. A server remembers a check for the queue until the log says that access ended, but never longer than a minute, and never beyond the end of the session. A waiting request ends when its session does.
+- **Asking again** needs a check of the key or session, as every request does. The first version of this design wanted to remember checks for a minute. The test below shows that this isn't needed, so every request asks. A waiting request ends when its session does.
 - **Test, by hand:** 5,000 people online on this computer, on a database that waits for the disk. For ten minutes, 20 messages a second to channels of 10 to 500 people, and one every five seconds to all. The aim: 99 of 100 events arrive within 500 ms, and none is missing or comes twice.
 - **Bad cases**, also by hand: one of two servers is killed and all of its people come back at once; programs that read slowly or never confirm; going on from before what is in memory. Written down: times, memory, connections, questions to the database, and how much it writes.
 - CI has a small one with 200 people, which measures no times.

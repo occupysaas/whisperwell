@@ -18,6 +18,15 @@ const (
 	featureLevel = 517
 )
 
+// Versions are what programs look at before anything else.
+func Versions() map[string]any {
+	return map[string]any{
+		"zulip_version":       zulipVersion,
+		"zulip_merge_base":    "", // as in Zulip's releases
+		"zulip_feature_level": featureLevel,
+	}
+}
+
 // ServerSettings adds the operation that tells programs what they are talking to.
 func (a *API) ServerSettings(version string) {
 	a.Handle("get-server-settings", func(c *Call) (any, error) {

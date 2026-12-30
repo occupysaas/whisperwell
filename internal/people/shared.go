@@ -132,11 +132,19 @@ func savable(text string) string { return strings.ReplaceAll(text, "\x00", "\uFF
 // PublicEmail returns what everyone sees as someone's address: their own if it's for
 // everyone, and else the one that stands in for it.
 func (s *Service) PublicEmail(c *zulipapi.Call, id int64, email string, everyone bool) string {
+	return Address(s.domain(c), id, email, everyone)
+}
+
+// Address is PublicEmail for a site with this domain.
+func Address(domain string, id int64, email string, everyone bool) string {
 	if everyone {
 		return email
 	}
-	return fmt.Sprintf("user%d@%s", id, s.domain(c))
+	return fmt.Sprintf("user%d@%s", id, domain)
 }
+
+// Domain is the domain in the addresses that stand in for others.
+func (s *Service) Domain(c *zulipapi.Call) string { return s.domain(c) }
 
 // Picture is the picture of everyone, until U3 brings real ones. The address is ours,
 // so nobody else learns who uses the server.

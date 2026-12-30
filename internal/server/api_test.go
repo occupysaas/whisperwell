@@ -30,7 +30,7 @@ type site struct {
 func newSite(t *testing.T) *site {
 	t.Helper()
 	db := storetest.New(t)
-	handler, err := New(Config{App: fstest.MapFS{}, DB: db})
+	handler, err := New(Config{App: fstest.MapFS{}, DB: db, Live: runLive(t, db)})
 	if err != nil {
 		t.Fatal(err)
 	}

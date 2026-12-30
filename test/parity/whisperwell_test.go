@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/occupysaas/whisperwell/internal/auth"
+	"github.com/occupysaas/whisperwell/internal/events"
 	"github.com/occupysaas/whisperwell/internal/mail"
 	"github.com/occupysaas/whisperwell/internal/mail/mailtest"
 	"github.com/occupysaas/whisperwell/internal/server"
@@ -37,14 +38,18 @@ func (w whisperwell) Start(ctx context.Context) (*Organization, error) {
 	if err != nil {
 		return nil, err
 	}
-	handler, err := server.New(server.Config{App: fstest.MapFS{}, DB: db, Mail: sender})
+	live := &events.Service{DB: db}
+	handler, err := server.New(server.Config{App: fstest.MapFS{}, DB: db, Mail: sender, Live: live})
 	if err != nil {
 		return nil, err
 	}
+	running, stop := context.WithCancel(context.WithoutCancel(ctx))
+	ended := make(chan struct{})
+	go func() { live.Run(running); close(ended) }()
 	srv := httptest.NewServer(handler)
 	// An address can't end with a number such as 127.0.0.1.
 	site := strings.Replace(srv.URL, "127.0.0.1", "localhost", 1)
-	o := &Organization{URL: site, Client: srv.Client(), Accounts: map[string]Account{}, Close: srv.Close}
+	o := &Organization{URL: site, Client: srv.Client(), Accounts: map[string]Account{}, Close: func() { stop(); <-ended; srv.Close() }}
 	o.Client.CheckRedirect = noRedirect
 	o.SignIn = func(ctx context.Context, a Account) ([]*http.Cookie, error) {
 		var session struct{}

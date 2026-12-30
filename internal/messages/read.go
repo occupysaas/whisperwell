@@ -14,6 +14,7 @@ import (
 	"errors"
 	"fmt"
 	"html"
+	"maps"
 	"regexp"
 	"slices"
 	"strconv"
@@ -22,6 +23,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/occupysaas/whisperwell/internal/access"
+	"github.com/occupysaas/whisperwell/internal/events"
 	"github.com/occupysaas/whisperwell/internal/people"
 	"github.com/occupysaas/whisperwell/internal/zulipapi"
 )
@@ -158,7 +160,7 @@ func (s *Service) list(c *zulipapi.Call) (any, error) {
 			answer["anchor"] = found.anchor
 		}
 		answer["found_anchor"], answer["found_oldest"], answer["found_newest"] = found.hasAnchor, found.oldest, found.newest
-		answer["messages"], err = s.read(ctx, tx, c, found.ids, format{markdown: in.Markdown, gravatar: in.Gravatar, emptyTopic: in.EmptyTopic})
+		answer["messages"], err = s.read(ctx, tx, c, found.ids, format{Markdown: in.Markdown, Gravatar: in.Gravatar, EmptyTopic: in.EmptyTopic})
 		return err
 	})
 	return answer, err
@@ -261,7 +263,7 @@ func (n *narrow) page(ctx context.Context, tx pgx.Tx, from anchor, before, after
 }
 
 // format is how a program wants its messages.
-type format struct{ markdown, gravatar, emptyTopic bool }
+type format = events.Format
 
 // shown is a message in Zulip's format.
 type shown struct {
@@ -281,10 +283,10 @@ type shown struct {
 	IsMe        bool     `json:"is_me_message"`
 	Timestamp   int64    `json:"timestamp"`
 	Client      string   `json:"client"`
-	Flags       []string `json:"flags"`
-	Reactions   []any    `json:"reactions"`   // M8
-	Submessages []any    `json:"submessages"` // none are planned
-	TopicLinks  []any    `json:"topic_links"` // M3
+	Flags       []string `json:"flags,omitempty"` // an event has them beside the message
+	Reactions   []any    `json:"reactions"`       // M8
+	Submessages []any    `json:"submessages"`     // none are planned
+	TopicLinks  []any    `json:"topic_links"`     // M3
 
 	raw string
 }
@@ -297,86 +299,124 @@ type recipient struct {
 	Imported bool   `json:"is_mirror_dummy"`
 }
 
-// read returns these messages in the order of their numbers. The caller has made sure
-// that the person may read them.
-func (s *Service) read(ctx context.Context, tx pgx.Tx, c *zulipapi.Call, ids []int64, f format) ([]shown, error) {
-	all := []shown{}
+// someone is a person whose address may be hidden.
+type someone struct {
+	id          int64
+	name, email string
+	everyone    bool // sees the address
+}
+
+// post is a message as it is in the database. It's the same for everyone.
+type post struct {
+	id                    int64
+	sender                someone
+	server                bool // the sender is the server's own bot
+	channel, conversation *int64
+	channelName           *string
+	people                []someone // of the conversation
+	topic, content        string
+	sent                  int64
+	client                string
+}
+
+// fetch returns these messages in the order of their numbers. The caller has made sure
+// that whoever gets them may read them.
+func fetch(ctx context.Context, tx pgx.Tx, ids []int64) ([]post, error) {
 	if len(ids) == 0 {
-		return all, nil
+		return nil, nil
 	}
-	rows, err := tx.Query(ctx, `WITH mine AS MATERIALIZED (SELECT * FROM received($1))
-		SELECT m.message_id, m.sender_id, u.display_name, u.email, u.email_visibility = 1, u.server_bot IS NOT NULL, m.channel_id, c.name, m.conversation_id, coalesce(m.topic, ''),
-			m.content, floor(extract(epoch FROM m.sent_at))::bigint, m.client,
-			m.conversation_id IS NOT NULL OR EXISTS (SELECT FROM mine r WHERE r.channel_id = m.channel_id AND m.arrival > r.after AND m.arrival <= coalesce(r.until, `+noEnd+`))
+	rows, err := tx.Query(ctx, `SELECT m.message_id, m.sender_id, u.display_name, u.email, u.email_visibility = 1, u.server_bot IS NOT NULL,
+			m.channel_id, c.name, m.conversation_id, coalesce(m.topic, ''), m.content, floor(extract(epoch FROM m.sent_at))::bigint, m.client
 		FROM messages m JOIN users u ON u.user_id = m.sender_id LEFT JOIN channels c ON c.channel_id = m.channel_id
-		WHERE m.message_id = ANY($2) ORDER BY m.message_id`, c.User.ID, ids)
+		WHERE m.message_id = ANY($1) ORDER BY m.message_id`, ids)
 	if err != nil {
 		return nil, err
 	}
-	conversations := map[int64][]recipient{}
-	places := []*int64{}
-	all, err = pgx.CollectRows(rows, func(row pgx.CollectableRow) (m shown, err error) {
-		var email string
-		var channel *string
-		var conversation *int64
-		var everyone, server, received bool
-		if err := row.Scan(&m.ID, &m.SenderID, &m.SenderName, &email, &everyone, &server, &m.ChannelID, &channel, &conversation, &m.Topic, &m.raw, &m.Timestamp, &m.Client, &received); err != nil {
-			return m, err
+	conversations := map[int64][]someone{}
+	all, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (p post, err error) {
+		err = row.Scan(&p.id, &p.sender.id, &p.sender.name, &p.sender.email, &p.sender.everyone, &p.server, &p.channel, &p.channelName, &p.conversation, &p.topic, &p.content, &p.sent, &p.client)
+		if p.conversation != nil {
+			conversations[*p.conversation] = nil
 		}
-		m.SenderEmail = s.People.PublicEmail(c, m.SenderID, email, everyone)
-		if picture := people.Picture; !f.gravatar || !everyone || server {
-			m.Avatar = &picture
-		}
-		m.Type, m.RecipientID = "private", 1
-		if channel != nil {
-			m.Type, m.To, m.RecipientID = "stream", *channel, *m.ChannelID*2
-			if m.Topic == "" && !f.emptyTopic {
-				m.Topic = emptyTopic
-			}
-		} else {
-			m.RecipientID += *conversation * 2
-			conversations[*conversation] = nil
-		}
-		places = append(places, conversation)
-		m.Content, m.ContentType = m.raw, "text/x-markdown"
-		if f.markdown {
-			m.Content, m.ContentType = asHTML(m.raw), "text/html"
-		}
-		m.IsMe = strings.HasPrefix(m.raw, "/me ")
-		m.Flags = []string{"read"} // M5
-		if !received {
-			m.Flags = append(m.Flags, "historical")
-		}
-		m.Reactions, m.Submessages, m.TopicLinks = []any{}, []any{}, []any{}
-		return m, nil
+		return p, err
 	})
 	if err != nil || len(conversations) == 0 {
 		return all, err
 	}
-	wanted := make([]int64, 0, len(conversations))
-	for id := range conversations {
-		wanted = append(wanted, id)
-	}
 	rows, err = tx.Query(ctx, `SELECT p.conversation_id, u.user_id, u.display_name, u.email, u.email_visibility = 1
-		FROM conversation_people p JOIN users u USING (user_id) WHERE p.conversation_id = ANY($1) ORDER BY u.user_id`, wanted)
+		FROM conversation_people p JOIN users u USING (user_id) WHERE p.conversation_id = ANY($1) ORDER BY u.user_id`, slices.Collect(maps.Keys(conversations)))
 	if err != nil {
 		return nil, err
 	}
 	var conversation int64
-	var one recipient
-	var email string
-	var everyone bool
-	_, err = pgx.ForEachRow(rows, []any{&conversation, &one.ID, &one.Name, &email, &everyone}, func() error {
-		one.Email = s.People.PublicEmail(c, one.ID, email, everyone)
+	var one someone
+	_, err = pgx.ForEachRow(rows, []any{&conversation, &one.id, &one.name, &one.email, &one.everyone}, func() error {
 		conversations[conversation] = append(conversations[conversation], one)
 		return nil
 	})
-	for i, place := range places {
-		if place != nil {
-			all[i].To = conversations[*place]
+	for i, p := range all {
+		if p.conversation != nil {
+			all[i].people = conversations[*p.conversation]
 		}
 	}
 	return all, err
+}
+
+// show gives a message the form that a program wants, without flags.
+func (p *post) show(f format) shown {
+	m := shown{
+		ID: p.id, SenderID: p.sender.id, SenderName: p.sender.name, SenderEmail: people.Address(f.Domain, p.sender.id, p.sender.email, p.sender.everyone),
+		Type: "private", ChannelID: p.channel, Topic: p.topic, Content: p.content, ContentType: "text/x-markdown", IsMe: strings.HasPrefix(p.content, "/me "),
+		Timestamp: p.sent, Client: p.client, Reactions: []any{}, Submessages: []any{}, TopicLinks: []any{}, raw: p.content,
+	}
+	if picture := people.Picture; !f.Gravatar || !p.sender.everyone || p.server {
+		m.Avatar = &picture
+	}
+	if p.channel != nil {
+		m.Type, m.To, m.RecipientID = "stream", *p.channelName, *p.channel*2
+		if m.Topic == "" && !f.EmptyTopic {
+			m.Topic = emptyTopic
+		}
+	} else {
+		m.RecipientID = *p.conversation*2 + 1
+		to := make([]recipient, len(p.people))
+		for i, one := range p.people {
+			to[i] = recipient{ID: one.id, Name: one.name, Email: people.Address(f.Domain, one.id, one.email, one.everyone)}
+		}
+		m.To = to
+	}
+	if f.Markdown {
+		m.Content, m.ContentType = asHTML(p.content), "text/html"
+	}
+	return m
+}
+
+// read returns these messages for the person who asks, who may read them.
+func (s *Service) read(ctx context.Context, tx pgx.Tx, c *zulipapi.Call, ids []int64, f format) ([]shown, error) {
+	posts, err := fetch(ctx, tx, ids)
+	if err != nil {
+		return nil, err
+	}
+	rows, err := tx.Query(ctx, `WITH mine AS MATERIALIZED (SELECT * FROM received($1))
+		SELECT m.message_id FROM messages m WHERE m.message_id = ANY($2) AND m.channel_id IS NOT NULL
+			AND NOT EXISTS (SELECT FROM mine r WHERE r.channel_id = m.channel_id AND m.arrival > r.after AND m.arrival <= coalesce(r.until, `+noEnd+`))`, c.User.ID, ids)
+	if err != nil {
+		return nil, err
+	}
+	historical, err := pgx.CollectRows(rows, pgx.RowTo[int64])
+	if err != nil {
+		return nil, err
+	}
+	f.Domain = s.People.Domain(c)
+	all := make([]shown, len(posts))
+	for i := range posts {
+		all[i] = posts[i].show(f)
+		all[i].Flags = []string{"read"} // M5
+		if slices.Contains(historical, posts[i].id) {
+			all[i].Flags = append(all[i].Flags, "historical")
+		}
+	}
+	return all, nil
 }
 
 var gaps = regexp.MustCompile(`\n[ \t]*\n\s*`)
@@ -406,7 +446,7 @@ func (s *Service) get(c *zulipapi.Call) (any, error) {
 		if err != nil {
 			return err
 		}
-		if found, err = s.read(ctx, tx, c, ids, format{markdown: in.Markdown, emptyTopic: in.EmptyTopic}); err == nil && len(found) == 0 {
+		if found, err = s.read(ctx, tx, c, ids, format{Markdown: in.Markdown, EmptyTopic: in.EmptyTopic}); err == nil && len(found) == 0 {
 			err = zulipapi.Fail("Invalid message(s)")
 		}
 		return err

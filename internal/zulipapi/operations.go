@@ -295,3 +295,11 @@ func (a *API) user(c *Call, isJSON bool) (auth.User, error) {
 	}
 	return user, err
 }
+
+// SignedOut is the answer if the session or key of a request has ended since.
+func (c *Call) SignedOut() error {
+	if strings.HasPrefix(c.Request.URL.Path, "/json/") {
+		return unauthorized("Session", "Not logged in: API authentication or user session required")
+	}
+	return unauthorized("Basic", "Invalid API key")
+}

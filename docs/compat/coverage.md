@@ -3,7 +3,7 @@
 Written by `api/extract.mjs`. Don't edit it: `api/built.txt` says what is built.
 
 Whisperwell follows the API of the Zulip version in [upstream.md](../upstream.md).
-50 of the 114 operations planned for 0.1.0 work. The others, and those left out,
+53 of the 114 operations planned for 0.1.0 work. The others, and those left out,
 answer 404 with the code `NOT_SUPPORTED`.
 
 ## Planned for 0.1.0
@@ -11,8 +11,8 @@ answer 404 with the code `NOT_SUPPORTED`.
 | Operation | Works | Item | Address |
 |---|---|---|---|
 | `POST /fetch_api_key` | not yet | U2 | `/api/v1` without signing in, `/json` for a session with the password again |
-| `GET /events` | not yet | M4 | `/api/v1` and `/json` |
-| `DELETE /events` | not yet | M4 | `/api/v1` and `/json` |
+| `GET /events` | yes | M4 | `/api/v1` and `/json` |
+| `DELETE /events` | yes | M4 | `/api/v1` and `/json` |
 | `GET /get_stream_id` | yes | M1 | `/api/v1` and `/json` |
 | `POST /mark_all_as_read` | not yet | M5 | `/api/v1` and `/json` |
 | `POST /mark_stream_as_read` | not yet | M5 | `/api/v1` and `/json` |
@@ -97,7 +97,7 @@ answer 404 with the code `NOT_SUPPORTED`.
 | `DELETE /invites/{invite_id}` | yes | U1 | `/api/v1` and `/json` |
 | `DELETE /invites/multiuse/{invite_id}` | yes | U1 | `/api/v1` and `/json` |
 | `POST /invites/{invite_id}/resend` | yes | U1 | `/api/v1` and `/json` |
-| `POST /register` | not yet | M4, W1 | `/api/v1` and `/json` |
+| `POST /register` | yes | M4, W1 | `/api/v1` and `/json` |
 | `GET /server_settings` | yes | F4 | `/api/v1` without signing in |
 | `PATCH /settings` | not yet | U3, W4 | `/api/v1` and `/json` |
 | `GET /streams/{stream_id}/members` | yes | M1 | `/api/v1` and `/json` |
