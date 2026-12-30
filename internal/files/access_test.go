@@ -205,7 +205,7 @@ func TestClaimAndSweep(t *testing.T) {
 	claimed := make(chan error, 1)
 	go func() {
 		claimed <- s.inTx(func(tx pgx.Tx) error {
-			return s.Claim(ctx, tx, s.user, raceMsg, publicURL(racePath), "")
+			return s.Claim(ctx, tx, s.user, raceMsg, `<a href="`+publicURL(racePath)+`">it</a>`, "")
 		})
 	}()
 	deadline := time.Now().Add(5 * time.Second)
@@ -246,7 +246,7 @@ func TestClaimAndSweep(t *testing.T) {
 		t.Fatal(err)
 	}
 	if err := s.inTx(func(tx pgx.Tx) error {
-		return s.Claim(ctx, tx, s.user, seqMsg, publicURL(seqPath), "")
+		return s.Claim(ctx, tx, s.user, seqMsg, `<a href="`+publicURL(seqPath)+`">it</a>`, "")
 	}); err != nil {
 		t.Fatal(err)
 	}
