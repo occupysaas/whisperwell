@@ -1,6 +1,6 @@
 # L1: Release pipeline
 
-Design for [L1](../../paths/l1-release-pipeline.md), issue [#45](https://github.com/occupysaas/whisperwell/issues/45). Waiting for the maintainer's approval.
+Design for [L1](../../paths/l1-release-pipeline.md), issue [#45](https://github.com/occupysaas/whisperwell/issues/45). Approved by the maintainer on 2026-12-30.
 
 Codex reviewed the first draft against Gidora's files. Its eight findings are answered here.
 
