@@ -67,3 +67,17 @@ func InGroup(ctx context.Context, db Querier, person, group int64) (ok bool, err
 	err = db.QueryRow(ctx, "SELECT is_in_group($1, $2)", person, group).Scan(&ok)
 	return ok, err
 }
+
+// Readable returns those of the messages that someone may read. One that is missing
+// may not be there or may not be theirs to read, and nobody should be told which.
+// Whoever wants to do something with a message asks this first, and then for the
+// permission.
+func Readable(ctx context.Context, db interface {
+	Query(ctx context.Context, sql string, args ...any) (pgx.Rows, error)
+}, person int64, messages []int64) ([]int64, error) {
+	rows, err := db.Query(ctx, "SELECT may_read($1, $2)", person, messages)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, pgx.RowTo[int64])
+}

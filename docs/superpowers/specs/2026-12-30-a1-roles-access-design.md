@@ -102,7 +102,7 @@ in the brief, and it is Zulip's rule.
 - **Order:** whoever joins, leaves, or has their account turned off or on locks the channels for themselves, in the order of their numbers. Only then they read the
   counter itself, in a statement of its own. The counter isn't part of a transaction, so it can't be an old value. Sending and moving lock the channel for sharing, *before* they take
   a number. Moving locks both channels in the order of their numbers, then the messages, and looks at them again. So a message can't fall on the wrong side of a boundary,
-  and two changes can't block each other. A1 has the function that takes a number, and M2 and M6 have no other way to store or move a message.
+  and two changes can't block each other. **The database does this itself too**: a trigger locks and numbers every message that is stored or moved, whatever the code says.
 
 ### One place
 
@@ -127,7 +127,12 @@ in the brief, and it is Zulip's rule.
 The newest messages from all of someone's channels are the hard case. Going through all messages from the newest is slow for someone whose channels are quiet, and collecting everything
 and sorting it is slow for everyone. So in two steps: the newest message of each range, by an index on channel and number, and then the newest 100 of only those channels that
 can have one among the first 100. Messages that moved have an index of their own, because their arrival isn't their number. An arrival is never smaller than the number, so
-the end of a range also limits the numbers. **Part 2 starts with a trial of this with real plans**, before anything is built on it.
+the end of a range also limits the numbers.
+
+The trial before building it, on 2026-12-30 with 5,000 people, 2,000 channels, 5 million messages of which 20,000 had moved, and 450,000 times: the newest 100 took 15 to 20 ms, and gave the
+same as the plain rule. The first question after a start took 200 to 350 ms, because PostgreSQL reads from disk then. Someone with only quiet channels waited 10 ms, instead of 240 ms with
+the plain rule. Checking 1,000 given messages took 63 ms, who is told of a message 3 ms, and storing a message 0.04 ms.
+A list of 1,000 was only measured with a cold cache, where it took a second. M2 builds its lists this way.
 
 ### What A1 stores
 
