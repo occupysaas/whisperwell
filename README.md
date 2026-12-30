@@ -38,7 +38,7 @@ go run ./cmd/whisperwell
 ```
 
 `npm run dev` in `web/` serves the web app with live reload and passes requests
-on to that server.
+on to that server. `npm run dev:mock` answers Zulip's API with examples instead.
 
 ## Contributing
 

@@ -17,6 +17,7 @@ import (
 	"github.com/occupysaas/whisperwell/internal/mail"
 	"github.com/occupysaas/whisperwell/internal/people"
 	"github.com/occupysaas/whisperwell/internal/s3"
+	"github.com/occupysaas/whisperwell/internal/zulipapi"
 )
 
 // Config is what the server needs.
@@ -33,6 +34,8 @@ type Config struct {
 	Mail *mail.Sender
 	// Proxies are the networks of proxies whose X-Forwarded-For is true.
 	Proxies []netip.Prefix
+	// Version is Whisperwell's own version.
+	Version string
 	// S3 is the bucket that files move to. Nil keeps every file in the database.
 	S3 *s3.Client
 }
@@ -62,9 +65,15 @@ func New(c Config) (http.Handler, error) {
 			return nil, err
 		}
 	}
-	crossOrigin.SetDenyHandler(httpapi.Handle(func(http.ResponseWriter, *http.Request) error {
-		return httpapi.Fail(http.StatusForbidden, "Requests from another site are not allowed.")
+	crossOrigin.SetDenyHandler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasPrefix(r.URL.Path, "/json/") {
+			zulipapi.CrossSite(w, r)
+			return
+		}
+		httpapi.WriteError(w, r, httpapi.Fail(http.StatusForbidden, "Requests from another site are not allowed."))
 	}))
+	// Nothing there uses the cookie, and programs may send any origin.
+	crossOrigin.AddInsecureBypassPattern("/api/v1/")
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
@@ -81,13 +90,21 @@ func New(c Config) (http.Handler, error) {
 	(&people.Service{DB: c.DB, Auth: accounts}).Routes(mux)
 	// API paths never fall back to the web app: a client that asks for a
 	// missing endpoint must not get a page with status 200.
-	for _, prefix := range []string{"/whisperwell/", "/api/", "/json/"} {
-		mux.HandleFunc(prefix, httpapi.Handle(func(http.ResponseWriter, *http.Request) error {
-			return httpapi.Fail(http.StatusNotFound, "There is nothing at this address.")
-		}))
-	}
+	mux.HandleFunc("/whisperwell/", httpapi.Handle(func(http.ResponseWriter, *http.Request) error {
+		return httpapi.Fail(http.StatusNotFound, "There is nothing at this address.")
+	}))
+	zulip := zulipapi.New(accounts)
+	registerZulip(zulip, c.Version)
+	mux.Handle("/api/", zulip)
+	mux.Handle("/json/", zulip)
 	mux.Handle("/", webApp(c.App))
 	return inTime(secureHeaders(crossOrigin.Handler(mux), strings.HasPrefix(c.URL, "https://")), grace), nil
+}
+
+// registerZulip adds the operations of Zulip's API that work. api/built.txt names
+// the same ones.
+func registerZulip(a *zulipapi.API, version string) {
+	a.ServerSettings(version)
 }
 
 // webApp serves the built files. Any other path gets index.html, because the

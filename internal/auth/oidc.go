@@ -45,11 +45,11 @@ func (s *Service) OIDCRoutes(mux *http.ServeMux, origin string, configs []OIDCCo
 		o.providers = append(o.providers, &provider{OIDCConfig: c, redirect: redirect})
 	}
 	mux.HandleFunc("GET "+oidcPath, httpapi.Handle(func(w http.ResponseWriter, r *http.Request) error {
-		var passwords bool
-		if err := s.DB.QueryRow(r.Context(), "SELECT passwords FROM sign_in_settings").Scan(&passwords); err != nil {
+		passwords, providers, err := s.SignInMethods(r.Context())
+		if err != nil {
 			return err
 		}
-		httpapi.JSON(w, 200, map[string]any{"passwords": passwords, "forgotten": passwords && s.Mail != nil, "providers": o.names()})
+		httpapi.JSON(w, 200, map[string]any{"passwords": passwords, "forgotten": passwords && s.Mail != nil, "providers": providers})
 		return nil
 	}))
 	mux.HandleFunc("GET "+oidcPath+"/start", httpapi.Handle(o.start))
@@ -70,6 +70,17 @@ func (s *Service) OIDCRoutes(mux *http.ServeMux, origin string, configs []OIDCCo
 		return o.callback(w, r, id)
 	}))
 	return nil
+}
+
+// SignInMethods says whether people may use passwords, and which providers there are.
+func (s *Service) SignInMethods(ctx context.Context) (passwords bool, providers []api.SignInProvider, err error) {
+	err = s.DB.QueryRow(ctx, "SELECT passwords FROM sign_in_settings").Scan(&passwords)
+	return passwords, s.openID.names(), err
+}
+
+// StartAddress is where signing in through a provider begins.
+func StartAddress(provider string) string {
+	return oidcPath + "/start?provider=" + url.QueryEscape(provider)
 }
 
 func (o *openID) names() []api.SignInProvider {

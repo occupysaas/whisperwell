@@ -46,22 +46,7 @@ func Handle(h func(http.ResponseWriter, *http.Request) error) http.HandlerFunc {
 
 // WriteError answers with err.
 func WriteError(w http.ResponseWriter, r *http.Request, err error) {
-	var known *Error
-	var pg *pgconn.PgError
-	switch {
-	case errors.As(err, &known):
-	case errors.As(err, &pg) && (pg.Code == "22021" || pg.Code == "22P05"):
-		known = Fail(http.StatusBadRequest, "The request contains characters that can't be stored.")
-	case errors.As(err, &pg) && pg.Code == "40P01":
-		// PostgreSQL ended one of two requests that waited for each other.
-		slog.Warn("two requests blocked each other", "method", r.Method, "path", r.URL.Path, "error", err)
-		known = Fail(http.StatusConflict, "Someone else changed this at the same moment. Try again.")
-	default:
-		if r.Context().Err() == nil {
-			slog.Error("request failed", "method", r.Method, "path", r.URL.Path, "error", err)
-		}
-		known = Fail(http.StatusInternalServerError, "Something went wrong on the server.")
-	}
+	known := Known(r, err)
 	messages, fields := []string{}, known.Fields
 	if known.Message != "" {
 		messages = append(messages, known.Message)
@@ -70,6 +55,27 @@ func WriteError(w http.ResponseWriter, r *http.Request, err error) {
 		fields = map[string]string{}
 	}
 	JSON(w, known.Status, api.Error{ErrorMessages: messages, Errors: fields})
+}
+
+// Known gives the answer for err. An error that isn't expected is logged, and
+// the answer doesn't say what it was.
+func Known(r *http.Request, err error) *Error {
+	var known *Error
+	var pg *pgconn.PgError
+	switch {
+	case errors.As(err, &known):
+		return known
+	case errors.As(err, &pg) && (pg.Code == "22021" || pg.Code == "22P05"):
+		return Fail(http.StatusBadRequest, "The request contains characters that can't be stored.")
+	case errors.As(err, &pg) && pg.Code == "40P01":
+		// PostgreSQL ended one of two requests that waited for each other.
+		slog.Warn("two requests blocked each other", "method", r.Method, "path", r.URL.Path, "error", err)
+		return Fail(http.StatusConflict, "Someone else changed this at the same moment. Try again.")
+	}
+	if r.Context().Err() == nil {
+		slog.Error("request failed", "method", r.Method, "path", r.URL.Path, "error", err)
+	}
+	return Fail(http.StatusInternalServerError, "Something went wrong on the server.")
 }
 
 // JSON answers with body.

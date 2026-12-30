@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "vite",
+    "dev:mock": "vite --mode mock",
     "build": "vite build",
     "typecheck": "tsc --runExternalCode --noEmit",
     "check:canary": "node scripts/check-canary.mjs",

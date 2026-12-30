@@ -55,6 +55,27 @@ from. Its public documentation may be read, not copied.
 
 People working with AI agents also read [Working with agents](docs/agents.md).
 
+## Changing the API contract
+
+Zulip's API is the contract. Its sources are in `api/`:
+
+| File | What it's for |
+|---|---|
+| `upstream/zulip.yaml` | Zulip's own description. Never edit it |
+| `operations.json` | Each of Zulip's operations, with its roadmap item or why it's left out |
+| `overlay.json` | What Zulip's description lacks: operations that only its web app uses, and our fields. Write where in `zproject/urls.py` an operation is, as its `x-source` |
+| `whisperwell.json` | Our own operations, below `/whisperwell/1/` |
+| `built.txt` | The operations that work |
+
+Then run `npm ci && npm run generate` in `api/`. It writes `openapi.json`, the
+types, the mock server's examples and
+[the list of what works](docs/compat/coverage.md). CI fails if they are out of
+date. Differences from Zulip go in [docs/compat/decisions.md](docs/compat/decisions.md).
+
+To build an operation, register its ID in `registerZulip` in
+`internal/server/server.go`, read its values with `Call.Read`, and add the ID to
+`built.txt`. The web app calls it with `zulip()` from `web/src/api/zulip.ts`.
+
 ## Licence and sign-off
 
 Whisperwell is licensed under the [Apache License 2.0](LICENSE), and

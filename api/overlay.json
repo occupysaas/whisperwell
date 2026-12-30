@@ -1,0 +1,24 @@
+{
+  "renameSchemas": {"User": "ZulipUser"},
+  "examples": {
+    "fetch-api-key": {"result": "success", "msg": "", "api_key": "whisperwell_example", "email": "mei@example.com", "user_id": 9}
+  },
+  "responseProperties": {
+    "get-server-settings": {
+      "whisperwell_version": {"type": "string"}
+    }
+  },
+  "schemas": {
+    "NotSupportedError": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["result", "msg", "code"],
+      "properties": {
+        "result": {"type": "string", "enum": ["error"]},
+        "msg": {"type": "string"},
+        "code": {"type": "string", "enum": ["NOT_SUPPORTED"]}
+      }
+    }
+  },
+  "paths": {}
+}
