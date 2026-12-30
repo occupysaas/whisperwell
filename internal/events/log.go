@@ -568,6 +568,7 @@ type Wishes struct {
 	Deactivated bool // groups that are turned off too
 	EmptyTopic  bool // the topic without a name
 	Messages    bool // what is there with new messages: it registers for both
+	Templates   bool // it knows linkifiers with a URL template
 	Unset       bool // it knows that a setting for one channel can have no value
 }
 

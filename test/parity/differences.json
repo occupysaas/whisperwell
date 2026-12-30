@@ -88,5 +88,6 @@
   {"case": "flags/stars-and-others", "request": "any", "at": "body.msg", "zulip": "Invalid message flag operation: 'turn'", "ours": "Invalid op", "why": "The description of the API allows only add and remove, and we check that first for all operations"},
   {"case": "flags/events", "request": "any", "at": "body.events[].all", "zulip": true, "ours": false, "why": "We name the messages that became read, so that one that comes at the same moment stays unread"},
   {"case": "flags/events", "request": "any", "at": "body.events[].messages", "zulip": [], "ours": ["message direct", "message group", "message mark 1", "message mark 2", "message mark 3", "message mark 4"], "why": "The same"},
-  {"case": "topics/events", "request": "any", "at": "body.events[].muted_topics", "zulip": [], "ours": [["Tea", "", "time"]], "why": "We read this old list when we send it, so it can already have what a later event brings"}
+  {"case": "topics/events", "request": "any", "at": "body.events[].muted_topics", "zulip": [], "ours": [["Tea", "", "time"]], "why": "We read this old list when we send it, so it can already have what a later event brings"},
+  {"case": "messages/linkifiers", "request": "any", "at": "body.message.topic_links[0].url", "zulip": "https://example.com/special", "ours": "https://example.com/new/12", "why": "Zulip keeps the links of a topic in its cache. Ours follow the rules of now"}
 ]

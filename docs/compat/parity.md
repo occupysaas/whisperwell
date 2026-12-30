@@ -154,7 +154,7 @@ Not asked:
 
 | Case | State | From |
 |---|---|---|
-| Linkifier order, state, events, saved bodies and current topic links | awaiting recording | `test_realm_linkifiers.py: linkifiers` |
+| Linkifier order, state, events, saved bodies and current topic links | differs on purpose in 1 place | `test_realm_linkifiers.py: linkifiers` |
 | Formatting before sending, including silent mentions and code | same | `test_message_send.py: render_message_backend` |
 | Mentions in history, events and flag operations, including direct wildcards | same | `test_message_send.py: wildcard mentions`, `test_message_flags.py: mentions` |
 

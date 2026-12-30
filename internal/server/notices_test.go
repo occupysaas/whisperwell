@@ -94,6 +94,10 @@ func TestNoticesAboutInvitations(t *testing.T) {
 	equal(t, "ada", strings.Join(ada.notices(), "\n"), "@_**Kim|"+kimID+"** hat Ihre Einladung zu Whisperwell angenommen.")
 	equal(t, "kim", strings.Join(kim.notices(), "\n"), "Eine Nachricht von @_**Ada Bello|"+adaID+"**:\n````quote\nHello!\n```\nRead #general\n````")
 
+	// Too deep to make HTML of. The account is there all the same.
+	deep := join(ada, "ines@example.com", form("welcome_message_custom_text", strings.Repeat(">", 100)+"x"))
+	equal(t, "deep welcome", strings.Contains(strings.Join(deep.notices(), "\n"), ">>>x"), true)
+
 	lee := join(mei, "lee@example.com", "notify_referrer_on_join=false")
 	equal(t, "mei didn't want to know", len(mei.notices()), 0)
 	equal(t, "no welcome", len(lee.notices()), 0)

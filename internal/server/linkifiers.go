@@ -39,7 +39,11 @@ func listLinkifiers(ctx context.Context, db interface {
 
 func linkifiers(a *zulipapi.API, s *people.Service, live *events.Service) {
 	const kind = "realm_linkifiers"
-	live.State(kind, func(ctx context.Context, tx pgx.Tx, _ *zulipapi.Call, _ events.Wishes, state object) error {
+	live.State(kind, func(ctx context.Context, tx pgx.Tx, _ *zulipapi.Call, w events.Wishes, state object) error {
+		if !w.Templates {
+			state[kind] = []linkifier{}
+			return nil
+		}
 		list, err := listLinkifiers(ctx, tx)
 		state[kind] = list
 		return err
@@ -139,7 +143,15 @@ func (l *linkifier) save(ctx context.Context, tx pgx.Tx, list []linkifier) error
 	l.Template = strings.TrimSpace(l.Template)
 	rule := markup.Linkifier{Pattern: l.Pattern, Template: l.Template}
 	if err := rule.Validate(optionalText(&l.Example), optionalText(&l.Reverse), l.Alternatives); err != nil {
-		return zulipapi.Fail(err.Error())
+		// Zulip also says which field is wrong.
+		field := "__all__"
+		switch says := err.Error(); {
+		case l.Pattern == "" || strings.HasPrefix(says, "Bad regular expression"):
+			field = "pattern"
+		case l.Template == "" || says == "Invalid URL template.":
+			field = "url_template"
+		}
+		return &zulipapi.Error{Code: "BAD_REQUEST", Message: err.Error(), Data: object{"errors": object{field: []string{err.Error()}}}}
 	}
 	for _, old := range list {
 		if old.ID != l.ID && old.Pattern == l.Pattern {

@@ -11,6 +11,7 @@ package notices
 import (
 	"cmp"
 	"context"
+	"errors"
 	"slices"
 	"strings"
 
@@ -103,10 +104,15 @@ func tell(ctx context.Context, tx pgx.Tx, to, other int64, text func(language st
 	}
 	body := markup.Content(strings.TrimSpace(text(language)))
 	r, err := access.Render(ctx, tx, to, body)
+	html := &r.HTML
+	if errors.Is(err, markup.ErrLimit) {
+		// It's shown as it was written. A new account must not fail because of its welcome.
+		html, err = nil, nil
+	}
 	if err != nil {
 		return err
 	}
-	_, err = tx.Exec(ctx, "INSERT INTO messages (conversation_id, sender_id, content, client, rendered_content, rendered_content_version) VALUES (conversation_of(ARRAY[$1, $2]::bigint[]), $1, $3, 'Internal', $4, 1)",
-		bot, to, body, r.HTML)
+	_, err = tx.Exec(ctx, "INSERT INTO messages (conversation_id, sender_id, content, client, rendered_content, rendered_content_version) VALUES (conversation_of(ARRAY[$1, $2]::bigint[]), $1, $3, 'Internal', $4, $5)",
+		bot, to, body, html, markup.Version)
 	return err
 }

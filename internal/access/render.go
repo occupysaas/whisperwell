@@ -45,6 +45,10 @@ func Render(ctx context.Context, tx pgx.Tx, reader int64, text string) (markup.R
 			}
 			o.ByName[key] = u
 		case "group":
+			// Two names that differ only in capitals mean neither group.
+			if _, exists := o.Groups[key]; exists {
+				id = 0
+			}
 			o.Groups[key] = id
 		case "channel":
 			o.Channels[key] = markup.ChannelInfo{ID: id, OnlyUnnamed: flag}

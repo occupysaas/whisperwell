@@ -45,6 +45,8 @@ answers differently on purpose. Each roadmap item adds its own differences.
 | A channel that someone doesn't know of | Sending says that they aren't authorized, with its name for its number, and a list of its messages is empty. For a channel that isn't there both say so | The same answer as for a channel that isn't there | Nobody finds out which channels exist |
 | Filters `has`, `search`, `mentions` and `is:alerted` | Work | Refused, until M7, M8 and W4 | Not built yet, and a wrong list would be worse |
 | `sender` and `forged` when sending | Work for programs with a special right | Always refused | Nobody sends in someone else's name |
+| `@**topic**` where someone can't read the older messages | Counts and notifies everyone who wrote in the topic | Counts and notifies those whose messages the sender can read | The answer would tell how many people wrote the hidden messages |
+| `@*group*` where two names differ only in capitals | Mentions one of them | Mentions neither | Nobody could tell which one |
 | Who has read a message | Everyone who marked it, also if they left the channel or never got it | Those who got it and are still in the channel | What someone has read is kept only for channels that they are in |
 | Marking everything as read | In parts, `complete` can be false, and programs hear `all` | Always done at once, and programs hear which messages | A message that comes at the same moment stays unread everywhere |
 | `POST /messages/flags` for messages that someone may not read | To mark them as unread works, and tells their channel | Refused as if there were none | Nobody should learn that a message exists |
