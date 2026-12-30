@@ -114,7 +114,7 @@ func (s *Service) startSession(w http.ResponseWriter, r *http.Request, issuer st
 	ctx := r.Context()
 	secret := newSecret()
 	var life time.Duration
-	err := s.begin(ctx, func(tx pgx.Tx) error {
+	err := s.Begin(ctx, func(tx pgx.Tx) error {
 		if issuer != "" {
 			if err := audit.Record(ctx, tx, 0, "provider"); err != nil {
 				return err
@@ -202,7 +202,7 @@ func (s *Service) createToken(w http.ResponseWriter, r *http.Request, u User) er
 	}
 	created := api.CreatedApiToken{Name: name, Token: tokenPrefix + newSecret()}
 	ctx := r.Context()
-	err = s.begin(ctx, func(tx pgx.Tx) error {
+	err = s.Begin(ctx, func(tx pgx.Tx) error {
 		if _, err := tx.Exec(ctx, "SELECT FROM users WHERE user_id = $1 FOR SHARE", u.ID); err != nil {
 			return err
 		}

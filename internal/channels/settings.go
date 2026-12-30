@@ -341,7 +341,7 @@ func (o ownChange) read() (column string, value any, err error) {
 }
 
 // changeOwn saves someone's own settings. Nobody else's rights depend on them, so
-// this takes no lock.
+// this doesn't wait for other changes, only for those to the same rows.
 func (s *Service) changeOwn(ctx context.Context, u auth.User, changes []ownChange) error {
 	columns, values := make([]string, len(changes)), make([]any, len(changes))
 	for i, change := range changes {
@@ -350,7 +350,15 @@ func (s *Service) changeOwn(ctx context.Context, u auth.User, changes []ownChang
 			return err
 		}
 	}
-	return pgx.BeginFunc(ctx, s.DB, func(tx pgx.Tx) error {
+	ids := make([]int64, len(changes))
+	for i, change := range changes {
+		ids[i] = *change.Channel
+	}
+	return s.People.Auth.Begin(ctx, func(tx pgx.Tx) error {
+		// Always in the same order, so that two requests can't block each other.
+		if _, err := tx.Exec(ctx, "SELECT FROM subscriptions WHERE user_id = $1 AND channel_id = ANY($2) ORDER BY channel_id FOR NO KEY UPDATE", u.ID, ids); err != nil {
+			return err
+		}
 		for i, change := range changes {
 			tag, err := tx.Exec(ctx, "UPDATE subscriptions s SET "+columns[i]+` = $3 FROM channels c
 				WHERE s.user_id = $1 AND s.channel_id = $2 AND s.active AND c.channel_id = s.channel_id AND NOT c.archived`, u.ID, *change.Channel, values[i])

@@ -3,6 +3,7 @@ package server
 import (
 	"fmt"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/occupysaas/whisperwell/internal/auth"
@@ -228,6 +229,32 @@ func TestOwnChannelSettings(t *testing.T) {
 	equal(t, "left", mei.zulip(400, "PATCH", mySubscriptions+"/"+secret, form("property", "is_muted", "value", "true")).at("msg"), "Invalid channel ID")
 }
 
+// Two requests of one person that change the same channels in another order.
+func TestTwoOwnChanges(t *testing.T) {
+	t.Parallel()
+	s, _, mei, _, _ := newPeopleSite(t)
+	var there, back []string
+	for i := range 20 {
+		id := s.newChannel(mei, fmt.Sprint("Channel ", i), "subscribers", "["+s.mei+"]")
+		one := `{"stream_id":` + id + `,"property":"is_muted","value":true}`
+		there, back = append(there, one), append([]string{one}, back...)
+	}
+	var wg sync.WaitGroup
+	for i := range 8 {
+		list := there
+		if i%2 == 1 {
+			list = back
+		}
+		wg.Go(func() {
+			status, err := mei.send("POST", "/json"+mySubscriptions+"/properties", form("subscription_data", "["+strings.Join(list, ",")+"]"))
+			if err != nil || status != 200 {
+				t.Error(status, err)
+			}
+		})
+	}
+	wg.Wait()
+}
+
 func TestChannelFolders(t *testing.T) {
 	t.Parallel()
 	s, ada, mei, _, _ := newPeopleSite(t)
@@ -331,6 +358,11 @@ func TestInviteToChannels(t *testing.T) {
 	ada.zulip(200, "POST", "/invites/multiuse", form("stream_ids", "["+secret+"]"))
 	equal(t, "the link for its maker", strings.Contains(fmt.Sprint(ada.zulip(200, "GET", "/invites", "").at("invites")), "link_url"), true)
 	equal(t, "the link for another", strings.Contains(fmt.Sprint(ines.zulip(200, "GET", "/invites", "").at("invites")), "link_url"), false)
+	// Not by archiving the channel for a moment, either.
+	ines.zulip(200, "DELETE", "/streams/"+secret, "")
+	equal(t, "the link while it's archived", strings.Contains(fmt.Sprint(ines.zulip(200, "GET", "/invites", "").at("invites")), "link_url"), false)
+	ines.want(409, "POST", "/whisperwell/1/invitation/"+s.one("SELECT max(invitation_id)::text FROM invitations")+"/link", "")
+	ines.zulip(200, "PATCH", "/streams/"+secret, form("is_archived", "false"))
 	s.putIn(secret, admin)
 	equal(t, "for someone in it", strings.Contains(fmt.Sprint(ines.zulip(200, "GET", "/invites", "").at("invites")), "link_url"), true)
 }

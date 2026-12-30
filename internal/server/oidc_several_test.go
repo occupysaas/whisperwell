@@ -232,6 +232,15 @@ func TestDomainsNameProviders(t *testing.T) {
 	// They start in the default channels, like everyone.
 	equal(t, "in general", s.count(`SELECT count(*) FROM subscriptions JOIN users USING (user_id) WHERE email IN ('rosa@example.org', 'noam@example.com')`), 2)
 
+	// Someone whose invitation ends while they are at the provider gets no ordinary
+	// account instead of it.
+	ada.zulip(200, "POST", invites, form("invitee_emails", "uma@example.com", "stream_ids", "[]", "invite_as", "600"))
+	uma, stranger := s.invitation("uma@example.com"), s.anonymous()
+	at := main.join(t, stranger, ada.copyLink(uma), `{"sub":"uma","email":"uma@example.com"}`)
+	ada.zulip(200, "DELETE", invites+"/"+uma, "")
+	finishOIDC(t, stranger, at, refused+"use-link")
+	equal(t, "no account", s.count("SELECT count(*) FROM users WHERE email = 'uma@example.com'"), 0)
+
 	// While partners isn't set up, its entry can stay, but no new one can name it.
 	s.serve(main)
 	ada = s.signIn("ada@example.com")

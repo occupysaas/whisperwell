@@ -468,9 +468,12 @@ func invitedAccount(ctx context.Context, tx pgx.Tx, person *identity, hash []byt
 			}
 			return accept(ctx, tx, i, accountName(person, i.name), "")
 		}
-		if err != errInvitation {
-			return 0, err
+		if err == errInvitation {
+			// It ended while they were away. They get no other invitation that they
+			// never saw, and no ordinary account instead of what it promised.
+			err = errUseLink
 		}
+		return 0, err
 	}
 	// The one with the most rights counts. Those of administrators need the link,
 	// and an ordinary account would take the address away from it.
@@ -478,9 +481,7 @@ func invitedAccount(ctx context.Context, tx pgx.Tx, person *identity, hash []byt
 	if err != nil {
 		return 0, err
 	}
-	// Someone whose own link stopped working while they were away doesn't get
-	// another invitation that they never saw.
-	if hash != nil || i.role == Owner || i.role == Administrator {
+	if i.role == Owner || i.role == Administrator {
 		return 0, errUseLink
 	}
 	return accept(ctx, tx, i, accountName(person, i.name), "")

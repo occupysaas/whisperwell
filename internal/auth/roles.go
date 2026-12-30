@@ -55,7 +55,7 @@ var (
 // Change runs one change to accounts or groups at a time. do gets u as they are
 // after waiting, and decides whether they may make the change.
 func (s *Service) Change(ctx context.Context, u User, do func(tx pgx.Tx, u User) error) error {
-	return s.begin(ctx, func(tx pgx.Tx) error {
+	return s.Begin(ctx, func(tx pgx.Tx) error {
 		if err := audit.Record(ctx, tx, u.ID, "api"); err != nil {
 			return err
 		}
@@ -205,7 +205,7 @@ func ChangeEmail(ctx context.Context, tx pgx.Tx, id int64, email string) error {
 // FirstOwner makes the oldest administrator who can sign in the owner, if there
 // is no owner yet. That is so in a database from before there were roles.
 func (s *Service) FirstOwner(ctx context.Context) error {
-	return s.begin(ctx, func(tx pgx.Tx) error {
+	return s.Begin(ctx, func(tx pgx.Tx) error {
 		if err := audit.Record(ctx, tx, 0, "upgrade"); err != nil {
 			return err
 		}
