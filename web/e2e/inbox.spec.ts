@@ -1,7 +1,8 @@
 import { expect, request, test, type APIRequestContext, type Page } from '@playwright/test'
 import { call, checkPage, invite, open, unique } from './helpers'
 
-// Ada finds what Noam wrote.
+// Ada finds what Noam wrote. Other tests use the administrator at the same time, whose
+// inbox would have their messages too.
 let ada: APIRequestContext
 let noam: APIRequestContext
 let channel: number
@@ -20,14 +21,19 @@ const link = (where: ReturnType<typeof main>, text: string) => where.getByRole('
 
 test.describe.configure({ mode: 'serial' })
 test.beforeAll(async ({ baseURL }) => {
-  ada = await request.newContext({ baseURL, storageState: 'e2e/.session.json' })
-  noam = await invite(ada, baseURL!, noamName, `noam-${id}@example.com`)
+  const admin = await request.newContext({ baseURL, storageState: 'e2e/.session.json' })
+  ada = await invite(admin, baseURL!, `Ada ${id}`, `ada-${id}@example.com`)
+  noam = await invite(admin, baseURL!, noamName, `noam-${id}@example.com`)
+  await admin.dispose()
   for (const who of [ada, noam]) await call(who, 'post', '/users/me/subscriptions', { subscriptions: JSON.stringify([{ name }]) })
   channel = (await call(ada, 'get', '/get_stream_id', { stream: name })).stream_id as number
   adaId = (await call(ada, 'get', '/users/me', {})).user_id as number
   noamId = (await call(noam, 'get', '/users/me', {})).user_id as number
 })
-test.beforeEach(readAll)
+test.beforeEach(async ({ context }) => {
+  await context.addCookies((await ada.storageState()).cookies)
+  await readAll()
+})
 test.afterAll(async () => {
   await ada.dispose()
   await noam.dispose()
