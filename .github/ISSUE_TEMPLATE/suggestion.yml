@@ -1,0 +1,25 @@
+name: Suggestion
+description: Something about how Whisperwell looks or works that could be better
+body:
+  - type: textarea
+    id: tried
+    attributes:
+      label: What did you want to do?
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What was hard, surprising or missing?
+      description: A picture helps. Take out real names and messages first, because everyone can read this.
+    validations:
+      required: true
+  - type: textarea
+    id: better
+    attributes:
+      label: What would be better?
+  - type: input
+    id: where
+    attributes:
+      label: Where did you try it?
+      description: For example, Firefox on Windows, or Safari on an iPhone
