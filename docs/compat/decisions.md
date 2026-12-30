@@ -14,7 +14,7 @@ answers differently on purpose. Each roadmap item adds its own differences.
 | `/json/` without a session | Some operations work for visitors | 401 | We have no public channels for visitors |
 | A request from another site to `/json/` | Needs a CSRF token | Refused by what the browser says about its origin, with the code `CSRF_FAILED` | The same protection as the rest of the server, without a token |
 | `method` in a form, instead of the real method | Works | Ignored, and named in `ignored_parameters_unsupported` | A second way to say the same, which hides what a request does |
-| The size of a request | 25 MB, and files of 100 MB unless it's set otherwise | 1 MB, or 25 MB with files until M8 decides | The limit of the rest of the server |
+| The size of a request | 25 MB, and files of 100 MB unless it's set otherwise | 1 MB, or the configured file size (100 MiB unless `WHISPERWELL_MAX_FILE_MIB` says otherwise; 0 turns uploads off) | The limit of the rest of the server. A file is read as a stream |
 | Rate limits | For each person | Only for wrong keys so far | Not built yet |
 | The key of someone who is deactivated | "Account is deactivated" | "Invalid API key" | Deactivating someone deletes their keys, so the server no longer knows whose it was |
 | `WWW-Authenticate` | `realm="zulip"` | `realm="whisperwell"` | Zulip's name isn't our brand |
@@ -43,7 +43,7 @@ answers differently on purpose. Each roadmap item adds its own differences.
 | Old messages of a private channel with protected history | Whoever has a row for the message in `zerver_usermessage` | Whoever was in the channel when it arrived there. Rows that come from a reaction, a star or a new account's first messages give nothing, and neither does a move while the account was turned off. | One rule, which costs nothing when a message is sent |
 | A new account's combined feed | Starts with some older messages | Starts empty | Those messages can be read in their channels |
 | A channel that someone doesn't know of | Sending says that they aren't authorized, with its name for its number, and a list of its messages is empty. For a channel that isn't there both say so | The same answer as for a channel that isn't there | Nobody finds out which channels exist |
-| Filters `has`, `search`, `mentions`, `is:mentioned` and `is:alerted` | Work | Refused, until M3, M7, M8 and W4 | Not built yet, and a wrong list would be worse |
+| Filters `has` other than `attachment`, `search`, `mentions`, `is:mentioned` and `is:alerted` | Work | `has:attachment` works. The others are refused, until M3, M7 and W4 | Not built yet, and a wrong list would be worse |
 | `sender` and `forged` when sending | Work for programs with a special right | Always refused | Nobody sends in someone else's name |
 | `flags` of a message | What each person has read, starred and so on | The same, without mentions until M3 | Not built yet |
 | Who has read a message | Everyone who marked it, also if they left the channel or never got it | Those who got it and are still in the channel | What someone has read is kept only for channels that they are in |
@@ -88,6 +88,15 @@ answers differently on purpose. Each roadmap item adds its own differences.
 | Messages about channels and invitations | In Zulip's words | In our words, in the reader's language. A link to a channel with `*` and the like in its name works | |
 | How long an invitation works | Any number of minutes | From one minute to ten years, or without an end | A number outside that is a mistake |
 | Several missing values | Names the first in Zulip's order | Names the first in the alphabet | It only decides which one is named first |
+| A file that is missing, and one someone may not open, including someone signed out | 404, 403, or a redirect to sign in | The same 404 page for all of them | The answer must not say whether a file exists |
+| `GET /api/v1/user_uploads/…` for a file that isn't there | An HTML page | JSON, with "File not found" | A program can always read the answer |
+| A temporary address after the person is deactivated, or can no longer read the message | Keeps working until it expires | Stops at once. Access is asked again when it's used | A deactivated person loses access at once |
+| The name on a temporary address doesn't match | "Invalid filename" | "Invalid token", the same as a bad or expired token | The answer must not say which part was wrong |
+| PDF, HTML, SVG, and pictures other than PNG, JPEG, GIF and WebP | Some are shown, including PDF | Downloaded | Showing them would need a weaker policy |
+| A file address inside code or a quote | Not tied to the message | Tied to it, until M3 | Addresses are found in the text until the formatter says which links are real |
+| The type of plain text | May name a character set | `text/plain`, with no character set | The type comes from the content, and we don't guess a character set |
+| Who hears that a file was tied to a message | The person who sent the message | The person who uploaded the file | The list of files is theirs |
+| Five uploads at once | Its own message | "You can only upload 5 files at once." | The limit is the same. The words are ours |
 
 [parity.md](parity.md) shows the comparison with a real Zulip. `test/parity/differences.json` lists each
 place where an answer may differ.

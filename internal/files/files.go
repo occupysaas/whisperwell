@@ -1,5 +1,5 @@
-// Package files keeps the bytes of files in PostgreSQL, or moves them to a
-// bucket. It doesn't decide who may see a file: its callers do that.
+// Package files stores files and decides who may open them. The bytes stay in
+// PostgreSQL, or move to a bucket.
 package files
 
 import (
@@ -18,6 +18,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/occupysaas/whisperwell/internal/auth"
 	"github.com/occupysaas/whisperwell/internal/s3"
 )
 
@@ -32,6 +33,17 @@ type Service struct {
 	// KeepDays is how many days an object stays after its file is deleted. With 0
 	// it is 7.
 	KeepDays int
+	// MaxMiB is the largest upload, in mebibytes. Nil means 100. A pointer to 0
+	// turns uploads off.
+	MaxMiB *int
+	// QuotaMiB is how much every finished attachment may use together. Nil means
+	// there is no limit.
+	QuotaMiB *int
+	// Saved is called after a change that programs should hear about. Nil means
+	// nobody is listening.
+	Saved func()
+	// Auth finds the person a browser sent, for addresses outside the API.
+	Auth *auth.Service
 }
 
 var (
@@ -57,29 +69,41 @@ func (s *Service) Add(ctx context.Context, user int64, name, declared string, sr
 }
 
 func (s *Service) storePieces(ctx context.Context, id int64, declared string, src io.Reader, limit int64) error {
+	size, kind, err := s.writePieces(ctx, id, declared, src, limit)
+	if err != nil {
+		return err
+	}
+	_, err = s.DB.Exec(ctx, "UPDATE files SET size = $2, mime_type = $3, created_at = clock_timestamp() WHERE id = $1", id, size, kind)
+	return err
+}
+
+// writePieces stores the bytes and returns how many there were and what kind they
+// are. It leaves created_at empty, so an upload can still be thrown away.
+func (s *Service) writePieces(ctx context.Context, id int64, declared string, src io.Reader, limit int64) (size int64, kind string, err error) {
 	var piece bytes.Buffer
-	var size int64
-	var kind string
 	for number := 0; ; number++ {
 		piece.Reset()
-		n, err := piece.ReadFrom(io.LimitReader(src, min(pieceSize, limit-size+1)))
-		if err != nil {
-			return errors.Join(ErrBroken, err)
+		n, readErr := piece.ReadFrom(io.LimitReader(src, min(pieceSize, limit-size+1)))
+		if readErr != nil {
+			var too *http.MaxBytesError
+			if errors.As(readErr, &too) {
+				return 0, "", ErrTooLarge
+			}
+			return 0, "", errors.Join(ErrBroken, readErr)
 		}
 		if size += n; size > limit {
-			return ErrTooLarge
+			return 0, "", ErrTooLarge
 		}
 		if number == 0 {
 			kind = typeOf(piece.Bytes(), declared)
 		}
 		if n > 0 {
 			if _, err := s.DB.Exec(ctx, "INSERT INTO file_pieces (file_id, number, data) VALUES ($1, $2, $3)", id, number, piece.Bytes()); err != nil {
-				return err
+				return 0, "", err
 			}
 		}
 		if n < pieceSize {
-			_, err := s.DB.Exec(ctx, "UPDATE files SET size = $2, mime_type = $3, created_at = clock_timestamp() WHERE id = $1", id, size, kind)
-			return err
+			return size, kind, nil
 		}
 	}
 }

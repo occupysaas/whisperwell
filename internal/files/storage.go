@@ -38,6 +38,7 @@ func (s *Service) Run(ctx context.Context) {
 	all.Go(func() { keepLooking(ctx, sweepPause, sweepPause, "unfinished uploads were not deleted", s.Forget) })
 	all.Go(func() { keepLooking(ctx, movePause, moveRetry, "files were not moved to storage", s.MoveDue) })
 	all.Go(func() { keepLooking(ctx, sweepPause, sweepPause, "old objects were not deleted from storage", s.Sweep) })
+	all.Go(func() { keepLooking(ctx, sweepPause, sweepPause, "old unused files were not deleted", s.SweepUnused) })
 	all.Wait()
 }
 

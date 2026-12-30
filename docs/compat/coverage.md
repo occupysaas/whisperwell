@@ -3,7 +3,7 @@
 Written by `api/extract.mjs`. Don't edit it: `api/built.txt` says what is built.
 
 Whisperwell follows the API of the Zulip version in [upstream.md](../upstream.md).
-61 of the 114 operations planned for 0.1.0 work. The others, and those left out,
+65 of the 114 operations planned for 0.1.0 work. The others, and those left out,
 answer 404 with the code `NOT_SUPPORTED`.
 
 ## Planned for 0.1.0
@@ -17,8 +17,8 @@ answer 404 with the code `NOT_SUPPORTED`.
 | `POST /mark_all_as_read` | yes | M5 | `/api/v1` and `/json` |
 | `POST /mark_stream_as_read` | yes | M5 | `/api/v1` and `/json` |
 | `POST /mark_topic_as_read` | yes | M5 | `/api/v1` and `/json` |
-| `GET /attachments` | not yet | M8, W4 | `/api/v1` and `/json` |
-| `DELETE /attachments/{attachment_id}` | not yet | M8 | `/api/v1` and `/json` |
+| `GET /attachments` | yes | M8, W4 | `/api/v1` and `/json` |
+| `DELETE /attachments/{attachment_id}` | yes | M8 | `/api/v1` and `/json` |
 | `POST /default_streams` | yes | M1 | `/api/v1` and `/json` |
 | `DELETE /default_streams` | yes | M1 | `/api/v1` and `/json` |
 | `GET /messages` | yes | M2, M7 | `/api/v1` and `/json` |
@@ -34,9 +34,9 @@ answer 404 with the code `NOT_SUPPORTED`.
 | `GET /messages/{message_id}` | yes | M2 | `/api/v1` and `/json` |
 | `PATCH /messages/{message_id}` | not yet | M6 | `/api/v1` and `/json` |
 | `DELETE /messages/{message_id}` | not yet | M6 | `/api/v1` and `/json` |
-| `POST /user_uploads` | not yet | M8 | `/api/v1` and `/json` |
+| `POST /user_uploads` | yes | M8 | `/api/v1` and `/json` |
 | `GET /thumbnail/status/{realm_id_str}/{filename}` | not yet | M8 | `/api/v1` and `/json` |
-| `GET /user_uploads/{realm_id_str}/{filename}` | not yet | M8 | `/api/v1` and `/json` |
+| `GET /user_uploads/{realm_id_str}/{filename}` | yes | M8 | `/api/v1` and `/json` |
 | `GET /users` | yes | U1 | `/api/v1` and `/json` |
 | `POST /users` | yes | U1 | `/api/v1` and `/json` |
 | `POST /users/{user_id}/reactivate` | yes | U1 | `/api/v1` and `/json` |

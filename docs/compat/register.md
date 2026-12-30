@@ -52,7 +52,7 @@ A field comes if the program asks for its type in `fetch_event_types`, or for no
 | `max_bulk_subscription_messages` | `realm` | Missing until W4 |
 | `max_channel_folder_description_length` | `realm` | The value |
 | `max_channel_folder_name_length` | `realm` | The value |
-| `max_file_upload_size_mib` | `realm` | Missing until M8 |
+| `max_file_upload_size_mib` | `realm` | The value |
 | `max_icon_file_size_mib` | `realm` | Missing until W4 |
 | `max_logo_file_size_mib` | `realm` | Missing until W4 |
 | `max_message_id` | `message` | The value |
@@ -172,7 +172,7 @@ A field comes if the program asks for its type in `fetch_event_types`, or for no
 | `realm_send_welcome_emails` | `realm` | Missing until W4 |
 | `realm_signup_announcements_stream_id` | `realm` | None: `-1` |
 | `realm_topics_policy` | `realm` | The value |
-| `realm_upload_quota_mib` | `realm` | Missing until M8 |
+| `realm_upload_quota_mib` | `realm` | The value |
 | `realm_uri` | `realm` | The value |
 | `realm_url` | `realm` | The value |
 | `realm_user_groups` | `realm_user_groups` | The value |
