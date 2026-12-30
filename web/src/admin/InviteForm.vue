@@ -66,6 +66,7 @@ async function save() {
   }
   const values = {
     invite_as: Number(role.value) as 400, invite_expires_in_minutes: days.value ? Number(days.value) * 24 * 60 : null, stream_ids: [], group_ids: chosen.value,
+    include_realm_default_subscriptions: true,
   }
   busy.value = true
   try {

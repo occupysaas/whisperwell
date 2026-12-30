@@ -86,6 +86,9 @@ var identifiers = map[string]string{
 	"can_remove_members_group": "group",
 
 	"stream_id":                              "channel",
+	"folder_id":                              "folder",
+	"channel_folder_id":                      "folder",
+	"channel_folders[].id":                   "folder",
 	"subscribed_channel_ids[]":               "channel",
 	"subscribers[]":                          "person",
 	"can_add_subscribers_group":              "group",
@@ -191,6 +194,9 @@ func (c cleaner) value(at string, value any) (any, error) {
 	case map[string]any:
 		if err := c.names.sameTime(value); err != nil {
 			return nil, fmt.Errorf("%s: %w", at, err)
+		}
+		if at == "channel_folders[]" && value["order"] == value["id"] {
+			value["order"] = "as it was made" // the first place is its own number
 		}
 		out := map[string]any{}
 		for _, name := range slices.Sorted(maps.Keys(value)) {
@@ -304,7 +310,7 @@ var (
 	linkMessage = regexp.MustCompile(`/near/(\d+)`)
 	digits      = regexp.MustCompile(`\d+`)
 	// Refusals name the person or group. The number that belongs to nobody stays.
-	inRefusal = regexp.MustCompile(`(User group|user group ID:) \d+|(User|user ID:|member) '?\d+`)
+	inRefusal = regexp.MustCompile(`(User group|user group ID:|channel ID) \d+|(User|user ID:|member) '?\d+`)
 	// Names of pictures come from the person or organization and a secret.
 	picture = regexp.MustCompile(`(/user_avatars/)\d+/[0-9a-f]{40,64}(\.png)|(gravatar\.com/avatar/)[0-9a-f]{32,64}`)
 )
@@ -353,6 +359,8 @@ func (c cleaner) text(at, value string) (any, error) {
 			kind := "person"
 			if strings.Contains(strings.ToLower(found), "group") {
 				kind = "group"
+			} else if strings.HasPrefix(found, "channel") {
+				kind = "channel"
 			}
 			named(regexp.MustCompile(regexp.QuoteMeta(found)), kind)
 		}

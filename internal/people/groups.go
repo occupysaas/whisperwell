@@ -485,31 +485,27 @@ func read(c *zulipapi.Call, into any) error {
 }
 
 func (s *Service) updateGroup(c *zulipapi.Call) (any, error) {
-	type change struct {
-		New *value `json:"new"`
-		Old *value `json:"old"`
-	}
 	var in struct {
 		Name        *string `json:"name"`
 		Description *string `json:"description"`
 		Deactivated *bool   `json:"deactivated"`
-		Add         *change `json:"can_add_members_group"`
-		Join        *change `json:"can_join_group"`
-		Leave       *change `json:"can_leave_group"`
-		Manage      *change `json:"can_manage_group"`
-		Mention     *change `json:"can_mention_group"`
-		Remove      *change `json:"can_remove_members_group"`
+		Add         *Change `json:"can_add_members_group"`
+		Join        *Change `json:"can_join_group"`
+		Leave       *Change `json:"can_leave_group"`
+		Manage      *Change `json:"can_manage_group"`
+		Mention     *Change `json:"can_mention_group"`
+		Remove      *Change `json:"can_remove_members_group"`
 	}
 	if err := read(c, &in); err != nil {
 		return nil, err
 	}
-	changes := []*change{in.Add, in.Join, in.Leave, in.Manage, in.Mention, in.Remove}
-	if in.Name == nil && in.Description == nil && in.Deactivated == nil && !slices.ContainsFunc(changes, func(c *change) bool { return c != nil }) {
+	changes := []*Change{in.Add, in.Join, in.Leave, in.Manage, in.Mention, in.Remove}
+	if in.Name == nil && in.Description == nil && in.Deactivated == nil && !slices.ContainsFunc(changes, func(c *Change) bool { return c != nil }) {
 		return nil, zulipapi.Fail("No new data supplied")
 	}
 	for i, change := range changes {
-		if change != nil && change.New == nil {
-			return nil, zulipapi.Fail(groupSettings[i].name + `["new"] field is missing`)
+		if err := change.Check(groupSettings[i]); err != nil {
+			return nil, err
 		}
 	}
 	ctx := c.Request.Context()
@@ -540,16 +536,8 @@ func (s *Service) updateGroup(c *zulipapi.Call) (any, error) {
 				return err
 			}
 		}
-		nobody, err := systemGroup(ctx, tx, nobodyGroup)
-		if err != nil {
-			return err
-		}
 		for i, change := range changes {
-			if change == nil {
-				continue
-			}
-			setting := groupSettings[i]
-			if err := changeSetting(ctx, tx, g, setting, change.New.plain(nobody), change.Old, nobody); err != nil {
+			if _, err := ChangeSetting(ctx, tx, "groups", "group_id", g.id, groupSettings[i], change); err != nil {
 				return err
 			}
 		}
@@ -557,32 +545,58 @@ func (s *Service) updateGroup(c *zulipapi.Call) (any, error) {
 	})
 }
 
-func changeSetting(ctx context.Context, tx pgx.Tx, g group, s setting, wanted value, old *value, nobody int64) error {
+// Change is a new value for a setting. With Old, it's refused if the setting has
+// another value by now.
+type Change struct {
+	New *value `json:"new"`
+	Old *value `json:"old"`
+}
+
+// Check refuses a change without a new value. No change at all is fine.
+func (c *Change) Check(s Setting) error {
+	if c != nil && c.New == nil {
+		return zulipapi.Fail(s.name + `["new"] field is missing`)
+	}
+	return nil
+}
+
+// ChangeSetting saves a change of the row id in table, and says whether the value
+// is another one now.
+func ChangeSetting(ctx context.Context, tx pgx.Tx, table, key string, id int64, s Setting, c *Change) (changed bool, err error) {
+	if c == nil {
+		return false, nil
+	}
+	nobody, err := systemGroup(ctx, tx, nobodyGroup)
+	if err != nil {
+		return false, err
+	}
+	var before int64
 	var data []byte
 	var now value
-	if err := tx.QueryRow(ctx, "SELECT "+valueSQL("$1::bigint"), g.settings[s.name]).Scan(&data); err != nil {
-		return err
+	if err := tx.QueryRow(ctx, "SELECT t."+s.name+", "+valueSQL("t."+s.name)+" FROM "+table+" t WHERE t."+key+" = $1", id).Scan(&before, &data); err != nil {
+		return false, err
 	}
 	if err := json.Unmarshal(data, &now); err != nil {
-		return err
+		return false, err
 	}
 	// Someone who was deactivated can leave an empty list behind, which is nobody too.
-	if old != nil && !old.plain(nobody).equal(now.plain(nobody)) {
-		return &zulipapi.Error{Code: "EXPECTATION_MISMATCH", Message: "'old' value does not match the expected value.", Data: map[string]any{"field_name": "old"}}
+	if c.Old != nil && !c.Old.plain(nobody).equal(now.plain(nobody)) {
+		return false, &zulipapi.Error{Code: "EXPECTATION_MISMATCH", Message: "'old' value does not match the expected value.", Data: map[string]any{"field_name": "old"}}
 	}
+	wanted := c.New.plain(nobody)
 	if now.equal(wanted) {
-		return nil
+		return false, nil
 	}
 	group, err := saveValue(ctx, tx, s, wanted)
 	if err != nil {
-		return err
+		return false, err
 	}
-	if _, err := tx.Exec(ctx, "UPDATE groups SET "+s.name+" = $2 WHERE group_id = $1", g.id, group); err != nil {
-		return err
+	if _, err := tx.Exec(ctx, "UPDATE "+table+" SET "+s.name+" = $2 WHERE "+key+" = $1", id, group); err != nil {
+		return false, err
 	}
 	// The value from before, if it was a group without a name. It has no other use.
-	_, err = tx.Exec(ctx, "DELETE FROM groups WHERE group_id = $1 AND name IS NULL", g.settings[s.name])
-	return err
+	_, err = tx.Exec(ctx, "DELETE FROM groups WHERE group_id = $1 AND name IS NULL", before)
+	return true, err
 }
 
 func (s *Service) deactivateGroup(c *zulipapi.Call) (any, error) {

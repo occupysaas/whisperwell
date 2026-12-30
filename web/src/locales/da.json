@@ -132,7 +132,7 @@
   "invitations.never": "Ingen tidsgrænse",
   "invitations.newLink": "Der oprettes et nyt link. Det link, der blev sendt tidligere, holder op med at virke.",
   "invitations.noEmail": "Denne server kan ikke sende e-mail. Når du har gemt, kan du hente hver persons link på listen og selv dele det.",
-  "invitations.noLink": "Du kan ikke føje personer til alle grupper i denne invitation, så du kan ikke hente linket.",
+  "invitations.noLink": "Du kan ikke føje personer til alle grupper og kanaler i denne invitation, så du kan ikke hente linket.",
   "invitations.recent": "Disse adresser har fået en invitation inden for de seneste 5 minutter: {addresses}. Prøv igen senere.",
   "invitations.refused": "Det lykkedes ikke. Invitationen eller dine rettigheder kan være ændret. Genindlæs siden, og prøv igen.",
   "invitations.revoke": "Tilbagekald",

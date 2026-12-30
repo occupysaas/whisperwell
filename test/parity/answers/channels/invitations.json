@@ -1,0 +1,263 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "name": "Public",
+        "subscribers": "[]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Public",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "invite_only": "true",
+        "name": "Private",
+        "subscribers": "[]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Private",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "invite_only": "true",
+        "name": "Hers",
+        "subscribers": "[{{Mei}}]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Hers",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "name": "Archived",
+        "subscribers": "[]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Archived",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/streams/{Archived} as Ada",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites as Ines",
+      "values": {
+        "include_realm_default_subscriptions": "true",
+        "invitee_emails": "ines0@example.org",
+        "stream_ids": "[{{Public}}, {{general}}]"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites as Mei",
+      "values": {
+        "include_realm_default_subscriptions": "true",
+        "invitee_emails": "mei0@example.org",
+        "stream_ids": "[{{Public}}, {{general}}]"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites/multiuse as Ines",
+      "values": {
+        "stream_ids": "[{{Public}}, {{general}}]"
+      },
+      "status": 200,
+      "body": {
+        "invite_link": "secret",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites as Ines",
+      "values": {
+        "include_realm_default_subscriptions": "true",
+        "invitee_emails": "ines1@example.org",
+        "stream_ids": "[{{Private}}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid channel ID (Private). No invites were sent.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites as Mei",
+      "values": {
+        "include_realm_default_subscriptions": "true",
+        "invitee_emails": "mei1@example.org",
+        "stream_ids": "[{{Private}}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid channel ID (Private). No invites were sent.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites/multiuse as Ines",
+      "values": {
+        "stream_ids": "[{{Private}}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid channel ID (Private). No invites were sent.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites as Ines",
+      "values": {
+        "include_realm_default_subscriptions": "true",
+        "invitee_emails": "ines2@example.org",
+        "stream_ids": "[{{Hers}}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid channel ID (Hers). No invites were sent.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites as Mei",
+      "values": {
+        "include_realm_default_subscriptions": "true",
+        "invitee_emails": "mei2@example.org",
+        "stream_ids": "[{{Hers}}]"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites/multiuse as Ines",
+      "values": {
+        "stream_ids": "[{{Hers}}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid channel ID (Hers). No invites were sent.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites as Ines",
+      "values": {
+        "include_realm_default_subscriptions": "true",
+        "invitee_emails": "ines3@example.org",
+        "stream_ids": "[{{Archived}}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid channel ID (Archived). No invites were sent.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites as Mei",
+      "values": {
+        "include_realm_default_subscriptions": "true",
+        "invitee_emails": "mei3@example.org",
+        "stream_ids": "[{{Archived}}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid channel ID (Archived). No invites were sent.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites/multiuse as Ines",
+      "values": {
+        "stream_ids": "[{{Archived}}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid channel ID (Archived). No invites were sent.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites as Ines",
+      "values": {
+        "include_realm_default_subscriptions": "true",
+        "invitee_emails": "ines4@example.org",
+        "stream_ids": "[{{Public}}, {{Private}}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid channel ID (Private). No invites were sent.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites as Mei",
+      "values": {
+        "include_realm_default_subscriptions": "true",
+        "invitee_emails": "mei4@example.org",
+        "stream_ids": "[{{Public}}, {{Private}}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid channel ID (Private). No invites were sent.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites/multiuse as Ines",
+      "values": {
+        "stream_ids": "[{{Public}}, {{Private}}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid channel ID (Private). No invites were sent.",
+        "result": "error"
+      }
+    }
+  ]
+}

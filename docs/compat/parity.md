@@ -30,7 +30,7 @@ Everywhere:
 | Case | State | From |
 |---|---|---|
 | What the server says about itself, with and without a key | differs on purpose in 4 places | `test_auth_backends.py: FetchAuthBackends` |
-| Requests without a key, and with one that doesn't work | differs on purpose in 1 place | `test_decorators.py: ValidateApiKeyTest`, `test_decorators.py: TestValidateApiKey`, `test_decorators.py: RestAPITest` |
+| Requests without a key, and with one that doesn't work | differs on purpose in 1 place | `test_decorators.py: TestValidateApiKey`, `test_decorators.py: RestAPITest` |
 | A session doesn't work for programs, and a key doesn't work for pages | same | `test_decorators.py: RestAPITest` |
 | Addresses and methods that don't exist | same | `test_decorators.py: RestAPITest` |
 | Values that are missing or have the wrong type | not yet: `send-message` | `test_message_send.py: MessagePOSTTest` |
@@ -97,8 +97,14 @@ Not asked:
 
 | Case | State | From |
 |---|---|---|
-| New channels with every kind of value, and what they look like | same | `test_channel_creation.py: TestCreateStreams.test_create_channel`, `test_subs.py: SubscriptionAPITest` |
-| Channels that can't be made, and by whom | same | `test_channel_creation.py: TestCreateStreams`, `test_subs.py: SubscriptionAPITest.test_user_settings_for_creating_streams` |
-| Public and private channels, as each kind of person | same | `test_channel_access.py: AccessStreamTest`, `test_subs.py: GetStreamsTest`, `test_subs.py: GetSubscribersTest` |
-| Joining, making a channel by joining it, colors, leaving and coming back | differs on purpose in 1 place | `test_subs.py: SubscriptionAPITest`, `test_subs.py: SubscriptionPropertiesTest` |
-| Who may put people in a channel and take them out | same | `test_subs.py: SubscriptionAPITest.test_can_add_subscribers_group`, `test_subs.py: StreamAdminTest.test_remove_already_not_subbed`, `test_subs.py: StreamAdminTest.test_can_remove_subscribers_group` |
+| New channels with every kind of value, and what they look like | same | `test_channel_creation.py: TestCreateStreams.test_create_stream_using_add_channel`, `test_subs.py: SubscriptionAPITest` |
+| Channels that can't be made, and by whom | same | `test_channel_creation.py: TestCreateStreams`, `test_subs.py: SubscriptionAPITest.test_user_settings_for_creating_public_streams` |
+| Public and private channels, as each kind of person | same | `test_channel_access.py: AccessStreamTest`, `test_channel_fetch.py: GetStreamsTest`, `test_channel_fetch.py: GetSubscribersTest` |
+| Joining, making a channel by joining it, colors, leaving and coming back | differs on purpose in 1 place | `test_subs.py: SubscriptionAPITest`, `test_subscription_settings.py: SubscriptionPropertiesTest` |
+| Who may put people in a channel and take them out | same | `test_channel_permissions.py: ChannelSubscriptionPermissionTest`, `test_subs.py: StreamAdminTest.test_remove_already_not_subbed`, `test_channel_permissions.py: ChannelSubscriptionPermissionTest.test_can_remove_subscribers_group` |
+| Changing each part of a channel, and values that are wrong | same | `test_subs.py: StreamAdminTest`, `test_channel_permissions.py: ChannelSubscriptionPermissionTest` |
+| Who may change and archive public and private channels | same | `test_subs.py: StreamAdminTest`, `test_channel_access.py: AccessStreamTest` |
+| Choosing the channels that new accounts start in | same | `test_default_channels.py: DefaultStreamTest`, `test_subs.py: StreamAdminTest.test_deactivate_stream_removes_default_stream` |
+| Someone's own color, muting and notifications of a channel | same | `test_subscription_settings.py: SubscriptionPropertiesTest`, `test_subs.py: SubscriptionRestApiTest.test_api_invalid_property` |
+| Making, changing, sorting and archiving folders | same | `test_channel_folders.py: ChannelFolderCreationTest`, `test_channel_folders.py: GetChannelFoldersTest`, `test_channel_folders.py: UpdateChannelFoldersTest`, `test_channel_folders.py: ReorderChannelFolderTest` |
+| Inviting people to channels | same | `test_invite.py: InviteUserTest.test_invalid_stream`, `test_invite.py: InviteUserTest.test_invite_without_permission_to_subscribe_others` |

@@ -132,7 +132,7 @@
   "invitations.never": "Tanpa batas waktu",
   "invitations.newLink": "Tautan baru akan dibuat. Tautan yang dikirim sebelumnya tidak akan berfungsi lagi.",
   "invitations.noEmail": "Server ini tidak dapat mengirim email. Setelah menyimpan, dapatkan tautan setiap orang dari daftar dan bagikan sendiri.",
-  "invitations.noLink": "Anda tidak dapat menambahkan pengguna ke semua grup dalam undangan ini, sehingga Anda tidak dapat memperoleh tautannya.",
+  "invitations.noLink": "Anda tidak dapat menambahkan pengguna ke semua grup dan saluran dalam undangan ini, sehingga Anda tidak dapat memperoleh tautannya.",
   "invitations.recent": "Alamat-alamat ini telah menerima undangan dalam 5 menit terakhir: {addresses}. Coba lagi nanti.",
   "invitations.refused": "Tindakan ini gagal. Undangan atau hak Anda mungkin telah berubah. Muat ulang halaman, lalu coba lagi.",
   "invitations.revoke": "Cabut",

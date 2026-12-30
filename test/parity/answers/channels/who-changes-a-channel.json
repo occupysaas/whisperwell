@@ -1,0 +1,735 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "can_administer_channel_group": "{\"direct_members\": [{{Noam}}], \"direct_subgroups\": []}",
+        "name": "Public",
+        "subscribers": "[{{Mei}}]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Public",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "can_administer_channel_group": "{\"direct_members\": [{{Noam}}], \"direct_subgroups\": []}",
+        "invite_only": "true",
+        "name": "Private",
+        "subscribers": "[{{Mei}}]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Private",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Public} as Ines",
+      "values": {
+        "description": "by Ines"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Private} as Ines",
+      "values": {
+        "description": "by Ines"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Public} as Mei",
+      "values": {
+        "description": "by Mei"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "You do not have permission to administer this channel.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/streams/{Public} as Mei",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "You do not have permission to administer this channel.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Private} as Mei",
+      "values": {
+        "description": "by Mei"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "You do not have permission to administer this channel.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/streams/{Private} as Mei",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "You do not have permission to administer this channel.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Public} as Noam",
+      "values": {
+        "description": "by Noam"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Private} as Noam",
+      "values": {
+        "description": "by Noam"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Public} as Gus",
+      "values": {
+        "description": "by Gus"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid channel ID",
+        "result": "error"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/streams/{Public} as Gus",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid channel ID",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Private} as Gus",
+      "values": {
+        "description": "by Gus"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid channel ID",
+        "result": "error"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/streams/{Private} as Gus",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid channel ID",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Private} as Ines",
+      "values": {
+        "is_private": "false"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Channel content access is required.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Private} as Ines",
+      "values": {
+        "can_add_subscribers_group": "{\"new\": {{role:members}}}"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Channel content access is required.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Private} as Ines",
+      "values": {
+        "can_subscribe_group": "{\"new\": {{role:members}}}"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Channel content access is required.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Private} as Ines",
+      "values": {
+        "can_subscribe_group": "{\"new\": {{role:nobody}}}"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Private} as Ines",
+      "values": {
+        "can_remove_subscribers_group": "{\"new\": {{role:members}}}"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Private} as Noam",
+      "values": {
+        "is_private": "false"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Channel content access is required.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Private} as Noam",
+      "values": {
+        "can_add_subscribers_group": "{\"new\": {{role:members}}}"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Channel content access is required.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Private} as Noam",
+      "values": {
+        "can_subscribe_group": "{\"new\": {{role:members}}}"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Channel content access is required.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Private} as Noam",
+      "values": {
+        "can_subscribe_group": "{\"new\": {{role:nobody}}}"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Private} as Noam",
+      "values": {
+        "can_remove_subscribers_group": "{\"new\": {{role:members}}}"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/streams/{Private} as Noam",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/streams/{Private} as Noam",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Channel is already deactivated",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/streams/{Private} as Mei",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "stream": {
+          "can_add_subscribers_group": "group role:nobody",
+          "can_administer_channel_group": {
+            "direct_members": [
+              "person Noam"
+            ],
+            "direct_subgroups": []
+          },
+          "can_create_topic_group": "group role:everyone",
+          "can_delete_any_message_group": "group role:nobody",
+          "can_delete_own_message_group": "group role:nobody",
+          "can_move_messages_out_of_channel_group": "group role:nobody",
+          "can_move_messages_within_channel_group": "group role:nobody",
+          "can_remove_subscribers_group": "group role:members",
+          "can_resolve_topics_group": "group role:nobody",
+          "can_send_message_group": "group role:everyone",
+          "can_subscribe_group": "group role:nobody",
+          "creator_id": "person Ada",
+          "date_created": "time",
+          "default_push_notifications": false,
+          "description": "by Noam",
+          "first_message_id": null,
+          "folder_id": null,
+          "history_public_to_subscribers": false,
+          "invite_only": true,
+          "is_announcement_only": false,
+          "is_archived": true,
+          "is_recently_active": true,
+          "is_web_public": false,
+          "message_retention_days": null,
+          "name": "Private",
+          "rendered_description": "<p>by Noam</p>",
+          "stream_id": "channel Private",
+          "stream_post_policy": 1,
+          "stream_weekly_traffic": null,
+          "subscriber_count": 1,
+          "topics_policy": "inherit"
+        }
+      }
+    },
+    {
+      "request": "GET /api/v1/streams as Mei",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "streams": [
+          {
+            "can_add_subscribers_group": "group role:nobody",
+            "can_administer_channel_group": {
+              "direct_members": [
+                "person Noam"
+              ],
+              "direct_subgroups": []
+            },
+            "can_create_topic_group": "group role:everyone",
+            "can_delete_any_message_group": "group role:nobody",
+            "can_delete_own_message_group": "group role:nobody",
+            "can_move_messages_out_of_channel_group": "group role:nobody",
+            "can_move_messages_within_channel_group": "group role:nobody",
+            "can_remove_subscribers_group": "group role:administrators",
+            "can_resolve_topics_group": "group role:nobody",
+            "can_send_message_group": "group role:everyone",
+            "can_subscribe_group": "group role:nobody",
+            "creator_id": "person Ada",
+            "date_created": "time",
+            "default_push_notifications": false,
+            "description": "by Noam",
+            "first_message_id": null,
+            "folder_id": null,
+            "history_public_to_subscribers": true,
+            "invite_only": false,
+            "is_announcement_only": false,
+            "is_archived": false,
+            "is_recently_active": true,
+            "is_web_public": false,
+            "message_retention_days": null,
+            "name": "Public",
+            "rendered_description": "<p>by Noam</p>",
+            "stream_id": "channel Public",
+            "stream_post_policy": 1,
+            "stream_weekly_traffic": null,
+            "subscriber_count": 1,
+            "topics_policy": "inherit"
+          },
+          {
+            "can_add_subscribers_group": "group role:nobody",
+            "can_administer_channel_group": "group role:nobody",
+            "can_create_topic_group": "group role:everyone",
+            "can_delete_any_message_group": "group role:nobody",
+            "can_delete_own_message_group": "group role:nobody",
+            "can_move_messages_out_of_channel_group": "group role:nobody",
+            "can_move_messages_within_channel_group": "group role:nobody",
+            "can_remove_subscribers_group": "group role:administrators",
+            "can_resolve_topics_group": "group role:nobody",
+            "can_send_message_group": "group role:everyone",
+            "can_subscribe_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": "time",
+            "default_push_notifications": false,
+            "description": "For everyone",
+            "first_message_id": null,
+            "folder_id": null,
+            "history_public_to_subscribers": true,
+            "invite_only": false,
+            "is_announcement_only": false,
+            "is_archived": false,
+            "is_recently_active": true,
+            "is_web_public": false,
+            "message_retention_days": null,
+            "name": "general",
+            "rendered_description": "<p>For everyone</p>",
+            "stream_id": "channel general",
+            "stream_post_policy": 1,
+            "stream_weekly_traffic": null,
+            "subscriber_count": 5,
+            "topics_policy": "inherit"
+          }
+        ]
+      }
+    },
+    {
+      "request": "GET /api/v1/streams as Mei",
+      "values": {
+        "exclude_archived": "false"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "streams": [
+          {
+            "can_add_subscribers_group": "group role:nobody",
+            "can_administer_channel_group": {
+              "direct_members": [
+                "person Noam"
+              ],
+              "direct_subgroups": []
+            },
+            "can_create_topic_group": "group role:everyone",
+            "can_delete_any_message_group": "group role:nobody",
+            "can_delete_own_message_group": "group role:nobody",
+            "can_move_messages_out_of_channel_group": "group role:nobody",
+            "can_move_messages_within_channel_group": "group role:nobody",
+            "can_remove_subscribers_group": "group role:members",
+            "can_resolve_topics_group": "group role:nobody",
+            "can_send_message_group": "group role:everyone",
+            "can_subscribe_group": "group role:nobody",
+            "creator_id": "person Ada",
+            "date_created": "time",
+            "default_push_notifications": false,
+            "description": "by Noam",
+            "first_message_id": null,
+            "folder_id": null,
+            "history_public_to_subscribers": false,
+            "invite_only": true,
+            "is_announcement_only": false,
+            "is_archived": true,
+            "is_recently_active": true,
+            "is_web_public": false,
+            "message_retention_days": null,
+            "name": "Private",
+            "rendered_description": "<p>by Noam</p>",
+            "stream_id": "channel Private",
+            "stream_post_policy": 1,
+            "stream_weekly_traffic": null,
+            "subscriber_count": 1,
+            "topics_policy": "inherit"
+          },
+          {
+            "can_add_subscribers_group": "group role:nobody",
+            "can_administer_channel_group": {
+              "direct_members": [
+                "person Noam"
+              ],
+              "direct_subgroups": []
+            },
+            "can_create_topic_group": "group role:everyone",
+            "can_delete_any_message_group": "group role:nobody",
+            "can_delete_own_message_group": "group role:nobody",
+            "can_move_messages_out_of_channel_group": "group role:nobody",
+            "can_move_messages_within_channel_group": "group role:nobody",
+            "can_remove_subscribers_group": "group role:administrators",
+            "can_resolve_topics_group": "group role:nobody",
+            "can_send_message_group": "group role:everyone",
+            "can_subscribe_group": "group role:nobody",
+            "creator_id": "person Ada",
+            "date_created": "time",
+            "default_push_notifications": false,
+            "description": "by Noam",
+            "first_message_id": null,
+            "folder_id": null,
+            "history_public_to_subscribers": true,
+            "invite_only": false,
+            "is_announcement_only": false,
+            "is_archived": false,
+            "is_recently_active": true,
+            "is_web_public": false,
+            "message_retention_days": null,
+            "name": "Public",
+            "rendered_description": "<p>by Noam</p>",
+            "stream_id": "channel Public",
+            "stream_post_policy": 1,
+            "stream_weekly_traffic": null,
+            "subscriber_count": 1,
+            "topics_policy": "inherit"
+          },
+          {
+            "can_add_subscribers_group": "group role:nobody",
+            "can_administer_channel_group": "group role:nobody",
+            "can_create_topic_group": "group role:everyone",
+            "can_delete_any_message_group": "group role:nobody",
+            "can_delete_own_message_group": "group role:nobody",
+            "can_move_messages_out_of_channel_group": "group role:nobody",
+            "can_move_messages_within_channel_group": "group role:nobody",
+            "can_remove_subscribers_group": "group role:administrators",
+            "can_resolve_topics_group": "group role:nobody",
+            "can_send_message_group": "group role:everyone",
+            "can_subscribe_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": "time",
+            "default_push_notifications": false,
+            "description": "For everyone",
+            "first_message_id": null,
+            "folder_id": null,
+            "history_public_to_subscribers": true,
+            "invite_only": false,
+            "is_announcement_only": false,
+            "is_archived": false,
+            "is_recently_active": true,
+            "is_web_public": false,
+            "message_retention_days": null,
+            "name": "general",
+            "rendered_description": "<p>For everyone</p>",
+            "stream_id": "channel general",
+            "stream_post_policy": 1,
+            "stream_weekly_traffic": null,
+            "subscriber_count": 5,
+            "topics_policy": "inherit"
+          }
+        ]
+      }
+    },
+    {
+      "request": "GET /api/v1/users/me/subscriptions as Mei",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "subscriptions": [
+          {
+            "audible_notifications": null,
+            "can_add_subscribers_group": "group role:nobody",
+            "can_administer_channel_group": {
+              "direct_members": [
+                "person Noam"
+              ],
+              "direct_subgroups": []
+            },
+            "can_create_topic_group": "group role:everyone",
+            "can_delete_any_message_group": "group role:nobody",
+            "can_delete_own_message_group": "group role:nobody",
+            "can_move_messages_out_of_channel_group": "group role:nobody",
+            "can_move_messages_within_channel_group": "group role:nobody",
+            "can_remove_subscribers_group": "group role:administrators",
+            "can_resolve_topics_group": "group role:nobody",
+            "can_send_message_group": "group role:everyone",
+            "can_subscribe_group": "group role:nobody",
+            "color": "#fae589",
+            "creator_id": "person Ada",
+            "date_created": "time",
+            "default_push_notifications": false,
+            "description": "by Noam",
+            "desktop_notifications": null,
+            "email_notifications": null,
+            "first_message_id": null,
+            "folder_id": null,
+            "history_public_to_subscribers": true,
+            "in_home_view": true,
+            "invite_only": false,
+            "is_announcement_only": false,
+            "is_archived": false,
+            "is_muted": false,
+            "is_recently_active": true,
+            "is_web_public": false,
+            "message_retention_days": null,
+            "name": "Public",
+            "pin_to_top": false,
+            "push_notifications": null,
+            "rendered_description": "<p>by Noam</p>",
+            "stream_id": "channel Public",
+            "stream_post_policy": 1,
+            "stream_weekly_traffic": null,
+            "subscriber_count": 1,
+            "topics_policy": "inherit",
+            "wildcard_mentions_notify": null
+          },
+          {
+            "audible_notifications": null,
+            "can_add_subscribers_group": "group role:nobody",
+            "can_administer_channel_group": "group role:nobody",
+            "can_create_topic_group": "group role:everyone",
+            "can_delete_any_message_group": "group role:nobody",
+            "can_delete_own_message_group": "group role:nobody",
+            "can_move_messages_out_of_channel_group": "group role:nobody",
+            "can_move_messages_within_channel_group": "group role:nobody",
+            "can_remove_subscribers_group": "group role:administrators",
+            "can_resolve_topics_group": "group role:nobody",
+            "can_send_message_group": "group role:everyone",
+            "can_subscribe_group": "group role:nobody",
+            "color": "#76ce90",
+            "creator_id": null,
+            "date_created": "time",
+            "default_push_notifications": false,
+            "description": "For everyone",
+            "desktop_notifications": null,
+            "email_notifications": null,
+            "first_message_id": null,
+            "folder_id": null,
+            "history_public_to_subscribers": true,
+            "in_home_view": true,
+            "invite_only": false,
+            "is_announcement_only": false,
+            "is_archived": false,
+            "is_muted": false,
+            "is_recently_active": true,
+            "is_web_public": false,
+            "message_retention_days": null,
+            "name": "general",
+            "pin_to_top": false,
+            "push_notifications": null,
+            "rendered_description": "<p>For everyone</p>",
+            "stream_id": "channel general",
+            "stream_post_policy": 1,
+            "stream_weekly_traffic": null,
+            "subscriber_count": 5,
+            "topics_policy": "inherit",
+            "wildcard_mentions_notify": null
+          }
+        ]
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Mei",
+      "values": {
+        "name": "private",
+        "subscribers": "[]"
+      },
+      "status": 409,
+      "body": {
+        "channel_name": "private",
+        "code": "CHANNEL_ALREADY_EXISTS",
+        "msg": "Channel 'private' already exists",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Private} as Noam",
+      "values": {
+        "description": "archived"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Private} as Noam",
+      "values": {
+        "is_archived": "false"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Private} as Mei",
+      "values": {
+        "description": "not mine"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "You do not have permission to administer this channel.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/users/me/subscriptions as Mei",
+      "values": {
+        "subscriptions": "[\"Private\"]"
+      },
+      "status": 200,
+      "body": {
+        "messages_sent_to_removed_subscribers": false,
+        "msg": "",
+        "not_removed": [],
+        "removed": [
+          "Private"
+        ],
+        "result": "success"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/streams/{Private} as Ines",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Private} as Ines",
+      "values": {
+        "is_archived": "false"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Channel is private and have no subscribers",
+        "result": "error"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/streams/999999999 as Ines",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid channel ID",
+        "result": "error"
+      }
+    }
+  ]
+}

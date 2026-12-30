@@ -132,7 +132,7 @@
   "invitations.never": "Unbegrenzt",
   "invitations.newLink": "Dadurch wird ein neuer Link erstellt. Der zuvor gesendete Link funktioniert dann nicht mehr.",
   "invitations.noEmail": "Dieser Server kann keine E-Mails senden. Rufen Sie nach dem Speichern den Link jeder Person in der Liste ab und geben Sie ihn selbst weiter.",
-  "invitations.noLink": "Sie können nicht zu jeder Gruppe dieser Einladung Personen hinzufügen. Deshalb können Sie den Link nicht abrufen.",
+  "invitations.noLink": "Sie können nicht zu jeder Gruppe und jedem Kanal dieser Einladung Personen hinzufügen. Deshalb können Sie den Link nicht abrufen.",
   "invitations.recent": "Diese Adressen haben in den letzten 5 Minuten eine Einladung erhalten: {addresses}. Versuchen Sie es später erneut.",
   "invitations.refused": "Das hat nicht funktioniert. Möglicherweise haben sich die Einladung oder Ihre Rechte geändert. Laden Sie die Seite neu und versuchen Sie es erneut.",
   "invitations.revoke": "Widerrufen",

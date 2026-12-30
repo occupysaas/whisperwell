@@ -42,21 +42,20 @@ type Invitation struct {
 	Email, Name string
 	Role        Role
 	Groups      []int64
-	Ends        *time.Time
-	Notify      bool
+	Channels    []int64
+	// Defaults says whether the default channels come too.
+	Defaults bool
+	Ends     *time.Time
+	Notify   bool
 }
 
 // Invite saves an invitation and returns its secret. The caller has checked that
 // u may make it.
 func Invite(ctx context.Context, tx pgx.Tx, u User, i Invitation) (token string, err error) {
 	token = newSecret()
-	groups := i.Groups
-	if groups == nil {
-		groups = []int64{}
-	}
-	_, err = tx.Exec(ctx, `INSERT INTO invitations (several, email, name, role, groups, invited_by, expires_at, notify, token_hash, token)
-		VALUES ($1 = '', lower(nullif($1, '')), $2, $3, $4, $5, $6, $7, $8, CASE WHEN $1 = '' THEN $9 END)`,
-		i.Email, i.Name, i.Role, groups, u.ID, i.Ends, i.Notify, hashSecret(token), token)
+	_, err = tx.Exec(ctx, `INSERT INTO invitations (several, email, name, role, groups, invited_by, expires_at, notify, token_hash, token, channels, default_channels)
+		VALUES ($1 = '', lower(nullif($1, '')), $2, $3, coalesce($4::bigint[], '{}'), $5, $6, $7, $8, CASE WHEN $1 = '' THEN $9 END, coalesce($10::bigint[], '{}'), $11)`,
+		i.Email, i.Name, i.Role, i.Groups, u.ID, i.Ends, i.Notify, hashSecret(token), token, i.Channels, i.Defaults)
 	return token, err
 }
 
@@ -126,9 +125,8 @@ func (s *Service) copyInvitation(w http.ResponseWriter, r *http.Request, u User)
 	err := s.Administer(ctx, u, func(tx pgx.Tx, u User) error {
 		var several, may bool
 		var saved string
-		err := tx.QueryRow(ctx, `SELECT several, coalesce(token, ''), may_invite_as($2, role)
-				AND NOT EXISTS (SELECT FROM unnest(groups) AS wanted WHERE NOT can_add_to_group($3, wanted))
-			FROM invitations WHERE invitation_id = $1 AND status = 'open' AND (expires_at IS NULL OR expires_at > clock_timestamp())
+		err := tx.QueryRow(ctx, `SELECT several, coalesce(token, ''), may_invite_as($2, role) AND may_give_all($3, i)
+			FROM invitations i WHERE invitation_id = $1 AND status = 'open' AND (expires_at IS NULL OR expires_at > clock_timestamp())
 				AND (role <> 100 OR $2 = 100)`, id, u.Role, u.ID).Scan(&several, &saved, &may)
 		if errors.Is(err, pgx.ErrNoRows) {
 			return httpapi.Fail(http.StatusNotFound, "The invitation was not found.")
@@ -137,7 +135,7 @@ func (s *Service) copyInvitation(w http.ResponseWriter, r *http.Request, u User)
 			return err
 		}
 		if !may {
-			return httpapi.Fail(http.StatusConflict, "You can't add people to every group of this invitation, so you can't have its link.")
+			return httpapi.Fail(http.StatusConflict, "You can't add people to every group and channel of this invitation, so you can't have its link.")
 		}
 		if several {
 			token = saved
@@ -167,6 +165,8 @@ type invited struct {
 	email, name string
 	role        Role
 	groups      []int64
+	channels    []int64
+	defaults    bool
 	inviter     string
 }
 
@@ -174,13 +174,13 @@ type querier interface {
 	QueryRow(context.Context, string, ...any) pgx.Row
 }
 
-const selectInvited = `SELECT i.invitation_id, i.several, coalesce(i.email::text, a.email, ''), i.name, i.role, i.groups, u.display_name
+const selectInvited = `SELECT i.invitation_id, i.several, coalesce(i.email::text, a.email, ''), i.name, i.role, i.groups, i.channels, i.default_channels, u.display_name
 	FROM invitations i JOIN users u ON u.user_id = i.invited_by
 	LEFT JOIN invitation_addresses a ON a.invitation_id = i.invitation_id AND a.hash = $1 AND a.created_at > clock_timestamp() - $2::interval
 	WHERE invitation_works(i) AND `
 
 func scanInvited(row pgx.Row) (i invited, err error) {
-	err = row.Scan(&i.id, &i.several, &i.email, &i.name, &i.role, &i.groups, &i.inviter)
+	err = row.Scan(&i.id, &i.several, &i.email, &i.name, &i.role, &i.groups, &i.channels, &i.defaults, &i.inviter)
 	return i, err
 }
 
@@ -202,11 +202,16 @@ func accept(ctx context.Context, tx pgx.Tx, i invited, name, password string) (i
 		WHERE invitation_id = $1`, i.id); err != nil {
 		return 0, err
 	}
-	id, err := CreateUser(ctx, tx, i.email, name, password, i.role)
+	id, err := addAccount(ctx, tx, i.email, name, password, i.role)
 	if err != nil {
 		return 0, err
 	}
 	_, err = tx.Exec(ctx, "INSERT INTO group_members (group_id, user_id) SELECT DISTINCT unnest($1::bigint[]), $2::bigint", i.groups, id)
+	if err != nil {
+		return id, err
+	}
+	_, err = tx.Exec(ctx, `SELECT join_channels(ARRAY[$1::bigint], ARRAY(SELECT channel_id FROM channels
+		WHERE NOT archived AND (channel_id = ANY($2) OR $3 AND is_default)), NULL)`, id, i.channels, i.defaults)
 	return id, err
 }
 

@@ -132,7 +132,7 @@
   "invitations.never": "Bez časového limitu",
   "invitations.newLink": "Vytvoří se nový odkaz. Dříve odeslaný odkaz přestane fungovat.",
   "invitations.noEmail": "Tento server nemůže odesílat e-maily. Po uložení získejte odkaz pro každou osobu ze seznamu a předejte jej sami.",
-  "invitations.noLink": "Nemůžete přidávat lidi do všech skupin v této pozvánce, proto nemůžete získat její odkaz.",
+  "invitations.noLink": "Nemůžete přidávat lidi do všech skupin a kanálů v této pozvánce, proto nemůžete získat její odkaz.",
   "invitations.recent": "Tyto adresy dostaly pozvánku během posledních 5 minut: {addresses}. Zkuste to znovu později.",
   "invitations.refused": "Nepodařilo se to. Pozvánka nebo vaše práva se mohly změnit. Načtěte stránku znovu a pak to zkuste ještě jednou.",
   "invitations.revoke": "Zrušit pozvánku",

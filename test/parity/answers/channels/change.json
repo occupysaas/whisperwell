@@ -1,0 +1,1073 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "name": "Other",
+        "subscribers": "[]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Other",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Mei",
+      "values": {
+        "name": "Lunch",
+        "subscribers": "[{{Mei}}]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Lunch",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/channel_folders/create as Ada",
+      "values": {
+        "description": "",
+        "name": "Food"
+      },
+      "status": 200,
+      "body": {
+        "channel_folder_id": "folder Food",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Lunch} as Mei",
+      "values": {
+        "new_name": " LUNCH "
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/streams/{Lunch} as Mei",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "stream": {
+          "can_add_subscribers_group": "group role:nobody",
+          "can_administer_channel_group": {
+            "direct_members": [
+              "person Mei"
+            ],
+            "direct_subgroups": []
+          },
+          "can_create_topic_group": "group role:everyone",
+          "can_delete_any_message_group": "group role:nobody",
+          "can_delete_own_message_group": "group role:nobody",
+          "can_move_messages_out_of_channel_group": "group role:nobody",
+          "can_move_messages_within_channel_group": "group role:nobody",
+          "can_remove_subscribers_group": "group role:administrators",
+          "can_resolve_topics_group": "group role:nobody",
+          "can_send_message_group": "group role:everyone",
+          "can_subscribe_group": "group role:nobody",
+          "creator_id": "person Mei",
+          "date_created": "time",
+          "default_push_notifications": false,
+          "description": "",
+          "first_message_id": null,
+          "folder_id": null,
+          "history_public_to_subscribers": true,
+          "invite_only": false,
+          "is_announcement_only": false,
+          "is_archived": false,
+          "is_recently_active": true,
+          "is_web_public": false,
+          "message_retention_days": null,
+          "name": "LUNCH",
+          "rendered_description": "",
+          "stream_id": "channel Lunch",
+          "stream_post_policy": 1,
+          "stream_weekly_traffic": null,
+          "subscriber_count": 1,
+          "topics_policy": "inherit"
+        }
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Lunch} as Mei",
+      "values": {
+        "description": "Where\nto eat"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/streams/{Lunch} as Mei",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "stream": {
+          "can_add_subscribers_group": "group role:nobody",
+          "can_administer_channel_group": {
+            "direct_members": [
+              "person Mei"
+            ],
+            "direct_subgroups": []
+          },
+          "can_create_topic_group": "group role:everyone",
+          "can_delete_any_message_group": "group role:nobody",
+          "can_delete_own_message_group": "group role:nobody",
+          "can_move_messages_out_of_channel_group": "group role:nobody",
+          "can_move_messages_within_channel_group": "group role:nobody",
+          "can_remove_subscribers_group": "group role:administrators",
+          "can_resolve_topics_group": "group role:nobody",
+          "can_send_message_group": "group role:everyone",
+          "can_subscribe_group": "group role:nobody",
+          "creator_id": "person Mei",
+          "date_created": "time",
+          "default_push_notifications": false,
+          "description": "Where to eat",
+          "first_message_id": null,
+          "folder_id": null,
+          "history_public_to_subscribers": true,
+          "invite_only": false,
+          "is_announcement_only": false,
+          "is_archived": false,
+          "is_recently_active": true,
+          "is_web_public": false,
+          "message_retention_days": null,
+          "name": "LUNCH",
+          "rendered_description": "<p>Where to eat</p>",
+          "stream_id": "channel Lunch",
+          "stream_post_policy": 1,
+          "stream_weekly_traffic": null,
+          "subscriber_count": 1,
+          "topics_policy": "inherit"
+        }
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Lunch} as Mei",
+      "values": {
+        "topics_policy": "disable_empty_topic"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/streams/{Lunch} as Mei",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "stream": {
+          "can_add_subscribers_group": "group role:nobody",
+          "can_administer_channel_group": {
+            "direct_members": [
+              "person Mei"
+            ],
+            "direct_subgroups": []
+          },
+          "can_create_topic_group": "group role:everyone",
+          "can_delete_any_message_group": "group role:nobody",
+          "can_delete_own_message_group": "group role:nobody",
+          "can_move_messages_out_of_channel_group": "group role:nobody",
+          "can_move_messages_within_channel_group": "group role:nobody",
+          "can_remove_subscribers_group": "group role:administrators",
+          "can_resolve_topics_group": "group role:nobody",
+          "can_send_message_group": "group role:everyone",
+          "can_subscribe_group": "group role:nobody",
+          "creator_id": "person Mei",
+          "date_created": "time",
+          "default_push_notifications": false,
+          "description": "Where to eat",
+          "first_message_id": null,
+          "folder_id": null,
+          "history_public_to_subscribers": true,
+          "invite_only": false,
+          "is_announcement_only": false,
+          "is_archived": false,
+          "is_recently_active": true,
+          "is_web_public": false,
+          "message_retention_days": null,
+          "name": "LUNCH",
+          "rendered_description": "<p>Where to eat</p>",
+          "stream_id": "channel Lunch",
+          "stream_post_policy": 1,
+          "stream_weekly_traffic": null,
+          "subscriber_count": 1,
+          "topics_policy": "disable_empty_topic"
+        }
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Lunch} as Mei",
+      "values": {
+        "folder_id": "{{Food}}"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/streams/{Lunch} as Mei",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "stream": {
+          "can_add_subscribers_group": "group role:nobody",
+          "can_administer_channel_group": {
+            "direct_members": [
+              "person Mei"
+            ],
+            "direct_subgroups": []
+          },
+          "can_create_topic_group": "group role:everyone",
+          "can_delete_any_message_group": "group role:nobody",
+          "can_delete_own_message_group": "group role:nobody",
+          "can_move_messages_out_of_channel_group": "group role:nobody",
+          "can_move_messages_within_channel_group": "group role:nobody",
+          "can_remove_subscribers_group": "group role:administrators",
+          "can_resolve_topics_group": "group role:nobody",
+          "can_send_message_group": "group role:everyone",
+          "can_subscribe_group": "group role:nobody",
+          "creator_id": "person Mei",
+          "date_created": "time",
+          "default_push_notifications": false,
+          "description": "Where to eat",
+          "first_message_id": null,
+          "folder_id": "folder Food",
+          "history_public_to_subscribers": true,
+          "invite_only": false,
+          "is_announcement_only": false,
+          "is_archived": false,
+          "is_recently_active": true,
+          "is_web_public": false,
+          "message_retention_days": null,
+          "name": "LUNCH",
+          "rendered_description": "<p>Where to eat</p>",
+          "stream_id": "channel Lunch",
+          "stream_post_policy": 1,
+          "stream_weekly_traffic": null,
+          "subscriber_count": 1,
+          "topics_policy": "disable_empty_topic"
+        }
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Lunch} as Mei",
+      "values": {
+        "can_send_message_group": "{\"new\": {{role:administrators}}}"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/streams/{Lunch} as Mei",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "stream": {
+          "can_add_subscribers_group": "group role:nobody",
+          "can_administer_channel_group": {
+            "direct_members": [
+              "person Mei"
+            ],
+            "direct_subgroups": []
+          },
+          "can_create_topic_group": "group role:everyone",
+          "can_delete_any_message_group": "group role:nobody",
+          "can_delete_own_message_group": "group role:nobody",
+          "can_move_messages_out_of_channel_group": "group role:nobody",
+          "can_move_messages_within_channel_group": "group role:nobody",
+          "can_remove_subscribers_group": "group role:administrators",
+          "can_resolve_topics_group": "group role:nobody",
+          "can_send_message_group": "group role:administrators",
+          "can_subscribe_group": "group role:nobody",
+          "creator_id": "person Mei",
+          "date_created": "time",
+          "default_push_notifications": false,
+          "description": "Where to eat",
+          "first_message_id": null,
+          "folder_id": "folder Food",
+          "history_public_to_subscribers": true,
+          "invite_only": false,
+          "is_announcement_only": true,
+          "is_archived": false,
+          "is_recently_active": true,
+          "is_web_public": false,
+          "message_retention_days": null,
+          "name": "LUNCH",
+          "rendered_description": "<p>Where to eat</p>",
+          "stream_id": "channel Lunch",
+          "stream_post_policy": 2,
+          "stream_weekly_traffic": null,
+          "subscriber_count": 1,
+          "topics_policy": "disable_empty_topic"
+        }
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Lunch} as Mei",
+      "values": {
+        "can_send_message_group": "{\"new\": {\"direct_members\": [{{Mei}}], \"direct_subgroups\": []}, \"old\": {{role:administrators}}}"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/streams/{Lunch} as Mei",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "stream": {
+          "can_add_subscribers_group": "group role:nobody",
+          "can_administer_channel_group": {
+            "direct_members": [
+              "person Mei"
+            ],
+            "direct_subgroups": []
+          },
+          "can_create_topic_group": "group role:everyone",
+          "can_delete_any_message_group": "group role:nobody",
+          "can_delete_own_message_group": "group role:nobody",
+          "can_move_messages_out_of_channel_group": "group role:nobody",
+          "can_move_messages_within_channel_group": "group role:nobody",
+          "can_remove_subscribers_group": "group role:administrators",
+          "can_resolve_topics_group": "group role:nobody",
+          "can_send_message_group": {
+            "direct_members": [
+              "person Mei"
+            ],
+            "direct_subgroups": []
+          },
+          "can_subscribe_group": "group role:nobody",
+          "creator_id": "person Mei",
+          "date_created": "time",
+          "default_push_notifications": false,
+          "description": "Where to eat",
+          "first_message_id": null,
+          "folder_id": "folder Food",
+          "history_public_to_subscribers": true,
+          "invite_only": false,
+          "is_announcement_only": false,
+          "is_archived": false,
+          "is_recently_active": true,
+          "is_web_public": false,
+          "message_retention_days": null,
+          "name": "LUNCH",
+          "rendered_description": "<p>Where to eat</p>",
+          "stream_id": "channel Lunch",
+          "stream_post_policy": 1,
+          "stream_weekly_traffic": null,
+          "subscriber_count": 1,
+          "topics_policy": "disable_empty_topic"
+        }
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Lunch} as Mei",
+      "values": {
+        "can_subscribe_group": "{\"new\": {\"direct_members\": [{{Noam}}], \"direct_subgroups\": []}}"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/streams/{Lunch} as Mei",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "stream": {
+          "can_add_subscribers_group": "group role:nobody",
+          "can_administer_channel_group": {
+            "direct_members": [
+              "person Mei"
+            ],
+            "direct_subgroups": []
+          },
+          "can_create_topic_group": "group role:everyone",
+          "can_delete_any_message_group": "group role:nobody",
+          "can_delete_own_message_group": "group role:nobody",
+          "can_move_messages_out_of_channel_group": "group role:nobody",
+          "can_move_messages_within_channel_group": "group role:nobody",
+          "can_remove_subscribers_group": "group role:administrators",
+          "can_resolve_topics_group": "group role:nobody",
+          "can_send_message_group": {
+            "direct_members": [
+              "person Mei"
+            ],
+            "direct_subgroups": []
+          },
+          "can_subscribe_group": {
+            "direct_members": [
+              "person Noam"
+            ],
+            "direct_subgroups": []
+          },
+          "creator_id": "person Mei",
+          "date_created": "time",
+          "default_push_notifications": false,
+          "description": "Where to eat",
+          "first_message_id": null,
+          "folder_id": "folder Food",
+          "history_public_to_subscribers": true,
+          "invite_only": false,
+          "is_announcement_only": false,
+          "is_archived": false,
+          "is_recently_active": true,
+          "is_web_public": false,
+          "message_retention_days": null,
+          "name": "LUNCH",
+          "rendered_description": "<p>Where to eat</p>",
+          "stream_id": "channel Lunch",
+          "stream_post_policy": 1,
+          "stream_weekly_traffic": null,
+          "subscriber_count": 1,
+          "topics_policy": "disable_empty_topic"
+        }
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Lunch} as Mei",
+      "values": {
+        "is_private": "true"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/streams/{Lunch} as Mei",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "stream": {
+          "can_add_subscribers_group": "group role:nobody",
+          "can_administer_channel_group": {
+            "direct_members": [
+              "person Mei"
+            ],
+            "direct_subgroups": []
+          },
+          "can_create_topic_group": "group role:everyone",
+          "can_delete_any_message_group": "group role:nobody",
+          "can_delete_own_message_group": "group role:nobody",
+          "can_move_messages_out_of_channel_group": "group role:nobody",
+          "can_move_messages_within_channel_group": "group role:nobody",
+          "can_remove_subscribers_group": "group role:administrators",
+          "can_resolve_topics_group": "group role:nobody",
+          "can_send_message_group": {
+            "direct_members": [
+              "person Mei"
+            ],
+            "direct_subgroups": []
+          },
+          "can_subscribe_group": {
+            "direct_members": [
+              "person Noam"
+            ],
+            "direct_subgroups": []
+          },
+          "creator_id": "person Mei",
+          "date_created": "time",
+          "default_push_notifications": false,
+          "description": "Where to eat",
+          "first_message_id": null,
+          "folder_id": "folder Food",
+          "history_public_to_subscribers": false,
+          "invite_only": true,
+          "is_announcement_only": false,
+          "is_archived": false,
+          "is_recently_active": true,
+          "is_web_public": false,
+          "message_retention_days": null,
+          "name": "LUNCH",
+          "rendered_description": "<p>Where to eat</p>",
+          "stream_id": "channel Lunch",
+          "stream_post_policy": 1,
+          "stream_weekly_traffic": null,
+          "subscriber_count": 1,
+          "topics_policy": "disable_empty_topic"
+        }
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Lunch} as Mei",
+      "values": {
+        "can_create_topic_group": "{\"new\": {{role:members}}}",
+        "history_public_to_subscribers": "true"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/streams/{Lunch} as Mei",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "stream": {
+          "can_add_subscribers_group": "group role:nobody",
+          "can_administer_channel_group": {
+            "direct_members": [
+              "person Mei"
+            ],
+            "direct_subgroups": []
+          },
+          "can_create_topic_group": "group role:members",
+          "can_delete_any_message_group": "group role:nobody",
+          "can_delete_own_message_group": "group role:nobody",
+          "can_move_messages_out_of_channel_group": "group role:nobody",
+          "can_move_messages_within_channel_group": "group role:nobody",
+          "can_remove_subscribers_group": "group role:administrators",
+          "can_resolve_topics_group": "group role:nobody",
+          "can_send_message_group": {
+            "direct_members": [
+              "person Mei"
+            ],
+            "direct_subgroups": []
+          },
+          "can_subscribe_group": {
+            "direct_members": [
+              "person Noam"
+            ],
+            "direct_subgroups": []
+          },
+          "creator_id": "person Mei",
+          "date_created": "time",
+          "default_push_notifications": false,
+          "description": "Where to eat",
+          "first_message_id": null,
+          "folder_id": "folder Food",
+          "history_public_to_subscribers": true,
+          "invite_only": true,
+          "is_announcement_only": false,
+          "is_archived": false,
+          "is_recently_active": true,
+          "is_web_public": false,
+          "message_retention_days": null,
+          "name": "LUNCH",
+          "rendered_description": "<p>Where to eat</p>",
+          "stream_id": "channel Lunch",
+          "stream_post_policy": 1,
+          "stream_weekly_traffic": null,
+          "subscriber_count": 1,
+          "topics_policy": "disable_empty_topic"
+        }
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Lunch} as Mei",
+      "values": {
+        "can_send_message_group": "{\"new\": {\"direct_members\": [], \"direct_subgroups\": []}}",
+        "folder_id": "null",
+        "is_private": "false"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/streams/{Lunch} as Noam",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "stream": {
+          "can_add_subscribers_group": "group role:nobody",
+          "can_administer_channel_group": {
+            "direct_members": [
+              "person Mei"
+            ],
+            "direct_subgroups": []
+          },
+          "can_create_topic_group": "group role:members",
+          "can_delete_any_message_group": "group role:nobody",
+          "can_delete_own_message_group": "group role:nobody",
+          "can_move_messages_out_of_channel_group": "group role:nobody",
+          "can_move_messages_within_channel_group": "group role:nobody",
+          "can_remove_subscribers_group": "group role:administrators",
+          "can_resolve_topics_group": "group role:nobody",
+          "can_send_message_group": "group role:nobody",
+          "can_subscribe_group": {
+            "direct_members": [
+              "person Noam"
+            ],
+            "direct_subgroups": []
+          },
+          "creator_id": "person Mei",
+          "date_created": "time",
+          "default_push_notifications": false,
+          "description": "Where to eat",
+          "first_message_id": null,
+          "folder_id": null,
+          "history_public_to_subscribers": true,
+          "invite_only": false,
+          "is_announcement_only": false,
+          "is_archived": false,
+          "is_recently_active": true,
+          "is_web_public": false,
+          "message_retention_days": null,
+          "name": "LUNCH",
+          "rendered_description": "<p>Where to eat</p>",
+          "stream_id": "channel Lunch",
+          "stream_post_policy": 1,
+          "stream_weekly_traffic": null,
+          "subscriber_count": 1,
+          "topics_policy": "disable_empty_topic"
+        }
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Lunch} as Mei",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Lunch} as Mei",
+      "values": {
+        "new_name": "LUNCH"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Channel already has that name.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Lunch} as Mei",
+      "values": {
+        "new_name": "other"
+      },
+      "status": 409,
+      "body": {
+        "channel_name": "other",
+        "code": "CHANNEL_ALREADY_EXISTS",
+        "msg": "Channel 'other' already exists",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Lunch} as Mei",
+      "values": {
+        "new_name": ""
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Channel name can't be empty.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Lunch} as Mei",
+      "values": {
+        "new_name": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Channel name too long (limit: 60 characters).",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Lunch} as Mei",
+      "values": {
+        "description": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "description is too long (limit: 1024 characters)",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Lunch} as Mei",
+      "values": {
+        "history_public_to_subscribers": "false"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid parameters",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Lunch} as Mei",
+      "values": {
+        "is_web_public": "true"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Web-public channels are not enabled.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Lunch} as Mei",
+      "values": {
+        "is_private": "true",
+        "is_web_public": "true"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid parameters",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Lunch} as Mei",
+      "values": {
+        "is_default_stream": "true"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "You do not have permission to change default channels.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Lunch} as Mei",
+      "values": {
+        "default_push_notifications": "true"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Insufficient permission",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Lunch} as Mei",
+      "values": {
+        "message_retention_days": "30"
+      },
+      "status": 400,
+      "body": {
+        "code": "UNAUTHORIZED_PRINCIPAL",
+        "msg": "Must be an organization owner",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Lunch} as Mei",
+      "values": {
+        "can_delete_any_message_group": "{\"new\": {{role:nobody}}}"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Insufficient permission",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Lunch} as Mei",
+      "values": {
+        "folder_id": "999999999"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid channel folder ID",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Lunch} as Mei",
+      "values": {
+        "is_archived": "false"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Channel is not currently deactivated",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Lunch} as Mei",
+      "values": {
+        "is_archived": "true"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Lunch} as Mei",
+      "values": {
+        "can_send_message_group": "{\"new\": {{role:members}}, \"old\": {{role:members}}}"
+      },
+      "status": 400,
+      "body": {
+        "code": "EXPECTATION_MISMATCH",
+        "field_name": "old",
+        "msg": "'old' value does not match the expected value.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Lunch} as Mei",
+      "values": {
+        "can_send_message_group": "{\"new\": {{role:internet}}}"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "'can_send_message_group' setting cannot be set to 'role:internet' group.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Lunch} as Mei",
+      "values": {
+        "can_subscribe_group": "{\"new\": {{role:everyone}}}"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "'can_subscribe_group' setting cannot be set to 'role:everyone' group.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Lunch} as Mei",
+      "values": {
+        "is_private": "true"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Unsupported parameter combination: history_public_to_subscribers, can_create_topic_group",
+        "parameters": "history_public_to_subscribers, can_create_topic_group",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Lunch} as Mei",
+      "values": {
+        "topics_policy": "never"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid topics_policy",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Lunch} as Ada",
+      "values": {
+        "default_push_notifications": "true",
+        "is_default_stream": "true"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Lunch} as Ada",
+      "values": {
+        "is_private": "true"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "A default channel cannot be private.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/999999999 as Ada",
+      "values": {
+        "description": "x"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid channel ID",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/streams as Ada",
+      "values": {
+        "include_default": "true"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "streams": [
+          {
+            "can_add_subscribers_group": "group role:nobody",
+            "can_administer_channel_group": {
+              "direct_members": [
+                "person Mei"
+              ],
+              "direct_subgroups": []
+            },
+            "can_create_topic_group": "group role:members",
+            "can_delete_any_message_group": "group role:nobody",
+            "can_delete_own_message_group": "group role:nobody",
+            "can_move_messages_out_of_channel_group": "group role:nobody",
+            "can_move_messages_within_channel_group": "group role:nobody",
+            "can_remove_subscribers_group": "group role:administrators",
+            "can_resolve_topics_group": "group role:nobody",
+            "can_send_message_group": "group role:nobody",
+            "can_subscribe_group": {
+              "direct_members": [
+                "person Noam"
+              ],
+              "direct_subgroups": []
+            },
+            "creator_id": "person Mei",
+            "date_created": "time",
+            "default_push_notifications": true,
+            "description": "Where to eat",
+            "first_message_id": null,
+            "folder_id": null,
+            "history_public_to_subscribers": true,
+            "invite_only": false,
+            "is_announcement_only": false,
+            "is_archived": false,
+            "is_default": true,
+            "is_recently_active": true,
+            "is_web_public": false,
+            "message_retention_days": null,
+            "name": "LUNCH",
+            "rendered_description": "<p>Where to eat</p>",
+            "stream_id": "channel Lunch",
+            "stream_post_policy": 1,
+            "stream_weekly_traffic": null,
+            "subscriber_count": 1,
+            "topics_policy": "disable_empty_topic"
+          },
+          {
+            "can_add_subscribers_group": "group role:nobody",
+            "can_administer_channel_group": {
+              "direct_members": [
+                "person Ada"
+              ],
+              "direct_subgroups": []
+            },
+            "can_create_topic_group": "group role:everyone",
+            "can_delete_any_message_group": "group role:nobody",
+            "can_delete_own_message_group": "group role:nobody",
+            "can_move_messages_out_of_channel_group": "group role:nobody",
+            "can_move_messages_within_channel_group": "group role:nobody",
+            "can_remove_subscribers_group": "group role:administrators",
+            "can_resolve_topics_group": "group role:nobody",
+            "can_send_message_group": "group role:everyone",
+            "can_subscribe_group": "group role:nobody",
+            "creator_id": "person Ada",
+            "date_created": "time",
+            "default_push_notifications": false,
+            "description": "",
+            "first_message_id": null,
+            "folder_id": null,
+            "history_public_to_subscribers": true,
+            "invite_only": false,
+            "is_announcement_only": false,
+            "is_archived": false,
+            "is_default": false,
+            "is_recently_active": true,
+            "is_web_public": false,
+            "message_retention_days": null,
+            "name": "Other",
+            "rendered_description": "",
+            "stream_id": "channel Other",
+            "stream_post_policy": 1,
+            "stream_weekly_traffic": null,
+            "subscriber_count": 0,
+            "topics_policy": "inherit"
+          },
+          {
+            "can_add_subscribers_group": "group role:nobody",
+            "can_administer_channel_group": "group role:nobody",
+            "can_create_topic_group": "group role:everyone",
+            "can_delete_any_message_group": "group role:nobody",
+            "can_delete_own_message_group": "group role:nobody",
+            "can_move_messages_out_of_channel_group": "group role:nobody",
+            "can_move_messages_within_channel_group": "group role:nobody",
+            "can_remove_subscribers_group": "group role:administrators",
+            "can_resolve_topics_group": "group role:nobody",
+            "can_send_message_group": "group role:everyone",
+            "can_subscribe_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": "time",
+            "default_push_notifications": false,
+            "description": "For everyone",
+            "first_message_id": null,
+            "folder_id": null,
+            "history_public_to_subscribers": true,
+            "invite_only": false,
+            "is_announcement_only": false,
+            "is_archived": false,
+            "is_default": true,
+            "is_recently_active": true,
+            "is_web_public": false,
+            "message_retention_days": null,
+            "name": "general",
+            "rendered_description": "<p>For everyone</p>",
+            "stream_id": "channel general",
+            "stream_post_policy": 1,
+            "stream_weekly_traffic": null,
+            "subscriber_count": 5,
+            "topics_policy": "inherit"
+          }
+        ]
+      }
+    }
+  ]
+}

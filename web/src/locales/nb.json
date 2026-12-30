@@ -132,7 +132,7 @@
   "invitations.never": "Ingen tidsgrense",
   "invitations.newLink": "Det opprettes en ny lenke. Lenken som ble sendt tidligere, slutter å virke.",
   "invitations.noEmail": "Denne serveren kan ikke sende e-post. Når du har lagret, kan du hente lenken til hver person fra listen og dele den selv.",
-  "invitations.noLink": "Du kan ikke legge til personer i alle gruppene i denne invitasjonen, så du kan ikke hente lenken.",
+  "invitations.noLink": "Du kan ikke legge til personer i alle gruppene og kanalene i denne invitasjonen, så du kan ikke hente lenken.",
   "invitations.recent": "Disse adressene fikk en invitasjon i løpet av de siste 5 minuttene: {addresses}. Prøv igjen senere.",
   "invitations.refused": "Dette gikk ikke. Invitasjonen eller rettighetene dine kan ha blitt endret. Last inn siden på nytt, og prøv igjen.",
   "invitations.revoke": "Trekk tilbake",

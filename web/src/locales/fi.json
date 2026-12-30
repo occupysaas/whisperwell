@@ -132,7 +132,7 @@
   "invitations.never": "Ei aikarajaa",
   "invitations.newLink": "Tämä luo uuden linkin. Aiemmin lähetetty linkki lakkaa toimimasta.",
   "invitations.noEmail": "Tämä palvelin ei voi lähettää sähköpostia. Kun olet tallentanut, hae kunkin henkilön linkki luettelosta ja jaa se itse.",
-  "invitations.noLink": "Et voi lisätä henkilöitä kaikkiin tämän kutsun ryhmiin, joten et voi hakea sen linkkiä.",
+  "invitations.noLink": "Et voi lisätä henkilöitä kaikkiin tämän kutsun ryhmiin ja kanaviin, joten et voi hakea sen linkkiä.",
   "invitations.recent": "Nämä osoitteet saivat kutsun viimeisten 5 minuutin aikana: {addresses}. Yritä myöhemmin uudelleen.",
   "invitations.refused": "Tämä ei onnistunut. Kutsu tai oikeutesi ovat ehkä muuttuneet. Lataa sivu uudelleen ja yritä sitten uudelleen.",
   "invitations.revoke": "Peruuta kutsu",

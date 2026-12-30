@@ -132,7 +132,7 @@
   "invitations.never": "기간 제한 없음",
   "invitations.newLink": "새 링크가 만들어집니다. 이전에 보낸 링크는 더 이상 작동하지 않습니다.",
   "invitations.noEmail": "이 서버는 이메일을 보낼 수 없습니다. 저장한 후 목록에서 각 사용자의 링크를 받아 직접 전달하세요.",
-  "invitations.noLink": "이 초대의 모든 그룹에 사용자를 추가할 수는 없으므로 링크를 받을 수 없습니다.",
+  "invitations.noLink": "이 초대의 모든 그룹과 채널에 사용자를 추가할 수는 없으므로 링크를 받을 수 없습니다.",
   "invitations.recent": "다음 주소는 최근 5분 이내에 초대를 받았습니다: {addresses}. 나중에 다시 시도하세요.",
   "invitations.refused": "작업을 완료하지 못했습니다. 초대 또는 내 권한이 변경되었을 수 있습니다. 페이지를 새로 고친 후 다시 시도하세요.",
   "invitations.revoke": "초대 취소",

@@ -132,7 +132,7 @@
   "invitations.never": "Nincs időkorlát",
   "invitations.newLink": "Új hivatkozás jön létre. A korábban elküldött hivatkozás nem működik tovább.",
   "invitations.noEmail": "Ez a szerver nem tud e-mailt küldeni. Mentés után kérje le a listából mindenkinek a hivatkozását, és ossza meg saját maga.",
-  "invitations.noLink": "Nem adhat hozzá felhasználókat a meghívó összes csoportjához, ezért nem kérheti le a hivatkozását.",
+  "invitations.noLink": "Nem adhat hozzá felhasználókat a meghívó összes csoportjához és csatornájához, ezért nem kérheti le a hivatkozását.",
   "invitations.recent": "Ezek a címek az elmúlt 5 percben kaptak meghívót: {addresses}. Próbálja újra később.",
   "invitations.refused": "Ez nem sikerült. Lehet, hogy a meghívó vagy az Ön jogosultságai megváltoztak. Töltse be újra az oldalt, majd próbálja újra.",
   "invitations.revoke": "Visszavonás",

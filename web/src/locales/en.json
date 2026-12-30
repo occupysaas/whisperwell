@@ -132,7 +132,7 @@
   "invitations.never": "No time limit",
   "invitations.newLink": "This creates a new link. The link that was sent before stops working.",
   "invitations.noEmail": "This server can’t send email. After you save, get each person’s link from the list and share it yourself.",
-  "invitations.noLink": "You can’t add people to every group of this invitation, so you can’t get its link.",
+  "invitations.noLink": "You can’t add people to every group and channel of this invitation, so you can’t get its link.",
   "invitations.recent": "These addresses got an invitation in the last 5 minutes: {addresses}. Try again later.",
   "invitations.refused": "This didn’t work. The invitation or your rights may have changed. Reload the page, then try again.",
   "invitations.revoke": "Revoke",

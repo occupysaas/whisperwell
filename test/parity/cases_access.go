@@ -27,7 +27,7 @@ var accessCases = []Case{
 	},
 	{
 		Area: "access", Name: "keys", Shows: "Requests without a key, and with one that doesn't work",
-		From: []string{"test_decorators.py: ValidateApiKeyTest", "test_decorators.py: TestValidateApiKey", "test_decorators.py: RestAPITest"},
+		From: []string{"test_decorators.py: TestValidateApiKey", "test_decorators.py: RestAPITest"},
 		Run: func(r *Run) {
 			for _, who := range []Who{
 				Anyone, WrongKey("Mei"), MalformedKey("Mei"), ShortKey("Mei"), OthersKey("Mei", "Noam"), Key("Dora"),

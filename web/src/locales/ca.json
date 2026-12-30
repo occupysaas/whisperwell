@@ -132,7 +132,7 @@
   "invitations.never": "Sense límit de temps",
   "invitations.newLink": "Es crearà un enllaç nou. L’enllaç enviat abans deixarà de funcionar.",
   "invitations.noEmail": "Aquest servidor no pot enviar correu electrònic. Després de desar, obteniu l’enllaç de cada persona a la llista i compartiu-lo directament.",
-  "invitations.noLink": "No podeu afegir persones a tots els grups d’aquesta invitació, de manera que no en podeu obtenir l’enllaç.",
+  "invitations.noLink": "No podeu afegir persones a tots els grups i canals d’aquesta invitació, de manera que no en podeu obtenir l’enllaç.",
   "invitations.recent": "Aquestes adreces han rebut una invitació en els darrers 5 minuts: {addresses}. Torneu-ho a provar més tard.",
   "invitations.refused": "No ha funcionat. És possible que la invitació o els vostres drets hagin canviat. Torneu a carregar la pàgina i proveu-ho de nou.",
   "invitations.revoke": "Revoca",

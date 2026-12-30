@@ -132,7 +132,7 @@
   "invitations.never": "Sem limite de tempo",
   "invitations.newLink": "Isso cria um novo link. O link enviado antes deixa de funcionar.",
   "invitations.noEmail": "Este servidor não pode enviar e-mails. Depois de salvar, obtenha o link de cada pessoa na lista e compartilhe-o por conta própria.",
-  "invitations.noLink": "Você não pode adicionar pessoas a todos os grupos deste convite, por isso não pode obter o link dele.",
+  "invitations.noLink": "Você não pode adicionar pessoas a todos os grupos e canais deste convite, por isso não pode obter o link dele.",
   "invitations.recent": "Estes endereços receberam um convite nos últimos 5 minutos: {addresses}. Tente novamente mais tarde.",
   "invitations.refused": "Não funcionou. O convite ou seus direitos podem ter mudado. Recarregue a página e tente novamente.",
   "invitations.revoke": "Revogar",

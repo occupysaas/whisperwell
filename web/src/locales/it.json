@@ -132,7 +132,7 @@
   "invitations.never": "Nessun limite di tempo",
   "invitations.newLink": "Verrà creato un nuovo link. Il link inviato in precedenza smetterà di funzionare.",
   "invitations.noEmail": "Questo server non può inviare email. Dopo il salvataggio, ottenere il link di ogni persona dall’elenco e condividerlo personalmente.",
-  "invitations.noLink": "Non è possibile ottenere il link, perché lei non può aggiungere persone a tutti i gruppi di questo invito.",
+  "invitations.noLink": "Non è possibile ottenere il link, perché lei non può aggiungere persone a tutti i gruppi e i canali di questo invito.",
   "invitations.recent": "Questi indirizzi hanno ricevuto un invito negli ultimi 5 minuti: {addresses}. Riprovare più tardi.",
   "invitations.refused": "Operazione non riuscita. L’invito o le autorizzazioni dell’utente potrebbero essere cambiati. Ricaricare la pagina e riprovare.",
   "invitations.revoke": "Revoca",
