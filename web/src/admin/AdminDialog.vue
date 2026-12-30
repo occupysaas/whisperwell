@@ -1,0 +1,34 @@
+<script setup lang="ts">
+import { computed, reactive, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useRoute, useRouter } from 'vue-router'
+import { adminTabs } from '../router'
+import AppDialog from '../ui/AppDialog.vue'
+import TabPanel from '../ui/TabPanel.vue'
+import EmailSettings from './EmailSettings.vue'
+import GroupsPanel from './GroupsPanel.vue'
+import PeoplePanel from './PeoplePanel.vue'
+import SignInSettings from './SignInSettings.vue'
+
+const emit = defineEmits<{ close: [] }>()
+const { t } = useI18n()
+const route = useRoute()
+const router = useRouter()
+const names = { people: 'people.title', groups: 'groups.title', 'sign-in': 'signIn.settings', email: 'email.title' }
+const panels = { people: PeoplePanel, groups: GroupsPanel, 'sign-in': SignInSettings, email: EmailSettings }
+const tabs = computed(() => adminTabs.map((key) => ({ key, label: t(names[key]) })))
+// The open tab is in the address. The dialog empties it when it closes.
+const tab = computed({
+  get: () => String(route.params.tab || adminTabs[0]),
+  set: (key) => { if (key) void router.replace('/administration/' + key) },
+})
+// A tab loads when it is first opened, and keeps what it has.
+const seen = reactive(new Set<string>())
+watch(tab, (key) => seen.add(key), { immediate: true })
+</script>
+
+<template>
+  <AppDialog v-model:tab="tab" :open="true" large :title="t('admin.title')" :tabs="tabs" @update:open="emit('close')">
+    <TabPanel v-for="key in adminTabs" :key="key" :tab="key"><component :is="panels[key]" v-if="seen.has(key)" /></TabPanel>
+  </AppDialog>
+</template>

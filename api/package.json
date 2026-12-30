@@ -1,0 +1,17 @@
+{
+  "name": "whisperwell-api-tools",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "scripts": {
+    "generate:ts": "openapi-typescript openapi.json -o ../web/src/api/schema.d.ts",
+    "generate": "npm run generate:ts && cd .. && go generate ./internal/api"
+  },
+  "devDependencies": {
+    "openapi-typescript": "7.13.0",
+    "typescript": "npm:typescript-native-bridge@6.0.3-tsgo.7.1.2.bridge.3"
+  },
+  "overrides": {
+    "typescript": "$typescript"
+  }
+}

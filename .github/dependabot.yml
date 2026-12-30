@@ -1,0 +1,46 @@
+# Updates come as pull requests each month, together for each kind of package.
+# Releases younger than 7 days wait, because a stolen package is usually noticed by
+# then. Security updates don't wait for any of this.
+version: 2
+updates:
+  - package-ecosystem: gomod
+    directory: /
+    schedule: {interval: monthly}
+    cooldown: {default-days: 7}
+    groups:
+      go: {update-types: [minor, patch]}
+
+  - package-ecosystem: npm
+    directory: /web
+    schedule: {interval: monthly}
+    cooldown: {default-days: 7}
+    groups:
+      npm: {update-types: [minor, patch]}
+  # openapi-typescript 7, which writes the types here, needs functions that TypeScript 7
+  # no longer has. typescript-native-bridge adds them, so TypeScript itself can't replace it.
+  - package-ecosystem: npm
+    directory: /api
+    schedule: {interval: monthly}
+    cooldown: {default-days: 7}
+    groups:
+      npm: {update-types: [minor, patch]}
+    ignore:
+      - {dependency-name: typescript, update-types: ['version-update:semver-major']}
+
+  # Pinned to commits, which never change by themselves.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: {interval: monthly}
+    cooldown: {default-days: 7}
+    groups:
+      actions: {update-types: [minor, patch]}
+
+  # The images that build and run Whisperwell, and its database.
+  - package-ecosystem: docker
+    directory: /
+    schedule: {interval: weekly}
+    cooldown: {default-days: 7}
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule: {interval: weekly}
+    cooldown: {default-days: 7}

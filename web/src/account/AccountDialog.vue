@@ -1,0 +1,52 @@
+<script setup lang="ts">
+import { computed, onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useRoute, useRouter } from 'vue-router'
+import { api } from '../api/client'
+import { useSessionStore } from '../stores/session'
+import AppDialog from '../ui/AppDialog.vue'
+import TabPanel from '../ui/TabPanel.vue'
+import ApiTokens from './ApiTokens.vue'
+import ChangePassword from './ChangePassword.vue'
+import OidcLinks from './OidcLinks.vue'
+
+const emit = defineEmits<{ close: [] }>()
+const { t } = useI18n()
+const session = useSessionStore()
+const route = useRoute()
+const router = useRouter()
+const tab = ref('')
+const tabs = computed(() => [{ key: 'signIn', label: t('signIn.title') }, { key: 'tokens', label: t('tokens.title') }])
+const linkProblem = ref('')
+const passwords = ref<boolean>()
+onMounted(async () => {
+  // Linking a provider that didn't work ends here.
+  const { error, ...query } = route.query
+  if (error !== undefined) {
+    linkProblem.value = error === 'oidc-taken' ? 'oidc.taken' : 'oidc.linkFailed'
+    void router.replace({ query, hash: route.hash })
+  }
+  try {
+    passwords.value = (await api.GET('/whisperwell/1/oidc')).data?.passwords ?? true
+  } catch {
+    passwords.value = true
+  }
+})
+</script>
+
+<template>
+  <AppDialog v-model:tab="tab" :open="true" large :title="t('account.title')" :tabs="tabs" @update:open="emit('close')">
+    <TabPanel tab="signIn">
+      <div role="alert"><p v-if="linkProblem" class="mb-4 font-bold text-accent">{{ t(linkProblem) }}</p></div>
+      <div class="grid max-w-3xl gap-8">
+        <div v-if="session.user" class="min-w-0 wrap-anywhere">
+          <p class="text-lg font-bold"><bdi>{{ session.user.displayName }}</bdi></p>
+          <p class="text-muted"><bdi>{{ session.user.emailAddress }}</bdi></p>
+        </div>
+        <OidcLinks :passwords />
+        <ChangePassword v-if="passwords" />
+      </div>
+    </TabPanel>
+    <TabPanel tab="tokens"><ApiTokens class="max-w-3xl" /></TabPanel>
+  </AppDialog>
+</template>

@@ -1,0 +1,98 @@
+import { defineStore } from 'pinia'
+import { ref, watch } from 'vue'
+import { api, type Schemas } from '../api/client'
+import { useLocaleStore } from './locale'
+
+const PATH = '/whisperwell/1/session'
+
+// Failed provider sign-ins return with just the error code.
+const returnKey = 'whisperwell.oidcReturn'
+export function rememberOidcReturn(path: string) {
+  try {
+    sessionStorage.setItem(returnKey, path)
+  } catch {
+    // A successful sign-in still returns to the requested page.
+  }
+}
+
+export function takeOidcReturn() {
+  try {
+    const path = sessionStorage.getItem(returnKey)
+    sessionStorage.removeItem(returnKey)
+    return path
+  } catch {
+    return null // storage can be blocked
+  }
+}
+
+/** Who is signed in. The router loads it before the first page. */
+export const useSessionStore = defineStore('session', () => {
+  const status = ref<'unknown' | 'signedOut' | 'signedIn' | 'failed'>('unknown')
+  const user = ref<Schemas['User']>()
+  /** Only decides what to show. The server checks every request itself. */
+  const administrator = ref(false)
+  /** Whether this server can send email. */
+  const email = ref(false)
+  const locale = useLocaleStore()
+
+  function set(session: Schemas['Session']) {
+    status.value = session.signedIn ? 'signedIn' : 'signedOut'
+    if (session.signedIn) takeOidcReturn()
+    user.value = session.user
+    administrator.value = session.administrator
+    email.value = !!session.email
+    if (session.language === '') void saveLanguage()
+  }
+
+  // Emails use the language that someone chose last, or else the first browser's.
+  async function saveLanguage() {
+    if (status.value !== 'signedIn') return
+    try {
+      await api.PUT('/whisperwell/1/language', { body: locale.locale })
+    } catch {
+      // The next visit tries again if none is saved.
+    }
+  }
+  watch(() => locale.locale, saveLanguage)
+
+  // The session can end while a page is open. Any refused request shows that.
+  api.use({
+    onResponse({ response, schemaPath }) {
+      if (response.status === 401 && schemaPath !== PATH) set({ signedIn: false, administrator: false })
+    },
+  })
+
+  async function load() {
+    try {
+      const { data } = await api.GET(PATH)
+      if (data) set(data)
+      else status.value = 'failed'
+    } catch {
+      status.value = 'failed'
+    }
+  }
+
+  async function signIn(email: string, password: string): Promise<'done' | 'wrong' | 'limited' | 'failed'> {
+    try {
+      const { data, response } = await api.POST(PATH, { body: { email, password } })
+      if (data) set(data)
+      return data ? 'done' : response.status === 401 ? 'wrong' : response.status === 429 ? 'limited' : 'failed'
+    } catch {
+      return 'failed'
+    }
+  }
+
+  /** Says whether it worked, so nobody walks away from an open session. With `url`,
+   * the browser should go there to sign out at the provider too. */
+  async function signOut(): Promise<{ done: boolean; url?: string }> {
+    try {
+      const { data, response } = await api.DELETE(PATH)
+      if (response.ok) set({ signedIn: false, administrator: false })
+      return { done: response.ok, url: data?.url }
+    } catch {
+      return { done: false }
+    }
+  }
+
+  return { status, user, administrator, email, load, signIn, signOut }
+})
