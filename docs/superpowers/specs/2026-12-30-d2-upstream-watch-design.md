@@ -19,12 +19,14 @@ it worked. So each fix has to be looked at quickly, by someone who then writes d
 
 - `.github/workflows/upstream.yml` runs each day and by hand. It asks GitHub for `zulip/zulip`'s
   published advisories and its releases, through the public API.
-- **A notice is new** if neither `docs/upstream.md` nor an issue names it. For each, the workflow opens an
+- **A notice is new** if `docs/upstream.md` doesn't name it, and no issue does that this workflow opened with its label. An issue
+  that someone else wrote doesn't count, or anyone could silence a notice. The 55 from before our pin are in a list that the program reads. For each, the workflow opens an
   issue with the label `upstream-security`: the identifier, the severity, the versions with the fix, and the
   link. It doesn't copy the title or the text, which others wrote. Its token can write issues and nothing else.
-- **A release** newer than the last one in the table gets an issue too, because a fix can come without an advisory. It
+- **Every release** after 13.5 that the table doesn't name gets an issue too, whatever the order in which rows were added, because a fix can come without an advisory. It
   closes with a row in the table, "no security fix" included.
-- If the workflow can't read the list, or finds fewer advisories than before, it fails. GitHub then sends an email to the maintainer.
+- If the workflow can't read the list, or finds fewer advisories than before, it fails. GitHub tells whoever last changed the schedule, if their
+  own settings ask for that, so it isn't certain that anyone hears of it.
   GitHub also stops timed workflows in a repository where nothing happened for 60 days. The release checklist (L1) therefore asks
   whether the last run is less than two days old.
 
@@ -57,12 +59,13 @@ says which. D2 adds that to the steps in `docs/paths/README.md`, with a list of 
 U1's design is the first: seven of them are about invitations, bots' roles, deactivation and who sees whom.
 
 One was checked while writing this: [GHSA-gfjf-c5f3-846x](https://github.com/zulip/zulip/security/advisories/GHSA-gfjf-c5f3-846x), where Zulip took an email address as verified when the provider
-said so with the text `"false"`. We only take the value `true`, and `TestOIDC` in `internal/server/oidc_test.go` has the text form.
+said so with the text `"false"`. We only take the value `true`, so we don't have the mistake. `TestOIDC` has the
+text `"true"` but not `"false"`. D2 adds it.
 
 ## Tests
 
 The comparison is a small Go program, `scripts/upstream`, with saved answers of GitHub's API as examples: nothing new, one new, one that
-was withdrawn, a release, an empty answer, several pages. The workflow runs it with `-dry-run` in pull requests that change it.
+was withdrawn, a release, an empty answer, several pages. In pull requests a separate job runs these tests. It can only read. Only the job on `main` may write issues.
 
 ## Decisions for the maintainer
 
