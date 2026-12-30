@@ -93,3 +93,17 @@ answers differently on purpose. Each roadmap item adds its own differences.
 place where an answer may differ.
 
 B1 decides whether a session may read or replace the API key of a bot.
+
+## M3 formatter
+
+Nothing uses the formatter yet. It gives the HTML of Zulip's own
+[fixture](../../internal/markup/fixture_test.go) and of 2,021 more
+[texts](../../internal/markup/testdata/zulip.json) that a real Zulip formatted, but for this:
+
+- Formulas show their source until a later part of M3.
+- Pictures, sound and videos stay links, and `:zulip:` stays text. M8 brings previews.
+- Which part of highlighted code gets which color can differ. The highlighter is another one.
+- Zulip can put the end of a quoted block into a paragraph, with an empty line after it.
+  Browsers have to repair that. Here the paragraph isn't there.
+- A message with more than 32 levels of quotes or lists, or with thousands of cells or
+  emoji, is refused.
