@@ -260,10 +260,17 @@ func flags(ctx context.Context, tx pgx.Tx, person int64, ids []int64) (map[int64
 		slices.SortFunc(some, func(a, b string) int {
 			return cmp.Compare(slices.Index(allFlags, a), slices.Index(allFlags, b))
 		})
-		all[id] = append([]string{}, some...) // programs need the list, even if it's empty
+		all[id] = wireFlags(append([]string{}, some...)) // programs need the list, even if it's empty
 		return nil
 	})
 	return all, err
+}
+
+func wireFlags(flags []string) []string {
+	if slices.Contains(flags, "stream_wildcard_mentioned") || slices.Contains(flags, "topic_wildcard_mentioned") {
+		return append(flags, "wildcard_mentioned")
+	}
+	return flags
 }
 
 // mostUnread is how many unread messages a program gets when it registers.

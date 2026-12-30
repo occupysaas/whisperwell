@@ -100,7 +100,7 @@ func TestFileAccess(t *testing.T) {
 	}
 	s.anonymous().want(401, "GET", "/json"+fileURL, "")
 
-	msg := ada.say(secret, "notes", "see "+fileURL)
+	msg := ada.say(secret, "notes", "see "+linkTo(fileURL))
 	meiURL := tempURL(t, mei, fileURL)
 	leftURL := tempURL(t, left, fileURL)
 	goneURL := tempURL(t, gone, fileURL)
@@ -143,10 +143,10 @@ func TestFileAccess(t *testing.T) {
 	}
 
 	// Pasting an address does not give it away. The sender isn't told it exists.
-	outsider.say(open, "copied", "see "+fileURL)
+	outsider.say(open, "copied", "see "+linkTo(fileURL))
 	third.missing(fileURL)
 	outsider.missing(fileURL)
-	mei.say(shared, "copied", "see "+fileURL)
+	mei.say(shared, "copied", "see "+linkTo(fileURL))
 	third.sees(fileURL, body)
 	tempURL(t, third, fileURL)
 	outsider.missing(fileURL)
@@ -161,23 +161,23 @@ func TestFileAccess(t *testing.T) {
 	left.missing(fileURL)
 	guest.sees(fileURL, body)
 
-	if n := s.ties(ada.say(secret, "twice", fileURL+" "+fileURL), fileURL); n != 1 {
+	if n := s.ties(ada.say(secret, "twice", linkTo(fileURL)+" "+linkTo(fileURL)), fileURL); n != 1 {
 		t.Fatalf("one file twice is %d links", n)
 	}
 	// Until M3 the formatter doesn't say which links are real, so one in code counts.
-	if n := s.ties(ada.say(secret, "code", "```\n"+fileURL+"\n```"), fileURL); n != 1 {
+	if n := s.ties(ada.say(secret, "code", "```\n"+fileURL+"\n```"), fileURL); n != 0 {
 		t.Fatalf("a link in code is %d links", n)
 	}
-	if n := s.ties(ada.say(secret, "period", fileURL+"."), fileURL); n != 1 {
+	if n := s.ties(ada.say(secret, "period", linkTo(fileURL)+"."), fileURL); n != 1 {
 		t.Fatalf("a file at the end of a sentence linked the file %d times", n)
 	}
-	if n := s.ties(ada.say(secret, "query", fileURL+"?x=1"), fileURL); n != 1 {
+	if n := s.ties(ada.say(secret, "query", linkTo(fileURL+"?x=1")), fileURL); n != 1 {
 		t.Fatalf("a query linked the file %d times", n)
 	}
-	if n := s.ties(ada.say(secret, "part", fileURL+"#part"), fileURL); n != 1 {
+	if n := s.ties(ada.say(secret, "part", linkTo(fileURL+"#part")), fileURL); n != 1 {
 		t.Fatalf("a fragment linked the file %d times", n)
 	}
-	if n := s.ties(ada.say(secret, "absolute", s.url+fileURL), fileURL); n != 1 {
+	if n := s.ties(ada.say(secret, "absolute", linkTo(s.url+fileURL)), fileURL); n != 1 {
 		t.Fatalf("the site's own address linked the file %d times", n)
 	}
 	if n := s.ties(ada.say(secret, "not", "not"+s.url+fileURL), fileURL); n != 0 {
@@ -192,10 +192,10 @@ func TestFileAccess(t *testing.T) {
 	}
 	parts := strings.Split(fileURL, "/")
 	parts[3] = strings.ToUpper(parts[3])
-	if n := s.ties(ada.say(secret, "hex", strings.Join(parts, "/")), fileURL); n != 1 {
+	if n := s.ties(ada.say(secret, "hex", linkTo(strings.Join(parts, "/"))), fileURL); n != 1 {
 		t.Fatalf("the hex directory in capitals linked the file %d times", n)
 	}
-	if n := s.ties(ada.tell(s.mei, "file "+fileURL), fileURL); n != 1 {
+	if n := s.ties(ada.tell(s.mei, "file "+linkTo(fileURL)), fileURL); n != 1 {
 		t.Fatalf("a direct message linked the file %d times", n)
 	}
 
@@ -518,6 +518,8 @@ func TestFileUploads(t *testing.T) {
 	}
 }
 
+func linkTo(address string) string { return "[file](" + address + ")" }
+
 func TestFileNarrow(t *testing.T) {
 	t.Parallel()
 	s := newFileSite(t, nil, nil)
@@ -525,7 +527,7 @@ func TestFileNarrow(t *testing.T) {
 	channel := s.newChannel(ada, "Notes")
 	s.putIn(channel, s.ada)
 	fileURL, _ := uploaded(t, ada.postFiles(200, filePart{name: "notes.txt", kind: "text/plain", body: []byte("x")}))
-	with := ada.say(channel, "files", "see "+fileURL)
+	with := ada.say(channel, "files", "see "+linkTo(fileURL))
 	without := ada.say(channel, "files", "no file")
 	if !slices.Contains(strings.Fields(ada.find(`[["has","attachment"]]`)), with) {
 		t.Fatal("has:attachment missed the message")
@@ -569,7 +571,7 @@ func TestFileEvents(t *testing.T) {
 	if created := int64(att["create_time"].(float64)); created < time.Now().Unix()-120 || created > time.Now().Unix()+120 {
 		t.Fatalf("create_time %v", att["create_time"])
 	}
-	msg := ada.say(channel, "notes", "see "+fileURL)
+	msg := ada.say(channel, "notes", "see "+linkTo(fileURL))
 	events, last = ada.nextEvents(queue, last)
 	if len(events) != 1 || events[0].(map[string]any)["op"] != "update" {
 		t.Fatalf("claim events: %v", events)

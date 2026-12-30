@@ -427,6 +427,7 @@ func (q *queue) message(e *event) (sent, error) {
 	if q.hasRead(e.message) {
 		one.Flags = []string{"read"} // as it was sent. What changed since has its own events
 	}
+	one.Flags = append(one.Flags, e.message.mentions[q.person]...)
 	if e.queue != nil && *e.queue == q.name && e.message.sender == q.person {
 		one.Local = e.local
 	}

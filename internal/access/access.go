@@ -27,6 +27,7 @@ const (
 	DirectMessages       Permission = "direct_message_permission_group"
 	Invite               Permission = "can_invite_users_group"
 	ManageAllGroups      Permission = "can_manage_all_groups"
+	MentionMany          Permission = "can_mention_many_users_group"
 	SetDeletePolicy      Permission = "can_set_delete_message_policy_group"
 	SetTopicsPolicy      Permission = "can_set_topics_policy_group"
 	StartConversations   Permission = "direct_message_initiator_group"
@@ -47,6 +48,7 @@ var Rules = []Rule{
 	{Permission: CreatePrivateChannel},
 	{Permission: AddToChannels},
 	{Permission: AddCustomEmoji},
+	{Permission: MentionMany, Everyone: true},
 	{Permission: SetTopicsPolicy, Everyone: true},
 	{Permission: SetDeletePolicy},
 	{Permission: StartConversations, Everyone: true},

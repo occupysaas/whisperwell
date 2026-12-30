@@ -144,7 +144,7 @@ Not asked:
 
 | Case | State | From |
 |---|---|---|
-| Uploading a file, who can open it, and deleting it | differs on purpose in 4 places | `test_upload.py: FileUploadTest`, `test_attachments.py: AttachmentsTests` |
+| Uploading a file, who can open it, and deleting it | differs on purpose in 3 places | `test_upload.py: FileUploadTest`, `test_attachments.py: AttachmentsTests` |
 | The owner hears when a file is uploaded and deleted | same | `test_attachments.py: AttachmentsTests` |
 
 Not asked:
@@ -161,6 +161,13 @@ Not asked:
 | Filters for unread messages and stars, and lists that begin at the first unread message | same | `test_message_fetch.py: GetOldMessagesTest.test_use_first_unread_anchor_with_some_unread_messages`, `test_message_fetch.py: GetOldMessagesTest.test_use_first_unread_anchor_with_no_unread_messages` |
 | Messages from before someone joined, and who has read a message | same | `test_message_flags.py: MarkUnreadTest`, `test_read_receipts.py: TestReadReceipts` |
 | What the other programs of a person hear | differs on purpose in 2 places | `test_events.py: NormalActionsTest` |
+
+## Messages
+
+| Case | State | From |
+|---|---|---|
+| Formatting before sending, including silent mentions and code | same | `test_message_send.py: render_message_backend` |
+| Mentions in history, events and flag operations, including direct wildcards | same | `test_message_send.py: wildcard mentions`, `test_message_flags.py: mentions` |
 
 ## Events
 

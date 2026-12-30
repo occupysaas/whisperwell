@@ -1,0 +1,573 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "name": "Tea",
+        "subscribers": "[{{Ada}},{{Mei}}]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Tea",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Mei",
+      "values": {
+        "event_types": "[\"message\"]",
+        "fetch_event_types": "[]"
+      },
+      "status": 200,
+      "body": {
+        "idle_queue_timeout_secs": 600,
+        "last_event_id": "a place",
+        "msg": "",
+        "queue_id": "secret",
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Ada",
+      "values": {
+        "content": "@**Mei Tanaka**",
+        "to": "{{Tea}}",
+        "topic": "Plan",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "automatic_new_visibility_policy": 3,
+        "id": "message @**Mei Tanaka**",
+        "message_link": "[#Tea > Plan @ 💬](site/#narrow/channel/(Tea)-Tea/topic/Plan/near/(@**Mei Tanaka**))",
+        "message_url": "site/#narrow/channel/(Tea)-Tea/topic/Plan/near/(@**Mei Tanaka**)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": "Ready",
+        "to": "{{Tea}}",
+        "topic": "Plan",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "id": "message Ready",
+        "message_link": "[#Tea > Plan @ 💬](site/#narrow/channel/(Tea)-Tea/topic/Plan/near/(Ready))",
+        "message_url": "site/#narrow/channel/(Tea)-Tea/topic/Plan/near/(Ready)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Ada",
+      "values": {
+        "content": "@**topic** @**all**",
+        "to": "{{Tea}}",
+        "topic": "Plan",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "id": "message @**topic** @**all**",
+        "message_link": "[#Tea > Plan @ 💬](site/#narrow/channel/(Tea)-Tea/topic/Plan/near/(@**topic** @**all**))",
+        "message_url": "site/#narrow/channel/(Tea)-Tea/topic/Plan/near/(@**topic** @**all**)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Ada",
+      "values": {
+        "content": "@**all**",
+        "to": "[{{Mei}}]",
+        "type": "direct"
+      },
+      "status": 200,
+      "body": {
+        "id": "message @**all**",
+        "message_link": "site/#narrow/dm/(Ada),(Mei)/near/(@**all**)",
+        "message_url": "site/#narrow/dm/(Ada),(Mei)/near/(@**all**)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Ada",
+      "values": {
+        "content": "@**topic**",
+        "to": "[{{Mei}}]",
+        "type": "direct"
+      },
+      "status": 200,
+      "body": {
+        "id": "message @**topic**",
+        "message_link": "site/#narrow/dm/(Ada),(Mei)/near/(@**topic**)",
+        "message_url": "site/#narrow/dm/(Ada),(Mei)/near/(@**topic**)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "flags": [
+              "mentioned"
+            ],
+            "id": "a place",
+            "message": {
+              "avatar_url": "/user_avatars/(secret).png",
+              "client": "ZulipParity",
+              "content": "@**Mei Tanaka**",
+              "content_type": "text/x-markdown",
+              "display_recipient": "Tea",
+              "id": "message @**Mei Tanaka**",
+              "is_me_message": false,
+              "reactions": [],
+              "recipient_id": "conversation in Tea",
+              "sender_email": "user(Ada)@site-name",
+              "sender_full_name": "Ada Bello",
+              "sender_id": "person Ada",
+              "sender_realm_str": "realm",
+              "stream_id": "channel Tea",
+              "subject": "Plan",
+              "submessages": [],
+              "timestamp": "time",
+              "topic_links": [],
+              "type": "stream"
+            },
+            "type": "message"
+          },
+          {
+            "flags": [],
+            "id": "a place",
+            "message": {
+              "avatar_url": "/user_avatars/(secret).png",
+              "client": "ZulipParity",
+              "content": "Ready",
+              "content_type": "text/x-markdown",
+              "display_recipient": "Tea",
+              "id": "message Ready",
+              "is_me_message": false,
+              "reactions": [],
+              "recipient_id": "conversation in Tea",
+              "sender_email": "user(Mei)@site-name",
+              "sender_full_name": "Mei Tanaka",
+              "sender_id": "person Mei",
+              "sender_realm_str": "realm",
+              "stream_id": "channel Tea",
+              "subject": "Plan",
+              "submessages": [],
+              "timestamp": "time",
+              "topic_links": [],
+              "type": "stream"
+            },
+            "type": "message"
+          },
+          {
+            "flags": [
+              "stream_wildcard_mentioned",
+              "topic_wildcard_mentioned",
+              "wildcard_mentioned"
+            ],
+            "id": "a place",
+            "message": {
+              "avatar_url": "/user_avatars/(secret).png",
+              "client": "ZulipParity",
+              "content": "@**topic** @**all**",
+              "content_type": "text/x-markdown",
+              "display_recipient": "Tea",
+              "id": "message @**topic** @**all**",
+              "is_me_message": false,
+              "reactions": [],
+              "recipient_id": "conversation in Tea",
+              "sender_email": "user(Ada)@site-name",
+              "sender_full_name": "Ada Bello",
+              "sender_id": "person Ada",
+              "sender_realm_str": "realm",
+              "stream_id": "channel Tea",
+              "subject": "Plan",
+              "submessages": [],
+              "timestamp": "time",
+              "topic_links": [],
+              "type": "stream"
+            },
+            "type": "message"
+          },
+          {
+            "flags": [
+              "stream_wildcard_mentioned",
+              "wildcard_mentioned"
+            ],
+            "id": "a place",
+            "message": {
+              "avatar_url": "/user_avatars/(secret).png",
+              "client": "ZulipParity",
+              "content": "@**all**",
+              "content_type": "text/x-markdown",
+              "display_recipient": [
+                {
+                  "email": "user(Ada)@site-name",
+                  "full_name": "Ada Bello",
+                  "id": "person Ada",
+                  "is_mirror_dummy": false
+                },
+                {
+                  "email": "user(Mei)@site-name",
+                  "full_name": "Mei Tanaka",
+                  "id": "person Mei",
+                  "is_mirror_dummy": false
+                }
+              ],
+              "id": "message @**all**",
+              "is_me_message": false,
+              "reactions": [],
+              "recipient_id": "conversation of Ada, Mei",
+              "sender_email": "user(Ada)@site-name",
+              "sender_full_name": "Ada Bello",
+              "sender_id": "person Ada",
+              "sender_realm_str": "realm",
+              "subject": "",
+              "submessages": [],
+              "timestamp": "time",
+              "topic_links": [],
+              "type": "private"
+            },
+            "type": "message"
+          },
+          {
+            "flags": [],
+            "id": "a place",
+            "message": {
+              "avatar_url": "/user_avatars/(secret).png",
+              "client": "ZulipParity",
+              "content": "@**topic**",
+              "content_type": "text/x-markdown",
+              "display_recipient": [
+                {
+                  "email": "user(Ada)@site-name",
+                  "full_name": "Ada Bello",
+                  "id": "person Ada",
+                  "is_mirror_dummy": false
+                },
+                {
+                  "email": "user(Mei)@site-name",
+                  "full_name": "Mei Tanaka",
+                  "id": "person Mei",
+                  "is_mirror_dummy": false
+                }
+              ],
+              "id": "message @**topic**",
+              "is_me_message": false,
+              "reactions": [],
+              "recipient_id": "conversation of Ada, Mei",
+              "sender_email": "user(Ada)@site-name",
+              "sender_full_name": "Ada Bello",
+              "sender_id": "person Ada",
+              "sender_realm_str": "realm",
+              "subject": "",
+              "submessages": [],
+              "timestamp": "time",
+              "topic_links": [],
+              "type": "private"
+            },
+            "type": "message"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages/{@**Mei Tanaka**} as Mei",
+      "values": {
+        "apply_markdown": "false"
+      },
+      "status": 200,
+      "body": {
+        "message": {
+          "avatar_url": "/user_avatars/(secret).png",
+          "client": "ZulipParity",
+          "content": "@**Mei Tanaka**",
+          "content_type": "text/x-markdown",
+          "display_recipient": "Tea",
+          "flags": [
+            "mentioned"
+          ],
+          "id": "message @**Mei Tanaka**",
+          "is_me_message": false,
+          "reactions": [],
+          "recipient_id": "conversation in Tea",
+          "sender_email": "user(Ada)@site-name",
+          "sender_full_name": "Ada Bello",
+          "sender_id": "person Ada",
+          "sender_realm_str": "realm",
+          "stream_id": "channel Tea",
+          "subject": "Plan",
+          "submessages": [],
+          "timestamp": "time",
+          "topic_links": [],
+          "type": "stream"
+        },
+        "msg": "",
+        "raw_content": "@**Mei Tanaka**",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\":\"is\",\"operand\":\"mentioned\"}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p><span class=\"user-mention\" data-user-id=\"(Mei)\">@Mei Tanaka</span></p>",
+            "content_type": "text/html",
+            "display_recipient": "Tea",
+            "flags": [
+              "mentioned"
+            ],
+            "id": "message @**Mei Tanaka**",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Tea",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Tea",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p><span class=\"topic-mention\">@topic</span> <span class=\"user-mention channel-wildcard-mention\" data-user-id=\"*\">@all</span></p>",
+            "content_type": "text/html",
+            "display_recipient": "Tea",
+            "flags": [
+              "stream_wildcard_mentioned",
+              "topic_wildcard_mentioned",
+              "wildcard_mentioned"
+            ],
+            "id": "message @**topic** @**all**",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Tea",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Tea",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p><span class=\"user-mention channel-wildcard-mention\" data-user-id=\"*\">@all</span></p>",
+            "content_type": "text/html",
+            "display_recipient": [
+              {
+                "email": "user(Ada)@site-name",
+                "full_name": "Ada Bello",
+                "id": "person Ada",
+                "is_mirror_dummy": false
+              },
+              {
+                "email": "user(Mei)@site-name",
+                "full_name": "Mei Tanaka",
+                "id": "person Mei",
+                "is_mirror_dummy": false
+              }
+            ],
+            "flags": [
+              "stream_wildcard_mentioned",
+              "wildcard_mentioned"
+            ],
+            "id": "message @**all**",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation of Ada, Mei",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "subject": "",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "private"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages/flags/narrow as Mei",
+      "values": {
+        "anchor": "oldest",
+        "flag": "read",
+        "narrow": "[{\"operator\":\"is\",\"operand\":\"mentioned\"}]",
+        "num_after": "10",
+        "num_before": "0",
+        "op": "add"
+      },
+      "status": 200,
+      "body": {
+        "first_processed_id": "message @**Mei Tanaka**",
+        "found_newest": true,
+        "found_oldest": true,
+        "ignored_because_not_subscribed_channels": [],
+        "last_processed_id": "message @**all**",
+        "msg": "",
+        "processed_count": 3,
+        "result": "success",
+        "updated_count": 3
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\":\"is\",\"operand\":\"mentioned\"}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p><span class=\"user-mention\" data-user-id=\"(Mei)\">@Mei Tanaka</span></p>",
+            "content_type": "text/html",
+            "display_recipient": "Tea",
+            "flags": [
+              "read",
+              "mentioned"
+            ],
+            "id": "message @**Mei Tanaka**",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Tea",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Tea",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p><span class=\"topic-mention\">@topic</span> <span class=\"user-mention channel-wildcard-mention\" data-user-id=\"*\">@all</span></p>",
+            "content_type": "text/html",
+            "display_recipient": "Tea",
+            "flags": [
+              "read",
+              "stream_wildcard_mentioned",
+              "topic_wildcard_mentioned",
+              "wildcard_mentioned"
+            ],
+            "id": "message @**topic** @**all**",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Tea",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Tea",
+            "subject": "Plan",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p><span class=\"user-mention channel-wildcard-mention\" data-user-id=\"*\">@all</span></p>",
+            "content_type": "text/html",
+            "display_recipient": [
+              {
+                "email": "user(Ada)@site-name",
+                "full_name": "Ada Bello",
+                "id": "person Ada",
+                "is_mirror_dummy": false
+              },
+              {
+                "email": "user(Mei)@site-name",
+                "full_name": "Mei Tanaka",
+                "id": "person Mei",
+                "is_mirror_dummy": false
+              }
+            ],
+            "flags": [
+              "read",
+              "stream_wildcard_mentioned",
+              "wildcard_mentioned"
+            ],
+            "id": "message @**all**",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation of Ada, Mei",
+            "sender_email": "user(Ada)@site-name",
+            "sender_full_name": "Ada Bello",
+            "sender_id": "person Ada",
+            "sender_realm_str": "realm",
+            "subject": "",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "private"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    }
+  ]
+}

@@ -137,8 +137,8 @@ type narrow struct {
 	followed bool
 	// inChannel is whether a filter names a channel, muted or not.
 	inChannel bool
-	// starred is whether it begins at the messages with a star, which are few.
-	starred bool
+	// flags lets the query start at the sparse index for stars or mentions.
+	flags string
 	// ranges are conditions for a range r, and messages for a message m.
 	ranges, messages []string
 	// nothing is set if they may not read the channel that they ask for.
@@ -306,11 +306,16 @@ func (s *Service) narrow(ctx context.Context, tx pgx.Tx, c *zulipapi.Call, terms
 					n.unread = true
 					marked = true // it can be from before they came
 				}
-			case "starred":
-				if marked = marked || !t.negated; !t.negated {
-					n.starred = true
+			case "starred", "mentioned":
+				condition := "'starred' = ANY(f.flags)"
+				if t.text() == "mentioned" {
+					condition = hasMention
+				}
+				if !t.negated && n.flags == "" {
+					marked = true
+					n.flags = condition
 				} else {
-					n.messages = append(n.messages, "NOT EXISTS (SELECT FROM message_flags f WHERE f.user_id = $1 AND f.message_id = m.message_id AND 'starred' = ANY(f.flags))")
+					messageIs("EXISTS (SELECT FROM message_flags f WHERE f.user_id = $1 AND f.message_id = m.message_id AND " + condition + ")")
 				}
 			case "followed":
 				if t.negated {
@@ -320,7 +325,7 @@ func (s *Service) narrow(ctx context.Context, tx pgx.Tx, c *zulipapi.Call, terms
 				}
 			case "muted":
 				silent(!t.negated)
-			case "mentioned", "alerted":
+			case "alerted":
 				return nil, notYet("is:" + t.text())
 			default:
 				return nil, badNarrow("unknown 'is' operand " + t.text())
@@ -488,8 +493,8 @@ func (n *narrow) find(ctx context.Context, tx pgx.Tx, down bool, from int64, lim
 			" UNION ALL " + part("m.conversation_id = r.conversation_id") +
 			" " + strings.ReplaceAll(order, "m.message_id", "message_id") + " LIMIT " + limit
 	}
-	if n.starred {
-		rows, err := tx.Query(ctx, "WITH mine AS MATERIALIZED (SELECT * FROM "+n.from()+" r"+n.chosen()+") SELECT m.message_id FROM messages m JOIN message_flags f USING (message_id) WHERE f.user_id = $1 AND 'starred' = ANY(f.flags) AND "+
+	if n.flags != "" {
+		rows, err := tx.Query(ctx, "WITH mine AS MATERIALIZED (SELECT * FROM "+n.from()+" r"+n.chosen()+") SELECT m.message_id FROM messages m JOIN message_flags f USING (message_id) WHERE f.user_id = $1 AND "+n.flags+" AND "+
 			strings.Join(append([]string{bound}, n.conditions()...), " AND ")+n.reached()+" "+order+" LIMIT "+most, args...)
 		if err != nil {
 			return nil, err
@@ -527,8 +532,8 @@ func (n *narrow) among(ctx context.Context, tx pgx.Tx, ids []int64) ([]int64, er
 	for _, condition := range n.conditions() {
 		where += " AND " + condition
 	}
-	if n.starred {
-		where += " AND EXISTS (SELECT FROM message_flags f WHERE f.user_id = $1 AND f.message_id = m.message_id AND 'starred' = ANY(f.flags))"
+	if n.flags != "" {
+		where += " AND EXISTS (SELECT FROM message_flags f WHERE f.user_id = $1 AND f.message_id = m.message_id AND " + n.flags + ")"
 	}
 	rows, err := tx.Query(ctx, "WITH mine AS MATERIALIZED (SELECT * FROM "+n.from()+" r"+n.chosen()+") SELECT m.message_id FROM messages m WHERE "+where+n.reached()+" ORDER BY m.message_id", args...)
 	if err != nil {

@@ -47,6 +47,7 @@ patch-channel-folders
 reactivate-user
 register-queue
 remove-attachment
+render-message
 remove-default-stream
 remove-reaction
 resend-email-invite

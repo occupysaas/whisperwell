@@ -94,7 +94,7 @@ func TestClaimAndSweep(t *testing.T) {
 
 	msg := s.message("see " + publicURL(path))
 	if err := s.inTx(func(tx pgx.Tx) error {
-		return s.Claim(ctx, tx, other, msg, "see "+publicURL(path), "")
+		return s.Claim(ctx, tx, other, msg, `see <a href="`+publicURL(path)+`">it</a>`, "")
 	}); err != nil {
 		t.Fatal(err)
 	}
@@ -102,7 +102,7 @@ func TestClaimAndSweep(t *testing.T) {
 		t.Fatalf("%d links after someone else named the file", n)
 	}
 	if err := s.inTx(func(tx pgx.Tx) error {
-		return s.Claim(ctx, tx, s.user, msg, publicURL(path)+" "+publicURL(path), "")
+		return s.Claim(ctx, tx, s.user, msg, `<a href="`+publicURL(path)+`">it</a> <a href="`+publicURL(path)+`">it</a>`, "")
 	}); err != nil {
 		t.Fatal(err)
 	}
@@ -111,7 +111,7 @@ func TestClaimAndSweep(t *testing.T) {
 	}
 	events := s.n("SELECT count(*) FROM events WHERE kind = 'attachment' AND op = 'update'")
 	if err := s.inTx(func(tx pgx.Tx) error {
-		return s.Claim(ctx, tx, s.user, msg, publicURL(path), "")
+		return s.Claim(ctx, tx, s.user, msg, `<a href="`+publicURL(path)+`">it</a>`, "")
 	}); err != nil {
 		t.Fatal(err)
 	}
@@ -122,7 +122,7 @@ func TestClaimAndSweep(t *testing.T) {
 	// The period belongs to the sentence.
 	stop := s.message("see " + publicURL(path) + ".")
 	if err := s.inTx(func(tx pgx.Tx) error {
-		return s.Claim(ctx, tx, s.user, stop, "see "+publicURL(path)+".", "")
+		return s.Claim(ctx, tx, s.user, stop, "see "+`<a href="`+publicURL(path)+`">it</a>.`, "")
 	}); err != nil {
 		t.Fatal(err)
 	}

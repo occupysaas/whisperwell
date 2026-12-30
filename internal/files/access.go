@@ -14,6 +14,7 @@ import (
 	"encoding/base64"
 	"errors"
 	"fmt"
+	"html"
 	"io"
 	"net/url"
 	"regexp"
@@ -324,11 +325,11 @@ func validPath(path string) bool {
 	return parts[3] != "" && parts[3] != "." && parts[3] != ".."
 }
 
-// Claim ties files named in content to the message, when the sender may open
+// Claim ties files that page, the HTML of the message, links to, to the message, when the sender may open
 // them now. An address that isn't theirs stays text, and this doesn't say whether
 // the file exists. It runs inside the transaction that sends the message.
-func (s *Service) Claim(ctx context.Context, tx pgx.Tx, sender, message int64, content, origin string) error {
-	paths := linksIn(content, origin)
+func (s *Service) Claim(ctx context.Context, tx pgx.Tx, sender, message int64, page, origin string) error {
+	paths := linksIn(hrefs(page), origin)
 	if len(paths) == 0 {
 		return nil
 	}
@@ -358,9 +359,20 @@ func (s *Service) Claim(ctx context.Context, tx pgx.Tx, sender, message int64, c
 	return nil
 }
 
+var href = regexp.MustCompile(`href="([^"]*)"`)
+
+// hrefs lists the addresses that page links to, one on each line.
+func hrefs(page string) string {
+	var b strings.Builder
+	for _, m := range href.FindAllStringSubmatch(page, -1) {
+		b.WriteString(html.UnescapeString(m[1]))
+		b.WriteByte('\n')
+	}
+	return b.String()
+}
+
 // linksIn returns the paths of this site's files in content, each once. origin
-// has no final slash. A link inside code is included until M3's formatter says
-// which links are real.
+// has no final slash.
 func linksIn(content, origin string) []string {
 	const marker = "/user_uploads/"
 	var found []string

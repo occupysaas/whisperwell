@@ -91,6 +91,5 @@
   {"case": "topics/events", "request": "any", "at": "body.events[].muted_topics", "zulip": [], "ours": [["Tea", "", "time"]], "why": "We read this old list when we send it, so it can already have what a later event brings"},
   {"case": "files/upload-and-open", "request": "GET /user_uploads/(file)/notes.txt without signing in", "at": "status", "zulip": 302, "ours": 404, "why": "The answer must not say whether a file exists"},
   {"case": "files/upload-and-open", "request": "GET /user_uploads/(file)/notes.txt without signing in", "at": "body", "zulip": null, "ours": "a page", "why": "The same"},
-  {"case": "files/upload-and-open", "request": "GET /api/v1/user_uploads/(file)/missing.txt as Mei", "at": "body", "zulip": "a page", "ours": {"code": "BAD_REQUEST", "msg": "File not found", "result": "error"}, "why": "A program can always read the answer"},
-  {"case": "files/upload-and-open", "request": "any", "at": "body.messages[0].content", "zulip": "<p>see <a href=\"/user_uploads/(file)/notes.txt\">notes.txt</a></p>", "ours": "<p>see [notes.txt](/user_uploads/(file)/notes.txt)</p>", "why": "Messages are shown as they were written until M3"}
+  {"case": "files/upload-and-open", "request": "GET /api/v1/user_uploads/(file)/missing.txt as Mei", "at": "body", "zulip": "a page", "ours": {"code": "BAD_REQUEST", "msg": "File not found", "result": "error"}, "why": "A program can always read the answer"}
 ]
