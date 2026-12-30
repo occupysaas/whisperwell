@@ -64,7 +64,7 @@ jobs:
           WHISPERWELL_DATABASE_URL: ${{ env.WHISPERWELL_TEST_DATABASE_URL }}
         run: ./compat/zulip-python.sh
       - name: Dependency licences
-        run: go run github.com/google/go-licenses/v2@v2.0.1 check ./cmd/whisperwell --allowed_licenses=Apache-2.0,BSD-2-Clause,BSD-3-Clause,ISC,MIT
+        run: ./scripts/licences.sh
 
   web:
     runs-on: ubuntu-24.04
