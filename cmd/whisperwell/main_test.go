@@ -116,3 +116,27 @@ func TestAddUser(t *testing.T) {
 		})
 	}
 }
+
+func TestDemo(t *testing.T) {
+	t.Setenv("WHISPERWELL_DATABASE_URL", storetest.URL(t))
+	fill := func() (string, error) {
+		file := filepath.Join(t.TempDir(), "password")
+		if err := os.WriteFile(file, []byte("a long password\n"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		in, err := os.Open(file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer func() { _ = in.Close() }()
+		var out strings.Builder
+		err = fillDemo(t.Context(), in, &out)
+		return out.String(), err
+	}
+	if out, err := fill(); err != nil || !strings.Contains(out, "ada@example.com") {
+		t.Fatalf("fillDemo = %q, %v", out, err)
+	}
+	if _, err := fill(); err == nil || !strings.Contains(err.Error(), "empty database") {
+		t.Errorf("fillDemo again = %v, want a refusal", err)
+	}
+}
