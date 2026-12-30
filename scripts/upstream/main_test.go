@@ -13,8 +13,10 @@ import (
 )
 
 const (
-	answers = "| Version | 13.5, released 2026-12-11 |\nSee GHSA-5555-5555-5555.\n### Answers\n\n| Notice or release | Answer |\n|---|---|\n| 13.6 | no security fix |\n| [GHSA-2222-2222-2222](x) | doesn't apply, like GHSA-5555-5555-5555 |\n"
-	before  = "GHSA-5555-5555-5555\n- [GHSA-3333-3333-3333](x)\n- GHSA-4444-4444-4444, withdrawn\n"
+	answers = "| Version | 13.5, released 2026-12-11 |\nSee GHSA-5555-5555-5555.\n\n### Answers\n\n| Notice or release | Date | Answer | Details |\n|---|---|---|---|\n" +
+		"| 13.6 | 2027-01-02 | No security fix | |\n| v13.7 | | No security fix | |\n" +
+		"| [GHSA-2222-2222-2222](x) | | Doesn't apply | like GHSA-5555-5555-5555, which was withdrawn |\n| GHSA-6666-6666-6666 | | Withdrawn | |\n"
+	before = "GHSA-5555-5555-5555\n- [GHSA-3333-3333-3333](x): a withdrawn right\n- [GHSA-4444-4444-4444](x): files, withdrawn\n"
 
 	oldOnes  = `{"ghsa_id":"GHSA-2222-2222-2222","severity":"low"},{"ghsa_id":"GHSA-3333-3333-3333","severity":"low"}`
 	newOne   = `{"ghsa_id":"GHSA-5555-5555-5555","severity":"high","summary":"@someone <b>","vulnerabilities":[{"patched_versions":"13.7; 12.9"},{"patched_versions":"[x](http://evil.example) 13.7"}]}`
@@ -67,24 +69,25 @@ func TestLook(t *testing.T) {
 		github
 		want, problem string
 	}{
-		"nothing new":           {github: github{advisories: "[" + oldOnes + "]"}},
-		"a new notice":          {github: github{advisories: "[" + newOne + "," + oldOnes + "]"}, want: "GHSA-5555-5555-5555"},
-		"on the second page":    {github: github{advisories: "[" + oldOnes + "]|[" + newOne + "]"}, want: "GHSA-5555-5555-5555"},
-		"withdrawn":             {github: github{advisories: `[{"ghsa_id":"GHSA-5555-5555-5555","withdrawn_at":"2027-01-01T00:00:00Z"},` + oldOnes + "]"}},
-		"opened already":        {github: github{advisories: "[" + newOne + "," + oldOnes + "]", issues: `[{"title":"Zulip: GHSA-5555-5555-5555","user":{"login":"github-actions[bot]"}}]`}},
-		"opened by a stranger":  {github: github{advisories: "[" + newOne + "," + oldOnes + "]", issues: `[{"title":"Zulip: GHSA-5555-5555-5555","user":{"login":"mallory"}}]`}, want: "GHSA-5555-5555-5555"},
-		"a pull request":        {github: github{advisories: "[" + newOne + "," + oldOnes + "]", issues: `[{"title":"Zulip: GHSA-5555-5555-5555","user":{"login":"github-actions[bot]"},"pull_request":{}}]`}, want: "GHSA-5555-5555-5555"},
-		"twice in the list":     {github: github{advisories: "[" + newOne + "," + oldOnes + "]|[" + newOne + "]"}, want: "GHSA-5555-5555-5555"},
-		"an opened one is gone": {github: github{advisories: "[" + oldOnes + "]", issues: `[{"title":"Zulip: GHSA-5555-5555-5555","user":{"login":"github-actions[bot]"}}]`}, problem: "no GHSA-5555-5555-5555 any more"},
-		"a preview":             {github: github{advisories: "[" + oldOnes + "]", releases: `[{"tag_name":"14.0-rc.1","published_at":"2027-01-09T10:00:00Z"},` + answered + "," + pin + "]"}, want: "14.0-rc.1"},
-		"a new release":         {github: github{advisories: "[" + oldOnes + "]", releases: `[{"tag_name":"13.7","published_at":"2027-01-09T10:00:00Z"},` + answered + "," + pin + "]"}, want: "13.7"},
-		"an older line":         {github: github{advisories: "[" + oldOnes + "]", releases: `[` + answered + `,{"tag_name":"12.8","published_at":"2027-01-01T10:00:00Z"},` + pin + "]"}, want: "12.8"},
-		"an empty answer":       {github: github{advisories: "[]"}, problem: "no GHSA-2222-2222-2222 any more"},
-		"no list":               {github: github{advisories: "null"}, problem: "no list"},
-		"one is gone":           {github: github{advisories: `[{"ghsa_id":"GHSA-2222-2222-2222"}]`}, problem: "no GHSA-3333-3333-3333 any more"},
-		"our version is gone":   {github: github{advisories: "[" + oldOnes + "]", releases: "[]"}, problem: "no 13.5"},
-		"an odd identifier":     {github: github{advisories: `[{"ghsa_id":"GHSA-6666-6666-6666 @all"},` + newOne + "," + oldOnes + "]"}, want: "GHSA-5555-5555-5555", problem: "odd identifier"},
-		"an odd release's name": {github: github{advisories: "[" + oldOnes + "]", releases: `[{"tag_name":"13.7 @all","published_at":"2027-01-09T10:00:00Z"},` + pin + "]"}, problem: "odd name"},
+		"nothing new":             {github: github{advisories: "[" + oldOnes + "]"}},
+		"a new notice":            {github: github{advisories: "[" + newOne + "," + oldOnes + "]"}, want: "GHSA-5555-5555-5555"},
+		"on the second page":      {github: github{advisories: "[" + oldOnes + "]|[" + newOne + "]"}, want: "GHSA-5555-5555-5555"},
+		"withdrawn":               {github: github{advisories: `[{"ghsa_id":"GHSA-5555-5555-5555","withdrawn_at":"2027-01-01T00:00:00Z"},` + oldOnes + "]"}},
+		"opened already":          {github: github{advisories: "[" + newOne + "," + oldOnes + "]", issues: `[{"title":"Zulip: GHSA-5555-5555-5555","user":{"login":"github-actions[bot]"}}]`}},
+		"opened by a stranger":    {github: github{advisories: "[" + newOne + "," + oldOnes + "]", issues: `[{"title":"Zulip: GHSA-5555-5555-5555","user":{"login":"mallory"}}]`}, want: "GHSA-5555-5555-5555"},
+		"a pull request":          {github: github{advisories: "[" + newOne + "," + oldOnes + "]", issues: `[{"title":"Zulip: GHSA-5555-5555-5555","user":{"login":"github-actions[bot]"},"pull_request":{}}]`}, want: "GHSA-5555-5555-5555"},
+		"twice in the list":       {github: github{advisories: "[" + newOne + "," + oldOnes + "]|[" + newOne + "]"}, want: "GHSA-5555-5555-5555"},
+		"an opened one is gone":   {github: github{advisories: "[" + oldOnes + "]", issues: `[{"title":"Zulip: GHSA-5555-5555-5555","user":{"login":"github-actions[bot]"}}]`}, problem: "no GHSA-5555-5555-5555 any more"},
+		"a preview":               {github: github{advisories: "[" + oldOnes + "]", releases: `[{"tag_name":"14.0-rc.1","published_at":"2027-01-09T10:00:00Z"},` + answered + "," + pin + "]"}, want: "14.0-rc.1"},
+		"a new release":           {github: github{advisories: "[" + oldOnes + "]", releases: `[{"tag_name":"13.7","published_at":"2027-01-09T10:00:00Z"},` + answered + "," + pin + "]"}, want: "13.7"},
+		"an older line":           {github: github{advisories: "[" + oldOnes + "]", releases: `[` + answered + `,{"tag_name":"12.8","published_at":"2027-01-01T10:00:00Z"},` + pin + "]"}, want: "12.8"},
+		"an empty answer":         {github: github{advisories: "[]"}, problem: "no GHSA-2222-2222-2222 any more"},
+		"no list":                 {github: github{advisories: "null"}, problem: "no list"},
+		"one is gone":             {github: github{advisories: `[{"ghsa_id":"GHSA-2222-2222-2222"}]`}, problem: "no GHSA-3333-3333-3333 any more"},
+		"an answered one is gone": {github: github{advisories: `[{"ghsa_id":"GHSA-3333-3333-3333"}]`}, problem: "no GHSA-2222-2222-2222 any more"},
+		"our version is gone":     {github: github{advisories: "[" + oldOnes + "]", releases: "[]"}, problem: "no 13.5"},
+		"an odd identifier":       {github: github{advisories: `[{"ghsa_id":"GHSA-7777-7777-7777 @all"},` + newOne + "," + oldOnes + "]"}, want: "GHSA-5555-5555-5555", problem: "odd identifier"},
+		"an odd release's name":   {github: github{advisories: "[" + oldOnes + "]", releases: `[{"tag_name":"13.7 @all","published_at":"2027-01-09T10:00:00Z"},` + pin + "]"}, problem: "odd name"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()

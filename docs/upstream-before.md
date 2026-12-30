@@ -5,7 +5,7 @@ mistake can still come back when we write a part anew. **Whoever designs an item
 about its part**, and the design says which ones and what keeps us from the mistake.
 What each was about is said in our words; the links have Zulip's.
 
-`scripts/upstream` reads this list too. If Zulip withdraws one, write `withdrawn` on its line.
+`scripts/upstream` reads this list too. If Zulip withdraws one, write `, withdrawn` at the end of its line.
 Later notices are in [upstream.md](upstream.md#answers).
 
 ## Sign-in and accounts

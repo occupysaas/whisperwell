@@ -35,6 +35,7 @@ The answer is a pull request that adds a row below and closes the issue.
 | Already right | We have the part without the mistake | The test that shows it. If there is none, the pull request adds it |
 | Applies | We have the mistake | A private report as [SECURITY.md](../SECURITY.md) says, and the fix. The row comes when the fix is out |
 | No security fix | A release without one | Nothing more |
+| Withdrawn | Zulip took its notice back | Nothing more |
 
 **Never say in public that we have a mistake before its fix is out**, also not in the issue. It only names Zulip's notice.
 
@@ -46,7 +47,6 @@ for the maintainer yet.** The name of whoever does goes here before 0.1.0.
 ### Answers
 
 The first column names what a row answers; another notice that a row mentions isn't answered by it.
-If Zulip withdraws one, write `withdrawn` in its row.
 
 | Notice or release | Date | Answer | Details |
 |---|---|---|---|

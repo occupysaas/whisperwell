@@ -33,6 +33,8 @@ var (
 	advisoryID = regexp.MustCompile(`^GHSA(-[23456789cfghjmpqrvwx]{4}){3}$`)
 	version    = regexp.MustCompile(`^[0-9]+\.[0-9]+(\.[0-9]+)?(-[a-z0-9]+(\.[0-9]+)?)?$`)
 	pinned     = regexp.MustCompile(`(?m)^\| Version \| ([0-9.]+),`)
+	linked     = regexp.MustCompile(`^\[([^\]]+)\]\([^)]*\)$`)
+	listed     = regexp.MustCompile(`^- \[(GHSA-[^\]]+)\]`)
 	nextPage   = regexp.MustCompile(`<([^>]+)>; rel="next"`)
 )
 
@@ -152,7 +154,7 @@ func (w *watcher) look(ctx context.Context, answers, before string) ([]issue, er
 	// person finds out which.
 	for _, id := range slices.Compact(expected) {
 		if !there[id] && !withdrawn[id] {
-			problems = append(problems, fmt.Errorf("Zulip's list has no %s any more. If it was withdrawn, say so on its line in docs/upstream.md or docs/upstream-before.md", id))
+			problems = append(problems, fmt.Errorf("Zulip's list has no %s any more. If it was withdrawn, say so in docs/upstream.md or docs/upstream-before.md", id))
 		}
 	}
 
@@ -183,24 +185,27 @@ func (w *watcher) look(ctx context.Context, answers, before string) ([]issue, er
 
 // entries returns what has a line of its own: the first column of the table of
 // answers, and the list of the notices from before. Another notice that a line
-// mentions isn't answered by that.
+// mentions isn't answered by that. A withdrawn one has that as its answer, or at
+// the end of its line in the list.
 func entries(answers, before string) (known, withdrawn map[string]bool) {
 	known, withdrawn = map[string]bool{}, map[string]bool{}
-	note := func(text, line string) {
-		for _, one := range regexp.MustCompile(`GHSA-[a-z0-9-]+|[0-9]+\.[0-9][a-z0-9.-]*`).FindAllString(text, 1) {
-			known[one] = true
-			withdrawn[one] = strings.Contains(line, "withdrawn")
-		}
-	}
 	_, table, _ := strings.Cut(answers, "\n### Answers\n")
 	for line := range strings.Lines(table) {
-		if cells := strings.Split(line, "|"); len(cells) > 2 {
-			note(cells[1], line)
+		cells := strings.Split(line, "|")
+		if len(cells) < 5 {
+			continue
 		}
+		name := strings.TrimSpace(cells[1])
+		if link := linked.FindStringSubmatch(name); link != nil {
+			name = link[1]
+		}
+		known[name] = true
+		withdrawn[name] = strings.TrimSpace(cells[3]) == "Withdrawn"
 	}
 	for line := range strings.Lines(before) {
-		if strings.HasPrefix(line, "- ") {
-			note(line, line)
+		if name := listed.FindStringSubmatch(line); name != nil {
+			known[name[1]] = true
+			withdrawn[name[1]] = strings.HasSuffix(strings.TrimSpace(line), ", withdrawn")
 		}
 	}
 	return known, withdrawn
