@@ -17,7 +17,8 @@ type Queue struct {
 }
 
 // Queue starts to collect events of these types for a person, and always
-// messages, because the marks of Settle are messages.
+// messages, because the marks of Settle are messages. So
+// a case about leaving messages out has to register by itself, with Send.
 func (r *Run) Queue(owner string, types ...string) *Queue {
 	if !slices.Contains(types, "message") {
 		types = append(types, "message")
@@ -77,7 +78,7 @@ func (r *Run) Settle() {
 		Values: Values{"type": "direct", "to": string(list), "content": mark}}); step.Status != 200 {
 		r.fail("the mark wasn't sent: %d %v", step.Status, answer.body)
 	}
-	until := time.Now().Add(settleFor)
+	r.until = time.Now().Add(settleFor)
 	for _, q := range r.queues {
 		for arrived := false; !arrived; {
 			_, answer := r.ask(q.helper.request())
@@ -87,7 +88,7 @@ func (r *Run) Settle() {
 			if arrived {
 				break
 			}
-			if time.Now().After(until) {
+			if time.Now().After(r.until) {
 				r.fail("%s didn't get %q in %s", q.owner, mark, settleFor)
 			}
 			time.Sleep(50 * time.Millisecond)
@@ -102,13 +103,13 @@ func (q *Queue) Read() Answer {
 	mark := fmt.Sprintf("mark %d", q.run.marks)
 	// The second queue has the mark, but this one may be later. Asking again after
 	// the same event gives everything again.
-	for until, from := time.Now().Add(settleFor), q.last; ; time.Sleep(50 * time.Millisecond) {
+	for from := q.last; ; time.Sleep(50 * time.Millisecond) {
 		q.last = from
 		step, answer = q.run.ask(q.request())
 		if slices.ContainsFunc(q.take(answer), func(event any) bool { return isMark(event, mark) }) {
 			break
 		}
-		if time.Now().After(until) {
+		if time.Now().After(q.run.until) {
 			q.run.fail("the queue of %s didn't get %q in %s", q.owner, mark, settleFor)
 		}
 	}

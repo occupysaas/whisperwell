@@ -100,6 +100,7 @@ type Run struct {
 	names  *names
 	queues []*Queue
 	marks  int
+	until  time.Time // when the last mark must have arrived
 	client *http.Client
 	waits  []string
 }

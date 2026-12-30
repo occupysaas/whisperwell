@@ -39,7 +39,7 @@ func (n *names) add(kind string, id int64, name string) error {
 func (n *names) sameTime(message map[string]any) error {
 	sent, ok := message["timestamp"]
 	id := message["message_id"]
-	if id == nil {
+	if _, ok := message["sender_id"]; ok && id == nil {
 		id = message["id"]
 	}
 	name, known := n.byID[fmt.Sprint("message ", id)]

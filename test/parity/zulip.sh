@@ -47,12 +47,13 @@ start() {
 	done
 	wait
 	"$run" network create "$name" >/dev/null
-	"$run" run --detach --name "$name-database" --network "$name" --publish "127.0.0.1:$port:443" --memory 512m \
+	"$run" run --detach --name "$name-database" --network "$name" --dns 127.0.0.1 --publish "127.0.0.1:$port:443" --memory 512m \
 		--env POSTGRES_DB=zulip --env POSTGRES_USER=zulip --env "POSTGRES_PASSWORD=$password" "$database" >/dev/null
-	# Without this route only this computer can be reached, and not the internet. An
+	# Nothing answers at that DNS address. Without this route only this computer can be reached, and not the internet. An
 	# internal network can't be used, because it publishes no port.
 	"$run" run --rm --network "container:$name-database" --cap-add NET_ADMIN --user root --entrypoint ip "$redis" route del default
-	if "$run" run --rm --network "container:$name-database" --entrypoint ping "$redis" -c 1 -W 2 1.1.1.1 >/dev/null 2>&1; then
+	if "$run" run --rm --network "container:$name-database" --entrypoint ping "$redis" -c 1 -W 2 1.1.1.1 >/dev/null 2>&1 ||
+		"$run" run --rm --network "container:$name-database" --entrypoint getent "$redis" hosts zulip.com >/dev/null 2>&1; then
 		echo "The test server can reach the internet." >&2
 		exit 1
 	fi

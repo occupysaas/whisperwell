@@ -132,6 +132,13 @@ If a case finds a difference that isn't wanted, F5 fixes it.
   request that isn't marked as waiting.
 - Saving twice from the real server gives the same files.
 
+## Known limits
+
+- The tool sees whether an identifier is always the same and whether two are different. It
+  can't see that a server uses a wrong one everywhere.
+- In a case that waits for an operation, a listed difference for "any" request isn't
+  reported as gone. It is once the whole case runs.
+
 ## Not decided by F5
 
 - Which cases each area needs. Each item's own design says so.
