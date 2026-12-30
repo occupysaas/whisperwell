@@ -103,7 +103,7 @@ Everything is in the database, unless you keep files in a bucket. In the folder 
 `compose.yaml`:
 
 ```bash
-copy=whisperwell-$(date +%Y-%m-%d-%H%M%S).dump
+copy=$(mktemp "whisperwell-$(date +%Y-%m-%d)-XXXXXX")
 docker compose exec -T db pg_dump -U whisperwell -Fc whisperwell > "$copy" &&
   docker compose exec -T db pg_restore --list < "$copy" > /dev/null &&
   echo "$copy is complete"
@@ -137,7 +137,15 @@ To go back, [restore the copy](#restore-a-copy) with the old version.
 ## Restore a copy
 
 This brings a copy back beside the old server, so you can look at it before you
-switch. Use the version that the copy is from, or a newer one.
+switch. Use the version that the copy is from, or a newer one. **It has nothing that people
+wrote after the copy was made.** To move without losing anything, stop Whisperwell before you copy, and don't start the old one again.
+
+Settings that are exported in your terminal win over `.env`, and could connect the restored server to the real
+bucket or mail server. So this has to print nothing. If it prints something, use a new terminal without them:
+
+```bash
+env | grep -E '^(WHISPERWELL|COMPOSE)_'
+```
 
 1. Make a new, empty folder with the `compose.yaml` of that version, and a `.env` with
    **only** this. Without your other settings it sends no email:

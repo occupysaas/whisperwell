@@ -17,7 +17,8 @@ site=http://127.0.0.1:$WHISPERWELL_PORT
 work=$(mktemp -d)
 start=()
 if [ $# = 0 ]; then
-	export WHISPERWELL_VERSION=smoke
+	# Not the .env and compose.override.yaml of whoever works here.
+	export WHISPERWELL_VERSION=smoke COMPOSE_FILE=compose.yaml COMPOSE_ENV_FILES=/dev/null
 	start=(--build)
 else
 	mkdir "$work/install"

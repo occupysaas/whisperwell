@@ -5,10 +5,10 @@ You need Docker with Compose. This starts Whisperwell and its database. The imag
 for amd64 and arm64.
 
 ```sh
-mkdir whisperwell && cd whisperwell
-curl -fsSLO https://github.com/@REPOSITORY@/releases/download/@TAG@/compose.yaml
-echo WHISPERWELL_VERSION=@VERSION@ > .env
-docker compose up -d
+mkdir whisperwell && cd whisperwell &&
+curl -fsSLO https://github.com/@REPOSITORY@/releases/download/@TAG@/compose.yaml &&
+echo WHISPERWELL_VERSION=@VERSION@ > .env &&
+docker compose up -d &&
 docker compose run --rm whisperwell add-user -email you@example.com -name "Your name" -admin
 ```
 
