@@ -1,0 +1,249 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/user_groups/create as Mei",
+      "values": {
+        "description": "About hers",
+        "members": "[]",
+        "name": "hers"
+      },
+      "status": 200,
+      "body": {
+        "group_id": "group hers",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/create as Ada",
+      "values": {
+        "description": "About other",
+        "members": "[]",
+        "name": "other"
+      },
+      "status": 200,
+      "body": {
+        "group_id": "group other",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites as Mei",
+      "values": {
+        "invite_as": "150",
+        "invitee_emails": "v0@example.org",
+        "stream_ids": "[]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid invite_as: Value error, Not in the list of possible values",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites as Mei",
+      "values": {
+        "invite_as": "member",
+        "invitee_emails": "v1@example.org",
+        "stream_ids": "[]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "invite_as is not valid JSON",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites as Mei",
+      "values": {
+        "invitee_emails": "v2@example.org",
+        "stream_ids": "[999999999]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid channel ID 999999999. No invites were sent.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites as Mei",
+      "values": {
+        "invitee_emails": "v3@example.org",
+        "stream_ids": "x"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "stream_ids is not valid JSON",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites as Mei",
+      "values": {
+        "group_ids": "[999999999]",
+        "invitee_emails": "v4@example.org",
+        "stream_ids": "[]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid user group",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites as Mei",
+      "values": {
+        "group_ids": "[\"{role:members}\"]",
+        "invitee_emails": "v5@example.org",
+        "stream_ids": "[]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "group_ids[0] is not an integer",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites as Mei",
+      "values": {
+        "group_ids": "[\"{other}\"]",
+        "invitee_emails": "v6@example.org",
+        "stream_ids": "[]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "group_ids[0] is not an integer",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites as Mei",
+      "values": {
+        "group_ids": "[\"{hers}\"]",
+        "invitee_emails": "v7@example.org",
+        "stream_ids": "[]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "group_ids[0] is not an integer",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites as Mei",
+      "values": {
+        "invite_expires_in_minutes": "null",
+        "invitee_emails": "v8@example.org",
+        "stream_ids": "[]"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites as Mei",
+      "values": {
+        "invite_expires_in_minutes": "60",
+        "invitee_emails": "v9@example.org",
+        "stream_ids": "[]"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites as Mei",
+      "values": {
+        "invite_expires_in_minutes": "soon",
+        "invitee_emails": "v10@example.org",
+        "stream_ids": "[]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "invite_expires_in_minutes is not valid JSON",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites as Mei",
+      "values": {
+        "invitee_emails": "v11@example.org",
+        "notify_referrer_on_join": "false",
+        "stream_ids": "[]"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites as Mei",
+      "values": {
+        "invitee_emails": "v12@example.org",
+        "stream_ids": "[]",
+        "welcome_message_custom_text": "Hi"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Must be an organization administrator",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/invites as Mei",
+      "status": 200,
+      "body": {
+        "invites": [
+          {
+            "email": "v11@example.org",
+            "expiry_date": "days after the start: 10",
+            "id": "invitation v11",
+            "invited": "time",
+            "invited_as": 400,
+            "invited_by_user_id": "person Mei",
+            "is_multiuse": false,
+            "notify_referrer_on_join": false
+          },
+          {
+            "email": "v8@example.org",
+            "expiry_date": null,
+            "id": "invitation v8",
+            "invited": "time",
+            "invited_as": 400,
+            "invited_by_user_id": "person Mei",
+            "is_multiuse": false,
+            "notify_referrer_on_join": true
+          },
+          {
+            "email": "v9@example.org",
+            "expiry_date": "days after the start: 0",
+            "id": "invitation v9",
+            "invited": "time",
+            "invited_as": 400,
+            "invited_by_user_id": "person Mei",
+            "is_multiuse": false,
+            "notify_referrer_on_join": true
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    }
+  ]
+}

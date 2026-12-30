@@ -168,16 +168,17 @@ func (p *provider) attemptHash(value string) []byte {
 }
 
 // takeAttempt ends the attempt in the cookie, whichever provider it was for, and
-// returns whether it was for p. session is set if it was for adding a link.
-func (o *openID) takeAttempt(ctx context.Context, p *provider, cookie string) (mine bool, session []byte, err error) {
+// returns whether it was for p. session is set if it was for adding a link, and invitation if
+// it began on the page of one.
+func (o *openID) takeAttempt(ctx context.Context, p *provider, cookie string) (mine bool, session, invitation []byte, err error) {
 	hashes := [][]byte{}
 	for _, each := range o.providers {
 		hashes = append(hashes, each.attemptHash(cookie))
 	}
 	var hash []byte
 	err = o.accounts.DB.QueryRow(ctx, `DELETE FROM oidc_attempts WHERE cookie_hash = ANY($1) AND expires_at > now()
-		RETURNING cookie_hash, session_hash`, hashes).Scan(&hash, &session)
-	return bytes.Equal(hash, p.attemptHash(cookie)), session, err
+		RETURNING cookie_hash, session_hash, invitation_hash`, hashes).Scan(&hash, &session, &invitation)
+	return bytes.Equal(hash, p.attemptHash(cookie)), session, invitation, err
 }
 
 // callback finishes an attempt at the address of the provider with this ID.
@@ -201,7 +202,7 @@ func (o *openID) callback(w http.ResponseWriter, r *http.Request, id string) err
 		fail = linkFailure
 	}
 	ctx := oidc.ClientContext(r.Context(), providerHTTP)
-	mine, session, err := o.takeAttempt(ctx, p, cookie.Value)
+	mine, session, invitation, err := o.takeAttempt(ctx, p, cookie.Value)
 	if err == pgx.ErrNoRows || err == nil && len(parts) != 4 {
 		return fail(w, r, "expired", "unknown or expired attempt")
 	}
@@ -259,7 +260,7 @@ func (o *openID) callback(w http.ResponseWriter, r *http.Request, id string) err
 		if err := lockAdministration(ctx, tx); err != nil {
 			return 0, 0, err
 		}
-		id, err := p.linkedAccount(ctx, tx, person)
+		id, err := p.linkedAccount(ctx, tx, person, invitation)
 		if err != nil {
 			return 0, 0, err
 		}
@@ -270,7 +271,7 @@ func (o *openID) callback(w http.ResponseWriter, r *http.Request, id string) err
 	case nil:
 		http.Redirect(w, r, string(dest), http.StatusFound)
 		return nil
-	case errInactive, errNoAccount, errUnverified:
+	case errInactive, errNoAccount, errUnverified, errUseLink, errOtherAddress:
 		return fail(w, r, err.Error(), err.Error())
 	case errNotByAddress:
 		// Whoever has the address at the provider needn't learn that it has an account.
@@ -289,8 +290,9 @@ var (
 )
 
 // linkedAccount finds the account of someone who is signing in, by their link or,
-// the first time, by their verified address.
-func (p *provider) linkedAccount(ctx context.Context, tx pgx.Tx, person *identity) (int64, error) {
+// the first time, by their verified address. invitation is the secret of the one
+// whose page they came from, or nil.
+func (p *provider) linkedAccount(ctx context.Context, tx pgx.Tx, person *identity, invitation []byte) (int64, error) {
 	var id int64
 	var active bool
 	// Lock users first, as when removing a link. The lock allows changing the
@@ -327,10 +329,13 @@ func (p *provider) linkedAccount(ctx context.Context, tx pgx.Tx, person *identit
 			FROM users WHERE email_matches(email, $1) FOR NO KEY UPDATE`, person.email).Scan(&id, &active, &guarded)
 	}
 	err = find()
-	if err == pgx.ErrNoRows && trusted {
+	if err == pgx.ErrNoRows && (trusted || p.ID == mainProvider) {
 		active = true
-		if id, err = newAccount(ctx, tx, person); err == pgx.ErrNoRows {
-			err = find()
+		id, err = invitedAccount(ctx, tx, person, invitation)
+		if err == pgx.ErrNoRows && trusted {
+			if id, err = newAccount(ctx, tx, person); err == pgx.ErrNoRows {
+				err = find()
+			}
 		}
 	}
 	if err == pgx.ErrNoRows {

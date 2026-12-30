@@ -7431,15 +7431,6 @@ type InvalidMessageError struct {
 	Result any `json:"result"`
 }
 
-// Invitation defines model for Invitation.
-type Invitation struct {
-	Email string `json:"email"`
-	Name  string `json:"name"`
-
-	// Role 100 owner, 200 administrator, 300 moderator, 400 member, 600 guest. The numbers are Zulip's. 400 if it's left out. Only an owner can add an owner.
-	Role *int `json:"role,omitempty"`
-}
-
 // InvitationFailedError defines model for InvitationFailedError.
 type InvitationFailedError struct {
 	Code                any                                    `json:"code"`
@@ -7483,6 +7474,46 @@ type InviteExpirationParameter = int
 
 // InviteRoleParameter defines model for InviteRoleParameter.
 type InviteRoleParameter int
+
+// Join defines model for Join.
+type Join struct {
+	Name     string `json:"name"`
+	Password string `json:"password"`
+	Token    string `json:"token"`
+}
+
+// JoinAddress defines model for JoinAddress.
+type JoinAddress struct {
+	Email    string  `json:"email"`
+	Language *string `json:"language,omitempty"`
+	Token    string  `json:"token"`
+}
+
+// JoinAt defines model for JoinAt.
+type JoinAt struct {
+	Url string `json:"url"`
+}
+
+// JoinInvitation defines model for JoinInvitation.
+type JoinInvitation struct {
+	// Email Empty for a link for several people, until the person has confirmed theirs.
+	Email   string `json:"email"`
+	Inviter string `json:"inviter"`
+
+	// Name What the inviter called the person. It can be empty.
+	Name string `json:"name"`
+
+	// Passwords Whether people can choose a password. Otherwise they sign in through a provider.
+	Passwords bool `json:"passwords"`
+	Several   bool `json:"several"`
+}
+
+// JoinProvider defines model for JoinProvider.
+type JoinProvider struct {
+	// Provider The ID of the provider, which is empty for the main one.
+	Provider string `json:"provider"`
+	Token    string `json:"token"`
+}
 
 // JsonResponseBase defines model for JsonResponseBase.
 type JsonResponseBase struct {
@@ -11815,6 +11846,18 @@ type UpdateStatusForUserFormdataRequestBody UpdateStatusForUserFormdataBody
 // EmailPasswordLinkJSONRequestBody defines body for EmailPasswordLink for application/json ContentType.
 type EmailPasswordLinkJSONRequestBody = PasswordLink
 
+// JoinJSONRequestBody defines body for Join for application/json ContentType.
+type JoinJSONRequestBody = Join
+
+// ConfirmJoinAddressJSONRequestBody defines body for ConfirmJoinAddress for application/json ContentType.
+type ConfirmJoinAddressJSONRequestBody = JoinAddress
+
+// LookAtInvitationJSONRequestBody defines body for LookAtInvitation for application/json ContentType.
+type LookAtInvitationJSONRequestBody = PasswordLink
+
+// JoinThroughProviderJSONRequestBody defines body for JoinThroughProvider for application/json ContentType.
+type JoinThroughProviderJSONRequestBody = JoinProvider
+
 // SetLanguageJSONRequestBody defines body for SetLanguage for application/json ContentType.
 type SetLanguageJSONRequestBody = SetLanguageJSONBody
 
@@ -11832,9 +11875,6 @@ type ChangePasswordJSONRequestBody = PasswordChange
 
 // ForgottenPasswordJSONRequestBody defines body for ForgottenPassword for application/json ContentType.
 type ForgottenPasswordJSONRequestBody = ForgottenPassword
-
-// InvitePersonJSONRequestBody defines body for InvitePerson for application/json ContentType.
-type InvitePersonJSONRequestBody = Invitation
 
 // SignInJSONRequestBody defines body for SignIn for application/json ContentType.
 type SignInJSONRequestBody = SignInDetails

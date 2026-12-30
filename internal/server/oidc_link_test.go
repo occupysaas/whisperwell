@@ -3,6 +3,8 @@ package server
 import (
 	"fmt"
 	"testing"
+
+	"github.com/occupysaas/whisperwell/internal/auth"
 )
 
 const ownLink = oidcPath + "/link"
@@ -50,7 +52,7 @@ func TestOIDCLinkWithoutPassword(t *testing.T) {
 	s := newSite(t)
 	p := newIssuer(t, s)
 	ada := s.signIn("ada@example.com")
-	ada.want(200, "POST", peoplePath, `{"name":"Noam Levy","email":"noam@example.com"}`)
+	s.addBare("noam@example.com", "Noam Levy", auth.Member)
 	noam := s.anonymous()
 	path, _ := p.start(t, noam, "normal")
 	finishOIDC(t, noam, path, "/channels?x=1#top")

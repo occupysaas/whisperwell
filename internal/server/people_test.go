@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"strings"
 	"testing"
+
+	"github.com/occupysaas/whisperwell/internal/auth"
 )
 
 const peoplePath = "/whisperwell/1/people"
@@ -13,11 +15,9 @@ func TestPeople(t *testing.T) {
 	t.Parallel()
 	s, ada, mei, _, _ := newPeopleSite(t)
 	account := peoplePath + "/" + s.mei
-	for _, op := range [][2]string{{"GET", peoplePath}, {"POST", peoplePath}, {"POST", account + "/link"}} {
+	for _, op := range [][2]string{{"GET", peoplePath}, {"POST", account + "/link"}} {
 		mei.want(403, op[0], op[1], "{}")
 	}
-	ada.want(400, "POST", peoplePath, `{"name":"Ada","email":"bad"}`)
-	ada.want(400, "POST", peoplePath, `{"name":"Ada","email":"ADA@example.com"}`)
 	page := ada.want(200, "GET", peoplePath+"?startAt=1&maxResults=1", "")
 	equal(t, "page", page.at("values", 0, "user", "userId"), s.mei)
 	equal(t, "total", page.at("total"), 3.0)
@@ -47,7 +47,8 @@ func TestPasswordLinks(t *testing.T) {
 	reset := func(status int, token, value string) {
 		s.anonymous().want(status, "POST", passwordPath, fmt.Sprintf(`{"token":%q,"password":%q}`, token, value))
 	}
-	token := ada.want(200, "POST", peoplePath, `{"name":"Noam Levy","email":"noam@example.com"}`).at("token").(string)
+	noam := s.addBare("noam@example.com", "Noam Levy", auth.Member)
+	token := ada.want(200, "POST", peoplePath+"/"+noam+"/link", "").at("token").(string)
 	reset(400, token, strings.Repeat("a", 11))
 	reset(400, token, strings.Repeat("a", 129))
 	reset(204, token, password)

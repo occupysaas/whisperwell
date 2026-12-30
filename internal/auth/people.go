@@ -6,8 +6,6 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
-	"net/mail"
-	"strings"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/occupysaas/whisperwell/internal/api"
@@ -17,7 +15,6 @@ import (
 func (s *Service) PeopleRoutes(mux *http.ServeMux) {
 	const people = "/whisperwell/1/people"
 	mux.HandleFunc("GET "+people, s.Require(s.listPeople))
-	mux.HandleFunc("POST "+people, s.Require(signedInOnly(s.createPerson)))
 	mux.HandleFunc("POST "+people+"/{userId}/link", s.Require(signedInOnly(s.passwordLink)))
 	mux.HandleFunc("PUT /whisperwell/1/password", s.Require(signedInOnly(s.changePassword)))
 	mux.HandleFunc("POST /whisperwell/1/password", httpapi.Handle(s.resetPassword))
@@ -70,57 +67,6 @@ func (s *Service) PeoplePage(w http.ResponseWriter, r *http.Request, viewer User
 		return err
 	}
 	httpapi.JSON(w, 200, out)
-	return nil
-}
-
-func (s *Service) createPerson(w http.ResponseWriter, r *http.Request, u User) error {
-	if !u.Administrator() {
-		return adminOnly
-	}
-	in, err := httpapi.Read[api.Invitation](w, r)
-	if err != nil {
-		return err
-	}
-	role := Member
-	if in.Role != nil {
-		role = Role(*in.Role)
-	}
-	if !role.Valid() {
-		return httpapi.Invalid(map[string]string{"role": "Choose a role."})
-	}
-	name, problem := CheckName(in.Name)
-	if problem != "" {
-		return httpapi.Invalid(map[string]string{"name": problem})
-	}
-	email := strings.TrimSpace(in.Email)
-	if a, err := mail.ParseAddress(email); err != nil || a.Address != email {
-		return httpapi.Invalid(map[string]string{"email": "Enter a valid email address."})
-	}
-	ctx := r.Context()
-	token := newSecret()
-	err = s.Administer(ctx, u, func(tx pgx.Tx, u User) error {
-		if role == Owner && u.Role != Owner {
-			return ErrOwnerOnly
-		}
-		id, err := CreateUser(ctx, tx, email, name, "", role)
-		if err != nil {
-			return err
-		}
-		if err := passwordsAllowed(ctx, tx); err == errNoPasswords {
-			token = "" // the account is all they need
-			return nil
-		} else if err != nil {
-			return err
-		}
-		return issueLink(ctx, tx, id, token)
-	})
-	if err == ErrEmailTaken {
-		return httpapi.Invalid(map[string]string{"email": "Another account uses this address."})
-	}
-	if err != nil {
-		return err
-	}
-	httpapi.JSON(w, 200, api.PasswordLink{Token: token})
 	return nil
 }
 

@@ -17,7 +17,7 @@ declare module 'vue-router' {
 }
 
 /** The tabs of the administration dialog, as they are in its address. */
-export const adminTabs = ['people', 'groups', 'sign-in', 'email'] as const
+export const adminTabs = ['people', 'invitations', 'groups', 'sign-in', 'email'] as const
 
 export const router = createRouter({
   history: createWebHistory(),
@@ -26,6 +26,7 @@ export const router = createRouter({
     { path: '/account', meta: { title: 'account.title', dialog: 'account' }, component: HomePage },
     { path: `/administration/:tab(${adminTabs.join('|')})?`, meta: { title: 'admin.title', dialog: 'administration' }, component: HomePage },
     { path: '/forgotten-password', meta: { title: 'signIn.forgotten', public: true }, component: () => import('./pages/ForgottenPasswordPage.vue') },
+    { path: '/join', meta: { title: 'join.title', public: true }, component: () => import('./pages/JoinPage.vue') },
     { path: '/password', meta: { title: 'password.set', public: true }, component: PasswordForm, props: { reset: true } },
     { path: '/sign-in', meta: { title: 'signIn.title', public: true }, component: SignInPage },
     { path: '/:path(.*)*', meta: { title: 'notFound.title' }, component: NotFoundPage },

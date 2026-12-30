@@ -1,0 +1,561 @@
+{
+  "steps": [
+    {
+      "request": "PATCH /api/v1/users/{Noam} as Ada",
+      "values": {
+        "role": "300"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites as Ada",
+      "values": {
+        "invite_as": "100",
+        "invitee_emails": "ada100@example.org",
+        "stream_ids": "[]"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites as Ada",
+      "values": {
+        "invite_as": "200",
+        "invitee_emails": "ada200@example.org",
+        "stream_ids": "[]"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites as Ada",
+      "values": {
+        "invite_as": "300",
+        "invitee_emails": "ada300@example.org",
+        "stream_ids": "[]"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites as Ada",
+      "values": {
+        "invite_as": "400",
+        "invitee_emails": "ada400@example.org",
+        "stream_ids": "[]"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites as Ada",
+      "values": {
+        "invite_as": "600",
+        "invitee_emails": "ada600@example.org",
+        "stream_ids": "[]"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites as Ines",
+      "values": {
+        "invite_as": "100",
+        "invitee_emails": "ines100@example.org",
+        "stream_ids": "[]"
+      },
+      "status": 400,
+      "body": {
+        "code": "UNAUTHORIZED_PRINCIPAL",
+        "msg": "Must be an organization owner",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites as Ines",
+      "values": {
+        "invite_as": "200",
+        "invitee_emails": "ines200@example.org",
+        "stream_ids": "[]"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites as Ines",
+      "values": {
+        "invite_as": "300",
+        "invitee_emails": "ines300@example.org",
+        "stream_ids": "[]"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites as Ines",
+      "values": {
+        "invite_as": "400",
+        "invitee_emails": "ines400@example.org",
+        "stream_ids": "[]"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites as Ines",
+      "values": {
+        "invite_as": "600",
+        "invitee_emails": "ines600@example.org",
+        "stream_ids": "[]"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites as Noam",
+      "values": {
+        "invite_as": "100",
+        "invitee_emails": "noam100@example.org",
+        "stream_ids": "[]"
+      },
+      "status": 400,
+      "body": {
+        "code": "UNAUTHORIZED_PRINCIPAL",
+        "msg": "Must be an organization owner",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites as Noam",
+      "values": {
+        "invite_as": "200",
+        "invitee_emails": "noam200@example.org",
+        "stream_ids": "[]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Must be an organization administrator",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites as Noam",
+      "values": {
+        "invite_as": "300",
+        "invitee_emails": "noam300@example.org",
+        "stream_ids": "[]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Must be an organization administrator",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites as Noam",
+      "values": {
+        "invite_as": "400",
+        "invitee_emails": "noam400@example.org",
+        "stream_ids": "[]"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites as Noam",
+      "values": {
+        "invite_as": "600",
+        "invitee_emails": "noam600@example.org",
+        "stream_ids": "[]"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites as Mei",
+      "values": {
+        "invite_as": "100",
+        "invitee_emails": "mei100@example.org",
+        "stream_ids": "[]"
+      },
+      "status": 400,
+      "body": {
+        "code": "UNAUTHORIZED_PRINCIPAL",
+        "msg": "Must be an organization owner",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites as Mei",
+      "values": {
+        "invite_as": "200",
+        "invitee_emails": "mei200@example.org",
+        "stream_ids": "[]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Must be an organization administrator",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites as Mei",
+      "values": {
+        "invite_as": "300",
+        "invitee_emails": "mei300@example.org",
+        "stream_ids": "[]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Must be an organization administrator",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites as Mei",
+      "values": {
+        "invite_as": "400",
+        "invitee_emails": "mei400@example.org",
+        "stream_ids": "[]"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites as Mei",
+      "values": {
+        "invite_as": "600",
+        "invitee_emails": "mei600@example.org",
+        "stream_ids": "[]"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites as Gus",
+      "values": {
+        "invite_as": "100",
+        "invitee_emails": "gus100@example.org",
+        "stream_ids": "[]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Not allowed for guest users",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites as Gus",
+      "values": {
+        "invite_as": "200",
+        "invitee_emails": "gus200@example.org",
+        "stream_ids": "[]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Not allowed for guest users",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites as Gus",
+      "values": {
+        "invite_as": "300",
+        "invitee_emails": "gus300@example.org",
+        "stream_ids": "[]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Not allowed for guest users",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites as Gus",
+      "values": {
+        "invite_as": "400",
+        "invitee_emails": "gus400@example.org",
+        "stream_ids": "[]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Not allowed for guest users",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/invites as Gus",
+      "values": {
+        "invite_as": "600",
+        "invitee_emails": "gus600@example.org",
+        "stream_ids": "[]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Not allowed for guest users",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/invites as Ada",
+      "status": 200,
+      "body": {
+        "invites": [
+          {
+            "email": "ada100@example.org",
+            "expiry_date": "days after the start: 10",
+            "id": "invitation ada100",
+            "invited": "time",
+            "invited_as": 100,
+            "invited_by_user_id": "person Ada",
+            "is_multiuse": false,
+            "notify_referrer_on_join": true
+          },
+          {
+            "email": "ada200@example.org",
+            "expiry_date": "days after the start: 10",
+            "id": "invitation ada200",
+            "invited": "time",
+            "invited_as": 200,
+            "invited_by_user_id": "person Ada",
+            "is_multiuse": false,
+            "notify_referrer_on_join": true
+          },
+          {
+            "email": "ada300@example.org",
+            "expiry_date": "days after the start: 10",
+            "id": "invitation ada300",
+            "invited": "time",
+            "invited_as": 300,
+            "invited_by_user_id": "person Ada",
+            "is_multiuse": false,
+            "notify_referrer_on_join": true
+          },
+          {
+            "email": "ada400@example.org",
+            "expiry_date": "days after the start: 10",
+            "id": "invitation ada400",
+            "invited": "time",
+            "invited_as": 400,
+            "invited_by_user_id": "person Ada",
+            "is_multiuse": false,
+            "notify_referrer_on_join": true
+          },
+          {
+            "email": "ada600@example.org",
+            "expiry_date": "days after the start: 10",
+            "id": "invitation ada600",
+            "invited": "time",
+            "invited_as": 600,
+            "invited_by_user_id": "person Ada",
+            "is_multiuse": false,
+            "notify_referrer_on_join": true
+          },
+          {
+            "email": "ines200@example.org",
+            "expiry_date": "days after the start: 10",
+            "id": "invitation ines200",
+            "invited": "time",
+            "invited_as": 200,
+            "invited_by_user_id": "person Ines",
+            "is_multiuse": false,
+            "notify_referrer_on_join": true
+          },
+          {
+            "email": "ines300@example.org",
+            "expiry_date": "days after the start: 10",
+            "id": "invitation ines300",
+            "invited": "time",
+            "invited_as": 300,
+            "invited_by_user_id": "person Ines",
+            "is_multiuse": false,
+            "notify_referrer_on_join": true
+          },
+          {
+            "email": "ines400@example.org",
+            "expiry_date": "days after the start: 10",
+            "id": "invitation ines400",
+            "invited": "time",
+            "invited_as": 400,
+            "invited_by_user_id": "person Ines",
+            "is_multiuse": false,
+            "notify_referrer_on_join": true
+          },
+          {
+            "email": "ines600@example.org",
+            "expiry_date": "days after the start: 10",
+            "id": "invitation ines600",
+            "invited": "time",
+            "invited_as": 600,
+            "invited_by_user_id": "person Ines",
+            "is_multiuse": false,
+            "notify_referrer_on_join": true
+          },
+          {
+            "email": "mei400@example.org",
+            "expiry_date": "days after the start: 10",
+            "id": "invitation mei400",
+            "invited": "time",
+            "invited_as": 400,
+            "invited_by_user_id": "person Mei",
+            "is_multiuse": false,
+            "notify_referrer_on_join": true
+          },
+          {
+            "email": "mei600@example.org",
+            "expiry_date": "days after the start: 10",
+            "id": "invitation mei600",
+            "invited": "time",
+            "invited_as": 600,
+            "invited_by_user_id": "person Mei",
+            "is_multiuse": false,
+            "notify_referrer_on_join": true
+          },
+          {
+            "email": "noam400@example.org",
+            "expiry_date": "days after the start: 10",
+            "id": "invitation noam400",
+            "invited": "time",
+            "invited_as": 400,
+            "invited_by_user_id": "person Noam",
+            "is_multiuse": false,
+            "notify_referrer_on_join": true
+          },
+          {
+            "email": "noam600@example.org",
+            "expiry_date": "days after the start: 10",
+            "id": "invitation noam600",
+            "invited": "time",
+            "invited_as": 600,
+            "invited_by_user_id": "person Noam",
+            "is_multiuse": false,
+            "notify_referrer_on_join": true
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/invites as Noam",
+      "status": 200,
+      "body": {
+        "invites": [
+          {
+            "email": "noam400@example.org",
+            "expiry_date": "days after the start: 10",
+            "id": "invitation noam400",
+            "invited": "time",
+            "invited_as": 400,
+            "invited_by_user_id": "person Noam",
+            "is_multiuse": false,
+            "notify_referrer_on_join": true
+          },
+          {
+            "email": "noam600@example.org",
+            "expiry_date": "days after the start: 10",
+            "id": "invitation noam600",
+            "invited": "time",
+            "invited_as": 600,
+            "invited_by_user_id": "person Noam",
+            "is_multiuse": false,
+            "notify_referrer_on_join": true
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/invites as Mei",
+      "status": 200,
+      "body": {
+        "invites": [
+          {
+            "email": "mei400@example.org",
+            "expiry_date": "days after the start: 10",
+            "id": "invitation mei400",
+            "invited": "time",
+            "invited_as": 400,
+            "invited_by_user_id": "person Mei",
+            "is_multiuse": false,
+            "notify_referrer_on_join": true
+          },
+          {
+            "email": "mei600@example.org",
+            "expiry_date": "days after the start: 10",
+            "id": "invitation mei600",
+            "invited": "time",
+            "invited_as": 600,
+            "invited_by_user_id": "person Mei",
+            "is_multiuse": false,
+            "notify_referrer_on_join": true
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/invites as Gus",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Not allowed for guest users",
+        "result": "error"
+      }
+    }
+  ]
+}

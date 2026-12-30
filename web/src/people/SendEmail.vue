@@ -4,9 +4,8 @@ import { useI18n } from 'vue-i18n'
 import { api } from '../api/client'
 import AppButton from '../ui/AppButton.vue'
 
-/** Sends a password link, an invitation to an account while passwords are off,
- * or a test message if there is neither. */
-const { address, token, account } = defineProps<{ address: string; token?: string; account?: number }>()
+/** Sends a password link, or a test message if there is none. */
+const { address, token } = defineProps<{ address: string; token?: string }>()
 const { t } = useI18n()
 const busy = ref(false)
 const sent = ref(false)
@@ -16,7 +15,6 @@ const reason = ref('')
 
 function post() {
   if (token) return api.POST('/whisperwell/1/email/password-link', { body: { token } })
-  if (account) return api.POST('/whisperwell/1/people/{userId}/invitation', { params: { path: { userId: account } } })
   return api.POST('/whisperwell/1/email/test')
 }
 
@@ -40,7 +38,7 @@ async function send() {
 
 <template>
   <div class="wrap-anywhere">
-    <AppButton :busy="busy" @click="send">{{ t(token || account ? 'email.send' : 'email.test') }}</AppButton>
+    <AppButton :busy="busy" @click="send">{{ t(token ? 'email.send' : 'email.test') }}</AppButton>
     <p role="status"><I18nT v-if="sent" keypath="email.sent" tag="span" class="mt-2 block" scope="global"><template #address><bdi>{{ address }}</bdi></template></I18nT></p>
     <div role="alert"><template v-if="failed">
       <p class="mt-2 font-bold text-accent">{{ t(reason ? 'email.failed' : 'error.save') }}</p>

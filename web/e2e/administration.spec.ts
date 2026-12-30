@@ -1,7 +1,21 @@
-import { expect, test } from '@playwright/test'
+import { expect, request, test, type Page } from '@playwright/test'
 import { checkPage, open } from './helpers'
 
 const unique = () => Math.random().toString(36).slice(2, 10)
+const password = 'correct horse battery'
+
+/** Invites someone, and accepts in their place. */
+async function join(page: Page, name: string, email: string) {
+  const asked = await page.request.post('/json/invites', { form: { invitee_emails: email, stream_ids: '[]' } })
+  expect(await asked.json()).toMatchObject({ result: 'success' })
+  const { invites } = await (await page.request.get('/json/invites')).json() as { invites: { id: number; email?: string }[] }
+  const made = await page.request.post(`/whisperwell/1/invitation/${invites.find((i) => i.email === email)!.id}/link`)
+  const { token } = await made.json() as { token: string }
+  // Without the session of this page, which joining would replace.
+  const other = await request.newContext({ baseURL: new URL(page.url()).origin, storageState: { cookies: [], origins: [] } })
+  expect((await other.post('/whisperwell/1/join', { data: { token, name, password } })).status()).toBe(204)
+  await other.dispose()
+}
 
 test('only the X, Escape and actions close a dialog', async ({ page }) => {
   await open(page, '/')
@@ -11,12 +25,13 @@ test('only the X, Escape and actions close a dialog', async ({ page }) => {
   await page.mouse.click(3, 3)
   await expect(large).toBeVisible()
 
-  await large.getByRole('button', { name: 'Add person' }).click()
-  const small = page.getByRole('dialog', { name: 'Add person' })
+  await large.getByRole('tab', { name: 'Invitations' }).click()
+  await large.getByRole('button', { name: 'Invite people' }).click()
+  const small = page.getByRole('dialog', { name: 'Invite people' })
   await expect(small).toBeVisible()
   await page.mouse.click(3, 3)
   await expect(small).toBeVisible()
-  await small.getByLabel('Name').fill('Someone')
+  await small.getByLabel('Email addresses').fill('someone@example.com')
   await small.getByRole('button', { name: 'Close' }).click()
   await expect(small.getByText('Discard your changes?')).toBeVisible()
   await small.getByRole('button', { name: 'Discard' }).click()
@@ -43,14 +58,8 @@ test('the address names the tab, and going back closes the dialog', async ({ pag
 test('add a person, put them in a group and take them out', async ({ page }) => {
   const id = unique()
   await open(page, '/administration/people')
-  await page.getByRole('button', { name: 'Add person' }).click()
-  const add = page.getByRole('dialog', { name: 'Add person' })
-  await add.getByLabel('Name').fill(`Mei ${id}`)
-  await add.getByLabel('Email address').fill(`mei-${id}@example.com`)
-  await add.getByRole('button', { name: 'Add person' }).click()
-  const link = page.getByRole('dialog', { name: 'Password link' })
-  await expect(link.getByLabel('Password link')).toHaveValue(/\/password#.+/)
-  await link.locator('footer').getByRole('button', { name: 'Close' }).click()
+  await join(page, `Mei ${id}`, `mei-${id}@example.com`)
+  await page.reload()
   await page.getByLabel('Find by name or email').fill(id)
   await expect(page.getByRole('listitem').filter({ hasText: `Mei ${id}` })).toBeVisible()
 
@@ -135,8 +144,7 @@ test('groups inside a group, who may change it, and deactivating it', async ({ p
 test('an owner changes roles and deactivates someone', async ({ page }) => {
   const id = unique()
   await open(page, '/')
-  const made = await page.request.post('/whisperwell/1/people', { data: { name: `Bo ${id}`, email: `bo-${id}@example.com` } })
-  expect(made.ok()).toBe(true)
+  await join(page, `Bo ${id}`, `bo-${id}@example.com`)
   await open(page, '/administration/people')
   await page.getByLabel('Find by name or email').fill(id)
   const row = page.getByRole('tabpanel').getByRole('listitem').filter({ hasText: `Bo ${id}` })
@@ -167,10 +175,7 @@ test('an owner changes roles and deactivates someone', async ({ page }) => {
 test('long lists have pages', async ({ page }) => {
   const id = unique()
   await open(page, '/')
-  for (let n = 0; n < 27; n++) {
-    const reply = await page.request.post('/whisperwell/1/people', { data: { name: `Pager ${id} ${String(n).padStart(2, '0')}`, email: `pager-${id}-${n}@example.com` } })
-    expect(reply.ok()).toBe(true)
-  }
+  await Promise.all(Array.from({ length: 27 }, (_, n) => join(page, `Pager ${id} ${String(n).padStart(2, '0')}`, `pager-${id}-${n}@example.com`)))
   await open(page, '/administration/people')
   await page.getByLabel('Find by name or email').fill(id)
   const panel = page.getByRole('tabpanel')
@@ -180,5 +185,89 @@ test('long lists have pages', async ({ page }) => {
   await expect(panel.getByText('26–27 of 27')).toBeVisible()
   await expect(panel.getByRole('listitem')).toHaveCount(2)
   await expect(panel.getByRole('button', { name: 'Next page' })).toBeDisabled()
+  await checkPage(page)
+})
+
+test('invite someone, who opens the link and creates an account', async ({ page, browser, baseURL }) => {
+  const id = unique()
+  const email = `rosa-${id}@example.com`
+  await open(page, '/administration/people')
+  await page.getByRole('button', { name: 'Invite people' }).click()
+  await expect(page).toHaveURL('/administration/invitations')
+  await expect(page.getByRole('button', { name: 'Create shared link' })).toHaveCount(0) // it needs email
+  await page.getByRole('button', { name: 'Invite people' }).click()
+  const form = page.getByRole('dialog', { name: 'Invite people' })
+  await expect(form.getByText('This server can’t send email.')).toBeVisible()
+  await form.getByRole('button', { name: 'Invite people' }).click()
+  await expect(form.getByText('Enter at least one email address.')).toBeVisible()
+  await form.getByLabel('Email addresses').fill(`${email}, wrong`)
+  await form.getByRole('button', { name: 'Invite people' }).click()
+  await expect(form.getByText('Nobody was invited. Check these addresses:')).toContainText('wrong')
+  await checkPage(page)
+  await form.getByLabel('Email addresses').fill(`${email}\n${process.env.E2E_EMAIL}`)
+  await form.getByLabel('Role').selectOption({ label: 'Moderator' })
+  await form.getByLabel('Time limit').selectOption({ label: '3 days' })
+  await form.getByRole('button', { name: 'Invite people' }).click()
+  await expect(form).toHaveCount(0)
+  await expect(page.getByRole('status').filter({ hasText: 'they were not invited' })).toContainText(process.env.E2E_EMAIL!)
+  await page.getByLabel('Find by email address').fill(id)
+  const row = page.getByRole('tabpanel').getByRole('listitem').filter({ hasText: email })
+  await expect(row).toContainText('· Moderator')
+  await expect(row).toContainText('Invited by Ada Bello')
+  await checkPage(page)
+
+  await row.getByRole('button', { name: 'Get link' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Get link' })
+  await expect(dialog.getByText('This creates a new link.')).toBeVisible()
+  await dialog.getByRole('button', { name: 'Get link' }).click()
+  const shown = page.getByRole('dialog', { name: 'Invitation link' })
+  const link = await shown.getByLabel('Invitation link').inputValue()
+  await checkPage(page)
+  await shown.locator('footer').getByRole('button', { name: 'Close' }).click()
+
+  const context = await browser.newContext({ baseURL, storageState: { cookies: [], origins: [] } })
+  const guest = await context.newPage()
+  await open(guest, link)
+  await expect(guest.getByText('Ada Bello invited you.')).toBeVisible()
+  await expect(guest.getByLabel('Email address')).toHaveValue(email)
+  await guest.getByRole('button', { name: 'Create account' }).click()
+  await expect(guest.getByText('Enter a name.')).toBeVisible()
+  await checkPage(guest)
+  await guest.getByLabel('Name').fill(`Rosa ${id}`)
+  await guest.getByLabel('Password').fill(password)
+  await guest.getByRole('button', { name: 'Create account' }).click()
+  await expect(guest).toHaveURL('/')
+  await expect(guest.getByRole('button', { name: 'Your account' })).toContainText(`Rosa ${id}`)
+  await open(guest, link)
+  await expect(guest.getByText('This invitation no longer works.')).toBeVisible()
+  await checkPage(guest)
+  await context.close()
+})
+
+test('revoke an invitation', async ({ page }) => {
+  const email = `kim-${unique()}@example.com`
+  await open(page, '/')
+  await page.request.post('/json/invites', { form: { invitee_emails: email, stream_ids: '[]' } })
+  await open(page, '/administration/invitations')
+  await page.getByLabel('Find by email address').fill(email)
+  await page.getByRole('listitem').filter({ hasText: email }).getByRole('button', { name: 'Revoke' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Revoke' })
+  await checkPage(page)
+  await dialog.getByRole('button', { name: 'Revoke' }).click()
+  await expect(page.getByRole('listitem').filter({ hasText: email })).toHaveCount(0)
+})
+
+// The server of these tests has no email, so its answers are made up here.
+test('a shared link asks for an address first', async ({ page }) => {
+  await page.route('**/whisperwell/1/join/look', (route) => route.fulfill({ json: { email: '', name: '', inviter: 'Mei Tanaka', passwords: true, several: true } }))
+  await page.route('**/whisperwell/1/join/address', (route) => route.fulfill({ status: 204 }))
+  await open(page, '/join#TOKEN')
+  await expect(page.getByText('Mei Tanaka invited you.')).toBeVisible()
+  await expect(page.getByText('You are signed in as Ada Bello.')).toBeVisible()
+  await page.getByRole('button', { name: 'Send link' }).click()
+  await expect(page.getByText('Enter your email address.', { exact: true })).toBeVisible()
+  await page.getByLabel('Email address').fill('kim@example.com')
+  await page.getByRole('button', { name: 'Send link' }).click()
+  await expect(page.getByRole('status')).toContainText('A message to kim@example.com is on its way.')
   await checkPage(page)
 })
