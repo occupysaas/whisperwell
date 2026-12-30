@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, type Page } from '@playwright/test'
+import { expect, request, type APIRequestContext, type Page } from '@playwright/test'
 import { misaligned } from './alignment'
+import { password } from './setup'
 
 /** Opens a page with a language and theme already chosen. */
 export async function open(page: Page, path: string, locale = 'en', theme = 'light') {
@@ -19,4 +20,23 @@ export async function checkPage(page: Page) {
   expect(await misaligned(page)).toEqual([])
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+}
+
+export const unique = () => Math.random().toString(36).slice(2, 10)
+
+/** Invites someone as an administrator, accepts in their place, and gives their session. */
+export async function invite(admin: APIRequestContext, baseURL: string, name: string, email: string) {
+  const asked = await admin.post('/json/invites', { form: { invitee_emails: email, stream_ids: '[]' } })
+  expect(await asked.json()).toMatchObject({ result: 'success' })
+  const { invites } = await (await admin.get('/json/invites')).json() as { invites: { id: number; email?: string }[] }
+  const made = await admin.post(`/whisperwell/1/invitation/${invites.find((i) => i.email === email)!.id}/link`)
+  const { token } = await made.json() as { token: string }
+  // Without the administrator's session, which joining would replace.
+  const other = await request.newContext({ baseURL, storageState: { cookies: [], origins: [] } })
+  expect((await other.post('/whisperwell/1/join', { data: { token, name, password } })).status()).toBe(204)
+  return other
+}
+
+export async function join(page: Page, name: string, email: string) {
+  await (await invite(page.request, new URL(page.url()).origin, name, email)).dispose()
 }

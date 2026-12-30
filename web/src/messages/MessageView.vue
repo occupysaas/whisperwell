@@ -1,0 +1,210 @@
+<script setup lang="ts">
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useRoute } from 'vue-router'
+import { zulip, ZulipError } from '../api/zulip'
+import { useDates } from '../app/dates'
+import { useLiveStore } from '../live/live'
+import AppButton from '../ui/AppButton.vue'
+import EmptyState from '../ui/EmptyState.vue'
+import LoadingSpinner from '../ui/LoadingSpinner.vue'
+import { addressOf, belongs, narrowOf, others, viewAt, viewOf } from './addresses'
+import { useHistory, type Page } from './history'
+import { isRead, type Message } from './message'
+import MessageRow from './MessageRow.vue'
+import { usePlace, type Seen } from './place'
+import { useReading } from './reading'
+import { rowsOf } from './rows'
+
+const { t, locale } = useI18n()
+const { formatDate } = useDates()
+const route = useRoute()
+const live = useLiveStore()
+const box = useTemplateRef<HTMLElement>('box')
+const list = useTemplateRef<HTMLElement>('list')
+const heading = useTemplateRef<HTMLElement>('heading')
+
+const at = computed(() => viewAt(route.params, route.query))
+const view = computed(() => at.value?.view)
+/** Changes with the view, but not with the names in its address. */
+const key = computed(() => JSON.stringify(view.value))
+const channel = computed(() => (view.value?.kind === 'channel' ? live.channels.get(view.value.channel) : undefined))
+const missing = ref(false)
+
+const history = useHistory(async (q): Promise<Page> => {
+  const page = await zulip('get', '/messages', { values: {
+    narrow: narrowOf(view.value!, live.me), anchor: String(q.anchor), num_before: q.before, num_after: q.after,
+    include_anchor: !q.without, client_gravatar: false, apply_markdown: true, allow_empty_topic_name: true,
+  } })
+  return { messages: page.messages as unknown as Message[], anchor: page.anchor ?? 0, oldest: !!page.found_oldest, newest: !!page.found_newest }
+})
+const { messages, status, oldest, newest, busy, stuck, firstUnread, empty } = history
+const rows = computed(() => rowsOf(messages.value, live.me, firstUnread.value))
+const reading = useReading()
+
+const looking = () => document.visibilityState === 'visible' && document.hasFocus()
+const seen = ref<Seen>()
+/** What was at the top before scrolling down from there. */
+let from = 0
+
+const { settle, onScroll, go, note, place, forget } = usePlace(box, list, {
+  newest,
+  firstUnread: () => messages.value.find((m) => !isRead(m))?.id,
+  moved(now, passed) {
+    seen.value = now
+    if (!now) return
+    if (looking()) {
+      const start = passed ? Math.min(from, now.first) : now.first
+      const ids = messages.value.filter((m) => m.id >= start && m.id <= now.last && !isRead(m)).map((m) => m.id)
+      if (ids.length) {
+        reading.read(ids)
+        history.flag(new Set(ids), 'read', true)
+      }
+      from = now.first
+    }
+    fill()
+  },
+})
+
+/** Loads more before someone gets to an end. */
+function fill() {
+  const e = box.value
+  if (!e || status.value !== 'ready') return
+  if (e.scrollTop < e.clientHeight * 1.5) void history.more('older')
+  if (e.scrollHeight - e.scrollTop - e.clientHeight < e.clientHeight * 1.5) void history.more('newer')
+}
+watch(messages, settle, { flush: 'post' })
+watch(busy, (now) => !now && fill(), { flush: 'post' })
+// The first message of an empty conversation.
+watch(empty, (now, before) => before && !now && status.value === 'ready' && go(), { flush: 'post' })
+
+async function open(anchor: number | 'first_unread' | 'newest') {
+  forget()
+  missing.value = false
+  const found = await history.open(anchor)
+  if (found === undefined) return
+  const target = anchor === 'newest' ? undefined : typeof anchor === 'number' ? anchor : firstUnread.value
+  await go(target)
+  fill()
+}
+
+// The server says no in the same way to a channel that doesn't exist.
+async function start() {
+  const now = view.value
+  const mine = key.value
+  history.reset()
+  missing.value = false
+  if (!now) return void (missing.value = true)
+  if (now.kind === 'channel' && !live.channels.has(now.channel)) {
+    missing.value = true
+    try {
+      const { stream } = await zulip('get', '/streams/{stream_id}', { path: { stream_id: now.channel } })
+      live.channels.set(now.channel, { id: now.channel, name: stream!.name!, subscribed: false })
+    } catch (error) {
+      if (mine !== key.value) return
+      missing.value = error instanceof ZulipError
+      if (!missing.value) status.value = 'failed'
+      return
+    }
+    if (mine !== key.value) return
+  }
+  await open(at.value!.near ?? 'first_unread')
+}
+watch([key, () => at.value?.near, () => live.ready], ([now, near, ready], [before, , was]) => {
+  if (!ready) return
+  if (was && now === before && near !== undefined && messages.value.some((m) => m.id === near && belongs(m, view.value!, live.me))) return void go(near)
+  void start()
+}, { immediate: true })
+watch(key, async () => {
+  await nextTick()
+  heading.value?.focus({ preventScroll: true })
+})
+
+live.listen({
+  event(event) {
+    if (event.type === 'message') {
+      const message = { ...(event.message as Message), flags: event.flags as string[] }
+      if (view.value && belongs(message, view.value, live.me)) history.arrive(message, !looking(), seen.value?.first)
+    } else if (event.type === 'update_message_flags') {
+      history.flag(event.all ? 'all' : new Set(event.messages as number[]), event.flag as string, event.op === 'add')
+    }
+  },
+  restarted() {
+    const id = place()
+    if (id === undefined || status.value !== 'ready') return void start()
+    void history.refresh(id)
+  },
+})
+
+const back = () => note(false)
+function hidden() {
+  if (document.visibilityState === 'hidden') void reading.flush()
+}
+onMounted(() => {
+  addEventListener('focus', back)
+  document.addEventListener('visibilitychange', hidden)
+})
+onBeforeUnmount(() => {
+  removeEventListener('focus', back)
+  document.removeEventListener('visibilitychange', hidden)
+  reading.stop()
+})
+
+const names = (ids: number[]) => new Intl.ListFormat(locale.value).format(ids.map((id) => live.people.get(id) || t('messages.unknown')))
+const conversation = (ids: number[]) => (ids.join() === String(live.me) ? t('messages.withYourself') : names(ids))
+const topicName = (topic: string) => topic || t('messages.noTopic')
+const title = computed(() => {
+  if (missing.value || !view.value) return t('messages.title')
+  if (view.value.kind === 'direct') return conversation(others(view.value.people, live.me))
+  return view.value.topic === undefined ? channel.value?.name ?? '' : topicName(view.value.topic)
+})
+const whole = computed(() => view.value?.kind === 'channel' && view.value.topic === undefined)
+const topicAddress = (m: Message) => addressOf(viewOf(m, live.me), { name: channel.value?.name })
+watch([title, locale], () => {
+  if (live.ready) document.title = `${title.value} · Whisperwell`
+}, { immediate: true, flush: 'post' })
+
+const below = computed(() => (seen.value ? messages.value.filter((m) => m.id > seen.value!.last && !isRead(m)).length : 0))
+const farUp = ref(false)
+function scrolled() {
+  onScroll()
+  const e = box.value!
+  farUp.value = e.scrollHeight - e.scrollTop - e.clientHeight > e.clientHeight
+}
+const toEnd = () => (newest.value ? go() : open('newest'))
+const again = () => {
+  history.retry()
+  fill()
+}
+</script>
+
+<template>
+  <section class="flex min-h-0 grow flex-col">
+    <header class="border-b border-hair px-4 py-2 sm:px-6">
+      <RouterLink v-if="channel && !whole && !missing" :to="addressOf({ kind: 'channel', channel: channel.id }, { name: channel.name })" class="inline-flex min-h-6 text-sm text-muted hover:underline"><bdi>{{ channel.name }}</bdi></RouterLink>
+      <h1 ref="heading" tabindex="-1" class="truncate text-lg normal-case tracking-normal"><bdi>{{ title }}</bdi></h1>
+    </header>
+    <div v-if="missing && live.ready" class="p-4 sm:p-6"><EmptyState :title="t('messages.missing')" /></div>
+    <LoadingSpinner v-else-if="status === 'loading'" class="px-4 sm:px-6" />
+    <div v-else-if="status === 'failed'" class="p-4 sm:p-6"><EmptyState :title="t('error.title')" :text="t('error.text')"><AppButton @click="start">{{ t('error.retry') }}</AppButton></EmptyState></div>
+    <div v-else-if="empty" class="p-4 sm:p-6"><EmptyState quiet :title="t('messages.empty')" /></div>
+    <div v-show="status === 'ready' && !missing && !empty" class="relative min-h-0 grow">
+      <div ref="box" role="region" tabindex="0" :aria-label="title" class="absolute inset-0 overflow-y-auto [overflow-anchor:none] focus-visible:-outline-offset-3" @scroll.passive="scrolled">
+        <div ref="list" class="pb-4">
+          <p v-if="oldest" class="px-4 pt-4 text-muted sm:px-6">{{ t('messages.start') }}</p>
+          <template v-for="row in rows" :key="row.message.id">
+            <h2 v-if="row.place && whole" class="sticky top-0 z-1 mt-3 truncate border-y border-hair bg-tag px-4 text-base normal-case tracking-normal sm:px-6"><RouterLink :to="topicAddress(row.message)" class="inline-flex min-h-9 max-w-full items-center hover:underline"><bdi class="truncate">{{ topicName(row.message.subject) }}</bdi></RouterLink></h2>
+            <p v-if="row.day" class="mt-3 text-center text-sm text-muted">{{ formatDate(row.message.timestamp) }}</p>
+            <p v-if="row.line" class="mx-4 mt-3 border-t-2 border-accent pt-1 text-sm font-bold text-accent sm:mx-6">{{ t('messages.new') }}</p>
+            <MessageRow :row="row" :chosen="row.message.id === at?.near" />
+          </template>
+        </div>
+      </div>
+      <div class="absolute inset-x-0 bottom-3 grid justify-items-center gap-2 px-4">
+        <AppButton v-if="stuck" @click="again">{{ t('messages.more') }}</AppButton>
+        <AppButton v-if="below || farUp || !newest" @click="toEnd">{{ below && newest ? t('messages.below', below) : t('messages.toNewest') }}</AppButton>
+      </div>
+    </div>
+    <p v-if="!live.connected" role="status" class="border-t border-hair px-4 py-2 text-muted sm:px-6">{{ t('messages.offline') }}</p>
+  </section>
+</template>
