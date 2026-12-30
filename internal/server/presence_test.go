@@ -139,6 +139,9 @@ func TestPresenceHistory(t *testing.T) {
 	mei.zulip(200, "POST", report, "status=active&ping_only=true")
 	address := "/users/Mei@example.com/presence"
 	ada.zulip(200, "GET", address, "").at("presence", "website")
+	ada.zulip(200, "GET", "/users/user"+s.mei+"@whisperwell.invalid/presence", "")
+	s.exec("UPDATE presence SET last_active=now()-interval '61 seconds',connected=now()")
+	equal(t, "a late report", ada.zulip(200, "GET", address, "").at("presence", "website", "status"), "active")
 	s.exec("UPDATE presence SET last_active=now()-interval '16 days',connected=now()-interval '15 days'")
 	equal(t, "offline", ada.zulip(200, "GET", address, "").at("presence", "aggregated", "status"), "offline")
 	equal(t, "two weeks", len(ada.zulip(200, "GET", "/realm/presence", "").at("presences").(object)), 0)

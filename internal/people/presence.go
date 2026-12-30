@@ -36,7 +36,7 @@ func (p presence) modern() map[string]any {
 
 func (p presence) legacy(single bool) map[string]any {
 	status, stamp := "idle", p.idle
-	if p.active+PresenceInterval >= p.idle {
+	if p.active+PresenceInterval+10 >= p.idle { // a report may come a little late
 		status, stamp = "active", p.active
 	}
 	website := map[string]any{"status": status, "timestamp": stamp}
@@ -160,7 +160,7 @@ func onePresence(ctx context.Context, db querier, reader int64, domain, key stri
 			return p, err
 		}
 		p.email = Address(domain, p.id, p.email, public)
-		if email != "" && !strings.EqualFold(p.email, email) {
+		if email != "" && p.id != id && !strings.EqualFold(p.email, email) {
 			return p, errNobody
 		}
 		if bot {

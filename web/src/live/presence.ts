@@ -6,8 +6,9 @@ export function reportPresence(signal: AbortSignal) {
   function input() {
     lastInput = Date.now()
   }
+  // Scrolling a list and moving the focus don't reach the window otherwise.
   for (const event of ['keydown', 'pointerdown', 'pointermove', 'scroll', 'focus']) {
-    window.addEventListener(event, input, { signal, passive: true })
+    window.addEventListener(event, input, { signal, passive: true, capture: true })
   }
   signal.addEventListener('abort', () => window.clearInterval(timer))
   return (allowed: boolean, enabled: boolean, seconds: number) => {
