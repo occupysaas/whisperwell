@@ -63,15 +63,11 @@ BEGIN
             WHERE server_bot IS NULL AND user_id <> NEW.user_id AND sees_address(NEW.role, email_visibility) <> sees_address(OLD.role, email_visibility)) p
         GROUP BY part ORDER BY part;
     END IF;
-    IF NEW.active <> OLD.active THEN
-        -- What programs do about an end can't be left out, even if the account is back.
-        PERFORM tell_everyone('realm_user', 'update', NEW.user_id, 'is_active', NEW.active::text);
-    END IF;
-    RETURN NULL;
+    RETURN NULL; -- tell_groups tells whether the account is on
 END;
 $$;
 CREATE TRIGGER tell_new AFTER INSERT ON users FOR EACH ROW WHEN (NEW.server_bot IS NULL) EXECUTE FUNCTION tell_person();
-CREATE TRIGGER tell AFTER UPDATE OF display_name, email, email_visibility, time_zone, bot_owner_id, role, active ON users
+CREATE TRIGGER tell AFTER UPDATE OF display_name, email, email_visibility, time_zone, bot_owner_id, role ON users
     FOR EACH ROW WHEN (NEW.server_bot IS NULL) EXECUTE FUNCTION tell_person();
 
 -- Groups are compared at the end of the transaction, as channels are, with notes of how
@@ -145,11 +141,20 @@ $$;
 CREATE TRIGGER watch_new AFTER INSERT ON invitations FOR EACH ROW EXECUTE FUNCTION watch_invitation();
 CREATE TRIGGER watch AFTER UPDATE ON invitations FOR EACH ROW WHEN (NEW.status <> OLD.status) EXECUTE FUNCTION watch_invitation();
 
--- Who is in a group now. Programs that hear of a group later still need this, because
--- they also hear what changed since.
-CREATE FUNCTION inside_now(wanted bigint) RETURNS text LANGUAGE sql STABLE AS $$
-    SELECT jsonb_build_object('members', ARRAY(SELECT user_id FROM group_people WHERE group_id = wanted ORDER BY 1),
-        'direct_subgroup_ids', ARRAY(SELECT inside FROM group_groups WHERE group_id = wanted ORDER BY 1))::text
+-- Who is in a group that begins or comes back. It's saved, because programs that hear of
+-- it later also hear what changed since. For one that comes back, it's how it was before
+-- this transaction: the changes follow as events of their own.
+CREATE FUNCTION who_is_inside(wanted bigint, is_new boolean) RETURNS text LANGUAGE sql STABLE AS $$
+    SELECT jsonb_build_object(
+        'members', ARRAY(
+            SELECT user_id FROM group_people p WHERE group_id = wanted
+                AND (is_new OR NOT EXISTS (SELECT FROM watched_members w WHERE w.group_id = wanted AND w.person = p.user_id AND NOT w.was))
+            UNION SELECT w.person FROM watched_members w JOIN users u ON u.user_id = w.person
+                WHERE NOT is_new AND w.group_id = wanted AND w.was AND u.active ORDER BY 1),
+        'direct_subgroup_ids', ARRAY(
+            SELECT inside FROM group_groups i WHERE group_id = wanted
+                AND (is_new OR NOT EXISTS (SELECT FROM watched_inside w WHERE w.group_id = wanted AND w.inside = i.inside AND NOT w.was))
+            UNION SELECT w.inside FROM watched_inside w WHERE NOT is_new AND w.group_id = wanted AND w.was ORDER BY 1))::text
 $$;
 
 -- At the end of the transaction, before tell_channels: a channel can name a new group.
@@ -157,6 +162,11 @@ CREATE FUNCTION tell_groups() RETURNS trigger LANGUAGE plpgsql SET jit = off AS 
 DECLARE
     everyone CONSTANT bigint[] := ARRAY(SELECT user_id FROM users WHERE active AND role = 600);
 BEGIN
+    -- Before the groups, because programs take someone out of them if the account ends.
+    INSERT INTO events (kind, op, object_id, property, note, public, people)
+    SELECT 'realm_user', 'update', u.user_id, 'is_active', u.active::text, true, everyone
+    FROM watched_people p JOIN users u ON u.user_id = p.person WHERE u.active <> p.active AND u.server_bot IS NULL ORDER BY u.user_id;
+
     WITH new AS (
         SELECT group_id FROM watched_groups WHERE before IS NULL
     ), back AS (
@@ -181,10 +191,10 @@ BEGIN
         WHERE g.name IS NOT NULL AND s.key LIKE 'can\_%\_group' AND s.value::bigint IN (SELECT group_id FROM back) AND g.group_id NOT IN (SELECT group_id FROM new)
     ), found AS (
         -- In the order in which Zulip sends them.
-        SELECT 1 AS n, 0 AS m, 'user_group' AS kind, 'add' AS op, group_id, NULL AS property, inside_now(group_id) AS note, NULL::bigint[] AS about FROM new
+        SELECT 1 AS n, 0 AS m, 'user_group' AS kind, 'add' AS op, group_id, NULL AS property, who_is_inside(group_id, true) AS note, NULL::bigint[] AS about FROM new
         -- Some programs forgot a group that was turned off, and hear of it again before the rest.
         UNION ALL SELECT CASE WHEN c.property <> 'deactivated' THEN c.n WHEN g.deactivated THEN 7 ELSE 1 END, CASE c.property WHEN 'name' THEN 0 WHEN 'description' THEN 1 ELSE 2 END, 'user_group', 'update', c.group_id, c.property,
-            CASE WHEN c.property = 'deactivated' AND NOT g.deactivated THEN inside_now(group_id) WHEN g.deactivated THEN 'deactivated' END, NULL FROM changed c JOIN groups g USING (group_id)
+            CASE WHEN c.property = 'deactivated' AND NOT g.deactivated THEN who_is_inside(group_id, false) WHEN g.deactivated THEN 'deactivated' END, NULL FROM changed c JOIN groups g USING (group_id)
         UNION ALL SELECT 3, CASE WHEN now THEN 0 ELSE 1 END, 'user_group', CASE WHEN now THEN 'add_subgroups' ELSE 'remove_subgroups' END, group_id, NULL, NULL, about FROM inside
         UNION ALL SELECT CASE WHEN g.name = 'role:fullmembers' THEN 5 ELSE 4 END, CASE WHEN g.system = m.now THEN 1 ELSE 0 END, 'user_group', CASE WHEN m.now THEN 'add_members' ELSE 'remove_members' END, m.group_id, NULL, NULL, m.about
             FROM members m JOIN groups g USING (group_id)

@@ -308,6 +308,41 @@ func TestChannelChanges(t *testing.T) {
 		settled(t, db)
 		p.same(t, n, nil)
 	})
+	t.Run("an account that ends and comes back at once", func(t *testing.T) {
+		group := number(did(ada.call(t, n, "POST", "user_groups/create", object{"name": "Deck", "description": "", "members": []int64{zoe.id, ada.id},
+			"can_mention_group": object{"direct_members": []int64{zoe.id}, "direct_subgroups": []int64{}}}))["group_id"])
+		settled(t, db)
+		p := begin(t, n, db, mei, true)
+		exec(t, db, fmt.Sprintf(`DO $$ BEGIN
+			UPDATE users SET active = false WHERE user_id = %[1]d;
+			UPDATE users SET active = true WHERE user_id = %[1]d;
+		END $$`, zoe.id))
+		settled(t, db)
+		p.same(t, n, nil)
+		exec(t, db, fmt.Sprintf(`DO $$ BEGIN
+			UPDATE users SET active = false WHERE user_id = %[1]d;
+			DELETE FROM group_members WHERE user_id = %[1]d AND group_id = %[2]d;
+			UPDATE users SET active = true WHERE user_id = %[1]d;
+		END $$`, zoe.id, group))
+		settled(t, db)
+		p.same(t, n, nil)
+	})
+	t.Run("a group that comes back with other people", func(t *testing.T) {
+		inner := number(did(ada.call(t, n, "POST", "user_groups/create", object{"name": "Inner", "description": "", "members": []int64{}}))["group_id"])
+		group := number(did(ada.call(t, n, "POST", "user_groups/create", object{"name": "Back", "description": "", "members": []int64{zoe.id, ada.id}}))["group_id"])
+		did(ada.call(t, n, "POST", fmt.Sprint("user_groups/", group, "/deactivate"), object{}))
+		settled(t, db)
+		knows, forgets := begin(t, n, db, mei, true), begin(t, n, db, mei, false)
+		exec(t, db, fmt.Sprintf(`DO $$ BEGIN
+			UPDATE groups SET deactivated = false WHERE group_id = %[1]d;
+			INSERT INTO group_members (group_id, user_id) VALUES (%[1]d, %[2]d);
+			DELETE FROM group_members WHERE group_id = %[1]d AND user_id = %[3]d;
+			INSERT INTO group_groups (group_id, inside) VALUES (%[1]d, %[4]d);
+		END $$`, group, mei.id, zoe.id, inner))
+		settled(t, db)
+		knows.same(t, n, nil)
+		forgets.same(t, n, nil)
+	})
 	t.Run("a new group that changes at once", func(t *testing.T) {
 		p := begin(t, n, db, mei, true)
 		group := number(did(ada.call(t, n, "POST", "user_groups/create", object{"name": "New", "description": "", "members": []int64{ada.id}}))["group_id"])

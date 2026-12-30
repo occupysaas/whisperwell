@@ -220,7 +220,8 @@ func realm(ctx context.Context, tx pgx.Tx, accounts *auth.Service, c *zulipapi.C
 func signIn(ctx context.Context, tx pgx.Tx, accounts *auth.Service) (methods object, passwords bool, err error) {
 	passwords, providers, err := accounts.SignInMethods(ctx, tx)
 	some := len(providers) > 0
-	return object{"Email": object{"enabled": passwords, "available": true}, "OpenID Connect": object{"enabled": some, "available": some}}, passwords, err
+	// Zulip's own programs look for LDAP if passwords are off.
+	return object{"Email": object{"enabled": passwords, "available": true}, "LDAP": object{"enabled": false, "available": false}, "OpenID Connect": object{"enabled": some, "available": some}}, passwords, err
 }
 
 // inviteRequired says whether only people with an invitation get an account. Those with
