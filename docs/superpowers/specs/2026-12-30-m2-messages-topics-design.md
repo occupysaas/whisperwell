@@ -160,6 +160,6 @@ On 2026-12-30, on the maintainer's computer, through the API: 5 million messages
 | Topics of a channel: 5, and 7 beside one with hundreds of thousands of hidden messages | 2–4 ms |
 | Topics of a channel with 10,000 | **250 ms, five times the aim.** Few channels have so many, and the web app can show the newest first when W1 is built |
 | All 1,468 channels | 200 ms, of which about 30 ms are new. Most is counting people, from M1 |
-| Sending | About 2,200 a second from 20 programs, in one channel or in 20 |
+| Sending, from 20 programs | About 2,200 a second to 20 channels, and 290 to one. **Corrected:** this first said 2,200 for one channel too, from a test database that didn't wait for the disk. Messages of one channel are saved one after the other, so there each waits for the disk |
 
 A negated filter that leaves out nearly everything still reads the whole range. That wasn't measured.
