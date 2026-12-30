@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { api, type Schemas } from '../api/client'
 import { useDates } from '../app/dates'
 import { catchFocus, focusError } from '../app/focus'
-import { groupName, loadGroups, may, peopleIn, type Group } from '../people/groups'
+import { groupName, loadGroups, may, type Group } from '../people/groups'
 import { useSessionStore } from '../stores/session'
 import AppButton from '../ui/AppButton.vue'
 import AppDialog from '../ui/AppDialog.vue'
@@ -67,13 +67,14 @@ const isConnected = (id: number) => !!saved.value?.groups.some((m) => m.groupId 
 const choices = computed(() => groups.value.filter((g) => isConnected(g.id) || (!g.deactivated && !g.direct_subgroup_ids.length && may(groups.value, g, { id: session.user?.userId, owner: session.owner })))
   .map((g) => ({ value: String(g.id), label: groupName(g, t) })))
 /** Groups that lose their members when this is saved, because a provider begins to decide
- * about them or one of their names there goes away. */
+ * about them or one of their names there goes away. Empty ones
+ * are named too, because this page doesn't see members who are deactivated. */
 const emptied = computed(() => {
   if (!saved.value) return []
   const now = saved.value
   const wanted = mappings.value.filter((m) => m.name.trim() && m.group).map((m) => ({ name: m.name.trim(), id: Number(m.group) }))
   const lost = new Set(now.groups.filter((m) => !wanted.some((w) => w.id === m.groupId && w.name === m.providerGroup)).map((m) => m.groupId))
-  return groups.value.filter((g) => wanted.some((w) => w.id === g.id) && (decides.value !== now.groupsProvider || !isConnected(g.id) || lost.has(g.id)) && peopleIn(groups.value, [g.id]).size)
+  return groups.value.filter((g) => wanted.some((w) => w.id === g.id) && (decides.value !== now.groupsProvider || !isConnected(g.id) || lost.has(g.id)))
 })
 // Without a provider, this page is still the way to give the groups back.
 const usable = computed(() => !!saved.value && (!!saved.value.providers.length || !!saved.value.accountDomains.length || !saved.value.passwords || !!saved.value.groups.length || !!saved.value.administratorGroups.length))

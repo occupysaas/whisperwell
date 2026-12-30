@@ -243,13 +243,14 @@ func connectGroups(ctx context.Context, tx pgx.Tx, u User, in api.SignInChange) 
 	if !managed {
 		return errNotManaged
 	}
-	// The page warns about each group that loses people. It may have been open for a while.
+	// The page warns about each group that loses people. It may have been open for a
+	// while. People who are deactivated count, because they would come back to the group.
 	warned := []int64{}
 	if in.EmptiedGroups != nil {
 		warned = *in.EmptiedGroups
 	}
 	var surprise bool
-	if err := tx.QueryRow(ctx, "SELECT EXISTS (SELECT FROM group_people WHERE group_id = ANY($1) AND group_id <> ALL($2))", begun, warned).Scan(&surprise); err != nil {
+	if err := tx.QueryRow(ctx, "SELECT EXISTS (SELECT FROM group_members WHERE group_id = ANY($1) AND group_id <> ALL($2))", begun, warned).Scan(&surprise); err != nil {
 		return err
 	}
 	if surprise {

@@ -240,6 +240,15 @@ func TestWhoConnectsGroups(t *testing.T) {
 	ada.want(204, "PUT", settingsPath, mapped())
 	equal(t, "ending it leaves the people", s.groupsOf(noamID), "Own, Renamed")
 
+	// Someone who is deactivated would come back to the group, so they count too.
+	away := s.newGroup(ada, "Away", "members=["+noamID+"]")
+	s.deactivate(noamID)
+	ada.want(400, "PUT", settingsPath, mapped("Team", away))
+	ada.want(204, "PUT", settingsPath, warned(away, "Team", away))
+	s.exec("UPDATE users SET active = true WHERE user_id = $1", noamID)
+	equal(t, "not back in it", s.groupsOf(noamID), "Own, Renamed")
+	ada.want(204, "PUT", settingsPath, mapped())
+
 	// Groups that can't be connected.
 	outer := s.newGroup(ada, "Outer", "subgroups=["+own+"]")
 	gone := s.newGroup(ada, "Gone")
