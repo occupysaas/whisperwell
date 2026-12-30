@@ -2,6 +2,9 @@
 
 Design for [F5](../../paths/f5-parity-tests.md), issue [#7](https://github.com/occupysaas/whisperwell/issues/7). Waiting for the maintainer's approval.
 
+Codex reviewed the first draft against Zulip's files. Its ten findings are
+answered here.
+
 ## Intent
 
 Zulip's description of its API doesn't say everything: exact messages of errors,
@@ -31,10 +34,16 @@ API, and errors. Nearly everything else still answers `NOT_SUPPORTED`.
   once with Zulip's own management code. On Whisperwell it's a new database.
 - **Saved answers** are in `test/parity/answers/<area>/<case>.json`, after the
   replacements below. `go run ./test/parity/record` writes them from a real Zulip.
-- **Events:** a case opens event queues for some people, makes changes, and
-  reads until an agreed last event has come. The order within one queue counts. There
-  is no order between queues, and heartbeats are left out. No case waits for
-  a fixed time.
+- **Keys and sessions** come from the server that is asked, because the two have
+  different forms. A case says "a wrong key of the right form", and each side makes its own.
+- **Events:** a case opens event queues for some people, makes changes, and reads
+  at the points that it names. Zulip joins some events that wait in a queue, so
+  the moment of reading is part of the case. At each point the case marks the
+  end: it makes a harmless change that everyone with a queue hears about, and
+  reads until each queue has it. So a missing event, one too many, and "this
+  person hears nothing" all show. If the mark doesn't come within 30 seconds, the
+  case fails. Heartbeats are left out. The order within a queue counts, and
+  there is none between queues.
 
 ## What is ignored
 
@@ -43,8 +52,8 @@ a missing or extra field still shows.
 
 | Value | What happens |
 |---|---|
-| Identifiers of people, messages, channels, groups, files and queues | Each becomes a name, such as `message 1`, in the order it first appears. The same identifier must be the same name everywhere in a case |
-| Times | Become `time`, after a check that they are within the run, and in seconds where Zulip uses seconds |
+| Identifiers | People, groups and channels of the start get their names before the case begins, such as `Mei`. What a case creates gets the name that the case gives it, such as `first message`. An identifier without a name fails the case, and so does a name with two identifiers |
+| Times | Become `time`. The table says for each field what holds: within the case, before it (such as when the server or an account began), or equal to another one. Seconds and milliseconds are told apart |
 | Keys, tokens and random parts of file addresses | Become `secret`, after a check of their form |
 | The server's address and the realm's name in it | Become `site` |
 | Order of a list | Counts, except in the lists that the table names as sets |
@@ -59,17 +68,20 @@ the headers `Allow`, `WWW-Authenticate` and `Retry-After` (its presence).
 value and the reason. Each also has a row in `docs/compat/decisions.md`. **An entry that no longer differs
 fails**, so the list can't grow old.
 
-A case for an operation that isn't in `api/built.txt` counts as "not yet", if
-it answers `NOT_SUPPORTED`. Once the operation is listed there, the case must
-pass. So an item can't call an operation done while its cases fail.
+**Not there yet:** a request in a case can say that it waits for an operation. Only
+that request may answer `NOT_SUPPORTED`, and only until the operation is in
+`api/built.txt`. The rest of the case doesn't run then. Cases about signing in and
+addresses never wait: they must pass now, whether the operation is built or not.
+So an item can't call an operation done while its cases fail, and a hole in the
+sign-in check can't pass as "not yet".
 
 ## The page
 
 `docs/compat/parity.md`, written by the runner: for each area the cases that are
-the same, differ on purpose, or aren't there yet. It also says how many tests are in the
-Zulip files that belong to the area and how many of them have a case. Many need none,
-because they test Zulip's inside. The page says that instead of
-showing a percentage that looks like a grade.
+the same, differ on purpose, or aren't there yet. Each case has a sentence that
+says what it shows, and the tests of Zulip that it comes from. Each area lists what
+it leaves out on purpose. There is no percentage: many of Zulip's tests check
+several things or only its inside, so a count would say little.
 
 ## The real Zulip in CI
 
@@ -85,19 +97,39 @@ showing a percentage that looks like a grade.
 
 ## The first area
 
-- Server settings, with and without a key, and an unknown value.
-- Missing, wrong and malformed keys, a key of someone who is deactivated, a session
-  at `/api/v1/`, a key at `/json/`.
-- An unknown address, a wrong method, a missing value, wrong types.
-- One case that sends a message and reads its event. Only Zulip answers it for
-  now. It proves that saving events works before M2 and M4 need it.
+These must pass now:
+
+- Server settings, with and without a key, and with a value it doesn't know.
+- No key, a malformed header, a malformed key, a wrong key of the right form, and
+  the key of someone who is deactivated.
+- A session at `/api/v1/`, and a key at `/json/`.
+- An unknown address and a wrong method.
+
+These are saved from Zulip and wait for their operations:
+
+- A missing value and wrong types, for M2. F4's own tests check the texts until then.
+- Mei sends Noam a direct message, and Noam's queue gets it, for M2 and M4. It asks only for
+  events about messages, and it proves that saving events works.
+
+Differences that we already know, and list from the start:
+
+| Where | Zulip | Whisperwell |
+|---|---|---|
+| `WWW-Authenticate` | `realm="zulip"` | `realm="whisperwell"`: Zulip's name isn't our brand |
+| An unknown address | May be a page | Always JSON. The status counts, and a page is saved as `a page` |
+| Server settings | The realm's name and icon, and its ways to sign in | Ours |
+| A malformed key | "Malformed API key" | "Invalid API key", because our keys have a form of their own |
+
+If a case finds a difference that isn't wanted, F5 fixes it.
 
 ## Tests of the tool itself
 
-- Each replacement: a changed type, a missing field, a swapped identifier and a
-  wrong order are still found.
+- Each replacement: a changed type, a missing field, two people swapped, a list in
+  the wrong order and a time outside its limits are still found.
+- An event too many, one missing, and a mark that never comes all fail.
 - A listed difference that is gone fails. A new difference fails.
-- An operation in `built.txt` that answers `NOT_SUPPORTED` fails.
+- An operation in `built.txt` that answers `NOT_SUPPORTED` fails, and so does a
+  request that isn't marked as waiting.
 - Saving twice from the real server gives the same files.
 
 ## Not decided by F5
