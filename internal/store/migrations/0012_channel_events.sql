@@ -224,13 +224,13 @@ BEGIN
             UNION ALL SELECT 5, 'topics_policy', NULL WHERE w.before->>'topics_policy' <> c.topics_policy
             UNION ALL SELECT 6, 'folder_id', NULL WHERE (w.before->>'folder_id')::bigint IS DISTINCT FROM c.folder_id
             UNION ALL SELECT 7, s.key, NULL FROM jsonb_each_text(to_jsonb(c)) s WHERE s.key LIKE 'can\_%\_group' AND s.value <> w.before->>s.key
-            UNION ALL SELECT 8, p, NULL FROM unnest(ARRAY['stream_post_policy', 'is_announcement_only']) p
+            UNION ALL SELECT 7 + p.n, p.name, NULL FROM unnest(ARRAY['stream_post_policy', 'is_announcement_only']) WITH ORDINALITY p(name, n)
                 WHERE post_policy((w.before->>'can_send_message_group')::bigint) <> post_policy(c.can_send_message_group)
             UNION ALL SELECT 0, 'is_archived', c.archived::text WHERE (w.before->>'archived')::boolean <> c.archived
         ) d WHERE w.before IS NOT NULL
         UNION SELECT channel_id, 7, property, NULL FROM named WHERE channel_id NOT IN (SELECT channel_id FROM watched_channels)
     ), found AS (
-        SELECT 1 AS n, 0 AS m, 'stream' AS kind, 'create' AS op, a.channel_id, NULL AS property, NULL AS note, NULL::bigint[] AS about, a.public, a.people, NULL::bigint[] AS skipped
+        SELECT 1 AS n, 0 AS m, 'stream' AS kind, 'create' AS op, a.channel_id, NULL AS property, 'new' AS note, NULL::bigint[] AS about, a.public, a.people, NULL::bigint[] AS skipped
         FROM audience a JOIN new USING (channel_id)
         UNION ALL SELECT 1, 0, 'stream', 'create', channel, NULL, NULL, NULL, false, people, NULL FROM gained
         UNION ALL SELECT 2, 0, 'subscription', 'add', channel, NULL, NULL, NULL, false, array_agg(person ORDER BY person), NULL FROM changed_pairs

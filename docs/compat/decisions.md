@@ -51,7 +51,10 @@ answers differently on purpose. Each roadmap item adds its own differences.
 | A number from another queue as `last_event_id` | Refused | Only refused if it's larger than any number given out, or smaller than what was confirmed | A queue is a place in one log, and has no list of its own |
 | Losing access to a channel | What is already in the queue still arrives | Whatever hasn't been sent is left out | Rights count when an event is sent |
 | `GET /events` without `queue_id`, with `dont_block` | Makes a queue | Refused | Zulip's documentation doesn't have it |
-| What `POST /register` answers | Everything about the organization | Only `max_message_id`, until the next parts of M4 and the items that bring the rest | Not built yet |
+| What `POST /register` answers | Everything about the organization | `max_message_id` and everything about channels, until the last part of M4 and the items that bring the rest | Not built yet |
+| Channels that come back from the archive, for programs that don't know archived channels | They hear of the channel, and not that they are in it until they register again | They also hear who is in it, and their own settings of it | Otherwise it would look as if they had left |
+| Default channels when someone becomes a guest, or isn't one any more | Programs hear nothing | `default_streams`, empty for guests | It's what they would get if they registered |
+| Joining several channels at once | One `subscription` event with all of them | One event for each channel | Programs end up with the same |
 | Filters `is:starred`, `is:unread`, `is:mentioned` and `is:alerted` for events | Work | Refused, until M5 | Not built yet |
 | `rendered_content` of messages | Has formatting | The text with paragraphs and lines, until M3 | Not built yet |
 | People in one direct message | Any number | At most 100 | More belongs in a channel |

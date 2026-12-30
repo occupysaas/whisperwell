@@ -1,0 +1,202 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "name": "Tea",
+        "subscribers": "[]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Tea",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Gus",
+      "values": {
+        "client_capabilities": "{\"notification_settings_null\": false, \"archived_channels\": true}",
+        "event_types": "[\"stream\",\"subscription\",\"channel_folder\",\"default_streams\",\"message\"]",
+        "fetch_event_types": "[]"
+      },
+      "status": 200,
+      "body": {
+        "idle_queue_timeout_secs": 600,
+        "last_event_id": "a place",
+        "msg": "",
+        "queue_id": "secret",
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "POST /api/v1/channel_folders/create as Ada",
+      "values": {
+        "description": "The first",
+        "name": "One"
+      },
+      "status": 200,
+      "body": {
+        "channel_folder_id": "folder One",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/channel_folders/create as Ada",
+      "values": {
+        "description": "",
+        "name": "Two"
+      },
+      "status": 200,
+      "body": {
+        "channel_folder_id": "folder Two",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Gus",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "channel_folder": {
+              "creator_id": "person Ada",
+              "date_created": "time",
+              "description": "The first",
+              "id": "folder One",
+              "is_archived": false,
+              "name": "One",
+              "order": "as it was made",
+              "rendered_description": "<p>The first</p>"
+            },
+            "id": "a place",
+            "op": "add",
+            "type": "channel_folder"
+          },
+          {
+            "channel_folder": {
+              "creator_id": "person Ada",
+              "date_created": "time",
+              "description": "",
+              "id": "folder Two",
+              "is_archived": false,
+              "name": "Two",
+              "order": "as it was made",
+              "rendered_description": ""
+            },
+            "id": "a place",
+            "op": "add",
+            "type": "channel_folder"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/channel_folders as Ada",
+      "values": {
+        "order": "[{{Two}}, {{One}}]"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Gus",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "op": "reorder",
+            "order": [
+              "folder Two",
+              "folder One"
+            ],
+            "type": "channel_folder"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/channel_folders/{One} as Ada",
+      "values": {
+        "description": "New",
+        "name": "First"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/channel_folders/{Two} as Ada",
+      "values": {
+        "is_archived": "true"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Gus",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "channel_folder_id": "folder One",
+            "data": {
+              "name": "First"
+            },
+            "id": "a place",
+            "op": "update",
+            "type": "channel_folder"
+          },
+          {
+            "channel_folder_id": "folder One",
+            "data": {
+              "description": "New",
+              "rendered_description": "<p>New</p>"
+            },
+            "id": "a place",
+            "op": "update",
+            "type": "channel_folder"
+          },
+          {
+            "channel_folder_id": "folder Two",
+            "data": {
+              "is_archived": true
+            },
+            "id": "a place",
+            "op": "update",
+            "type": "channel_folder"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    }
+  ]
+}

@@ -3,6 +3,7 @@ package events
 import (
 	"context"
 	"maps"
+	"slices"
 
 	"github.com/jackc/pgx/v5"
 )
@@ -79,6 +80,9 @@ func (s *Service) render(ctx context.Context, tx pgx.Tx, q *queue, all []*event)
 		}
 		for i, body := range bodies {
 			one := maps.Clone(body) // others get the same one
+			if kind, ok := one["type"].(string); ok && q.Types != nil && !slices.Contains(q.Types, kind) {
+				continue // it comes along with another kind
+			}
 			if one["id"] = e.place*steps + int64(i); one["type"] == nil {
 				one["type"] = e.kind
 			}

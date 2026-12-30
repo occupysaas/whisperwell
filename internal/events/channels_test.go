@@ -80,7 +80,7 @@ var channelKinds = []string{"stream", "subscription", "channel_folder", "channel
 // begin registers and takes the state.
 func begin(t *testing.T, n *node, db *pgxpool.Pool, who person, archived bool) *program {
 	t.Helper()
-	status, state := who.call(t, n, "POST", "register", object{"event_types": channelKinds, "include_subscribers": true, "client_capabilities": object{"archived_channels": archived}})
+	status, state := who.call(t, n, "POST", "register", object{"event_types": channelKinds, "include_subscribers": true, "client_capabilities": object{"archived_channels": archived, "notification_settings_null": true}})
 	if status != 200 {
 		t.Fatal(state)
 	}

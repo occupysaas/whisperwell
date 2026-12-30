@@ -1,0 +1,189 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "name": "Tea",
+        "subscribers": "[{{Ada}}, {{Mei}}]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Tea",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "name": "Plan",
+        "subscribers": "[{{Ada}}]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Plan",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Mei",
+      "values": {
+        "client_capabilities": "{\"notification_settings_null\": false, \"archived_channels\": true}",
+        "event_types": "[\"stream\",\"subscription\",\"message\"]",
+        "fetch_event_types": "[]"
+      },
+      "status": 200,
+      "body": {
+        "idle_queue_timeout_secs": 600,
+        "last_event_id": "a place",
+        "msg": "",
+        "queue_id": "secret",
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/{Mei} as Ada",
+      "values": {
+        "role": "600"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "op": "delete",
+            "stream_ids": [
+              "channel Plan"
+            ],
+            "streams": [
+              {
+                "stream_id": "channel Plan"
+              }
+            ],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/{Mei} as Ada",
+      "values": {
+        "role": "400"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "op": "create",
+            "streams": [
+              {
+                "can_add_subscribers_group": "group role:nobody",
+                "can_administer_channel_group": {
+                  "direct_members": [
+                    "person Ada"
+                  ],
+                  "direct_subgroups": []
+                },
+                "can_create_topic_group": "group role:everyone",
+                "can_delete_any_message_group": "group role:nobody",
+                "can_delete_own_message_group": "group role:nobody",
+                "can_move_messages_out_of_channel_group": "group role:nobody",
+                "can_move_messages_within_channel_group": "group role:nobody",
+                "can_remove_subscribers_group": "group role:administrators",
+                "can_resolve_topics_group": "group role:nobody",
+                "can_send_message_group": "group role:everyone",
+                "can_subscribe_group": "group role:nobody",
+                "creator_id": "person Ada",
+                "date_created": "time",
+                "default_push_notifications": false,
+                "description": "",
+                "first_message_id": null,
+                "folder_id": null,
+                "history_public_to_subscribers": true,
+                "invite_only": false,
+                "is_announcement_only": false,
+                "is_archived": false,
+                "is_recently_active": true,
+                "is_web_public": false,
+                "message_retention_days": null,
+                "name": "Plan",
+                "rendered_description": "",
+                "stream_id": "channel Plan",
+                "stream_post_policy": 1,
+                "stream_weekly_traffic": null,
+                "subscriber_count": 1,
+                "topics_policy": "inherit"
+              }
+            ],
+            "type": "stream"
+          },
+          {
+            "id": "a place",
+            "op": "peer_add",
+            "stream_ids": [
+              "channel Plan"
+            ],
+            "type": "subscription",
+            "user_ids": [
+              "person Ada"
+            ]
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/{Mei} as Ada",
+      "values": {
+        "role": "200"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [],
+        "msg": "",
+        "result": "success"
+      }
+    }
+  ]
+}

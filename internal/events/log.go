@@ -556,6 +556,7 @@ var patience = func() time.Duration { return 45*time.Second + rand.N(10*time.Sec
 type Wishes struct {
 	Archived    bool // archived channels too
 	Subscribers bool // who is in which channel
+	Unset       bool // it knows that a setting for one channel can have no value
 }
 
 // State reads something for a program that registers, as it is in tx.

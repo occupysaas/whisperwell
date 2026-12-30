@@ -127,6 +127,12 @@ Not asked:
 
 | Case | State | From |
 |---|---|---|
+| Who hears of a new channel, and of people who come and go | differs on purpose in 6 places | `test_events.py: SubscribeActionTest` |
+| What programs hear when a channel changes | same | `test_events.py: SubscribeActionTest`, `test_events.py: NormalActionsTest` |
+| Archived channels, for programs that know them and for older ones | same | `test_events.py: SubscribeActionTest` |
+| Becoming a guest, and a member again | same | `test_events.py: NormalActionsTest` |
+| What everyone hears about folders | same | `test_events.py: ChannelFolderActionTest` |
+| What a program gets about channels when it registers | same | `test_event_system.py: FetchInitialStateDataTest`, `test_channel_fetch.py: GetSubscribersTest` |
 | What a program may ask for when it registers, and what is refused | differs on purpose in 2 places | `test_event_system.py: EventsEndpointTest`, `test_event_system.py: GetEventsTest` |
 | What a program confirms with its next request, and whose queue it is | same | `test_event_queue.py: EventQueueTest`, `test_event_system.py: GetEventsTest` |
 | Who gets a message to a channel, and with which filters | same | `test_event_queue.py: EventQueueTest` |

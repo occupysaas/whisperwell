@@ -1,0 +1,919 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "name": "Tea",
+        "subscribers": "[{{Ada}}, {{Gus}}]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Tea",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Mei",
+      "values": {
+        "client_capabilities": "{\"notification_settings_null\": false, \"archived_channels\": true}",
+        "event_types": "[\"stream\",\"subscription\",\"channel_folder\",\"default_streams\",\"message\"]",
+        "fetch_event_types": "[]"
+      },
+      "status": 200,
+      "body": {
+        "idle_queue_timeout_secs": 600,
+        "last_event_id": "a place",
+        "msg": "",
+        "queue_id": "secret",
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Gus",
+      "values": {
+        "client_capabilities": "{\"notification_settings_null\": false, \"archived_channels\": true}",
+        "event_types": "[\"stream\",\"subscription\",\"channel_folder\",\"default_streams\",\"message\"]",
+        "fetch_event_types": "[]"
+      },
+      "status": 200,
+      "body": {
+        "idle_queue_timeout_secs": 600,
+        "last_event_id": "a place",
+        "msg": "",
+        "queue_id": "secret",
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Tea} as Ada",
+      "values": {
+        "new_name": "Coffee"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "name": "Tea",
+            "op": "update",
+            "property": "name",
+            "stream_id": "channel Tea",
+            "type": "stream",
+            "value": "Coffee"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Gus",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "name": "Tea",
+            "op": "update",
+            "property": "name",
+            "stream_id": "channel Tea",
+            "type": "stream",
+            "value": "Coffee"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Tea} as Ada",
+      "values": {
+        "description": "Black & strong"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "name": "Coffee",
+            "op": "update",
+            "property": "description",
+            "rendered_description": "<p>Black &amp; strong</p>",
+            "stream_id": "channel Tea",
+            "type": "stream",
+            "value": "Black & strong"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Gus",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "name": "Coffee",
+            "op": "update",
+            "property": "description",
+            "rendered_description": "<p>Black &amp; strong</p>",
+            "stream_id": "channel Tea",
+            "type": "stream",
+            "value": "Black & strong"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Tea} as Ada",
+      "values": {
+        "topics_policy": "\"disable_empty_topic\""
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid topics_policy",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Gus",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Tea} as Ada",
+      "values": {
+        "can_send_message_group": "{\"new\": {{role:administrators}}}"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "name": "Coffee",
+            "op": "update",
+            "property": "can_send_message_group",
+            "stream_id": "channel Tea",
+            "type": "stream",
+            "value": "group role:administrators"
+          },
+          {
+            "id": "a place",
+            "name": "Coffee",
+            "op": "update",
+            "property": "stream_post_policy",
+            "stream_id": "channel Tea",
+            "type": "stream",
+            "value": 2
+          },
+          {
+            "id": "a place",
+            "name": "Coffee",
+            "op": "update",
+            "property": "is_announcement_only",
+            "stream_id": "channel Tea",
+            "type": "stream",
+            "value": true
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Gus",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "name": "Coffee",
+            "op": "update",
+            "property": "can_send_message_group",
+            "stream_id": "channel Tea",
+            "type": "stream",
+            "value": "group role:administrators"
+          },
+          {
+            "id": "a place",
+            "name": "Coffee",
+            "op": "update",
+            "property": "stream_post_policy",
+            "stream_id": "channel Tea",
+            "type": "stream",
+            "value": 2
+          },
+          {
+            "id": "a place",
+            "name": "Coffee",
+            "op": "update",
+            "property": "is_announcement_only",
+            "stream_id": "channel Tea",
+            "type": "stream",
+            "value": true
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Tea} as Ada",
+      "values": {
+        "can_administer_channel_group": "{\"new\": {\"direct_members\": [{{Mei}}], \"direct_subgroups\": []}}"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "name": "Coffee",
+            "op": "update",
+            "property": "can_administer_channel_group",
+            "stream_id": "channel Tea",
+            "type": "stream",
+            "value": {
+              "direct_members": [
+                "person Mei"
+              ],
+              "direct_subgroups": []
+            }
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Gus",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "name": "Coffee",
+            "op": "update",
+            "property": "can_administer_channel_group",
+            "stream_id": "channel Tea",
+            "type": "stream",
+            "value": {
+              "direct_members": [
+                "person Mei"
+              ],
+              "direct_subgroups": []
+            }
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Tea} as Ada",
+      "values": {
+        "can_administer_channel_group": "{\"new\": {{role:nobody}}}"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "name": "Coffee",
+            "op": "update",
+            "property": "can_administer_channel_group",
+            "stream_id": "channel Tea",
+            "type": "stream",
+            "value": "group role:nobody"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Gus",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "name": "Coffee",
+            "op": "update",
+            "property": "can_administer_channel_group",
+            "stream_id": "channel Tea",
+            "type": "stream",
+            "value": "group role:nobody"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Tea} as Ada",
+      "values": {
+        "is_private": "true"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "op": "delete",
+            "stream_ids": [
+              "channel Tea"
+            ],
+            "streams": [
+              {
+                "stream_id": "channel Tea"
+              }
+            ],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Gus",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "history_public_to_subscribers": false,
+            "id": "a place",
+            "is_web_public": false,
+            "name": "Coffee",
+            "op": "update",
+            "property": "invite_only",
+            "stream_id": "channel Tea",
+            "type": "stream",
+            "value": true
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Tea} as Ada",
+      "values": {
+        "can_subscribe_group": "{\"new\": {\"direct_members\": [{{Mei}}], \"direct_subgroups\": []}}"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "op": "create",
+            "streams": [
+              {
+                "can_add_subscribers_group": "group role:nobody",
+                "can_administer_channel_group": "group role:nobody",
+                "can_create_topic_group": "group role:everyone",
+                "can_delete_any_message_group": "group role:nobody",
+                "can_delete_own_message_group": "group role:nobody",
+                "can_move_messages_out_of_channel_group": "group role:nobody",
+                "can_move_messages_within_channel_group": "group role:nobody",
+                "can_remove_subscribers_group": "group role:administrators",
+                "can_resolve_topics_group": "group role:nobody",
+                "can_send_message_group": "group role:administrators",
+                "can_subscribe_group": {
+                  "direct_members": [
+                    "person Mei"
+                  ],
+                  "direct_subgroups": []
+                },
+                "creator_id": "person Ada",
+                "date_created": "time",
+                "default_push_notifications": false,
+                "description": "Black & strong",
+                "first_message_id": null,
+                "folder_id": null,
+                "history_public_to_subscribers": false,
+                "invite_only": true,
+                "is_announcement_only": true,
+                "is_archived": false,
+                "is_recently_active": true,
+                "is_web_public": false,
+                "message_retention_days": null,
+                "name": "Coffee",
+                "rendered_description": "<p>Black &amp; strong</p>",
+                "stream_id": "channel Tea",
+                "stream_post_policy": 2,
+                "stream_weekly_traffic": null,
+                "subscriber_count": 2,
+                "topics_policy": "inherit"
+              }
+            ],
+            "type": "stream"
+          },
+          {
+            "id": "a place",
+            "op": "peer_add",
+            "stream_ids": [
+              "channel Tea"
+            ],
+            "type": "subscription",
+            "user_ids": [
+              "person Ada",
+              "person Gus"
+            ]
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Gus",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "name": "Coffee",
+            "op": "update",
+            "property": "can_subscribe_group",
+            "stream_id": "channel Tea",
+            "type": "stream",
+            "value": {
+              "direct_members": [
+                "person Mei"
+              ],
+              "direct_subgroups": []
+            }
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Tea} as Ada",
+      "values": {
+        "can_subscribe_group": "{\"new\": {{role:nobody}}}"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "op": "delete",
+            "stream_ids": [
+              "channel Tea"
+            ],
+            "streams": [
+              {
+                "stream_id": "channel Tea"
+              }
+            ],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Gus",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "name": "Coffee",
+            "op": "update",
+            "property": "can_subscribe_group",
+            "stream_id": "channel Tea",
+            "type": "stream",
+            "value": "group role:nobody"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Tea} as Ada",
+      "values": {
+        "is_private": "false"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "op": "create",
+            "streams": [
+              {
+                "can_add_subscribers_group": "group role:nobody",
+                "can_administer_channel_group": "group role:nobody",
+                "can_create_topic_group": "group role:everyone",
+                "can_delete_any_message_group": "group role:nobody",
+                "can_delete_own_message_group": "group role:nobody",
+                "can_move_messages_out_of_channel_group": "group role:nobody",
+                "can_move_messages_within_channel_group": "group role:nobody",
+                "can_remove_subscribers_group": "group role:administrators",
+                "can_resolve_topics_group": "group role:nobody",
+                "can_send_message_group": "group role:administrators",
+                "can_subscribe_group": "group role:nobody",
+                "creator_id": "person Ada",
+                "date_created": "time",
+                "default_push_notifications": false,
+                "description": "Black & strong",
+                "first_message_id": null,
+                "folder_id": null,
+                "history_public_to_subscribers": true,
+                "invite_only": false,
+                "is_announcement_only": true,
+                "is_archived": false,
+                "is_recently_active": true,
+                "is_web_public": false,
+                "message_retention_days": null,
+                "name": "Coffee",
+                "rendered_description": "<p>Black &amp; strong</p>",
+                "stream_id": "channel Tea",
+                "stream_post_policy": 2,
+                "stream_weekly_traffic": null,
+                "subscriber_count": 2,
+                "topics_policy": "inherit"
+              }
+            ],
+            "type": "stream"
+          },
+          {
+            "id": "a place",
+            "op": "peer_add",
+            "stream_ids": [
+              "channel Tea"
+            ],
+            "type": "subscription",
+            "user_ids": [
+              "person Ada",
+              "person Gus"
+            ]
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Gus",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "history_public_to_subscribers": true,
+            "id": "a place",
+            "is_web_public": false,
+            "name": "Coffee",
+            "op": "update",
+            "property": "invite_only",
+            "stream_id": "channel Tea",
+            "type": "stream",
+            "value": false
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/default_streams as Ada",
+      "values": {
+        "stream_id": "{{Tea}}"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "default_streams": [
+              "channel Tea",
+              "channel general"
+            ],
+            "id": "a place",
+            "type": "default_streams"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Gus",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/default_streams as Ada",
+      "values": {
+        "stream_id": "{{Tea}}"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "default_streams": [
+              "channel general"
+            ],
+            "id": "a place",
+            "type": "default_streams"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Gus",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/subscriptions/properties as Gus",
+      "values": {
+        "subscription_data": "[{\"stream_id\": {{Tea}}, \"property\": \"is_muted\", \"value\": true}]"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/subscriptions/properties as Gus",
+      "values": {
+        "subscription_data": "[{\"stream_id\": {{Tea}}, \"property\": \"pin_to_top\", \"value\": true}]"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/subscriptions/properties as Gus",
+      "values": {
+        "subscription_data": "[{\"stream_id\": {{Tea}}, \"property\": \"push_notifications\", \"value\": true}]"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Gus",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "op": "update",
+            "property": "in_home_view",
+            "stream_id": "channel Tea",
+            "type": "subscription",
+            "value": false
+          },
+          {
+            "id": "a place",
+            "op": "update",
+            "property": "is_muted",
+            "stream_id": "channel Tea",
+            "type": "subscription",
+            "value": true
+          },
+          {
+            "id": "a place",
+            "op": "update",
+            "property": "pin_to_top",
+            "stream_id": "channel Tea",
+            "type": "subscription",
+            "value": true
+          },
+          {
+            "id": "a place",
+            "op": "update",
+            "property": "push_notifications",
+            "stream_id": "channel Tea",
+            "type": "subscription",
+            "value": true
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    }
+  ]
+}

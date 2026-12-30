@@ -128,7 +128,7 @@ func (s *Service) register(c *zulipapi.Call) (any, error) {
 		fetch = in.Fetch
 	}
 	// "partial" lets a server leave out people in large channels. This one doesn't.
-	wishes := Wishes{Archived: o.Archived, Subscribers: in.Subscribers == "true" || in.Subscribers == "partial"}
+	wishes := Wishes{Archived: o.Archived, Subscribers: in.Subscribers == "true" || in.Subscribers == "partial", Unset: in.Capabilities["notification_settings_null"]}
 	name := newName()
 	life := time.Duration(in.Life)
 	state := zulipapi.Versions()

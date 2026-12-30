@@ -26,6 +26,13 @@ func (s *Service) Live(live *events.Service) {
 	live.Kind("default_streams", readDefaults)
 	live.State("subscription", func(ctx context.Context, tx pgx.Tx, c *zulipapi.Call, w events.Wishes, state map[string]any) error {
 		lists, err := known(ctx, tx, c.User.ID, w.Archived, w.Subscribers)
+		if !w.Unset {
+			for _, list := range [][]channel{lists.in, lists.left} {
+				for _, one := range list {
+					one.usual()
+				}
+			}
+		}
 		state["subscriptions"], state["unsubscribed"], state["never_subscribed"] = lists.in, lists.left, lists.never
 		return err
 	})
@@ -41,6 +48,17 @@ func (s *Service) Live(live *events.Service) {
 		state["realm_default_streams"], err = defaults(ctx, tx, c.User.Role == auth.Guest)
 		return err
 	})
+}
+
+// usual gives settings without a value the one that counts then. Nobody can change
+// that for all channels yet, so it's what Zulip begins with. Wildcards has none there.
+func (s *subscription) usual() {
+	off := false
+	for _, setting := range []**bool{&s.Desktop, &s.Audible, &s.Push, &s.Email} {
+		if *setting == nil {
+			*setting = &off
+		}
+	}
 }
 
 // querier is the database, or one state of it.
@@ -161,6 +179,9 @@ func readStream(ctx context.Context, tx pgx.Tx, to *events.Reader, c events.Chan
 	}
 	switch {
 	case c.Op == "create":
+		if c.Note == "new" {
+			now.Subscribers = 0 // programs add everyone whom they hear of next
+		}
 		return []map[string]any{now.create()}, nil
 	case archived && !to.Archived:
 		if now.Archived {
