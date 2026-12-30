@@ -107,6 +107,13 @@ func TestUpgradeToRoles(t *testing.T) {
 	if want := "general 1, general 2, general 3"; got != want {
 		t.Errorf("subscriptions = %s, want %s", got, want)
 	}
+	// And reads all of it, unless their account is turned off.
+	if err := db.QueryRow(ctx, `SELECT string_agg(user_id || ' after ' || after, ', ' ORDER BY user_id) FROM channel_times WHERE until IS NULL`).Scan(&got); err != nil {
+		t.Fatal(err)
+	}
+	if want := "1 after 0, 2 after 0"; got != want {
+		t.Errorf("times = %s, want %s", got, want)
+	}
 	if _, err := db.Exec(ctx, "UPDATE users SET administrator = true"); err == nil {
 		t.Error("administrator can still be written, and could disagree with the role")
 	}
