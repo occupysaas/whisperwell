@@ -417,7 +417,10 @@ var (
 	// Links to a conversation and a message in it.
 	linkPeople  = regexp.MustCompile(`#narrow/dm/([\d,]+)`)
 	linkChannel = regexp.MustCompile(`#narrow/channel/(\d+)`)
-	linkMessage = regexp.MustCompile(`/near/(\d+)`)
+	linkMessage = regexp.MustCompile(`/(near|with)/(\d+)`)
+	// People and channels in a message's HTML.
+	htmlPerson  = regexp.MustCompile(`data-user-id="\d+"`)
+	htmlChannel = regexp.MustCompile(`data-stream-id="\d+"`)
 	// People in the text of a message.
 	mention = regexp.MustCompile(`\|\d+\*\*`)
 	digits  = regexp.MustCompile(`\d+`)
@@ -485,5 +488,7 @@ func (c cleaner) text(at, value string) (any, error) {
 	named(linkChannel, "channel")
 	named(linkMessage, "message")
 	named(mention, "person")
+	named(htmlPerson, "person")
+	named(htmlChannel, "channel")
 	return value, err
 }

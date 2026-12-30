@@ -29,6 +29,13 @@ func TestRenderMentions(t *testing.T) {
 	equal(t, "mentions", n.find(`[["is","mentioned"]]`), m)
 	equal(t, "unread", fmt.Sprint(n.zulip(200, "POST", "/register", form("event_types", "[]", "fetch_event_types", `["message","update_message_flags"]`)).at("unread_msgs", "mentions")), "["+m+"]")
 	equal(t, "follow", s.one("SELECT policy::text FROM user_topics WHERE user_id=$1 AND channel_id=$2", id, c), "3")
+	last := a.say(c, "plan", "More") // topics differ only in letters, not in capitals
+	equal(t, "topic", strings.Contains(preview("#**tea>PLAN**"), "/topic/PLAN/with/"+last+`"`), true)
+	hidden := s.newChannel(a, "Secret")
+	s.exec("UPDATE channels SET private = true WHERE channel_id = $1", hidden)
+	s.exec("DELETE FROM subscriptions WHERE channel_id = $1", hidden)
+	equal(t, "administrator outside", strings.Contains(preview("#**Secret**"), "href"), false)
+	s.exec("DELETE FROM messages WHERE message_id = $1", last)
 	silent := a.say(c, "Plan", "> @**Noam Levy**\n\n`@**Noam Levy**`\n\n```quote\n@**Noam Levy**\n```")
 	equal(t, "negative", n.find(`[{"operator":"is","operand":"mentioned","negated":true},{"operator":"channel","operand":"Tea"}]`), silent)
 	inner := s.newGroup(a, "Inner", "members=["+id+"]")

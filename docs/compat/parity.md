@@ -154,8 +154,8 @@ Not asked:
 
 | Case | State | From |
 |---|---|---|
-| Formatting before sending, including silent mentions and code | awaiting recording | `test_message_send.py: render_message_backend` |
-| Mentions in history, events and flag operations, including direct wildcards | awaiting recording | `test_message_send.py: wildcard mentions`, `test_message_flags.py: mentions` |
+| Formatting before sending, including silent mentions and code | same | `test_message_send.py: render_message_backend` |
+| Mentions in history, events and flag operations, including direct wildcards | same | `test_message_send.py: wildcard mentions`, `test_message_flags.py: mentions` |
 
 ## Events
 

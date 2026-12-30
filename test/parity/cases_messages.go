@@ -329,9 +329,11 @@ var messageCases = []Case{
 func init() {
 	Cases = append(Cases, Case{
 		Area: "messages", Name: "preview", Shows: "Formatting before sending, including silent mentions and code",
-		From: []string{"test_message_send.py: render_message_backend"}, Waits: []string{"render-message"},
+		From: []string{"test_message_send.py: render_message_backend"}, Waits: []string{"render-message", "create-channel", "send-message"},
 		Run: func(r *Run) {
-			for _, body := range []string{"**Hello** @**Mei Tanaka**", "> @**all**\n\n`@**topic**`", "@_**Mei Tanaka** :smile:"} {
+			makeChannel(r, "Ada", "Tea", Values{"subscribers": "[{{Ada}},{{Mei}}]"})
+			post(r, "Ada", "Tea", "Plan", "First")
+			for _, body := range []string{"#**Tea** #**Tea>Plan** #**Tea>Nothing here** #**No such channel**", "@**Nobody at all** @*no such group*", "**Hello** @**Mei Tanaka**", "> @**all**\n\n`@**topic**`", "@_**Mei Tanaka** :smile:"} {
 				r.Send(Request{Who: Key("Ada"), Method: "POST", Path: messages + "/render", Values: Values{"content": body}, Waits: "render-message"})
 			}
 		},

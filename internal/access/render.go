@@ -25,7 +25,7 @@ func Render(ctx context.Context, tx pgx.Tx, reader int64, text string) (markup.R
         UNION ALL SELECT 'group', group_id, name, false FROM groups
         WHERE NOT deactivated AND lower(name) IN (SELECT lower(n) FROM unnest($4::text[]) n)
         UNION ALL SELECT 'channel', channel_id, name, topics_policy = 'empty_topic_only' FROM channels JOIN channels_for($1) USING (channel_id)
-        WHERE NOT archived AND lower(name) IN (SELECT lower(n) FROM unnest($5::text[]) n)
+        WHERE can_open AND NOT archived AND lower(name) IN (SELECT lower(n) FROM unnest($5::text[]) n)
         UNION ALL SELECT 'settings', user_id, '', coalesce((settings->>'translate_emoticons')::boolean, false) FROM users WHERE user_id = $1`,
 		reader, q.People, q.IDs, q.Groups, channels)
 	if err != nil {
@@ -56,6 +56,9 @@ func Render(ctx context.Context, tx pgx.Tx, reader int64, text string) (markup.R
 	if err != nil {
 		return markup.Result{}, err
 	}
+	if err := newest(ctx, tx, reader, q.Channels, o.Channels); err != nil {
+		return markup.Result{}, err
+	}
 	// The parser looks up each spelling as written.
 	for _, n := range q.People {
 		o.ByName[n] = o.ByName[strings.ToLower(n)]
@@ -67,4 +70,41 @@ func Render(ctx context.Context, tx pgx.Tx, reader int64, text string) (markup.R
 		o.Channels[n] = o.Channels[strings.ToLower(n)]
 	}
 	return markup.Render(ctx, text, o)
+}
+
+// newest finds the last message that reader may read in each topic, so that a link
+// still finds the topic after it moved.
+func newest(ctx context.Context, tx pgx.Tx, reader int64, links []markup.ChannelLink, channels map[string]markup.ChannelInfo) error {
+	var ids []int
+	var names, topics []string
+	for _, l := range links {
+		name := strings.ToLower(l.Name)
+		if c := channels[name]; c.ID > 0 && l.Topic != "" {
+			ids, names, topics = append(ids, c.ID), append(names, name), append(topics, l.Topic)
+		}
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	rows, err := tx.Query(ctx, `WITH mine AS MATERIALIZED (SELECT * FROM readable($1) WHERE channel_id = ANY($2::bigint[]))
+        SELECT l.name, l.topic, m.message_id FROM unnest($2::bigint[], $3::text[], $4::text[]) l (id, name, topic)
+        JOIN mine r ON r.channel_id = l.id CROSS JOIN LATERAL (
+            SELECT message_id FROM messages WHERE channel_id = l.id AND lower(topic) = lower(l.topic)
+                AND arrival > r.after AND (r.until IS NULL OR arrival <= r.until)
+            ORDER BY message_id DESC LIMIT 1) m`, reader, ids, names, topics)
+	if err != nil {
+		return err
+	}
+	var name, topic string
+	var id int
+	_, err = pgx.ForEachRow(rows, []any{&name, &topic, &id}, func() error {
+		c := channels[name]
+		if c.With == nil {
+			c.With = map[string]int{}
+			channels[name] = c
+		}
+		c.With[topic] = max(c.With[topic], id)
+		return nil
+	})
+	return err
 }

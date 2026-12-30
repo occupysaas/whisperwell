@@ -1,0 +1,95 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "name": "Tea",
+        "subscribers": "[{{Ada}},{{Mei}}]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Tea",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Ada",
+      "values": {
+        "content": "First",
+        "to": "{{Tea}}",
+        "topic": "Plan",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "automatic_new_visibility_policy": 3,
+        "id": "message First",
+        "message_link": "[#Tea > Plan @ 💬](site/#narrow/channel/(Tea)-Tea/topic/Plan/near/(First))",
+        "message_url": "site/#narrow/channel/(Tea)-Tea/topic/Plan/near/(First)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages/render as Ada",
+      "values": {
+        "content": "#**Tea** #**Tea>Plan** #**Tea>Nothing here** #**No such channel**"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "rendered": "<p><a class=\"stream\" data-stream-id=\"(Tea)\" href=\"/#narrow/channel/(Tea)-Tea\">#Tea</a> <a class=\"stream-topic\" data-stream-id=\"(Tea)\" href=\"/#narrow/channel/(Tea)-Tea/topic/Plan/with/(First)\">#Tea &gt; Plan</a> <a class=\"stream-topic\" data-stream-id=\"(Tea)\" href=\"/#narrow/channel/(Tea)-Tea/topic/Nothing.20here\">#Tea &gt; Nothing here</a> #<strong>No such channel</strong></p>",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages/render as Ada",
+      "values": {
+        "content": "@**Nobody at all** @*no such group*"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "rendered": "<p>@<strong>Nobody at all</strong> @<em>no such group</em></p>",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages/render as Ada",
+      "values": {
+        "content": "**Hello** @**Mei Tanaka**"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "rendered": "<p><strong>Hello</strong> <span class=\"user-mention\" data-user-id=\"(Mei)\">@Mei Tanaka</span></p>",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages/render as Ada",
+      "values": {
+        "content": "> @**all**\n\n`@**topic**`"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "rendered": "<blockquote>\n<p><span class=\"user-mention channel-wildcard-mention silent\" data-user-id=\"*\">all</span></p>\n</blockquote>\n<p><code>@**topic**</code></p>",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages/render as Ada",
+      "values": {
+        "content": "@_**Mei Tanaka** :smile:"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "rendered": "<p><span class=\"user-mention silent\" data-user-id=\"(Mei)\">Mei Tanaka</span> <span aria-label=\"smile\" class=\"emoji emoji-1f604\" role=\"img\" title=\"smile\">:smile:</span></p>",
+        "result": "success"
+      }
+    }
+  ]
+}
