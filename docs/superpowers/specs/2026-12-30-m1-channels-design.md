@@ -3,6 +3,8 @@
 Design for [M1](../../paths/m1-channels.md), issue [#11](https://github.com/occupysaas/whisperwell/issues/11).
 The maintainer asked for work to go on with the recommended choices on 2026-12-30. The last section lists the ones to look at.
 
+Codex reviewed the first draft against Zulip's code and ours. Its ten findings are answered here.
+
 ## Intent
 
 Messages need a place, and that place decides who reads them. M1 builds the 20 operations that the contract gives
@@ -19,35 +21,40 @@ is the part that must be right: A1, messages, search, files and live events all 
 
 ## Who sees a channel, and who reads it
 
-Two levels, as in Zulip. **Know:** its name, description, settings and who is in it. **Read:** its messages, and joining it.
+Two levels, as in Zulip. **Know:** its name, description, settings and who is in it. **Open:** may join it, and read it as far as its
+history allows.
 
 | Who | Public | Private |
 |---|---|---|
-| In the channel, guests too | read | read |
+| In the channel, guests too | open | open |
 | Guest who isn't in it | nothing | nothing |
-| May join it, or add people to it (by the channel's settings) | read | read |
-| May administer it (by the channel's setting) | read | know |
-| Owner or administrator | read | know |
-| Another member or moderator | read | nothing |
+| May join it, or add people to it (by the channel's settings) | open | open |
+| May administer it (by the channel's setting) | open | know |
+| Owner or administrator | open | know |
+| Another member or moderator | open | nothing |
 
 - **Someone who may not know of a channel gets the same answer as for one that doesn't exist**, "Invalid channel ID", wherever
   a channel is named by its number. A name can't be hidden completely: names are unique, so trying to create one shows that it is taken. Zulip has the same.
 - Someone who left a private channel is like anyone else who isn't in it.
 - An archived channel keeps the rule, but only the operations that Zulip allows for archived ones find it.
 - **An administrator who isn't in a private channel can't get into it by its settings.** Making it public, and choosing who may join
-  or add people, needs the right to read. They can still get in through a group that has the right, if they may change that group.
+  or add people, needs the right to open it. They can still get in through a group that has the right, if they may change that group.
   That is so in Zulip too, and the history shows it.
-- How much a new member of a private channel reads from before is saved here (`history_public_to_subscribers`), and applied by A1 and M2.
+- **Opening isn't yet reading old messages.** In a private channel with protected history, someone who may join but hasn't reads nothing,
+  and someone in it reads what came after they joined. The setting (`history_public_to_subscribers`) is saved here. A1 adds the third answer, "may read this message",
+  and M2 asks only that one. Private channels have protected history unless said otherwise, and public ones never do.
+- A channel with protected history lets everyone create topics, and only the group for everyone counts as that. Otherwise "that topic is new" would tell
+  what someone can't see. This is checked with the state after a change, when creating and when changing.
 
 ## Channels
 
 - **The eleven settings** (who may send, join, add, remove, administer, create topics, and so on) each point to a group, with U1's code
   and Zulip's defaults. An announcement channel is one where only administrators may send. M2 applies those that are about messages.
 - **Names** follow Zulip: up to 60 characters that can be printed, and `General` and `general` are the same. An archived channel keeps its name.
-- **Who may create:** members, public and private. Members may also add others to every channel that they can read. Until W4 has these settings
+- **Who may create:** members, public and private. Members may also add others to every channel that they can open. Until W4 has these settings
   they have Zulip's defaults. Only moderators and above change who may delete messages.
 - **A change is made completely or not at all.** Zulip saves a part of it before it finds a mistake in the rest.
-- **Archived, never deleted**, as in Zulip. It stops being a default channel. A private one without anybody in it can't come back.
+- **Archived, never deleted**, as in Zulip. It stops being a default channel. A private one that everybody has left can't come back. People whose accounts are deactivated count as in it here.
 - **Public on the web** is refused with Zulip's own answer for a server where that is off.
 - **Deleting old messages after some days** (`message_retention_days`) is refused unless it says "as the organization", because nothing
   deletes messages yet. An owner would think that it was done.
@@ -62,16 +69,24 @@ Two levels, as in Zulip. **Know:** its name, description, settings and who is in
 - **The number of subscribers is counted** when it is asked, only active accounts. Zulip keeps a number that can drift.
 - Colors are given from Zulip's list, the first that the person doesn't use yet.
 - Someone who is deactivated stays in their channels, and is in them again when they come back, as in Zulip. Until then they aren't listed.
-- Removing others needs the channel's setting, or the right to administer it. A person always may leave.
-- `POST /users/me/subscriptions` also creates channels that don't exist. That stays, because programs use it. It is done or refused as a whole.
+- Removing others needs the right to administer the channel, or the channel's setting for it **and** knowing of the channel. Guests never remove others. A person always may leave.
+- `POST /users/me/subscriptions` also creates channels that don't exist. That stays, because programs use it. It is saved as a whole. With
+  `authorization_errors_fatal=false` channels that the person can't open are left out and listed in `unauthorized`. Not being allowed to add others always refuses everything.
+- **A channel is only treated as new if this very request made it.** If someone else made one with that name first, it is an existing channel, with every check
+  for that. `POST /channels/create` refuses a name that is taken. The lock decides who is first.
+- **Another person's channels** (`GET /users/{id}/channels`, and whether they are in one): whoever asks has to be allowed to see the person, and gets only
+  channels that they know of themselves. The second needs a channel that isn't archived.
+- **Lists choose from what the rule allows.** `GET /streams` gives public channels and one's own unless a program asks for all it knows of or can open. So an
+  administrator finds a private channel by its number and with `include_all`, and not in the usual list, as in Zulip.
 - Changing one's own settings needs no lock. Every other change goes through U1's `Change`, which takes the lock and then looks at the right again.
 
 ## Default channels: `general`
 
 A new server has one, **`general`**, public and default, with everyone in it. Zulip makes three, of which two are about Zulip.
 
-- Everyone who gets an account gets the default channels, however the account is made: by command, by an administrator, through a
-  provider, or by an invitation. One function makes accounts, so none is forgotten.
+- Everyone who gets an account gets the default channels: by command, by an administrator, or through a provider. Accounts are made in two places today
+  (`CreateUser`, and the sign-in through a provider whose domain is trusted), so both call one new function that says which channels the account starts with.
+- **An invitation decides for itself.** Its account gets the default channels only if it says so, and its own channels. So a guest can be invited to one channel and nothing else.
 - Only public channels can be default ones, and only administrators choose them.
 - An existing database gets `general` too, with everyone who is active in it. It can be renamed or archived like any other.
 
@@ -118,11 +133,11 @@ Each gets a test:
 
 ## Testing
 
-- **The rule:** a table of every kind of person against every kind of channel, for each operation that reads or changes one. The query for a list and the one
-  for a single channel are compared for all of them.
+- **The rule:** a table of every kind of person against every kind of channel, for each operation that reads or changes one. For each of them
+  the channel by its number is compared with the list that asks for all channels.
 - **Against a real Zulip:** cases from `test_subs.py`, `test_channel_*.py` and `test_channel_folders.py`: create, subscribe, lists for each role, each setting as
   someone allowed and not, archive and bring back, folders, default channels, invitations with channels.
-- **Our own:** two at once who create the same name; an inviter who loses the right; a database from before M1; a change
+- **Our own:** two at once who create the same name, one of them private; removing by someone who doesn't know of the channel; a sign-in through a trusted domain; an inviter who loses the right; a database from before M1; a change
   with one mistake that changes nothing.
 
 ## Build order
