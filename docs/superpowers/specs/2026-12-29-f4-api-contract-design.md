@@ -1,6 +1,6 @@
 # F4: API contract from Zulip
 
-Design for [F4](../../paths/f4-api-contract.md), issue [#6](https://github.com/occupysaas/whisperwell/issues/6). Waiting for the maintainer's approval.
+Design for [F4](../../paths/f4-api-contract.md), issue [#6](https://github.com/occupysaas/whisperwell/issues/6). Approved by the maintainer on 2026-12-29.
 
 Codex reviewed the first draft against Zulip's files. Its nine findings are
 answered here.
@@ -128,7 +128,7 @@ W4) and voting in a poll (`POST /submessage`, M3). The item that needs one adds 
   A session can't make a new API key.
 - A search filter, a list of recipients and a file arrive as they were sent.
 - Zulip's Python library (`zulip` on PyPI, Apache-2.0), unchanged, reads our
-  server settings in CI. We only install it. PORTING.md doesn't list its
+  server settings in CI. The maintainer allowed installing it. PORTING.md doesn't list its
   repository, so nobody reads or adapts its code without the maintainer's permission.
 - The mock's answers match the contract.
 
