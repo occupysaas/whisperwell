@@ -140,19 +140,29 @@ func stillIn(ctx context.Context, tx pgx.Tx, u User) error {
 	return err
 }
 
-// Still says whether the session or key that u came with is good now, until when if it
-// ends by itself, and what u's role is now.
-func Still(ctx context.Context, db interface {
-	QueryRow(ctx context.Context, sql string, args ...any) pgx.Row
-}, u User) (role Role, until *time.Time, ok bool, err error) {
-	err = db.QueryRow(ctx, `SELECT u.role, s.expires_at FROM users u
+// Now is what is true of a request's session or key at this moment.
+type Now struct {
+	OK    bool // it's good, and the account is active
+	Role  Role
+	Until *time.Time // when it ends by itself
+}
+
+// Still asks whether the session or key that u came with is good now, together with
+// the other questions of a batch.
+func Still(batch *pgx.Batch, u User) *Now {
+	now := &Now{}
+	batch.Queue(`SELECT u.role, s.expires_at FROM users u
 		LEFT JOIN sessions s ON s.token_hash = $2 AND s.user_id = u.user_id AND s.expires_at > now()
 		LEFT JOIN api_tokens t ON t.token_hash = $3 AND t.user_id = u.user_id
-		WHERE u.user_id = $1 AND u.active AND (s.token_hash IS NOT NULL OR t.token_hash IS NOT NULL)`, u.ID, u.session, u.key).Scan(&role, &until)
-	if errors.Is(err, pgx.ErrNoRows) {
-		return 0, nil, false, nil
-	}
-	return role, until, err == nil, err
+		WHERE u.user_id = $1 AND u.active AND (s.token_hash IS NOT NULL OR t.token_hash IS NOT NULL)`, u.ID, u.session, u.key).QueryRow(func(row pgx.Row) error {
+		err := row.Scan(&now.Role, &now.Until)
+		now.OK = err == nil
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil
+		}
+		return err
+	})
+	return now
 }
 
 // ErrKeyForm means that a request has something that can't be an API key.

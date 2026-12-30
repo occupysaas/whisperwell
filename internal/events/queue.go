@@ -42,9 +42,15 @@ type made struct {
 	sender string // the address
 }
 
+// mostForms is how many forms of a message are kept. A few programs ask for others.
+const mostForms = 4
+
 // NewMessage makes a message. show gives it the form for a program, once for each.
-func NewMessage(id, sender int64, channel *string, topic, client string, show func(Format) any) *Message {
-	return &Message{id: id, sender: sender, channel: channel, topic: topic, client: client, show: show, made: map[Format]made{}}
+// length is how long its text is.
+func NewMessage(id, sender int64, channel *string, topic, client string, length int, show func(Format) any) *Message {
+	// Each form is kept with some more than the text.
+	size := 1000 + (1+mostForms)*(length+1000)
+	return &Message{id: id, sender: sender, channel: channel, topic: topic, client: client, size: size, show: show, made: map[Format]made{}}
 }
 
 func (m *Message) in(f Format) (made, error) {
@@ -63,8 +69,11 @@ func (m *Message) in(f Format) (made, error) {
 	if err := json.Unmarshal(data, &sender); err != nil {
 		return made{}, err
 	}
-	m.made[f] = made{data, sender.Email}
-	return m.made[f], nil
+	done := made{data, sender.Email}
+	if len(m.made) < mostForms {
+		m.made[f] = done
+	}
+	return done, nil
 }
 
 // options are what a program asked for when it registered.
@@ -102,6 +111,12 @@ const (
 	yes
 	maybe // the message isn't in memory
 )
+
+// concerned says whether an event is for the person, as far as memory knows.
+func (q *queue) concerned(e *event) bool {
+	_, named := slices.BinarySearch(e.people, q.person)
+	return named || e.wide && q.wide
+}
 
 // wants says whether an event that the person may see is for this queue.
 func (q *queue) wants(e *event, after int64) answer {

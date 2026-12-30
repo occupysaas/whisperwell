@@ -77,6 +77,7 @@ Each server has one connection that listens (`LISTEN`), and it also reads the lo
 **How long:**
 
 - A queue ends after 10 minutes without a request, or what was asked for: up to 7 days, and 12 hours for `mobile`. Servers write once a minute, together, which queues were used or have a request waiting. A queue ends two minutes later than promised, so it never ends too early because of that.
+- A person has at most 200 queues. If there are more, those that were unused for the longest time end.
 - An event stays while a queue needs it, and at least for 15 minutes. `register` may take one minute, so it can't lose an event to the clean-up.
 - After 7 days, or if there are more than 5 million, the oldest go in any case. A queue that needed one of them has ended: the program gets `BAD_EVENT_QUEUE_ID` and registers again, as after a long break. So a program that never confirms anything can't fill the disk. A new queue whose events are gone already has ended in the same way.
 
@@ -90,7 +91,7 @@ Two questions, and both must be answered with yes:
 - **A message** goes to those who are in the channel now, were in it when it arrived there (the times from A1), and may read it. Queues with `all_public_streams`, or with a filter, also get the messages of public channels that the person may open, as in Zulip. The event says whether the channel was public when the message arrived. A channel that becomes public later doesn't send its older messages to them.
 - **After a break** the same two questions are asked for that person and the log.
 - **A queue belongs to its person.** For anyone else it answers like one that doesn't exist, with `BAD_EVENT_QUEUE_ID`.
-- **Losing access** is in the log too: an account that was deactivated, a key or session that ended, a queue that was deleted. It's saved with the change, so it comes before all that happens later. Every server then checks the waiting requests of that person again, each with its own key or session, and ends those that aren't valid. Nobody else notices.
+- **Losing access** is in the log too: an account that was deactivated, a key or session that ended, a queue that was deleted, and every change of who is in a channel. What memory knows about who gets an event isn't used after such a change. It's saved with the change, so it comes before all that happens later. Every server then checks the waiting requests of that person again, each with its own key or session, and ends those that aren't valid. Nobody else notices.
 - **Being let in or out of a channel** and a message there wait for each other already (M2). So the event about the channel comes before its first message.
 
 ## The operations
@@ -130,8 +131,24 @@ A channel appears and disappears for people when they're let in or taken out, be
 - An event for a channel of 5,000 people wakes 5,000 requests. That is one question to the database about who gets it, not 5,000, and nothing is written.
 - **Asking again** needs a check of the key or session, as every request does. The first version of this design wanted to remember checks for a minute. The test below shows that this isn't needed, so every request asks. A waiting request ends when its session does.
 - **Test, by hand:** 5,000 people online on this computer, on a database that waits for the disk. For ten minutes, 20 messages a second to channels of 10 to 500 people, and one every five seconds to all. The aim: 99 of 100 events arrive within 500 ms, and none is missing or comes twice.
-- **Bad cases**, also by hand: one of two servers is killed and all of its people come back at once; programs that read slowly or never confirm; going on from before what is in memory. Written down: times, memory, connections, questions to the database, and how much it writes.
-- CI has a small one with 200 people, which measures no times.
+- **Bad cases**, also by hand: one of two servers is killed and all of its people come back at once.
+- `go run ./test/load` is that test. CI has a smaller one instead, with many writers and readers, two servers, and one of them replaced again and again. It measures no times.
+
+### Results
+
+5,000 people, 50 channels, and a database that waits for the disk. Everything ran on one computer, together with the program that plays the people.
+
+| | Events | Missing, twice or out of order | Half within | 99 of 100 within | The last after |
+|---|---|---|---|---|---|
+| Computer mostly free, 100 seconds | 181,840 | 0 | 65 ms | 364 ms | 0.7 s |
+| Other builds on all processors, 4 minutes | 444,617 | 0 | 79 ms | 695 ms | 1.7 s |
+| The same and out of memory, 10 minutes | 1,137,993 | 0 | 106 ms | 2.2 s | 4.9 s |
+| The same, two servers, one killed and started again, 3 minutes | 332,937 | 0 | 149 ms | 6.0 s | 8.6 s |
+
+- **The aim of 500 ms was only met on the free computer**, and only for 100 seconds. The last two rows are from before the changes after the review. The ten minutes should be repeated on a computer that does nothing else.
+- The server needed about 290 MB, and 23 connections to the database.
+- The first run took 12 seconds for the slowest hundredth: once a minute every key saves when it was last used, and 5,000 waited for the disk. Now that doesn't wait.
+- Not measured: programs that read slowly, and how much the database writes.
 
 ## Testing
 

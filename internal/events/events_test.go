@@ -301,19 +301,11 @@ func TestEverythingOnce(t *testing.T) {
 				if i >= 3 {
 					equal(t, "messages of someone in one channel", got, ids(t, db, "SELECT message_id FROM messages WHERE channel_id = $1 AND message_id > $2 ORDER BY message_id", big, *q.Newest))
 				}
-				sorted := slices.Sorted(slices.Values(got))
-				equal(t, "messages that came twice", len(sorted)-len(slices.Compact(slices.Clone(sorted))), 0)
-				want := ids(t, db, `SELECT e.message_id FROM events e JOIN messages m USING (message_id) WHERE e.place > $1 AND (m.channel_id = $2 OR m.channel_id = $3 AND $4) ORDER BY 1`,
-					q.Last/events.Steps, big, small, i < 3)
-				for _, id := range sorted {
-					if !slices.Contains(want, id) {
-						t.Errorf("%d isn't for them", id)
-					}
-				}
-				// Those that had no place yet are in the state, and nothing else is missing.
-				if missing := len(want) - len(sorted); missing > 4 {
-					t.Errorf("%d of %d are missing", missing, len(want))
-				}
+				// Events that had no place yet when they registered are in the state.
+				equal(t, "messages", got, ids(t, db, `SELECT e.message_id FROM events e JOIN messages m USING (message_id)
+					WHERE e.place > $1 AND (m.channel_id = $2 OR m.channel_id = $3 AND $4) AND e.place <= (SELECT place FROM events WHERE message_id = $6)
+						AND e.row_id <> ALL ((SELECT known FROM event_queues WHERE name = $5)::bigint[]) ORDER BY e.place`,
+					q.Last/events.Steps, big, small, i < 3, q.Queue, got[len(got)-1]))
 			})
 		}
 	}
@@ -525,6 +517,117 @@ func TestRights(t *testing.T) {
 		exec(t, db, end, p.id)
 		if r := <-waiting; r.Status != 401 {
 			t.Errorf("after %s ended: %+v", what, r)
+		}
+	}
+}
+
+// What happens between two looks at the log is one batch, and rights that end and come
+// back leave no trace in what is true now.
+func TestRightsInBetween(t *testing.T) {
+	t.Parallel()
+	db := storetest.New(t)
+	ada, mei := add(t, db, "ada", auth.Owner), add(t, db, "mei", auth.Member)
+	secret := channel(t, db, "Secret", true, true, ada, mei)
+	open := channel(t, db, "Open", false, true, ada)
+	n := serve(t, db)
+	together := func(statements ...string) {
+		t.Helper()
+		tx, err := db.Begin(t.Context())
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, sql := range statements {
+			sql = strings.NewReplacer("{mei}", fmt.Sprint(mei.id), "{ada}", fmt.Sprint(ada.id), "{secret}", fmt.Sprint(secret), "{open}", fmt.Sprint(open)).Replace(sql)
+			if _, err := tx.Exec(t.Context(), sql); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := tx.Commit(t.Context()); err != nil {
+			t.Fatal(err)
+		}
+	}
+	const say, sayOpen = "INSERT INTO messages (channel_id, sender_id, topic, content) VALUES ({secret}, {ada}, 'T', 'Hello')", "INSERT INTO messages (channel_id, sender_id, topic, content) VALUES ({open}, {ada}, 'T', 'Hello')"
+	const leave, join = "UPDATE subscriptions SET active = false WHERE user_id = {mei} AND channel_id = {secret}", "UPDATE subscriptions SET active = true WHERE user_id = {mei} AND channel_id = {secret}"
+	const hide, show = "UPDATE channels SET private = true WHERE channel_id = {open}", "UPDATE channels SET private = false, shared_history = true WHERE channel_id = {open}"
+
+	for _, waits := range []bool{false, true} {
+		q := mei.register(t, n, "all_public_streams", "true")
+		answers := make(chan int, 1)
+		read := func() {
+			count, last := 0, q.Last
+			for end := time.Now().Add(2500 * time.Millisecond); time.Now().Before(end) && count < 2; {
+				r, _ := mei.ask(t.Context(), n, "GET", "/events", "queue_id", q.Queue, "last_event_id", fmt.Sprint(last))
+				for _, e := range r.Events {
+					last = e.ID
+					if e.Type == "message" {
+						count++
+					}
+				}
+			}
+			answers <- count
+		}
+		if waits {
+			go read()
+			time.Sleep(100 * time.Millisecond)
+		}
+		together(say, leave, sayOpen, hide)
+		time.Sleep(150 * time.Millisecond) // the server has seen that they aren't for Mei
+		together(join, show)
+		if !waits {
+			time.Sleep(150 * time.Millisecond)
+			go read()
+		}
+		// Whoever waits is asked about while Mei has no rights, and whoever comes back later isn't.
+		want := 2
+		if waits {
+			want = 0
+		}
+		equal(t, fmt.Sprint("messages after the rights came back, waiting: ", waits), <-answers, want)
+	}
+
+	q := mei.register(t, n)
+	waiting := make(chan reply)
+	go func() {
+		r, _ := mei.ask(t.Context(), n, "GET", "/events", "queue_id", q.Queue, "last_event_id", fmt.Sprint(q.Last))
+		waiting <- r
+	}()
+	time.Sleep(150 * time.Millisecond)
+	together(say, "DELETE FROM api_tokens WHERE user_id = {mei}", say)
+	if r := <-waiting; r.Status != 401 {
+		t.Errorf("a key that ended between two messages: %+v", r)
+	}
+}
+
+func TestLimits(t *testing.T) {
+	t.Parallel()
+	db := storetest.New(t)
+	ada, mei := add(t, db, "ada", auth.Owner), add(t, db, "mei", auth.Member)
+	n := serve(t, db)
+	equal(t, "a very long list", ada.do(t, n, "POST", "/register", "event_types", `["`+strings.Repeat("x", 10000)+`"]`).Status, 400)
+	first, other := ada.register(t, n), mei.register(t, n)
+	var all sync.WaitGroup
+	for range 10 {
+		all.Go(func() {
+			for range 25 {
+				if r, err := ada.ask(t.Context(), n, "POST", "/register", "event_types", "[]"); err != nil || r.Status != 200 {
+					t.Errorf("register: %+v, %v", r, err)
+				}
+			}
+		})
+	}
+	all.Wait()
+	ada.register(t, n)
+	equal(t, "queues", ids(t, db, "SELECT count(*) FROM event_queues WHERE user_id = $1", ada.id), []int64{200})
+	equal(t, "the oldest", ada.events(t, n, first.Queue, first.Last).Code, "BAD_EVENT_QUEUE_ID")
+	equal(t, "someone else's", mei.events(t, n, other.Queue, other.Last).Status, 200)
+
+	// Nobody puts their own name for a message into someone else's queue.
+	r := ada.do(t, n, "POST", "/messages", "type", "direct", "to", fmt.Sprintf("[%d]", mei.id), "content", "Hello", "queue_id", other.Queue, "local_id", "1")
+	last := other.Last
+	mei.until(t, n, other.Queue, &last, r.ID)
+	for _, e := range mei.events(t, n, other.Queue, other.Last).Events {
+		if e.Local != nil {
+			t.Error("Mei gets Ada's name for a message")
 		}
 	}
 }

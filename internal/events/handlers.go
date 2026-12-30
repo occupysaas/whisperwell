@@ -35,6 +35,10 @@ const (
 	// exactly up to 2^53, which is enough for 137 billion events.
 	steps = 1 << 16
 	beats = 1 << 8
+
+	// Limits for one person. Each program needs one queue.
+	mostQueues  = 200
+	mostOptions = 10_000 // bytes
 )
 
 // Events adds Zulip's operations for events.
@@ -115,6 +119,9 @@ func (s *Service) register(c *zulipapi.Call) (any, error) {
 	if err := checkNarrow(o.Narrow); err != nil {
 		return nil, err
 	}
+	if data, err := json.Marshal(o); err != nil || len(data) > mostOptions {
+		return nil, zulipapi.Fail("There are too many event types or filters.")
+	}
 	fetch := in.Types
 	if in.Fetch != nil {
 		fetch = in.Fetch
@@ -145,6 +152,13 @@ func (s *Service) register(c *zulipapi.Call) (any, error) {
 		}
 		return nil
 	})
+	if err != nil {
+		return nil, err
+	}
+	// Whoever has too many loses those that were unused for the longest time. Their
+	// programs register again. After the commit, so that nobody misses another's.
+	_, err = s.DB.Exec(ctx, `DELETE FROM event_queues WHERE name IN (
+		SELECT name FROM event_queues WHERE user_id = $1 ORDER BY seen_at DESC, name OFFSET $2 FOR UPDATE SKIP LOCKED)`, c.User.ID, mostQueues)
 	return state, err
 }
 
@@ -166,24 +180,35 @@ func (s *Service) remove(c *zulipapi.Call) (any, error) {
 
 // find returns a person's queue, after it has made sure that they still have access.
 // last is the newest place in the log.
-func (s *Service) find(c *zulipapi.Call, name string) (q *queue, until *time.Time, last int64, err error) {
-	ctx := c.Request.Context()
-	role, until, ok, err := auth.Still(ctx, s.DB, c.User)
-	if err == nil && !ok {
-		err = c.SignedOut()
-	}
-	if err != nil {
-		return nil, nil, 0, err
-	}
+func (s *Service) find(c *zulipapi.Call, db sender, name string) (q *queue, until *time.Time, last int64, err error) {
 	q = &queue{person: c.User.ID, domain: s.People.Domain(c)}
+	batch := &pgx.Batch{}
+	now := auth.Still(batch, c.User)
 	var removed int64
-	err = s.DB.QueryRow(ctx, "SELECT name, options, started, place, known, last, removed FROM event_queues, event_log WHERE name = $1 AND user_id = $2",
-		savable(name), c.User.ID).Scan(&q.name, &q.options, &q.started, &q.place, &q.known, &last, &removed)
-	if errors.Is(err, pgx.ErrNoRows) || err == nil && q.place < removed {
+	known := true
+	batch.Queue("SELECT name, options, started, place, known, last, removed FROM event_queues, event_log WHERE name = $1 AND user_id = $2", savable(name), c.User.ID).QueryRow(func(row pgx.Row) error {
+		err := row.Scan(&q.name, &q.options, &q.started, &q.place, &q.known, &last, &removed)
+		if errors.Is(err, pgx.ErrNoRows) {
+			known = false
+			return nil
+		}
+		return err
+	})
+	switch err := db.SendBatch(c.Request.Context(), batch).Close(); {
+	case err != nil:
+		return nil, nil, 0, err
+	case !now.OK:
+		return nil, nil, 0, c.SignedOut()
+	case !known || q.place < removed:
 		return nil, nil, 0, badQueue(name)
 	}
-	q.wide = (q.Public || len(q.Narrow) > 0) && !guest(role)
-	return q, until, last, err
+	q.wide = (q.Public || len(q.Narrow) > 0) && !guest(now.Role)
+	return q, now.Until, last, nil
+}
+
+// sender is the database, or one state of it.
+type sender interface {
+	SendBatch(ctx context.Context, batch *pgx.Batch) pgx.BatchResults
 }
 
 func (s *Service) get(c *zulipapi.Call) (any, error) {
@@ -200,12 +225,21 @@ func (s *Service) get(c *zulipapi.Call) (any, error) {
 	}
 	ctx := c.Request.Context()
 	limit := time.Now().Add(patience())
+	if in.DontBlock {
+		limit = time.Now().Add(10 * time.Second) // to read the log
+	}
 	// The server ends answers that take too long, counted from here.
 	_ = http.NewResponseController(c.Writer).SetWriteDeadline(limit.Add(5 * time.Minute))
 	after := int64(-1)
+	heartbeat := func(place int64) (any, error) {
+		return map[string]any{"events": []any{map[string]any{"type": "heartbeat", "id": beat(place, *in.Last)}}}, nil
+	}
 	for {
+		if after >= 0 && !time.Now().Before(limit) {
+			return heartbeat(after) // it's far behind, and goes on from there
+		}
 		asked := s.reached()
-		q, until, last, err := s.find(c, in.Queue)
+		q, until, last, err := s.find(c, s.DB, in.Queue)
 		if err != nil {
 			return nil, err
 		}
@@ -220,7 +254,7 @@ func (s *Service) get(c *zulipapi.Call) (any, error) {
 			continue
 		}
 		if next == readLog {
-			events, reached, err := s.read(ctx, q, after)
+			events, reached, err := s.read(c, q, after)
 			if err != nil {
 				return nil, err
 			}
@@ -250,15 +284,14 @@ func (s *Service) get(c *zulipapi.Call) (any, error) {
 			return nil, ctx.Err()
 		case w.why == again:
 			continue
+		case until != nil && !time.Now().Before(*until):
+			return heartbeat(w.after) // the session has ended, and the next request hears it
 		case len(w.found) > 0:
 			return s.answer(q, w.found)
 		case w.why == replaced, in.DontBlock:
 			return map[string]any{"events": []any{}}, nil
-		case w.why != stopping && until != nil && !time.Now().Before(*until):
-			after = reached // the session has ended: find says so
-			continue
 		}
-		return map[string]any{"events": []any{map[string]any{"type": "heartbeat", "id": beat(reached, *in.Last)}}}, nil
+		return heartbeat(reached)
 	}
 }
 
@@ -298,8 +331,16 @@ func (s *Service) confirm(q *queue, last, newest int64) (int64, error) {
 
 // read finds events for a queue in the log, with the rights of now. If there are none,
 // reached says how far it has looked.
-func (s *Service) read(ctx context.Context, q *queue, after int64) (all []*event, reached int64, err error) {
+func (s *Service) read(c *zulipapi.Call, q *queue, after int64) (all []*event, reached int64, err error) {
+	ctx := c.Request.Context()
 	err = s.view(ctx, func(tx pgx.Tx) error {
+		// Access and events come from the same moment.
+		if _, _, last, err := s.find(c, tx, q.name); err != nil {
+			return err
+		} else if q.Types != nil && !slices.Contains(q.Types, "message") {
+			reached = last
+			return nil
+		}
 		var removed int64
 		var full bool
 		// A full look ends at its last event, and any other at the end of the log.
@@ -355,7 +396,7 @@ func (s *Service) answer(q *queue, all []*event) (any, error) {
 		if e.message.sender == q.person {
 			list[i].Flags = []string{"read"} // M5
 		}
-		if e.queue != nil && *e.queue == q.name {
+		if e.queue != nil && *e.queue == q.name && e.message.sender == q.person {
 			list[i].Local = e.local
 		}
 	}

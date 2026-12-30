@@ -85,7 +85,10 @@ BEGIN
         RETURN false; -- another server does it
     END IF;
     -- Servers write once a minute which queues are used.
-    DELETE FROM event_queues WHERE seen_at + lifetime + interval '2 minutes' < now();
+    WITH idle AS (
+        SELECT name FROM event_queues WHERE seen_at + lifetime + interval '2 minutes' < now() ORDER BY name FOR UPDATE SKIP LOCKED
+    )
+    DELETE FROM event_queues q USING idle WHERE q.name = idle.name;
     SELECT last INTO newest FROM event_log;
     SELECT coalesce(min(place), newest) INTO needed FROM event_queues;
     WITH oldest AS (
@@ -99,7 +102,8 @@ BEGIN
         RETURN false;
     END IF;
     UPDATE event_log SET removed = upto;
-    DELETE FROM event_queues WHERE place < upto;
+    WITH behind AS (SELECT name FROM event_queues WHERE place < upto ORDER BY name FOR UPDATE)
+    DELETE FROM event_queues q USING behind WHERE q.name = behind.name;
     RETURN looked = 10000;
 END;
 $$;
@@ -114,13 +118,16 @@ END;
 $$;
 CREATE TRIGGER tell AFTER INSERT ON messages FOR EACH ROW EXECUTE FUNCTION tell_message();
 
--- Servers look again at the waiting requests of these people. Programs aren't told.
+-- Servers look again at the requests of these people, and at what they remember about
+-- who gets an event. Programs aren't told.
 CREATE FUNCTION tell_access() RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE
     concerned bigint[];
 BEGIN
     IF TG_OP = 'DELETE' THEN
         SELECT array_agg(DISTINCT user_id) INTO concerned FROM gone;
+    ELSIF TG_TABLE_NAME = 'channel_times' THEN
+        SELECT array_agg(DISTINCT user_id) INTO concerned FROM now_so;
     ELSE
         SELECT array_agg(n.user_id) INTO concerned FROM now_so n JOIN so_before b USING (user_id)
         WHERE n.role <> b.role OR n.active <> b.active;
@@ -138,6 +145,19 @@ CREATE TRIGGER tell_access AFTER DELETE ON sessions REFERENCING OLD TABLE AS gon
 CREATE TRIGGER tell_access AFTER DELETE ON api_tokens REFERENCING OLD TABLE AS gone FOR EACH STATEMENT EXECUTE FUNCTION tell_access();
 CREATE TRIGGER tell_access AFTER DELETE ON event_queues REFERENCING OLD TABLE AS gone FOR EACH STATEMENT EXECUTE FUNCTION tell_access();
 CREATE TRIGGER tell_access AFTER UPDATE ON users REFERENCING OLD TABLE AS so_before NEW TABLE AS now_so FOR EACH STATEMENT EXECUTE FUNCTION tell_access();
+CREATE TRIGGER tell_access_joined AFTER INSERT ON channel_times REFERENCING NEW TABLE AS now_so FOR EACH STATEMENT EXECUTE FUNCTION tell_access();
+CREATE TRIGGER tell_access_left AFTER UPDATE ON channel_times REFERENCING NEW TABLE AS now_so FOR EACH STATEMENT EXECUTE FUNCTION tell_access();
+CREATE TRIGGER tell_access_never AFTER DELETE ON channel_times REFERENCING OLD TABLE AS gone FOR EACH STATEMENT EXECUTE FUNCTION tell_access();
+
+-- The same for everyone who gets messages of public channels that they aren't in.
+CREATE FUNCTION tell_public() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+    INSERT INTO events (kind, public) VALUES ('access', true);
+    PERFORM pg_notify('whisperwell_saved', '');
+    RETURN NULL;
+END;
+$$;
+CREATE TRIGGER tell_public AFTER UPDATE ON channels FOR EACH ROW WHEN (NEW.private <> OLD.private OR NEW.archived <> OLD.archived) EXECUTE FUNCTION tell_public();
 
 -- Who gets the event of a message: its audience, without those who came to the channel
 -- after it. They may read it, but it isn't news.
@@ -147,22 +167,20 @@ CREATE FUNCTION told(message bigint) RETURNS SETOF bigint LANGUAGE sql STABLE AS
         WHERE t.user_id = a.person AND t.channel_id = m.channel_id AND m.arrival > t.after AND (t.until IS NULL OR m.arrival <= t.until)))
 $$;
 
--- The same for one person and the log after a place: up to most events, of which these
--- are for them. wide adds messages of public channels that they aren't in.
+-- The same for one person and up to most events after a place. wide adds messages of
+-- public channels that they aren't in.
 CREATE FUNCTION told_since(person bigint, since bigint, most bigint, wide boolean)
 RETURNS TABLE (place bigint, row_id bigint, message_id bigint, queue text, local_id text) LANGUAGE sql STABLE AS $$
-    WITH mine AS MATERIALIZED (
-        SELECT r.* FROM received(person) r WHERE r.conversation_id IS NOT NULL
-            OR EXISTS (SELECT FROM subscriptions s WHERE s.user_id = person AND s.channel_id = r.channel_id AND s.active)
-    ), open AS MATERIALIZED (
+    WITH open AS MATERIALIZED (
         SELECT f.channel_id FROM channels_for(person) f JOIN channels c ON c.channel_id = f.channel_id
         WHERE wide AND f.can_open AND NOT c.private AND EXISTS (SELECT FROM users u WHERE u.user_id = person AND u.role <> 600)
     )
     SELECT e.place, e.row_id, e.message_id, e.queue, e.local_id
     FROM (SELECT * FROM events l WHERE l.place > since ORDER BY l.place LIMIT most) e JOIN messages m USING (message_id)
-    WHERE e.kind = 'message' AND (
-        EXISTS (SELECT FROM mine r WHERE r.channel_id = m.channel_id AND m.arrival > r.after AND (r.until IS NULL OR m.arrival <= r.until))
-        OR EXISTS (SELECT FROM mine r WHERE r.conversation_id = m.conversation_id)
+    WHERE e.kind = 'message' AND EXISTS (SELECT FROM users u WHERE u.user_id = person AND u.active) AND (
+        EXISTS (SELECT FROM subscriptions s WHERE s.user_id = person AND s.channel_id = m.channel_id AND s.active)
+            AND EXISTS (SELECT FROM channel_times t WHERE t.user_id = person AND t.channel_id = m.channel_id AND m.arrival > t.after AND (t.until IS NULL OR m.arrival <= t.until))
+        OR EXISTS (SELECT FROM conversation_people p WHERE p.user_id = person AND p.conversation_id = m.conversation_id)
         OR e.public AND m.channel_id IN (SELECT o.channel_id FROM open o))
     ORDER BY e.place
 $$;

@@ -98,8 +98,12 @@ func (s *Service) Saved() {
 }
 
 // Local remembers what the program that sends a message calls it, for its own queue.
-func Local(ctx context.Context, tx pgx.Tx, message int64, queue, local string) error {
-	_, err := tx.Exec(ctx, "UPDATE events SET queue = $2, local_id = $3 WHERE message_id = $1 AND place IS NULL", message, savable(queue), savable(local))
+func Local(ctx context.Context, tx pgx.Tx, message, sender int64, queue, local string) error {
+	if len(local) > 200 {
+		return nil // no program has such a name
+	}
+	_, err := tx.Exec(ctx, `UPDATE events SET queue = $3, local_id = $4 WHERE message_id = $1 AND place IS NULL
+		AND EXISTS (SELECT FROM event_queues WHERE name = $3 AND user_id = $2)`, message, sender, savable(queue), savable(local))
 	return err
 }
 
@@ -281,7 +285,7 @@ func (s *Service) follow(ctx context.Context) error {
 				return err
 			}
 			rows, err := tx.Query(ctx, `SELECT e.place, e.row_id, e.kind, e.message_id, e.queue, e.local_id,
-					e.public AND EXISTS (SELECT FROM messages m JOIN channels c USING (channel_id) WHERE m.message_id = e.message_id AND NOT c.private),
+					e.public AND (e.kind = 'access' OR EXISTS (SELECT FROM messages m JOIN channels c USING (channel_id) WHERE m.message_id = e.message_id AND NOT c.private)),
 					CASE e.kind WHEN 'message' THEN ARRAY(SELECT told(e.message_id)) ELSE e.people END
 				FROM events e WHERE e.place > $1 ORDER BY e.place LIMIT $2`, place, atOnce)
 			if err != nil {
@@ -365,16 +369,18 @@ func (s *Service) give(fresh []*event) {
 		s.place = e.place
 		for _, person := range e.people {
 			for w := range s.of[person] {
-				if e.kind != "access" {
+				if e.kind == "access" {
+					s.end(w, again) // also if it has something: that isn't sent
+				} else {
 					offer(w, e)
-				} else if len(w.found) == 0 {
-					s.end(w, again)
 				}
 			}
 		}
 		if e.wide {
 			for w := range s.wide {
-				if _, told := slices.BinarySearch(e.people, w.queue.person); !told {
+				if e.kind == "access" {
+					s.end(w, again)
+				} else if _, told := slices.BinarySearch(e.people, w.queue.person); !told {
 					offer(w, e)
 				}
 			}
@@ -459,7 +465,7 @@ func (s *Service) enter(q *queue, after, asked int64) (*waiter, next) {
 		return nil, recheck
 	}
 	for _, e := range s.after(asked) {
-		if _, concerned := slices.BinarySearch(e.people, q.person); e.kind == "access" && concerned {
+		if e.kind == "access" && q.concerned(e) {
 			return nil, recheck
 		}
 	}
@@ -467,7 +473,8 @@ func (s *Service) enter(q *queue, after, asked int64) (*waiter, next) {
 		return nil, readLog
 	}
 	for _, e := range s.after(after) {
-		if _, told := slices.BinarySearch(e.people, q.person); (told || e.wide && q.wide) && q.wants(e, after) != no {
+		// After a change, memory may be wrong about who gets the events before it.
+		if q.concerned(e) && (e.kind == "access" || q.wants(e, after) != no) {
 			return nil, readLog
 		}
 	}

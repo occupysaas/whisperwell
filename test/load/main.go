@@ -178,6 +178,9 @@ func run() error {
 	leave()
 	working.Wait()
 	log.Printf("%d messages sent, %d not", sent.Load(), failed.Load())
+	if failed.Load() > 0 {
+		return errors.New("not all messages could be sent")
+	}
 	return check(ctx, db, all)
 }
 
@@ -269,6 +272,13 @@ func (o *one) stay(ctx context.Context, servers []string, person int, registered
 func check(ctx context.Context, db *pgxpool.Pool, all []*one) error {
 	var missing, extra, again, refusals, events int
 	var latency []time.Duration
+	var forgotten int
+	if err := db.QueryRow(ctx, "SELECT count(*) FROM (SELECT FROM messages m LEFT JOIN events e USING (message_id) GROUP BY m.message_id HAVING count(e.place) <> 1) x").Scan(&forgotten); err != nil {
+		return err
+	}
+	if forgotten > 0 {
+		return fmt.Errorf("%d messages don't have one event with a place", forgotten)
+	}
 	for i, o := range all {
 		rows, err := db.Query(ctx, `SELECT e.message_id FROM events e JOIN messages m USING (message_id) JOIN subscriptions s USING (channel_id) JOIN users u USING (user_id)
 			WHERE e.place > $1 AND u.email = $2`, o.started, fmt.Sprintf("load%d@example.com", i))
