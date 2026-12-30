@@ -3,16 +3,18 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"slices"
 	"strings"
 	"testing"
 )
 
 const (
-	answers = "| Version | 13.5, released 2026-12-11 |\n\n| Notice or release | Answer |\n|---|---|\n| 13.6 | no security fix |\n| GHSA-2222-2222-2222 | doesn't apply |\n"
-	before  = "- GHSA-3333-3333-3333\n- GHSA-4444-4444-4444, withdrawn\n"
+	answers = "| Version | 13.5, released 2026-12-11 |\nSee GHSA-5555-5555-5555.\n### Answers\n\n| Notice or release | Answer |\n|---|---|\n| 13.6 | no security fix |\n| [GHSA-2222-2222-2222](x) | doesn't apply, like GHSA-5555-5555-5555 |\n"
+	before  = "GHSA-5555-5555-5555\n- [GHSA-3333-3333-3333](x)\n- GHSA-4444-4444-4444, withdrawn\n"
 
 	oldOnes  = `{"ghsa_id":"GHSA-2222-2222-2222","severity":"low"},{"ghsa_id":"GHSA-3333-3333-3333","severity":"low"}`
 	newOne   = `{"ghsa_id":"GHSA-5555-5555-5555","severity":"high","summary":"@someone <b>","vulnerabilities":[{"patched_versions":"13.7; 12.9"},{"patched_versions":"[x](http://evil.example) 13.7"}]}`
@@ -71,13 +73,17 @@ func TestLook(t *testing.T) {
 		"withdrawn":             {github: github{advisories: `[{"ghsa_id":"GHSA-5555-5555-5555","withdrawn_at":"2027-01-01T00:00:00Z"},` + oldOnes + "]"}},
 		"opened already":        {github: github{advisories: "[" + newOne + "," + oldOnes + "]", issues: `[{"title":"Zulip: GHSA-5555-5555-5555","user":{"login":"github-actions[bot]"}}]`}},
 		"opened by a stranger":  {github: github{advisories: "[" + newOne + "," + oldOnes + "]", issues: `[{"title":"Zulip: GHSA-5555-5555-5555","user":{"login":"mallory"}}]`}, want: "GHSA-5555-5555-5555"},
+		"a pull request":        {github: github{advisories: "[" + newOne + "," + oldOnes + "]", issues: `[{"title":"Zulip: GHSA-5555-5555-5555","user":{"login":"github-actions[bot]"},"pull_request":{}}]`}, want: "GHSA-5555-5555-5555"},
+		"twice in the list":     {github: github{advisories: "[" + newOne + "," + oldOnes + "]|[" + newOne + "]"}, want: "GHSA-5555-5555-5555"},
+		"an opened one is gone": {github: github{advisories: "[" + oldOnes + "]", issues: `[{"title":"Zulip: GHSA-5555-5555-5555","user":{"login":"github-actions[bot]"}}]`}, problem: "no GHSA-5555-5555-5555 any more"},
+		"a preview":             {github: github{advisories: "[" + oldOnes + "]", releases: `[{"tag_name":"14.0-rc.1","published_at":"2027-01-09T10:00:00Z"},` + answered + "," + pin + "]"}, want: "14.0-rc.1"},
 		"a new release":         {github: github{advisories: "[" + oldOnes + "]", releases: `[{"tag_name":"13.7","published_at":"2027-01-09T10:00:00Z"},` + answered + "," + pin + "]"}, want: "13.7"},
 		"an older line":         {github: github{advisories: "[" + oldOnes + "]", releases: `[` + answered + `,{"tag_name":"12.8","published_at":"2027-01-01T10:00:00Z"},` + pin + "]"}, want: "12.8"},
 		"an empty answer":       {github: github{advisories: "[]"}, problem: "no GHSA-2222-2222-2222 any more"},
 		"no list":               {github: github{advisories: "null"}, problem: "no list"},
 		"one is gone":           {github: github{advisories: `[{"ghsa_id":"GHSA-2222-2222-2222"}]`}, problem: "no GHSA-3333-3333-3333 any more"},
 		"our version is gone":   {github: github{advisories: "[" + oldOnes + "]", releases: "[]"}, problem: "no 13.5"},
-		"an odd identifier":     {github: github{advisories: `[{"ghsa_id":"GHSA-5555-5555-5555 @all"},` + oldOnes + "]"}, problem: "odd identifier"},
+		"an odd identifier":     {github: github{advisories: `[{"ghsa_id":"GHSA-6666-6666-6666 @all"},` + newOne + "," + oldOnes + "]"}, want: "GHSA-5555-5555-5555", problem: "odd identifier"},
 		"an odd release's name": {github: github{advisories: "[" + oldOnes + "]", releases: `[{"tag_name":"13.7 @all","published_at":"2027-01-09T10:00:00Z"},` + pin + "]"}, problem: "odd name"},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -94,9 +100,7 @@ func TestLook(t *testing.T) {
 				if err == nil || !strings.Contains(err.Error(), tt.problem) {
 					t.Errorf("error = %v, want %q", err, tt.problem)
 				}
-				return
-			}
-			if err != nil {
+			} else if err != nil {
 				t.Fatal(err)
 			}
 			var got []string
@@ -139,6 +143,8 @@ func TestIssue(t *testing.T) {
 	}
 }
 
+func first(a, _ map[string]bool) map[string]bool { return a }
+
 // The real files name a version and all of the notices from before it.
 func TestFiles(t *testing.T) {
 	t.Parallel()
@@ -154,8 +160,11 @@ func TestFiles(t *testing.T) {
 		t.Fatal(err)
 	}
 	seen := map[string]bool{}
-	for _, id := range advisoryID.FindAllString(string(list), -1) {
-		seen[id] = true
+	for _, id := range slices.Collect(maps.Keys(first(entries("", string(list))))) {
+		seen[id] = advisoryID.MatchString(id)
+		if !seen[id] {
+			t.Errorf("%q is no identifier", id)
+		}
 	}
 	if len(seen) != 55 {
 		t.Errorf("docs/upstream-before.md has %d notices, want 55", len(seen))

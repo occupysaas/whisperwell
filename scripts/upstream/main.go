@@ -13,6 +13,7 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"maps"
 	"net/http"
 	"os"
 	"regexp"
@@ -29,8 +30,8 @@ const (
 )
 
 var (
-	advisoryID = regexp.MustCompile(`GHSA(-[23456789cfghjmpqrvwx]{4}){3}`)
-	version    = regexp.MustCompile(`^[0-9]+\.[0-9]+(\.[0-9]+)?(-[a-z0-9]+)?$`)
+	advisoryID = regexp.MustCompile(`^GHSA(-[23456789cfghjmpqrvwx]{4}){3}$`)
+	version    = regexp.MustCompile(`^[0-9]+\.[0-9]+(\.[0-9]+)?(-[a-z0-9]+(\.[0-9]+)?)?$`)
 	pinned     = regexp.MustCompile(`(?m)^\| Version \| ([0-9.]+),`)
 	nextPage   = regexp.MustCompile(`<([^>]+)>; rel="next"`)
 )
@@ -59,6 +60,7 @@ type issue struct {
 	User struct {
 		Login string `json:"login"`
 	} `json:"user"`
+	PullRequest *struct{} `json:"pull_request"`
 }
 
 type watcher struct {
@@ -84,10 +86,7 @@ func main() {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
 	defer cancel()
-	fresh, err := w.look(ctx, string(answers), string(before))
-	if err != nil {
-		log.Fatal(err)
-	}
+	fresh, problem := w.look(ctx, string(answers), string(before))
 	for _, i := range fresh {
 		if !*dry {
 			if err := w.open(ctx, i); err != nil {
@@ -97,9 +96,12 @@ func main() {
 		fmt.Println(i.Title)
 	}
 	fmt.Println(len(fresh), "new")
+	if problem != nil {
+		log.Fatal(problem)
+	}
 }
 
-// look returns the issues to open. answers is docs/upstream.md, and before lists
+// look returns the issues to open, also together with an error. answers is docs/upstream.md, and before lists
 // the notices from before the version that we port.
 func (w *watcher) look(ctx context.Context, answers, before string) ([]issue, error) {
 	pin := pinned.FindStringSubmatch(answers)
@@ -118,53 +120,90 @@ func (w *watcher) look(ctx context.Context, answers, before string) ([]issue, er
 	if err != nil {
 		return nil, err
 	}
-	issues = slices.DeleteFunc(issues, func(i issue) bool { return i.User.Login != robot })
-	opened := func(name string) bool {
-		return slices.ContainsFunc(issues, func(i issue) bool { return i.Title == title(name) })
+	// GitHub lists pull requests as issues too.
+	issues = slices.DeleteFunc(issues, func(i issue) bool { return i.User.Login != robot || i.PullRequest != nil })
+	opened := map[string]bool{}
+	for _, i := range issues {
+		opened[i.Title] = true
 	}
+	var fresh []issue
+	add := func(i issue) {
+		if !opened[i.Title] {
+			opened[i.Title] = true // a list that changes while it is read can have one twice
+			fresh = append(fresh, i)
+		}
+	}
+	// One problem doesn't keep the other notices from being opened.
+	var problems []error
 
-	// A list that lost something was read wrongly, or a notice was withdrawn. A
-	// person finds out which, and writes "withdrawn" on its line.
 	there := map[string]bool{}
 	for _, a := range advisories {
 		there[a.ID] = true
 	}
-	known := map[string]bool{}
-	for line := range strings.Lines(answers + "\n" + before) {
-		for _, id := range advisoryID.FindAllString(line, -1) {
-			known[id] = true
-			if !there[id] && !strings.Contains(line, "withdrawn") {
-				return nil, fmt.Errorf("Zulip's list has no %s any more. If it was withdrawn, say so on its line", id)
-			}
+	known, withdrawn := entries(answers, before)
+	expected := slices.DeleteFunc(slices.Collect(maps.Keys(known)), func(name string) bool { return !advisoryID.MatchString(name) })
+	for _, i := range issues {
+		if id := strings.TrimPrefix(i.Title, title("")); advisoryID.MatchString(id) {
+			expected = append(expected, id)
+		}
+	}
+	slices.Sort(expected)
+	// A list that lost something was read wrongly, or a notice was withdrawn. A
+	// person finds out which.
+	for _, id := range slices.Compact(expected) {
+		if !there[id] && !withdrawn[id] {
+			problems = append(problems, fmt.Errorf("Zulip's list has no %s any more. If it was withdrawn, say so on its line in docs/upstream.md or docs/upstream-before.md", id))
 		}
 	}
 
-	var fresh []issue
 	for _, a := range slices.Backward(advisories) {
-		if !advisoryID.MatchString(a.ID) || len(a.ID) != len("GHSA-0000-0000-0000") {
-			return nil, fmt.Errorf("a notice has the odd identifier %q", a.ID)
-		}
-		if a.WithdrawnAt == nil && !known[a.ID] && !opened(a.ID) {
-			fresh = append(fresh, a.issue())
+		if !advisoryID.MatchString(a.ID) {
+			problems = append(problems, fmt.Errorf("a notice has the odd identifier %q", a.ID))
+		} else if a.WithdrawnAt == nil && !known[a.ID] {
+			add(a.issue())
 		}
 	}
 
 	at := slices.IndexFunc(releases, func(r release) bool { return r.Tag == pin[1] })
 	if at < 0 {
-		return nil, fmt.Errorf("Zulip's releases have no %s, which we port", pin[1])
+		return fresh, errors.Join(append(problems, fmt.Errorf("Zulip's releases have no %s, which we port", pin[1]))...)
 	}
 	for _, r := range slices.Backward(releases) {
-		if r.Draft || !r.Published.After(releases[at].Published) {
+		if r.Draft || !r.Published.After(releases[at].Published) || known[r.Tag] {
 			continue
 		}
 		if !version.MatchString(r.Tag) {
-			return nil, fmt.Errorf("a release has the odd name %q", r.Tag)
+			problems = append(problems, fmt.Errorf("a release has the odd name %q", r.Tag))
+			continue
 		}
-		if !regexp.MustCompile(`(?m)^\| *`+regexp.QuoteMeta(r.Tag)+` *\|`).MatchString(answers) && !opened(r.Tag) {
-			fresh = append(fresh, r.issue())
+		add(r.issue())
+	}
+	return fresh, errors.Join(problems...)
+}
+
+// entries returns what has a line of its own: the first column of the table of
+// answers, and the list of the notices from before. Another notice that a line
+// mentions isn't answered by that.
+func entries(answers, before string) (known, withdrawn map[string]bool) {
+	known, withdrawn = map[string]bool{}, map[string]bool{}
+	note := func(text, line string) {
+		for _, one := range regexp.MustCompile(`GHSA-[a-z0-9-]+|[0-9]+\.[0-9][a-z0-9.-]*`).FindAllString(text, 1) {
+			known[one] = true
+			withdrawn[one] = strings.Contains(line, "withdrawn")
 		}
 	}
-	return fresh, nil
+	_, table, _ := strings.Cut(answers, "\n### Answers\n")
+	for line := range strings.Lines(table) {
+		if cells := strings.Split(line, "|"); len(cells) > 2 {
+			note(cells[1], line)
+		}
+	}
+	for line := range strings.Lines(before) {
+		if strings.HasPrefix(line, "- ") {
+			note(line, line)
+		}
+	}
+	return known, withdrawn
 }
 
 func title(name string) string { return "Zulip: " + name }

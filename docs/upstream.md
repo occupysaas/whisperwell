@@ -22,7 +22,8 @@ doesn't name, and opens an issue with the label `upstream-security` for each. It
 nothing. [The ones from before our version](upstream-before.md) are in a list of their own.
 
 GitHub stops timed workflows in a repository where nothing happened for 60 days, and it isn't certain that anyone hears
-when one fails. So each release starts with a look at its last run.
+when one fails. So no release goes out unless its last run passed and is less than two days old,
+as [RELEASING.md](../RELEASING.md) says.
 
 ### Answering
 
@@ -43,6 +44,9 @@ Anyone can prepare an answer, and only the maintainer merges it. **Nobody stands
 for the maintainer yet.** The name of whoever does goes here before 0.1.0.
 
 ### Answers
+
+The first column names what a row answers; another notice that a row mentions isn't answered by it.
+If Zulip withdraws one, write `withdrawn` in its row.
 
 | Notice or release | Date | Answer | Details |
 |---|---|---|---|
