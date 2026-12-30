@@ -1,0 +1,593 @@
+{
+  "steps": [
+    {
+      "request": "PATCH /api/v1/users/{Noam} as Ines",
+      "values": {
+        "full_name": "Noam Levi"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/{Noam} as Ines",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "user": {
+          "avatar_url": "/user_avatars/(secret).png",
+          "avatar_version": 1,
+          "date_joined": "time in minutes",
+          "delivery_email": "noam@example.com",
+          "email": "user(Noam)@site-name",
+          "full_name": "Noam Levi",
+          "is_active": true,
+          "is_admin": false,
+          "is_bot": false,
+          "is_guest": false,
+          "is_imported_stub": false,
+          "is_owner": false,
+          "role": 400,
+          "timezone": "",
+          "user_id": "person Noam"
+        }
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/{Noam} as Ines",
+      "values": {
+        "full_name": "  Noam  L. "
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/{Noam} as Ines",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "user": {
+          "avatar_url": "/user_avatars/(secret).png",
+          "avatar_version": 1,
+          "date_joined": "time in minutes",
+          "delivery_email": "noam@example.com",
+          "email": "user(Noam)@site-name",
+          "full_name": "Noam  L.",
+          "is_active": true,
+          "is_admin": false,
+          "is_bot": false,
+          "is_guest": false,
+          "is_imported_stub": false,
+          "is_owner": false,
+          "role": 400,
+          "timezone": "",
+          "user_id": "person Noam"
+        }
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/{Noam} as Ines",
+      "values": {
+        "full_name": "Noam|15"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid format!",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/{Noam} as Ines",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "user": {
+          "avatar_url": "/user_avatars/(secret).png",
+          "avatar_version": 1,
+          "date_joined": "time in minutes",
+          "delivery_email": "noam@example.com",
+          "email": "user(Noam)@site-name",
+          "full_name": "Noam  L.",
+          "is_active": true,
+          "is_admin": false,
+          "is_bot": false,
+          "is_guest": false,
+          "is_imported_stub": false,
+          "is_owner": false,
+          "role": 400,
+          "timezone": "",
+          "user_id": "person Noam"
+        }
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/{Noam} as Ines",
+      "values": {
+        "full_name": "Noam|15a"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/{Noam} as Ines",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "user": {
+          "avatar_url": "/user_avatars/(secret).png",
+          "avatar_version": 1,
+          "date_joined": "time in minutes",
+          "delivery_email": "noam@example.com",
+          "email": "user(Noam)@site-name",
+          "full_name": "Noam|15a",
+          "is_active": true,
+          "is_admin": false,
+          "is_bot": false,
+          "is_guest": false,
+          "is_imported_stub": false,
+          "is_owner": false,
+          "role": 400,
+          "timezone": "",
+          "user_id": "person Noam"
+        }
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/{Noam} as Ines",
+      "values": {
+        "full_name": ""
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/{Noam} as Ines",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "user": {
+          "avatar_url": "/user_avatars/(secret).png",
+          "avatar_version": 1,
+          "date_joined": "time in minutes",
+          "delivery_email": "noam@example.com",
+          "email": "user(Noam)@site-name",
+          "full_name": "Noam|15a",
+          "is_active": true,
+          "is_admin": false,
+          "is_bot": false,
+          "is_guest": false,
+          "is_imported_stub": false,
+          "is_owner": false,
+          "role": 400,
+          "timezone": "",
+          "user_id": "person Noam"
+        }
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/{Noam} as Ines",
+      "values": {
+        "full_name": "  "
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/{Noam} as Ines",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "user": {
+          "avatar_url": "/user_avatars/(secret).png",
+          "avatar_version": 1,
+          "date_joined": "time in minutes",
+          "delivery_email": "noam@example.com",
+          "email": "user(Noam)@site-name",
+          "full_name": "Noam|15a",
+          "is_active": true,
+          "is_admin": false,
+          "is_bot": false,
+          "is_guest": false,
+          "is_imported_stub": false,
+          "is_owner": false,
+          "role": 400,
+          "timezone": "",
+          "user_id": "person Noam"
+        }
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/{Noam} as Ines",
+      "values": {
+        "full_name": "Noam*"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid characters in name!",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/{Noam} as Ines",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "user": {
+          "avatar_url": "/user_avatars/(secret).png",
+          "avatar_version": 1,
+          "date_joined": "time in minutes",
+          "delivery_email": "noam@example.com",
+          "email": "user(Noam)@site-name",
+          "full_name": "Noam|15a",
+          "is_active": true,
+          "is_admin": false,
+          "is_bot": false,
+          "is_guest": false,
+          "is_imported_stub": false,
+          "is_owner": false,
+          "role": 400,
+          "timezone": "",
+          "user_id": "person Noam"
+        }
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/{Noam} as Ines",
+      "values": {
+        "full_name": "@Noam"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid characters in name!",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/{Noam} as Ines",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "user": {
+          "avatar_url": "/user_avatars/(secret).png",
+          "avatar_version": 1,
+          "date_joined": "time in minutes",
+          "delivery_email": "noam@example.com",
+          "email": "user(Noam)@site-name",
+          "full_name": "Noam|15a",
+          "is_active": true,
+          "is_admin": false,
+          "is_bot": false,
+          "is_guest": false,
+          "is_imported_stub": false,
+          "is_owner": false,
+          "role": 400,
+          "timezone": "",
+          "user_id": "person Noam"
+        }
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/{Noam} as Ines",
+      "values": {
+        "full_name": "No\nam"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid characters in name!",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/{Noam} as Ines",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "user": {
+          "avatar_url": "/user_avatars/(secret).png",
+          "avatar_version": 1,
+          "date_joined": "time in minutes",
+          "delivery_email": "noam@example.com",
+          "email": "user(Noam)@site-name",
+          "full_name": "Noam|15a",
+          "is_active": true,
+          "is_admin": false,
+          "is_bot": false,
+          "is_guest": false,
+          "is_imported_stub": false,
+          "is_owner": false,
+          "role": 400,
+          "timezone": "",
+          "user_id": "person Noam"
+        }
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/{Noam} as Ines",
+      "values": {
+        "full_name": "Mei Tanaka"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/{Noam} as Ines",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "user": {
+          "avatar_url": "/user_avatars/(secret).png",
+          "avatar_version": 1,
+          "date_joined": "time in minutes",
+          "delivery_email": "noam@example.com",
+          "email": "user(Noam)@site-name",
+          "full_name": "Mei Tanaka",
+          "is_active": true,
+          "is_admin": false,
+          "is_bot": false,
+          "is_guest": false,
+          "is_imported_stub": false,
+          "is_owner": false,
+          "role": 400,
+          "timezone": "",
+          "user_id": "person Noam"
+        }
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/{Noam} as Ines",
+      "values": {
+        "full_name": "陽 נעם"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/{Noam} as Ines",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "user": {
+          "avatar_url": "/user_avatars/(secret).png",
+          "avatar_version": 1,
+          "date_joined": "time in minutes",
+          "delivery_email": "noam@example.com",
+          "email": "user(Noam)@site-name",
+          "full_name": "陽 נעם",
+          "is_active": true,
+          "is_admin": false,
+          "is_bot": false,
+          "is_guest": false,
+          "is_imported_stub": false,
+          "is_owner": false,
+          "role": 400,
+          "timezone": "",
+          "user_id": "person Noam"
+        }
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/{Noam} as Ines",
+      "values": {
+        "full_name": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/{Noam} as Ines",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "user": {
+          "avatar_url": "/user_avatars/(secret).png",
+          "avatar_version": 1,
+          "date_joined": "time in minutes",
+          "delivery_email": "noam@example.com",
+          "email": "user(Noam)@site-name",
+          "full_name": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+          "is_active": true,
+          "is_admin": false,
+          "is_bot": false,
+          "is_guest": false,
+          "is_imported_stub": false,
+          "is_owner": false,
+          "role": 400,
+          "timezone": "",
+          "user_id": "person Noam"
+        }
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/{Noam} as Ines",
+      "values": {
+        "full_name": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Name too long!",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/{Noam} as Ines",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "user": {
+          "avatar_url": "/user_avatars/(secret).png",
+          "avatar_version": 1,
+          "date_joined": "time in minutes",
+          "delivery_email": "noam@example.com",
+          "email": "user(Noam)@site-name",
+          "full_name": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+          "is_active": true,
+          "is_admin": false,
+          "is_bot": false,
+          "is_guest": false,
+          "is_imported_stub": false,
+          "is_owner": false,
+          "role": 400,
+          "timezone": "",
+          "user_id": "person Noam"
+        }
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/{Ada} as Ines",
+      "values": {
+        "full_name": "Ada B."
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/{Noam} as Mei",
+      "values": {
+        "full_name": "Someone"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Insufficient permission",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/{Mei} as Mei",
+      "values": {
+        "full_name": "Someone"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Insufficient permission",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/{Noam} as Ines",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/{Noam} as Ines",
+      "values": {
+        "profile_data": "[]"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/{Noam} as Ines",
+      "values": {
+        "profile_data": "[{\"id\": 999999999, \"value\": \"x\"}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Field id 999999999 not found.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/{Noam} as Ines",
+      "values": {
+        "full_name": "Not kept",
+        "profile_data": "[{\"id\": 999999999, \"value\": \"\"}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Field id 999999999 not found.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/{Noam} as Ines",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "user": {
+          "avatar_url": "/user_avatars/(secret).png",
+          "avatar_version": 1,
+          "date_joined": "time in minutes",
+          "delivery_email": "noam@example.com",
+          "email": "user(Noam)@site-name",
+          "full_name": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+          "is_active": true,
+          "is_admin": false,
+          "is_bot": false,
+          "is_guest": false,
+          "is_imported_stub": false,
+          "is_owner": false,
+          "role": 400,
+          "timezone": "",
+          "user_id": "person Noam"
+        }
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/999999999 as Ines",
+      "values": {
+        "full_name": "Nobody"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "No such user",
+        "result": "error"
+      }
+    }
+  ]
+}

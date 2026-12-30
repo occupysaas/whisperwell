@@ -42,7 +42,7 @@ var (
 
 func administrators(h func(http.ResponseWriter, *http.Request, auth.User) error) func(http.ResponseWriter, *http.Request, auth.User) error {
 	return func(w http.ResponseWriter, r *http.Request, u auth.User) error {
-		if !u.Administrator {
+		if !u.Administrator() {
 			return httpapi.Fail(http.StatusForbidden, "Only an administrator can manage groups.")
 		}
 		return h(w, r, u)
@@ -94,7 +94,7 @@ func (s *Service) create(w http.ResponseWriter, r *http.Request, u auth.User) er
 		return err
 	}
 	g := api.ManagedGroup{Name: name}
-	if err := s.Auth.Administer(r.Context(), u, func(tx pgx.Tx) error {
+	if err := s.Auth.Administer(r.Context(), u, func(tx pgx.Tx, _ auth.User) error {
 		return tx.QueryRow(r.Context(), "INSERT INTO groups (name) VALUES ($1) RETURNING group_id", name).Scan(&g.GroupId)
 	}); err != nil {
 		return nameTaken(err)
@@ -107,7 +107,7 @@ func (s *Service) create(w http.ResponseWriter, r *http.Request, u auth.User) er
 // that depends on who is in the group waits for that. It answers 204.
 func (s *Service) change(w http.ResponseWriter, r *http.Request, u auth.User, do func(tx pgx.Tx, id int64, managed bool) error) error {
 	ctx, id := r.Context(), httpapi.ID(r, "groupId")
-	err := s.Auth.Administer(ctx, u, func(tx pgx.Tx) error {
+	err := s.Auth.Administer(ctx, u, func(tx pgx.Tx, _ auth.User) error {
 		var builtIn, managed bool
 		err := tx.QueryRow(ctx, "SELECT built_in IS NOT NULL FROM groups WHERE group_id = $1 FOR UPDATE", id).Scan(&builtIn)
 		if errors.Is(err, pgx.ErrNoRows) {

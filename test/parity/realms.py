@@ -6,7 +6,7 @@ import time
 
 from zerver.actions.create_realm import do_create_realm
 from zerver.actions.create_user import do_create_user
-from zerver.actions.users import do_deactivate_user
+from zerver.actions.users import do_change_can_change_user_emails, do_change_can_create_users, do_deactivate_user
 from zerver.models import UserProfile
 from zerver.models.clients import get_client
 from zerver.tornado.django_api import get_user_events, request_event_queue, send_event_rollback_unsafe
@@ -38,6 +38,10 @@ for _ in range(COUNT):  # noqa: F821
         accounts[full_name.split()[0]] = {"id": user.id, "email": user.delivery_email, "key": user.api_key}
         if short == "dora":
             do_deactivate_user(user, acting_user=None)
+        if short == "ines":
+            # Only someone at the server can give these.
+            do_change_can_create_users(user, True)
+            do_change_can_change_user_emails(user, True)
     realms.append({"realm": name, "accounts": accounts})
 
 

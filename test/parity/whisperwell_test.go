@@ -35,20 +35,30 @@ func (w whisperwell) Start(ctx context.Context) (*Organization, error) {
 		return nil, err
 	}
 	srv := httptest.NewServer(handler)
-	o := &Organization{URL: srv.URL, Client: srv.Client(), Accounts: map[string]Account{}, Close: srv.Close}
+	// An address can't end with a number such as 127.0.0.1.
+	site := strings.Replace(srv.URL, "127.0.0.1", "localhost", 1)
+	o := &Organization{URL: site, Client: srv.Client(), Accounts: map[string]Account{}, Close: srv.Close}
 	o.Client.CheckRedirect = noRedirect
 	o.SignIn = func(ctx context.Context, a Account) ([]*http.Cookie, error) {
 		var session struct{}
 		return call(ctx, o, nil, "POST", "/whisperwell/1/session", map[string]string{"email": a.Email, "password": Password}, &session)
 	}
 	for _, p := range People {
-		// U1 brings the roles that are missing here.
-		user := auth.User{Email: p.Email, DisplayName: p.Name, Administrator: p.Role == "owner" || p.Role == "administrator"}
+		role := map[string]auth.Role{"owner": auth.Owner, "administrator": auth.Administrator, "member": auth.Member, "guest": auth.Guest}[p.Role]
+		user := auth.User{Email: p.Email, DisplayName: p.Name, Role: role}
 		id, err := auth.AddUser(ctx, db, user, Password)
 		if err != nil {
 			return nil, err
 		}
 		a := Account{ID: id, Email: p.Email}
+		// First, because a new permission ends sessions and keys.
+		if role == auth.Administrator {
+			for _, p := range []auth.Permission{auth.CreateUsers, auth.ChangeEmails} {
+				if err := auth.Allow(ctx, db, p, a.Email, true); err != nil {
+					return nil, err
+				}
+			}
+		}
 		cookies, err := o.SignIn(ctx, a)
 		if err != nil {
 			return nil, err
@@ -64,7 +74,7 @@ func (w whisperwell) Start(ctx context.Context) (*Organization, error) {
 			if err != nil {
 				return nil, err
 			}
-			if _, err := call(ctx, o, owner, "PUT", fmt.Sprint("/whisperwell/1/people/", id), map[string]bool{"active": false}, nil); err != nil {
+			if _, err := call(ctx, o, owner, "DELETE", fmt.Sprint("/json/users/", id), nil, nil); err != nil {
 				return nil, err
 			}
 		}
@@ -159,7 +169,9 @@ func (f fake) Start(context.Context) (*Organization, error) {
 		w.WriteHeader(status)
 		_, _ = w.Write([]byte(body))
 	}))
-	o := &Organization{URL: srv.URL, Realm: "r", Client: srv.Client(), Accounts: map[string]Account{}, Close: srv.Close}
+	// An address can't end with a number such as 127.0.0.1.
+	site := strings.Replace(srv.URL, "127.0.0.1", "localhost", 1)
+	o := &Organization{URL: site, Realm: "r", Client: srv.Client(), Accounts: map[string]Account{}, Close: srv.Close}
 	for i, p := range People {
 		o.Accounts[first(p)] = Account{ID: int64(i + 1), Email: p.Email, Key: strings.Repeat("k", 32)}
 	}

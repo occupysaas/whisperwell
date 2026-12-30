@@ -19,7 +19,7 @@ import (
 
 const password = "correct horse battery"
 
-// site is a running server with an administrator, Ada, and a member, Mei.
+// site is a running server with an owner, Ada, and a member, Mei.
 type site struct {
 	t        *testing.T
 	url      string
@@ -37,14 +37,14 @@ func newSite(t *testing.T) *site {
 	srv := httptest.NewServer(handler)
 	t.Cleanup(srv.Close)
 	s := &site{t: t, url: srv.URL, db: db}
-	s.ada = s.addUser("ada@example.com", "Ada Bello", true)
-	s.mei = s.addUser("mei@example.com", "Mei Tanaka", false)
+	s.ada = s.addUser("ada@example.com", "Ada Bello", auth.Owner)
+	s.mei = s.addUser("mei@example.com", "Mei Tanaka", auth.Member)
 	return s
 }
 
-func (s *site) addUser(email, name string, admin bool) string {
+func (s *site) addUser(email, name string, role auth.Role) string {
 	s.t.Helper()
-	id, err := auth.AddUser(s.t.Context(), s.db, auth.User{Email: email, DisplayName: name, Administrator: admin}, password)
+	id, err := auth.AddUser(s.t.Context(), s.db, auth.User{Email: email, DisplayName: name, Role: role}, password)
 	if err != nil {
 		s.t.Fatal(err)
 	}
@@ -55,7 +55,7 @@ func (s *site) addUser(email, name string, admin bool) string {
 func newPeopleSite(t *testing.T) (s *site, ada, mei, noam *client, noamID string) {
 	t.Helper()
 	s = newSite(t)
-	noamID = s.addUser("noam@example.com", "Noam Levy", false)
+	noamID = s.addUser("noam@example.com", "Noam Levy", auth.Member)
 	return s, s.signIn("ada@example.com"), s.signIn("mei@example.com"), s.signIn("noam@example.com"), noamID
 }
 
@@ -141,11 +141,28 @@ func (r reply) at(path ...any) any {
 	return value
 }
 
+// zulip is want for one of Zulip's operations, with a form such as role=400.
+func (c *client) zulip(status int, method, path, form string) reply {
+	c.site.t.Helper()
+	base := "/json"
+	if c.header.Get("Authorization") != "" {
+		base = "/api/v1"
+	}
+	old := c.header
+	defer func() { c.header = old }()
+	c.header = old.Clone()
+	c.header.Set("Content-Type", "application/x-www-form-urlencoded")
+	return c.want(status, method, base+path, form)
+}
+
 // send is want for other goroutines, which must not stop the test.
 func (c *client) send(method, path, body string) (status int, err error) {
 	req, err := http.NewRequestWithContext(c.site.t.Context(), method, c.site.url+path, strings.NewReader(body))
 	if err != nil {
 		return 0, err
+	}
+	if strings.HasPrefix(path, "/json/") {
+		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	}
 	res, err := c.http.Do(req)
 	if err != nil {

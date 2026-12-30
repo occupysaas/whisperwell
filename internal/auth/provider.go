@@ -68,6 +68,22 @@ func (o *openID) issuers() []string {
 	return all
 }
 
+// namesOf says which providers these issuers are. One that is no longer set up only
+// has its issuer left.
+func (o *openID) namesOf(issuers []string) []string {
+	all := []string{}
+	for _, issuer := range issuers {
+		name := issuer
+		for _, p := range o.providers {
+			if p.Issuer == issuer {
+				name = p.Name
+			}
+		}
+		all = append(all, name)
+	}
+	return all
+}
+
 // Bound key refreshes too, which can outlive the request that started them.
 // A redirect must never forward a code or client secret to another endpoint.
 var providerHTTP = &http.Client{

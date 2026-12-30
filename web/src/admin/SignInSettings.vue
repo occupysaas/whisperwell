@@ -144,7 +144,8 @@ async function save() {
     } else if (response.status === 400) {
       const { errors = {} } = (refusal ?? {}) as { errors?: Record<string, string> }
       // A group may have been deleted since the page was opened.
-      if ('groups' in errors) error.value = 'signIn.groupsWrong'
+      if ('passwords' in errors) error.value = 'people.lastOwner'
+      else if ('groups' in errors) error.value = 'signIn.groupsWrong'
       else {
         wrong.value = 'administratorGroups' in errors ? 'admins' : 'domains'
         void focusError('#sign-in-settings')

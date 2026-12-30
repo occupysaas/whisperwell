@@ -389,7 +389,7 @@ func TestOIDCConcurrentLinks(t *testing.T) {
 	} {
 		t.Run(tc.other, func(t *testing.T) {
 			s := newSite(t)
-			id := s.addUser("noam@example.com", "Noam Levy", false)
+			id := s.addUser("noam@example.com", "Noam Levy", auth.Member)
 			p := newIssuer(t, s)
 			// Holding the account makes both attempts look for a link before either saves one.
 			hold, err := s.db.Begin(t.Context())
@@ -431,7 +431,7 @@ func TestOIDCConcurrentLinks(t *testing.T) {
 
 func TestOIDCConfidentialClient(t *testing.T) {
 	s := newSite(t)
-	s.addUser("noam@example.com", "Noam Levy", false)
+	s.addUser("noam@example.com", "Noam Levy", auth.Member)
 	p := newIssuer(t, s)
 	const origin = "https://example.org"
 	h, err := New(Config{DB: s.db, URL: origin, OIDC: []auth.OIDCConfig{{Issuer: p.url, ClientID: "private", ClientSecret: p.secret, Name: "Example"}}})

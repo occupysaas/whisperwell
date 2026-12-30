@@ -1,0 +1,206 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/users as Ada",
+      "values": {
+        "email": "Romeo@example.com",
+        "full_name": " Romeo Montague ",
+        "password": "correct horse battery"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "User not authorized to create users",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/users as Mei",
+      "values": {
+        "email": "Romeo@example.com",
+        "full_name": " Romeo Montague ",
+        "password": "correct horse battery"
+      },
+      "status": 400,
+      "body": {
+        "code": "UNAUTHORIZED_PRINCIPAL",
+        "msg": "Must be an organization administrator",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/users as Gus",
+      "values": {
+        "email": "Romeo@example.com",
+        "full_name": " Romeo Montague ",
+        "password": "correct horse battery"
+      },
+      "status": 400,
+      "body": {
+        "code": "UNAUTHORIZED_PRINCIPAL",
+        "msg": "Must be an organization administrator",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/users as Ines",
+      "status": 400,
+      "body": {
+        "code": "REQUEST_VARIABLE_MISSING",
+        "msg": "Missing 'email' argument",
+        "result": "error",
+        "var_name": "email"
+      }
+    },
+    {
+      "request": "POST /api/v1/users as Ines",
+      "values": {
+        "email": "romeo@example.com"
+      },
+      "status": 400,
+      "body": {
+        "code": "REQUEST_VARIABLE_MISSING",
+        "msg": "Missing 'password' argument",
+        "result": "error",
+        "var_name": "password"
+      }
+    },
+    {
+      "request": "POST /api/v1/users as Ines",
+      "values": {
+        "email": "romeo@example.com",
+        "password": "correct horse battery"
+      },
+      "status": 400,
+      "body": {
+        "code": "REQUEST_VARIABLE_MISSING",
+        "msg": "Missing 'full_name' argument",
+        "result": "error",
+        "var_name": "full_name"
+      }
+    },
+    {
+      "request": "POST /api/v1/users as Ines",
+      "values": {
+        "email": "broken",
+        "full_name": "Romeo",
+        "password": "correct horse battery"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Bad name or username",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/users as Ines",
+      "values": {
+        "email": "romeo@example.com",
+        "full_name": "@Romeo",
+        "password": "correct horse battery"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid characters in name!",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/users as Ines",
+      "values": {
+        "email": "romeo@example.com",
+        "full_name": " ",
+        "password": "correct horse battery"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Name must not be empty!",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/users as Ines",
+      "values": {
+        "email": "MEI@example.com",
+        "full_name": "Romeo",
+        "password": "correct horse battery"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Email is already in use.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/users as Ines",
+      "values": {
+        "email": "dora@example.com",
+        "full_name": "Romeo",
+        "password": "correct horse battery"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Email is already in use.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/users as Ines",
+      "values": {
+        "email": "Romeo@example.com",
+        "full_name": " Romeo Montague ",
+        "password": "correct horse battery"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "user_id": "person Romeo"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/{Romeo} as Mei",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "user": {
+          "avatar_url": "/user_avatars/(secret).png",
+          "avatar_version": 1,
+          "date_joined": "time in minutes",
+          "delivery_email": null,
+          "email": "user(Romeo)@site-name",
+          "full_name": "Romeo Montague",
+          "is_active": true,
+          "is_admin": false,
+          "is_bot": false,
+          "is_guest": false,
+          "is_imported_stub": false,
+          "is_owner": false,
+          "role": 400,
+          "timezone": "",
+          "user_id": "person Romeo"
+        }
+      }
+    },
+    {
+      "request": "POST /api/v1/users as Ines",
+      "values": {
+        "email": "Romeo@example.com",
+        "full_name": " Romeo Montague ",
+        "password": "correct horse battery"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Email is already in use.",
+        "result": "error"
+      }
+    }
+  ]
+}

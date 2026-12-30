@@ -1,8 +1,11 @@
 package auth
 
 import (
+	"context"
 	"errors"
+	"log/slog"
 	"net/http"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/occupysaas/whisperwell/internal/api"
@@ -23,7 +26,7 @@ var errNoEmail = httpapi.Fail(http.StatusConflict, "Email isn't set up.")
 var errPasswordsOn = httpapi.Fail(http.StatusConflict, "Passwords are turned on. Send a password link instead.")
 
 func (s *Service) emailSettings(w http.ResponseWriter, r *http.Request, u User) error {
-	if !u.Administrator {
+	if !u.Administrator() {
 		return adminOnly
 	}
 	var out api.EmailSettings
@@ -64,8 +67,22 @@ func (s *Service) send(w http.ResponseWriter, r *http.Request, m mail.Message) e
 	return nil
 }
 
+// Tell sends a message without waiting for it. Without email it does nothing.
+func (s *Service) Tell(m mail.Message) {
+	if s.Mail == nil {
+		return
+	}
+	go func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
+		defer cancel()
+		if err := s.Mail.Send(ctx, m); err != nil {
+			slog.Error("send an email", "message", m.Text.Key, "error", err)
+		}
+	}()
+}
+
 func (s *Service) testEmail(w http.ResponseWriter, r *http.Request, u User) error {
-	if !u.Administrator {
+	if !u.Administrator() {
 		return adminOnly
 	}
 	if s.Mail == nil {
@@ -81,7 +98,7 @@ func (s *Service) testEmail(w http.ResponseWriter, r *http.Request, u User) erro
 // emailLink sends a password link that was just made. The database has only its
 // hash, so the administrator's page sends it along.
 func (s *Service) emailLink(w http.ResponseWriter, r *http.Request, u User) error {
-	if !u.Administrator {
+	if !u.Administrator() {
 		return adminOnly
 	}
 	body, err := httpapi.Read[api.PasswordLink](w, r)
@@ -118,7 +135,7 @@ func (s *Service) emailLink(w http.ResponseWriter, r *http.Request, u User) erro
 // invitation. The email has no secret, so it can be sent again and nothing is
 // stored.
 func (s *Service) emailInvitation(w http.ResponseWriter, r *http.Request, u User) error {
-	if !u.Administrator {
+	if !u.Administrator() {
 		return adminOnly
 	}
 	if s.Mail == nil {
@@ -135,7 +152,7 @@ func (s *Service) emailInvitation(w http.ResponseWriter, r *http.Request, u User
 		Link:   site + "/sign-in",
 		Note:   mail.Phrase{Key: "email.why", Values: map[string]string{"site": site}},
 	}
-	err = s.Administer(ctx, u, func(tx pgx.Tx) error {
+	err = s.Administer(ctx, u, func(tx pgx.Tx, _ User) error {
 		if err := passwordsAllowed(ctx, tx); err == nil {
 			return errPasswordsOn
 		} else if err != errNoPasswords {

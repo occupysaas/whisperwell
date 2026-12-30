@@ -105,7 +105,7 @@ func TestAddUser(t *testing.T) {
 		{"same email in capitals", "a long password", "ADA@example.com", "Ada", "another account"},
 		{"short password", "short", "b@example.com", "B", "at least 12"},
 		{"bad email", "a long password", "Ada <a@example.com>", "B", "email address"},
-		{"no name", "a long password", "b@example.com", " ", "name"},
+		{"no name", "a long password", "b@example.com", " ", "Name"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

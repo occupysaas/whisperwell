@@ -133,7 +133,7 @@ func (o *openID) followGroups(ctx context.Context, tx pgx.Tx, id int64, p *provi
 	}
 	if len(admins) > 0 {
 		admin := slices.ContainsFunc(admins, func(name string) bool { return slices.Contains(person.groups, name) })
-		if err := o.setAdministrator(ctx, tx, id, admin); err != nil {
+		if err := setAdministrator(ctx, tx, id, admin); err != nil {
 			return 0, err
 		}
 	}
@@ -161,39 +161,15 @@ func (o *openID) followGroups(ctx context.Context, tx pgx.Tx, id int64, p *provi
 	return groupSessionLife, err
 }
 
-// setAdministrator never takes the rights from the last active administrator
-// who can sign in.
-func (o *openID) setAdministrator(ctx context.Context, tx pgx.Tx, id int64, admin bool) error {
+// setAdministrator makes someone an administrator because of a provider's group,
+// or gives them back the role that they had before. Owners stay owners.
+func setAdministrator(ctx context.Context, tx pgx.Tx, id int64, admin bool) error {
+	sql := "UPDATE users SET role = 200, kept_role = role WHERE user_id = $1 AND role > 200"
 	if !admin {
-		var is bool
-		if err := tx.QueryRow(ctx, "SELECT administrator FROM users WHERE user_id = $1", id).Scan(&is); err != nil || !is {
-			return err
-		}
-		if err := o.administratorLeft(ctx, tx, id); err == errLastAdministrator {
-			slog.Warn("The last administrator who can sign in is in no administrator group at the provider, and stays an administrator")
-			return nil
-		} else if err != nil {
-			return err
-		}
+		// Someone who was made an administrator by hand becomes a member.
+		sql = "UPDATE users SET role = coalesce(kept_role, 400), kept_role = NULL WHERE user_id = $1 AND role = 200"
 	}
-	_, err := tx.Exec(ctx, "UPDATE users SET administrator = $2 WHERE user_id = $1 AND administrator <> $2", id, admin)
-	return err
-}
-
-var errLastAdministrator = errors.New("no other active administrator can sign in")
-
-// administratorLeft fails unless an active administrator other than this
-// account can sign in.
-func (o *openID) administratorLeft(ctx context.Context, tx pgx.Tx, except int64) error {
-	var left bool
-	err := tx.QueryRow(ctx, `SELECT EXISTS (
-			SELECT FROM users u CROSS JOIN sign_in_settings s
-			WHERE u.user_id <> $1 AND u.active AND u.administrator
-				AND (s.passwords AND u.password_hash <> ''
-					OR EXISTS (SELECT FROM oidc_links l WHERE l.user_id = u.user_id AND l.issuer = ANY($2))))`, except, o.issuers()).Scan(&left)
-	if err == nil && !left {
-		return errLastAdministrator
-	}
+	_, err := tx.Exec(ctx, sql, id)
 	return err
 }
 
@@ -229,6 +205,12 @@ func (o *openID) mapGroups(ctx context.Context, tx pgx.Tx, in api.SignInChange) 
 		slices.Sort(admins)
 		if _, err := tx.Exec(ctx, "UPDATE sign_in_settings SET administrator_groups = $1", slices.Compact(admins)); err != nil {
 			return err
+		}
+		if len(admins) == 0 {
+			// Nobody is an administrator because of a group any more.
+			if _, err := tx.Exec(ctx, "UPDATE users SET role = kept_role, kept_role = NULL WHERE kept_role IS NOT NULL"); err != nil {
+				return err
+			}
 		}
 	}
 	if in.GroupsProvider != nil {

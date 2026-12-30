@@ -7,8 +7,12 @@
 
 package parity
 
+import "slices"
+
 // Cases are all of them. Each item adds the cases of its area.
-var Cases = []Case{
+var Cases = slices.Concat(accessCases, peopleCases)
+
+var accessCases = []Case{
 	{
 		Area: "access", Name: "server settings", Shows: "What the server says about itself, with and without a key",
 		From: []string{"test_auth_backends.py: FetchAuthBackends"},

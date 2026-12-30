@@ -10980,6 +10980,14 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "name": "active",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Only active people, or only deactivated ones."
           }
         ],
         "responses": {
@@ -11071,88 +11079,6 @@
           },
           "403": {
             "description": "Forbidden",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        },
-        "x-source": "Whisperwell's own operation, from Gidora"
-      }
-    },
-    "/whisperwell/1/people/{userId}": {
-      "put": {
-        "operationId": "changeAccount",
-        "parameters": [
-          {
-            "name": "userId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int64"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AccountChange"
-              }
-            }
-          }
-        },
-        "responses": {
-          "204": {
-            "description": "No Content"
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
             "content": {
               "application/json": {
                 "schema": {
@@ -11714,17 +11640,6 @@
       }
     },
     "schemas": {
-      "AccountChange": {
-        "type": "object",
-        "properties": {
-          "administrator": {
-            "type": "boolean"
-          },
-          "active": {
-            "type": "boolean"
-          }
-        }
-      },
       "AccountDomain": {
         "type": "object",
         "required": [
@@ -18802,8 +18717,7 @@
         "type": "object",
         "required": [
           "email",
-          "name",
-          "administrator"
+          "name"
         ],
         "properties": {
           "email": {
@@ -18812,8 +18726,9 @@
           "name": {
             "type": "string"
           },
-          "administrator": {
-            "type": "boolean"
+          "role": {
+            "type": "integer",
+            "description": "100 owner, 200 administrator, 300 moderator, 400 member, 600 guest. The numbers are Zulip's. 400 if it's left out. Only an owner can add an owner."
           }
         }
       },
@@ -19507,18 +19422,23 @@
         "type": "object",
         "required": [
           "user",
-          "administrator",
-          "oidcLinked"
+          "role",
+          "providers"
         ],
         "properties": {
           "user": {
             "$ref": "#/components/schemas/User"
           },
-          "administrator": {
-            "type": "boolean"
+          "role": {
+            "type": "integer",
+            "description": "100 owner, 200 administrator, 300 moderator, 400 member, 600 guest. The numbers are Zulip's."
           },
-          "oidcLinked": {
-            "type": "boolean"
+          "providers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The names of the sign-in providers that the account is linked to."
           }
         }
       },
@@ -22095,6 +22015,10 @@
           "email": {
             "type": "boolean",
             "description": "Whether this server can send email."
+          },
+          "role": {
+            "type": "integer",
+            "description": "100 owner, 200 administrator, 300 moderator, 400 member, 600 guest. The numbers are Zulip's."
           }
         }
       },

@@ -1540,22 +1540,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/whisperwell/1/people/{userId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["changeAccount"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/whisperwell/1/people/{userId}/invitation": {
         parameters: {
             query?: never;
@@ -1672,10 +1656,6 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        AccountChange: {
-            administrator?: boolean;
-            active?: boolean;
-        };
         AccountDomain: {
             domain: string;
             provider: string;
@@ -3409,7 +3389,8 @@ export interface components {
         Invitation: {
             email: string;
             name: string;
-            administrator: boolean;
+            /** @description 100 owner, 200 administrator, 300 moderator, 400 member, 600 guest. The numbers are Zulip's. 400 if it's left out. Only an owner can add an owner. */
+            role?: number;
         };
         InvitationFailedError: components["schemas"]["CodedErrorBase"] & {
             result?: unknown;
@@ -3621,8 +3602,10 @@ export interface components {
         };
         Person: {
             user: components["schemas"]["User"];
-            administrator: boolean;
-            oidcLinked: boolean;
+            /** @description 100 owner, 200 administrator, 300 moderator, 400 member, 600 guest. The numbers are Zulip's. */
+            role: number;
+            /** @description The names of the sign-in providers that the account is linked to. */
+            providers: string[];
         };
         Principals: string[] | number[];
         ProfileData: {
@@ -4366,6 +4349,8 @@ export interface components {
             language?: string;
             /** @description Whether this server can send email. */
             email?: boolean;
+            /** @description 100 owner, 200 administrator, 300 moderator, 400 member, 600 guest. The numbers are Zulip's. */
+            role?: number;
         };
         SetTypingStatusForMessageEditResponse: {
             /** @enum {unknown} */
@@ -10531,6 +10516,8 @@ export interface operations {
                 query?: string;
                 startAt?: number;
                 maxResults?: number;
+                /** @description Only active people, or only deactivated ones. */
+                active?: boolean;
             };
             header?: never;
             path?: never;
@@ -10618,75 +10605,6 @@ export interface operations {
             };
             /** @description Forbidden */
             403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-        };
-    };
-    changeAccount: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                userId: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AccountChange"];
-            };
-        };
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Error"];
-                };
-            };
-            /** @description Conflict */
-            409: {
                 headers: {
                     [name: string]: unknown;
                 };
