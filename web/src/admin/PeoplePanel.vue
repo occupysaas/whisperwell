@@ -154,7 +154,11 @@ async function submit() {
         link.value = location.origin + '/password#' + data.token
         await nextTick()
         document.querySelector<HTMLInputElement>('[data-password-link]')?.focus()
-      } else error.value = response.status === 400 && 'name' in ((refusal as { errors?: object } | undefined)?.errors ?? {}) ? 'people.nameWrong' : response.status === 400 ? 'people.emailError' : person && response.status === 403 ? 'signIn.passwordsOff' : person && response.status === 409 ? 'people.linkRefused' : 'error.save'
+      } else {
+        // The server also refuses if the person has just become an owner.
+        if (person && response.status === 403) await readPasswords()
+        error.value = response.status === 400 && 'name' in ((refusal as { errors?: object } | undefined)?.errors ?? {}) ? 'people.nameWrong' : response.status === 400 ? 'people.emailError' : person && response.status === 403 && !passwords.value ? 'signIn.passwordsOff' : person && response.status === 409 ? 'people.linkRefused' : 'error.save'
+      }
     } else if (action.value === 'oidc.remove') {
       const { response } = await api.DELETE('/whisperwell/1/people/{userId}/oidc-link', { params })
       if (response.ok || response.status === 404) {

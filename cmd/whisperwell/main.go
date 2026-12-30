@@ -319,7 +319,9 @@ func allow(ctx context.Context, give bool, permission, email string, out io.Writ
 	if err := auth.Allow(ctx, db, auth.Permission(permission), email, give); err != nil {
 		return err
 	}
-	text := "%s has the permission %s now, for as long as they are an administrator.\n"
+	text := "%s has the permission %s now, for as long as they are an administrator.\n" +
+		"Their sessions and API keys have ended, but their password and links to sign-in providers stay. If another administrator\n" +
+		"may have set those, they should change the password and remove links that aren't theirs before you give them this.\n"
 	if !give {
 		text = "%s doesn't have the permission %s any more.\n"
 	}

@@ -76,7 +76,7 @@ var placeholder = regexp.MustCompile(`^user(\d+)@(.+)$`)
 // one that stands in for an address.
 func (s *Service) byEmail(c *zulipapi.Call) condition {
 	email := strings.TrimSpace(c.Path("email"))
-	if found := placeholder.FindStringSubmatch(email); found != nil && found[2] == s.domain(c) {
+	if found := placeholder.FindStringSubmatch(strings.ToLower(email)); found != nil && found[2] == strings.ToLower(s.domain(c)) {
 		if id, err := strconv.ParseInt(found[1], 10, 64); err == nil {
 			// If it is also someone else's real address, it finds neither of them.
 			return condition{"(u.user_id = $2 OR email_matches(u.email, $1) AND " + sees(c) + `)

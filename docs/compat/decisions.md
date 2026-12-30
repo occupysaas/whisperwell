@@ -23,7 +23,7 @@ answers differently on purpose. Each roadmap item adds its own differences.
 | Making someone an owner | They keep their password, sessions and keys | Becoming an owner ends the account's password, password links, sessions and keys | An administrator may have got into the account before, for example with a password link |
 | The last owner | Only counts owners | Counts those who can sign in: with a password while they are on, or through a provider that is set up | An owner who can't sign in can't help anybody |
 | An owner's email address, and bringing an owner back | An administrator can change it with the permission, and bring them back | Only an owner can | Whoever has the address can get into the account |
-| Changing the address of an administrator who has a permission from the server | Everyone with the permission can | Only someone with the same permissions, and the permission ends sessions, keys and links from before | They could get into the account, and use a permission that the server didn't give them |
+| Changing the address of an administrator who has a permission from the server | Everyone with the permission can | Only someone with the same permissions, and the permission ends sessions, keys and password links from before. The password and the links to providers stay, and the command says so | They could get into the account, and use a permission that the server didn't give them |
 | `avatar_url` | A picture that is made for each person | `/avatar.png` for everyone, until U3 | Not built yet |
 | `max_message_id` | The newest message | Always -1, until M2 | There are no messages yet |
 | Email addresses with capitals | Kept as they were typed | Saved in small letters | One address belongs to one account |

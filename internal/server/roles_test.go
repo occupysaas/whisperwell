@@ -110,6 +110,7 @@ func TestAddressLikeAStandIn(t *testing.T) {
 	}
 	// It could be either of them.
 	ada.zulip(400, "GET", "/users/user"+s.mei+"@whisperwell.invalid", "")
+	ada.zulip(400, "GET", "/users/User"+s.mei+"@WHISPERWELL.invalid", "")
 	s.exec("UPDATE users SET email = 'user999@whisperwell.invalid' WHERE user_id = " + noamID)
 	equal(t, "real", ada.zulip(200, "GET", "/users/user999@whisperwell.invalid", "").at("user", "user_id"), noamID)
 }
