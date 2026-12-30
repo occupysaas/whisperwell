@@ -14,12 +14,14 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"slices"
 	"strings"
 	"unicode"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/occupysaas/whisperwell/internal/access"
 	"github.com/occupysaas/whisperwell/internal/events"
 	"github.com/occupysaas/whisperwell/internal/markup"
 	"github.com/occupysaas/whisperwell/internal/people"
@@ -34,6 +36,7 @@ type Service struct {
 
 // Messages adds Zulip's operations for messages.
 func (s *Service) Messages(a *zulipapi.API) {
+	a.Handle("render-message", s.preview)
 	a.Handle("send-message", s.send)
 	a.Handle("get-messages", s.list)
 	a.Handle("get-message", s.get)
@@ -48,16 +51,40 @@ func (s *Service) Messages(a *zulipapi.API) {
 	a.Handle("mute-topic", s.muteTopic)
 }
 
+const hasMention = "f.flags && '{mentioned,group_mentioned,stream_wildcard_mentioned,topic_wildcard_mentioned}'"
+
 // Live gives live events the messages that they are about, and what a program reads
 // before them.
 func (s *Service) Live(live *events.Service) {
 	live.Messages = func(ctx context.Context, tx pgx.Tx, ids []int64) ([]*events.Message, error) {
 		posts, err := fetch(ctx, tx, ids)
+		if err != nil {
+			return nil, err
+		}
+		byID := make(map[int64]*events.Message, len(posts))
 		all := make([]*events.Message, len(posts))
 		for i := range posts {
 			p := posts[i] // a copy: memory may keep this one and not the others
-			all[i] = events.NewMessage(p.id, p.sender.id, p.channelName, p.topic, p.client, p.read, len(p.content), func(f format) any { return p.show(f) })
+			all[i] = events.NewMessage(p.id, p.sender.id, p.channelName, p.topic, p.client, p.read, len(p.content)+len(p.html), func(f format) any { return p.show(f) })
+			all[i].MutedBy = p.mutedBy
+			byID[p.id] = all[i]
 		}
+		rows, err := tx.Query(ctx, `SELECT message_id, user_id, flags FROM message_flags f WHERE message_id = ANY($1) AND `+hasMention, ids)
+		if err != nil {
+			return nil, err
+		}
+		var id, person int64
+		var flags []string
+		_, err = pgx.ForEachRow(rows, []any{&id, &person, &flags}, func() error {
+			var sent []string
+			for _, f := range mentionFlags {
+				if slices.Contains(flags, f) {
+					sent = append(sent, f)
+				}
+			}
+			byID[id].SetMentions(person, wireFlags(sent))
+			return nil
+		})
 		return all, err
 	}
 	s.liveFlags(live)
@@ -142,8 +169,53 @@ type message struct {
 }
 
 func (m *message) save(ctx context.Context, tx pgx.Tx) error {
-	return tx.QueryRow(ctx, `INSERT INTO messages (channel_id, conversation_id, sender_id, topic, content, client, read_by_sender)
-		VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING message_id`, m.channel, m.conversation, m.sender, m.topic, m.content, m.client, m.read).Scan(&m.id)
+	r, err := render(ctx, tx, m.sender, m.content)
+	if err != nil {
+		return err
+	}
+	err = tx.QueryRow(ctx, `INSERT INTO messages (channel_id, conversation_id, sender_id, topic, content, client, read_by_sender, rendered_content, rendered_content_version)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 1) RETURNING message_id`, m.channel, m.conversation, m.sender, m.topic, m.content, m.client, m.read, r.HTML).Scan(&m.id)
+	if err != nil || len(r.People)+len(r.Groups) == 0 && !r.StreamWildcard && !r.TopicWildcard {
+		return err
+	}
+	var denied string
+	err = tx.QueryRow(ctx, "SELECT save_mentions($1, $2, $3, $4, $5)", m.id, slices.Collect(maps.Keys(r.People)), slices.Collect(maps.Keys(r.Groups)), r.StreamWildcard, r.TopicWildcard).Scan(&denied)
+	if err != nil {
+		return err
+	}
+	switch denied {
+	case "":
+		return nil
+	case "channel":
+		return &zulipapi.Error{Code: "STREAM_WILDCARD_MENTION_NOT_ALLOWED", Message: "You do not have permission to use channel wildcard mentions in this channel."}
+	case "topic":
+		return &zulipapi.Error{Code: "TOPIC_WILDCARD_MENTION_NOT_ALLOWED", Message: "You do not have permission to use topic wildcard mentions in this topic."}
+	}
+	return zulipapi.Fail("You are not allowed to mention user group '" + strings.TrimPrefix(denied, "group:") + "'.")
+}
+
+func render(ctx context.Context, tx pgx.Tx, person int64, text string) (markup.Result, error) {
+	r, err := access.Render(ctx, tx, person, text)
+	if errors.Is(err, markup.ErrLimit) {
+		err = zulipapi.Fail("Unable to render message")
+	}
+	return r, err
+}
+
+func (s *Service) preview(c *zulipapi.Call) (any, error) {
+	var in struct {
+		Content string `json:"content"`
+	}
+	if err := c.Read(&in); err != nil {
+		return nil, err
+	}
+	ctx := c.Request.Context()
+	var r markup.Result
+	err := s.view(ctx, func(tx pgx.Tx) (err error) {
+		r, err = render(ctx, tx, c.User.ID, in.Content)
+		return err
+	})
+	return map[string]string{"rendered": r.HTML}, err
 }
 
 func cleanContent(text string) (string, error) {
@@ -271,7 +343,7 @@ func (s *Service) toChannel(c *zulipapi.Call, tx pgx.Tx, m *message, raw json.Ra
 	if err := m.save(ctx, tx); err != nil {
 		return "", "", err
 	}
-	if err := tx.QueryRow(ctx, "SELECT follow_own_topic($1)", m.id).Scan(&m.policy); err != nil {
+	if err := tx.QueryRow(ctx, "SELECT follow_mentions($1)", m.id).Scan(&m.policy); err != nil {
 		return "", "", err
 	}
 	place := fmt.Sprint(id)

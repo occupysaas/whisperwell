@@ -26,6 +26,8 @@ type Format struct {
 
 // Message is a message that an event is about. It's the same for all who get it.
 type Message struct {
+	mentions   map[int64][]string
+	MutedBy    []int64 `json:"-"` // sorted when the message was sent
 	id, sender int64
 	channel    *string
 	topic      string
@@ -36,6 +38,15 @@ type Message struct {
 
 	mu   sync.Mutex
 	made map[Format]made
+}
+
+// SetMentions records immutable flags before the message enters the cache.
+func (m *Message) SetMentions(person int64, flags []string) {
+	if m.mentions == nil {
+		m.mentions = map[int64][]string{}
+	}
+	m.mentions[person] = flags
+	m.size += 64 + 16*len(flags)
 }
 
 type made struct {
@@ -182,6 +193,8 @@ func (q *queue) matches(operator, operand string, m *Message) bool {
 	switch operand {
 	case "dm", "private":
 		return m.channel == nil
+	case "mentioned":
+		return len(m.mentions[q.person]) > 0
 	case "unread":
 		return !q.hasRead(m)
 	case "resolved":
@@ -191,7 +204,10 @@ func (q *queue) matches(operator, operand string, m *Message) bool {
 }
 
 // hasRead says whether the person had read the message when it was sent.
-func (q *queue) hasRead(m *Message) bool { return m.sender == q.person && m.read }
+func (q *queue) hasRead(m *Message) bool {
+	_, muted := slices.BinarySearch(m.MutedBy, q.person)
+	return muted || m.sender == q.person && m.read
+}
 
 // emptyTopic stands for the topic without a name.
 const emptyTopic = "general chat"
@@ -204,7 +220,7 @@ func checkNarrow(narrow [][2]string) error {
 		case "is":
 			// Zulip takes any other text and then finds nothing. For starred it
 			// always does, because no message has a star when it's sent.
-			if !slices.Contains([]string{"dm", "private", "resolved", "unread", "starred"}, term[1]) {
+			if !slices.Contains([]string{"dm", "private", "resolved", "unread", "mentioned", "starred"}, term[1]) {
 				return zulipapi.Fail(fmt.Sprintf("Operand %s not supported.", term[1]))
 			}
 		default:

@@ -15,6 +15,7 @@ import (
 	"strings"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/occupysaas/whisperwell/internal/access"
 	"github.com/occupysaas/whisperwell/internal/mail"
 	"github.com/occupysaas/whisperwell/internal/markup"
 )
@@ -100,7 +101,12 @@ func tell(ctx context.Context, tx pgx.Tx, to, other int64, text func(language st
 		FROM users WHERE server_bot = 'notices'`, to, other).Scan(&bot, &language); err != nil {
 		return err
 	}
-	_, err := tx.Exec(ctx, "INSERT INTO messages (conversation_id, sender_id, content, client) VALUES (conversation_of(ARRAY[$1, $2]::bigint[]), $1, $3, 'Internal')",
-		bot, to, markup.Content(strings.TrimSpace(text(language))))
+	body := markup.Content(strings.TrimSpace(text(language)))
+	r, err := access.Render(ctx, tx, to, body)
+	if err != nil {
+		return err
+	}
+	_, err = tx.Exec(ctx, "INSERT INTO messages (conversation_id, sender_id, content, client, rendered_content, rendered_content_version) VALUES (conversation_of(ARRAY[$1, $2]::bigint[]), $1, $3, 'Internal', $4, 1)",
+		bot, to, body, r.HTML)
 	return err
 }

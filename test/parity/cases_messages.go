@@ -325,3 +325,35 @@ var messageCases = []Case{
 		},
 	},
 }
+
+func init() {
+	Cases = append(Cases, Case{
+		Area: "messages", Name: "preview", Shows: "Formatting before sending, including silent mentions and code",
+		From: []string{"test_message_send.py: render_message_backend"}, Waits: []string{"render-message"},
+		Run: func(r *Run) {
+			for _, body := range []string{"**Hello** @**Mei Tanaka**", "> @**all**\n\n`@**topic**`", "@_**Mei Tanaka** :smile:"} {
+				r.Send(Request{Who: Key("Ada"), Method: "POST", Path: messages + "/render", Values: Values{"content": body}, Waits: "render-message"})
+			}
+		},
+	}, Case{
+		Area: "messages", Name: "mentions", Shows: "Mentions in history, events and flag operations, including direct wildcards",
+		From:  []string{"test_message_send.py: wildcard mentions", "test_message_flags.py: mentions"},
+		Waits: []string{"create-channel", "register-queue", "get-events", "send-message", "get-message", "get-messages", "update-message-flags-for-narrow"},
+		Run: func(r *Run) {
+			makeChannel(r, "Ada", "Tea", Values{"subscribers": "[{{Ada}},{{Mei}}]"})
+			q := r.Queue("Mei", "message")
+			post(r, "Ada", "Tea", "Plan", "@**Mei Tanaka**")
+			post(r, "Mei", "Tea", "Plan", "Ready")
+			post(r, "Ada", "Tea", "Plan", "@**topic** @**all**")
+			write(r, "Ada", "Mei", "@**all**")
+			write(r, "Ada", "Mei", "@**topic**")
+			r.Settle()
+			q.Read()
+			getMessage(r, "Mei", "@**Mei Tanaka**", Values{"apply_markdown": "false"})
+			const narrow = `[{"operator":"is","operand":"mentioned"}]`
+			getMessages(r, "Mei", narrow, nil)
+			setFlagIn(r, "Mei", "add", "read", narrow, nil)
+			getMessages(r, "Mei", narrow, nil)
+		},
+	})
+}

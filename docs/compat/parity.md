@@ -150,6 +150,13 @@ Not asked:
 | Messages from before someone joined, and who has read a message | same | `test_message_flags.py: MarkUnreadTest`, `test_read_receipts.py: TestReadReceipts` |
 | What the other programs of a person hear | differs on purpose in 2 places | `test_events.py: NormalActionsTest` |
 
+## Messages
+
+| Case | State | From |
+|---|---|---|
+| Formatting before sending, including silent mentions and code | awaiting recording | `test_message_send.py: render_message_backend` |
+| Mentions in history, events and flag operations, including direct wildcards | awaiting recording | `test_message_send.py: wildcard mentions`, `test_message_flags.py: mentions` |
+
 ## Events
 
 | Case | State | From |
@@ -162,6 +169,13 @@ Not asked:
 Not asked:
 
 - Everything but one direct message. M4 adds the rest. This case shows that the tool can save events.
+
+## Settings
+
+| Case | State | From |
+|---|---|---|
+| Settings, defaults, and changes for another person | same | `test_settings.py: ChangeSettingsTest`, `test_realm.py: RealmAPITest` |
+| Only the person muting hears about it | same | `test_muted_users.py: MutedUsersTests` |
 
 ## Topics
 

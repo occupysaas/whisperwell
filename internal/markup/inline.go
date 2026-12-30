@@ -206,6 +206,10 @@ func (p *parser) inline(n *node, s string, d int, link bool) { p.patterns(n, s, 
 func (p *parser) patterns(n *node, s string, d int, link bool, start int) {
 	p.check(d)
 	for pass := start; pass < 13; pass++ {
+		// Bare domains and email need a dot, and schemes need a colon.
+		if pass == 6 && !strings.ContainsAny(s, ".:") {
+			continue
+		}
 		var candidates map[int]match
 		if pass == 7 && !link {
 			candidates = p.matches(s)

@@ -43,9 +43,8 @@ answers differently on purpose. Each roadmap item adds its own differences.
 | Old messages of a private channel with protected history | Whoever has a row for the message in `zerver_usermessage` | Whoever was in the channel when it arrived there. Rows that come from a reaction, a star or a new account's first messages give nothing, and neither does a move while the account was turned off. | One rule, which costs nothing when a message is sent |
 | A new account's combined feed | Starts with some older messages | Starts empty | Those messages can be read in their channels |
 | A channel that someone doesn't know of | Sending says that they aren't authorized, with its name for its number, and a list of its messages is empty. For a channel that isn't there both say so | The same answer as for a channel that isn't there | Nobody finds out which channels exist |
-| Filters `has`, `search`, `mentions`, `is:mentioned` and `is:alerted` | Work | Refused, until M3, M7, M8 and W4 | Not built yet, and a wrong list would be worse |
+| Filters `has`, `search`, `mentions` and `is:alerted` | Work | Refused, until M7, M8 and W4 | Not built yet, and a wrong list would be worse |
 | `sender` and `forged` when sending | Work for programs with a special right | Always refused | Nobody sends in someone else's name |
-| `flags` of a message | What each person has read, starred and so on | The same, without mentions until M3 | Not built yet |
 | Who has read a message | Everyone who marked it, also if they left the channel or never got it | Those who got it and are still in the channel | What someone has read is kept only for channels that they are in |
 | Marking everything as read | In parts, `complete` can be false, and programs hear `all` | Always done at once, and programs hear which messages | A message that comes at the same moment stays unread everywhere |
 | `POST /messages/flags` for messages that someone may not read | To mark them as unread works, and tells their channel | Refused as if there were none | Nobody should learn that a message exists |
@@ -67,8 +66,10 @@ answers differently on purpose. Each roadmap item adds its own differences.
 | Channels that come back from the archive, for programs that don't know archived channels | They hear of the channel, and not that they are in it until they register again | They also hear who is in it, and their own settings of it | Otherwise it would look as if they had left |
 | Default channels when someone becomes a guest, or isn't one any more | Programs hear nothing | `default_streams`, empty for guests | It's what they would get if they registered |
 | Joining several channels at once | One `subscription` event with all of them | One event for each channel | Programs end up with the same |
-| Filters `is:mentioned` and `is:alerted` for events | Work | Refused, until M3 and W4 | Not built yet |
-| `rendered_content` of messages | Has formatting | The text with paragraphs and lines, until M3 | Not built yet |
+| Filter `is:alerted` for events | Work | Refused, until W4 | Not built yet |
+| Messages saved before formatting | Formatted HTML | Escaped paragraphs and lines | Resolving old names could identify the wrong person |
+| Direct message wildcards | To verify against the pin | Channel wildcards mention all active participants. Topic wildcards mention nobody | Direct conversations have no topics |
+| URL embeds in previews | May include cached embeds | No embeds | The server does not fetch linked pages |
 | People in one direct message | Any number | At most 100 | More belongs in a channel |
 | Accepting an invitation whose inviter lost the right to make it | Works | Doesn't work | The inviter may not invite any more, or could no longer give the role, the groups or the channels. It works again if they get the right back. A channel that was archived meanwhile is left out |
 | `welcome_message_custom_text` | The Welcome Bot sends it, as a note from the administrators | The Notification Bot sends it, as a note from the administrator who wrote it | People see who welcomes them. There is no other welcome message |
@@ -87,6 +88,8 @@ answers differently on purpose. Each roadmap item adds its own differences.
 | The Notification Bot | In an organization of its own, as `notification-bot@zulip.com` | An account of this server that nobody can change, sign in as, or find in a list of people | There is one organization |
 | Messages about channels and invitations | In Zulip's words | In our words, in the reader's language. A link to a channel with `*` and the like in its name works | |
 | How long an invitation works | Any number of minutes | From one minute to ten years, or without an end | A number outside that is a mistake |
+| Email or password in `PATCH /settings` | Changes a password or requests confirmation of a new address | Rejects the whole request | The existing sign-in flows cannot share this transaction with their limits and session checks |
+| Languages and time zones in settings | Zulip's languages, and the usual name of each time zone | The languages of our emails, and any name that Go knows. Only Montreal becomes Toronto | |
 | Several missing values | Names the first in Zulip's order | Names the first in the alphabet | It only decides which one is named first |
 
 [parity.md](parity.md) shows the comparison with a real Zulip. `test/parity/differences.json` lists each
@@ -96,7 +99,9 @@ B1 decides whether a session may read or replace the API key of a bot.
 
 ## M3 formatter
 
-Nothing uses the formatter yet. It gives the HTML of Zulip's own
+New messages and notices keep their HTML at send time. Previews use the same formatter.
+Ambiguous names need a user number. Notices never set mention flags.
+The formatter gives the HTML of Zulip's own
 [fixture](../../internal/markup/fixture_test.go) and of 2,021 more
 [texts](../../internal/markup/testdata/zulip.json) that a real Zulip formatted, but for this:
 
@@ -107,3 +112,21 @@ Nothing uses the formatter yet. It gives the HTML of Zulip's own
   Browsers have to repair that. Here the paragraph isn't there.
 - A message with more than 32 levels of quotes or lists, or with thousands of cells or
   emoji, is refused.
+
+## Personal settings
+
+The server applies `email_address_visibility` (initially administrators only),
+`default_language`, `timezone`, `translate_emoticons`,
+`automatically_follow_topics_where_mentioned`, `automatically_follow_topics_policy` and
+`automatically_unmute_topics_in_muted_streams_policy`. Sending counts as participation.
+All other settings round-trip through state and events. Their effects belong to these items.
+
+| Settings | Where they take effect |
+|---|---|
+| `presence_enabled` | U3 presence |
+| `resolved_topic_notice_auto_read_policy` | M6 topic resolution |
+| `enable_drafts_synchronization` | M10 drafts |
+| `allow_private_data_export` | D1 export |
+| Desktop, stream, followed topic, wildcard mention, sound, email and push notification preferences, including batching and icon counts | N1 notifications and P1 phone support |
+| Typing, read receipts, emoji, layout, navigation, appearance, time format, compose and sidebar choices | W1–W4 clients. Typing and read receipts still need server support |
+| `hide_ai_features` | No AI features are planned here |

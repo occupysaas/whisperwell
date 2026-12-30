@@ -20,7 +20,7 @@ const address = computed(() => addressOf(viewOf(m.value, live.me), { near: m.val
   <article :data-message="m.id" :aria-labelledby="`sender-${m.id} time-${m.id}`" class="grid grid-cols-[2.5rem_minmax(0,1fr)_auto] gap-x-3 px-4 sm:px-6" :class="[row.sender ? 'pt-3' : 'pt-1', { 'bg-selected': chosen }]">
     <span v-if="row.sender" aria-hidden="true" class="row-span-2 grid size-10 place-items-center rounded bg-tag font-bold">{{ letter }}</span>
     <p :id="`sender-${m.id}`" class="col-start-2 min-w-0 font-bold wrap-anywhere" :class="{ 'sr-only': !row.sender }"><bdi>{{ name }}</bdi></p>
-    <MessageContent :html="m.content" class="col-start-2" />
+    <MessageContent :me="live.me" :html="m.content" class="col-start-2" />
     <RouterLink :id="`time-${m.id}`" :to="address" class="col-start-3 row-start-1 text-sm text-muted hover:underline"><time :datetime="when" :title="formatTime(when)">{{ formatClock(when) }}</time></RouterLink>
   </article>
 </template>

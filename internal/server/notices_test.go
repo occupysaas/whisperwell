@@ -47,6 +47,8 @@ func TestNoticesAboutChannels(t *testing.T) {
 	equal(t, "guest", strings.Join(s.signIn("guest@example.com").notices(), "\n"), "@_**Ada Bello|"+adaID+"** added you to "+link+".")
 	equal(t, "whoever did it", len(ada.notices()), 0)
 	equal(t, "messages", s.count("SELECT count(*) FROM messages"), 3)
+	equal(t, "formatted notices", s.count("SELECT count(*) FROM messages WHERE rendered_content IS NOT NULL AND rendered_content_version=1"), 3)
+	equal(t, "silent notices", s.count("SELECT count(*) FROM message_flags"), 0)
 
 	// Leaving.
 	r = mei.zulip(200, "DELETE", mySubscriptions, form("subscriptions", quoted("Plan")))

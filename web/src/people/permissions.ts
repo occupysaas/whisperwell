@@ -16,6 +16,7 @@ export const permissionLabels: Record<string, string> = {
   create_multiuse_invite_group: 'permissions.inviteSeveral',
   can_create_groups: 'permissions.createGroups',
   can_manage_all_groups: 'permissions.manageGroups',
+  can_mention_many_users_group: 'permissions.mentionMany',
 }
 /** Administrators have these whatever the value says. */
 export const always = ['can_set_topics_policy_group', 'can_set_delete_message_policy_group']
