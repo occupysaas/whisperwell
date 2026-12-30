@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, onMounted, ref, useTemplateRef, watch } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { api, type Schemas } from '../api/client'
 import { useDates } from '../app/dates'
@@ -49,6 +49,7 @@ const actionFailed = ref(false)
 watch(creating, (open) => {
   if (!open) current.value = proofError.value = created.value = ''
 })
+onBeforeUnmount(() => (creating.value = false))
 function startCreating() {
   name.value = nameError.value = created.value = ''
   copied.value = actionFailed.value = false
@@ -67,8 +68,12 @@ async function create() {
     const { data, response } = await api.POST(PATH, { body: { name: name.value, current: current.value } })
     current.value = ''
     if (data) {
+      if (!creating.value) {
+        // Cancelled meanwhile. Nobody saw the key, so nobody can use it.
+        await api.DELETE(`${PATH}/{tokenId}`, { params: { path: { tokenId: data.id } } }).catch(() => {})
+        return void load()
+      }
       void load()
-      if (!creating.value) return
       created.value = data.token
       // The button that had focus is gone, so go to the token, ready to copy.
       await nextTick()
