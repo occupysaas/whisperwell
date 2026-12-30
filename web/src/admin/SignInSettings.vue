@@ -4,6 +4,8 @@ import { useI18n } from 'vue-i18n'
 import { api, type Schemas } from '../api/client'
 import { useDates } from '../app/dates'
 import { catchFocus, focusError } from '../app/focus'
+import { groupName, loadGroups, may, type Group } from '../people/groups'
+import { useSessionStore } from '../stores/session'
 import AppButton from '../ui/AppButton.vue'
 import AppDialog from '../ui/AppDialog.vue'
 import CheckBox from '../ui/CheckBox.vue'
@@ -19,6 +21,7 @@ import TextArea from '../ui/TextArea.vue'
 import TextInput from '../ui/TextInput.vue'
 
 const { t } = useI18n()
+const session = useSessionStore()
 const { formatTime } = useDates()
 const path = '/whisperwell/1/sign-in-settings'
 const saved = ref<Schemas['SignInSettings']>()
@@ -30,7 +33,7 @@ const decides = ref('')
 type Mapping = { key: number; name: string; group: string }
 const mappings = ref<Mapping[]>([])
 const admins = ref('')
-const groups = ref<Schemas['ManagedGroup'][]>([])
+const groups = ref<Group[]>([])
 let lastKey = 0
 const passwords = ref(true)
 const failed = ref(false)
@@ -59,7 +62,20 @@ const rows = (settings: Schemas['SignInSettings']) => settings.groups.map((m) =>
 const dirty = computed(() => !!saved.value && (JSON.stringify(domains.value) !== JSON.stringify(text(saved.value)) || decides.value !== decider(saved.value) || passwords.value !== saved.value.passwords
   || admins.value !== saved.value.administratorGroups.join('\n')
   || JSON.stringify(mappings.value.map((m) => [m.name, m.group])) !== JSON.stringify(rows(saved.value))))
-const choices = computed(() => groups.value.filter((g) => !g.builtIn).map((g) => ({ value: String(g.groupId), label: g.name })))
+// Only groups that the server accepts, and those that are connected already.
+const isConnected = (id: number) => !!saved.value?.groups.some((m) => m.groupId === id)
+const choices = computed(() => groups.value.filter((g) => isConnected(g.id) || (!g.deactivated && !g.direct_subgroup_ids.length && may(groups.value, g, { id: session.user?.userId, owner: session.owner })))
+  .map((g) => ({ value: String(g.id), label: groupName(g, t) })))
+/** Groups that lose their members when this is saved, because a provider begins to decide
+ * about them or one of their names there goes away. Empty ones
+ * are named too, because this page doesn't see members who are deactivated. */
+const emptied = computed(() => {
+  if (!saved.value) return []
+  const now = saved.value
+  const wanted = mappings.value.filter((m) => m.name.trim() && m.group).map((m) => ({ name: m.name.trim(), id: Number(m.group) }))
+  const lost = new Set(now.groups.filter((m) => !wanted.some((w) => w.id === m.groupId && w.name === m.providerGroup)).map((m) => m.groupId))
+  return groups.value.filter((g) => wanted.some((w) => w.id === g.id) && (decides.value !== now.groupsProvider || !isConnected(g.id) || lost.has(g.id)))
+})
 // Without a provider, this page is still the way to give the groups back.
 const usable = computed(() => !!saved.value && (!!saved.value.providers.length || !!saved.value.accountDomains.length || !saved.value.passwords || !!saved.value.groups.length || !!saved.value.administratorGroups.length))
 // An entry without anything in it is left out.
@@ -72,9 +88,9 @@ const locked = computed(() => !!saved.value?.passwords && !saved.value.viaProvid
 async function load() {
   failed.value = false
   try {
-    const [{ data }, all] = await Promise.all([api.GET(path), api.GET('/whisperwell/1/group')])
-    if (data && all.data) {
-      groups.value = all.data
+    const [{ data }, all] = await Promise.all([api.GET(path), loadGroups()])
+    if (data) {
+      groups.value = all
       saved.value = data
     } else failed.value = true
   } catch {
@@ -108,7 +124,7 @@ const view = computed(() => {
     domains: Object.entries(text(now)).map(([id, list]) => ({ id, name: trusted.value.find((p) => p.id === id)?.name ?? id, list: list.split('\n').filter(Boolean) })),
     decides: withGone(now, [by]).length > 1 ? withGone(now, [by]).find((p) => p.id === by)?.name : undefined,
     gone: !now.providers.some((p) => p.id === by),
-    groups: now.groups.map((m) => ({ from: m.providerGroup, to: groups.value.find((g) => g.groupId === m.groupId)?.name ?? String(m.groupId) })),
+    groups: now.groups.map((m) => ({ from: m.providerGroup, to: groups.value.find((g) => g.id === m.groupId)?.name ?? String(m.groupId) })),
   }
 })
 
@@ -135,6 +151,7 @@ async function save() {
       accountDomains: Object.entries(domains.value).flatMap(([provider, list]) => list.split(/[\s,;]+/).filter(Boolean).map((domain) => ({ domain, provider }))),
       groupsProvider: decides.value,
       groups: mappings.value.map((m) => ({ providerGroup: m.name.trim(), groupId: Number(m.group) })),
+      emptiedGroups: emptied.value.map((g) => g.id),
       administratorGroups: admins.value.split('\n').map((name) => name.trim()).filter(Boolean),
     } })
     if (response.ok) {
@@ -146,11 +163,16 @@ async function save() {
       // A group may have been deleted since the page was opened.
       if ('passwords' in errors) error.value = 'people.lastOwner'
       else if ('groups' in errors) error.value = 'signIn.groupsWrong'
+      else if ('emptiedGroups' in errors) {
+        // Someone joined a group meanwhile. Now the page warns about it, and saving again works.
+        await load()
+        error.value = 'error.save'
+      }
       else {
         wrong.value = 'administratorGroups' in errors ? 'admins' : 'domains'
         void focusError('#sign-in-settings')
       }
-    } else error.value = response.status === 409 ? 'signIn.allowFirst' : 'error.save'
+    } else error.value = response.status === 409 ? 'signIn.allowFirst' : response.status === 403 ? 'signIn.notManaged' : 'error.save'
   } catch {
     error.value = 'error.save'
   } finally {
@@ -232,6 +254,7 @@ async function save() {
             <TextArea v-model="admins" />
           </FormField>
         </TabPanel>
+        <p role="status" class="mt-3 font-bold">{{ emptied.length ? t('signIn.empties', { names: emptied.map((g) => isolate(g.name)).join(', ') }) : '' }}</p>
         <p role="alert" class="mt-3 font-bold text-accent">{{ error && t(error) }}</p>
       </form>
       <template #footer="{ close }">

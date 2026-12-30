@@ -23,11 +23,6 @@ func (p *fakeIssuer) claimed(t *testing.T, s *site, claims string) *client {
 	return c
 }
 
-func (s *site) newGroup(ada *client, name string) string {
-	s.t.Helper()
-	return number(ada.want(201, "POST", groupPath, fmt.Sprintf(`{"name":%q}`, name)).at("groupId"))
-}
-
 // mapped is a change of the settings with these pairs of a provider's group and
 // a group here.
 func mapped(pairs ...string) string {
@@ -37,6 +32,11 @@ func mapped(pairs ...string) string {
 	}
 	body, _ := json.Marshal(map[string]any{"passwords": true, "accountDomains": []string{}, "groups": groups})
 	return string(body)
+}
+
+// warned is mapped, by someone who knows that this group loses its people.
+func warned(group string, pairs ...string) string {
+	return strings.TrimSuffix(mapped(pairs...), "}") + `,"emptiedGroups":[` + group + "]}"
 }
 
 func admins(names string) string {
@@ -55,7 +55,7 @@ func (s *site) waiting(n int) {
 
 func TestGroupMappingSettings(t *testing.T) {
 	s, ada, mei, _, _ := newPeopleSite(t)
-	everyone := s.everyone()
+	everyone := s.systemGroup("everyone")
 	id := s.newGroup(ada, "Support")
 	settings := ada.want(200, "GET", settingsPath, "")
 	equal(t, "no mappings", len(settings.at("groups").([]any)), 0)
@@ -83,13 +83,6 @@ func TestGroupMappingSettings(t *testing.T) {
 	// Each change left out the other part, which stays.
 	equal(t, "mappings", len(settings.at("groups").([]any)), 2)
 	equal(t, "administrators", fmt.Sprint(settings.at("administratorGroups")), "[Root]")
-	list := ada.want(200, "GET", groupPath, "")
-	equal(t, "managed", list.texts(list.body, "managed"), "false, false, true")
-
-	// A managed group can be renamed and deleted, which removes its mappings.
-	ada.want(204, "PUT", groupPath+"/"+id, `{"name":"Helpers"}`)
-	ada.want(204, "DELETE", groupPath+"/"+id, "")
-	equal(t, "gone", len(ada.want(200, "GET", settingsPath, "").at("groups").([]any)), 0)
 }
 
 func TestGroupsFromProvider(t *testing.T) {
@@ -97,7 +90,6 @@ func TestGroupsFromProvider(t *testing.T) {
 	p := newIssuer(t, s)
 	support, design := s.newGroup(ada, "Support"), s.newGroup(ada, "Design")
 	members := groupPath + "/" + support + "/member"
-	ada.want(204, "PUT", members+"/"+s.mei, "")
 	groups := func() string { return s.groupsOf(noamID) }
 
 	// Nothing is mapped yet.
@@ -137,45 +129,14 @@ func TestGroupsFromProvider(t *testing.T) {
 		equal(t, tc.claims, groups(), tc.want)
 	}
 
-	// Others keep their place until they sign in, and nobody changes it by hand.
-	who := func() string {
-		list := ada.want(200, "GET", members, "")
-		return list.people()
-	}
-	equal(t, "members", who(), "Mei Tanaka")
-	ada.want(400, "PUT", members+"/"+noamID, "")
-	ada.want(400, "DELETE", members+"/"+s.mei, "")
+	// Others keep their place until they sign in.
+	s.exec("INSERT INTO group_members VALUES ($1, $2)", support, s.mei)
+	p.claimed(t, s, `{"groups":["Team A"]}`)
+	who := func() string { return ada.want(200, "GET", members, "").people() }
+	equal(t, "members", who(), "Mei Tanaka, Noam Levy")
 	ada.want(204, "PUT", settingsPath, mapped("Team B", design))
-	equal(t, "members stay", who(), "Mei Tanaka")
-	ada.want(204, "PUT", members+"/"+noamID, "")
 	p.claimed(t, s, `{"groups":[]}`)
 	equal(t, "ordinary again", who(), "Mei Tanaka, Noam Levy")
-}
-
-func TestChangeByHandWhileMapping(t *testing.T) {
-	s, ada, _, _, noamID := newPeopleSite(t)
-	id := s.newGroup(ada, "Support")
-	tx, err := s.db.Begin(t.Context())
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer func() { _ = tx.Rollback(t.Context()) }()
-	if _, err := tx.Exec(t.Context(), "SELECT FROM groups WHERE group_id = $1 FOR UPDATE", id); err != nil {
-		t.Fatal(err)
-	}
-	status := make(chan int, 1)
-	go func() {
-		got, _ := ada.send("PUT", groupPath+"/"+id+"/member/"+noamID, "")
-		status <- got
-	}()
-	s.waiting(1)
-	if _, err := tx.Exec(t.Context(), "INSERT INTO provider_groups SELECT 'Team', group_id FROM groups WHERE group_id = $1", id); err != nil {
-		t.Fatal(err)
-	}
-	if err := tx.Commit(t.Context()); err != nil {
-		t.Fatal(err)
-	}
-	equal(t, "refused", <-status, 400)
 }
 
 func TestAdministratorsFromProvider(t *testing.T) {

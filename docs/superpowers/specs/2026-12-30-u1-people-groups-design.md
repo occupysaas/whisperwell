@@ -213,6 +213,8 @@ In Administration, with the rules in `docs/agents.md`:
 The list of people keeps our own operation, because Zulip's has no pages and no search. Members who aren't
 administrators manage their groups through the API until W4 has a place for it.
 
+The Groups page leaves out who may mention a group until M2 brings messages. The API has the setting now.
+
 New text is written by Claude, checked by Codex and by `check:locales`, in all 31 languages.
 
 ## Comparing with Zulip

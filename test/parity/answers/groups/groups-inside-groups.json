@@ -1,0 +1,409 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/user_groups/create as Mei",
+      "values": {
+        "description": "About Outer",
+        "members": "[{{Mei}}]",
+        "name": "Outer"
+      },
+      "status": 200,
+      "body": {
+        "group_id": "group Outer",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/create as Mei",
+      "values": {
+        "description": "About Middle",
+        "members": "[{{Noam}}]",
+        "name": "Middle"
+      },
+      "status": 200,
+      "body": {
+        "group_id": "group Middle",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/create as Noam",
+      "values": {
+        "description": "About Inner",
+        "members": "[{{Gus}}]",
+        "name": "Inner"
+      },
+      "status": 200,
+      "body": {
+        "group_id": "group Inner",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/{Outer}/subgroups as Mei",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Nothing to do. Specify at least one of \"add\" or \"delete\".",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/{Outer}/subgroups as Mei",
+      "values": {
+        "add": "[{{Middle}}]"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/{Outer}/subgroups as Mei",
+      "values": {
+        "add": "[{{Middle}}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "User group (Middle) is already a subgroup of this group.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/{Middle}/subgroups as Mei",
+      "values": {
+        "add": "[{{Inner}}]"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/{Inner}/subgroups as Noam",
+      "values": {
+        "add": "[{{Outer}}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "User group (Inner) is already a subgroup of one of the passed subgroups.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/{Inner}/subgroups as Noam",
+      "values": {
+        "add": "[{{Inner}}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "User group (Inner) is already a subgroup of one of the passed subgroups.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/{Outer}/subgroups as Noam",
+      "values": {
+        "add": "[{{Inner}}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Insufficient permission",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/{Outer}/subgroups as Ines",
+      "values": {
+        "delete": "[{{Middle}}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Insufficient permission",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/{Outer}/subgroups as Mei",
+      "values": {
+        "add": "[999999999]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid user group ID: 999999999",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/{Outer}/subgroups as Mei",
+      "values": {
+        "delete": "[{{Inner}}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "User group (Inner) is not a subgroup of this group.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/user_groups/{Outer}/members as Mei",
+      "values": {
+        "direct_member_only": "false"
+      },
+      "status": 200,
+      "body": {
+        "members": [
+          "person Gus",
+          "person Mei",
+          "person Noam"
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/user_groups/{Outer}/subgroups as Mei",
+      "values": {
+        "direct_subgroup_only": "false"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "subgroups": [
+          "group Inner",
+          "group Middle"
+        ]
+      }
+    },
+    {
+      "request": "GET /api/v1/user_groups/{Outer}/members/{Mei} as Mei",
+      "values": {
+        "direct_member_only": "false"
+      },
+      "status": 200,
+      "body": {
+        "is_user_group_member": true,
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/user_groups/{Outer}/members/{Noam} as Mei",
+      "values": {
+        "direct_member_only": "false"
+      },
+      "status": 200,
+      "body": {
+        "is_user_group_member": true,
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/user_groups/{Outer}/members/{Gus} as Mei",
+      "values": {
+        "direct_member_only": "false"
+      },
+      "status": 200,
+      "body": {
+        "is_user_group_member": true,
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/user_groups/{Outer}/members/{Ada} as Mei",
+      "values": {
+        "direct_member_only": "false"
+      },
+      "status": 200,
+      "body": {
+        "is_user_group_member": false,
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/user_groups/{Outer}/members/{Dora} as Mei",
+      "values": {
+        "direct_member_only": "false"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "User is deactivated",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/user_groups/{Outer}/members as Mei",
+      "values": {
+        "direct_member_only": "true"
+      },
+      "status": 200,
+      "body": {
+        "members": [
+          "person Mei"
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/user_groups/{Outer}/subgroups as Mei",
+      "values": {
+        "direct_subgroup_only": "true"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "subgroups": [
+          "group Middle"
+        ]
+      }
+    },
+    {
+      "request": "GET /api/v1/user_groups/{Outer}/members/{Mei} as Mei",
+      "values": {
+        "direct_member_only": "true"
+      },
+      "status": 200,
+      "body": {
+        "is_user_group_member": true,
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/user_groups/{Outer}/members/{Noam} as Mei",
+      "values": {
+        "direct_member_only": "true"
+      },
+      "status": 200,
+      "body": {
+        "is_user_group_member": false,
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/user_groups/{Outer}/members/{Gus} as Mei",
+      "values": {
+        "direct_member_only": "true"
+      },
+      "status": 200,
+      "body": {
+        "is_user_group_member": false,
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/user_groups/{Outer}/members/{Ada} as Mei",
+      "values": {
+        "direct_member_only": "true"
+      },
+      "status": 200,
+      "body": {
+        "is_user_group_member": false,
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/user_groups/{Outer}/members/{Dora} as Mei",
+      "values": {
+        "direct_member_only": "true"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "User is deactivated",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/user_groups/{Outer}/members/999999999 as Mei",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "No such user",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/user_groups/999999999/members/{Mei} as Mei",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid user group",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/user_groups/{Outer}/members/{Gus} as Gus",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Not allowed for guest users",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/user_groups/{Outer}/members as Gus",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Not allowed for guest users",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/user_groups/{Outer}/subgroups as Gus",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Not allowed for guest users",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_groups/{Outer}/members as Mei",
+      "values": {
+        "add_subgroups": "[{{role:owners}}]",
+        "delete": "[{{Mei}}]",
+        "delete_subgroups": "[{{Middle}}]"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/user_groups/{Outer}/members as Mei",
+      "status": 200,
+      "body": {
+        "members": [
+          "person Ada"
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    }
+  ]
+}

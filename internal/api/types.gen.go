@@ -7352,11 +7352,6 @@ type GetUsersResponse struct {
 	Result                       any                           `json:"result"`
 }
 
-// GroupChange defines model for GroupChange.
-type GroupChange struct {
-	Name string `json:"name"`
-}
-
 // GroupPermissionSetting defines model for GroupPermissionSetting.
 type GroupPermissionSetting struct {
 	AllowEveryoneGroup     *bool     `json:"allow_everyone_group,omitempty"`
@@ -7510,17 +7505,6 @@ type LinkifierPattern = string
 
 // LinkifierURLTemplate defines model for LinkifierURLTemplate.
 type LinkifierURLTemplate = string
-
-// ManagedGroup defines model for ManagedGroup.
-type ManagedGroup struct {
-	BuiltIn bool  `json:"builtIn"`
-	GroupId int64 `json:"groupId"`
-
-	// Managed Whether a sign-in provider decides who is in it.
-	Managed bool   `json:"managed"`
-	Members int    `json:"members"`
-	Name    string `json:"name"`
-}
 
 // MarkAllAsReadResponse defines model for MarkAllAsReadResponse.
 type MarkAllAsReadResponse struct {
@@ -8969,11 +8953,14 @@ type SetTypingStatusResponse struct {
 
 // SignInChange defines model for SignInChange.
 type SignInChange struct {
-	AccountDomains      []AccountDomain  `json:"accountDomains"`
-	AdministratorGroups *[]string        `json:"administratorGroups,omitempty"`
-	Groups              *[]ProviderGroup `json:"groups,omitempty"`
-	GroupsProvider      *string          `json:"groupsProvider,omitempty"`
-	Passwords           bool             `json:"passwords"`
+	AccountDomains      []AccountDomain `json:"accountDomains"`
+	AdministratorGroups *[]string       `json:"administratorGroups,omitempty"`
+
+	// EmptiedGroups The groups that the person was told would lose their people. A group does when a provider begins to decide about it, when another provider does, or when one of its names at the provider is taken away. If one with people is missing here, nothing is saved.
+	EmptiedGroups  *[]int64         `json:"emptiedGroups,omitempty"`
+	Groups         *[]ProviderGroup `json:"groups,omitempty"`
+	GroupsProvider *string          `json:"groupsProvider,omitempty"`
+	Passwords      bool             `json:"passwords"`
 }
 
 // SignInDetails defines model for SignInDetails.
@@ -11827,12 +11814,6 @@ type UpdateStatusForUserFormdataRequestBody UpdateStatusForUserFormdataBody
 
 // EmailPasswordLinkJSONRequestBody defines body for EmailPasswordLink for application/json ContentType.
 type EmailPasswordLinkJSONRequestBody = PasswordLink
-
-// CreateGroupJSONRequestBody defines body for CreateGroup for application/json ContentType.
-type CreateGroupJSONRequestBody = GroupChange
-
-// RenameGroupJSONRequestBody defines body for RenameGroup for application/json ContentType.
-type RenameGroupJSONRequestBody = GroupChange
 
 // SetLanguageJSONRequestBody defines body for SetLanguage for application/json ContentType.
 type SetLanguageJSONRequestBody = SetLanguageJSONBody

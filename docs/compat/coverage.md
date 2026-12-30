@@ -3,7 +3,7 @@
 Written by `api/extract.mjs`. Don't edit it: `api/built.txt` says what is built.
 
 Whisperwell follows the API of the Zulip version in [upstream.md](../upstream.md).
-11 of the 114 operations planned for 0.1.0 work. The others, and those left out,
+20 of the 114 operations planned for 0.1.0 work. The others, and those left out,
 answer 404 with the code `NOT_SUPPORTED`.
 
 ## Planned for 0.1.0
@@ -109,15 +109,15 @@ answer 404 with the code `NOT_SUPPORTED`.
 | `POST /typing` | not yet | M4 | `/api/v1` and `/json` |
 | `POST /messages/{message_id}/typing` | not yet | M4 | `/api/v1` and `/json` |
 | `POST /channels/create` | not yet | M1 | `/api/v1` and `/json` |
-| `POST /user_groups/create` | not yet | U1 | `/api/v1` and `/json` |
-| `POST /user_groups/{user_group_id}/members` | not yet | U1 | `/api/v1` and `/json` |
-| `GET /user_groups/{user_group_id}/members` | not yet | U1 | `/api/v1` and `/json` |
-| `PATCH /user_groups/{user_group_id}` | not yet | U1 | `/api/v1` and `/json` |
-| `GET /user_groups` | not yet | U1 | `/api/v1` and `/json` |
-| `POST /user_groups/{user_group_id}/subgroups` | not yet | U1 | `/api/v1` and `/json` |
-| `GET /user_groups/{user_group_id}/subgroups` | not yet | U1 | `/api/v1` and `/json` |
-| `GET /user_groups/{user_group_id}/members/{user_id}` | not yet | U1 | `/api/v1` and `/json` |
-| `POST /user_groups/{user_group_id}/deactivate` | not yet | U1 | `/api/v1` and `/json` |
+| `POST /user_groups/create` | yes | U1 | `/api/v1` and `/json` |
+| `POST /user_groups/{user_group_id}/members` | yes | U1 | `/api/v1` and `/json` |
+| `GET /user_groups/{user_group_id}/members` | yes | U1 | `/api/v1` and `/json` |
+| `PATCH /user_groups/{user_group_id}` | yes | U1 | `/api/v1` and `/json` |
+| `GET /user_groups` | yes | U1 | `/api/v1` and `/json` |
+| `POST /user_groups/{user_group_id}/subgroups` | yes | U1 | `/api/v1` and `/json` |
+| `GET /user_groups/{user_group_id}/subgroups` | yes | U1 | `/api/v1` and `/json` |
+| `GET /user_groups/{user_group_id}/members/{user_id}` | yes | U1 | `/api/v1` and `/json` |
+| `POST /user_groups/{user_group_id}/deactivate` | yes | U1 | `/api/v1` and `/json` |
 | `POST /channel_folders/create` | not yet | M1 | `/api/v1` and `/json` |
 | `GET /channel_folders` | not yet | M1 | `/api/v1` and `/json` |
 | `PATCH /channel_folders` | not yet | M1 | `/api/v1` and `/json` |

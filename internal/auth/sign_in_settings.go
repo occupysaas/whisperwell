@@ -136,7 +136,7 @@ func (o *openID) changeSettings(w http.ResponseWriter, r *http.Request, u User) 
 	if err != nil {
 		return err
 	}
-	err = o.accounts.Administer(ctx, u, func(tx pgx.Tx, _ User) error {
+	err = o.accounts.Administer(ctx, u, func(tx pgx.Tx, u User) error {
 		// The lock also waits for sign-ins with a password that already began.
 		var had bool
 		if err := tx.QueryRow(ctx, "SELECT passwords FROM sign_in_settings FOR UPDATE").Scan(&had); err != nil {
@@ -174,7 +174,7 @@ func (o *openID) changeSettings(w http.ResponseWriter, r *http.Request, u User) 
 		if added.RowsAffected() > maxDomains {
 			return httpapi.Invalid(map[string]string{"accountDomains": "Enter at most 100 domains."})
 		}
-		if err := o.mapGroups(ctx, tx, body); err != nil {
+		if err := o.mapGroups(ctx, tx, u, body); err != nil {
 			return err
 		}
 		if err := o.ownerLeft(ctx, tx); err == ErrLastOwner {

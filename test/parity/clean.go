@@ -68,6 +68,22 @@ var identifiers = map[string]string{
 	"message_id":             "message",
 	"messages[].id":          "message",
 	"recipient_id":           "conversation",
+
+	"user_groups[].id":         "group",
+	"group_id":                 "group",
+	"creator_id":               "person",
+	"members[]":                "person",
+	"direct_members[]":         "person",
+	"subgroups[]":              "group",
+	"direct_subgroups[]":       "group",
+	"direct_subgroup_ids[]":    "group",
+	"supergroup_ids[]":         "group",
+	"can_add_members_group":    "group",
+	"can_join_group":           "group",
+	"can_leave_group":          "group",
+	"can_manage_group":         "group",
+	"can_mention_group":        "group",
+	"can_remove_members_group": "group",
 }
 
 // created says what the id at the top of an answer is.
@@ -92,6 +108,7 @@ var times = map[string]when{
 	"server_timestamp":  during,
 	"server_generation": before,
 	"date_joined":       before,
+	"date_created":      during,
 }
 
 // secrets have to have one of these forms.
@@ -101,7 +118,7 @@ var secrets = map[string]*regexp.Regexp{
 }
 
 // sets are lists whose order means nothing.
-var sets = []string{"allowed_methods", "members"}
+var sets = []string{"allowed_methods", "members", "subgroups", "direct_members", "direct_subgroups", "direct_subgroup_ids", "supergroup_ids"}
 
 // ours are fields that only Whisperwell has.
 var ours = []string{"whisperwell_version"}
@@ -242,6 +259,8 @@ var (
 	linkPeople  = regexp.MustCompile(`#narrow/dm/([\d,]+)`)
 	linkMessage = regexp.MustCompile(`/near/(\d+)`)
 	digits      = regexp.MustCompile(`\d+`)
+	// Refusals name the person or group. The number that belongs to nobody stays.
+	inRefusal = regexp.MustCompile(`(User group|user group ID:) \d+|(User|user ID:|member) '?\d+`)
 	// Names of pictures come from the person or organization and a secret.
 	picture = regexp.MustCompile(`(/user_avatars/)\d+/[0-9a-f]{40,64}(\.png)|(gravatar\.com/avatar/)[0-9a-f]{32,64}`)
 )
@@ -284,6 +303,15 @@ func (c cleaner) text(at, value string) (any, error) {
 				return "(" + name + ")"
 			})
 		})
+	}
+	if at == "msg" && !strings.Contains(value, "999999999") {
+		for _, found := range inRefusal.FindAllString(value, -1) {
+			kind := "person"
+			if strings.Contains(strings.ToLower(found), "group") {
+				kind = "group"
+			}
+			named(regexp.MustCompile(regexp.QuoteMeta(found)), kind)
+		}
 	}
 	named(hiddenEmail, "person")
 	named(linkPeople, "person")

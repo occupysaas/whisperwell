@@ -30,6 +30,10 @@ answers differently on purpose. Each roadmap item adds its own differences.
 | "The password is too weak." | A guess of how hard it is to find, from 6 characters | Fewer than 12 or more than 128 characters | The rule of the rest of the server |
 | Deactivating someone and deleting their messages or profile at the same time | Does it | Refused, until M6 | Leaving it out silently would look as if it was done |
 | Deactivating someone with an email to them, when email isn't set up | The email is lost | Refused | The administrator would think that it was sent |
+| Groups that a sign-in provider manages | There are none like that | Nobody adds or removes people or groups by hand, and the group can't be deactivated until that ends. Only someone who manages a group can connect it | The next sign-in would undo it. An administrator who could connect any group would get into it that way |
+| People in a deactivated group that is inside another | Also in the other one | Not in it | A deactivated group gives nobody a right |
+| Full members | Members who have waited as long as the organization says | All members, until W4 | There is no waiting time to set yet |
+| Who makes groups, and who manages all of them | Settings of the organization | Members make groups, and owners manage all, until W4. These are Zulip's defaults | Not built yet |
 | Several missing values | Names the first in Zulip's order | Names the first in the alphabet | It only decides which one is named first |
 
 [parity.md](parity.md) shows the comparison with a real Zulip. `test/parity/differences.json` lists each
