@@ -7,8 +7,9 @@ import time
 from zerver.actions.create_realm import do_create_realm
 from zerver.actions.create_user import do_create_user
 from zerver.actions.users import do_change_can_change_user_emails, do_change_can_create_users, do_deactivate_user
-from zerver.models import UserProfile
+from zerver.models import Message, Recipient, Stream, Subscription, UserProfile
 from zerver.models.clients import get_client
+from zerver.models.groups import NamedUserGroup, SystemGroups
 from zerver.tornado.django_api import get_user_events, request_event_queue, send_event_rollback_unsafe
 
 PEOPLE = [
@@ -42,6 +43,26 @@ for _ in range(COUNT):  # noqa: F821
             # Only someone at the server can give these.
             do_change_can_create_users(user, True)
             do_change_can_change_user_emails(user, True)
+    # Only the channel that Whisperwell starts with too, and without the messages in it.
+    Stream.objects.filter(realm=realm).exclude(name="general").delete()
+    general = Stream.objects.get(realm=realm)
+    in_channels = Subscription.objects.filter(user_profile__realm=realm, recipient__type=Recipient.STREAM)
+    in_channels.exclude(recipient=general.recipient).delete()
+    Message.objects.filter(realm=realm, recipient=general.recipient).delete()
+    general.description = "For everyone"
+    general.rendered_description = "<p>For everyone</p>"
+    general.first_message_id = None
+    general.creator = None
+    general.can_administer_channel_group = NamedUserGroup.objects.get(
+        realm_for_sharding_id=realm.id, name=SystemGroups.NOBODY
+    )
+    general.save()
+    in_channels.update(color="#76ce90")
+    realm.refresh_from_db()
+    # Zulip writes about new channels there. M2 brings that.
+    realm.new_stream_announcements_stream = None
+    realm.zulip_update_announcements_stream = None
+    realm.save()
     realms.append({"realm": name, "accounts": accounts})
 
 

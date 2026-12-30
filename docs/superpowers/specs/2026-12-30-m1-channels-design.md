@@ -129,7 +129,7 @@ Each gets a test:
 | GHSA-c9wc-65fh-9x8p | Someone who left still saw facts about a channel | The one rule. There is no list of "left" channels |
 | GHSA-5r8f-gq2h-fcgp | Guests read channels that they aren't in | The one rule |
 | GHSA-fphq-r53h-f8qj | A bot's former owner used it in the new owner's private channels | A bot has only its own channels until B1. `include_owner_subscribed` is named as unsupported |
-| GHSA-x8cx-3hq5-4wj9 | Events told the names of private channels | M4 has to ask the one rule for whom an event goes to. The function also answers the other way: who knows of this channel |
+| GHSA-x8cx-3hq5-4wj9 | Events told the names of private channels | M4 has to ask the same rule for whom an event goes to |
 
 ## Testing
 
@@ -144,8 +144,8 @@ Each gets a test:
 
 Two pull requests, so that they can be read. The last closes the issue.
 
-1. **Channels and people in them:** tables, the rule, `general`, create, lists, join, add, leave, remove. 11 operations.
-2. **Settings:** change, archive, folders, default channels, own settings, invitations, groups in use. 9 operations.
+1. **Channels and people in them:** tables, the rule, `general`, create, lists, join, add, leave, remove. 10 operations.
+2. **Settings:** change, archive, folders, default channels, own settings, invitations, groups in use. 10 operations.
 
 ## Decisions for the maintainer
 

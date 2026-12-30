@@ -1,0 +1,386 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/channels/create as Mei",
+      "values": {
+        "description": "Where\nto eat",
+        "name": "Lunch",
+        "subscribers": "[{{Mei}}, {{Noam}}, {{Mei}}]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Lunch",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/streams/{Lunch} as Noam",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "stream": {
+          "can_add_subscribers_group": "group role:nobody",
+          "can_administer_channel_group": {
+            "direct_members": [
+              "person Mei"
+            ],
+            "direct_subgroups": []
+          },
+          "can_create_topic_group": "group role:everyone",
+          "can_delete_any_message_group": "group role:nobody",
+          "can_delete_own_message_group": "group role:nobody",
+          "can_move_messages_out_of_channel_group": "group role:nobody",
+          "can_move_messages_within_channel_group": "group role:nobody",
+          "can_remove_subscribers_group": "group role:administrators",
+          "can_resolve_topics_group": "group role:nobody",
+          "can_send_message_group": "group role:everyone",
+          "can_subscribe_group": "group role:nobody",
+          "creator_id": "person Mei",
+          "date_created": "time",
+          "default_push_notifications": false,
+          "description": "Where to eat",
+          "first_message_id": null,
+          "folder_id": null,
+          "history_public_to_subscribers": true,
+          "invite_only": false,
+          "is_announcement_only": false,
+          "is_archived": false,
+          "is_recently_active": true,
+          "is_web_public": false,
+          "message_retention_days": null,
+          "name": "Lunch",
+          "rendered_description": "<p>Where to eat</p>",
+          "stream_id": "channel Lunch",
+          "stream_post_policy": 1,
+          "stream_weekly_traffic": null,
+          "subscriber_count": 2,
+          "topics_policy": "inherit"
+        }
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Mei",
+      "values": {
+        "can_subscribe_group": "{\"direct_members\": [{{Noam}}], \"direct_subgroups\": []}",
+        "invite_only": "true",
+        "name": " Secret ",
+        "subscribers": "[{{Mei}}]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel  Secret ",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/streams/{ Secret } as Mei",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "stream": {
+          "can_add_subscribers_group": "group role:nobody",
+          "can_administer_channel_group": {
+            "direct_members": [
+              "person Mei"
+            ],
+            "direct_subgroups": []
+          },
+          "can_create_topic_group": "group role:everyone",
+          "can_delete_any_message_group": "group role:nobody",
+          "can_delete_own_message_group": "group role:nobody",
+          "can_move_messages_out_of_channel_group": "group role:nobody",
+          "can_move_messages_within_channel_group": "group role:nobody",
+          "can_remove_subscribers_group": "group role:administrators",
+          "can_resolve_topics_group": "group role:nobody",
+          "can_send_message_group": "group role:everyone",
+          "can_subscribe_group": {
+            "direct_members": [
+              "person Noam"
+            ],
+            "direct_subgroups": []
+          },
+          "creator_id": "person Mei",
+          "date_created": "time",
+          "default_push_notifications": false,
+          "description": "",
+          "first_message_id": null,
+          "folder_id": null,
+          "history_public_to_subscribers": false,
+          "invite_only": true,
+          "is_announcement_only": false,
+          "is_archived": false,
+          "is_recently_active": true,
+          "is_web_public": false,
+          "message_retention_days": null,
+          "name": "Secret",
+          "rendered_description": "",
+          "stream_id": "channel  Secret ",
+          "stream_post_policy": 1,
+          "stream_weekly_traffic": null,
+          "subscriber_count": 1,
+          "topics_policy": "inherit"
+        }
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Mei",
+      "values": {
+        "can_create_topic_group": "{{role:members}}",
+        "history_public_to_subscribers": "true",
+        "invite_only": "true",
+        "name": "Shared",
+        "subscribers": "[]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Shared",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/streams/{Shared} as Ada",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "stream": {
+          "can_add_subscribers_group": "group role:nobody",
+          "can_administer_channel_group": {
+            "direct_members": [
+              "person Mei"
+            ],
+            "direct_subgroups": []
+          },
+          "can_create_topic_group": "group role:members",
+          "can_delete_any_message_group": "group role:nobody",
+          "can_delete_own_message_group": "group role:nobody",
+          "can_move_messages_out_of_channel_group": "group role:nobody",
+          "can_move_messages_within_channel_group": "group role:nobody",
+          "can_remove_subscribers_group": "group role:administrators",
+          "can_resolve_topics_group": "group role:nobody",
+          "can_send_message_group": "group role:everyone",
+          "can_subscribe_group": "group role:nobody",
+          "creator_id": "person Mei",
+          "date_created": "time",
+          "default_push_notifications": false,
+          "description": "",
+          "first_message_id": null,
+          "folder_id": null,
+          "history_public_to_subscribers": true,
+          "invite_only": true,
+          "is_announcement_only": false,
+          "is_archived": false,
+          "is_recently_active": true,
+          "is_web_public": false,
+          "message_retention_days": null,
+          "name": "Shared",
+          "rendered_description": "",
+          "stream_id": "channel Shared",
+          "stream_post_policy": 1,
+          "stream_weekly_traffic": null,
+          "subscriber_count": 0,
+          "topics_policy": "inherit"
+        }
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Mei",
+      "values": {
+        "history_public_to_subscribers": "false",
+        "name": "Public",
+        "subscribers": "[]",
+        "topics_policy": "\"disable_empty_topic\""
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Public",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/streams/{Public} as Gus",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid channel ID",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/streams/{Public} as Mei",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "stream": {
+          "can_add_subscribers_group": "group role:nobody",
+          "can_administer_channel_group": {
+            "direct_members": [
+              "person Mei"
+            ],
+            "direct_subgroups": []
+          },
+          "can_create_topic_group": "group role:everyone",
+          "can_delete_any_message_group": "group role:nobody",
+          "can_delete_own_message_group": "group role:nobody",
+          "can_move_messages_out_of_channel_group": "group role:nobody",
+          "can_move_messages_within_channel_group": "group role:nobody",
+          "can_remove_subscribers_group": "group role:administrators",
+          "can_resolve_topics_group": "group role:nobody",
+          "can_send_message_group": "group role:everyone",
+          "can_subscribe_group": "group role:nobody",
+          "creator_id": "person Mei",
+          "date_created": "time",
+          "default_push_notifications": false,
+          "description": "",
+          "first_message_id": null,
+          "folder_id": null,
+          "history_public_to_subscribers": true,
+          "invite_only": false,
+          "is_announcement_only": false,
+          "is_archived": false,
+          "is_recently_active": true,
+          "is_web_public": false,
+          "message_retention_days": null,
+          "name": "Public",
+          "rendered_description": "",
+          "stream_id": "channel Public",
+          "stream_post_policy": 1,
+          "stream_weekly_traffic": null,
+          "subscriber_count": 0,
+          "topics_policy": "disable_empty_topic"
+        }
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "can_send_message_group": "{{role:administrators}}",
+        "default_push_notifications": "true",
+        "is_default_stream": "true",
+        "message_retention_days": "\"realm_default\"",
+        "name": "News",
+        "subscribers": "[]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel News",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/streams/{News} as Mei",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "stream": {
+          "can_add_subscribers_group": "group role:nobody",
+          "can_administer_channel_group": {
+            "direct_members": [
+              "person Ada"
+            ],
+            "direct_subgroups": []
+          },
+          "can_create_topic_group": "group role:everyone",
+          "can_delete_any_message_group": "group role:nobody",
+          "can_delete_own_message_group": "group role:nobody",
+          "can_move_messages_out_of_channel_group": "group role:nobody",
+          "can_move_messages_within_channel_group": "group role:nobody",
+          "can_remove_subscribers_group": "group role:administrators",
+          "can_resolve_topics_group": "group role:nobody",
+          "can_send_message_group": "group role:administrators",
+          "can_subscribe_group": "group role:nobody",
+          "creator_id": "person Ada",
+          "date_created": "time",
+          "default_push_notifications": true,
+          "description": "",
+          "first_message_id": null,
+          "folder_id": null,
+          "history_public_to_subscribers": true,
+          "invite_only": false,
+          "is_announcement_only": true,
+          "is_archived": false,
+          "is_recently_active": true,
+          "is_web_public": false,
+          "message_retention_days": null,
+          "name": "News",
+          "rendered_description": "",
+          "stream_id": "channel News",
+          "stream_post_policy": 2,
+          "stream_weekly_traffic": null,
+          "subscriber_count": 0,
+          "topics_policy": "inherit"
+        }
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "can_delete_any_message_group": "{{role:moderators}}",
+        "can_send_message_group": "{\"direct_members\": [], \"direct_subgroups\": [{{role:moderators}}]}",
+        "name": "Moderated",
+        "subscribers": "[]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Moderated",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/streams/{Moderated} as Mei",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "stream": {
+          "can_add_subscribers_group": "group role:nobody",
+          "can_administer_channel_group": {
+            "direct_members": [
+              "person Ada"
+            ],
+            "direct_subgroups": []
+          },
+          "can_create_topic_group": "group role:everyone",
+          "can_delete_any_message_group": "group role:moderators",
+          "can_delete_own_message_group": "group role:nobody",
+          "can_move_messages_out_of_channel_group": "group role:nobody",
+          "can_move_messages_within_channel_group": "group role:nobody",
+          "can_remove_subscribers_group": "group role:administrators",
+          "can_resolve_topics_group": "group role:nobody",
+          "can_send_message_group": "group role:moderators",
+          "can_subscribe_group": "group role:nobody",
+          "creator_id": "person Ada",
+          "date_created": "time",
+          "default_push_notifications": false,
+          "description": "",
+          "first_message_id": null,
+          "folder_id": null,
+          "history_public_to_subscribers": true,
+          "invite_only": false,
+          "is_announcement_only": false,
+          "is_archived": false,
+          "is_recently_active": true,
+          "is_web_public": false,
+          "message_retention_days": null,
+          "name": "Moderated",
+          "rendered_description": "",
+          "stream_id": "channel Moderated",
+          "stream_post_policy": 4,
+          "stream_weekly_traffic": null,
+          "subscriber_count": 0,
+          "topics_policy": "inherit"
+        }
+      }
+    }
+  ]
+}

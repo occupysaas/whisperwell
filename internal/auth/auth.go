@@ -244,7 +244,17 @@ func CreateUser(ctx context.Context, tx pgx.Tx, email, name, password string, ro
 	}
 	err = tx.QueryRow(ctx, `INSERT INTO users (email, display_name, password_hash, role)
 		VALUES ($1, $2, $3, $4) RETURNING user_id`, email, name, hash, role).Scan(&id)
-	return id, EmailTaken(err)
+	if err != nil {
+		return id, EmailTaken(err)
+	}
+	return id, startAccount(ctx, tx, id)
+}
+
+// startAccount puts a new account where everyone starts. Whatever makes accounts
+// calls it.
+func startAccount(ctx context.Context, tx pgx.Tx, id int64) error {
+	_, err := tx.Exec(ctx, "SELECT join_default_channels($1)", id)
+	return err
 }
 
 // EmailTaken returns ErrEmailTaken if that is why saving an account failed, and

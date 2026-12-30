@@ -1,0 +1,635 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "name": "Public",
+        "subscribers": "[]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Public",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "can_administer_channel_group": "{\"direct_members\": [{{Ada}}], \"direct_subgroups\": []}",
+        "can_remove_subscribers_group": "{\"direct_members\": [{{Noam}}], \"direct_subgroups\": []}",
+        "invite_only": "true",
+        "name": "Private",
+        "subscribers": "[{{Mei}}]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Private",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/subscriptions as Ines",
+      "values": {
+        "principals": "[{{Gus}}]",
+        "subscriptions": "[{\"name\": \"Public\"}]"
+      },
+      "status": 200,
+      "body": {
+        "already_subscribed": {},
+        "msg": "",
+        "new_subscription_messages_sent": true,
+        "result": "success",
+        "subscribed": {
+          "person Gus": [
+            "Public"
+          ]
+        }
+      }
+    },
+    {
+      "request": "GET /api/v1/streams/{Public}/members as Ada",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "subscribers": [
+          "person Gus"
+        ]
+      }
+    },
+    {
+      "request": "DELETE /api/v1/users/me/subscriptions as Ines",
+      "values": {
+        "principals": "[{{Mei}}]",
+        "subscriptions": "[\"Public\"]"
+      },
+      "status": 200,
+      "body": {
+        "messages_sent_to_removed_subscribers": false,
+        "msg": "",
+        "not_removed": [
+          "Public"
+        ],
+        "removed": [],
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/streams/{Public}/members as Ada",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "subscribers": [
+          "person Gus"
+        ]
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/subscriptions as Ines",
+      "values": {
+        "principals": "[{{Gus}}]",
+        "subscriptions": "[{\"name\": \"Private\"}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Unable to access channel (Private).",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/streams/{Private}/members as Ada",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "subscribers": [
+          "person Mei"
+        ]
+      }
+    },
+    {
+      "request": "DELETE /api/v1/users/me/subscriptions as Ines",
+      "values": {
+        "principals": "[{{Mei}}]",
+        "subscriptions": "[\"Private\"]"
+      },
+      "status": 200,
+      "body": {
+        "messages_sent_to_removed_subscribers": true,
+        "msg": "",
+        "not_removed": [],
+        "removed": [
+          "Private"
+        ],
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/streams/{Private}/members as Ada",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "subscribers": []
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/subscriptions as Mei",
+      "values": {
+        "principals": "[{{Gus}}]",
+        "subscriptions": "[{\"name\": \"Public\"}]"
+      },
+      "status": 200,
+      "body": {
+        "already_subscribed": {
+          "person Gus": [
+            "Public"
+          ]
+        },
+        "msg": "",
+        "new_subscription_messages_sent": true,
+        "result": "success",
+        "subscribed": {}
+      }
+    },
+    {
+      "request": "GET /api/v1/streams/{Public}/members as Ada",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "subscribers": [
+          "person Gus"
+        ]
+      }
+    },
+    {
+      "request": "DELETE /api/v1/users/me/subscriptions as Mei",
+      "values": {
+        "principals": "[{{Mei}}]",
+        "subscriptions": "[\"Public\"]"
+      },
+      "status": 200,
+      "body": {
+        "messages_sent_to_removed_subscribers": false,
+        "msg": "",
+        "not_removed": [
+          "Public"
+        ],
+        "removed": [],
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/streams/{Public}/members as Ada",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "subscribers": [
+          "person Gus"
+        ]
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/subscriptions as Mei",
+      "values": {
+        "principals": "[{{Gus}}]",
+        "subscriptions": "[{\"name\": \"Private\"}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Unable to access channel (Private).",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/streams/{Private}/members as Ada",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "subscribers": []
+      }
+    },
+    {
+      "request": "DELETE /api/v1/users/me/subscriptions as Mei",
+      "values": {
+        "principals": "[{{Mei}}]",
+        "subscriptions": "[\"Private\"]"
+      },
+      "status": 200,
+      "body": {
+        "messages_sent_to_removed_subscribers": false,
+        "msg": "",
+        "not_removed": [
+          "Private"
+        ],
+        "removed": [],
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/streams/{Private}/members as Ada",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "subscribers": []
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/subscriptions as Noam",
+      "values": {
+        "principals": "[{{Gus}}]",
+        "subscriptions": "[{\"name\": \"Public\"}]"
+      },
+      "status": 200,
+      "body": {
+        "already_subscribed": {
+          "person Gus": [
+            "Public"
+          ]
+        },
+        "msg": "",
+        "new_subscription_messages_sent": true,
+        "result": "success",
+        "subscribed": {}
+      }
+    },
+    {
+      "request": "GET /api/v1/streams/{Public}/members as Ada",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "subscribers": [
+          "person Gus"
+        ]
+      }
+    },
+    {
+      "request": "DELETE /api/v1/users/me/subscriptions as Noam",
+      "values": {
+        "principals": "[{{Mei}}]",
+        "subscriptions": "[\"Public\"]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Insufficient permission",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/streams/{Public}/members as Ada",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "subscribers": [
+          "person Gus"
+        ]
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/subscriptions as Noam",
+      "values": {
+        "principals": "[{{Gus}}]",
+        "subscriptions": "[{\"name\": \"Private\"}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Unable to access channel (Private).",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/streams/{Private}/members as Ada",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "subscribers": []
+      }
+    },
+    {
+      "request": "DELETE /api/v1/users/me/subscriptions as Noam",
+      "values": {
+        "principals": "[{{Mei}}]",
+        "subscriptions": "[\"Private\"]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Insufficient permission",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/streams/{Private}/members as Ada",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "subscribers": []
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/subscriptions as Gus",
+      "values": {
+        "principals": "[{{Gus}}]",
+        "subscriptions": "[{\"name\": \"Public\"}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Not allowed for guest users",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/streams/{Public}/members as Ada",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "subscribers": [
+          "person Gus"
+        ]
+      }
+    },
+    {
+      "request": "DELETE /api/v1/users/me/subscriptions as Gus",
+      "values": {
+        "principals": "[{{Mei}}]",
+        "subscriptions": "[\"Public\"]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Insufficient permission",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/streams/{Public}/members as Ada",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "subscribers": [
+          "person Gus"
+        ]
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/subscriptions as Gus",
+      "values": {
+        "principals": "[{{Gus}}]",
+        "subscriptions": "[{\"name\": \"Private\"}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Not allowed for guest users",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/streams/{Private}/members as Ada",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "subscribers": []
+      }
+    },
+    {
+      "request": "DELETE /api/v1/users/me/subscriptions as Gus",
+      "values": {
+        "principals": "[{{Mei}}]",
+        "subscriptions": "[\"Private\"]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Insufficient permission",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/streams/{Private}/members as Ada",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "subscribers": []
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/subscriptions as Mei",
+      "values": {
+        "principals": "[{{Mei}}]",
+        "subscriptions": "[{\"name\": \"Public\"}]"
+      },
+      "status": 200,
+      "body": {
+        "already_subscribed": {},
+        "msg": "",
+        "new_subscription_messages_sent": true,
+        "result": "success",
+        "subscribed": {
+          "person Mei": [
+            "Public"
+          ]
+        }
+      }
+    },
+    {
+      "request": "DELETE /api/v1/users/me/subscriptions as Mei",
+      "values": {
+        "principals": "[{{Mei}}]",
+        "subscriptions": "[\"Public\"]"
+      },
+      "status": 200,
+      "body": {
+        "messages_sent_to_removed_subscribers": false,
+        "msg": "",
+        "not_removed": [],
+        "removed": [
+          "Public"
+        ],
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/subscriptions as Mei",
+      "values": {
+        "principals": "[{{Dora}}]",
+        "subscriptions": "[{\"name\": \"Public\"}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "User is deactivated",
+        "result": "error"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/users/me/subscriptions as Mei",
+      "values": {
+        "principals": "[{{Dora}}]",
+        "subscriptions": "[\"Public\"]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "User is deactivated",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/subscriptions as Mei",
+      "values": {
+        "principals": "[999999999]",
+        "subscriptions": "[{\"name\": \"Public\"}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "No such user",
+        "result": "error"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/users/me/subscriptions as Mei",
+      "values": {
+        "principals": "[999999999]",
+        "subscriptions": "[\"Public\"]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "No such user",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/subscriptions as Mei",
+      "values": {
+        "principals": "[\"nobody@example.com\"]",
+        "subscriptions": "[{\"name\": \"Public\"}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "No such user",
+        "result": "error"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/users/me/subscriptions as Mei",
+      "values": {
+        "principals": "[\"nobody@example.com\"]",
+        "subscriptions": "[\"Public\"]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "No such user",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/subscriptions as Mei",
+      "values": {
+        "principals": "[\"noam@example.com\"]",
+        "subscriptions": "[{\"name\": \"Public\"}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "No such user",
+        "result": "error"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/users/me/subscriptions as Mei",
+      "values": {
+        "principals": "[\"noam@example.com\"]",
+        "subscriptions": "[\"Public\"]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "No such user",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/subscriptions as Mei",
+      "values": {
+        "principals": "Noam",
+        "subscriptions": "[{\"name\": \"Public\"}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "principals is not valid JSON",
+        "result": "error"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/users/me/subscriptions as Mei",
+      "values": {
+        "principals": "Noam",
+        "subscriptions": "[\"Public\"]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "principals is not valid JSON",
+        "result": "error"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/users/me/subscriptions as Mei",
+      "values": {
+        "principals": "[{{Noam}}]",
+        "subscriptions": "[\"Nowhere\"]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Channel(s) (Nowhere) do not exist",
+        "result": "error"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/users/me/subscriptions as Ada",
+      "values": {
+        "principals": "[{{Noam}}, {{Gus}}]",
+        "subscriptions": "[\"Public\"]"
+      },
+      "status": 200,
+      "body": {
+        "messages_sent_to_removed_subscribers": true,
+        "msg": "",
+        "not_removed": [
+          "Public"
+        ],
+        "removed": [
+          "Public"
+        ],
+        "result": "success"
+      }
+    }
+  ]
+}

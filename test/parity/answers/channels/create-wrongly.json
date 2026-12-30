@@ -1,0 +1,491 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/channels/create as Mei",
+      "values": {
+        "name": "general",
+        "subscribers": "[]"
+      },
+      "status": 409,
+      "body": {
+        "channel_name": "general",
+        "code": "CHANNEL_ALREADY_EXISTS",
+        "msg": "Channel 'general' already exists",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Mei",
+      "values": {
+        "name": "GENERAL",
+        "subscribers": "[]"
+      },
+      "status": 409,
+      "body": {
+        "channel_name": "GENERAL",
+        "code": "CHANNEL_ALREADY_EXISTS",
+        "msg": "Channel 'GENERAL' already exists",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Mei",
+      "values": {
+        "name": "",
+        "subscribers": "[]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "name cannot be blank",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Mei",
+      "values": {
+        "name": "  ",
+        "subscribers": "[]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "name cannot be blank",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Mei",
+      "values": {
+        "name": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+        "subscribers": "[]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Channel name too long (limit: 60 characters).",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Mei",
+      "values": {
+        "name": "a\nb",
+        "subscribers": "[]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid character in channel name, at position 2.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Mei",
+      "values": {
+        "name": "a‍b",
+        "subscribers": "[]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel a‍b",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Mei",
+      "values": {
+        "is_default_stream": "true",
+        "name": "Wrong",
+        "subscribers": "[]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Insufficient permission",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Mei",
+      "values": {
+        "default_push_notifications": "true",
+        "name": "Wrong",
+        "subscribers": "[]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Insufficient permission",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Mei",
+      "values": {
+        "is_web_public": "true",
+        "name": "Wrong",
+        "subscribers": "[]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Web-public channels are not enabled.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Mei",
+      "values": {
+        "message_retention_days": "30",
+        "name": "Wrong",
+        "subscribers": "[]"
+      },
+      "status": 400,
+      "body": {
+        "code": "UNAUTHORIZED_PRINCIPAL",
+        "msg": "Must be an organization owner",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Mei",
+      "values": {
+        "message_retention_days": "0",
+        "name": "Wrong",
+        "subscribers": "[]"
+      },
+      "status": 400,
+      "body": {
+        "bad_value": 0,
+        "code": "REQUEST_VARIABLE_INVALID",
+        "msg": "Bad value for 'message_retention_days': 0",
+        "result": "error",
+        "var_name": "message_retention_days"
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Mei",
+      "values": {
+        "message_retention_days": "\"soon\"",
+        "name": "Wrong",
+        "subscribers": "[]"
+      },
+      "status": 400,
+      "body": {
+        "bad_value": "soon",
+        "code": "REQUEST_VARIABLE_INVALID",
+        "msg": "Bad value for 'message_retention_days': soon",
+        "result": "error",
+        "var_name": "message_retention_days"
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Mei",
+      "values": {
+        "folder_id": "999999999",
+        "name": "Wrong",
+        "subscribers": "[]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid channel folder ID",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Mei",
+      "values": {
+        "name": "Wrong",
+        "subscribers": "[]",
+        "topics_policy": "\"never\""
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid topics_policy",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Mei",
+      "values": {
+        "description": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "name": "Wrong",
+        "subscribers": "[]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "description is too long (limit: 1024 characters)",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Mei",
+      "values": {
+        "can_subscribe_group": "{{role:everyone}}",
+        "name": "Wrong",
+        "subscribers": "[]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "'can_subscribe_group' setting cannot be set to 'role:everyone' group.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Mei",
+      "values": {
+        "can_send_message_group": "{{role:internet}}",
+        "name": "Wrong",
+        "subscribers": "[]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "'can_send_message_group' setting cannot be set to 'role:internet' group.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Mei",
+      "values": {
+        "can_send_message_group": "999999999",
+        "name": "Wrong",
+        "subscribers": "[]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid user group",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Mei",
+      "values": {
+        "can_delete_any_message_group": "{{role:members}}",
+        "name": "Wrong",
+        "subscribers": "[]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Insufficient permission",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Mei",
+      "values": {
+        "can_delete_own_message_group": "{{role:nobody}}",
+        "name": "Wrong",
+        "subscribers": "[999999999]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "No such user",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Mei",
+      "values": {
+        "can_create_topic_group": "{{role:members}}",
+        "invite_only": "true",
+        "name": "Wrong",
+        "subscribers": "[]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Unsupported parameter combination: history_public_to_subscribers, can_create_topic_group",
+        "parameters": "history_public_to_subscribers, can_create_topic_group",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Mei",
+      "values": {
+        "name": "Wrong",
+        "subscribers": "[{{Dora}}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "User is deactivated",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Mei",
+      "values": {
+        "name": "Wrong",
+        "subscribers": "[\"mei@example.com\"]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "subscribers[0] is not an integer",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Mei",
+      "values": {
+        "name": "Wrong",
+        "subscribers": "{{Mei}}"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "subscribers is not a list",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "invite_only": "true",
+        "is_default_stream": "true",
+        "name": "Wrong",
+        "subscribers": "[]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "A default channel cannot be private.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "is_web_public": "true",
+        "name": "Wrong",
+        "subscribers": "[]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Web-public channels are not enabled.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Gus",
+      "values": {
+        "name": "Wrong",
+        "subscribers": "[]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Not allowed for guest users",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Mei",
+      "values": {
+        "name": "Wrong"
+      },
+      "status": 400,
+      "body": {
+        "code": "REQUEST_VARIABLE_MISSING",
+        "msg": "Missing 'subscribers' argument",
+        "result": "error",
+        "var_name": "subscribers"
+      }
+    },
+    {
+      "request": "GET /api/v1/streams as Ada",
+      "values": {
+        "include_all": "true"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "streams": [
+          {
+            "can_add_subscribers_group": "group role:nobody",
+            "can_administer_channel_group": {
+              "direct_members": [
+                "person Mei"
+              ],
+              "direct_subgroups": []
+            },
+            "can_create_topic_group": "group role:everyone",
+            "can_delete_any_message_group": "group role:nobody",
+            "can_delete_own_message_group": "group role:nobody",
+            "can_move_messages_out_of_channel_group": "group role:nobody",
+            "can_move_messages_within_channel_group": "group role:nobody",
+            "can_remove_subscribers_group": "group role:administrators",
+            "can_resolve_topics_group": "group role:nobody",
+            "can_send_message_group": "group role:everyone",
+            "can_subscribe_group": "group role:nobody",
+            "creator_id": "person Mei",
+            "date_created": "time",
+            "default_push_notifications": false,
+            "description": "",
+            "first_message_id": null,
+            "folder_id": null,
+            "history_public_to_subscribers": true,
+            "invite_only": false,
+            "is_announcement_only": false,
+            "is_archived": false,
+            "is_recently_active": true,
+            "is_web_public": false,
+            "message_retention_days": null,
+            "name": "a‍b",
+            "rendered_description": "",
+            "stream_id": "channel a‍b",
+            "stream_post_policy": 1,
+            "stream_weekly_traffic": null,
+            "subscriber_count": 0,
+            "topics_policy": "inherit"
+          },
+          {
+            "can_add_subscribers_group": "group role:nobody",
+            "can_administer_channel_group": "group role:nobody",
+            "can_create_topic_group": "group role:everyone",
+            "can_delete_any_message_group": "group role:nobody",
+            "can_delete_own_message_group": "group role:nobody",
+            "can_move_messages_out_of_channel_group": "group role:nobody",
+            "can_move_messages_within_channel_group": "group role:nobody",
+            "can_remove_subscribers_group": "group role:administrators",
+            "can_resolve_topics_group": "group role:nobody",
+            "can_send_message_group": "group role:everyone",
+            "can_subscribe_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": "time",
+            "default_push_notifications": false,
+            "description": "For everyone",
+            "first_message_id": null,
+            "folder_id": null,
+            "history_public_to_subscribers": true,
+            "invite_only": false,
+            "is_announcement_only": false,
+            "is_archived": false,
+            "is_recently_active": true,
+            "is_web_public": false,
+            "message_retention_days": null,
+            "name": "general",
+            "rendered_description": "<p>For everyone</p>",
+            "stream_id": "channel general",
+            "stream_post_policy": 1,
+            "stream_weekly_traffic": null,
+            "subscriber_count": 5,
+            "topics_policy": "inherit"
+          }
+        ]
+      }
+    }
+  ]
+}

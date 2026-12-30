@@ -3,7 +3,7 @@
 Written by `api/extract.mjs`. Don't edit it: `api/built.txt` says what is built.
 
 Whisperwell follows the API of the Zulip version in [upstream.md](../upstream.md).
-26 of the 114 operations planned for 0.1.0 work. The others, and those left out,
+36 of the 114 operations planned for 0.1.0 work. The others, and those left out,
 answer 404 with the code `NOT_SUPPORTED`.
 
 ## Planned for 0.1.0
@@ -13,7 +13,7 @@ answer 404 with the code `NOT_SUPPORTED`.
 | `POST /fetch_api_key` | not yet | U2 | `/api/v1` without signing in, `/json` for a session with the password again |
 | `GET /events` | not yet | M4 | `/api/v1` and `/json` |
 | `DELETE /events` | not yet | M4 | `/api/v1` and `/json` |
-| `GET /get_stream_id` | not yet | M1 | `/api/v1` and `/json` |
+| `GET /get_stream_id` | yes | M1 | `/api/v1` and `/json` |
 | `POST /mark_all_as_read` | not yet | M5 | `/api/v1` and `/json` |
 | `POST /mark_stream_as_read` | not yet | M5 | `/api/v1` and `/json` |
 | `POST /mark_topic_as_read` | not yet | M5 | `/api/v1` and `/json` |
@@ -54,15 +54,15 @@ answer 404 with the code `NOT_SUPPORTED`.
 | `DELETE /users/me/profile_data` | not yet | U3 | `/api/v1` and `/json` |
 | `POST /users/me/status` | not yet | U3 | `/api/v1` and `/json` |
 | `GET /users/me/{stream_id}/topics` | not yet | M2 | `/api/v1` and `/json` |
-| `GET /users/me/subscriptions` | not yet | M1 | `/api/v1` and `/json` |
-| `POST /users/me/subscriptions` | not yet | M1 | `/api/v1` and `/json` |
-| `DELETE /users/me/subscriptions` | not yet | M1 | `/api/v1` and `/json` |
+| `GET /users/me/subscriptions` | yes | M1 | `/api/v1` and `/json` |
+| `POST /users/me/subscriptions` | yes | M1 | `/api/v1` and `/json` |
+| `DELETE /users/me/subscriptions` | yes | M1 | `/api/v1` and `/json` |
 | `PATCH /users/me/subscriptions/muted_topics` | not yet | M5 | `/api/v1` and `/json` |
 | `POST /user_topics` | not yet | M5 | `/api/v1` and `/json` |
 | `POST /users/me/muted_users/{muted_user_id}` | not yet | U3 | `/api/v1` and `/json` |
 | `DELETE /users/me/muted_users/{muted_user_id}` | not yet | U3 | `/api/v1` and `/json` |
-| `GET /users/{user_id}/subscriptions/{stream_id}` | not yet | M1 | `/api/v1` and `/json` |
-| `GET /users/{user_id}/channels` | not yet | M1 | `/api/v1` and `/json` |
+| `GET /users/{user_id}/subscriptions/{stream_id}` | yes | M1 | `/api/v1` and `/json` |
+| `GET /users/{user_id}/channels` | yes | M1 | `/api/v1` and `/json` |
 | `POST /realm/emoji/{emoji_name}` | not yet | M8 | `/api/v1` and `/json` |
 | `DELETE /realm/emoji/{emoji_name}` | not yet | M8 | `/api/v1` and `/json` |
 | `GET /realm/emoji` | not yet | M8 | `/api/v1` and `/json` |
@@ -100,15 +100,15 @@ answer 404 with the code `NOT_SUPPORTED`.
 | `POST /register` | not yet | M4, W1 | `/api/v1` and `/json` |
 | `GET /server_settings` | yes | F4 | `/api/v1` without signing in |
 | `PATCH /settings` | not yet | U3, W4 | `/api/v1` and `/json` |
-| `GET /streams/{stream_id}/members` | not yet | M1 | `/api/v1` and `/json` |
-| `GET /streams` | not yet | M1 | `/api/v1` and `/json` |
-| `GET /streams/{stream_id}` | not yet | M1 | `/api/v1` and `/json` |
+| `GET /streams/{stream_id}/members` | yes | M1 | `/api/v1` and `/json` |
+| `GET /streams` | yes | M1 | `/api/v1` and `/json` |
+| `GET /streams/{stream_id}` | yes | M1 | `/api/v1` and `/json` |
 | `DELETE /streams/{stream_id}` | not yet | M1 | `/api/v1` and `/json` |
 | `PATCH /streams/{stream_id}` | not yet | M1 | `/api/v1` and `/json` |
 | `POST /streams/{stream_id}/delete_topic` | not yet | M6 | `/api/v1` and `/json` |
 | `POST /typing` | not yet | M4 | `/api/v1` and `/json` |
 | `POST /messages/{message_id}/typing` | not yet | M4 | `/api/v1` and `/json` |
-| `POST /channels/create` | not yet | M1 | `/api/v1` and `/json` |
+| `POST /channels/create` | yes | M1 | `/api/v1` and `/json` |
 | `POST /user_groups/create` | yes | U1 | `/api/v1` and `/json` |
 | `POST /user_groups/{user_group_id}/members` | yes | U1 | `/api/v1` and `/json` |
 | `GET /user_groups/{user_group_id}/members` | yes | U1 | `/api/v1` and `/json` |

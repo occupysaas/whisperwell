@@ -85,13 +85,29 @@ var identifiers = map[string]string{
 	"can_mention_group":        "group",
 	"can_remove_members_group": "group",
 
+	"stream_id":                              "channel",
+	"subscribed_channel_ids[]":               "channel",
+	"subscribers[]":                          "person",
+	"can_add_subscribers_group":              "group",
+	"can_administer_channel_group":           "group",
+	"can_create_topic_group":                 "group",
+	"can_delete_any_message_group":           "group",
+	"can_delete_own_message_group":           "group",
+	"can_move_messages_out_of_channel_group": "group",
+	"can_move_messages_within_channel_group": "group",
+	"can_remove_subscribers_group":           "group",
+	"can_resolve_topics_group":               "group",
+	"can_send_message_group":                 "group",
+	"can_subscribe_group":                    "group",
+
 	"invites[].id":       "invitation",
 	"invited_by_user_id": "person",
 }
 
 // created says what the id at the top of an answer is.
 var created = map[string]string{
-	"POST /api/v1/messages": "message",
+	"POST /api/v1/messages":        "message",
+	"POST /api/v1/channels/create": "channel",
 }
 
 // counters look like identifiers, but only count within a queue.
@@ -104,6 +120,7 @@ const (
 	during when = iota // it's within the case
 	before             // it's before the case, or at its start
 	later              // it's after the case
+	recent             // it's within a year
 )
 
 // times are the values that are times in seconds.
@@ -113,8 +130,12 @@ var times = map[string]when{
 	"server_generation": before,
 	"date_joined":       before,
 	"date_created":      during,
-	"invited":           during,
-	"expiry_date":       later,
+	// The first channel is older than the case.
+	"stream.date_created":          recent,
+	"streams[].date_created":       recent,
+	"subscriptions[].date_created": recent,
+	"invited":                      during,
+	"expiry_date":                  later,
 }
 
 // secrets have to have one of these forms.
@@ -127,7 +148,7 @@ var secrets = map[string]*regexp.Regexp{
 }
 
 // sets are lists whose order means nothing.
-var sets = []string{"allowed_methods", "members", "subgroups", "direct_members", "direct_subgroups", "direct_subgroup_ids", "supergroup_ids", "errors", "invites"}
+var sets = []string{"allowed_methods", "members", "subgroups", "direct_members", "direct_subgroups", "direct_subgroup_ids", "supergroup_ids", "errors", "invites", "subscribers", "subscribed_channel_ids", "removed", "not_removed"}
 
 // ours are fields that only Whisperwell has.
 var ours = []string{"whisperwell_version"}
@@ -183,6 +204,14 @@ func (c cleaner) value(at string, value any) (any, error) {
 			clean, err := c.value(place, value[name])
 			if err != nil {
 				return nil, err
+			}
+			if at == "subscribed" || at == "already_subscribed" {
+				// The keys are people.
+				who, ok := c.names.byID["person "+name]
+				if !ok {
+					return nil, fmt.Errorf("%s: person %s has no name in this case", at, name)
+				}
+				name = "person " + who
 			}
 			out[name] = clean
 		}

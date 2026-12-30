@@ -248,5 +248,8 @@ func newAccount(ctx context.Context, tx pgx.Tx, person *identity) (id int64, err
 	}
 	err = tx.QueryRow(ctx, `INSERT INTO users (email, display_name, password_hash)
 		VALUES ($1, $2, '') ON CONFLICT DO NOTHING RETURNING user_id`, person.email, accountName(person, "")).Scan(&id)
-	return id, err
+	if err != nil {
+		return id, err
+	}
+	return id, startAccount(ctx, tx, id)
 }
