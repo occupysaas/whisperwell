@@ -19,7 +19,7 @@ These are settings on GitHub. The workflow stops if the first one is missing.
 
 ## Steps
 
-1. **Look at the checks.** The last run of `security` passed. If there is a workflow `upstream`, its last run passed and is less
+1. **Look at the checks.** The last run of `security` passed. The last run of `upstream` passed and is less
    than two days old, and no issue with the label `upstream-security` is open that a release shouldn't go out with.
 2. **Choose the version.** `0.2.0` for new features, `0.2.1` for fixes only, and `0.2.0-rc.1` to try things out. Give it a part
    in `CHANGELOG.md` through a pull request, headed `## 0.2.0`. `./scripts/release-text.sh 0.2.0 occupysaas/whisperwell` shows the text of the release.

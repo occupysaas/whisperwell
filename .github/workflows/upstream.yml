@@ -1,0 +1,35 @@
+name: upstream
+# Looks each day for security notices and releases of Zulip that nobody here has
+# answered, and opens an issue for each. docs/upstream.md says how to answer. The
+# tests of the program run in ci.yml.
+on:
+  schedule:
+    - cron: '40 5 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+# Two runs at once would open an issue twice.
+concurrency:
+  group: upstream
+  cancel-in-progress: false
+
+jobs:
+  look:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: go run ./scripts/upstream
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

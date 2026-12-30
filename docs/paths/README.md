@@ -121,6 +121,11 @@ gh issue list -R occupysaas/whisperwell --label path --state open --limit 100
 - **Release:** comment `released` if you stop, and say where the work stands.
 - **Finish:** the pull request says `Closes #<issue>`.
 
+## Zulip's old mistakes
+
+Whoever designs an item that ports a part of Zulip reads [the security notices about that part](../upstream-before.md)
+and the [later ones](../upstream.md#answers). The design names them, and says what keeps us from each mistake.
+
 ## Free items
 
 An item is free when its issue is open, it has no `claimed` label and no waiting `claiming` comment, everything it needs has merged, and it isn't `maintainer-only` (unless you are the maintainer).
