@@ -24,6 +24,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/occupysaas/whisperwell/internal/access"
 	"github.com/occupysaas/whisperwell/internal/events"
+	"github.com/occupysaas/whisperwell/internal/markup"
 	"github.com/occupysaas/whisperwell/internal/people"
 	"github.com/occupysaas/whisperwell/internal/zulipapi"
 )
@@ -298,9 +299,9 @@ type shown struct {
 	Timestamp   int64    `json:"timestamp"`
 	Client      string   `json:"client"`
 	Flags       []string `json:"flags,omitzero"` // an event has them beside the message
-	Reactions   []any    `json:"reactions"`      // M8
-	Submessages []any    `json:"submessages"`    // none are planned
-	TopicLinks  []any    `json:"topic_links"`    // M3
+	Reactions   votes    `json:"reactions"`
+	Submessages []any    `json:"submessages"` // none are planned
+	TopicLinks  []any    `json:"topic_links"` // M3
 
 	raw string
 }
@@ -329,9 +330,19 @@ type post struct {
 	channelName           *string
 	people                []someone // of the conversation
 	topic, content        string
+	html                  *string // none if it couldn't be made, or isn't safe
 	sent                  int64
 	client                string
 	read                  bool // by its sender, when it was sent
+	mutedBy               []int64
+	reactions             votes
+}
+
+func (p *post) htmlSize() int {
+	if p.html == nil {
+		return 0
+	}
+	return len(*p.html)
 }
 
 // fetch returns these messages in the order of their numbers. The caller has made sure
@@ -341,20 +352,23 @@ func fetch(ctx context.Context, tx pgx.Tx, ids []int64) ([]post, error) {
 		return nil, nil
 	}
 	rows, err := tx.Query(ctx, `SELECT m.message_id, m.sender_id, u.display_name, u.email, u.email_visibility = 1, u.server_bot IS NOT NULL,
-			m.channel_id, c.name, m.conversation_id, coalesce(m.topic, ''), m.content, floor(extract(epoch FROM m.sent_at))::bigint, m.client, m.read_by_sender
+			m.channel_id, c.name, m.conversation_id, coalesce(m.topic, ''), m.content, CASE WHEN m.rendered_content_version <> ALL ($2) THEN m.rendered_content END, floor(extract(epoch FROM m.sent_at))::bigint, m.client, m.read_by_sender, m.muted_by
 		FROM messages m JOIN users u ON u.user_id = m.sender_id LEFT JOIN channels c ON c.channel_id = m.channel_id
-		WHERE m.message_id = ANY($1) ORDER BY m.message_id`, ids)
+		WHERE m.message_id = ANY($1) ORDER BY m.message_id`, ids, markup.Unsafe)
 	if err != nil {
 		return nil, err
 	}
 	conversations := map[int64][]someone{}
 	all, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (p post, err error) {
-		err = row.Scan(&p.id, &p.sender.id, &p.sender.name, &p.sender.email, &p.sender.everyone, &p.server, &p.channel, &p.channelName, &p.conversation, &p.topic, &p.content, &p.sent, &p.client, &p.read)
+		err = row.Scan(&p.id, &p.sender.id, &p.sender.name, &p.sender.email, &p.sender.everyone, &p.server, &p.channel, &p.channelName, &p.conversation, &p.topic, &p.content, &p.html, &p.sent, &p.client, &p.read, &p.mutedBy)
 		if p.conversation != nil {
 			conversations[*p.conversation] = nil
 		}
 		return p, err
 	})
+	if err == nil {
+		err = loadReactions(ctx, tx, ids, all)
+	}
 	if err != nil || len(conversations) == 0 {
 		return all, err
 	}
@@ -382,7 +396,7 @@ func (p *post) show(f format) shown {
 	m := shown{
 		ID: p.id, SenderID: p.sender.id, SenderName: p.sender.name, SenderEmail: people.Address(f.Domain, p.sender.id, p.sender.email, p.sender.everyone),
 		Type: "private", ChannelID: p.channel, Topic: p.topic, Content: p.content, ContentType: "text/x-markdown", IsMe: strings.HasPrefix(p.content, "/me "),
-		Timestamp: p.sent, Client: p.client, Reactions: []any{}, Submessages: []any{}, TopicLinks: []any{}, raw: p.content,
+		Timestamp: p.sent, Client: p.client, Reactions: p.reactions, Submessages: []any{}, TopicLinks: []any{}, raw: p.content,
 	}
 	if picture := people.Picture; !f.Gravatar || !p.sender.everyone || p.server {
 		m.Avatar = &picture
@@ -401,7 +415,12 @@ func (p *post) show(f format) shown {
 		m.To = to
 	}
 	if f.Markdown {
-		m.Content, m.ContentType = asHTML(p.content), "text/html"
+		m.ContentType = "text/html"
+		if p.html != nil {
+			m.Content = *p.html
+		} else {
+			m.Content = asHTML(p.content)
+		}
 	}
 	return m
 }
@@ -427,8 +446,7 @@ func (s *Service) read(ctx context.Context, tx pgx.Tx, c *zulipapi.Call, ids []i
 
 var gaps = regexp.MustCompile(`\n[ \t]*\n\s*`)
 
-// asHTML is a message as HTML: its text, with paragraphs and lines. M3 brings the
-// formatting.
+// asHTML escapes messages saved before formatting.
 func asHTML(text string) string {
 	parts := gaps.Split(strings.TrimSpace(strings.ReplaceAll(text, "\r\n", "\n")), -1)
 	for i, part := range parts {

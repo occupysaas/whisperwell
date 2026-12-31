@@ -288,7 +288,6 @@ func TestReadersOutside(t *testing.T) {
 		"unknown operator colour":                                     `[["colour","red"]]`,
 		"unknown 'is' operand red":                                    `[["is","red"]]`,
 		"Whisperwell doesn't support search yet":                      `[["search","x"]]`,
-		"Whisperwell doesn't support is:mentioned yet":                `[["is","mentioned"]]`,
 		"No message can be both a channel message and direct message": `[["channel","Lobby"],["is","dm"]]`,
 		"unknown user nobody@example.com":                             `[["sender","nobody@example.com"]]`,
 		"unknown user ada@example.com":                                `[["sender","ada@example.com"]]`,

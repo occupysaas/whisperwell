@@ -16,6 +16,7 @@ import (
 	"github.com/occupysaas/whisperwell/internal/auth"
 	"github.com/occupysaas/whisperwell/internal/channels"
 	"github.com/occupysaas/whisperwell/internal/events"
+	"github.com/occupysaas/whisperwell/internal/files"
 	"github.com/occupysaas/whisperwell/internal/markup"
 	"github.com/occupysaas/whisperwell/internal/messages"
 	"github.com/occupysaas/whisperwell/internal/people"
@@ -34,13 +35,11 @@ var absent = map[string]object{
 	"drafts":                      {"drafts": []any{}},
 	"giphy":                       {"giphy_api_key": ""},
 	"klipy":                       {"klipy_api_key": ""},
-	"muted_users":                 {"muted_users": []any{}},
 	"navigation_views":            {"navigation_views": []any{}},
 	"onboarding_steps":            {"onboarding_steps": []any{}, "navigation_tour_video_url": nil},
 	"realm_bot":                   {"realm_bots": []any{}},
 	"realm_domains":               {"realm_domains": []any{}},
 	"realm_embedded_bots":         {"realm_embedded_bots": []any{}},
-	"realm_emoji":                 {"realm_emoji": object{}},
 	"realm_filters":               {"realm_filters": []any{}},
 	"realm_incoming_webhook_bots": {"realm_incoming_webhook_bots": []any{}},
 	"realm_linkifiers":            {"realm_linkifiers": []any{}},
@@ -88,14 +87,14 @@ var absent = map[string]object{
 }
 
 // organization adds the state about the organization and the server.
-func organization(a *zulipapi.API, everyone *people.Service, live *events.Service) {
+func organization(a *zulipapi.API, everyone *people.Service, live *events.Service, stored *files.Service) {
 	for kind, fields := range absent {
 		live.State(kind, func(ctx context.Context, tx pgx.Tx, c *zulipapi.Call, _ events.Wishes, state map[string]any) error {
 			for name, value := range fields {
 				state[name] = value
 			}
 			if kind == "realm" {
-				return realm(ctx, tx, a.Auth, c, state)
+				return realm(ctx, tx, a.Auth, c, state, stored)
 			}
 			return nil
 		})
@@ -140,7 +139,7 @@ func generation(ctx context.Context, tx pgx.Tx) (since int64, err error) {
 	return since, err
 }
 
-func realm(ctx context.Context, tx pgx.Tx, accounts *auth.Service, c *zulipapi.Call, state map[string]any) error {
+func realm(ctx context.Context, tx pgx.Tx, accounts *auth.Service, c *zulipapi.Call, state map[string]any, stored *files.Service) error {
 	permissions, err := people.Permissions(ctx, tx)
 	if err != nil {
 		return err
@@ -209,6 +208,8 @@ func realm(ctx context.Context, tx pgx.Tx, accounts *auth.Service, c *zulipapi.C
 	state["max_stream_name_length"], state["max_channel_folder_name_length"] = channels.MaxName, channels.MaxName
 	state["max_stream_description_length"], state["max_channel_folder_description_length"] = channels.MaxDescription, channels.MaxDescription
 	state["password_min_length"], state["password_max_length"], state["password_min_guesses"] = auth.MinPassword, auth.MaxPassword, 0
+	state["max_file_upload_size_mib"] = stored.FileMiB()
+	state["realm_upload_quota_mib"] = stored.UploadQuota()
 	// Longer than any request waits.
 	state["event_queue_longpoll_timeout_seconds"] = 90
 	return nil

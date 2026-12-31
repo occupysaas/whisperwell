@@ -1,0 +1,209 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "name": "Votes",
+        "subscribers": "[{{Ada}},{{Mei}}]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Votes",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": "hello",
+        "to": "{{Votes}}",
+        "topic": "test",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "automatic_new_visibility_policy": 3,
+        "id": "message vote",
+        "message_link": "[#Votes > test @ 💬](site/#narrow/channel/(Votes)-Votes/topic/test/near/(vote))",
+        "message_url": "site/#narrow/channel/(Votes)-Votes/topic/test/near/(vote)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Mei",
+      "values": {
+        "event_types": "[\"reaction\",\"message\"]",
+        "fetch_event_types": "[]"
+      },
+      "status": 200,
+      "body": {
+        "idle_queue_timeout_secs": 600,
+        "last_event_id": "a place",
+        "msg": "",
+        "queue_id": "secret",
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages/{vote}/reactions as Mei",
+      "values": {
+        "emoji_name": "like"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages/{vote}/reactions as Ada",
+      "values": {
+        "emoji_name": "+1"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages/{vote}/reactions as Mei",
+      "values": {
+        "emoji_name": "+1"
+      },
+      "status": 400,
+      "body": {
+        "code": "REACTION_ALREADY_EXISTS",
+        "msg": "Reaction already exists.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[[\"has\",\"reaction\"]]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>hello</p>",
+            "content_type": "text/html",
+            "display_recipient": "Votes",
+            "flags": [],
+            "id": "message vote",
+            "is_me_message": false,
+            "reactions": [
+              {
+                "emoji_code": "1f44d",
+                "emoji_name": "like",
+                "reaction_type": "unicode_emoji",
+                "user_id": "person Mei"
+              },
+              {
+                "emoji_code": "1f44d",
+                "emoji_name": "like",
+                "reaction_type": "unicode_emoji",
+                "user_id": "person Ada"
+              }
+            ],
+            "recipient_id": "conversation in Votes",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Votes",
+            "subject": "test",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/messages/{vote}/reactions as Ada",
+      "values": {
+        "emoji_name": "like"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/messages/{vote}/reactions as Ada",
+      "values": {
+        "emoji_name": "like"
+      },
+      "status": 400,
+      "body": {
+        "code": "REACTION_DOES_NOT_EXIST",
+        "msg": "Reaction doesn't exist.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "emoji_code": "1f44d",
+            "emoji_name": "like",
+            "id": "a place",
+            "message_id": "message vote",
+            "op": "add",
+            "reaction_type": "unicode_emoji",
+            "type": "reaction",
+            "user_id": "person Mei"
+          },
+          {
+            "emoji_code": "1f44d",
+            "emoji_name": "like",
+            "id": "a place",
+            "message_id": "message vote",
+            "op": "add",
+            "reaction_type": "unicode_emoji",
+            "type": "reaction",
+            "user_id": "person Ada"
+          },
+          {
+            "emoji_code": "1f44d",
+            "emoji_name": "like",
+            "id": "a place",
+            "message_id": "message vote",
+            "op": "remove",
+            "reaction_type": "unicode_emoji",
+            "type": "reaction",
+            "user_id": "person Ada"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    }
+  ]
+}

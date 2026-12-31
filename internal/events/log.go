@@ -85,10 +85,10 @@ type event struct {
 func (e *event) size() int {
 	n := 200 + 8*(len(e.people)+len(e.skipped))
 	if e.change != nil {
-		n += 3000 + 40*len(e.change.About)
+		n += 3000 + 40*len(e.change.About) + 2*len(e.change.Note)
 	}
 	if e.message != nil {
-		n += e.message.size
+		n += e.message.size + 8*len(e.message.MutedBy)
 	}
 	return n
 }

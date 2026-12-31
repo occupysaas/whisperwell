@@ -31,7 +31,11 @@ var leftOut = map[string][]string{
 		"Rate limits. The real Zulip in the tests has none.",
 		"Incoming webhooks and their keys. B1 adds them.",
 	},
-	"events":      {"Everything but one direct message. M4 adds the rest. This case shows that the tool can save events."},
+	"events": {"Everything but one direct message. M4 adds the rest. This case shows that the tool can save events."},
+	"files": {
+		"Previews, and pictures that are hostile. The third part of M8 adds them. Until then a preview address is the same 404 as a missing file.",
+		"Headers, ranges and how much may be stored. The saved answers keep only a few headers, so Go tests check those.",
+	},
 	"invitations": {"Accepting one. Zulip has pages for that and no operations, and ours is our own."},
 }
 
@@ -98,8 +102,8 @@ inside.
 		if operation := waitsFor(c, built); operation != "" {
 			state = append(state, "not yet: `"+operation+"`")
 		}
-		if _, err := os.Stat(filepath.Join(root, "test", "parity", "answers", filepath.FromSlash(c.ID())+".json")); os.IsNotExist(err) {
-			state = append(state, "awaiting Zulip’s answers")
+		if _, err := os.Stat(filepath.Join(root, "test/parity/answers", c.ID()+".json")); os.IsNotExist(err) {
+			state = append(state, "awaiting recording")
 		} else if err != nil {
 			return nil, err
 		}

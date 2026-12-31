@@ -12,9 +12,10 @@ cd "$(dirname "$0")/.."
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
-# The tool itself runs here, whatever the platform. Same version as in ci.yml.
+# The tool itself runs here, whatever the platform. Same version as in licences.sh,
+# which also says why chroma is left out here. Its text is added below.
 GOOS='' GOARCH='' GOBIN=$work go install github.com/google/go-licenses/v2@v2.0.1
-"$work/go-licenses" save ./cmd/whisperwell --save_path "$work/go" --ignore github.com/occupysaas/whisperwell 2>"$work/log" ||
+"$work/go-licenses" save ./cmd/whisperwell --save_path "$work/go" --ignore github.com/occupysaas/whisperwell --ignore github.com/alecthomas/chroma/v2 2>"$work/log" ||
 	{ cat "$work/log" >&2; exit 1; }
 
 # Linux distributions may keep Go's own licence elsewhere.
@@ -36,5 +37,6 @@ cp LICENSE NOTICE "$to/"
 	while IFS= read -r file; do
 		section "${file#./}" "$work/go/$file"
 	done <"$work/files"
+	section "github.com/alecthomas/chroma/v2/COPYING" "$(go list -m -f '{{.Dir}}' github.com/alecthomas/chroma/v2)/COPYING"
 	cat web/dist/licenses.txt
 } >"$to/THIRD-PARTY-LICENSES.txt"

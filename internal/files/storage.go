@@ -38,11 +38,12 @@ func (s *Service) Run(ctx context.Context) {
 	all.Go(func() { keepLooking(ctx, sweepPause, sweepPause, "unfinished uploads were not deleted", s.Forget) })
 	all.Go(func() { keepLooking(ctx, movePause, moveRetry, "files were not moved to storage", s.MoveDue) })
 	all.Go(func() { keepLooking(ctx, sweepPause, sweepPause, "old objects were not deleted from storage", s.Sweep) })
+	all.Go(func() { keepLooking(ctx, sweepPause, sweepPause, "old unused files were not deleted", s.SweepUnused) })
 	all.Wait()
 }
 
-// Forget deletes uploads that began a day ago and never finished, because their
-// server stopped.
+// Forget deletes uploads that never finished and got nothing for a day, because
+// their server stopped.
 func (s *Service) Forget(ctx context.Context) error {
 	_, err := s.DB.Exec(ctx, "DELETE FROM files WHERE created_at IS NULL AND started_at < now() - interval '1 day'")
 	return err

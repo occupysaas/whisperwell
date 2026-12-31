@@ -138,6 +138,9 @@ type Handler func(*Call) (any, error)
 // API answers the addresses below /api/ and /json/.
 type API struct {
 	Auth *auth.Service
+	// FileLimit is the largest upload, in bytes. Nil means the limit in this
+	// package. A pointer to 0 turns uploads off.
+	FileLimit *int64
 
 	operations []operation
 	handlers   map[string]Handler
@@ -199,7 +202,7 @@ func (a *API) serve(w http.ResponseWriter, r *http.Request) error {
 
 	o, values, methods := a.find(r.Method, segments, isJSON)
 	if o != nil {
-		return a.call(&Call{Request: r, Writer: w, path: values, operation: o}, isJSON)
+		return a.call(&Call{Request: r, Writer: w, path: values, operation: o, fileLimit: a.FileLimit}, isJSON)
 	}
 	if len(methods) == 0 {
 		return errNoAddress

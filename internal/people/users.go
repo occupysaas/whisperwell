@@ -41,6 +41,10 @@ var (
 
 // Users adds Zulip's operations for people.
 func (s *Service) Users(a *zulipapi.API) {
+	a.Handle("mute-user", s.mute)
+	a.Handle("unmute-user", s.mute)
+	a.Handle("update-settings", func(c *zulipapi.Call) (any, error) { return s.changeSettings(c, false) })
+	a.Handle("update-realm-user-settings-defaults", func(c *zulipapi.Call) (any, error) { return s.changeSettings(c, true) })
 	a.Handle("get-users", s.getUsers)
 	a.Handle("get-own-user", s.getOwnUser)
 	a.Handle("get-user", func(c *zulipapi.Call) (any, error) { return s.getUser(c, byID(c)) })

@@ -147,6 +147,18 @@ Not asked:
 
 - Everything but one direct message. M4 adds the rest. This case shows that the tool can save events.
 
+## Files
+
+| Case | State | From |
+|---|---|---|
+| Uploading a file, who can open it, and deleting it | differs on purpose in 3 places | `test_upload.py: FileUploadTest`, `test_attachments.py: AttachmentsTests` |
+| The owner hears when a file is uploaded and deleted | same | `test_attachments.py: AttachmentsTests` |
+
+Not asked:
+
+- Previews, and pictures that are hostile. The third part of M8 adds them. Until then a preview address is the same 404 as a missing file.
+- Headers, ranges and how much may be stored. The saved answers keep only a few headers, so Go tests check those.
+
 ## Flags
 
 | Case | State | From |
@@ -156,6 +168,13 @@ Not asked:
 | Filters for unread messages and stars, and lists that begin at the first unread message | same | `test_message_fetch.py: GetOldMessagesTest.test_use_first_unread_anchor_with_some_unread_messages`, `test_message_fetch.py: GetOldMessagesTest.test_use_first_unread_anchor_with_no_unread_messages` |
 | Messages from before someone joined, and who has read a message | same | `test_message_flags.py: MarkUnreadTest`, `test_read_receipts.py: TestReadReceipts` |
 | What the other programs of a person hear | differs on purpose in 2 places | `test_events.py: NormalActionsTest` |
+
+## Messages
+
+| Case | State | From |
+|---|---|---|
+| Formatting before sending, including silent mentions and code | same | `test_message_send.py: render_message_backend` |
+| Mentions in history, events and flag operations, including direct wildcards | same | `test_message_send.py: wildcard mentions`, `test_message_flags.py: mentions` |
 
 ## Events
 
@@ -169,6 +188,20 @@ Not asked:
 Not asked:
 
 - Everything but one direct message. M4 adds the rest. This case shows that the tool can save events.
+
+## Reactions
+
+| Case | State | From |
+|---|---|---|
+| Two names for one reaction, duplicate votes and removal | same | `test_reactions.py: DefaultEmojiReactionTests` |
+| Upload, list and turn off an emoji | same | `test_realm_emoji.py: RealmEmojiTest` |
+
+## Settings
+
+| Case | State | From |
+|---|---|---|
+| Settings, defaults, and changes for another person | same | `test_settings.py: ChangeSettingsTest`, `test_realm.py: RealmAPITest` |
+| Only the person muting hears about it | same | `test_muted_users.py: MutedUsersTests` |
 
 ## Topics
 
