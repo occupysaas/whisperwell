@@ -36,7 +36,7 @@ answers differently on purpose. Each roadmap item adds its own differences.
 | The last owner | Only counts owners | Counts those who can sign in: with a password while they are on, or through a provider that is set up | An owner who can't sign in can't help anybody |
 | An owner's email address, and bringing an owner back | An administrator can change it with the permission, and bring them back | Only an owner can | Whoever has the address can get into the account |
 | Changing the address of an administrator who has a permission from the server | Everyone with the permission can | Only someone with the same permissions, and the permission ends sessions, keys and password links from before. The password and the links to providers stay, and the command says so | They could get into the account, and use a permission that the server didn't give them |
-| `avatar_url` | A picture that is made for each person | `/avatar.png` for everyone, until U3 | Not built yet |
+| Pictures of people | Gravatar, or a pattern that is drawn for each person. Random addresses that work without signing in | The same without Gravatar. `client_gravatar` changes nothing: programs always get our address. The organization can't forbid pictures | Gravatar would learn who uses the server |
 | Email addresses with capitals | Kept as they were typed | Saved in small letters | One address belongs to one account |
 | "The password is too weak." | A guess of how hard it is to find, from 6 characters | Fewer than 12 or more than 128 characters | The rule of the rest of the server |
 | Deactivating someone and deleting their messages or profile at the same time | Does it | Refused, until M6 | Leaving it out silently would look as if it was done |

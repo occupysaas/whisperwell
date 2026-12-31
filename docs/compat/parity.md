@@ -18,13 +18,7 @@ Everywhere:
 - `headers.WWW-Authenticate`: Zulip has `"Session realm=\"zulip\""`, we have `"Session realm=\"whisperwell\""`. Zulip's name isn't our brand.
 - `body`: Zulip has `"a page"`, we have `{"code":"BAD_REQUEST","msg":"There is nothing at this address.","result":"error"}`. A program can always read the answer.
 - `headers.Content-Type`: Zulip has `"not JSON, although the body is"`, we have `"(missing)"`. JSON is sent as JSON.
-- `body.avatar_url`: Zulip has `"/user_avatars/(secret).png"`, we have `"/avatar.png"`. U3 brings pictures. Until then there is one for everyone.
-- `body.user.avatar_url`: Zulip has `"/user_avatars/(secret).png"`, we have `"/avatar.png"`. U3 brings pictures. Until then there is one for everyone.
-- `body.members[].avatar_url`: Zulip has `"/user_avatars/(secret).png"`, we have `"/avatar.png"`. U3 brings pictures. Until then there is one for everyone.
 - `body.max_message_id`: Zulip has `"a message"`, we have `"no message"`. Zulip writes to new people. M2 brings messages.
-- `body.message.avatar_url`: Zulip has `"/user_avatars/(secret).png"`, we have `"/avatar.png"`. U3 brings pictures. Until then there is one for everyone.
-- `body.messages[].avatar_url`: Zulip has `"/user_avatars/(secret).png"`, we have `"/avatar.png"`. U3 brings pictures. Until then there is one for everyone.
-- `body.events[].message.avatar_url`: Zulip has `"/user_avatars/(secret).png"`, we have `"/avatar.png"`. U3 brings pictures. Until then there is one for everyone.
 
 ## Access
 
@@ -193,7 +187,7 @@ Not asked:
 | Other names and roles, and accounts that end and come back | differs on purpose in 2 places | `test_events.py: NormalActionsTest`, `test_events.py: UserDisplayActionTest` |
 | Groups that begin, change and end, for programs that know groups that are turned off and for others | same | `test_events.py: NormalActionsTest` |
 | Who hears that there are other invitations | same | `test_events.py: NormalActionsTest` |
-| What a program gets about people, groups, permissions and limits when it registers | differs on purpose in 2 places | `test_event_system.py: FetchInitialStateDataTest` |
+| What a program gets about people, groups, permissions and limits when it registers | same | `test_event_system.py: FetchInitialStateDataTest` |
 
 Not asked:
 
