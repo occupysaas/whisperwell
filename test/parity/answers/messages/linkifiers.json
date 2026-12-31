@@ -1,0 +1,446 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "name": "Tea",
+        "subscribers": "[{{Ada}},{{Mei}}]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Tea",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/realm/filters as Mei",
+      "values": {
+        "example_input": "T-12",
+        "pattern": "T-(?P<n>\\d+)",
+        "reverse_template": "T-{n}",
+        "url_template": "https://example.com/{n}"
+      },
+      "status": 400,
+      "body": {
+        "code": "UNAUTHORIZED_PRINCIPAL",
+        "msg": "Must be an organization administrator",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/realm/filters as Ada",
+      "values": {
+        "pattern": "T-(?P<n>\\d+)",
+        "url_template": "https://example.com/{wrong}"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "errors": {
+          "__all__": [
+            "Group 'wrong' in URL template is not present in linkifier pattern."
+          ]
+        },
+        "msg": "Group 'wrong' in URL template is not present in linkifier pattern.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/realm/filters/999999999 as Ada",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Linkifier not found.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Mei",
+      "values": {
+        "event_types": "[\"realm_linkifiers\",\"realm_filters\",\"message\"]",
+        "fetch_event_types": "[]"
+      },
+      "status": 200,
+      "body": {
+        "idle_queue_timeout_secs": 600,
+        "last_event_id": "a place",
+        "msg": "",
+        "queue_id": "secret",
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "POST /api/v1/realm/filters as Ada",
+      "values": {
+        "example_input": "T-12",
+        "pattern": "T-(?P<n>\\d+)",
+        "reverse_template": "T-{n}",
+        "url_template": "https://example.com/{n}"
+      },
+      "status": 200,
+      "body": {
+        "id": "linkifier ticket",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "realm_linkifiers": [
+              {
+                "alternative_url_templates": [],
+                "example_input": "T-12",
+                "id": "linkifier ticket",
+                "pattern": "T-(?P<n>\\d+)",
+                "reverse_template": "T-{n}",
+                "url_template": "https://example.com/{n}"
+              }
+            ],
+            "type": "realm_linkifiers"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/realm/filters as Ada",
+      "values": {
+        "pattern": "T-12",
+        "url_template": "https://example.com/special"
+      },
+      "status": 200,
+      "body": {
+        "id": "linkifier special",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/realm/linkifiers as Ada",
+      "values": {
+        "ordered_linkifier_ids": "[{{ticket}}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "The ordered list must enumerate all existing linkifiers exactly once",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/realm/linkifiers as Ada",
+      "values": {
+        "ordered_linkifier_ids": "[{{ticket}},{{ticket}}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "The ordered list must not contain duplicated linkifiers",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/realm/linkifiers as Ada",
+      "values": {
+        "ordered_linkifier_ids": "[{{special}},{{ticket}}]"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/realm/linkifiers as Mei",
+      "status": 200,
+      "body": {
+        "linkifiers": [
+          {
+            "alternative_url_templates": [],
+            "example_input": null,
+            "id": "linkifier special",
+            "pattern": "T-12",
+            "reverse_template": null,
+            "url_template": "https://example.com/special"
+          },
+          {
+            "alternative_url_templates": [],
+            "example_input": "T-12",
+            "id": "linkifier ticket",
+            "pattern": "T-(?P<n>\\d+)",
+            "reverse_template": "T-{n}",
+            "url_template": "https://example.com/{n}"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Mei",
+      "values": {
+        "event_types": "[\"realm_linkifiers\",\"message\"]",
+        "fetch_event_types": "[\"realm_linkifiers\",\"realm_filters\"]"
+      },
+      "status": 200,
+      "body": {
+        "idle_queue_timeout_secs": 600,
+        "last_event_id": "a place",
+        "msg": "",
+        "queue_id": "secret",
+        "realm_filters": [],
+        "realm_linkifiers": [],
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages/render as Mei",
+      "values": {
+        "content": "T-12 and T-13"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "rendered": "<p><a href=\"https://example.com/special\">T-12</a> and <a href=\"https://example.com/13\">T-13</a></p>",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": "T-12 and T-13",
+        "to": "{{Tea}}",
+        "topic": "T-12 https://example.com",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "automatic_new_visibility_policy": 3,
+        "id": "message T-12 and T-13",
+        "message_link": "[#Tea > T-12 https://example.com @ 💬](site/#narrow/channel/(Tea)-Tea/topic/T-12.20https.3A.2F.2Fexample.2Ecom/near/(T-12 and T-13))",
+        "message_url": "site/#narrow/channel/(Tea)-Tea/topic/T-12.20https.3A.2F.2Fexample.2Ecom/near/(T-12 and T-13)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "realm_linkifiers": [
+              {
+                "alternative_url_templates": [],
+                "example_input": "T-12",
+                "id": "linkifier ticket",
+                "pattern": "T-(?P<n>\\d+)",
+                "reverse_template": "T-{n}",
+                "url_template": "https://example.com/{n}"
+              },
+              {
+                "alternative_url_templates": [],
+                "example_input": null,
+                "id": "linkifier special",
+                "pattern": "T-12",
+                "reverse_template": null,
+                "url_template": "https://example.com/special"
+              }
+            ],
+            "type": "realm_linkifiers"
+          },
+          {
+            "id": "a place",
+            "realm_linkifiers": [
+              {
+                "alternative_url_templates": [],
+                "example_input": null,
+                "id": "linkifier special",
+                "pattern": "T-12",
+                "reverse_template": null,
+                "url_template": "https://example.com/special"
+              },
+              {
+                "alternative_url_templates": [],
+                "example_input": "T-12",
+                "id": "linkifier ticket",
+                "pattern": "T-(?P<n>\\d+)",
+                "reverse_template": "T-{n}",
+                "url_template": "https://example.com/{n}"
+              }
+            ],
+            "type": "realm_linkifiers"
+          },
+          {
+            "flags": [],
+            "id": "a place",
+            "message": {
+              "avatar_url": "/user_avatars/(secret).png",
+              "client": "ZulipParity",
+              "content": "T-12 and T-13",
+              "content_type": "text/x-markdown",
+              "display_recipient": "Tea",
+              "id": "message T-12 and T-13",
+              "is_me_message": false,
+              "reactions": [],
+              "recipient_id": "conversation in Tea",
+              "sender_email": "user(Mei)@site-name",
+              "sender_full_name": "Mei Tanaka",
+              "sender_id": "person Mei",
+              "sender_realm_str": "realm",
+              "stream_id": "channel Tea",
+              "subject": "T-12 https://example.com",
+              "submessages": [],
+              "timestamp": "time",
+              "topic_links": [
+                {
+                  "text": "T-12",
+                  "url": "https://example.com/special"
+                },
+                {
+                  "text": "https://example.com",
+                  "url": "https://example.com"
+                }
+              ],
+              "type": "stream"
+            },
+            "type": "message"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/realm/filters/{ticket} as Ada",
+      "values": {
+        "pattern": "T-(?P<n>\\d+)",
+        "url_template": "https://example.com/new/{n}"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/realm/filters/{special} as Ada",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages/{T-12 and T-13} as Mei",
+      "status": 200,
+      "body": {
+        "message": {
+          "avatar_url": "/user_avatars/(secret).png",
+          "client": "ZulipParity",
+          "content": "<p><a href=\"https://example.com/special\">T-12</a> and <a href=\"https://example.com/13\">T-13</a></p>",
+          "content_type": "text/html",
+          "display_recipient": "Tea",
+          "flags": [],
+          "id": "message T-12 and T-13",
+          "is_me_message": false,
+          "reactions": [],
+          "recipient_id": "conversation in Tea",
+          "sender_email": "user(Mei)@site-name",
+          "sender_full_name": "Mei Tanaka",
+          "sender_id": "person Mei",
+          "sender_realm_str": "realm",
+          "stream_id": "channel Tea",
+          "subject": "T-12 https://example.com",
+          "submessages": [],
+          "timestamp": "time",
+          "topic_links": [
+            {
+              "text": "T-12",
+              "url": "https://example.com/special"
+            },
+            {
+              "text": "https://example.com",
+              "url": "https://example.com"
+            }
+          ],
+          "type": "stream"
+        },
+        "msg": "",
+        "raw_content": "T-12 and T-13",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages/{T-12 and T-13} as Mei",
+      "values": {
+        "apply_markdown": "false"
+      },
+      "status": 200,
+      "body": {
+        "message": {
+          "avatar_url": "/user_avatars/(secret).png",
+          "client": "ZulipParity",
+          "content": "T-12 and T-13",
+          "content_type": "text/x-markdown",
+          "display_recipient": "Tea",
+          "flags": [],
+          "id": "message T-12 and T-13",
+          "is_me_message": false,
+          "reactions": [],
+          "recipient_id": "conversation in Tea",
+          "sender_email": "user(Mei)@site-name",
+          "sender_full_name": "Mei Tanaka",
+          "sender_id": "person Mei",
+          "sender_realm_str": "realm",
+          "stream_id": "channel Tea",
+          "subject": "T-12 https://example.com",
+          "submessages": [],
+          "timestamp": "time",
+          "topic_links": [
+            {
+              "text": "T-12",
+              "url": "https://example.com/special"
+            },
+            {
+              "text": "https://example.com",
+              "url": "https://example.com"
+            }
+          ],
+          "type": "stream"
+        },
+        "msg": "",
+        "raw_content": "T-12 and T-13",
+        "result": "success"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/realm/filters/{ticket} as Ada",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    }
+  ]
+}

@@ -4065,6 +4065,7 @@ type ApiToken struct {
 	Id       string     `json:"id"`
 	LastUsed *time.Time `json:"lastUsed"`
 	Name     string     `json:"name"`
+	Program  bool       `json:"program"`
 }
 
 // ArchiveStreamResponse defines model for ArchiveStreamResponse.
@@ -7709,7 +7710,9 @@ type NavigationView struct {
 
 // NewApiToken defines model for NewApiToken.
 type NewApiToken struct {
-	Name string `json:"name"`
+	// Current Current password unless signed in through a provider in the last ten minutes.
+	Current *string `json:"current,omitempty"`
+	Name    string  `json:"name"`
 }
 
 // NonExistingChannelNameError defines model for NonExistingChannelNameError.
@@ -7815,7 +7818,8 @@ type PermissionValue1 struct {
 
 // Permissions defines model for Permissions.
 type Permissions struct {
-	Permissions []Permission `json:"permissions"`
+	Permissions      []Permission `json:"permissions"`
+	PresenceDisabled bool         `json:"presenceDisabled"`
 }
 
 // Person defines model for Person.
@@ -11737,6 +11741,16 @@ type LinkOidcJSONBody struct {
 	Provider *string `json:"provider,omitempty"`
 }
 
+// LogoutMainProviderFormdataBody defines body for LogoutMainProvider for application/x-www-form-urlencoded ContentType.
+type LogoutMainProviderFormdataBody struct {
+	LogoutToken *string `form:"logout_token,omitempty" json:"logout_token,omitempty"`
+}
+
+// LogoutProviderFormdataBody defines body for LogoutProvider for application/x-www-form-urlencoded ContentType.
+type LogoutProviderFormdataBody struct {
+	LogoutToken *string `form:"logout_token,omitempty" json:"logout_token,omitempty"`
+}
+
 // ListPeopleParams defines parameters for ListPeople.
 type ListPeopleParams struct {
 	Query      *string `form:"query,omitempty" json:"query,omitempty"`
@@ -11745,6 +11759,11 @@ type ListPeopleParams struct {
 
 	// Active Only active people, or only deactivated ones.
 	Active *bool `form:"active,omitempty" json:"active,omitempty"`
+}
+
+// ChangePresenceJSONBody defines body for ChangePresence for application/json ContentType.
+type ChangePresenceJSONBody struct {
+	Disabled bool `json:"disabled"`
 }
 
 // GetChannelFoldersFormdataRequestBody defines body for GetChannelFolders for application/x-www-form-urlencoded ContentType.
@@ -11951,6 +11970,12 @@ type UnlinkOidcJSONRequestBody UnlinkOidcJSONBody
 // LinkOidcJSONRequestBody defines body for LinkOidc for application/json ContentType.
 type LinkOidcJSONRequestBody LinkOidcJSONBody
 
+// LogoutMainProviderFormdataRequestBody defines body for LogoutMainProvider for application/x-www-form-urlencoded ContentType.
+type LogoutMainProviderFormdataRequestBody LogoutMainProviderFormdataBody
+
+// LogoutProviderFormdataRequestBody defines body for LogoutProvider for application/x-www-form-urlencoded ContentType.
+type LogoutProviderFormdataRequestBody LogoutProviderFormdataBody
+
 // ResetPasswordJSONRequestBody defines body for ResetPassword for application/json ContentType.
 type ResetPasswordJSONRequestBody = PasswordReset
 
@@ -11962,6 +11987,9 @@ type ForgottenPasswordJSONRequestBody = ForgottenPassword
 
 // ChangePermissionJSONRequestBody defines body for ChangePermission for application/json ContentType.
 type ChangePermissionJSONRequestBody = PermissionChange
+
+// ChangePresenceJSONRequestBody defines body for ChangePresence for application/json ContentType.
+type ChangePresenceJSONRequestBody ChangePresenceJSONBody
 
 // SignInJSONRequestBody defines body for SignIn for application/json ContentType.
 type SignInJSONRequestBody = SignInDetails

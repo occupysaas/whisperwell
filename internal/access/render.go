@@ -78,6 +78,10 @@ func Render(ctx context.Context, tx pgx.Tx, reader int64, text string) (markup.R
 	for _, n := range channels {
 		o.Channels[n] = o.Channels[strings.ToLower(n)]
 	}
+	o.Linkifiers, err = Linkifiers(ctx, tx)
+	if err != nil {
+		return markup.Result{}, err
+	}
 	return markup.Render(ctx, text, o)
 }
 
@@ -116,4 +120,13 @@ func newest(ctx context.Context, tx pgx.Tx, reader int64, links []markup.Channel
 		return nil
 	})
 	return err
+}
+
+// Linkifiers reads the rules once for a render or a page of topics.
+func Linkifiers(ctx context.Context, tx pgx.Tx) ([]markup.Linkifier, error) {
+	rows, err := tx.Query(ctx, "SELECT pattern,url_template FROM linkifiers ORDER BY position")
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, pgx.RowToStructByPos[markup.Linkifier])
 }

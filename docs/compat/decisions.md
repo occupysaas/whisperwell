@@ -15,12 +15,19 @@ answers differently on purpose. Each roadmap item adds its own differences.
 | `zulip_feature_level` | Promises every feature up to that level | 517, although we leave some out | Programs choose what to send by this number, and Zulip's phone app refuses servers below 277 |
 | `whisperwell_version` in the server settings | Doesn't exist | The server's real version | So that a program can tell |
 | `realm_name`, `realm_icon`, `realm_description` | The organization's | Always the same, until W4. The icon comes from our server, not from gravatar.com | There is nowhere to set them yet, and another company shouldn't learn who uses the server |
-| Making a new API key at `/json/` | A session is enough | `NOT_SUPPORTED`; it needs the current key, at `/api/v1/` | Someone who gets hold of a session must not get a key that outlives it. **Not complete yet:** `POST /whisperwell/1/tokens`, from before this API, still makes a key for a session. U2 replaces it |
+| Fetching a key | Returns the account’s key | Each sign-in makes a separate 32-character key. At `/json/` the session chooses the account and the password is still required. Wrong passwords, inactive accounts and unknown addresses get the same refusal | A lost device can be signed out alone. A refusal must not reveal who has an account |
+| Replacing a key | Changes the account’s key | Only the caller’s key changes, at `/api/v1/` | A session alone cannot get a lasting key |
+| Provider sign-in on a phone | Returns the account’s key | The provider ID is in the path so the app can replace the query. We ask the provider to sign in again and return a separate key to the app without a browser session | Someone else can send a link that starts sign-in |
+| Provider logout | No back-channel logout | A signed note ends earlier sessions and phone keys for that issuer and sign-in or subject, including replacement keys. Password sign-ins and script keys stay | Signing out of a provider does not deactivate the account |
+| Account recovery | One shared API key | A password reset by link or an administrator removing provider links ends all sessions and keys. Changing the password with the current one leaves keys alone | Someone recovering an account may have lost control of a key too |
+| Provider groups | No fixed key lifetime | A provider key ends seven days after sign-in if groups or administrator rights come from a provider, even if that setting starts later. Removing it or replacing the key never extends the week | Limit how long old group information can grant access |
+| Desktop sign-in | Can use an external browser | Sign in within the desktop app. We refuse `desktop_flow_otp` | We support the phone handoff only |
+| Key lifetime | No time limit | Program keys end after 90 days idle. We allow up to one extra minute because we save use once a minute. The least recently used makes room at 50. Keys made by hand have no such limits and need a password or a provider sign-in within ten minutes | Forgotten devices lose access. Infrequent scripts keep working |
 | `/json/` without a session | Some operations work for visitors | 401 | We have no public channels for visitors |
 | A request from another site to `/json/` | Needs a CSRF token | Refused by what the browser says about its origin, with the code `CSRF_FAILED` | The same protection as the rest of the server, without a token |
 | `method` in a form, instead of the real method | Works | Ignored, and named in `ignored_parameters_unsupported` | A second way to say the same, which hides what a request does |
 | The size of a request | 25 MB, and files of 100 MB unless it's set otherwise | 1 MB, or the configured file size (100 MiB unless `WHISPERWELL_MAX_FILE_MIB` says otherwise; 0 turns uploads off) | The limit of the rest of the server. A file is read as a stream |
-| Rate limits | For each person | Only for wrong keys so far | Not built yet |
+| Rate limits | For each person | For wrong keys and password attempts | General API limits are still pending |
 | The key of someone who is deactivated | "Account is deactivated" | "Invalid API key" | Deactivating someone deletes their keys, so the server no longer knows whose it was |
 | `WWW-Authenticate` | `realm="zulip"` | `realm="whisperwell"` | Zulip's name isn't our brand |
 | A wrong method | JSON that is sent as HTML, or nothing | JSON, sent as JSON | A program can always read the answer |
@@ -133,20 +140,44 @@ The formatter gives the HTML of Zulip's own
 - A message with more than 32 levels of quotes or lists, or with thousands of cells or
   emoji, is refused.
 
+### Linkifiers
+
+- Go's regexp package rejects a few RE2 constructs, including `\C`. We reject
+  those patterns, duplicate group names and patterns that can match empty text.
+  The error text can differ. We limit work across searches, including repeated
+  searches of the same suffix. There are at most 32 rules, 512 bytes per
+  pattern, 16 captures and 2,000 matches per render.
+- Templates expand scalar captures. We require a safe address both when checking
+  the template and after expansion, including in topics. For example, a rule
+  that expands to a scheme-relative address leaves the text alone. Examples,
+  reverse templates and each address have a 2,048 byte limit. A rule can have
+  up to 16 alternative templates. Edits validate the resulting rule including
+  optional fields kept from the previous version.
+- Message bodies keep the HTML from when they were sent. Topic links use the
+  current order on each read. Like the pinned server, we return an empty
+  `realm_filters` at registration and send changes only as `realm_linkifiers`.
+
 ## Personal settings
 
 The server applies `email_address_visibility` (initially administrators only),
-`default_language`, `timezone`, `translate_emoticons`,
+`default_language`, `timezone`, `presence_enabled`, `translate_emoticons`,
 `automatically_follow_topics_where_mentioned`, `automatically_follow_topics_policy` and
 `automatically_unmute_topics_in_muted_streams_policy`. Sending counts as participation.
 All other settings round-trip through state and events. Their effects belong to these items.
 
 | Settings | Where they take effect |
 |---|---|
-| `presence_enabled` | U3 presence |
 | `resolved_topic_notice_auto_read_policy` | M6 topic resolution |
 | `enable_drafts_synchronization` | M10 drafts |
 | `allow_private_data_export` | D1 export |
 | Desktop, stream, followed topic, wildcard mention, sound, email and push notification preferences, including batching and icon counts | N1 notifications and P1 phone support |
 | Typing, read receipts, emoji, layout, navigation, appearance, time format, compose and sidebar choices | W1–W4 clients. Typing and read receipts still need server support |
 | `hide_ai_features` | No AI features are planned here |
+
+## Presence
+
+- Switching presence off deletes the stored times for that person or for the whole organization. Zulip keeps them. Switching it back on starts with the next report. Deactivation also clears the times.
+- Administrators use the Permissions page and `PUT /whisperwell/1/presence`. Zulip's general operation for changing the organization isn't part of this API.
+- Guests see their own presence and that of people with whom they share a current channel or a direct conversation. Zulip makes this restriction optional. A person outside that set looks like an unknown user.
+- The server accepts `new_user_input` without keeping an activity history. The only times it needs are the last connection and the last activity.
+- A queued event reads the current presence when delivered, like other events here. This lets the server check visibility again and omit someone who switched off.

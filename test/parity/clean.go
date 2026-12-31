@@ -94,6 +94,8 @@ var identifiers = map[string]string{
 	"max_id":                 "message",
 	"anchor":                 "message",
 
+	"linkifiers[].id":          "linkifier",
+	"realm_linkifiers[].id":    "linkifier",
 	"user_groups[].id":         "group",
 	"group_id":                 "group",
 	"creator_id":               "person",
@@ -173,13 +175,14 @@ var identifiers = map[string]string{
 
 // created says what the id at the top of an answer is.
 var created = map[string]string{
+	"POST /api/v1/realm/filters":   "linkifier",
 	"POST /api/v1/messages":        "message",
 	"POST /api/v1/channels/create": "channel",
 }
 
 // counters only say what comes before what. Zulip counts within a queue, and we within
 // the whole log.
-var counters = []string{"last_event_id", "events[].id"}
+var counters = []string{"last_event_id", "events[].id", "presence_last_update_id"}
 
 // when says what is true of a time.
 type when int
@@ -193,6 +196,7 @@ const (
 
 // times are the values that are times in seconds.
 var times = map[string]when{
+	"active_timestamp": recent, "idle_timestamp": during,
 	"timestamp":         during,
 	"server_timestamp":  during,
 	"server_generation": before,
@@ -335,7 +339,13 @@ func (c cleaner) value(at string, value any) (any, error) {
 			if err != nil {
 				return nil, err
 			}
-			if at == "subscribed" || at == "already_subscribed" {
+			if (at == "presences" || at == "events[].presences") && strings.Contains(name, "@") {
+				address, err := c.text("email", name)
+				if err != nil {
+					return nil, err
+				}
+				name = address.(string)
+			} else if at == "presences" || at == "events[].presences" || at == "subscribed" || at == "already_subscribed" {
 				// The keys are people.
 				who, ok := c.names.byID["person "+name]
 				if !ok {
@@ -501,7 +511,7 @@ func hideFiles(value string) string {
 func (c cleaner) text(at, value string) (any, error) {
 	if form, ok := rule(secrets, at); ok {
 		if !form.MatchString(value) {
-			return nil, fmt.Errorf("%s: %q has the wrong form", at, value)
+			return nil, fmt.Errorf("%s has the wrong form", at)
 		}
 		return "secret", nil
 	}

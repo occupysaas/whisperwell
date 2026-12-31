@@ -3,14 +3,14 @@
 Written by `api/extract.mjs`. Don't edit it: `api/built.txt` says what is built.
 
 Whisperwell follows the API of the Zulip version in [upstream.md](../upstream.md).
-79 of the 115 operations planned for 0.1.0 work. The others, and those left out,
+89 of the 115 operations planned for 0.1.0 work. The others, and those left out,
 answer 404 with the code `NOT_SUPPORTED`.
 
 ## Planned for 0.1.0
 
 | Operation | Works | Item | Address |
 |---|---|---|---|
-| `POST /fetch_api_key` | not yet | U2 | `/api/v1` without signing in, `/json` for a session with the password again |
+| `POST /fetch_api_key` | yes | U2 | `/api/v1` without signing in, `/json` for a session with the password again |
 | `GET /events` | yes | M4 | `/api/v1` and `/json` |
 | `DELETE /events` | yes | M4 | `/api/v1` and `/json` |
 | `GET /get_stream_id` | yes | M1 | `/api/v1` and `/json` |
@@ -42,14 +42,14 @@ answer 404 with the code `NOT_SUPPORTED`.
 | `POST /users/{user_id}/reactivate` | yes | U1 | `/api/v1` and `/json` |
 | `POST /users/{user_id}/status` | not yet | U3 | `/api/v1` and `/json` |
 | `GET /users/{user_id}/status` | not yet | U3 | `/api/v1` and `/json` |
-| `GET /users/{user_id_or_email}/presence` | not yet | U3 | `/api/v1` and `/json` |
+| `GET /users/{user_id_or_email}/presence` | yes | U3 | `/api/v1` and `/json` |
 | `GET /users/me` | yes | U1 | `/api/v1` and `/json` |
 | `DELETE /users/me` | yes | U1 | `/api/v1` and `/json` |
-| `POST /users/me/api_key/regenerate` | not yet | U2 | `/api/v1` with an API key |
+| `POST /users/me/api_key/regenerate` | yes | U2 | `/api/v1` with an API key |
 | `GET /users/me/alert_words` | not yet | N1 | `/api/v1` and `/json` |
 | `POST /users/me/alert_words` | not yet | N1 | `/api/v1` and `/json` |
 | `DELETE /users/me/alert_words` | not yet | N1 | `/api/v1` and `/json` |
-| `POST /users/me/presence` | not yet | U3 | `/api/v1` and `/json` |
+| `POST /users/me/presence` | yes | U3 | `/api/v1` and `/json` |
 | `PATCH /users/me/profile_data` | not yet | U3 | `/api/v1` and `/json` |
 | `DELETE /users/me/profile_data` | not yet | U3 | `/api/v1` and `/json` |
 | `POST /users/me/status` | not yet | U3 | `/api/v1` and `/json` |
@@ -66,7 +66,7 @@ answer 404 with the code `NOT_SUPPORTED`.
 | `POST /realm/emoji/{emoji_name}` | yes | M8 | `/api/v1` and `/json` |
 | `DELETE /realm/emoji/{emoji_name}` | yes | M8 | `/api/v1` and `/json` |
 | `GET /realm/emoji` | yes | M8 | `/api/v1` and `/json` |
-| `GET /realm/presence` | not yet | U3 | `/api/v1` and `/json` |
+| `GET /realm/presence` | yes | U3 | `/api/v1` and `/json` |
 | `GET /realm/profile_fields` | not yet | U3 | `/api/v1` and `/json` |
 | `PATCH /realm/profile_fields` | not yet | U3 | `/api/v1` and `/json` |
 | `POST /realm/profile_fields` | not yet | U3 | `/api/v1` and `/json` |
@@ -83,11 +83,11 @@ answer 404 with the code `NOT_SUPPORTED`.
 | `GET /users/{user_id}` | yes | U1 | `/api/v1` and `/json` |
 | `PATCH /users/{user_id}` | yes | U1 | `/api/v1` and `/json` |
 | `DELETE /users/{user_id}` | yes | U1 | `/api/v1` and `/json` |
-| `GET /realm/linkifiers` | not yet | M3 | `/api/v1` and `/json` |
-| `PATCH /realm/linkifiers` | not yet | M3 | `/api/v1` and `/json` |
-| `POST /realm/filters` | not yet | M3 | `/api/v1` and `/json` |
-| `DELETE /realm/filters/{filter_id}` | not yet | M3 | `/api/v1` and `/json` |
-| `PATCH /realm/filters/{filter_id}` | not yet | M3 | `/api/v1` and `/json` |
+| `GET /realm/linkifiers` | yes | M3 | `/api/v1` and `/json` |
+| `PATCH /realm/linkifiers` | yes | M3 | `/api/v1` and `/json` |
+| `POST /realm/filters` | yes | M3 | `/api/v1` and `/json` |
+| `DELETE /realm/filters/{filter_id}` | yes | M3 | `/api/v1` and `/json` |
+| `PATCH /realm/filters/{filter_id}` | yes | M3 | `/api/v1` and `/json` |
 | `DELETE /export/realm/{export_id}` | not yet | D1 | `/api/v1` and `/json` |
 | `GET /export/realm` | not yet | D1 | `/api/v1` and `/json` |
 | `POST /export/realm` | not yet | D1 | `/api/v1` and `/json` |

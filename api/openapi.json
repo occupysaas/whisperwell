@@ -10852,6 +10852,90 @@
         "x-source": "Whisperwell's own operation, from Gidora"
       }
     },
+    "/whisperwell/1/oidc/logout": {
+      "post": {
+        "operationId": "logoutMainProvider",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "logout_token"
+                ],
+                "properties": {
+                  "logout_token": {
+                    "type": "string",
+                    "writeOnly": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Logout accepted, including repeated notes and unknown sign-ins"
+          },
+          "400": {
+            "description": "Invalid logout token"
+          },
+          "429": {
+            "description": "Too many attempts"
+          }
+        },
+        "x-source": "OpenID Connect Back-Channel Logout 1.0"
+      }
+    },
+    "/whisperwell/1/oidc/logout/{provider}": {
+      "post": {
+        "operationId": "logoutProvider",
+        "security": [],
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "logout_token"
+                ],
+                "properties": {
+                  "logout_token": {
+                    "type": "string",
+                    "writeOnly": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Logout accepted, including repeated notes and unknown sign-ins"
+          },
+          "400": {
+            "description": "Invalid logout token"
+          },
+          "429": {
+            "description": "Too many attempts"
+          }
+        },
+        "x-source": "OpenID Connect Back-Channel Logout 1.0"
+      }
+    },
     "/whisperwell/1/password": {
       "put": {
         "operationId": "changePassword",
@@ -11334,6 +11418,65 @@
         "x-source": "Whisperwell's own operation"
       }
     },
+    "/whisperwell/1/presence": {
+      "put": {
+        "operationId": "changePresence",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "disabled"
+                ],
+                "properties": {
+                  "disabled": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-source": "Whisperwell's own operation"
+      }
+    },
     "/whisperwell/1/session": {
       "get": {
         "operationId": "getSession",
@@ -11616,9 +11759,48 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         },
         "x-source": "Whisperwell's own operation, from Gidora"
+      },
+      "delete": {
+        "operationId": "endOtherAccess",
+        "responses": {
+          "204": {
+            "description": "Ended all API tokens and all sessions except this one"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-source": "Whisperwell"
       }
     },
     "/whisperwell/1/tokens/{tokenId}": {
@@ -11811,7 +11993,8 @@
           "id",
           "name",
           "created",
-          "lastUsed"
+          "lastUsed",
+          "program"
         ],
         "properties": {
           "id": {
@@ -11828,6 +12011,9 @@
             "type": "string",
             "format": "date-time",
             "nullable": true
+          },
+          "program": {
+            "type": "boolean"
           }
         }
       },
@@ -19351,6 +19537,10 @@
         "properties": {
           "name": {
             "type": "string"
+          },
+          "current": {
+            "type": "string",
+            "description": "Current password unless signed in through a provider in the last ten minutes."
           }
         }
       },
@@ -19583,7 +19773,8 @@
       "Permissions": {
         "type": "object",
         "required": [
-          "permissions"
+          "permissions",
+          "presenceDisabled"
         ],
         "properties": {
           "permissions": {
@@ -19591,6 +19782,9 @@
             "items": {
               "$ref": "#/components/schemas/Permission"
             }
+          },
+          "presenceDisabled": {
+            "type": "boolean"
           }
         }
       },

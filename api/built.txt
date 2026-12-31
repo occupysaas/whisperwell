@@ -1,5 +1,8 @@
 # Zulip's operations that work, one ID on each line. Each roadmap item adds its own.
+# U2 provider logout is a Whisperwell operation only. See whisperwell.json.
+# Includes phone sign-in URLs for OpenID Connect providers.
 add-default-stream
+add-linkifier
 add-reaction
 archive-stream
 create-channel
@@ -13,6 +16,7 @@ deactivate-user
 deactivate-user-group
 delete-message
 delete-queue
+fetch-api-key
 get-attachments
 get-channel-folders
 get-custom-emoji
@@ -20,10 +24,12 @@ get-events
 get-file-temporary-url
 get-invites
 get-is-user-group-member
+get-linkifiers
 get-message
 get-message-history
 get-messages
 get-own-user
+get-presence
 get-read-receipts
 get-server-settings
 get-stream-by-id
@@ -39,6 +45,7 @@ get-user-channels
 get-user-group-members
 get-user-group-subgroups
 get-user-groups
+get-user-presence
 get-users
 mark-all-as-read
 mark-stream-as-read
@@ -47,11 +54,14 @@ mute-topic
 mute-user
 patch-channel-folders
 reactivate-user
+regenerate-api-key
 register-queue
 remove-attachment
-render-message
 remove-default-stream
+remove-linkifier
 remove-reaction
+render-message
+reorder-linkifiers
 resend-email-invite
 revoke-email-invite
 revoke-invite-link
@@ -61,9 +71,11 @@ subscribe
 unmute-user
 unsubscribe
 update-channel-folder
+update-linkifier
 update-message
 update-message-flags
 update-message-flags-for-narrow
+update-presence
 update-realm
 update-realm-user-settings-defaults
 update-settings

@@ -28,7 +28,7 @@ func Built(name string) ([]string, error) {
 // leftOut says what each area doesn't ask, and why.
 var leftOut = map[string][]string{
 	"access": {
-		"Rate limits. Ours only count wrong keys so far, and the real Zulip in the tests has none.",
+		"Rate limits. The real Zulip in the tests has none.",
 		"Incoming webhooks and their keys. B1 adds them.",
 	},
 	"events": {"Everything but one direct message. M4 adds the rest. This case shows that the tool can save events."},

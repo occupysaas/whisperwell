@@ -148,6 +148,7 @@ func New(c Config) (http.Handler, error) {
 // the same ones.
 func registerZulip(a *zulipapi.API, everyone *people.Service, places *channels.Service, posts *messages.Service, stored *files.Service, live *events.Service, version string) {
 	a.ServerSettings(version)
+	a.Keys()
 	everyone.Users(a)
 	everyone.Groups(a)
 	everyone.Invitations(a)
@@ -159,6 +160,7 @@ func registerZulip(a *zulipapi.API, everyone *people.Service, places *channels.S
 	stored.Handlers(a)
 	stored.Live(live)
 	organization(a, everyone, live, stored)
+	linkifiers(a, everyone, live)
 	live.Events(a)
 }
 

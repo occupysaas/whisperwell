@@ -1,0 +1,104 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/register as Ada",
+      "values": {
+        "event_types": "[\"presence\",\"message\"]",
+        "fetch_event_types": "[]"
+      },
+      "status": 200,
+      "body": {
+        "idle_queue_timeout_secs": 600,
+        "last_event_id": "a place",
+        "msg": "",
+        "queue_id": "secret",
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Mei",
+      "values": {
+        "client_capabilities": "{\"notification_settings_null\":true,\"simplified_presence_events\":true}",
+        "event_types": "[\"presence\",\"message\"]",
+        "fetch_event_types": "[]"
+      },
+      "status": 200,
+      "body": {
+        "idle_queue_timeout_secs": 600,
+        "last_event_id": "a place",
+        "msg": "",
+        "queue_id": "secret",
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/presence as Mei",
+      "values": {
+        "ping_only": "true",
+        "status": "active"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Ada",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "email": "user(Mei)@site-name",
+            "id": "a place",
+            "presence": {
+              "website": {
+                "client": "website",
+                "pushable": false,
+                "status": "active",
+                "timestamp": "time"
+              }
+            },
+            "server_timestamp": "time with a fraction",
+            "type": "presence",
+            "user_id": "person Mei"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "presences": {
+              "person Mei": {
+                "active_timestamp": "time",
+                "idle_timestamp": "time"
+              }
+            },
+            "type": "presence"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    }
+  ]
+}

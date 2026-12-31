@@ -281,6 +281,9 @@ func (c *Call) Read(into any) error {
 			return err
 		}
 		if len(f.Enum) > 0 && !slices.ContainsFunc(f.Enum, func(allowed json.RawMessage) bool { return bytes.Equal(allowed, bytes.TrimSpace(value)) }) {
+			if c.operation.ID == "update-presence" && name == "status" {
+				return Fail("Invalid status: " + text)
+			}
 			if slices.Contains(f.Types, "integer") {
 				return Fail("Invalid " + name + ": Value error, Not in the list of possible values")
 			}

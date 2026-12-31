@@ -30,6 +30,13 @@ Everywhere:
 
 | Case | State | From |
 |---|---|---|
+| Which sign-in methods a phone sees | same | `test_auth_backends.py: FetchAuthBackends` |
+| Which sign-in methods a phone sees with passwords off | same | `test_auth_backends.py: FetchAuthBackends` |
+| Sign in with a password and use the key | same | `test_auth_backends.py: FetchAPIKeyTest` |
+| A program tries to sign in where passwords are off | same | `test_auth_backends.py: FetchAPIKeyTest` |
+| What happens to a program's key when an administrator deactivates the account | differs on purpose in 1 place | `test_users.py: ActivateTest`, `test_auth_backends.py: FetchAPIKeyTest` |
+| A program tries the right and wrong passwords after the account ends | differs on purpose in 2 places | `test_users.py: ActivateTest`, `test_auth_backends.py: FetchAPIKeyTest` |
+| Only the replacement works | same | `test_auth_backends.py: FetchAPIKeyTest`, `test_decorators.py: TestValidateApiKey` |
 | What the server says about itself, with and without a key | differs on purpose in 4 places | `test_auth_backends.py: FetchAuthBackends` |
 | Requests without a key, and with one that doesn't work | differs on purpose in 1 place | `test_decorators.py: TestValidateApiKey`, `test_decorators.py: RestAPITest` |
 | A session doesn't work for programs, and a key doesn't work for pages | same | `test_decorators.py: RestAPITest` |
@@ -38,7 +45,7 @@ Everywhere:
 
 Not asked:
 
-- Rate limits. Ours only count wrong keys so far, and the real Zulip in the tests has none.
+- Rate limits. The real Zulip in the tests has none.
 - Incoming webhooks and their keys. B1 adds them.
 
 ## Events
@@ -168,6 +175,7 @@ Not asked:
 
 | Case | State | From |
 |---|---|---|
+| Linkifier order, state, events, saved bodies and current topic links | differs on purpose in 1 place | `test_realm_linkifiers.py: linkifiers` |
 | Formatting before sending, including silent mentions and code | same | `test_message_send.py: render_message_backend` |
 | Mentions in history, events and flag operations, including direct wildcards | same | `test_message_send.py: wildcard mentions`, `test_message_flags.py: mentions` |
 | Edit with the same topic, stale content and history for another reader | differs on purpose in 1 place | `test_message_edit.py` |
@@ -185,6 +193,13 @@ Not asked:
 Not asked:
 
 - Everything but one direct message. M4 adds the rest. This case shows that the tool can save events.
+
+## Presence
+
+| Case | State | From |
+|---|---|---|
+| Reports, history, one person and the whole organization | same | `test_presence.py: UserPresenceTests`, `test_presence.py: SingleUserPresenceTests`, `test_presence.py: GetRealmStatusesTest` |
+| Coming online in both event formats | same | `test_presence.py: UserPresenceTests` |
 
 ## Reactions
 

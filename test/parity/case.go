@@ -25,8 +25,9 @@ import (
 
 // Case is something that both servers must do in the same way.
 type Case struct {
-	Area string
-	Name string
+	PasswordsOff bool
+	Area         string
+	Name         string
 	// Shows says what the case is about, for the page.
 	Shows string
 	// From names the tests of Zulip that it was made from.
@@ -42,7 +43,7 @@ func (c Case) ID() string { return c.Area + "/" + strings.ReplaceAll(c.Name, " "
 // Server is Zulip or Whisperwell.
 type Server interface {
 	// Start returns a new organization with the people in People.
-	Start(ctx context.Context) (*Organization, error)
+	Start(ctx context.Context, passwordsOff bool) (*Organization, error)
 	// Built says whether the operation works, by its ID in the contract.
 	Built(operation string) bool
 }
@@ -132,7 +133,7 @@ type Result struct {
 func Do(ctx context.Context, server Server, c Case) (result Result, err error) {
 	ctx, cancel := context.WithTimeout(ctx, 2*time.Minute)
 	defer cancel()
-	org, err := server.Start(ctx)
+	org, err := server.Start(ctx, c.PasswordsOff)
 	if err != nil {
 		return Result{}, err
 	}
@@ -340,6 +341,9 @@ func (r *Run) send(q Request) (Step, Answer) {
 	}
 	values := url.Values{}
 	for name, value := range q.Values {
+		if name == "password" && value == "{password}" {
+			value = Password
+		}
 		values.Set(name, r.fillJSON(value))
 	}
 	address := r.org.URL + r.fill(q.Path)
@@ -395,7 +399,7 @@ func (r *Run) send(q Request) (Step, Answer) {
 		decoder := json.NewDecoder(strings.NewReader(string(data)))
 		decoder.UseNumber()
 		if err := decoder.Decode(&step.Body); err != nil {
-			r.fail("%s: %w in %s", step.Request, err, data)
+			r.fail("%s: %w", step.Request, err)
 		}
 	default:
 		step.Body = "a page"

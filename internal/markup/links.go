@@ -7,7 +7,7 @@ package markup
 
 import (
 	"html"
-	"net/url"
+
 	"regexp"
 	"strconv"
 	"strings"
@@ -282,70 +282,4 @@ func (p *parser) channel(n *node, name string) {
 type match struct {
 	size int
 	href string
-}
-
-var variable = regexp.MustCompile(`\{([A-Za-z_]\w*)\}`)
-
-func templateOK(re *regexp.Regexp, s string) bool {
-	for _, v := range variable.FindAllStringSubmatch(s, -1) {
-		if re.SubexpIndex(v[1]) < 0 {
-			return false
-		}
-	}
-	return !strings.ContainsAny(variable.ReplaceAllString(s, ""), "{}")
-}
-
-// Resolve overlaps in the order supplied. Captures cannot change URL syntax.
-func (p *parser) matches(s string) map[int]match {
-	if len(p.rules) == 0 {
-		return nil
-	}
-	out := map[int]match{}
-	occupied := make([]bool, len(s))
-	for i, r := range p.rules {
-		p.work += len(s) * len(r.String())
-		p.check(0)
-	next:
-		for _, loc := range r.FindAllStringSubmatchIndex(s, 2001) {
-			p.matchCount++
-			if p.matchCount > 2000 {
-				panic(ErrLimit)
-			}
-			start, end := loc[0], loc[1]
-			if strings.ContainsAny(s[start:end], "\x02\x03") {
-				continue // a finished piece isn't text
-			}
-			if end == start {
-				panic(ErrInvalid)
-			}
-			for _, used := range occupied[start:end] {
-				if used {
-					continue next
-				}
-			}
-			tmpl := p.Linkifiers[i].Template
-			var b strings.Builder
-			prev := 0
-			for _, idx := range variable.FindAllStringSubmatchIndex(tmpl, -1) {
-				b.WriteString(tmpl[prev:idx[0]])
-				j := 2 * r.SubexpIndex(tmpl[idx[2]:idx[3]])
-				if loc[j] >= 0 {
-					b.WriteString(strings.ReplaceAll(url.QueryEscape(s[loc[j]:loc[j+1]]), "+", "%20"))
-				}
-				if b.Len() > 2048 {
-					continue next
-				}
-				prev = idx[1]
-			}
-			b.WriteString(tmpl[prev:])
-			if !safe(b.String()) {
-				continue
-			}
-			for j := start; j < end; j++ {
-				occupied[j] = true
-			}
-			out[start] = match{end - start, b.String()}
-		}
-	}
-	return out
 }

@@ -226,7 +226,11 @@ func (p *parser) patterns(n *node, s string, d int, link bool, start int) {
 		}
 		var candidates map[int]match
 		if pass == 7 && !link {
-			candidates = p.matches(s)
+			var err error
+			candidates, err = p.matches(s)
+			if err != nil {
+				panic(err)
+			}
 			if len(candidates) == 0 {
 				continue
 			}

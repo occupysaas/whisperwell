@@ -42,7 +42,6 @@ var absent = map[string]object{
 	"realm_embedded_bots":         {"realm_embedded_bots": []any{}},
 	"realm_filters":               {"realm_filters": []any{}},
 	"realm_incoming_webhook_bots": {"realm_incoming_webhook_bots": []any{}},
-	"realm_linkifiers":            {"realm_linkifiers": []any{}},
 	"realm_playgrounds":           {"realm_playgrounds": []any{}},
 	"reminders":                   {"reminders": []any{}},
 	"saved_snippets":              {"saved_snippets": []any{}},
@@ -100,11 +99,6 @@ func organization(a *zulipapi.API, everyone *people.Service, live *events.Servic
 			return nil
 		})
 	}
-	live.State("presence", func(_ context.Context, _ pgx.Tx, _ *zulipapi.Call, _ events.Wishes, state map[string]any) error {
-		state["presences"], state["presence_last_update_id"] = object{}, -1 // U3
-		state["server_timestamp"] = float64(time.Now().UnixMilli()) / 1000
-		return nil
-	})
 	live.Kind("realm", func(ctx context.Context, tx pgx.Tx, _ *events.Reader, c events.Change) ([]map[string]any, error) {
 		var value any
 		switch c.Property {
@@ -120,6 +114,10 @@ func organization(a *zulipapi.API, everyone *people.Service, live *events.Servic
 				return nil, err
 			}
 			value = methods
+		case "presence_disabled":
+			var off bool
+			err := tx.QueryRow(ctx, "SELECT disabled FROM presence_settings").Scan(&off)
+			return []map[string]any{{"op": "update", "property": c.Property, "value": off}}, err
 		case "invite_required":
 			needed, err := inviteRequired(ctx, tx)
 			return []map[string]any{{"op": "update", "property": c.Property, "value": needed}}, err
@@ -192,6 +190,13 @@ func realm(ctx context.Context, tx pgx.Tx, accounts *auth.Service, c *zulipapi.C
 	}
 	state["realm_can_create_web_public_channel_group"], state["realm_create_web_public_stream_policy"] = nobody, 6 // nobody
 	state["realm_can_access_all_users_group"] = all
+	var off bool
+	if err := tx.QueryRow(ctx, "SELECT disabled FROM presence_settings").Scan(&off); err != nil {
+		return err
+	}
+	state["realm_presence_disabled"] = off
+	state["server_presence_ping_interval_seconds"] = people.PresenceInterval
+	state["server_presence_offline_threshold_seconds"] = people.PresenceOffline
 
 	methods, passwords, err := signIn(ctx, tx, accounts)
 	if err != nil {

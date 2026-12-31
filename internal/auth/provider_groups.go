@@ -199,9 +199,25 @@ func (o *openID) mapGroups(ctx context.Context, tx pgx.Tx, u User, in api.SignIn
 		}
 	}
 	// Sessions that began before must not outlast the ones that begin now.
-	_, err := tx.Exec(ctx, `UPDATE sessions SET expires_at = least(expires_at, $1) WHERE issuer IS NOT NULL
-		AND (EXISTS (SELECT FROM provider_groups) OR EXISTS (SELECT FROM sign_in_settings WHERE administrator_groups <> '{}'))`,
+	var limited bool
+	err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT FROM provider_groups) OR administrator_groups <> '{}'
+		FROM sign_in_settings`).Scan(&limited)
+	if err != nil || !limited {
+		return err
+	}
+	_, err = tx.Exec(ctx, `UPDATE sessions SET expires_at = least(expires_at, $1) WHERE issuer IS NOT NULL`,
 		time.Now().Add(groupSessionLife))
+	if err != nil {
+		return err
+	}
+	// Wake live requests so they pick up the earlier end, even on another server.
+	_, err = tx.Exec(ctx, `WITH shortened AS (
+		UPDATE api_tokens SET group_limited = true
+		WHERE provider_signed_in_at IS NOT NULL AND NOT group_limited RETURNING user_id
+	), saved AS (
+		INSERT INTO events (kind, people) SELECT 'access', array_agg(DISTINCT user_id)
+		FROM shortened HAVING count(*) > 0 RETURNING 1
+	) SELECT pg_notify('whisperwell_saved', '') FROM saved`)
 	return err
 }
 
