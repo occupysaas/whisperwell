@@ -438,11 +438,16 @@ async function react(id: number, emoji: Pick<Reaction, 'emoji_name' | 'emoji_cod
   }
 }
 /** Someone who reads a channel without being in it gets no events of it. If this fails, the next change or visit shows it. */
+let asked = 0
+const lastAsked = new Map<number, number>()
 async function askAgain(id: number) {
   if (!channel.value || channel.value.subscribed) return
+  const mine = ++asked
+  lastAsked.set(id, mine)
   try {
     const { message } = await zulip('get', '/messages/{message_id}', { path: { message_id: id } })
-    history.answers(id, message as unknown as Message)
+    // Of two answers the one that was asked for last counts, whichever comes first.
+    if (lastAsked.get(id) === mine) history.answers(id, message as unknown as Message)
   } catch { /* the change itself was saved */ }
 }
 const pickReaction = (e: Emoji) => react(picked, { emoji_name: e.name, emoji_code: e.code, reaction_type: e.picture ? 'realm_emoji' : 'unicode_emoji' }, 'add')
