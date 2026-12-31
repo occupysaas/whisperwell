@@ -3,6 +3,7 @@ import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, ref, watch }
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import AppSidebar from './app/AppSidebar.vue'
+import { useNotifications } from './notifications/tell'
 import { hasUnsaved } from './app/unsaved'
 import { collator, languages, type Locale } from './i18n'
 import { useLocaleStore } from './stores/locale'
@@ -27,6 +28,7 @@ const router = useRouter()
 const locale = useLocaleStore()
 const theme = useThemeStore()
 const session = useSessionStore()
+useNotifications()
 const signedIn = computed(() => session.status === 'signedIn')
 /** The page takes the whole window, and scrolls inside. */
 const fills = computed(() => !!route.meta.fills && session.status !== 'failed')

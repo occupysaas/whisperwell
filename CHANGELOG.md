@@ -10,6 +10,7 @@ Not released yet. What is new since the preview:
 - Search messages by words, place, person, and whether they have links, images or files.
   Choose the magnifying glass at the top, or press `/`.
 - Move messages, or a whole topic, to another topic or channel, and mark topics as resolved.
+- Notifications in the browser, with a sound, for what is meant for you. Turn them on in the inbox, and choose what to be told about in Your account.
 
 ## 0.1.0-rc.1
 

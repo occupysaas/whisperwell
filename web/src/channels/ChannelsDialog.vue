@@ -14,6 +14,7 @@ import AppIcon from '../ui/AppIcon.vue'
 import EmptyState from '../ui/EmptyState.vue'
 import FormActions from '../ui/FormActions.vue'
 import FormRow from '../ui/FormRow.vue'
+import { settingNames } from '../notifications/rules'
 import { addressOf } from '../messages/addresses'
 import AppPager from '../ui/AppPager.vue'
 import CheckBox from '../ui/CheckBox.vue'
@@ -168,9 +169,12 @@ function toggle(c: Stream) {
   else void run(() => membership(c, !joined))
 }
 
-function setting(c: Stream, property: 'pin_to_top' | 'is_muted', value: boolean) {
+function setting(c: Stream, property: 'pin_to_top' | 'is_muted' | 'desktop_notifications' | 'audible_notifications', value: boolean) {
   void run(() => zulip('patch', '/users/me/subscriptions/{stream_id}', { path: { stream_id: c.stream_id }, values: { property, value } }))
 }
+
+/** Whether every message here is told. Without a choice for the channel, the person's own applies. */
+const tells = (c: Stream, way: 'screen' | 'sound') => !(way === 'sound' && live.settings.notification_sound === 'none') && (own(c)?.[way] ?? live.settings[settingNames[way].all] === true)
 
 const permissions = [
   ['can_send_message_group', 'channels.writers'],
@@ -255,6 +259,10 @@ const warning = computed(() => mode.value === 'leave' ? t('channels.leaveWarning
             <AppButton :disabled="busy" @click="begin('edit', current)">{{ t('action.editSettings') }}</AppButton>
             <AppButton :disabled="busy" variant="danger" @click="begin('archive', current)">{{ t('channels.archive') }}</AppButton>
           </template>
+        </div>
+        <div v-if="own(current)?.subscribed" class="mb-4">
+          <CheckBox :model-value="tells(current, 'screen')" :disabled="busy" :label="t('channels.notify')" @update:model-value="setting(current, 'desktop_notifications', $event)" />
+          <CheckBox :model-value="tells(current, 'sound')" :disabled="busy || live.settings.notification_sound === 'none'" :label="t('channels.sound')" @update:model-value="setting(current, 'audible_notifications', $event)" />
         </div>
         <div v-for="[key, label] in permissions" :key="key" class="flex flex-wrap items-center gap-2 border-t border-hair py-3 wrap-anywhere">
           <div class="min-w-0 grow basis-64">
