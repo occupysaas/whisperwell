@@ -198,10 +198,11 @@ func readEdit(ctx context.Context, tx pgx.Tx, to *events.Reader, c events.Change
 	var old, before, text, page string
 	var channel *int64
 	var name *string
-	err = tx.QueryRow(ctx, `SELECT h.editor, h.edited, h.content, h.rendered_content, coalesce(n.content, m.content),
-		coalesce(n.rendered_content, m.rendered_content), h.rendered_content_version, coalesce(n.rendered_content_version, m.rendered_content_version), m.channel_id, c.name
-		FROM message_history h JOIN messages m USING(message_id) LEFT JOIN channels c ON c.channel_id = m.channel_id
-			LEFT JOIN LATERAL (SELECT * FROM message_history WHERE message_id = m.message_id AND revision > h.revision ORDER BY revision LIMIT 1) n ON true WHERE h.revision = $1`, c.About[0]).Scan(&editor, &stamp, &old, &before, &text, &page, &beforeVersion, &version, &channel, &name)
+	var shown bool
+	// A program that reads late gets the present text at once, never an older one after it.
+	err = tx.QueryRow(ctx, `SELECT h.editor, h.edited, h.content, h.rendered_content, m.content, m.rendered_content, h.rendered_content_version, m.rendered_content_version, m.channel_id, c.name,
+		(SELECT message_edit_history_visibility_policy = 'all' FROM message_settings)
+		FROM message_history h JOIN messages m USING(message_id) LEFT JOIN channels c ON c.channel_id = m.channel_id WHERE h.revision = $1`, c.About[0]).Scan(&editor, &stamp, &old, &before, &text, &page, &beforeVersion, &version, &channel, &name, &shown)
 	if err != nil {
 		return nil, err
 	}
@@ -211,7 +212,10 @@ func readEdit(ctx context.Context, tx pgx.Tx, to *events.Reader, c events.Change
 	if slices.Contains(markup.Unsafe, version) {
 		page = asHTML(text)
 	}
-	body := map[string]any{"user_id": editor, "edit_timestamp": stamp, "message_id": c.Object, "message_ids": ids, "orig_content": old, "orig_rendered_content": before, "content": text, "rendered_content": page, "is_me_message": strings.HasPrefix(text, "/me "), "flags": mine[c.Object], "rendering_only": false}
+	body := map[string]any{"user_id": editor, "edit_timestamp": stamp, "message_id": c.Object, "message_ids": ids, "content": text, "rendered_content": page, "is_me_message": strings.HasPrefix(text, "/me "), "flags": mine[c.Object], "rendering_only": false}
+	if shown {
+		body["orig_content"], body["orig_rendered_content"] = old, before
+	}
 	if channel != nil {
 		body["stream_id"], body["stream_name"] = channel, name
 	}

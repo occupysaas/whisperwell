@@ -164,7 +164,7 @@ export function useHistory(load: Load) {
       for (const id of ids) meanwhile.gone.add(id)
       meanwhile.arrived = meanwhile.arrived.filter((m) => !ids.has(m.id))
     }
-    if (firstUnread.value !== undefined && ids.has(firstUnread.value)) firstUnread.value = messages.value.find((m) => m.id > firstUnread.value! && !ids.has(m.id))?.id
+    if (firstUnread.value !== undefined && ids.has(firstUnread.value)) firstUnread.value = messages.value.find((m) => m.id > firstUnread.value! && !ids.has(m.id) && !isRead(m))?.id
     if (messages.value.some((m) => ids.has(m.id))) messages.value = messages.value.filter((m) => !ids.has(m.id))
   }
   /** Adds or removes a reaction. Doing it twice changes nothing. */

@@ -293,3 +293,14 @@ it('changes and removes messages, also while they load', async () => {
   expect(ids(h)).toEqual([2, 3, 4, 5, 7])
   expect([h.messages.value[1]!.content, h.messages.value[4]!.content]).toEqual(['<p>later</p>', '<p>seven</p>'])
 })
+
+it('moves the line to a message that is unread, if its own is deleted', async () => {
+  const h = useHistory(server(6, 2).load)
+  await h.open('first_unread')
+  h.flag(new Set([4]), 'read', true)
+  h.remove(new Set([3]))
+  expect(h.firstUnread.value).toBe(5)
+  h.flag('all', 'read', true)
+  h.remove(new Set([5]))
+  expect(h.firstUnread.value).toBeUndefined()
+})

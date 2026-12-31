@@ -190,3 +190,45 @@ func TestEditPermissions(t *testing.T) {
 	a.zulip(200, "PATCH", "/streams/"+ch, form("can_delete_own_message_group", newValue(s.systemGroup("everyone"))))
 	b.zulip(200, "DELETE", path, "")
 }
+
+// Someone who was away gets the present text, and the old one only if all may see it.
+func TestEditEvents(t *testing.T) {
+	s, a, b, _, _ := newPeopleSite(t)
+	read := func(q reply, n int) (all []object) {
+		last := number(q.at("last_event_id"))
+		for len(all) < n {
+			events, next := b.nextEvents(q.at("queue_id").(string), last)
+			last = next
+			for _, e := range events {
+				all = append(all, e.(object))
+			}
+		}
+		return all
+	}
+	register := func() reply {
+		return b.zulip(200, "POST", "/register", form("event_types", `["message","update_message","realm"]`))
+	}
+	q := register()
+	path := "/messages/" + a.tell(s.mei, "one")
+	a.zulip(200, "PATCH", path, form("content", "two"))
+	a.zulip(200, "PATCH", path, form("content", "three"))
+	all := read(q, 3)
+	post := all[0]["message"].(object)
+	equal(t, "sent", post["content"], "three")
+	if _, ok := post["edit_history"]; ok {
+		t.Error("the edits have events of their own")
+	}
+	for i, old := range []string{"one", "two"} {
+		equal(t, "new", all[i+1]["content"], "three")
+		equal(t, "old", all[i+1]["orig_content"], old)
+	}
+	q = register()
+	a.zulip(200, "PATCH", path, form("content", "four"))
+	a.zulip(200, "PATCH", "/realm", form("message_edit_history_visibility_policy", "moves"))
+	all = read(q, 2)
+	equal(t, "new", all[0]["content"], "four")
+	if _, ok := all[0]["orig_content"]; ok {
+		t.Error("the old text is hidden")
+	}
+	equal(t, "setting", fmt.Sprint(all[1]["op"], all[1]["property"], all[1]["value"]), "updatemessage_edit_history_visibility_policymoves")
+}

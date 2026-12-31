@@ -108,7 +108,10 @@ func organization(a *zulipapi.API, everyone *people.Service, live *events.Servic
 	live.Kind("realm", func(ctx context.Context, tx pgx.Tx, _ *events.Reader, c events.Change) ([]map[string]any, error) {
 		var value any
 		switch c.Property {
-		case "allow_message_editing", "message_content_edit_limit_seconds", "message_content_delete_limit_seconds", "message_edit_history_visibility_policy":
+		case "message_content_delete_limit_seconds", "message_edit_history_visibility_policy":
+			settings, err := messageSettings(ctx, tx)
+			return []object{{"op": "update", "property": c.Property, "value": settings[c.Property]}}, err
+		case "allow_message_editing", "message_content_edit_limit_seconds":
 			settings, err := messageSettings(ctx, tx)
 			return []object{{"op": "update_dict", "property": "default", "data": object{c.Property: settings[c.Property]}}}, err
 		case "authentication_methods":

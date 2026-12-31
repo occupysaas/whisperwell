@@ -15,5 +15,5 @@ export function mayDelete(live: Live, m: Message, now: number) {
   const any = [live.realm.can_delete_any_message_group as Value | undefined, channel?.deleteAny]
   const own = [live.realm.can_delete_own_message_group as Value | undefined, channel?.deleteOwn]
   const one = (values: (Value | undefined)[]) => values.some((v) => v !== undefined && allows(live.groups, v, live.me))
-  return one(any) || (m.sender_id === live.me && one(own) && within(m, live.realm.message_content_delete_limit_seconds, now))
+  return one(any) || ((m.sender_id === live.me || live.ownBots.has(m.sender_id)) && one(own) && within(m, live.realm.message_content_delete_limit_seconds, now))
 }

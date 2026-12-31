@@ -73,15 +73,9 @@ func (s *Service) Live(live *events.Service) {
 		all := make([]*events.Message, len(posts))
 		for i := range posts {
 			p := posts[i] // a copy: memory may keep this one and not the others
-			// As it was sent. Reactions since then have events of their own.
-			p.reactions = votes{}
-			size := len(p.content) + p.htmlSize()
-			if p.history != nil {
-				for _, h := range *p.history {
-					size += len(h.Content) + len(h.HTML) + 160
-				}
-			}
-			all[i] = events.NewMessage(p.id, p.sender.id, p.channelName, p.topic, p.client, p.read, size, func(f format) any { return p.show(f) })
+			// Reactions and edits since then have events of their own.
+			p.reactions, p.history = votes{}, nil
+			all[i] = events.NewMessage(p.id, p.sender.id, p.channelName, p.topic, p.client, p.read, len(p.content)+p.htmlSize(), func(f format) any { return p.show(f) })
 			all[i].MutedBy = p.mutedBy
 			byID[p.id] = all[i]
 		}

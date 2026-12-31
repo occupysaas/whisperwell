@@ -32,7 +32,6 @@ async function close() {
   document.getElementById(`time-${id}`)?.focus()
 }
 async function hashOf(text: string) {
-  if (!globalThis.crypto?.subtle) return // browsers want https for it
   const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))
   return [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, '0')).join('')
 }
@@ -42,8 +41,14 @@ async function save() {
   busy.value = true
   problem.value = undefined
   try {
-    const hash = await hashOf(edit.value.before)
-    await zulip('patch', '/messages/{message_id}', { path: { message_id: props.message.id }, values: { content: text.value, ...(hash && { prev_content_sha256: hash }) } })
+    const { id } = props.message
+    let hash: string | undefined
+    if (globalThis.crypto?.subtle) hash = await hashOf(edit.value.before)
+    else { // browsers want https for it, so the page compares by itself
+      const { message } = await zulip('get', '/messages/{message_id}', { path: { message_id: id }, values: { apply_markdown: false } })
+      if ((message as unknown as Message).content !== edit.value.before) return void (problem.value = 'message.changedElsewhere')
+    }
+    await zulip('patch', '/messages/{message_id}', { path: { message_id: id }, values: { content: text.value, ...(hash && { prev_content_sha256: hash }) } })
     await close()
   } catch (error) {
     problem.value = !(error instanceof ZulipError) || error.status >= 500 || error.status === 429 ? 'error.connection' : error.code === 'EXPECTATION_MISMATCH' ? 'message.changedElsewhere' : 'message.notSaved'

@@ -147,6 +147,8 @@ live.listen({
       history.edit(event.message_id as number, event.rendered_content as string, event.flags as string[], event.edit_timestamp as number)
     } else if (event.type === 'delete_message') {
       const ids = deletedIn(event)
+      const focused = Number(document.activeElement?.closest<HTMLElement>('[data-message]')?.dataset.message)
+      if (ids.includes(doomed.value ?? 0) || ids.includes(focused)) void nextTick(() => requestAnimationFrame(() => document.activeElement === document.body && box.value?.focus({ preventScroll: true })))
       history.remove(new Set(ids))
       for (const id of ids) delete writing.edits[id]
       if (ids.includes(doomed.value ?? 0)) doomed.value = undefined
@@ -293,6 +295,8 @@ async function remove() {
   try {
     await zulip('delete', '/messages/{message_id}', { path: { message_id: id } })
     if (doomed.value === id) doomed.value = undefined
+    await nextTick()
+    requestAnimationFrame(() => document.activeElement === document.body && box.value?.focus({ preventScroll: true }))
   } catch (error) {
     if (doomed.value === id) deleteProblem.value = error instanceof ZulipError && error.status < 500 && error.status !== 429 ? 'message.notDeleted' : 'error.connection'
   } finally {
