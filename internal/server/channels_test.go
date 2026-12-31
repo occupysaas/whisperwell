@@ -198,7 +198,6 @@ func TestMakeChannel(t *testing.T) {
 	}
 	equal(t, "nothing was saved", s.count("SELECT count(*) FROM channels WHERE name = 'a'"), 0)
 	equal(t, "nor a group without a use", s.count(`SELECT count(*) FROM groups WHERE name IS NULL`), 1)
-	equal(t, "an owner's days", strings.HasPrefix(ada.zulip(400, "POST", "/channels/create", form("name", "a", "subscribers", "[]", "message_retention_days", "30")).at("msg").(string), "Whisperwell doesn't delete"), true)
 	ada.zulip(400, "POST", "/channels/create", form("name", "a", "subscribers", "[]", "is_default_stream", "true", "invite_only", "true"))
 	ada.zulip(200, "POST", "/channels/create", form("name", "a", "subscribers", "[]", "message_retention_days", `"realm_default"`, "can_send_message_group", s.systemGroup("administrators"), "invite_only", "true"))
 	shown := ada.zulip(200, "GET", "/streams?include_all=true&include_default=true", "")

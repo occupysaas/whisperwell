@@ -1753,6 +1753,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/whisperwell/1/retention": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getRetention"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/whisperwell/1/session": {
         parameters: {
             query?: never;
@@ -4518,6 +4534,19 @@ export interface components {
             msg: string;
             ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
         };
+        /** @description What a rule for old messages would delete. Only owners can ask. */
+        Retention: {
+            /**
+             * Format: int64
+             * @description How many messages are older than that many days now.
+             */
+            messages: number;
+            /**
+             * Format: date-time
+             * @description When the saved rule starts to count, or null if it already does.
+             */
+            startsAt: string | null;
+        };
         RevokeEmailInviteResponse: {
             /** @enum {unknown} */
             result: "success";
@@ -6933,6 +6962,7 @@ export interface operations {
                     move_messages_between_streams_limit_seconds?: number | null;
                     message_content_edit_limit_seconds?: number | null;
                     message_content_delete_limit_seconds?: number | null;
+                    message_retention_days?: components["schemas"]["MessageRetentionDays"];
                     can_move_messages_between_topics_group?: {
                         [key: string]: unknown;
                     };
@@ -11346,6 +11376,58 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getRetention: {
+        parameters: {
+            query?: {
+                /** @description Without one, it's about the organization: direct messages, and all channels without a rule of their own. */
+                channel?: number;
+                /** @description The days to ask about. Without them, no messages are counted. */
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Retention"];
+                };
             };
             /** @description Bad Request */
             400: {

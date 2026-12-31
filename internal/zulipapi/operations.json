@@ -2003,6 +2003,14 @@
         ],
         "json": true
       },
+      "message_retention_days": {
+        "in": "form",
+        "types": [
+          "integer",
+          "string"
+        ],
+        "json": true
+      },
       "can_move_messages_between_topics_group": {
         "in": "form",
         "types": [

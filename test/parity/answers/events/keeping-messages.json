@@ -1,0 +1,894 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "message_retention_days": "90",
+        "name": "Tea",
+        "subscribers": "[{{Ada}}, {{Gus}}]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Tea",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/streams/{Tea} as Mei",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "stream": {
+          "can_add_subscribers_group": "group role:nobody",
+          "can_administer_channel_group": {
+            "direct_members": [
+              "person Ada"
+            ],
+            "direct_subgroups": []
+          },
+          "can_create_topic_group": "group role:everyone",
+          "can_delete_any_message_group": "group role:nobody",
+          "can_delete_own_message_group": "group role:nobody",
+          "can_move_messages_out_of_channel_group": "group role:nobody",
+          "can_move_messages_within_channel_group": "group role:nobody",
+          "can_remove_subscribers_group": "group role:administrators",
+          "can_resolve_topics_group": "group role:nobody",
+          "can_send_message_group": "group role:everyone",
+          "can_subscribe_group": "group role:nobody",
+          "creator_id": "person Ada",
+          "date_created": "time",
+          "default_push_notifications": false,
+          "description": "",
+          "first_message_id": null,
+          "folder_id": null,
+          "history_public_to_subscribers": true,
+          "invite_only": false,
+          "is_announcement_only": false,
+          "is_archived": false,
+          "is_recently_active": true,
+          "is_web_public": false,
+          "message_retention_days": 90,
+          "name": "Tea",
+          "rendered_description": "",
+          "stream_id": "channel Tea",
+          "stream_post_policy": 1,
+          "stream_weekly_traffic": null,
+          "subscriber_count": 2,
+          "topics_policy": "inherit"
+        }
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/{Mei} as Ada",
+      "values": {
+        "role": "200"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Noam",
+      "values": {
+        "client_capabilities": "{\"notification_settings_null\": false, \"archived_channels\": true}",
+        "event_types": "[\"stream\",\"realm\",\"message\"]",
+        "fetch_event_types": "[]"
+      },
+      "status": 200,
+      "body": {
+        "idle_queue_timeout_secs": 600,
+        "last_event_id": "a place",
+        "msg": "",
+        "queue_id": "secret",
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Gus",
+      "values": {
+        "client_capabilities": "{\"notification_settings_null\": false, \"archived_channels\": true}",
+        "event_types": "[\"stream\",\"realm\",\"message\"]",
+        "fetch_event_types": "[]"
+      },
+      "status": 200,
+      "body": {
+        "idle_queue_timeout_secs": 600,
+        "last_event_id": "a place",
+        "msg": "",
+        "queue_id": "secret",
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Tea} as Ada",
+      "values": {
+        "message_retention_days": "30"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/realm as Ada",
+      "values": {
+        "message_retention_days": "30"
+      },
+      "status": 200,
+      "body": {
+        "message_retention_days": 30,
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Tea} as Mei",
+      "values": {
+        "message_retention_days": "30"
+      },
+      "status": 400,
+      "body": {
+        "code": "UNAUTHORIZED_PRINCIPAL",
+        "msg": "Must be an organization owner",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/realm as Mei",
+      "values": {
+        "message_retention_days": "30"
+      },
+      "status": 400,
+      "body": {
+        "code": "UNAUTHORIZED_PRINCIPAL",
+        "msg": "Must be an organization owner",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Noam",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "name": "Tea",
+            "op": "update",
+            "property": "message_retention_days",
+            "stream_id": "channel Tea",
+            "type": "stream",
+            "value": 30
+          },
+          {
+            "id": "a place",
+            "op": "update",
+            "property": "message_retention_days",
+            "type": "realm",
+            "value": 30
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Gus",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "name": "Tea",
+            "op": "update",
+            "property": "message_retention_days",
+            "stream_id": "channel Tea",
+            "type": "stream",
+            "value": 30
+          },
+          {
+            "id": "a place",
+            "op": "update",
+            "property": "message_retention_days",
+            "type": "realm",
+            "value": 30
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/streams/{Tea} as Noam",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "stream": {
+          "can_add_subscribers_group": "group role:nobody",
+          "can_administer_channel_group": {
+            "direct_members": [
+              "person Ada"
+            ],
+            "direct_subgroups": []
+          },
+          "can_create_topic_group": "group role:everyone",
+          "can_delete_any_message_group": "group role:nobody",
+          "can_delete_own_message_group": "group role:nobody",
+          "can_move_messages_out_of_channel_group": "group role:nobody",
+          "can_move_messages_within_channel_group": "group role:nobody",
+          "can_remove_subscribers_group": "group role:administrators",
+          "can_resolve_topics_group": "group role:nobody",
+          "can_send_message_group": "group role:everyone",
+          "can_subscribe_group": "group role:nobody",
+          "creator_id": "person Ada",
+          "date_created": "time",
+          "default_push_notifications": false,
+          "description": "",
+          "first_message_id": null,
+          "folder_id": null,
+          "history_public_to_subscribers": true,
+          "invite_only": false,
+          "is_announcement_only": false,
+          "is_archived": false,
+          "is_recently_active": true,
+          "is_web_public": false,
+          "message_retention_days": 30,
+          "name": "Tea",
+          "rendered_description": "",
+          "stream_id": "channel Tea",
+          "stream_post_policy": 1,
+          "stream_weekly_traffic": null,
+          "subscriber_count": 2,
+          "topics_policy": "inherit"
+        }
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Tea} as Ada",
+      "values": {
+        "message_retention_days": "\"unlimited\""
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/realm as Ada",
+      "values": {
+        "message_retention_days": "\"unlimited\""
+      },
+      "status": 200,
+      "body": {
+        "message_retention_days": -1,
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Tea} as Mei",
+      "values": {
+        "message_retention_days": "\"unlimited\""
+      },
+      "status": 400,
+      "body": {
+        "code": "UNAUTHORIZED_PRINCIPAL",
+        "msg": "Must be an organization owner",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/realm as Mei",
+      "values": {
+        "message_retention_days": "\"unlimited\""
+      },
+      "status": 400,
+      "body": {
+        "code": "UNAUTHORIZED_PRINCIPAL",
+        "msg": "Must be an organization owner",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Noam",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "name": "Tea",
+            "op": "update",
+            "property": "message_retention_days",
+            "stream_id": "channel Tea",
+            "type": "stream",
+            "value": -1
+          },
+          {
+            "id": "a place",
+            "op": "update",
+            "property": "message_retention_days",
+            "type": "realm",
+            "value": -1
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Gus",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "name": "Tea",
+            "op": "update",
+            "property": "message_retention_days",
+            "stream_id": "channel Tea",
+            "type": "stream",
+            "value": -1
+          },
+          {
+            "id": "a place",
+            "op": "update",
+            "property": "message_retention_days",
+            "type": "realm",
+            "value": -1
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/streams/{Tea} as Noam",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "stream": {
+          "can_add_subscribers_group": "group role:nobody",
+          "can_administer_channel_group": {
+            "direct_members": [
+              "person Ada"
+            ],
+            "direct_subgroups": []
+          },
+          "can_create_topic_group": "group role:everyone",
+          "can_delete_any_message_group": "group role:nobody",
+          "can_delete_own_message_group": "group role:nobody",
+          "can_move_messages_out_of_channel_group": "group role:nobody",
+          "can_move_messages_within_channel_group": "group role:nobody",
+          "can_remove_subscribers_group": "group role:administrators",
+          "can_resolve_topics_group": "group role:nobody",
+          "can_send_message_group": "group role:everyone",
+          "can_subscribe_group": "group role:nobody",
+          "creator_id": "person Ada",
+          "date_created": "time",
+          "default_push_notifications": false,
+          "description": "",
+          "first_message_id": null,
+          "folder_id": null,
+          "history_public_to_subscribers": true,
+          "invite_only": false,
+          "is_announcement_only": false,
+          "is_archived": false,
+          "is_recently_active": true,
+          "is_web_public": false,
+          "message_retention_days": -1,
+          "name": "Tea",
+          "rendered_description": "",
+          "stream_id": "channel Tea",
+          "stream_post_policy": 1,
+          "stream_weekly_traffic": null,
+          "subscriber_count": 2,
+          "topics_policy": "inherit"
+        }
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Tea} as Ada",
+      "values": {
+        "message_retention_days": "\"realm_default\""
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Tea} as Mei",
+      "values": {
+        "message_retention_days": "\"realm_default\""
+      },
+      "status": 400,
+      "body": {
+        "code": "UNAUTHORIZED_PRINCIPAL",
+        "msg": "Must be an organization owner",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Noam",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "name": "Tea",
+            "op": "update",
+            "property": "message_retention_days",
+            "stream_id": "channel Tea",
+            "type": "stream",
+            "value": null
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Gus",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "name": "Tea",
+            "op": "update",
+            "property": "message_retention_days",
+            "stream_id": "channel Tea",
+            "type": "stream",
+            "value": null
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/streams/{Tea} as Noam",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "stream": {
+          "can_add_subscribers_group": "group role:nobody",
+          "can_administer_channel_group": {
+            "direct_members": [
+              "person Ada"
+            ],
+            "direct_subgroups": []
+          },
+          "can_create_topic_group": "group role:everyone",
+          "can_delete_any_message_group": "group role:nobody",
+          "can_delete_own_message_group": "group role:nobody",
+          "can_move_messages_out_of_channel_group": "group role:nobody",
+          "can_move_messages_within_channel_group": "group role:nobody",
+          "can_remove_subscribers_group": "group role:administrators",
+          "can_resolve_topics_group": "group role:nobody",
+          "can_send_message_group": "group role:everyone",
+          "can_subscribe_group": "group role:nobody",
+          "creator_id": "person Ada",
+          "date_created": "time",
+          "default_push_notifications": false,
+          "description": "",
+          "first_message_id": null,
+          "folder_id": null,
+          "history_public_to_subscribers": true,
+          "invite_only": false,
+          "is_announcement_only": false,
+          "is_archived": false,
+          "is_recently_active": true,
+          "is_web_public": false,
+          "message_retention_days": null,
+          "name": "Tea",
+          "rendered_description": "",
+          "stream_id": "channel Tea",
+          "stream_post_policy": 1,
+          "stream_weekly_traffic": null,
+          "subscriber_count": 2,
+          "topics_policy": "inherit"
+        }
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Tea} as Ada",
+      "values": {
+        "message_retention_days": "0"
+      },
+      "status": 400,
+      "body": {
+        "bad_value": 0,
+        "code": "REQUEST_VARIABLE_INVALID",
+        "msg": "Bad value for 'message_retention_days': 0",
+        "result": "error",
+        "var_name": "message_retention_days"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/realm as Ada",
+      "values": {
+        "message_retention_days": "0"
+      },
+      "status": 400,
+      "body": {
+        "bad_value": 0,
+        "code": "REQUEST_VARIABLE_INVALID",
+        "msg": "Bad value for 'message_retention_days': 0",
+        "result": "error",
+        "var_name": "message_retention_days"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Tea} as Mei",
+      "values": {
+        "message_retention_days": "0"
+      },
+      "status": 400,
+      "body": {
+        "code": "UNAUTHORIZED_PRINCIPAL",
+        "msg": "Must be an organization owner",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/realm as Mei",
+      "values": {
+        "message_retention_days": "0"
+      },
+      "status": 400,
+      "body": {
+        "code": "UNAUTHORIZED_PRINCIPAL",
+        "msg": "Must be an organization owner",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Noam",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Gus",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/streams/{Tea} as Noam",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "stream": {
+          "can_add_subscribers_group": "group role:nobody",
+          "can_administer_channel_group": {
+            "direct_members": [
+              "person Ada"
+            ],
+            "direct_subgroups": []
+          },
+          "can_create_topic_group": "group role:everyone",
+          "can_delete_any_message_group": "group role:nobody",
+          "can_delete_own_message_group": "group role:nobody",
+          "can_move_messages_out_of_channel_group": "group role:nobody",
+          "can_move_messages_within_channel_group": "group role:nobody",
+          "can_remove_subscribers_group": "group role:administrators",
+          "can_resolve_topics_group": "group role:nobody",
+          "can_send_message_group": "group role:everyone",
+          "can_subscribe_group": "group role:nobody",
+          "creator_id": "person Ada",
+          "date_created": "time",
+          "default_push_notifications": false,
+          "description": "",
+          "first_message_id": null,
+          "folder_id": null,
+          "history_public_to_subscribers": true,
+          "invite_only": false,
+          "is_announcement_only": false,
+          "is_archived": false,
+          "is_recently_active": true,
+          "is_web_public": false,
+          "message_retention_days": null,
+          "name": "Tea",
+          "rendered_description": "",
+          "stream_id": "channel Tea",
+          "stream_post_policy": 1,
+          "stream_weekly_traffic": null,
+          "subscriber_count": 2,
+          "topics_policy": "inherit"
+        }
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Tea} as Ada",
+      "values": {
+        "message_retention_days": "-1"
+      },
+      "status": 400,
+      "body": {
+        "bad_value": -1,
+        "code": "REQUEST_VARIABLE_INVALID",
+        "msg": "Bad value for 'message_retention_days': -1",
+        "result": "error",
+        "var_name": "message_retention_days"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/realm as Ada",
+      "values": {
+        "message_retention_days": "-1"
+      },
+      "status": 400,
+      "body": {
+        "bad_value": -1,
+        "code": "REQUEST_VARIABLE_INVALID",
+        "msg": "Bad value for 'message_retention_days': -1",
+        "result": "error",
+        "var_name": "message_retention_days"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Tea} as Mei",
+      "values": {
+        "message_retention_days": "-1"
+      },
+      "status": 400,
+      "body": {
+        "code": "UNAUTHORIZED_PRINCIPAL",
+        "msg": "Must be an organization owner",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/realm as Mei",
+      "values": {
+        "message_retention_days": "-1"
+      },
+      "status": 400,
+      "body": {
+        "code": "UNAUTHORIZED_PRINCIPAL",
+        "msg": "Must be an organization owner",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Noam",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Gus",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/streams/{Tea} as Noam",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "stream": {
+          "can_add_subscribers_group": "group role:nobody",
+          "can_administer_channel_group": {
+            "direct_members": [
+              "person Ada"
+            ],
+            "direct_subgroups": []
+          },
+          "can_create_topic_group": "group role:everyone",
+          "can_delete_any_message_group": "group role:nobody",
+          "can_delete_own_message_group": "group role:nobody",
+          "can_move_messages_out_of_channel_group": "group role:nobody",
+          "can_move_messages_within_channel_group": "group role:nobody",
+          "can_remove_subscribers_group": "group role:administrators",
+          "can_resolve_topics_group": "group role:nobody",
+          "can_send_message_group": "group role:everyone",
+          "can_subscribe_group": "group role:nobody",
+          "creator_id": "person Ada",
+          "date_created": "time",
+          "default_push_notifications": false,
+          "description": "",
+          "first_message_id": null,
+          "folder_id": null,
+          "history_public_to_subscribers": true,
+          "invite_only": false,
+          "is_announcement_only": false,
+          "is_archived": false,
+          "is_recently_active": true,
+          "is_web_public": false,
+          "message_retention_days": null,
+          "name": "Tea",
+          "rendered_description": "",
+          "stream_id": "channel Tea",
+          "stream_post_policy": 1,
+          "stream_weekly_traffic": null,
+          "subscriber_count": 2,
+          "topics_policy": "inherit"
+        }
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Tea} as Ada",
+      "values": {
+        "message_retention_days": "\"soon\""
+      },
+      "status": 400,
+      "body": {
+        "bad_value": "soon",
+        "code": "REQUEST_VARIABLE_INVALID",
+        "msg": "Bad value for 'message_retention_days': soon",
+        "result": "error",
+        "var_name": "message_retention_days"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/realm as Ada",
+      "values": {
+        "message_retention_days": "\"soon\""
+      },
+      "status": 400,
+      "body": {
+        "bad_value": "soon",
+        "code": "REQUEST_VARIABLE_INVALID",
+        "msg": "Bad value for 'message_retention_days': soon",
+        "result": "error",
+        "var_name": "message_retention_days"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Tea} as Mei",
+      "values": {
+        "message_retention_days": "\"soon\""
+      },
+      "status": 400,
+      "body": {
+        "code": "UNAUTHORIZED_PRINCIPAL",
+        "msg": "Must be an organization owner",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/realm as Mei",
+      "values": {
+        "message_retention_days": "\"soon\""
+      },
+      "status": 400,
+      "body": {
+        "code": "UNAUTHORIZED_PRINCIPAL",
+        "msg": "Must be an organization owner",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Noam",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Gus",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/streams/{Tea} as Noam",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "stream": {
+          "can_add_subscribers_group": "group role:nobody",
+          "can_administer_channel_group": {
+            "direct_members": [
+              "person Ada"
+            ],
+            "direct_subgroups": []
+          },
+          "can_create_topic_group": "group role:everyone",
+          "can_delete_any_message_group": "group role:nobody",
+          "can_delete_own_message_group": "group role:nobody",
+          "can_move_messages_out_of_channel_group": "group role:nobody",
+          "can_move_messages_within_channel_group": "group role:nobody",
+          "can_remove_subscribers_group": "group role:administrators",
+          "can_resolve_topics_group": "group role:nobody",
+          "can_send_message_group": "group role:everyone",
+          "can_subscribe_group": "group role:nobody",
+          "creator_id": "person Ada",
+          "date_created": "time",
+          "default_push_notifications": false,
+          "description": "",
+          "first_message_id": null,
+          "folder_id": null,
+          "history_public_to_subscribers": true,
+          "invite_only": false,
+          "is_announcement_only": false,
+          "is_archived": false,
+          "is_recently_active": true,
+          "is_web_public": false,
+          "message_retention_days": null,
+          "name": "Tea",
+          "rendered_description": "",
+          "stream_id": "channel Tea",
+          "stream_post_policy": 1,
+          "stream_weekly_traffic": null,
+          "subscriber_count": 2,
+          "topics_policy": "inherit"
+        }
+      }
+    }
+  ]
+}

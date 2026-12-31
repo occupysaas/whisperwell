@@ -5,6 +5,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { unchosen } from '../ui/search'
 import { zulip, ZulipError } from '../api/zulip'
 import { useLiveStore } from '../live/live'
+import KeepMessages from '../admin/KeepMessages.vue'
 import PermissionDialog from '../admin/PermissionDialog.vue'
 import { allows, allowedNames, loadGroups, matches, type Group, type Value } from '../people/groups'
 import { roles } from '../people/roles'
@@ -275,6 +276,7 @@ const warning = computed(() => mode.value === 'leave' ? t('channels.leaveWarning
           <AppButton v-if="may(current).manage && (!key.startsWith('can_delete') || setDeleting)" :disabled="busy" :aria-describedby="key" @click="writers?.begin({ key, label: t(label), value: current![key], everyone: true, nobody: true })">{{ t('groups.change') }}</AppButton>
         </div>
         <CheckBox v-if="live.role && live.role <= roles.administrator && !current.invite_only" :model-value="usual ?? current.is_default" :disabled="busy" :label="t('channels.default')" @update:model-value="setDefault(current, $event)" />
+        <KeepMessages class="border-t border-hair py-3" :channel="current.stream_id" :value="current.message_retention_days" />
         <h2 class="mt-6 mb-3 text-lg">{{ t('groups.count', { members: members.length }) }}</h2>
         <FormRow>
           <FormField :label="t('groups.find')"><TextInput v-model="query" type="search" dir="auto" /></FormField>

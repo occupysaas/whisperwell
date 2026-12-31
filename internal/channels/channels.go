@@ -10,6 +10,7 @@
 package channels
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -86,7 +87,7 @@ type channel struct {
 	PostPolicy          int             `json:"stream_post_policy"`
 	AnnouncementOnly    bool            `json:"is_announcement_only"`
 	Subscribers         int             `json:"subscriber_count"`
-	RetentionDays       *int            `json:"message_retention_days"`
+	RetentionDays       *int32          `json:"message_retention_days"`
 	FirstMessageID      *int64          `json:"first_message_id"`
 	RecentlyActive      bool            `json:"is_recently_active"`
 	WeeklyTraffic       *int            `json:"stream_weekly_traffic"`
@@ -134,7 +135,7 @@ const oldest = "LEFT JOIN first_messages($1) o ON o.channel_id = c.channel_id"
 // columns are what channel.fields takes, with oldest.
 var columns = func() string {
 	sql := `c.channel_id, c.name, c.description, extract(epoch FROM c.created_at)::bigint, c.creator_id, c.archived, c.private,
-		c.shared_history, c.default_push, c.topics_policy, c.folder_id,
+		c.shared_history, c.default_push, c.topics_policy, c.message_retention_days, c.folder_id,
 		coalesce((SELECT CASE name WHEN 'role:administrators' THEN 2 WHEN 'role:fullmembers' THEN 3 WHEN 'role:moderators' THEN 4 END
 			FROM groups WHERE group_id = c.can_send_message_group AND system), 1),
 		(SELECT count(*) ` + peopleIn + `), o.message_id,
@@ -150,7 +151,7 @@ var columns = func() string {
 // fields are in the order of columns, and the settings in that of people.ChannelSettings.
 func (c *channel) fields() []any {
 	return []any{&c.ID, &c.Name, &c.Description, &c.DateCreated, &c.CreatorID, &c.Archived, &c.Private,
-		&c.SharedHistory, &c.DefaultPush, &c.TopicsPolicy, &c.FolderID, &c.PostPolicy, &c.Subscribers,
+		&c.SharedHistory, &c.DefaultPush, &c.TopicsPolicy, &c.RetentionDays, &c.FolderID, &c.PostPolicy, &c.Subscribers,
 		&c.FirstMessageID, &c.RecentlyActive, &c.age, &c.recent,
 		&c.Add, &c.Administer, &c.CreateTopic, &c.DeleteAny, &c.DeleteOwn, &c.MoveOut, &c.MoveWithin, &c.Remove, &c.Resolve, &c.Send, &c.Subscribe}
 }
@@ -357,13 +358,15 @@ var (
 	errWebPublic   = zulipapi.Fail("Web-public channels are not enabled.")
 )
 
-var errRetention = zulipapi.Fail("Whisperwell doesn't delete old messages yet, so message_retention_days can only be \"realm_default\".")
+// Retention is message_retention_days: how many days, or -1 for ever. Nil is what the
+// organization has. Wrong says why a value is none, as who may set it comes first.
+type Retention struct {
+	Days  *int32
+	Wrong error
+}
 
-// retention is message_retention_days. Nothing deletes messages yet, so another
-// value than the organization's is refused rather than saved.
-type retention struct{ wanted bool }
-
-func wrongDays(value any) error {
+// WrongDays refuses a value of message_retention_days.
+func WrongDays(value any) error {
 	text, ok := value.(string)
 	if raw, isRaw := value.(json.RawMessage); !ok && isRaw {
 		text = string(raw)
@@ -372,19 +375,22 @@ func wrongDays(value any) error {
 		Data: map[string]any{"var_name": "message_retention_days", "bad_value": value}}
 }
 
-func (r *retention) UnmarshalJSON(data []byte) error {
+func (r *Retention) UnmarshalJSON(data []byte) error {
 	var text string
-	var days int64
+	var days int32
 	switch {
 	case json.Unmarshal(data, &text) == nil:
 		if text != "realm_default" && text != "unlimited" {
-			return wrongDays(text)
+			r.Wrong = WrongDays(text)
+			return nil
 		}
-		r.wanted = text != "realm_default"
+		if days = -1; text == "unlimited" {
+			r.Days = &days
+		}
 	case json.Unmarshal(data, &days) != nil || days <= 0:
-		return wrongDays(json.RawMessage(data))
+		r.Wrong = WrongDays(json.RawMessage(bytes.Clone(data)))
 	default:
-		r.wanted = true
+		r.Days = &days
 	}
 	return nil
 }

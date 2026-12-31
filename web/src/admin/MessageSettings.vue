@@ -7,6 +7,7 @@ import CheckBox from '../ui/CheckBox.vue'
 import FormField from '../ui/FormField.vue'
 import LoadingSpinner from '../ui/LoadingSpinner.vue'
 import SelectInput from '../ui/SelectInput.vue'
+import KeepMessages from './KeepMessages.vue'
 import { limitName, limitsWith } from './limits'
 
 // The rules for changing and deleting messages. Each change is saved at once.
@@ -50,6 +51,7 @@ const saveLimit = (name: string, value: string) => save(name, value ? Number(val
       <SelectInput :model-value="chosen(history)" :options="versions" @update:model-value="save(history, $event)" />
     </FormField>
     <CheckBox v-if="session.email" :model-value="live.realm.message_content_allowed_in_email_notifications === true" :label="t('messageSettings.emailText')" @update:model-value="save('message_content_allowed_in_email_notifications', $event)" />
+    <KeepMessages :value="Number(live.realm.message_retention_days ?? -1)" />
     <p role="alert" class="font-bold text-accent">{{ failed ? t('error.save') : '' }}</p>
   </div>
 </template>

@@ -50,6 +50,27 @@ func init() {
 			},
 		},
 		Case{
+			Area: "events", Name: "keeping-messages", Shows: "For how many days messages are kept: who changes it, and what programs hear",
+			From: []string{"test_retention.py", "test_subs.py: StreamAdminTest", "test_realm.py: RealmTest"}, Waits: append([]string{"update-realm", "get-stream-by-id", "update-user"}, waits...),
+			Run: func(r *Run) {
+				nameGeneral(r)
+				makeChannel(r, "Ada", "Tea", Values{"subscribers": "[{{Ada}}, {{Gus}}]", "message_retention_days": "90"})
+				getChannel(r, "Mei", "Tea")
+				role(r, "Mei", "200")
+				listen := watch(r, archives, []string{"Noam", "Gus"}, "stream", "realm")
+				for _, days := range []string{"30", `"unlimited"`, `"realm_default"`, "0", "-1", `"soon"`} {
+					for _, who := range []string{"Ada", "Mei"} {
+						changeChannel(r, who, "Tea", Values{"message_retention_days": days})
+						if days != `"realm_default"` {
+							r.Send(Request{Who: Key(who), Method: "PATCH", Path: "/api/v1/realm", Values: Values{"message_retention_days": days}, Waits: "update-realm"})
+						}
+					}
+					listen()
+					getChannel(r, "Noam", "Tea")
+				}
+			},
+		},
+		Case{
 			Area: "events", Name: "channel-settings", Shows: "What programs hear when a channel changes",
 			From: []string{"test_events.py: SubscribeActionTest", "test_events.py: NormalActionsTest"}, Waits: append([]string{"add-default-stream", "remove-default-stream", "update-subscription-settings"}, waits...),
 			Run: func(r *Run) {

@@ -328,8 +328,9 @@ func run(ctx context.Context, ready func(address string)) error {
 	})
 	work.Go(func() { live.Run(working) })
 	accounts := &auth.Service{DB: db, Origin: func(*http.Request) string { return site }, Mail: sender, Committed: live.Saved}
-	missed := &notifications.Service{DB: db, Mail: sender, Site: site, Mailbox: mailbox,
-		Messages: &messages.Service{DB: db, People: &people.Service{DB: db, Auth: accounts}, Files: stored}}
+	posts := &messages.Service{DB: db, People: &people.Service{DB: db, Auth: accounts}, Files: stored}
+	work.Go(func() { posts.Run(working) })
+	missed := &notifications.Service{DB: db, Mail: sender, Site: site, Mailbox: mailbox, Messages: posts}
 	work.Go(func() { missed.Run(working) })
 	work.Go(func() { missed.RunMailbox(working) })
 	srv := &http.Server{

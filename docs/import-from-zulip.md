@@ -61,8 +61,11 @@ database.
 
 - **Bots need new keys:** Administration > Bots. Bots that Zulip sends messages to, and those
   that run inside it, come along turned off.
-- **Not built here yet, so left out:** scheduled messages, saved snippets, playgrounds for code,
-  and deleting old messages by themselves. To-do lists are shown as text.
+- **Not built here yet, so left out:** scheduled messages, saved snippets, and playgrounds for
+  code. To-do lists are shown as text.
+- **Rules that delete old messages** come along, and count from a day after the server's first start
+  with the import. Until then an owner can change them, in Administration > Messages and in each
+  channel's settings. Messages in Zulip's archive aren't in an export.
 - **Channels that anyone on the internet could read** need an account now.
 - **Invitations** that wait for an answer have to be sent again.
 - **Texts are formatted again** by Whisperwell. A mention still means the person that it meant

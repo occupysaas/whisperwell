@@ -425,7 +425,7 @@ func (i *Import) channels(ctx context.Context, tx pgx.Tx) error {
 	}
 	folders := into("channel_folders", "folder_id name description place creator_id created_at archived")
 	channels := into("channels", `channel_id name description creator_id created_at archived private shared_history is_default default_push
-		topics_policy folder_id `+strings.Join(settings, " "))
+		topics_policy folder_id message_retention_days `+strings.Join(settings, " "))
 	subscriptions := into("subscriptions", `user_id channel_id active color muted pinned desktop_notifications audible_notifications
 		push_notifications email_notifications wildcard_mentions_notify`)
 	defaults := map[int64]bool{}
@@ -464,12 +464,13 @@ func (i *Import) channels(ctx context.Context, tx pgx.Tx) error {
 		if r.yes("is_web_public") {
 			i.state.leave("channels that anyone on the internet could read. Now one needs an account", 1)
 		}
-		if days := maybe[int64](r, "message_retention_days"); days != nil && *days > 0 {
-			i.state.leave("channels that deleted messages after some days. That isn't built yet, so their messages stay", 1)
+		days := maybe[int64](r, "message_retention_days")
+		if days != nil && *days <= 0 {
+			*days = -1 // for ever
 		}
 		one := []any{id, r.text("name"), markup.Cut(r.text("description"), 1024, "…"), maybe[int64](r, "creator"), r.time("date_created"), archived, private,
 			!private || r.yes("history_public_to_subscribers"), defaults[id] && !private && !archived, r.yes("default_push_notifications"),
-			policy, maybe[int64](r, "folder")}
+			policy, maybe[int64](r, "folder"), days}
 		for _, s := range settings {
 			one = append(one, i.group(r, s))
 		}
@@ -556,14 +557,11 @@ func (i *Import) settings(ctx context.Context, tx pgx.Tx) error {
 			}
 			if _, err := tx.Exec(ctx, `UPDATE message_settings SET allow_message_editing = $1, message_content_edit_limit_seconds = $2,
 				message_content_delete_limit_seconds = $3, message_edit_history_visibility_policy = $4, move_messages_within_stream_limit_seconds = $5,
-				move_messages_between_streams_limit_seconds = $6, message_content_allowed_in_email_notifications = $7`,
+				move_messages_between_streams_limit_seconds = $6, message_content_allowed_in_email_notifications = $7, message_retention_days = $8`,
 				r.yes("allow_message_editing"), limit(r, "message_content_edit_limit_seconds"), limit(r, "message_content_delete_limit_seconds"), history,
 				limit(r, "move_messages_within_stream_limit_seconds"), limit(r, "move_messages_between_streams_limit_seconds"),
-				r.yes("message_content_allowed_in_email_notifications")); err != nil {
+				r.yes("message_content_allowed_in_email_notifications"), limit(r, "message_retention_days")); err != nil {
 				return err
-			}
-			if days := maybe[int64](r, "message_retention_days"); days != nil && *days > 0 {
-				i.state.leave("rule that deletes old messages. That isn't built yet, so they stay", 1)
 			}
 			if r.id("waiting_period_threshold") > 0 {
 				i.state.leave("waiting period. It isn't built yet, so new people are full members at once", 1)

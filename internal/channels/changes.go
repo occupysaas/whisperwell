@@ -31,7 +31,7 @@ type options struct {
 	WebPublic     bool          `json:"is_web_public"`
 	Default       bool          `json:"is_default_stream"`
 	SharedHistory *bool         `json:"history_public_to_subscribers"`
-	Retention     retention     `json:"message_retention_days"`
+	Retention     Retention     `json:"message_retention_days"`
 	DefaultPush   bool          `json:"default_push_notifications"`
 	TopicsPolicy  string        `json:"topics_policy"`
 	Folder        *int64        `json:"folder_id"`
@@ -83,10 +83,8 @@ func (o *options) check(ctx context.Context, tx pgx.Tx, u auth.User) error {
 		return errDefaultPrivate
 	case o.WebPublic:
 		return errWebPublic
-	case o.Retention.wanted && u.Role != auth.Owner:
+	case o.Retention.Days != nil && u.Role != auth.Owner:
 		return people.ErrOwnerOnly
-	case o.Retention.wanted:
-		return errRetention
 	}
 	return nil
 }
@@ -131,7 +129,7 @@ func (o *options) newChannel(ctx context.Context, tx pgx.Tx, u auth.User, name, 
 		policy = "inherit"
 	}
 	columns, places := "", ""
-	args := []any{name, description, u.ID, o.Private, shared, o.Default, o.DefaultPush, policy, o.Folder}
+	args := []any{name, description, u.ID, o.Private, shared, o.Default, o.DefaultPush, policy, o.Folder, o.Retention.Days}
 	for i, sent := range o.settings() {
 		setting := people.ChannelSettings[i]
 		group, err := people.NewSetting(ctx, tx, u, setting, sent)
@@ -145,8 +143,11 @@ func (o *options) newChannel(ctx context.Context, tx pgx.Tx, u auth.User, name, 
 		columns += ", " + setting.Name()
 		places += fmt.Sprintf(", $%d", len(args))
 	}
-	err = tx.QueryRow(ctx, `INSERT INTO channels (name, description, creator_id, private, shared_history, is_default, default_push, topics_policy, folder_id`+columns+`)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9`+places+") RETURNING channel_id", args...).Scan(&id)
+	err = tx.QueryRow(ctx, `INSERT INTO channels (name, description, creator_id, private, shared_history, is_default, default_push, topics_policy, folder_id, message_retention_days`+columns+`)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10`+places+") RETURNING channel_id", args...).Scan(&id)
+	if err == nil {
+		_, err = tx.Exec(ctx, "SELECT settle_retention()")
+	}
 	return id, err
 }
 
@@ -219,6 +220,9 @@ func (s *Service) create(c *zulipapi.Call) (any, error) {
 	}
 	if err := people.Read(c, &in); err != nil {
 		return nil, err
+	}
+	if in.Retention.Wrong != nil {
+		return nil, in.Retention.Wrong
 	}
 	name := strings.TrimSpace(in.Name)
 	if name == "" {
@@ -303,6 +307,9 @@ func (s *Service) subscribe(c *zulipapi.Call) (any, error) {
 	}{Fatal: true}
 	if err := people.Read(c, &in); err != nil {
 		return nil, err
+	}
+	if in.Retention.Wrong != nil {
+		return nil, in.Retention.Wrong
 	}
 	names := []string{}
 	for i, one := range in.Channels {

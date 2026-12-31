@@ -509,3 +509,54 @@ func TestFilesOfOtherMessages(t *testing.T) {
 		t.Errorf("files are tied to %s: %v", tied, err)
 	}
 }
+
+// Rules for old messages come along, and nothing is deleted at first.
+func TestRulesForOldMessages(t *testing.T) {
+	t.Parallel()
+	db := storetest.New(t)
+	from := changed(t, "realm.json", func(all map[string]any) {
+		rowsOf(all, "zerver_realm")[0]["message_retention_days"] = 30
+		for i, days := range []any{7, -1, nil} {
+			rowsOf(all, "zerver_stream")[i]["message_retention_days"] = days
+		}
+	})
+	if err := newImport(db, from).Run(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec(t.Context(), "SELECT settle_retention()"); err != nil {
+		t.Fatal(err)
+	}
+	var rules, waiting string
+	err := db.QueryRow(t.Context(), `SELECT (SELECT string_agg(coalesce(message_retention_days::text, '-'), ' ' ORDER BY message_retention_days) FROM (SELECT DISTINCT message_retention_days FROM channels) c),
+		(SELECT string_agg(DISTINCT days || ' ' || (starts_at > now() + interval '23 hours'), ', ') FROM retention)`).Scan(&rules, &waiting)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rules != "-1 7 -" || waiting != "30 true, 7 true" {
+		t.Errorf("rules %q, and what waits %q", rules, waiting)
+	}
+}
+
+// Messages are counted where they were written, and deleting one takes it off there, also
+// if it was moved in Zulip.
+func TestCountsAfterDeleting(t *testing.T) {
+	t.Parallel()
+	db := storetest.New(t)
+	if err := newImport(db, folder).Run(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	for _, sql := range []string{
+		"UPDATE messages SET sent_at = sent_at - interval '40 days'", "UPDATE channel_days SET day = day - 40",
+		"UPDATE channels SET message_retention_days = 30", "SELECT settle_retention()", "UPDATE retention SET starts_at = now() - interval '1 hour'",
+		"SELECT delete_old(channel_id, 500) FROM channels",
+	} {
+		if _, err := db.Exec(t.Context(), sql); err != nil {
+			t.Fatal(sql, err)
+		}
+	}
+	var moved, left, wrong int
+	err := db.QueryRow(t.Context(), "SELECT (SELECT count(*) FROM channel_days), (SELECT count(*) FROM messages WHERE channel_id IS NOT NULL), (SELECT count(*) FROM channel_days WHERE messages <> 0)").Scan(&moved, &left, &wrong)
+	if err != nil || moved == 0 || left != 0 || wrong != 0 {
+		t.Errorf("%d days, %d messages left, %d days with a wrong count: %v", moved, left, wrong, err)
+	}
+}

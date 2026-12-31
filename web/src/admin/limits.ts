@@ -12,3 +12,18 @@ export function limitsWith(now: unknown) {
   const usual = [120, 600, 3600, 86_400, 604_800]
   return typeof now === 'number' && !usual.includes(now) ? [...usual, now].sort((a, b) => a - b) : usual
 }
+
+/** Days in words, and whole years as years. */
+export function daysName(days: number, locale: string) {
+  const [unit, size] = days % 365 === 0 ? ['year', 365] as const : ['day', 1] as const
+  return new Intl.NumberFormat(locale, { style: 'unit', unit, unitDisplay: 'long' }).format(days / size)
+}
+
+/** The days to choose from, for how long messages are kept. One that a program has set is there too. */
+export function daysWith(now: number | null) {
+  const usual = [7, 30, 90, 180, 365, 1095, 2555, 3650]
+  return now !== null && now > 0 && !usual.includes(now) ? [...usual, now].sort((a, b) => a - b) : usual
+}
+
+/** Whether keeping messages for these days deletes more than those before. Below 0 is forever. */
+export const deletesMore = (days: number, before: number) => days > 0 && (before < 0 || days < before)
