@@ -2817,6 +2817,42 @@ func (e GetUserStatusResponseStatusReactionType) Valid() bool {
 	}
 }
 
+// Defines values for HistoryEntryKind.
+const (
+	HistoryEntryKindChannels    HistoryEntryKind = "channels"
+	HistoryEntryKindGroups      HistoryEntryKind = "groups"
+	HistoryEntryKindInvitations HistoryEntryKind = "invitations"
+	HistoryEntryKindMessages    HistoryEntryKind = "messages"
+	HistoryEntryKindOther       HistoryEntryKind = "other"
+	HistoryEntryKindPeople      HistoryEntryKind = "people"
+	HistoryEntryKindPermissions HistoryEntryKind = "permissions"
+	HistoryEntryKindSignIn      HistoryEntryKind = "signIn"
+)
+
+// Valid indicates whether the value is a known member of the HistoryEntryKind enum.
+func (e HistoryEntryKind) Valid() bool {
+	switch e {
+	case HistoryEntryKindChannels:
+		return true
+	case HistoryEntryKindGroups:
+		return true
+	case HistoryEntryKindInvitations:
+		return true
+	case HistoryEntryKindMessages:
+		return true
+	case HistoryEntryKindOther:
+		return true
+	case HistoryEntryKindPeople:
+		return true
+	case HistoryEntryKindPermissions:
+		return true
+	case HistoryEntryKindSignIn:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for InviteInvitedAs.
 const (
 	InviteInvitedAsN100 InviteInvitedAs = 100
@@ -4086,6 +4122,39 @@ func (e MuteTopicFormdataBodyOp) Valid() bool {
 	case MuteTopicFormdataBodyOpAdd:
 		return true
 	case MuteTopicFormdataBodyOpRemove:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetHistoryParamsKind.
+const (
+	GetHistoryParamsKindChannels    GetHistoryParamsKind = "channels"
+	GetHistoryParamsKindGroups      GetHistoryParamsKind = "groups"
+	GetHistoryParamsKindInvitations GetHistoryParamsKind = "invitations"
+	GetHistoryParamsKindMessages    GetHistoryParamsKind = "messages"
+	GetHistoryParamsKindPeople      GetHistoryParamsKind = "people"
+	GetHistoryParamsKindPermissions GetHistoryParamsKind = "permissions"
+	GetHistoryParamsKindSignIn      GetHistoryParamsKind = "signIn"
+)
+
+// Valid indicates whether the value is a known member of the GetHistoryParamsKind enum.
+func (e GetHistoryParamsKind) Valid() bool {
+	switch e {
+	case GetHistoryParamsKindChannels:
+		return true
+	case GetHistoryParamsKindGroups:
+		return true
+	case GetHistoryParamsKindInvitations:
+		return true
+	case GetHistoryParamsKindMessages:
+		return true
+	case GetHistoryParamsKindPeople:
+		return true
+	case GetHistoryParamsKindPermissions:
+		return true
+	case GetHistoryParamsKindSignIn:
 		return true
 	default:
 		return false
@@ -7556,8 +7625,57 @@ type GroupSettingValueUpdate_Old struct {
 	union json.RawMessage
 }
 
+// HistoryChange defines model for HistoryChange.
+type HistoryChange struct {
+	Field string        `json:"field"`
+	From  *HistoryValue `json:"from"`
+	To    *HistoryValue `json:"to"`
+}
+
+// HistoryEntry defines model for HistoryEntry.
+type HistoryEntry struct {
+	// Action One of created, changed, deleted, added, removed, enabled, disabled, promoted, demoted and passwordSet.
+	Action string `json:"action"`
+
+	// ActorId Who changed it, or null for the server.
+	ActorId *int64 `json:"actorId"`
+
+	// ActorName The name that they had then.
+	ActorName string           `json:"actorName"`
+	Changes   []HistoryChange  `json:"changes"`
+	Created   time.Time        `json:"created"`
+	Id        int64            `json:"id"`
+	Kind      HistoryEntryKind `json:"kind"`
+	ObjectId  string           `json:"objectId"`
+
+	// ObjectName The name that it had then, or nothing.
+	ObjectName string `json:"objectName"`
+
+	// Type What was changed, more exactly than kind.
+	Type string `json:"type"`
+}
+
+// HistoryEntryKind defines model for HistoryEntry.Kind.
+type HistoryEntryKind string
+
+// HistoryPage What administrators changed in the last 180 days, from the newest on.
+type HistoryPage struct {
+	Entries []HistoryEntry `json:"entries"`
+
+	// More Whether there are older ones.
+	More bool `json:"more"`
+}
+
 // HistoryPublicToSubscribers defines model for HistoryPublicToSubscribers.
 type HistoryPublicToSubscribers = bool
+
+// HistoryValue A text, or the names of people, groups and channels. What doesn't exist any more has its number as its name.
+type HistoryValue struct {
+	Channels *[]string `json:"channels,omitempty"`
+	Groups   *[]string `json:"groups,omitempty"`
+	People   *[]string `json:"people,omitempty"`
+	Text     *string   `json:"text,omitempty"`
+}
 
 // IgnoredParametersUnsupported defines model for IgnoredParametersUnsupported.
 type IgnoredParametersUnsupported = []string
@@ -11916,6 +12034,19 @@ type ListGroupMembersParams struct {
 	StartAt    *int    `form:"startAt,omitempty" json:"startAt,omitempty"`
 	MaxResults *int    `form:"maxResults,omitempty" json:"maxResults,omitempty"`
 }
+
+// GetHistoryParams defines parameters for GetHistory.
+type GetHistoryParams struct {
+	// Before Only entries before the one with this ID, for the next page.
+	Before *int                  `form:"before,omitempty" json:"before,omitempty"`
+	Kind   *GetHistoryParamsKind `form:"kind,omitempty" json:"kind,omitempty"`
+
+	// Person Only what this person changed.
+	Person *int `form:"person,omitempty" json:"person,omitempty"`
+}
+
+// GetHistoryParamsKind defines parameters for GetHistory.
+type GetHistoryParamsKind string
 
 // SetLanguageJSONBody defines body for SetLanguage for application/json ContentType.
 type SetLanguageJSONBody = string

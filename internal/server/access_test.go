@@ -25,7 +25,7 @@ var (
 		"GET /whisperwell/1/group/{groupId}/member",
 		"GET /whisperwell/1/sign-in-settings", "PUT /whisperwell/1/sign-in-settings",
 		"GET /whisperwell/1/email", "POST /whisperwell/1/email/test", "POST /whisperwell/1/email/password-link",
-		"GET /whisperwell/1/retention",
+		"GET /whisperwell/1/retention", "GET /whisperwell/1/history",
 	}
 )
 
