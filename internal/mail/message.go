@@ -27,12 +27,17 @@ type Message struct {
 	Link   string
 	Button Phrase
 	Note   Phrase
+	// Quotes are what people wrote, between Title and Link.
+	Quotes []Quote
 	// Stop is a page that turns these emails off. It also accepts a POST.
 	Stop string
 	// ID is the same if this message is sent again. Messages with the same
 	// Thread are shown together.
 	ID, Thread string
 }
+
+// Quote is something that someone wrote.
+type Quote struct{ Name, Text string }
 
 var page = template.Must(template.New("").Parse(`<!DOCTYPE html>
 <html lang="{{.Language}}" dir="{{.Direction}}">
@@ -41,6 +46,9 @@ var page = template.Must(template.New("").Parse(`<!DOCTYPE html>
 <p>{{.Text}}</p>
 {{- with .Title}}
 <p style="font-size:18px;font-weight:bold"><bdi>{{.}}</bdi></p>
+{{- end}}
+{{- range .Quotes}}
+<p style="margin:16px 0;padding-inline-start:12px;border-inline-start:4px solid #a50e13"><b><bdi>{{.Name}}</bdi></b><br><span dir="auto" style="display:block;white-space:pre-wrap;overflow-wrap:anywhere">{{.Text}}</span></p>
 {{- end}}
 {{- with .Link}}
 <p><a href="{{.}}" style="display:inline-block;padding:12px 20px;background:#a50e13;color:#ffffff;font-weight:bold;text-decoration:none">{{$.Button}}</a></p>
@@ -89,6 +97,9 @@ func (s *Sender) build(m Message, now time.Time) ([]byte, error) {
 		if m.Title != "" {
 			blocks = append(blocks, clean(m.Title))
 		}
+		for _, q := range m.Quotes {
+			blocks = append(blocks, clean(q.Name)+":\n"+q.Text)
+		}
 		if m.Link != "" {
 			blocks = append(blocks, m.Button.text(m.Language)+"\n"+m.Link)
 		}
@@ -105,7 +116,7 @@ func (s *Sender) build(m Message, now time.Time) ([]byte, error) {
 		err = part("text/html", func(w *quotedprintable.Writer) error {
 			view := map[string]any{
 				"Language": m.Language, "Direction": direction(m.Language), "Subject": subject,
-				"Text": template.HTML(m.Text.html(m.Language)), "Title": clean(m.Title),
+				"Text": template.HTML(m.Text.html(m.Language)), "Title": clean(m.Title), "Quotes": m.Quotes,
 				"Link": m.Link, "Button": m.Button.text(m.Language), "Stop": m.Stop, "StopLabel": stop.text(m.Language),
 			}
 			if m.Note.Key != "" {

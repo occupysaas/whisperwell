@@ -14,6 +14,7 @@ export type Way = 'screen' | 'sound'
 /** The names of the settings, for each way of telling. */
 export const settingNames = {
   screen: { direct: 'enable_desktop_notifications', followed: 'enable_followed_topic_desktop_notifications', all: 'enable_stream_desktop_notifications' },
+  email: { direct: 'enable_offline_email_notifications', followed: 'enable_followed_topic_email_notifications', all: 'enable_stream_email_notifications' }, // the server decides
   sound: { direct: 'enable_sounds', followed: 'enable_followed_topic_audible_notifications', all: 'enable_stream_audible_notifications' },
 } as const
 

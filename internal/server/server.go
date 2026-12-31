@@ -109,6 +109,7 @@ func New(c Config) (http.Handler, error) {
 	accounts.InvitationRoutes(mux)
 	everyone := &people.Service{DB: c.DB, Auth: accounts}
 	everyone.Routes(mux)
+	everyone.StopRoutes(mux)
 	// API paths never fall back to the web app: a client that asks for a
 	// missing endpoint must not get a page with status 200.
 	mux.HandleFunc("/whisperwell/", httpapi.Handle(func(http.ResponseWriter, *http.Request) error {

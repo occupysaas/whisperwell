@@ -174,9 +174,23 @@ All other settings round-trip through state and events. Their effects belong to 
 | `resolved_topic_notice_auto_read_policy` | M6 topic resolution |
 | `enable_drafts_synchronization` | M10 drafts |
 | `allow_private_data_export` | D1 export |
-| Desktop, stream, followed topic, wildcard mention, sound, email and push notification preferences, including batching and icon counts | N1 notifications and P1 phone support |
+| Desktop, stream, followed topic, wildcard mention, sound and email notification preferences, including batching | The web app tells on the screen and with a sound, the server by email (see below) |
+| Push notifications and the count on the icon | P1 phone support |
 | Typing, read receipts, emoji, layout, navigation, appearance, time format, compose and sidebar choices | W1–W4 clients. Typing and read receipts still need server support |
 | `hide_ai_features` | No AI features are planned here |
+
+## Emails about missed messages
+
+- Zulip decides when a message comes whether someone is away. We decide when the email is
+  due, by the settings and permissions of that moment. For someone who is active then, it
+  waits for up to an hour.
+- Emails show plain text without formatting or pictures, and at most 20 messages of a
+  conversation. What a spoiler hides stays hidden.
+- With `message_content_in_email_notifications` off, the email names no sender, channel or
+  topic.
+- Answers to these emails don't arrive yet. A mention that an edit adds sends no email yet.
+- The link to turn them off works without signing in. It turns off the three general
+  settings and those of single channels.
 
 ## Presence
 

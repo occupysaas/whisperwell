@@ -8,6 +8,7 @@ import { useLiveStore } from '../live/live'
 import PermissionDialog from '../admin/PermissionDialog.vue'
 import { allows, allowedNames, loadGroups, matches, type Group, type Value } from '../people/groups'
 import { roles } from '../people/roles'
+import { useSessionStore } from '../stores/session'
 import AppDialog from '../ui/AppDialog.vue'
 import AppButton from '../ui/AppButton.vue'
 import AppIcon from '../ui/AppIcon.vue'
@@ -28,6 +29,7 @@ import { accepted, check, rights, unchanged, type Stream } from './channel'
 
 defineEmits<{ close: [] }>()
 const live = useLiveStore()
+const session = useSessionStore()
 const router = useRouter()
 const route = useRoute()
 const { t } = useI18n()
@@ -169,12 +171,12 @@ function toggle(c: Stream) {
   else void run(() => membership(c, !joined))
 }
 
-function setting(c: Stream, property: 'pin_to_top' | 'is_muted' | 'desktop_notifications' | 'audible_notifications', value: boolean) {
+function setting(c: Stream, property: 'pin_to_top' | 'is_muted' | 'desktop_notifications' | 'audible_notifications' | 'email_notifications', value: boolean) {
   void run(() => zulip('patch', '/users/me/subscriptions/{stream_id}', { path: { stream_id: c.stream_id }, values: { property, value } }))
 }
 
 /** Whether every message here is told. Without a choice for the channel, the person's own applies. */
-const tells = (c: Stream, way: 'screen' | 'sound') => !(way === 'sound' && live.settings.notification_sound === 'none') && (own(c)?.[way] ?? live.settings[settingNames[way].all] === true)
+const tells = (c: Stream, way: 'screen' | 'sound' | 'email') => !(way === 'sound' && live.settings.notification_sound === 'none') && (own(c)?.[way] ?? live.settings[settingNames[way].all] === true)
 
 const permissions = [
   ['can_send_message_group', 'channels.writers'],
@@ -263,6 +265,7 @@ const warning = computed(() => mode.value === 'leave' ? t('channels.leaveWarning
         <div v-if="own(current)?.subscribed" class="mb-4">
           <CheckBox :model-value="tells(current, 'screen')" :disabled="busy" :label="t('channels.notify')" @update:model-value="setting(current, 'desktop_notifications', $event)" />
           <CheckBox :model-value="tells(current, 'sound')" :disabled="busy || live.settings.notification_sound === 'none'" :label="t('channels.sound')" @update:model-value="setting(current, 'audible_notifications', $event)" />
+          <CheckBox v-if="session.email" :model-value="tells(current, 'email')" :disabled="busy" :label="t('channels.email')" @update:model-value="setting(current, 'email_notifications', $event)" />
         </div>
         <div v-for="[key, label] in permissions" :key="key" class="flex flex-wrap items-center gap-2 border-t border-hair py-3 wrap-anywhere">
           <div class="min-w-0 grow basis-64">

@@ -143,10 +143,57 @@ test('a channel can tell about every message', async ({ page }) => {
   await expect.poll(async () => (await shown(page)).map((one) => one.body)).toEqual(['For everyone'])
 })
 
+/** The server of these tests has no email. The app believes that it has. */
+async function withEmail(page: Page) {
+  await page.route('**/whisperwell/1/session', async (route) => {
+    const answer = await route.fetch()
+    await route.fulfill({ response: answer, json: { ...await answer.json(), email: true } })
+  })
+}
+
+test('chooses what comes by email', async ({ page }) => {
+  await pretend(page)
+  await open(page, '/account')
+  await page.getByRole('tab', { name: 'Notifications' }).click()
+  await expect(page.getByRole('checkbox', { name: /Screen$/ })).toHaveCount(3)
+  await expect(page.getByRole('checkbox', { name: /Email$/ })).toHaveCount(0)
+  await withEmail(page)
+  await page.reload()
+  await page.getByRole('tab', { name: 'Notifications' }).click()
+  await expect(page.getByRole('checkbox', { name: 'Direct messages and mentions Email' })).toBeChecked()
+  await page.getByRole('checkbox', { name: 'Direct messages and mentions Email' }).click()
+  await page.getByLabel('Send emails about missed messages after').selectOption({ label: '1 hour' })
+  await page.getByRole('checkbox', { name: 'Show the text of messages in emails' }).click()
+  await expect.poll(async () => (await call(noam, 'post', '/register', { fetch_event_types: '["user_settings"]' })).user_settings)
+    .toMatchObject({ enable_offline_email_notifications: false, email_notifications_batching_period_seconds: 3600, message_content_in_email_notifications: false })
+  await checkPage(page)
+  await page.goto(`/channels/${channel}`)
+  const every = page.getByRole('checkbox', { name: 'Email me about every message here' })
+  await expect(every).not.toBeChecked()
+  await every.click()
+  await expect(every).toBeEnabled()
+  await page.reload()
+  await expect(every).toBeChecked()
+})
+
+test('the link in an email asks before it stops them', async ({ page, context }) => {
+  await context.clearCookies()
+  const link = `/email/stop/${'0'.repeat(64)}`
+  await open(page, link)
+  await checkPage(page)
+  await page.getByRole('button', { name: 'Stop these emails' }).click()
+  await expect(page.getByRole('alert')).toContainText('This link doesn’t work any more.')
+  await page.route(`**${link}`, (route) => route.request().method() === 'POST' ? route.fulfill({ status: 204 }) : route.fallback())
+  await page.getByRole('button', { name: 'Stop these emails' }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'You no longer get emails' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Stop these emails' })).toHaveCount(0)
+})
+
 for (const [locale, width] of [['he', 320], ['de', 390]] as const) {
   test(`the settings fit in ${locale}, ${width} wide`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 })
     await pretend(page)
+    await withEmail(page)
     await open(page, '/account', locale, 'dark')
     await page.getByRole('tab').nth(2).click()
     await expect(page.getByRole('table')).toBeVisible()

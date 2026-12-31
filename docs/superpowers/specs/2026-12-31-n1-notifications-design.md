@@ -43,19 +43,20 @@ Zulip's rules (`message_notifications.ts`, `notification_data.py`), the same for
 
 **A channel's page**, for those in it: all messages on the screen, all messages with a sound. They show what applies now. A choice there is the channel's own from then on.
 
-**Not in this part:** a mention that is added when a message is edited. Zulip tells about it, but the event for an edit says less here. It comes with the email part, which has to look at edits as well. Chrome on Android shows notifications only through a service worker, so there the page says that the browser can't.
+**Not in this part:** a mention that is added when a message is edited. Zulip tells about it, but the event for an edit says less here. It comes with the alert words, which have to look at edits as well. Chrome on Android shows notifications only through a service worker, so there the page says that the browser can't.
 
 ## Part 2: By email
 
 **How long to wait** (the item's open decision): two minutes, as in Zulip, and everyone can choose (`email_notifications_batching_period_seconds`). What someone reads or loses meanwhile isn't sent.
 
-**Approaches.** Deciding while a message is being sent makes each message to a large channel slower. Looking through all unread messages from time to time gets slower as they pile up. So: a trigger notes the number of each new message in a small table, in the same transaction. A job takes them every few seconds, decides for all people with one query, and keeps who is to be told what, and when. A second step sends what is due and still unread. Both survive a restart, and with several servers a row is taken by one of them only.
+**Approaches.** Deciding while a message is being sent makes each message to a large channel slower. Looking through all unread messages from time to time gets slower as they pile up. So: a trigger notes the number of each new message in a small table, in the same transaction. A job takes them every few seconds and keeps whom each could concern, and when to look again. A second step decides with one query about everything that waits for a person, and sends what they still want. Both survive a restart, and with several servers a row is taken by one of them only.
 
-- **Away** means no active report for 140 seconds when the job looks. Someone whose presence is off counts as away: then only reading keeps the email from being sent.
-- **One email for each conversation**, with up to 20 messages, their senders and times, and a button that opens it. Emails of one conversation form a thread.
+- **The rules are asked when an email is due,** not when the message comes. So a setting, a mute or a permission that changed meanwhile counts.
+- **Away** means no active report for 140 seconds at that time. For someone who is there, the email waits, and after an hour it isn't sent any more. Zulip looks when the message comes. Someone whose presence is off counts as away: then only reading keeps the email from being sent.
+- **One email for each conversation**, with up to 20 messages, their senders, and a button that opens it. Emails of one conversation form a thread.
 - **The text** is left out if the person or the organization wants so (`message_content_in_email_notifications`, `realm_message_content_allowed_in_email_notifications`). Then the email doesn't name people or places either.
 - What someone may no longer read when it is sent isn't sent. The check is the one that reading has.
-- Each email has a link that turns them off without signing in, which mail programs also offer as a button.
+- Each email has a link that turns them off without signing in, which mail programs also offer as a button. Opening it only shows a page with a button, because programs that check links open them too.
 - **If the mail server fails**, it's tried again for a day. An email that may have been sent already isn't sent twice.
 - Not for bots, accounts that are off, or a server without email.
 
