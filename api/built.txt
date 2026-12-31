@@ -14,6 +14,7 @@ deactivate-custom-emoji
 deactivate-own-user
 deactivate-user
 deactivate-user-group
+delete-message
 delete-queue
 fetch-api-key
 get-attachments
@@ -25,6 +26,7 @@ get-invites
 get-is-user-group-member
 get-linkifiers
 get-message
+get-message-history
 get-messages
 get-own-user
 get-presence
@@ -70,9 +72,11 @@ unmute-user
 unsubscribe
 update-channel-folder
 update-linkifier
+update-message
 update-message-flags
 update-message-flags-for-narrow
 update-presence
+update-realm
 update-realm-user-settings-defaults
 update-settings
 update-stream

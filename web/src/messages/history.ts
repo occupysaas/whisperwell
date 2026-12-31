@@ -1,5 +1,5 @@
 import { computed, ref, shallowRef } from 'vue'
-import { isRead, type Message } from './message'
+import { isRead, sameEmoji, type Message, type Reaction } from './message'
 
 export interface Page {
   messages: Message[]
@@ -32,18 +32,18 @@ export function useHistory(load: Load) {
   const firstUnread = ref<number>()
   // What happens while an answer is on its way may not be in it, and is done again.
   // Each request has its own list, as what came before it is in its answer.
-  interface Meanwhile { arrived: Message[]; changes: ((m: Message) => Message)[] }
+  interface Meanwhile { arrived: Message[]; changes: ((m: Message) => Message)[]; gone: Set<number> }
   const asking = new Set<Meanwhile>()
   let latest = 0
 
   async function ask(question: Question) {
-    const meanwhile: Meanwhile = { arrived: [], changes: [] }
+    const meanwhile: Meanwhile = { arrived: [], changes: [], gone: new Set() }
     asking.add(meanwhile)
     try {
       const page = await load(question)
       // What arrived has had only the changes after it.
       const known = new Map(meanwhile.arrived.map((m) => [m.id, m]))
-      return { ...page, messages: page.messages.map((m) => known.get(m.id) ?? meanwhile.changes.reduce((now, change) => change(now), m)), arrived: meanwhile.arrived }
+      return { ...page, messages: page.messages.filter((m) => !meanwhile.gone.has(m.id)).map((m) => known.get(m.id) ?? meanwhile.changes.reduce((now, change) => change(now), m)), arrived: meanwhile.arrived }
     } finally {
       asking.delete(meanwhile)
     }
@@ -148,15 +148,38 @@ export function useHistory(load: Load) {
     if (away && allRead && !isRead(message)) firstUnread.value = message.id
   }
 
-  function flag(ids: Set<number> | 'all', name: string, on: boolean) {
-    const change = (m: Message) => (ids === 'all' || ids.has(m.id)) && m.flags.includes(name) !== on
-      ? { ...m, flags: on ? [...m.flags, name] : m.flags.filter((f) => f !== name) } : m
+  function change(how: (m: Message) => Message) {
     for (const meanwhile of asking) {
-      meanwhile.changes.push(change)
-      meanwhile.arrived = meanwhile.arrived.map(change)
+      meanwhile.changes.push(how)
+      meanwhile.arrived = meanwhile.arrived.map(how)
     }
-    if (messages.value.some((m) => change(m) !== m)) messages.value = messages.value.map(change)
+    if (messages.value.some((m) => how(m) !== m)) messages.value = messages.value.map(how)
+  }
+  /** A new text, already as HTML. */
+  function edit(id: number, content: string, flags: string[], time: number) {
+    change((m) => (m.id === id ? { ...m, content, flags, last_edit_timestamp: time } : m))
+  }
+  function remove(ids: Set<number>) {
+    for (const meanwhile of asking) {
+      for (const id of ids) meanwhile.gone.add(id)
+      meanwhile.arrived = meanwhile.arrived.filter((m) => !ids.has(m.id))
+    }
+    if (firstUnread.value !== undefined && ids.has(firstUnread.value)) firstUnread.value = messages.value.find((m) => m.id > firstUnread.value! && !ids.has(m.id) && !isRead(m))?.id
+    if (messages.value.some((m) => ids.has(m.id))) messages.value = messages.value.filter((m) => !ids.has(m.id))
+  }
+  /** Adds or removes a reaction. Doing it twice changes nothing. */
+  function react(id: number, reaction: Reaction, on: boolean) {
+    const its = (r: Reaction) => r.user_id === reaction.user_id && sameEmoji(r, reaction)
+    change((m) => {
+      const now = m.reactions ?? []
+      if (m.id !== id || now.some(its) === on) return m
+      return { ...m, reactions: on ? [...now, reaction] : now.filter((r) => !its(r)) }
+    })
+  }
+  function flag(ids: Set<number> | 'all', name: string, on: boolean) {
+    change((m) => (ids === 'all' || ids.has(m.id)) && m.flags.includes(name) !== on
+      ? { ...m, flags: on ? [...m.flags, name] : m.flags.filter((f) => f !== name) } : m)
   }
 
-  return { messages, status, oldest, newest, busy, stuck, firstUnread, empty: computed(() => status.value === 'ready' && !messages.value.length), reset, open, refresh, more, retry, arrive, flag }
+  return { messages, status, oldest, newest, busy, stuck, firstUnread, empty: computed(() => status.value === 'ready' && !messages.value.length), reset, open, refresh, more, retry, arrive, flag, react, edit, remove }
 }

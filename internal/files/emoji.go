@@ -23,7 +23,7 @@ import (
 	"github.com/occupysaas/whisperwell/internal/zulipapi"
 )
 
-const emojiPrefix = "/user_avatars/1/emoji/images/"
+const emojiPrefix = markup.EmojiPrefix
 
 type emojiInfo struct {
 	ID     string  `json:"id"`

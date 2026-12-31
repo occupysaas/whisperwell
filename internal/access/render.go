@@ -15,7 +15,7 @@ func Render(ctx context.Context, tx pgx.Tx, reader int64, text string) (markup.R
 	if err != nil {
 		return markup.Result{}, err
 	}
-	o := markup.Options{ByName: map[string]markup.User{}, ByID: map[int]markup.User{}, Groups: map[string]int{}, Channels: map[string]markup.ChannelInfo{}}
+	o := markup.Options{ByName: map[string]markup.User{}, ByID: map[int]markup.User{}, Groups: map[string]int{}, Channels: map[string]markup.ChannelInfo{}, Emoji: map[string]string{}}
 	var channels []string
 	for _, c := range q.Channels {
 		channels = append(channels, c.Name)
@@ -26,8 +26,9 @@ func Render(ctx context.Context, tx pgx.Tx, reader int64, text string) (markup.R
         WHERE NOT deactivated AND lower(name) IN (SELECT lower(n) FROM unnest($4::text[]) n)
         UNION ALL SELECT 'channel', channel_id, name, topics_policy = 'empty_topic_only' FROM channels JOIN channels_for($1) USING (channel_id)
         WHERE can_open AND NOT archived AND lower(name) IN (SELECT lower(n) FROM unnest($5::text[]) n)
-        UNION ALL SELECT 'settings', user_id, '', coalesce((settings->>'translate_emoticons')::boolean, false) FROM users WHERE user_id = $1`,
-		reader, q.People, q.IDs, q.Groups, channels)
+        UNION ALL SELECT 'settings', user_id, '', coalesce((settings->>'translate_emoticons')::boolean, false) FROM users WHERE user_id = $1
+        UNION ALL SELECT 'emoji ' || name, 0, path, false FROM realm_emoji WHERE NOT deactivated AND name = ANY($6)`,
+		reader, q.People, q.IDs, q.Groups, channels, q.Emoji)
 	if err != nil {
 		return markup.Result{}, err
 	}
@@ -35,6 +36,10 @@ func Render(ctx context.Context, tx pgx.Tx, reader int64, text string) (markup.R
 	var id int
 	var flag bool
 	_, err = pgx.ForEachRow(rows, []any{&kind, &id, &name, &flag}, func() error {
+		if own, ok := strings.CutPrefix(kind, "emoji "); ok {
+			o.Emoji[own] = markup.EmojiPrefix + name
+			return nil
+		}
 		key := strings.ToLower(name)
 		switch kind {
 		case "user":

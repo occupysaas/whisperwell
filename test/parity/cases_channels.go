@@ -118,6 +118,34 @@ func changeFolder(r *Run, who, folder string, values Values) {
 
 var channelCases = []Case{
 	{
+		Area: "channels", Name: "directory membership", Shows: "Leaving, rejoining and adding a person who is already in the channel",
+		From:  []string{"test_subs.py: SubscriptionAPITest"},
+		Waits: []string{"get-user-groups", "get-streams", "create-channel", "unsubscribe", "subscribe", "get-subscribers"},
+		Run: func(r *Run) {
+			nameGeneral(r)
+			makeChannel(r, "Ada", "Maps", Values{"subscribers": "[{{Ada}}, {{Mei}}]"})
+			leave(r, "Ada", `"Maps"`, nil)
+			getChannels(r, "Ada", Values{"include_all": "true", "include_default": "true"})
+			join(r, "Ada", `{"name":"Maps"}`, nil)
+			join(r, "Ada", `{"name":"Maps"}`, Values{"principals": "[{{Mei}}, {{Noam}}]"})
+			getPeopleIn(r, "Ada", "Maps")
+		},
+	},
+	{
+		Area: "channels", Name: "directory access", Shows: "What a member sees when a channel becomes private and they are removed",
+		From:  []string{"test_subs.py: SubscriptionAPITest"},
+		Waits: []string{"get-user-groups", "get-streams", "create-channel", "update-stream", "unsubscribe", "get-subscribers", "get-stream-by-id"},
+		Run: func(r *Run) {
+			nameGeneral(r)
+			makeChannel(r, "Ada", "Plans", Values{"subscribers": "[{{Ada}}, {{Mei}}]"})
+			changeChannel(r, "Ada", "Plans", Values{"is_private": "true", "history_public_to_subscribers": "false"})
+			getChannel(r, "Mei", "Plans")
+			leave(r, "Ada", `"Plans"`, Values{"principals": "[{{Mei}}]"})
+			getPeopleIn(r, "Mei", "Plans")
+			getChannel(r, "Mei", "Plans")
+		},
+	},
+	{
 		Area: "channels", Name: "create", Shows: "New channels with every kind of value, and what they look like",
 		From:  []string{"test_channel_creation.py: TestCreateStreams.test_create_stream_using_add_channel", "test_subs.py: SubscriptionAPITest"},
 		Waits: []string{"get-user-groups", "get-streams", "create-channel", "get-stream-by-id"},

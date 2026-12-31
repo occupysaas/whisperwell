@@ -22,7 +22,7 @@ func TestSettingsEvents(t *testing.T) {
 	equal(t, "mute", mei.do(t, n, "POST", path).Status, 200)
 	ada.say(t, n, ch, "Plan", "hello")
 	equal(t, "unmute", mei.do(t, n, "DELETE", path).Status, 200)
-	equal(t, "defaults", ada.do(t, n, "PATCH", "/realm/user_settings_defaults", "enter_sends", "true").Status, 200)
+	equal(t, "defaults", ada.do(t, n, "PATCH", "/realm/user_settings_defaults", "enter_sends", "false").Status, 200)
 	for _, q := range []reply{own, other} {
 		p := mei
 		if q.Queue == other.Queue {

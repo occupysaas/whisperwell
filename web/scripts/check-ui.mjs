@@ -24,6 +24,8 @@ const inPage = {
   'pages/ForgottenPasswordPage.vue': 'only asks for an email',
   'pages/JoinPage.vue': 'accepts an invitation, before anyone is signed in',
   'pages/SignInPage.vue': 'signs in',
+  'writing/ComposeBox.vue': 'writes messages, below what it answers',
+  'writing/EditBox.vue': 'changes a message where it stands',
   'people/PasswordForm.vue': 'stands alone after a link, and otherwise in the dialog of ChangePassword',
 }
 

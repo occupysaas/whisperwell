@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { ref, watch } from 'vue'
 import { api, type Schemas } from '../api/client'
 import { roles } from '../people/roles'
+import { forgetDrafts } from '../writing/drafts'
 import { useLocaleStore } from './locale'
 
 const PATH = '/whisperwell/1/session'
@@ -90,7 +91,9 @@ export const useSessionStore = defineStore('session', () => {
   async function signOut(): Promise<{ done: boolean; url?: string }> {
     try {
       const { data, response } = await api.DELETE(PATH)
+      const person = user.value?.userId
       if (response.ok) set({ signedIn: false, administrator: false })
+      if (response.ok && person) forgetDrafts(person)
       return { done: response.ok, url: data?.url }
     } catch {
       return { done: false }

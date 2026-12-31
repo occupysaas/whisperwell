@@ -1,3 +1,5 @@
+export interface Reaction { user_id: number; emoji_name: string; emoji_code: string; reaction_type: string }
+
 /** A message as the server sends it, in lists and events. */
 export interface Message {
   id: number
@@ -15,6 +17,23 @@ export interface Message {
   /** Seconds. */
   timestamp: number
   flags: string[]
+  /** When its text changed last. */
+  last_edit_timestamp?: number
+  /** In the order they were added. */
+  reactions?: Reaction[]
+}
+
+export const sameEmoji = (a: Pick<Reaction, 'emoji_code' | 'reaction_type'>, b: typeof a) => a.emoji_code === b.emoji_code && a.reaction_type === b.reaction_type
+
+/** The reactions of each emoji, by who came first. */
+export function byEmoji(reactions: readonly Reaction[]) {
+  const all: { first: Reaction; people: number[] }[] = []
+  for (const r of reactions) {
+    const found = all.find((one) => sameEmoji(one.first, r))
+    if (found) found.people.push(r.user_id)
+    else all.push({ first: r, people: [r.user_id] })
+  }
+  return all
 }
 
 export const isRead = (m: Message) => m.flags.includes('read')

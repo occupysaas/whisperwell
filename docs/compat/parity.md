@@ -105,6 +105,8 @@ Not asked:
 
 | Case | State | From |
 |---|---|---|
+| Leaving, rejoining and adding a person who is already in the channel | same | `test_subs.py: SubscriptionAPITest` |
+| What a member sees when a channel becomes private and they are removed | same | `test_subs.py: SubscriptionAPITest` |
 | New channels with every kind of value, and what they look like | same | `test_channel_creation.py: TestCreateStreams.test_create_stream_using_add_channel`, `test_subs.py: SubscriptionAPITest` |
 | Channels that can't be made, and by whom | same | `test_channel_creation.py: TestCreateStreams`, `test_subs.py: SubscriptionAPITest.test_user_settings_for_creating_public_streams` |
 | Public and private channels, as each kind of person | same | `test_channel_access.py: AccessStreamTest`, `test_channel_fetch.py: GetStreamsTest`, `test_channel_fetch.py: GetSubscribersTest` |
@@ -176,6 +178,8 @@ Not asked:
 | Linkifier order, state, events, saved bodies and current topic links | differs on purpose in 1 place | `test_realm_linkifiers.py: linkifiers` |
 | Formatting before sending, including silent mentions and code | same | `test_message_send.py: render_message_backend` |
 | Mentions in history, events and flag operations, including direct wildcards | same | `test_message_send.py: wildcard mentions`, `test_message_flags.py: mentions` |
+| Edit with the same topic, stale content and history for another reader | differs on purpose in 1 place | `test_message_edit.py` |
+| Delete a direct message with both versions of the event | same | `test_message_delete.py` |
 
 ## Events
 
@@ -208,7 +212,7 @@ Not asked:
 
 | Case | State | From |
 |---|---|---|
-| Settings, defaults, and changes for another person | same | `test_settings.py: ChangeSettingsTest`, `test_realm.py: RealmAPITest` |
+| Settings, defaults, and changes for another person | differs on purpose in 2 places | `test_settings.py: ChangeSettingsTest`, `test_realm.py: RealmAPITest` |
 | Only the person muting hears about it | same | `test_muted_users.py: MutedUsersTests` |
 
 ## Topics

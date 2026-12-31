@@ -75,6 +75,14 @@ export function fromZulip(hash: string): string | undefined {
   return view && addressOf(view, { near })
 }
 
+/** Text in Zulip's addresses. */
+export const inHash = (text: string) => encodeURIComponent(text).replace(/[.!'()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`).replaceAll('%', '.')
+
+/** Zulip's address of a message, which programs written for Zulip open too. */
+export const hashOf = (view: View, near: number, name = '') => view.kind === 'direct'
+  ? `#narrow/dm/${view.people.join(',')}${view.people.length > 1 ? '-group' : '-dm'}/near/${near}`
+  : `#narrow/channel/${view.channel}-${inHash(name.replaceAll(' ', '-'))}/topic/${inHash(view.topic ?? '')}/near/${near}`
+
 /** Who else is in a conversation. Alone, it's the person themself. */
 export function others(ids: number[], me: number) {
   const rest = ids.filter((id) => id !== me).sort((a, b) => a - b)

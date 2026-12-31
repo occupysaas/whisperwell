@@ -73,8 +73,8 @@ A field comes if the program asks for its type in `fetch_event_types`, or for no
 | `presence_last_update_id` | `presence` | The value |
 | `presences` | `presence` | The value |
 | `queue_id` | always | The value |
-| `realm_allow_edit_history` | `realm` | Missing until M6 |
-| `realm_allow_message_editing` | `realm` | Missing until M6 |
+| `realm_allow_edit_history` | `realm` | The value |
+| `realm_allow_message_editing` | `realm` | The value |
 | `realm_authentication_methods` | `realm` | The value |
 | `realm_available_video_chat_providers` | `realm` | None: `{"disabled": {"id": 0, "name": "None"}}` |
 | `realm_avatar_changes_disabled` | `realm` | Missing until U3 |
@@ -90,8 +90,8 @@ A field comes if the program asks for its type in `fetch_event_types`, or for no
 | `realm_can_create_public_channel_group` | `realm` | The value |
 | `realm_can_create_web_public_channel_group` | `realm` | The value |
 | `realm_can_create_write_only_bots_group` | `realm` | Missing until B1 |
-| `realm_can_delete_any_message_group` | `realm` | Missing until M6 |
-| `realm_can_delete_own_message_group` | `realm` | Missing until M6 |
+| `realm_can_delete_any_message_group` | `realm` | The value |
+| `realm_can_delete_own_message_group` | `realm` | The value |
 | `realm_can_invite_users_group` | `realm` | The value |
 | `realm_can_manage_all_groups` | `realm` | The value |
 | `realm_can_manage_billing_group` | `realm` | Left out: only for Zulip Cloud |
@@ -145,9 +145,9 @@ A field comes if the program asks for its type in `fetch_event_types`, or for no
 | `realm_mandatory_topics` | `realm` | None: `false` |
 | `realm_media_preview_size` | `realm` | Missing until M3 |
 | `realm_message_content_allowed_in_email_notifications` | `realm` | Missing until N1 |
-| `realm_message_content_delete_limit_seconds` | `realm` | Missing until M6 |
-| `realm_message_content_edit_limit_seconds` | `realm` | Missing until M6 |
-| `realm_message_edit_history_visibility_policy` | `realm` | Missing until M6 |
+| `realm_message_content_delete_limit_seconds` | `realm` | The value |
+| `realm_message_content_edit_limit_seconds` | `realm` | The value |
+| `realm_message_edit_history_visibility_policy` | `realm` | The value |
 | `realm_message_retention_days` | `realm` | None: `-1` |
 | `realm_moderation_request_channel_id` | `realm` | None: `-1` |
 | `realm_move_messages_between_streams_limit_seconds` | `realm` | Missing until M6 |
@@ -193,7 +193,7 @@ A field comes if the program asks for its type in `fetch_event_types`, or for no
 | `scheduled_messages` | `scheduled_messages` | None: `[]` |
 | `server_avatar_changes_disabled` | `realm` | Missing until U3 |
 | `server_can_summarize_topics` | `realm` | None: `false` |
-| `server_emoji_data_url` | `realm` | Missing until M3 |
+| `server_emoji_data_url` | `realm` | The value |
 | `server_generation` | `realm` | The value |
 | `server_google_meet_app_internal` | `realm` | None: `false` |
 | `server_inline_image_preview` | `realm` | Missing until M3 |

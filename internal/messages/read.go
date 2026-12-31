@@ -282,6 +282,8 @@ type format = events.Format
 
 // shown is a message in Zulip's format.
 type shown struct {
+	History     *[]revision        `json:"edit_history,omitempty"`
+	LastEdit    *int64             `json:"last_edit_timestamp,omitempty"`
 	ID          int64              `json:"id"`
 	SenderID    int64              `json:"sender_id"`
 	SenderName  string             `json:"sender_full_name"`
@@ -324,6 +326,8 @@ type someone struct {
 // post is a message as it is in the database. It's the same for everyone.
 type post struct {
 	links                 []markup.TopicLink
+	history               *[]revision
+	lastEdit              *int64
 	id                    int64
 	sender                someone
 	server                bool // the sender is the server's own bot
@@ -353,15 +357,31 @@ func fetch(ctx context.Context, tx pgx.Tx, ids []int64) ([]post, error) {
 		return nil, nil
 	}
 	rows, err := tx.Query(ctx, `SELECT m.message_id, m.sender_id, u.display_name, u.email, u.email_visibility = 1, u.server_bot IS NOT NULL,
-			m.channel_id, c.name, m.conversation_id, coalesce(m.topic, ''), m.content, CASE WHEN m.rendered_content_version <> ALL ($2) THEN m.rendered_content END, floor(extract(epoch FROM m.sent_at))::bigint, m.client, m.read_by_sender, m.muted_by
-		FROM messages m JOIN users u ON u.user_id = m.sender_id LEFT JOIN channels c ON c.channel_id = m.channel_id
+			m.channel_id, c.name, m.conversation_id, coalesce(m.topic, ''), m.content, CASE WHEN m.rendered_content_version <> ALL ($2) THEN m.rendered_content END, floor(extract(epoch FROM m.sent_at))::bigint, m.client, m.read_by_sender, m.muted_by, m.last_edit_timestamp,
+			CASE WHEN m.last_edit_timestamp IS NOT NULL THEN
+				CASE s.message_edit_history_visibility_policy
+					WHEN 'moves' THEN '[]'::jsonb
+					WHEN 'all' THEN (SELECT jsonb_agg(jsonb_build_object(
+						'user_id', editor, 'timestamp', edited, 'prev_content', content,
+						'prev_rendered_content', CASE WHEN rendered_content_version <> ALL ($2) THEN rendered_content END)
+						ORDER BY revision DESC) FROM message_history h WHERE h.message_id = m.message_id)
+				END
+			END
+		FROM messages m CROSS JOIN message_settings s JOIN users u ON u.user_id = m.sender_id LEFT JOIN channels c ON c.channel_id = m.channel_id
 		WHERE m.message_id = ANY($1) ORDER BY m.message_id`, ids, markup.Unsafe)
 	if err != nil {
 		return nil, err
 	}
 	conversations := map[int64][]someone{}
 	all, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (p post, err error) {
-		err = row.Scan(&p.id, &p.sender.id, &p.sender.name, &p.sender.email, &p.sender.everyone, &p.server, &p.channel, &p.channelName, &p.conversation, &p.topic, &p.content, &p.html, &p.sent, &p.client, &p.read, &p.mutedBy)
+		err = row.Scan(&p.id, &p.sender.id, &p.sender.name, &p.sender.email, &p.sender.everyone, &p.server, &p.channel, &p.channelName, &p.conversation, &p.topic, &p.content, &p.html, &p.sent, &p.client, &p.read, &p.mutedBy, &p.lastEdit, &p.history)
+		if p.history != nil {
+			for i, h := range *p.history {
+				if h.HTML == "" {
+					(*p.history)[i].HTML = asHTML(h.Content)
+				}
+			}
+		}
 		if p.conversation != nil {
 			conversations[*p.conversation] = nil
 		}
@@ -398,6 +418,7 @@ func fetch(ctx context.Context, tx pgx.Tx, ids []int64) ([]post, error) {
 // show gives a message the form that a program wants, without flags.
 func (p *post) show(f format) shown {
 	m := shown{
+		History: p.history, LastEdit: p.lastEdit,
 		ID: p.id, SenderID: p.sender.id, SenderName: p.sender.name, SenderEmail: people.Address(f.Domain, p.sender.id, p.sender.email, p.sender.everyone),
 		Type: "private", ChannelID: p.channel, Topic: p.topic, Content: p.content, ContentType: "text/x-markdown", IsMe: strings.HasPrefix(p.content, "/me "),
 		Timestamp: p.sent, Client: p.client, Reactions: p.reactions, Submessages: []any{}, TopicLinks: p.links, raw: p.content,

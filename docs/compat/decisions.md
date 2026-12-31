@@ -5,6 +5,11 @@ answers differently on purpose. Each roadmap item adds its own differences.
 
 | What | Zulip | Whisperwell | Why |
 |---|---|---|---|
+| Editing a topic or channel | Moves the message | A change of destination returns `NOT_SUPPORTED` until M6 part 2 | Editing the text is available first |
+| `content_html_diff` | Compares formatted HTML | Compares visible words, marking the changed middle with `highlight_text_deleted` and `highlight_text_inserted` | Escaping the words keeps the HTML valid even across tags. Formatting alone is left out |
+| The text before an edit, in the event `update_message` | Always there | Only if `message_edit_history_visibility_policy` is `all` | Hidden history stays hidden from someone who reads events later |
+| Several edits before a program asks for events | Each event has the text of its time | Each has the present text | Nobody sees a text again that was replaced |
+| Deleting a message | Keeps a copy for recovery | Removes the message and history immediately | A backup is the only way to recover them |
 | An operation that we don't have | Does it | 404 with the code `NOT_SUPPORTED`, which Zulip doesn't have | A 5xx answer would make programs try again and again |
 | An address that Zulip doesn't have either | 404, sometimes a page | 404 with the code `BAD_REQUEST`, always JSON | A program can always read the answer |
 | `zulip_feature_level` | Promises every feature up to that level | 517, although we leave some out | Programs choose what to send by this number, and Zulip's phone app refuses servers below 277 |
@@ -94,10 +99,12 @@ answers differently on purpose. Each roadmap item adds its own differences.
 | Making an archived channel a default one while changing it | Works | Refused | New accounts would start in a channel that is closed |
 | A folder with other capitals, or one that comes back while another has its name | The first is refused, the second works | The first works, the second is refused | Two folders with one name can't be told apart |
 | `include_subscribers=partial` | May leave people out of large channels | Always has everyone | Nothing here needs it |
+| Channel membership in the web app | The subscription API takes names and can create missing channels | The dialog checks the name by ID before sending a change | Avoid acting on an old name after a rename. The check and the write are separate requests, so a simultaneous rename can still race the write |
 | The Notification Bot | In an organization of its own, as `notification-bot@zulip.com` | An account of this server that nobody can change, sign in as, or find in a list of people | There is one organization |
 | Messages about channels and invitations | In Zulip's words | In our words, in the reader's language. A link to a channel with `*` and the like in its name works | |
 | How long an invitation works | Any number of minutes | From one minute to ten years, or without an end | A number outside that is a mistake |
 | Email or password in `PATCH /settings` | Changes a password or requests confirmation of a new address | Rejects the whole request | The existing sign-in flows cannot share this transaction with their limits and session checks |
+| `enter_sends` of new accounts | Off | On | Most chat apps send with Enter. The box to write in has a switch for it, and an owner can change it for new accounts |
 | Languages and time zones in settings | Zulip's languages, and the usual name of each time zone | The languages of our emails, and any name that Go knows. Only Montreal becomes Toronto | |
 | Several missing values | Names the first in Zulip's order | Names the first in the alphabet | It only decides which one is named first |
 | Custom emoji | Resized with libvips | PNG, JPEG and GIF input up to 5 MiB. Static pictures become 64 × 64 PNG. Animated GIFs keep their frames up to 128 KiB after resizing, with a PNG still. Names have at most 255 characters. | Go has these decoders built in. To bound memory and work, one picture is decoded at a time, with at most 512 frames and 40 million pixels counting the full canvas for each frame. |

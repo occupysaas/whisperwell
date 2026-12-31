@@ -532,6 +532,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/realm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["update-realm"];
+        trace?: never;
+    };
     "/api/v1/realm/emoji": {
         parameters: {
             query?: never;
@@ -4683,6 +4699,7 @@ export interface components {
             msg: string;
             ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
         };
+        UpdateRealmResponse: Record<string, never>;
         UpdateRealmUserSettingsDefaultsResponse: {
             /** @enum {unknown} */
             result: "success";
@@ -6639,6 +6656,51 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SetTypingStatusForMessageEditResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "update-realm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    allow_message_editing?: boolean;
+                    /** @enum {string} */
+                    message_edit_history_visibility_policy?: "all" | "moves" | "none";
+                    message_content_edit_limit_seconds?: number | null;
+                    message_content_delete_limit_seconds?: number | null;
+                    can_delete_any_message_group?: {
+                        [key: string]: unknown;
+                    };
+                    can_delete_own_message_group?: {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UpdateRealmResponse"];
                 };
             };
             /** @description Not Found */

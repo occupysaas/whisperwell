@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { most, useHistory, type Load, type Question } from './history'
-import type { Message } from './message'
+import { byEmoji, type Message } from './message'
 import { rowsOf } from './rows'
 
 const message = (id: number, more: Partial<Message> = {}): Message => ({
@@ -248,4 +248,59 @@ it('shows names, days and topics where they change', () => {
   ], 1, 8)
   const what = (r: (typeof rows)[number]) => (['day', 'place', 'line', 'sender'] as const).filter((k) => r[k]).join(' ')
   expect(rows.map(what)).toEqual(['day place sender', '', '', 'sender', 'sender', '', 'place sender', 'line sender', 'day sender'])
+})
+
+it('adds and removes a reaction once, also while messages load', async () => {
+  const s = server(20)
+  const h = useHistory(s.load)
+  const tada = { user_id: 2, emoji_name: 'tada', emoji_code: '1f389', reaction_type: 'unicode_emoji' }
+  let go = () => {}
+  s.state.hold = new Promise((resolve) => (go = resolve))
+  const opening = h.open('newest')
+  h.react(5, tada, true)
+  go()
+  await opening
+  const its = () => h.messages.value.find((m) => m.id === 5)!.reactions
+  expect(its()).toEqual([tada])
+  h.react(5, tada, true)
+  h.react(5, { ...tada, user_id: 3 }, true)
+  expect(byEmoji(its()!)).toEqual([{ first: tada, people: [2, 3] }])
+  h.react(5, { ...tada, emoji_name: 'party' }, false)
+  h.react(5, tada, false)
+  expect(its()!.map((r) => r.user_id)).toEqual([3])
+})
+
+it('changes and removes messages, also while they load', async () => {
+  const { load, state } = server(5, 3)
+  const h = useHistory(load)
+  await h.open('first_unread')
+  h.edit(2, '<p>new</p>', ['read'], 9)
+  expect(h.messages.value[1]).toMatchObject({ content: '<p>new</p>', last_edit_timestamp: 9 })
+  h.remove(new Set([4]))
+  expect(ids(h)).toEqual([1, 2, 3, 5])
+  expect(h.firstUnread.value).toBe(5)
+
+  let go = () => {}
+  state.hold = new Promise((resolve) => (go = resolve))
+  const loading = h.open('newest')
+  h.arrive(message(6), false)
+  h.arrive(message(7), false)
+  h.edit(3, '<p>later</p>', ['read'], 10)
+  h.edit(7, '<p>seven</p>', [], 11)
+  h.remove(new Set([1, 6]))
+  go()
+  await loading
+  expect(ids(h)).toEqual([2, 3, 4, 5, 7])
+  expect([h.messages.value[1]!.content, h.messages.value[4]!.content]).toEqual(['<p>later</p>', '<p>seven</p>'])
+})
+
+it('moves the line to a message that is unread, if its own is deleted', async () => {
+  const h = useHistory(server(6, 2).load)
+  await h.open('first_unread')
+  h.flag(new Set([4]), 'read', true)
+  h.remove(new Set([3]))
+  expect(h.firstUnread.value).toBe(5)
+  h.flag('all', 'read', true)
+  h.remove(new Set([5]))
+  expect(h.firstUnread.value).toBeUndefined()
 })

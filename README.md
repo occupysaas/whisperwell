@@ -17,9 +17,8 @@ Kandra Labs or Slack.
 
 The people in the pictures are made up.
 
-There is no release yet. You can sign in, manage people and groups, and read channels,
-topics and direct messages as they arrive. Programs can send messages, files and reactions
-through the API. **Writing in the web app comes next.** The [roadmap](docs/paths/README.md) lists what is planned and
+There is no release yet. You can sign in, manage people, groups and channels, and read,
+write, edit and delete messages with mentions, emoji, files and reactions. **Search comes next.** The [roadmap](docs/paths/README.md) lists what is planned and
 what you can build, and the [design](docs/superpowers/specs/2026-12-29-whisperwell-roadmap-design.md)
 says why.
 

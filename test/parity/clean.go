@@ -213,6 +213,8 @@ var times = map[string]when{
 	"invited":                         during,
 	"expiry_date":                     later,
 	"create_time":                     during,
+	"edit_timestamp":                  during,
+	"last_edit_timestamp":             during,
 }
 
 // secrets have to have one of these forms.
