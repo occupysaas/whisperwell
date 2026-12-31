@@ -252,6 +252,7 @@ function openPicker(m: Message) {
   picked = m.id
   picking.value = true
 }
+watch(key, () => { picking.value = false }) // its message is gone
 const underWay = new Set<string>()
 async function react(id: number, emoji: Pick<Reaction, 'emoji_name' | 'emoji_code' | 'reaction_type'>, only?: 'add') {
   const m = messages.value.find((one) => one.id === id)

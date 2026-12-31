@@ -257,7 +257,7 @@ const guest = computed(() => live.role === roles.guest)
   </div>
   <form v-else data-writing class="shrink-0 border-t border-hair px-4 pt-3 pb-2 sm:px-6" :aria-label="t('compose.to', { name: title })" @submit.prevent>
     <p v-if="writing.refusals[place]" role="alert" class="mb-2 font-bold text-accent">{{ t('compose.refused') }} <bdi>{{ writing.refusals[place] }}</bdi></p>
-    <FormField v-if="asksTopic" :label="t('compose.topic')"  class="mb-2" :error="topicMissing ? t('compose.needsTopic') : undefined"><ComboInput v-model="topic" :options="topics" :most="60" @enter="$event.preventDefault(), area?.focus()" /></FormField>
+    <FormField v-if="asksTopic" :label="t('compose.topic')"  class="mb-2" :error="topicMissing ? t('compose.needsTopic') : undefined"><ComboInput v-model="topic" :options="topics" :most="60" @enter="area?.focus()" /></FormField>
     <ul v-if="uploads.length" class="mb-2 grid gap-1">
       <li v-for="u in uploads" :key="u.key" class="flex items-center gap-2 text-sm">
         <bdi class="min-w-0 truncate">{{ u.name }}</bdi>

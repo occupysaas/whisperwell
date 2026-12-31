@@ -88,6 +88,10 @@ func (p *parser) mention(n *node, m []string, link bool) {
 	p.text(a, name)
 }
 
+// EmojiPrefix is where the pictures of own emoji are.
+const EmojiPrefix = "/user_avatars/1/emoji/images/"
+
+var ownEmoji = regexp.MustCompile(`^` + EmojiPrefix + `[\w-]+(\.\w+)+$`)
 var emojiName = regexp.MustCompile(`^:([\w+-]+):`)
 var faces = map[string]string{
 	":)": "slight_smile", "(:": "slight_smile", ":(": "frown", "<3": "heart", ":|": "neutral", ":/": "confused",
@@ -102,6 +106,14 @@ func (p *parser) emoji(n *node, s string, prev byte) int {
 	if m := emojiName.FindStringSubmatch(s); m != nil {
 		name = m[1]
 		size = len(m[0])
+		if p.requests != nil {
+			p.requests.Emoji = append(p.requests.Emoji, name)
+		}
+		// An own emoji comes before one of Unicode with the same name.
+		if address := p.Emoji[name]; address != "" {
+			p.add(n, "img", "alt", m[0], "class", "emoji", "src", address, "title", strings.ReplaceAll(name, "_", " "))
+			return size
+		}
 	}
 	if size == 0 && p.Emoticons && strings.IndexByte(besideFaces, prev) >= 0 && len(s) > 1 && (len(s) == 2 || strings.IndexByte(besideFaces, s[2]) >= 0) && faces[s[:2]] != "" {
 		name, size = faces[s[:2]], 2

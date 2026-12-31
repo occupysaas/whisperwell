@@ -158,4 +158,12 @@ test('reacts, and sees others react', async ({ page }) => {
   await checkPage(page)
   await message.getByRole('button', { name: /^birthday/ }).click()
   await expect(message.getByRole('button', { name: `birthday: ${person}` })).toHaveAttribute('aria-pressed', 'false')
+  // Leaving closes the picker, as its message is gone.
+  await page.locator('nav').getByRole('link', { name: 'Inbox' }).first().click()
+  await page.goBack()
+  await message.hover()
+  await message.getByRole('button', { name: 'Add a reaction' }).click()
+  await expect(page.getByRole('dialog', { name: 'Emoji' })).toBeVisible()
+  await page.goBack()
+  await expect(page.getByRole('dialog', { name: 'Emoji' })).toHaveCount(0)
 })
