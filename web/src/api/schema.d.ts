@@ -1444,6 +1444,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/whisperwell/1/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/whisperwell/1/invitation/{invitationId}/link": {
         parameters: {
             query?: never;
@@ -3587,7 +3603,48 @@ export interface components {
             new: unknown & components["schemas"]["GroupSettingValue"];
             old?: unknown & components["schemas"]["GroupSettingValue"];
         };
+        HistoryChange: {
+            field: string;
+            from: components["schemas"]["HistoryValue"] | null;
+            to: components["schemas"]["HistoryValue"] | null;
+        };
+        HistoryEntry: {
+            /** Format: int64 */
+            id: number;
+            /** Format: date-time */
+            created: string;
+            /**
+             * Format: int64
+             * @description Who changed it, or null for the server.
+             */
+            actorId: number | null;
+            /** @description The name that they had then. */
+            actorName: string;
+            /** @enum {string} */
+            kind: "people" | "invitations" | "groups" | "channels" | "permissions" | "messages" | "signIn" | "other";
+            /** @description What was changed, more exactly than kind. */
+            type: string;
+            /** @description One of created, changed, deleted, added, removed, enabled, disabled, promoted, demoted and passwordSet. */
+            action: string;
+            objectId: string;
+            /** @description The name that it had then, or nothing. */
+            objectName: string;
+            changes: components["schemas"]["HistoryChange"][];
+        };
+        /** @description What administrators changed in the last 180 days, from the newest on. */
+        HistoryPage: {
+            entries: components["schemas"]["HistoryEntry"][];
+            /** @description Whether there are older ones. */
+            more: boolean;
+        };
         HistoryPublicToSubscribers: boolean;
+        /** @description A text, or the names of people, groups and channels. What doesn't exist any more has its number as its name. */
+        HistoryValue: {
+            text?: string;
+            people?: string[];
+            groups?: string[];
+            channels?: string[];
+        };
         IgnoredParametersUnsupported: string[];
         InvalidChannelError: components["schemas"]["CodedErrorBase"] & {
             result?: unknown;
@@ -10250,6 +10307,59 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getHistory: {
+        parameters: {
+            query?: {
+                /** @description Only entries before the one with this ID, for the next page. */
+                before?: number;
+                kind?: "people" | "invitations" | "groups" | "channels" | "permissions" | "messages" | "signIn";
+                /** @description Only what this person changed. */
+                person?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HistoryPage"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

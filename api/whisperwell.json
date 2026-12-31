@@ -2029,6 +2029,87 @@
           }
         }
       }
+    },
+    "/whisperwell/1/history": {
+      "get": {
+        "operationId": "getHistory",
+        "parameters": [
+          {
+            "name": "before",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Only entries before the one with this ID, for the next page."
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "people",
+                "invitations",
+                "groups",
+                "channels",
+                "permissions",
+                "messages",
+                "signIn"
+              ]
+            }
+          },
+          {
+            "name": "person",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Only what this person changed."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoryPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2769,6 +2850,151 @@
             "nullable": true,
             "format": "date-time",
             "description": "When the saved rule starts to count, or null if it already does."
+          }
+        }
+      },
+      "HistoryPage": {
+        "type": "object",
+        "description": "What administrators changed in the last 180 days, from the newest on.",
+        "required": [
+          "entries",
+          "more"
+        ],
+        "properties": {
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HistoryEntry"
+            }
+          },
+          "more": {
+            "type": "boolean",
+            "description": "Whether there are older ones."
+          }
+        }
+      },
+      "HistoryEntry": {
+        "type": "object",
+        "required": [
+          "id",
+          "created",
+          "actorId",
+          "actorName",
+          "kind",
+          "type",
+          "action",
+          "objectId",
+          "objectName",
+          "changes"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "actorId": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true,
+            "description": "Who changed it, or null for the server."
+          },
+          "actorName": {
+            "type": "string",
+            "description": "The name that they had then."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "people",
+              "invitations",
+              "groups",
+              "channels",
+              "permissions",
+              "messages",
+              "signIn",
+              "other"
+            ]
+          },
+          "type": {
+            "type": "string",
+            "description": "What was changed, more exactly than kind."
+          },
+          "action": {
+            "type": "string",
+            "description": "One of created, changed, deleted, added, removed, enabled, disabled, promoted, demoted and passwordSet."
+          },
+          "objectId": {
+            "type": "string"
+          },
+          "objectName": {
+            "type": "string",
+            "description": "The name that it had then, or nothing."
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HistoryChange"
+            }
+          }
+        }
+      },
+      "HistoryChange": {
+        "type": "object",
+        "required": [
+          "field",
+          "from",
+          "to"
+        ],
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "from": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HistoryValue"
+              }
+            ],
+            "nullable": true
+          },
+          "to": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HistoryValue"
+              }
+            ],
+            "nullable": true
+          }
+        }
+      },
+      "HistoryValue": {
+        "type": "object",
+        "description": "A text, or the names of people, groups and channels. What doesn't exist any more has its number as its name.",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "people": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "channels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       }
