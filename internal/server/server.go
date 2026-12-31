@@ -24,6 +24,7 @@ import (
 	"github.com/occupysaas/whisperwell/internal/messages"
 	"github.com/occupysaas/whisperwell/internal/people"
 	"github.com/occupysaas/whisperwell/internal/s3"
+	"github.com/occupysaas/whisperwell/internal/webhooks"
 	"github.com/occupysaas/whisperwell/internal/zulipapi"
 )
 
@@ -139,6 +140,7 @@ func New(c Config) (http.Handler, error) {
 	posts := &messages.Service{DB: c.DB, People: everyone, Files: stored}
 	registerZulip(zulip, everyone, &channels.Service{DB: c.DB, People: everyone}, posts, stored, live, c.Version)
 	stored.Routes(mux)
+	(&webhooks.Service{People: everyone, Posts: posts}).Routes(mux)
 	serveEmoji(mux)
 	mux.Handle("/api/", zulip)
 	mux.Handle("/json/", zulip)

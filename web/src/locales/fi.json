@@ -237,6 +237,8 @@
   "notice.botMade": "Sinulla on uusi botti: {bot}. Jos et ole luonut sitä, joku muu saattaa käyttää tiliäsi.",
   "notice.botOldKey": "Botin {bot} edellinen omistaja oli {person}, joka saattaa yhä tietää sen API-avaimen. Estä avaimen käyttö luomalla uusi. Nykyistä avainta käyttävät ohjelmat lakkaavat toimimasta, kunnes ne saavat uuden.",
   "notice.botOwner": "{actor} teki sinusta botin {bot} omistajan.",
+  "notice.botRefused": "{bot} ei voinut lähettää viestiä kanavalle ”{channel}”. Tarkista, että kanava on olemassa ja että botti voi lähettää sinne viestejä.",
+  "notice.botUnread": "{bot} sai tietoja, jotka eivät ole {tool}-muodossa. Tarkista, että annoit webhookin osoitteen oikealle ohjelmalle.",
   "notice.joined": "{actor} hyväksyi kutsusi Whisperwelliin.",
   "notice.profile": "{actor} muutti näitä profiilisi osia:",
   "notice.removed": "{actor} poisti sinut kanavasta {channel}.",

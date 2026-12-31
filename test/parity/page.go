@@ -29,7 +29,7 @@ func Built(name string) ([]string, error) {
 var leftOut = map[string][]string{
 	"access": {
 		"Rate limits. The real Zulip in the tests has none.",
-		"Incoming webhooks and their keys. B1 adds them.",
+		"Incoming webhooks of tools other than GitHub and those that use Slack's format.",
 	},
 	"events": {"Everything but one direct message. M4 adds the rest. This case shows that the tool can save events."},
 	"files": {

@@ -202,6 +202,16 @@ func (s *Service) KeyUser(w http.ResponseWriter, r *http.Request) (User, bool, e
 	return User{}, false, s.wrongSecret(w, r, refusal)
 }
 
+// AddressUser finds the webhook bot whose key is in an address. Addresses end up in the
+// settings and logs of other tools, so no other key works there.
+func (s *Service) AddressUser(w http.ResponseWriter, r *http.Request, key string) (User, bool, error) {
+	user, ok, err := s.userByToken(r.Context(), "", strings.TrimSpace(key))
+	if err != nil || ok && user.BotType == WebhookBot {
+		return user, ok, err
+	}
+	return User{}, false, s.wrongSecret(w, r, nil)
+}
+
 func (s *Service) userByToken(ctx context.Context, email, token string) (User, bool, error) {
 	hash := hashSecret(token)
 	var user User

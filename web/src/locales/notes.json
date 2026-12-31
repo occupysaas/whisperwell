@@ -197,6 +197,8 @@
   "notice.botMade": "Chat message to someone in whose account a bot was just created, a program with an account of its own. {bot} is a mention of the bot.",
   "notice.botOldKey": "Chat message to the new owner of a bot. It can follow “… made you the owner of …”. {person} is a mention of the previous owner, {bot} one of the bot. Whoever knows the API key can act as the bot.",
   "notice.botOwner": "Chat message to the new owner of a bot. {actor} is a mention of a person, {bot} one of the bot.",
+  "notice.botRefused": "Chat message to the owner of a bot that passes on messages from another program. {bot} is a mention of the bot, {channel} the name or number of a channel as it stands in the webhook address, which may not exist.",
+  "notice.botUnread": "Chat message to the owner of a bot that passes on messages from another program. {bot} is a mention of the bot, {tool} is GitHub or Slack. The webhook address is what they entered in the other program, so that it can send data here.",
   "notice.joined": "Chat message to the person who invited {actor}. {actor} is a mention of a person.",
   "notice.profile": "Chat message. A list of the names of profile fields follows below it. {actor} is a mention of a person.",
   "notice.removed": "Chat message to someone that {actor} took out of a chat channel. {actor} is a mention of a person, {channel} a link with the channel’s name.",

@@ -40,7 +40,7 @@ Everywhere:
 Not asked:
 
 - Rate limits. The real Zulip in the tests has none.
-- Incoming webhooks and their keys. B1 adds them.
+- Incoming webhooks of tools other than GitHub and those that use Slack's format.
 
 ## Events
 
@@ -250,3 +250,11 @@ Not asked:
 | Topics that someone follows or unmutes because they write there | same | `test_user_topics.py: AutomaticallyFollowTopicsTests`, `test_user_topics.py: AutomaticallyUnmuteTopicsTests` |
 | Filters for topics that are followed or muted, the first unread message, and counts | same | `test_message_fetch.py: NarrowBuilderTest.test_add_term_using_is_operator_for_followed_topics`, `test_message_fetch.py: GetOldMessagesTest.test_use_first_unread_anchor_with_muted_topics`, `test_message_fetch.py: GetOldMessagesTest.test_exclude_muting_conditions` |
 | What programs hear about topics, and recent conversations | differs on purpose in 1 place | `test_events.py: NormalActionsTest.test_muted_topics_events` |
+
+## Webhooks
+
+| Case | State | From |
+|---|---|---|
+| Messages in the format of Slack's incoming webhooks, as many tools send them | same | `slack_incoming/tests.py: SlackIncomingHookTests` |
+| Events of GitHub, and which of them an address asks for | same | `github/tests.py: GitHubWebhookTest` |
+| What a tool hears when its address or its request is wrong | differs on purpose in 8 places | `test_webhooks_common.py: WebhooksCommonTestCase`, `test_decorators.py: DecoratorTestCase.test_webhook_http_401` |

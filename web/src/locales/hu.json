@@ -237,6 +237,8 @@
   "notice.botMade": "Új botja van: {bot}. Ha nem ön hozta létre, lehet, hogy valaki más használja a fiókját.",
   "notice.botOldKey": "{bot} korábbi tulajdonosa {person}, aki talán még ismeri a bot API-kulcsát. Ha meg szeretné akadályozni a használatát, hozzon létre új kulcsot. A jelenlegi kulcsot használó programok nem működnek, amíg meg nem kapják az újat.",
   "notice.botOwner": "{actor} önt tette meg a következő bot tulajdonosának: {bot}.",
+  "notice.botRefused": "{bot} nem tudott üzenetet küldeni a(z) „{channel}” csatornába. Ellenőrizze, hogy a csatorna létezik-e, és hogy a bot küldhet-e oda üzeneteket.",
+  "notice.botUnread": "{bot} olyan adatokat kapott, amelyek nem {tool}-formátumúak. Ellenőrizze, hogy a webhook címét a megfelelő programban adta-e meg.",
   "notice.joined": "{actor} elfogadta az ön meghívását a Whisperwellbe.",
   "notice.profile": "{actor} módosította profilja következő részeit:",
   "notice.removed": "{actor} eltávolította önt a következő csatornából: {channel}.",

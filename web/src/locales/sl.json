@@ -237,6 +237,8 @@
   "notice.botMade": "Imate novega bota: {bot}. Če ga niste ustvarili vi, morda vaš račun uporablja nekdo drug.",
   "notice.botOldKey": "Prejšnji lastnik bota {bot} je {person} in morda še pozna njegov ključ API. Če želite preprečiti njegovo uporabo, ustvarite nov ključ. Programi s trenutnim ključem ne bodo delovali, dokler ne dobijo novega.",
   "notice.botOwner": "Oseba {actor} je na vas prenesla lastništvo bota {bot}.",
+  "notice.botRefused": "Bot {bot} ni mogel poslati sporočila v kanal »{channel}«. Preverite, ali kanal obstaja in ali lahko bot vanj pošilja sporočila.",
+  "notice.botUnread": "Bot {bot} je prejel podatke, ki niso v obliki zapisa {tool}. Preverite, ali ste naslov webhooka vnesli v pravi program.",
   "notice.joined": "Oseba {actor} je sprejela vaše povabilo v aplikacijo Whisperwell.",
   "notice.profile": "Oseba {actor} je spremenila te dele vašega profila:",
   "notice.removed": "Oseba {actor} vas je odstranila iz kanala {channel}.",

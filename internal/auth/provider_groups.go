@@ -95,6 +95,9 @@ func lockAdministration(ctx context.Context, tx pgx.Tx) error {
 	return err
 }
 
+// LockAdministration makes other changes to accounts wait for this one.
+func LockAdministration(ctx context.Context, tx pgx.Tx) error { return lockAdministration(ctx, tx) }
+
 // Begin runs change in a transaction, and again if PostgreSQL ended it to
 // resolve a deadlock. Changing several groups at once can cause one, because a
 // change in a project locks the groups of two people one after the other.
