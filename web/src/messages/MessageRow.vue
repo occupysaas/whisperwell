@@ -42,11 +42,11 @@ const address = computed(() => addressOf(viewOf(m.value, live.me), { near: m.val
     <p :id="`sender-${m.id}`" class="col-start-2 min-w-0 font-bold wrap-anywhere" :class="{ 'sr-only': !row.sender }"><bdi>{{ name }}</bdi></p>
     <EditBox v-if="writing.edits[m.id]" :message="m" class="col-start-2" />
     <MessageContent v-else :me="live.me" :html="m.content" class="col-start-2" />
-    <p v-if="edited" class="col-start-2 text-sm text-muted"><time :datetime="edited" :title="formatTime(edited)">{{ t('message.edited') }}</time></p>
+    <p v-if="edited && !writing.edits[m.id]" class="col-start-2 text-sm text-muted"><time :datetime="edited" :title="formatTime(edited)">{{ t('message.edited') }}</time></p>
     <ReactionList v-if="m.reactions?.length" :reactions="m.reactions" class="col-start-2 mt-2" @react="emit('react', $event)" />
     <div class="relative col-start-3 row-span-4 row-start-1 text-end">
       <RouterLink :id="`time-${m.id}`" :to="address" class="text-sm text-muted hover:underline"><time :datetime="when" :title="formatTime(when)">{{ formatClock(when) }}</time></RouterLink>
-      <div class="absolute end-full -top-2 z-2 me-2 flex rounded border border-hair bg-bg opacity-0 group-hover:opacity-100 focus-within:opacity-100 has-[[aria-expanded=true]]:opacity-100 pointer-coarse:static pointer-coarse:-my-2 pointer-coarse:me-0 pointer-coarse:grid pointer-coarse:justify-items-end pointer-coarse:border-transparent pointer-coarse:bg-transparent pointer-coarse:opacity-100">
+      <div v-if="!writing.edits[m.id]" class="absolute end-full -top-2 z-2 me-2 flex rounded border border-hair bg-bg opacity-0 group-hover:opacity-100 focus-within:opacity-100 has-[[aria-expanded=true]]:opacity-100 pointer-coarse:static pointer-coarse:-my-2 pointer-coarse:me-0 pointer-coarse:grid pointer-coarse:justify-items-end pointer-coarse:border-transparent pointer-coarse:bg-transparent pointer-coarse:opacity-100">
         <IconButton icon="smile" :label="t('message.react')" class="pointer-coarse:hidden" @click="emit('pick')" />
         <ChoiceMenu icon="more" :label="t('message.menu')" :options="actions" @choose="use" />
       </div>
