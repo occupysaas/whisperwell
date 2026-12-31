@@ -371,7 +371,7 @@
   "channels.private": "Privat kanal",
   "channels.public": "Offentlig kanal",
   "channels.history": "Nye medlemmer kan læse tidligere beskeder",
-  "channels.recent": "Nye medlemmer kan kun læse beskeder, der er sendt, efter at de blev medlem",
+  "channels.recent": "Nye medlemmer kan kun læse beskeder, der er sendt, efter at de blev medlemmer",
   "channels.pin": "Fastgør",
   "channels.unpin": "Frigør",
   "channels.archive": "Arkivér",

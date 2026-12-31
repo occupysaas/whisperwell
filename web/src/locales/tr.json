@@ -378,7 +378,7 @@
   "channels.restrict": "Özel yap",
   "channels.leaveWarning": "Geri dönmek için davete ihtiyacınız olabilir",
   "channels.archiveWarning": "Arşivlendikten sonra buraya kimse mesaj gönderemez",
-  "channels.restrictWarning": "Kanalın dışındaki kişiler mesajlara erişimini kaybedebilir",
+  "channels.restrictWarning": "Kanalın dışındaki kişiler mesajlara erişimlerini kaybedebilir",
   "channels.changed": "Bu kanal değişti. Kaydetmeden önce yeniden açın",
   "channels.partial": "Bazı kişiler eklenemedi. Üye listesini kontrol edin",
   "compose.again": "Yeniden gönder",

@@ -371,7 +371,7 @@
   "channels.private": "Privékanaal",
   "channels.public": "Openbaar kanaal",
   "channels.history": "Nieuwe leden kunnen eerdere berichten lezen",
-  "channels.recent": "Nieuwe leden kunnen alleen berichten lezen die na hun deelname zijn verzonden",
+  "channels.recent": "Nieuwe leden kunnen alleen berichten lezen die zijn verzonden nadat ze lid zijn geworden",
   "channels.pin": "Vastmaken",
   "channels.unpin": "Losmaken",
   "channels.archive": "Archiveren",
