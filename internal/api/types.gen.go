@@ -9060,6 +9060,15 @@ type ResendEmailInviteResponse struct {
 	Result                       any                           `json:"result"`
 }
 
+// Retention What a rule for old messages would delete. Only owners can ask.
+type Retention struct {
+	// Messages How many messages are older than that many days now.
+	Messages int64 `json:"messages"`
+
+	// StartsAt When the saved rule starts to count, or null if it already does.
+	StartsAt *time.Time `json:"startsAt"`
+}
+
 // RevokeEmailInviteResponse defines model for RevokeEmailInviteResponse.
 type RevokeEmailInviteResponse struct {
 	IgnoredParametersUnsupported *IgnoredParametersUnsupported `json:"ignored_parameters_unsupported,omitempty"`
@@ -10349,6 +10358,7 @@ type UpdateRealmFormdataBody struct {
 	MessageContentDeleteLimitSeconds          *int                                                       `form:"message_content_delete_limit_seconds" json:"message_content_delete_limit_seconds"`
 	MessageContentEditLimitSeconds            *int                                                       `form:"message_content_edit_limit_seconds" json:"message_content_edit_limit_seconds"`
 	MessageEditHistoryVisibilityPolicy        *UpdateRealmFormdataBodyMessageEditHistoryVisibilityPolicy `form:"message_edit_history_visibility_policy,omitempty" json:"message_edit_history_visibility_policy,omitempty"`
+	MessageRetentionDays                      *MessageRetentionDays                                      `form:"message_retention_days,omitempty" json:"message_retention_days,omitempty"`
 	MoveMessagesBetweenStreamsLimitSeconds    *int                                                       `form:"move_messages_between_streams_limit_seconds" json:"move_messages_between_streams_limit_seconds"`
 	MoveMessagesWithinStreamLimitSeconds      *int                                                       `form:"move_messages_within_stream_limit_seconds" json:"move_messages_within_stream_limit_seconds"`
 }
@@ -11945,6 +11955,15 @@ type ListPeopleParams struct {
 // ChangePresenceJSONBody defines body for ChangePresence for application/json ContentType.
 type ChangePresenceJSONBody struct {
 	Disabled bool `json:"disabled"`
+}
+
+// GetRetentionParams defines parameters for GetRetention.
+type GetRetentionParams struct {
+	// Channel Without one, it's about the organization: direct messages, and all channels without a rule of their own.
+	Channel *int `form:"channel,omitempty" json:"channel,omitempty"`
+
+	// Days The days to ask about. Without them, no messages are counted.
+	Days *int `form:"days,omitempty" json:"days,omitempty"`
 }
 
 // CreateBotMultipartRequestBody defines body for CreateBot for multipart/form-data ContentType.

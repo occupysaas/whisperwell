@@ -6,6 +6,9 @@
     "POST /users/me/subscriptions": [
       "topics_policy"
     ],
+    "PATCH /realm": [
+      "message_retention_days"
+    ],
     "POST /register": [
       "idle_queue_timeout"
     ],

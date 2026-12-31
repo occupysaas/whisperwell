@@ -117,6 +117,9 @@
                     "type": "integer",
                     "nullable": true
                   },
+                  "message_retention_days": {
+                    "$ref": "#/components/schemas/MessageRetentionDays"
+                  },
                   "can_move_messages_between_topics_group": {
                     "type": "object",
                     "additionalProperties": true
@@ -153,6 +156,9 @@
                   "contentType": "application/json"
                 },
                 "message_content_delete_limit_seconds": {
+                  "contentType": "application/json"
+                },
+                "message_retention_days": {
                   "contentType": "application/json"
                 },
                 "can_move_messages_between_topics_group": {

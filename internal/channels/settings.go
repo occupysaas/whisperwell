@@ -72,7 +72,7 @@ func (s *Service) update(c *zulipapi.Call) (any, error) {
 		WebPublic     bool           `json:"is_web_public"`
 		SharedHistory *bool          `json:"history_public_to_subscribers"`
 		Default       *bool          `json:"is_default_stream"`
-		Retention     *retention     `json:"message_retention_days"`
+		Retention     *Retention     `json:"message_retention_days"`
 		DefaultPush   *bool          `json:"default_push_notifications"`
 		Archived      *bool          `json:"is_archived"`
 		Folder        folderChange   `json:"folder_id"`
@@ -163,8 +163,6 @@ func (s *Service) update(c *zulipapi.Call) (any, error) {
 			return zulipapi.Fail("An archived channel can't be a default channel.")
 		case in.Retention != nil && u.Role != auth.Owner:
 			return people.ErrOwnerOnly
-		case in.Retention != nil && in.Retention.wanted:
-			return errRetention
 		case in.DefaultPush != nil && !u.Administrator():
 			return people.ErrNotAllowed
 		}
@@ -201,6 +199,14 @@ func (s *Service) update(c *zulipapi.Call) (any, error) {
 			WHERE channel_id = $1`, was.id, in.Name, in.Description, is.private, is.sharedHistory, is.isUsual, in.DefaultPush, is.archived, in.TopicsPolicy,
 			in.Folder.sent, in.Folder.id); err != nil {
 			return err
+		}
+		if in.Retention != nil {
+			if _, err := tx.Exec(ctx, "UPDATE channels SET message_retention_days = $2 WHERE channel_id = $1", was.id, in.Retention.Days); err != nil {
+				return err
+			}
+			if _, err := tx.Exec(ctx, "SELECT settle_retention()"); err != nil {
+				return err
+			}
 		}
 		for i, change := range changes {
 			setting := people.ChannelSettings[i]

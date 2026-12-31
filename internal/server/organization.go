@@ -58,7 +58,6 @@ var absent = map[string]object{
 		"realm_enable_spectator_access":                  false,
 		"realm_jitsi_server_url":                         nil,
 		"realm_mandatory_topics":                         false,
-		"realm_message_retention_days":                   -1, // forever
 		"realm_moderation_request_channel_id":            -1,
 		"realm_new_stream_announcements_stream_id":       -1,
 		"realm_org_type":                                 0, // nobody said
@@ -100,7 +99,7 @@ func organization(a *zulipapi.API, everyone *people.Service, live *events.Servic
 	live.Kind("realm", func(ctx context.Context, tx pgx.Tx, _ *events.Reader, c events.Change) ([]map[string]any, error) {
 		var value any
 		switch c.Property {
-		case "message_content_delete_limit_seconds", "message_edit_history_visibility_policy", "message_content_allowed_in_email_notifications":
+		case "message_content_delete_limit_seconds", "message_edit_history_visibility_policy", "message_content_allowed_in_email_notifications", "message_retention_days":
 			settings, err := messageSettings(ctx, tx)
 			return []object{{"op": "update", "property": c.Property, "value": settings[c.Property]}}, err
 		case "move_messages_within_stream_limit_seconds", "move_messages_between_streams_limit_seconds", "allow_message_editing", "message_content_edit_limit_seconds":
@@ -259,23 +258,27 @@ const siteName = "Whisperwell"
 func messageSettings(ctx context.Context, tx pgx.Tx) (object, error) {
 	var settings object
 	err := tx.QueryRow(ctx, "SELECT to_jsonb(s)-'singleton' FROM message_settings s").Scan(&settings)
+	if err == nil && settings["message_retention_days"] == nil {
+		settings["message_retention_days"] = -1 // forever
+	}
 	return settings, err
 }
 
 func changeMessageSettings(accounts *auth.Service, c *zulipapi.Call) error {
 	var in struct {
-		MoveTopics   *people.Change  `json:"can_move_messages_between_topics_group"`
-		MoveChannels *people.Change  `json:"can_move_messages_between_channels_group"`
-		Resolve      *people.Change  `json:"can_resolve_topics_group"`
-		Within       json.RawMessage `json:"move_messages_within_stream_limit_seconds"`
-		Between      json.RawMessage `json:"move_messages_between_streams_limit_seconds"`
-		Any          *people.Change  `json:"can_delete_any_message_group"`
-		Own          *people.Change  `json:"can_delete_own_message_group"`
-		Allow        *bool           `json:"allow_message_editing"`
-		InEmails     *bool           `json:"message_content_allowed_in_email_notifications"`
-		Policy       *string         `json:"message_edit_history_visibility_policy"`
-		Edit         json.RawMessage `json:"message_content_edit_limit_seconds"`
-		Delete       json.RawMessage `json:"message_content_delete_limit_seconds"`
+		MoveTopics   *people.Change      `json:"can_move_messages_between_topics_group"`
+		MoveChannels *people.Change      `json:"can_move_messages_between_channels_group"`
+		Resolve      *people.Change      `json:"can_resolve_topics_group"`
+		Within       json.RawMessage     `json:"move_messages_within_stream_limit_seconds"`
+		Between      json.RawMessage     `json:"move_messages_between_streams_limit_seconds"`
+		Any          *people.Change      `json:"can_delete_any_message_group"`
+		Own          *people.Change      `json:"can_delete_own_message_group"`
+		Allow        *bool               `json:"allow_message_editing"`
+		InEmails     *bool               `json:"message_content_allowed_in_email_notifications"`
+		Policy       *string             `json:"message_edit_history_visibility_policy"`
+		Edit         json.RawMessage     `json:"message_content_edit_limit_seconds"`
+		Delete       json.RawMessage     `json:"message_content_delete_limit_seconds"`
+		Retention    *channels.Retention `json:"message_retention_days"`
 	}
 	if err := people.Read(c, &in); err != nil {
 		return err
@@ -313,6 +316,18 @@ func changeMessageSettings(accounts *auth.Service, c *zulipapi.Call) error {
 			}
 			values[name] = limit
 		}
+		if in.Retention != nil {
+			switch days := in.Retention.Days; {
+			case u.Role != auth.Owner:
+				return people.ErrOwnerOnly
+			case days == nil:
+				return channels.WrongDays("realm_default")
+			case *days < 0:
+				values["message_retention_days"] = nil
+			default:
+				values["message_retention_days"] = *days
+			}
+		}
 		for name, value := range values {
 			tag, err := tx.Exec(ctx, "UPDATE message_settings SET "+name+"=$1 WHERE "+name+" IS DISTINCT FROM $1", value)
 			if err != nil {
@@ -323,6 +338,10 @@ func changeMessageSettings(accounts *auth.Service, c *zulipapi.Call) error {
 					return err
 				}
 			}
+		}
+		if in.Retention != nil {
+			_, err := tx.Exec(ctx, "SELECT settle_retention()")
+			return err
 		}
 		return nil
 	})

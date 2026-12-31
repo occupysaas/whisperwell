@@ -3745,6 +3745,9 @@
                     "type": "integer",
                     "nullable": true
                   },
+                  "message_retention_days": {
+                    "$ref": "#/components/schemas/MessageRetentionDays"
+                  },
                   "can_move_messages_between_topics_group": {
                     "type": "object",
                     "additionalProperties": true
@@ -3781,6 +3784,9 @@
                   "contentType": "application/json"
                 },
                 "message_content_delete_limit_seconds": {
+                  "contentType": "application/json"
+                },
+                "message_retention_days": {
                   "contentType": "application/json"
                 },
                 "can_move_messages_between_topics_group": {
@@ -11842,6 +11848,71 @@
           }
         },
         "x-source": "Whisperwell's own operation"
+      }
+    },
+    "/whisperwell/1/retention": {
+      "get": {
+        "operationId": "getRetention",
+        "parameters": [
+          {
+            "name": "channel",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Without one, it's about the organization: direct messages, and all channels without a rule of their own."
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The days to ask about. Without them, no messages are counted."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Retention"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/whisperwell/1/session": {
@@ -22671,6 +22742,27 @@
           },
           "ignored_parameters_unsupported": {
             "$ref": "#/components/schemas/IgnoredParametersUnsupported"
+          }
+        }
+      },
+      "Retention": {
+        "type": "object",
+        "description": "What a rule for old messages would delete. Only owners can ask.",
+        "required": [
+          "messages",
+          "startsAt"
+        ],
+        "properties": {
+          "messages": {
+            "type": "integer",
+            "format": "int64",
+            "description": "How many messages are older than that many days now."
+          },
+          "startsAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time",
+            "description": "When the saved rule starts to count, or null if it already does."
           }
         }
       },

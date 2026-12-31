@@ -10,6 +10,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"fmt"
+	"maps"
 	"slices"
 	"strings"
 
@@ -256,6 +257,13 @@ func (s *Service) remove(ctx context.Context, tx pgx.Tx, user int64, m message) 
 
 func readDeletion(_ context.Context, _ pgx.Tx, to *events.Reader, c events.Change) ([]map[string]any, error) {
 	body := map[string]any{"message_type": "private"}
+	ids := []int64{c.Object}
+	if c.Op == "old" && len(c.About) > 0 { // see delete_old
+		ids = c.About[1:]
+		if c.About[0] == 0 {
+			c.About = nil
+		}
+	}
 	if len(c.About) > 0 {
 		topic := c.Note
 		if topic == "" && !to.EmptyTopic {
@@ -264,11 +272,16 @@ func readDeletion(_ context.Context, _ pgx.Tx, to *events.Reader, c events.Chang
 		body["message_type"], body["stream_id"], body["topic"] = "stream", c.About[0], topic
 	}
 	if to.BulkDeletion {
-		body["message_ids"] = []int64{c.Object}
-	} else {
-		body["message_id"] = c.Object
+		body["message_ids"] = ids
+		return []map[string]any{body}, nil
 	}
-	return []map[string]any{body}, nil
+	list := []map[string]any{}
+	for _, id := range ids {
+		one := maps.Clone(body)
+		one["message_id"] = id
+		list = append(list, one)
+	}
+	return list, nil
 }
 
 func readEdit(ctx context.Context, tx pgx.Tx, to *events.Reader, c events.Change) ([]map[string]any, error) {
