@@ -13,7 +13,7 @@ A field comes if the program asks for its type in `fetch_event_types`, or for no
 
 | Field | Type | We answer |
 |---|---|---|
-| `alert_words` | `alert_words` | None: `[]` |
+| `alert_words` | `alert_words` | The value |
 | `avatar_source` | `realm_user` | The value |
 | `avatar_url` | `realm_user` | The value |
 | `avatar_url_medium` | `realm_user` | The value |

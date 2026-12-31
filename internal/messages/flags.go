@@ -28,6 +28,7 @@ var (
 	allFlags      = []string{"read", "starred", "collapsed", "mentioned", "stream_wildcard_mentioned", "topic_wildcard_mentioned", "group_mentioned", "force_expand", "force_collapse", "has_alert_word", "historical"}
 	editableFlags = allFlags[:3]
 	mentionFlags  = allFlags[3:7]
+	textFlags     = append(slices.Clone(mentionFlags), "has_alert_word") // what the text of a message brings
 )
 
 // readBySender says whether people write with this program, so that they have read what

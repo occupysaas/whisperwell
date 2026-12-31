@@ -5,8 +5,9 @@ import { useRouter } from 'vue-router'
 import { useDates } from '../app/dates'
 import { emojiAt } from '../writing/emoji'
 import { fromZulip } from './addresses'
+import { markWords } from './alerts'
 
-const props = defineProps<{ html: string; me: number }>()
+const props = defineProps<{ html: string; me: number; words?: readonly string[] }>()
 const root = ref<HTMLElement>()
 const router = useRouter()
 const { formatTime } = useDates()
@@ -40,6 +41,7 @@ watchPostEffect(() => {
     }
     button.textContent = t('messages.spoiler')
   }
+  markWords(root.value, props.words ?? [])
 })
 
 function follow(event: MouseEvent) {
@@ -68,7 +70,7 @@ function follow(event: MouseEvent) {
   padding-inline: 0.2em;
 }
 .content :deep(.mine) { color: light-dark(#fff, #111); background: var(--accent-hover); font-weight: bold; }
-.content :deep(.highlight) { color: var(--selected-ink); background: var(--selected); border-radius: 0.125rem; font-weight: bold; }
+.content :deep(:is(.highlight, .alert-word)) { color: var(--selected-ink); background: var(--selected); border-radius: 0.125rem; font-weight: bold; }
 .content :deep(blockquote) { padding-inline-start: 1rem; border-inline-start: 3px solid var(--muted); }
 .content :deep(ul) { list-style: disc; padding-inline-start: 1.5rem; }
 .content :deep(ol) { list-style: decimal; padding-inline-start: 1.5rem; }

@@ -59,7 +59,7 @@ answers differently on purpose. Each roadmap item adds its own differences.
 | A search turned around with `negated` | Zulip ignores that, and gives the messages that match | Gives those that don't match | The other filters work that way |
 | Search limits | Depend on the server | Up to 32 search terms, 4096 bytes each, 64 words in total and 128 bytes per folded word. Searches time out after five seconds. | Bound the work of a request |
 | Search during an upgrade | Depends on the server | Old messages appear in search and link and image filters as indexing proceeds | Keep the database available |
-| Images and alerts | Can use image previews and alert words | Image links use common file extensions. Alerted matches nothing until alert words are available. | No preview service or alert words yet |
+| Images | Can use image previews | Image links use common file extensions. | No preview service |
 | `sender` and `forged` when sending | Work for programs with a special right | Always refused | Nobody sends in someone else's name |
 | `@**topic**` where someone can't read the older messages | Counts and notifies everyone who wrote in the topic | Counts and notifies those whose messages the sender can read | The answer would tell how many people wrote the hidden messages |
 | `@*group*` where two names differ only in capitals | Mentions one of them | Mentions neither | Nobody could tell which one |
@@ -84,7 +84,7 @@ answers differently on purpose. Each roadmap item adds its own differences.
 | Channels that come back from the archive, for programs that don't know archived channels | They hear of the channel, and not that they are in it until they register again | They also hear who is in it, and their own settings of it | Otherwise it would look as if they had left |
 | Default channels when someone becomes a guest, or isn't one any more | Programs hear nothing | `default_streams`, empty for guests | It's what they would get if they registered |
 | Joining several channels at once | One `subscription` event with all of them | One event for each channel | Programs end up with the same |
-| Filter `is:alerted` for events | Work | Refused, until W4 | Not built yet |
+| Alert words | Any number. A word before a double quote isn't found, nor one between Chinese, Japanese, Korean or Thai letters | At most 100 for each person. Both are found. Longer words with it still aren't, in languages with spaces | Sending looks for everyone's words. Those languages have no spaces between words |
 | Messages saved before formatting | Formatted HTML | Escaped paragraphs and lines | Resolving old names could identify the wrong person |
 | Direct message wildcards | To verify against the pin | Channel wildcards mention all active participants. Topic wildcards mention nobody | Direct conversations have no topics |
 | URL embeds in previews | May include cached embeds | No embeds | The server does not fetch linked pages |
@@ -188,7 +188,12 @@ All other settings round-trip through state and events. Their effects belong to 
   conversation. What a spoiler hides stays hidden.
 - With `message_content_in_email_notifications` off, the email names no sender, channel or
   topic.
-- Answers to these emails don't arrive yet. A mention that an edit adds sends no email yet.
+- Answers arrive through a mailbox that the server reads (`WHISPERWELL_REPLY_ADDRESS`), if
+  there is one. They have to come from the account's own address, their files are left out,
+  and an address works for 60 days.
+- A mention that an edit adds sends an email, but no notification in the browser. As in
+  Zulip, alert words send no email, and a message that moves keeps its alerts: nobody gets
+  new ones in the other channel.
 - The link to turn them off works without signing in. It turns off the three general
   settings and those of single channels.
 

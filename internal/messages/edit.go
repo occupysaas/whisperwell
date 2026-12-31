@@ -201,6 +201,9 @@ func (s *Service) edit(c *zulipapi.Call) (any, error) {
 		if err = m.mentions(ctx, tx, r, true); err != nil {
 			return err
 		}
+		if _, err = tx.Exec(ctx, "SELECT mark_alerts($1)", id); err != nil {
+			return err
+		}
 		if err = place(m.topic); err != nil {
 			return err
 		}

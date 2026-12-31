@@ -2,8 +2,7 @@
 // 64fa112d55f151116fdddbfc2d11c62925195c46.
 // Copyright 2012-2015 Dropbox, Inc., 2015-2021 Kandra Labs, Inc., and contributors.
 // Licensed under the Apache License, Version 2.0.
-// Changed for Whisperwell: one function for the screen and the sound, without alert words,
-// and text of our own.
+// Changed for Whisperwell: one function for the screen and the sound, and text of our own.
 
 import { policies, type Channel, type Policy } from '../live/live'
 import { isRead, type Message } from '../messages/message'
@@ -27,8 +26,8 @@ export function wants(way: Way, message: Message, { me, settings, channel, polic
   const names = settingNames[way]
   const on = (name: string) => settings[name] === true
   if (message.type === 'private') return on(names.direct)
-  // Mentions and followed topics count even if the channel is muted.
-  if (message.flags.includes('mentioned') && on(names.direct)) return true
+  // Mentions, alert words and followed topics count even if the channel is muted.
+  if (message.flags.some((flag) => flag === 'mentioned' || flag === 'has_alert_word') && on(names.direct)) return true
   const followed = policy === policies.followed
   if (followed && on(names.followed)) return true
   const all = message.flags.some((flag) => flag.endsWith('wildcard_mentioned')) && on(names.direct)

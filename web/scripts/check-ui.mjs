@@ -24,6 +24,7 @@ const inPage = {
   'pages/ForgottenPasswordPage.vue': 'only asks for an email',
   'pages/JoinPage.vue': 'accepts an invitation, before anyone is signed in',
   'pages/SignInPage.vue': 'signs in',
+  'notifications/AlertWords.vue': 'one short field for a list, inside the account dialog',
   'writing/ComposeBox.vue': 'writes messages, below what it answers',
   'writing/EditBox.vue': 'changes a message where it stands',
   'search/SearchPage.vue': 'searches, and creates or edits nothing',

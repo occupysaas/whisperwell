@@ -28,7 +28,6 @@ type object = map[string]any
 // absent is what programs get for things that nobody can have here yet. The item that
 // brings one of them takes it out of this list. docs/compat/register.md has all fields.
 var absent = map[string]object{
-	"alert_words":                 {"alert_words": []any{}},
 	"custom_profile_fields":       {"custom_profile_fields": []any{}, "custom_profile_field_types": object{}},
 	"default_stream_groups":       {"realm_default_stream_groups": []any{}},
 	"device":                      {"devices": object{}},

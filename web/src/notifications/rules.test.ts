@@ -9,6 +9,8 @@ const all = ['stream_wildcard_mentioned', 'wildcard_mentioned']
 const [plain, muted, unmuted, followed] = [0, 1, 2, 3] as const
 
 it.each<[string, boolean, string[], Policy, Partial<Channel>, object]>([
+  ['alert word, muted channel', true, ['has_alert_word'], plain, { muted: true }, {}],
+  ['alert word, off', false, ['has_alert_word'], plain, {}, { enable_desktop_notifications: false }],
   ['usual message', false, [], plain, {}, {}],
   ['mention', true, ['mentioned'], plain, {}, {}],
   ['mention that was read', false, ['mentioned', 'read'], plain, {}, {}],

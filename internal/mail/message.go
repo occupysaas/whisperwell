@@ -29,6 +29,10 @@ type Message struct {
 	Note   Phrase
 	// Quotes are what people wrote, between Title and Link.
 	Quotes []Quote
+	// ReplyTo is where an answer goes, if somewhere else than to the sender. Above is then
+	// the first line, which shows where the answer ends.
+	ReplyTo string
+	Above   Phrase
 	// Stop is a page that turns these emails off. It also accepts a POST.
 	Stop string
 	// ID is the same if this message is sent again. Messages with the same
@@ -43,6 +47,9 @@ var page = template.Must(template.New("").Parse(`<!DOCTYPE html>
 <html lang="{{.Language}}" dir="{{.Direction}}">
 <head><meta charset="utf-8"><meta name="color-scheme" content="light dark"><title>{{.Subject}}</title></head>
 <body style="margin:24px;max-width:560px;font-family:sans-serif;font-size:16px;line-height:1.5">
+{{- with .Above}}
+<p style="font-size:14px">{{.}}</p>
+{{- end}}
 <p>{{.Text}}</p>
 {{- with .Title}}
 <p style="font-size:18px;font-weight:bold"><bdi>{{.}}</bdi></p>
@@ -94,6 +101,9 @@ func (s *Sender) build(m Message, now time.Time) ([]byte, error) {
 	}
 	err := part("text/plain", func(w *quotedprintable.Writer) error {
 		blocks := []string{m.Text.text(m.Language)}
+		if m.ReplyTo != "" {
+			blocks = append([]string{m.above()}, blocks...)
+		}
 		if m.Title != "" {
 			blocks = append(blocks, clean(m.Title))
 		}
@@ -122,6 +132,9 @@ func (s *Sender) build(m Message, now time.Time) ([]byte, error) {
 			if m.Note.Key != "" {
 				view["Note"] = template.HTML(m.Note.html(m.Language))
 			}
+			if m.ReplyTo != "" {
+				view["Above"] = m.above()
+			}
 			return page.Execute(w, view)
 		})
 	}
@@ -136,6 +149,9 @@ func (s *Sender) build(m Message, now time.Time) ([]byte, error) {
 	header := func(name, value string) { out.WriteString(name + ": " + value + "\r\n") }
 	header("From", s.from.String())
 	header("To", (&mail.Address{Address: m.To}).String())
+	if m.ReplyTo != "" {
+		header("Reply-To", (&mail.Address{Address: m.ReplyTo}).String())
+	}
 	// Go puts a space between the pieces of a long subject. Lines must stay short.
 	header("Subject", strings.ReplaceAll(mime.BEncoding.Encode("utf-8", subject), "?= =?", "?=\r\n =?"))
 	header("Date", now.Format(time.RFC1123Z))
@@ -154,4 +170,19 @@ func (s *Sender) build(m Message, now time.Time) ([]byte, error) {
 	out.WriteString("\r\n")
 	out.Write(body.Bytes())
 	return out.Bytes(), nil
+}
+
+// aboveMark begins the line above our text in an email that can be answered.
+const aboveMark = "=== "
+
+func (m Message) above() string { return aboveMark + m.Above.text(m.Language) + " ===" }
+
+// Marks are the beginnings of that line in all languages. The rest can be wrapped.
+func Marks(p Phrase) []string {
+	var all []string
+	for _, language := range languages {
+		words := []rune(p.text(language.Code))
+		all = append(all, aboveMark+string(words[:min(len(words), 12)]))
+	}
+	return all
 }

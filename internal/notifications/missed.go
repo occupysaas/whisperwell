@@ -43,6 +43,9 @@ type Service struct {
 	Mail *mail.Sender
 	// Site is the site's address, without a final slash.
 	Site string
+	// Mailbox gets answers to the emails, and Messages writes them. Both can be nil.
+	Mailbox  *Mailbox
+	Messages *messages.Service
 }
 
 // Run works until ctx ends.
@@ -78,6 +81,10 @@ func (s *Service) Once(ctx context.Context) error {
 	}
 	// A server stopped while it was sending these. They may have arrived.
 	if _, err := s.DB.Exec(ctx, "DELETE FROM missed_messages WHERE taken < clock_timestamp() - interval '15 minutes'"); err != nil {
+		return err
+	}
+	if _, err := s.DB.Exec(ctx, `WITH old AS (DELETE FROM reply_addresses WHERE made < now() - interval '60 days')
+		DELETE FROM answered_emails WHERE done < now() - interval '60 days'`); err != nil {
 		return err
 	}
 	var all sync.WaitGroup
@@ -202,6 +209,12 @@ func (s *Service) write(ctx context.Context, person int64, ids []int64) (*mail.M
 	}
 	out := &mail.Message{To: to, Language: language, Link: s.Site + link, Button: mail.Phrase{Key: "email.open"}, Stop: s.Site + "/email/stop/" + token,
 		ID: fmt.Sprintf("missed-%d-%d", person, newest.ID), Thread: "conversation-" + short(fmt.Sprint(person, " ", newest.place()))}
+	if s.Mailbox != nil {
+		out.Above = above
+		if out.ReplyTo, err = s.replyTo(ctx, person, newest.ID); err != nil {
+			return nil, err
+		}
+	}
 	if !shows {
 		out.Text = mail.Phrase{Key: "email.missed"}
 		return out, nil
