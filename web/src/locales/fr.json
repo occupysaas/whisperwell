@@ -217,6 +217,7 @@
   "join.sent": "Un message pour {address} est en route. Cela peut prendre quelques minutes. Regardez aussi dans vos courriers indésirables.",
   "join.signedIn": "Vous utilisez actuellement le compte de {name}. Si vous acceptez l’invitation, vous quitterez ce compte.",
   "join.taken": "Cette adresse a déjà un compte.",
+  "join.through": "Connectez-vous pour accepter l’invitation.",
   "join.title": "Rejoindre Whisperwell",
   "language.failed": "Impossible de charger cette langue. Rechargez la page et réessayez.",
   "language.label": "Langue",

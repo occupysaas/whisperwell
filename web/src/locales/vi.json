@@ -199,6 +199,7 @@
   "join.sent": "Thư đang được gửi đến {address}. Việc này có thể mất vài phút. Hãy kiểm tra cả thư mục thư rác.",
   "join.signedIn": "Bạn đang đăng nhập với tên {name}. Nếu chấp nhận lời mời, bạn sẽ bị đăng xuất khỏi tài khoản đó.",
   "join.taken": "Địa chỉ này đã có tài khoản.",
+  "join.through": "Đăng nhập để chấp nhận lời mời.",
   "join.title": "Tham gia Whisperwell",
   "language.failed": "Không tải được ngôn ngữ đó. Hãy tải lại trang và thử lại.",
   "language.label": "Ngôn ngữ",

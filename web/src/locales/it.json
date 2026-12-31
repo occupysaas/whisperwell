@@ -199,6 +199,7 @@
   "join.sent": "Un messaggio per {address} è in arrivo. Possono volerci alcuni minuti. Controllare anche la cartella dello spam.",
   "join.signedIn": "L’accesso è stato effettuato come {name}. Accettando l’invito si esce da quell’account.",
   "join.taken": "Questo indirizzo ha già un account.",
+  "join.through": "Accedere per accettare l’invito.",
   "join.title": "Entra in Whisperwell",
   "language.failed": "Impossibile caricare la lingua scelta. Ricaricare la pagina e riprovare.",
   "language.label": "Lingua",

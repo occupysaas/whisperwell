@@ -199,6 +199,7 @@
   "join.sent": "Zpráva na adresu {address} je na cestě. Může to trvat několik minut. Podívejte se i do složky se spamem.",
   "join.signedIn": "Jste přihlášeni jako {name}. Přijetím pozvánky se z tohoto účtu odhlásíte.",
   "join.taken": "Tato adresa už má účet.",
+  "join.through": "Přihlaste se a přijměte pozvánku.",
   "join.title": "Připojit se k aplikaci Whisperwell",
   "language.failed": "Tento jazyk se nepodařilo načíst. Načtěte stránku znovu a zkuste to ještě jednou.",
   "language.label": "Jazyk",

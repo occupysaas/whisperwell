@@ -35,7 +35,7 @@ const names = ref<Record<number, string>>({})
 const permissions = ref<string[]>([])
 const invites = computed(() => permissions.value.includes('can_invite_users_group'))
 const shares = computed(() => permissions.value.includes('create_multiuse_invite_group'))
-/** Whether links for several people work: they need passwords and email. */
+/** Whether links for several people work: they need a provider, or passwords and email. */
 const sharing = ref(false)
 const failed = ref(false)
 const query = ref('')
@@ -79,7 +79,7 @@ async function loadChoices(found: Group[]) {
     const [connected, { data }] = await Promise.all([groupsConnected(), api.GET('/whisperwell/1/oidc')])
     const user = { id: session.user?.userId, permissions: permissions.value }
     groups.value = found.filter((g) => !g.deactivated && !connected.groups.includes(g.id) && may(found, g, user, 'can_add_members_group'))
-    sharing.value = session.email && !!data?.passwords
+    sharing.value = !!data?.providers.length || (session.email && !!data?.passwords)
   } catch {
     // People can be invited without them.
   }

@@ -199,6 +199,7 @@
   "join.sent": "Sporočilo na naslov {address} je na poti. To lahko traja nekaj minut. Poglejte tudi v mapo z neželeno pošto.",
   "join.signedIn": "Prijavljeni ste kot {name}. Če sprejmete povabilo, boste odjavljeni iz tega računa.",
   "join.taken": "Ta naslov že ima račun.",
+  "join.through": "Prijavite se, da sprejmete povabilo.",
   "join.title": "Pridružite se aplikaciji Whisperwell",
   "language.failed": "Tega jezika ni bilo mogoče naložiti. Znova naložite stran in poskusite še enkrat.",
   "language.label": "Jezik",

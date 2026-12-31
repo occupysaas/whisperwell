@@ -199,6 +199,7 @@
   "join.sent": "发往 {address} 的邮件即将送达。这可能需要几分钟。请同时检查垃圾邮件文件夹。",
   "join.signedIn": "您当前以 {name} 的身份登录。接受邀请后，您将退出该账号。",
   "join.taken": "此地址已有账号。",
+  "join.through": "请登录以接受邀请。",
   "join.title": "加入 Whisperwell",
   "language.failed": "无法加载该语言。请重新加载页面后重试。",
   "language.label": "语言",
