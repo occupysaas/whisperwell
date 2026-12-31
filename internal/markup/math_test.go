@@ -71,10 +71,22 @@ func TestMathLimits(t *testing.T) {
 			t.Error(r.HTML, err)
 		}
 	}
-	ctx, cancel := context.WithDeadline(t.Context(), time.Now().Add(-time.Second))
-	defer cancel()
-	if out, ok := typeset(ctx, "x", false); ok {
-		t.Error("typeset without time", out)
+	for _, left := range []mathLimit{{0, time.Second}, {time.Second, 0}, {time.Nanosecond, time.Second}} {
+		if out, ok := typeset(t.Context(), &left, "x", false); ok {
+			t.Error("typeset without time", out)
+		}
+	}
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	if out, ok := typeset(ctx, &mathLimit{time.Second, time.Second}, "x", false); ok {
+		t.Error("typeset for nobody", out)
+	}
+	// Waiting for others takes nothing of a formula's own time.
+	left := mathLimit{time.Second, time.Minute}
+	a, b := <-engines, <-engines
+	time.AfterFunc(1100*time.Millisecond, func() { engines <- a; engines <- b })
+	if _, ok := typeset(t.Context(), &left, "x", false); !ok {
+		t.Error("not typeset after waiting")
 	}
 }
 

@@ -81,7 +81,7 @@ type parser struct {
 	count, work, quoted int
 	matchCount          int
 	rules               Rules
-	mathEnd             time.Time // when formulas have had enough time
+	math                mathLimit
 	mathBytes           int
 }
 
@@ -142,7 +142,7 @@ func render(ctx context.Context, s string, o Options, q *Requests) (out Result, 
 	if len(s) > 40000 || utf8.RuneCountInString(s) > MaxContent || len(o.Linkifiers) > 32 {
 		return Result{}, ErrLimit
 	}
-	p := parser{ctx: ctx, Options: o, requests: q, result: Result{People: map[int]bool{}, Groups: map[int]bool{}, Channels: map[int]bool{}}}
+	p := parser{ctx: ctx, math: mathLimit{mathTime, mathWait}, Options: o, requests: q, result: Result{People: map[int]bool{}, Groups: map[int]bool{}, Channels: map[int]bool{}}}
 	p.check(0)
 	p.rules, err = CompileRules(o.Linkifiers)
 	if err != nil {

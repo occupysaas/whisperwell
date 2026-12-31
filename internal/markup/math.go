@@ -19,8 +19,9 @@ import (
 var katexSource string
 
 const (
-	mathTime  = time.Second // for all formulas of a message
-	mathSize  = 128 << 10   // bytes of MathML for all formulas of a message
+	mathTime  = time.Second     // for all formulas of a message
+	mathWait  = 3 * time.Second // for a free engine, for all formulas of a message
+	mathSize  = 128 << 10       // bytes of MathML for all formulas of a message
 	mathDepth = 100
 )
 
@@ -62,14 +63,27 @@ func newEngine() (*engine, error) {
 	return &engine{vm, run}, nil
 }
 
+// mathLimit is what a message may still use.
+type mathLimit struct{ run, wait time.Duration }
+
 // typeset gives the MathML of a formula, or false if KaTeX can't read it or takes too long.
-func typeset(ctx context.Context, source string, display bool) (string, bool) {
+func typeset(ctx context.Context, left *mathLimit, source string, display bool) (string, bool) {
+	if left.run <= 0 || left.wait <= 0 {
+		return "", false
+	}
+	began := time.Now()
+	timer := time.NewTimer(left.wait)
+	defer timer.Stop()
 	var e *engine
 	select {
 	case e = <-engines:
+	case <-timer.C:
+		left.wait = 0
+		return "", false
 	case <-ctx.Done():
 		return "", false
 	}
+	left.wait -= time.Since(began)
 	defer func() { engines <- e }()
 	if e == nil {
 		var err error
@@ -78,9 +92,10 @@ func typeset(ctx context.Context, source string, display bool) (string, bool) {
 			return "", false
 		}
 	}
-	if ctx.Err() != nil {
-		return "", false
-	}
+	began = time.Now()
+	defer func() { left.run -= time.Since(began) }()
+	ctx, cancel := context.WithTimeout(ctx, left.run)
+	defer cancel()
 	vm := e.vm
 	stopped := make(chan struct{})
 	stop := context.AfterFunc(ctx, func() {
@@ -108,12 +123,7 @@ func (p *parser) formula(n *node, source string, display bool) {
 	if p.requests != nil {
 		return // nothing in it can be looked up
 	}
-	if p.mathEnd.IsZero() {
-		p.mathEnd = time.Now().Add(mathTime)
-	}
-	ctx, cancel := context.WithDeadline(p.ctx, p.mathEnd)
-	defer cancel()
-	if page, ok := typeset(ctx, source, display); ok && p.mathBytes+len(page) <= mathSize {
+	if page, ok := typeset(p.ctx, &p.math, source, display); ok && p.mathBytes+len(page) <= mathSize {
 		if m, ok := readMath(page); ok {
 			p.mathBytes += len(page)
 			p.count += m.count()

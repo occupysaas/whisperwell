@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watchPostEffect } from 'vue'
+import { onBeforeUnmount, ref, watchPostEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { useDates } from '../app/dates'
@@ -12,6 +12,15 @@ const root = ref<HTMLElement>()
 const router = useRouter()
 const { formatTime } = useDates()
 const { t } = useI18n()
+
+// What is wider than its place can be scrolled with the keyboard. Safari needs this.
+const scrolls = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver((all) => {
+  for (const { target } of all) {
+    if (target.scrollWidth > target.clientWidth) target.setAttribute('tabindex', '0')
+    else target.removeAttribute('tabindex')
+  }
+})
+onBeforeUnmount(() => scrolls?.disconnect())
 
 // Vue replaces the server's HTML when a row is reused.
 watchPostEffect(() => {
@@ -41,6 +50,8 @@ watchPostEffect(() => {
     }
     button.textContent = t('messages.spoiler')
   }
+  scrolls?.disconnect()
+  for (const one of root.value.querySelectorAll('pre, table, .katex-display')) scrolls?.observe(one)
   markWords(root.value, props.words ?? [])
 })
 
@@ -88,8 +99,20 @@ function follow(event: MouseEvent) {
 .content :deep(button[aria-expanded=true]::before) { content: '− '; }
 .content :deep(.spoiler-content[aria-hidden=true]) { display: none; }
 .content :deep(.katex-display) { display: block; overflow-x: auto; overflow-y: hidden; padding-block: 0.25rem; }
-.content :deep(math) { font-size: 1.1em; }
+.content :deep(math) { font-family: math, 'STIX Two Math', 'Cambria Math', 'Latin Modern Math', 'Noto Sans Math', serif; font-size: 1.15em; }
+/* The browser's own spacing, which our reset takes away. */
+.content :deep(mtd) { padding: 0.5ex 0.4em; }
+.content :deep(mfrac) { padding-inline: 1px; }
+/* Browsers don't draw these by themselves. */
 .content :deep(menclose[notation='box']) { border: 1px solid; padding: 0.2em; }
+.content :deep(menclose) {
+  --up: linear-gradient(to top left, transparent calc(50% - 0.6px), currentcolor calc(50% - 0.6px) calc(50% + 0.6px), transparent calc(50% + 0.6px));
+  --down: linear-gradient(to top right, transparent calc(50% - 0.6px), currentcolor calc(50% - 0.6px) calc(50% + 0.6px), transparent calc(50% + 0.6px));
+}
+.content :deep(menclose[notation='updiagonalstrike']) { background: var(--up); }
+.content :deep(menclose[notation='downdiagonalstrike']) { background: var(--down); }
+.content :deep(menclose[notation='updiagonalstrike downdiagonalstrike']) { background: var(--up), var(--down); }
+.content :deep(menclose[notation='horizontalstrike']) { background: linear-gradient(currentcolor, currentcolor) center / 100% 1px no-repeat; }
 .content :deep(.tex-error) { color: var(--accent); font-family: monospace; white-space: pre-wrap; }
 .content :deep(.emoji) { font-size: 1.15em; }
 .content :deep(img.emoji) { display: inline; height: 1.5em; vertical-align: text-bottom; }
