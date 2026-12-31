@@ -84,7 +84,14 @@ func (i *Import) Run(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	defer func() { _ = conn.Conn().Close(context.WithoutCancel(ctx)); conn.Release() }()
+	defer func() {
+		// Before this returns, so that the next try can begin at once.
+		ending := context.WithoutCancel(ctx)
+		if _, err := conn.Exec(ending, "SELECT pg_advisory_unlock_all()"); err != nil {
+			_ = conn.Conn().Close(ending)
+		}
+		conn.Release()
+	}()
 	i.lock = conn.Conn().PgConn().PID()
 	var first bool
 	if err := conn.QueryRow(ctx, "SELECT pg_try_advisory_lock(hashtext('import'))").Scan(&first); err != nil {
