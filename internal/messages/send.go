@@ -189,7 +189,9 @@ type message struct {
 	content, client       string
 	read                  bool // by the sender
 	html                  string
-	policy                *int // what the sender now has for the topic, if that is new
+	policy                *int    // what the sender now has for the topic, if that is new
+	readers               []int64 // who has read it already, besides those who mute the sender
+	resolution            bool    // a notice that the topic was resolved or not
 }
 
 // claim ties the files that the message links to, to it.
@@ -210,8 +212,8 @@ func (m *message) save(ctx context.Context, tx pgx.Tx) error {
 		return err
 	}
 	m.html = r.HTML
-	err = tx.QueryRow(ctx, `INSERT INTO messages (channel_id, conversation_id, sender_id, topic, content, client, read_by_sender, rendered_content, rendered_content_version)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING message_id`, m.channel, m.conversation, m.sender, m.topic, m.content, m.client, m.read, r.HTML, markup.Version).Scan(&m.id)
+	err = tx.QueryRow(ctx, `INSERT INTO messages (channel_id, conversation_id, sender_id, topic, content, client, read_by_sender, rendered_content, rendered_content_version, muted_by, resolution_notice)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING message_id`, m.channel, m.conversation, m.sender, m.topic, m.content, m.client, m.read, r.HTML, markup.Version, m.readers, m.resolution).Scan(&m.id)
 	if err == nil {
 		err = store.IndexMessage(ctx, tx, m.id, m.topic, m.html)
 	}

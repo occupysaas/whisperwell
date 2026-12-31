@@ -29,3 +29,32 @@ CREATE OR REPLACE FUNCTION has_permission(person bigint, wanted text) RETURNS bo
 $$;
 
 ALTER TABLE messages ADD COLUMN resolution_notice boolean NOT NULL DEFAULT false;
+
+-- Whoever has already read a message when it is written, such as a notice about their own
+-- move, comes along in muted_by. That saves a change for each of them.
+CREATE OR REPLACE FUNCTION muted_readers() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+    PERFORM pg_advisory_xact_lock_shared(hashtextextended('muting ' || NEW.sender_id, 0));
+    SELECT array_agg(q.user_id ORDER BY q.user_id) INTO NEW.muted_by FROM (
+        SELECT m.user_id FROM user_mutes m JOIN users u ON u.user_id = m.user_id AND u.active WHERE m.muted = NEW.sender_id AND CASE WHEN NEW.channel_id IS NULL THEN
+            EXISTS (SELECT FROM conversation_people p WHERE p.conversation_id = NEW.conversation_id AND p.user_id = m.user_id)
+        ELSE EXISTS (SELECT FROM subscriptions s WHERE s.channel_id = NEW.channel_id AND s.user_id = m.user_id AND s.active) END
+        UNION SELECT unnest(NEW.muted_by)
+    ) q;
+    RETURN NEW;
+END;
+$$;
+
+-- Which messages of a channel many people may read, by when these arrived. The same as
+-- readable(), which looks at one person.
+CREATE FUNCTION windows(channel bigint, people bigint[]) RETURNS TABLE (user_id bigint, arrivals int8multirange) LANGUAGE sql STABLE SET jit = off AS $$
+    SELECT q.user_id, range_agg(int8range(q.after + 1, q.until + 1)) FROM (
+        SELECT s.user_id, coalesce(t.after, 0) AS after, t.until
+        FROM subscriptions s JOIN users u ON u.user_id = s.user_id AND u.active JOIN channels c ON c.channel_id = s.channel_id
+        LEFT JOIN channel_times t ON c.private AND NOT c.shared_history AND t.user_id = s.user_id AND t.channel_id = c.channel_id
+        WHERE s.channel_id = channel AND s.active AND s.user_id = ANY(people) AND (NOT c.private OR c.shared_history OR t.user_id IS NOT NULL)
+        UNION ALL
+        SELECT p, r.after, r.until FROM unnest(people) p CROSS JOIN LATERAL readable(p) r
+        WHERE r.channel_id = channel AND NOT EXISTS (SELECT FROM subscriptions s WHERE s.channel_id = channel AND s.user_id = p AND s.active)
+    ) q GROUP BY q.user_id
+$$;

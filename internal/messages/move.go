@@ -25,7 +25,9 @@ type move struct {
 	actor, id, from, to    int64
 	oldTopic, topic, state string
 	ids, followers         []int64
-	whole, existing        bool
+	readers                []int64 // of the two channels, who may read the messages now
+	whole, existing        bool    // as far as the actor can see, for the notices
+	emptied, filled        bool    // whether the old topic has nothing left, and the new one had something
 }
 
 func (s *Service) move(ctx context.Context, tx pgx.Tx, in editRequest, user int64, m message, rev int64) error {
@@ -51,7 +53,7 @@ func (s *Service) move(ctx context.Context, tx pgx.Tx, in editRequest, user int6
 	if x.from == x.to && strings.EqualFold(x.oldTopic, x.topic) {
 		return nil
 	}
-	if x.state != "" && x.whole {
+	if x.state != "" && x.emptied {
 		if err := tx.QueryRow(ctx, `SELECT ARRAY(SELECT user_id FROM user_topics WHERE channel_id=$1 AND lower(topic)=lower($2) AND policy=3)`, x.from, x.oldTopic).Scan(&x.followers); err != nil {
 			return err
 		}
@@ -70,14 +72,14 @@ func (x *move) preferences(ctx context.Context, tx pgx.Tx) error {
  FROM user_topics WHERE channel_id=$1 AND lower(topic)=lower($2) OR channel_id=$3 AND lower(topic)=lower($4)
  GROUP BY user_id)
  SELECT CASE WHEN $7 THEN set_topic(user_id,$1,$2,0::smallint) END,
- CASE WHEN EXISTS(SELECT FROM may_read(user_id,$5)) THEN
+ CASE WHEN EXISTS(SELECT FROM may_read(user_id,ARRAY(SELECT message_id FROM messages WHERE message_id=ANY($5) ORDER BY arrival DESC LIMIT 1))) THEN
  set_topic(user_id,$3,$4,(CASE WHEN NOT $6 THEN a WHEN greatest(a,b)>=2 THEN greatest(a,b) ELSE least(a,b) END)::smallint) END
  FROM prefs WHERE $7 OR user_id IN (
  SELECT sender_id FROM messages WHERE message_id=ANY($5)
  UNION SELECT user_id FROM reactions WHERE message_id=ANY($5)
  UNION SELECT user_id FROM message_flags WHERE message_id=ANY($5) AND 'mentioned'=ANY(flags))
- ORDER BY user_id`, x.from, x.oldTopic, x.to, x.topic, x.ids, x.existing, x.whole)
-	if err != nil || x.whole {
+ ORDER BY user_id`, x.from, x.oldTopic, x.to, x.topic, x.ids, x.filled, x.emptied)
+	if err != nil || x.emptied {
 		return err
 	}
 	// A split can make the sender the first writer in a topic.
@@ -99,11 +101,13 @@ func (x *move) selectMessages(ctx context.Context, tx pgx.Tx) error {
 	var moveOut, rename, resolve, mod bool
 	var within, between *int64
 	err := tx.QueryRow(ctx, `SELECT why_not_send($1,$3,$4),b.topics_policy,
- has_permission($1,'can_move_messages_between_channels_group') OR is_in_group($1,a.can_move_messages_out_of_channel_group),
- has_permission($1,'can_move_messages_between_topics_group') OR is_in_group($1,a.can_move_messages_within_channel_group) OR is_in_group($1,b.can_move_messages_within_channel_group),
+ runs_a OR has_permission($1,'can_move_messages_between_channels_group') OR is_in_group($1,a.can_move_messages_out_of_channel_group),
+ runs_a OR runs_b OR has_permission($1,'can_move_messages_between_topics_group') OR is_in_group($1,a.can_move_messages_within_channel_group) OR is_in_group($1,b.can_move_messages_within_channel_group),
  has_permission($1,'can_resolve_topics_group') OR is_in_group($1,a.can_resolve_topics_group) OR is_in_group($1,b.can_resolve_topics_group),
  u.role<=300,move_messages_within_stream_limit_seconds,move_messages_between_streams_limit_seconds
  FROM channels a CROSS JOIN channels b CROSS JOIN message_settings CROSS JOIN users u
+ CROSS JOIN LATERAL (SELECT u.role<=200 OR u.role<>600 AND is_in_group($1,a.can_administer_channel_group) AS runs_a,
+ u.role<=200 OR u.role<>600 AND is_in_group($1,b.can_administer_channel_group) AS runs_b) q
  WHERE a.channel_id=$2 AND b.channel_id=$3 AND u.user_id=$1 AND NOT b.archived`, x.actor, x.from, x.to, x.topic).Scan(&why, &policy, &moveOut, &rename, &resolve, &mod, &within, &between)
 	if err == pgx.ErrNoRows || why == "unknown" || why == "channel" {
 		return zulipapi.Fail("Invalid channel ID")
@@ -151,7 +155,9 @@ func (x *move) selectMessages(ctx context.Context, tx pgx.Tx) error {
  WHERE message_id=$4 OR $5='change_all' OR ($5='change_later' AND message_id>$4))
  SELECT array_agg(message_id ORDER BY message_id),array_agg(message_id ORDER BY message_id) FILTER(WHERE recent),(SELECT count(*) FROM visible),
  EXISTS(SELECT FROM messages m JOIN readable($1) r USING(channel_id) WHERE m.channel_id=$7 AND lower(m.topic)=lower($8)
- AND m.arrival>r.after AND (r.until IS NULL OR m.arrival<=r.until)) FROM selected`, x.actor, x.from, x.oldTopic, x.id, x.Mode, limit, x.to, x.topic).Scan(&x.ids, &allowed, &total, &x.existing)
+ AND m.arrival>r.after AND (r.until IS NULL OR m.arrival<=r.until)),
+ NOT EXISTS(SELECT FROM messages m WHERE m.channel_id=$2 AND lower(m.topic)=lower($3) AND NOT EXISTS(SELECT FROM selected o WHERE o.message_id=m.message_id)),
+ EXISTS(SELECT FROM messages m WHERE m.channel_id=$7 AND lower(m.topic)=lower($8)) FROM selected`, x.actor, x.from, x.oldTopic, x.id, x.Mode, limit, x.to, x.topic).Scan(&x.ids, &allowed, &total, &x.existing, &x.emptied, &x.filled)
 	if err != nil {
 		return err
 	}
@@ -210,14 +216,22 @@ func (x *move) save(ctx context.Context, tx pgx.Tx, rev int64) error {
 	if err != nil {
 		return err
 	}
+	batch = &pgx.Batch{}
 	for _, p := range items {
 		if p.Page == nil {
 			html := AsHTML(p.Text)
 			p.Page = &html
 		}
-		if err = store.IndexMessage(ctx, tx, p.ID, &p.Topic, *p.Page); err != nil {
-			return err
-		}
+		store.QueueIndex(batch, p.ID, &p.Topic, *p.Page)
+	}
+	if err = tx.SendBatch(ctx, batch).Close(); err != nil {
+		return err
+	}
+	// Whoever is in the channel and may read any of them may read the one that arrived last.
+	err = tx.QueryRow(ctx, `SELECT ARRAY(SELECT user_id FROM windows($1,ARRAY(SELECT DISTINCT user_id FROM subscriptions WHERE active AND channel_id IN ($1,$2)))
+ WHERE (SELECT max(arrival) FROM messages WHERE message_id=ANY($3))<@arrivals ORDER BY user_id)`, x.to, x.from, x.ids).Scan(&x.readers)
+	if err != nil {
+		return err
 	}
 	if x.Channel != nil {
 		if err = x.after(ctx, tx); err != nil {
@@ -225,8 +239,7 @@ func (x *move) save(ctx context.Context, tx pgx.Tx, rev int64) error {
 		}
 	}
 	_, err = tx.Exec(ctx, `INSERT INTO events(kind,object_id,property,about,people)
- SELECT 'update_message',$1,$2,ARRAY[txid_current()]||$3::bigint[],ARRAY(SELECT user_id FROM subscriptions s JOIN users USING(user_id)
- WHERE channel_id IN ($4,$5) AND s.active AND users.active AND EXISTS(SELECT FROM may_read(user_id,$3)) GROUP BY user_id)`, x.id, x.Mode, x.ids, x.from, x.to)
+ VALUES('update_message',$1,$2,ARRAY[txid_current()]||$3::bigint[],$4)`, x.id, x.Mode, x.ids, x.readers)
 	return err
 }
 
@@ -286,29 +299,55 @@ func readMove(ctx context.Context, tx pgx.Tx, to *events.Reader, c events.Change
 	return []map[string]any{body}, nil
 }
 
-// A range in the destination can already cover an older message number.
-// Remember unread messages before changing their place.
+// before remembers who could read the messages, and who hadn't read them, for all the
+// people in the same situation at once. Without that, a topic of thousands of messages
+// among thousands of people would block its channels for minutes.
 func (x *move) before(ctx context.Context, tx pgx.Tx) error {
-	if _, err := tx.Exec(ctx, `SELECT lock_reading(user_id) FROM (SELECT DISTINCT user_id FROM subscriptions WHERE active AND channel_id IN ($1,$2) ORDER BY user_id) u`, x.from, x.to); err != nil {
-		return err
-	}
-	_, err := tx.Exec(ctx, `CREATE TEMP TABLE moving ON COMMIT DROP AS
- SELECT u.user_id,ARRAY(SELECT may_read(u.user_id,$3)) seen,
- ARRAY(SELECT unread_among(u.user_id,$3)) unread
- FROM users u WHERE u.active AND EXISTS(SELECT FROM subscriptions s WHERE s.user_id=u.user_id AND s.channel_id IN ($1,$2) AND s.active)`, x.from, x.to, x.ids)
-	return err
+	batch := &pgx.Batch{}
+	batch.Queue(`SELECT FROM readers WHERE user_id IN (SELECT user_id FROM subscriptions WHERE active AND channel_id IN ($1,$2)) ORDER BY user_id FOR UPDATE`, x.from, x.to)
+	batch.Queue(`CREATE TEMP TABLE moving ON COMMIT DROP AS WITH everyone AS MATERIALIZED (
+ SELECT user_id,bool_or(channel_id=$1) AS joined FROM subscriptions s JOIN users u USING(user_id) WHERE s.active AND u.active AND channel_id IN ($1,$2) GROUP BY user_id
+ ), alike AS (
+ SELECT array_agg(e.user_id) AS people,e.joined,w.arrivals,r.ranges FROM everyone e
+ LEFT JOIN windows($1,ARRAY(SELECT user_id FROM everyone)) w USING(user_id)
+ LEFT JOIN LATERAL (SELECT range_agg(int8range(first,last,'[]'))*int8multirange(int8range($4,$5,'[]')) AS ranges FROM read_ranges r
+ WHERE e.joined AND r.user_id=e.user_id AND r.place=$1*2 AND r.last>=$4 AND r.first<=$5) r ON true
+ GROUP BY e.joined,w.arrivals,r.ranges)
+ SELECT people,seen,CASE WHEN joined THEN ARRAY(SELECT id FROM unnest(seen) id WHERE (id<@ranges) IS NOT TRUE) ELSE '{}' END AS unread
+ FROM alike CROSS JOIN LATERAL (SELECT ARRAY(SELECT message_id FROM messages WHERE message_id=ANY($3) AND arrival<@arrivals ORDER BY message_id) AS seen) s`,
+		x.from, x.to, x.ids, x.ids[0], x.ids[len(x.ids)-1])
+	return tx.SendBatch(ctx, batch).Close()
 }
 
+// after gives everyone the read state that they had, in the new channel. All the messages
+// arrived there just now, so whoever may read one of them may read them all.
 func (x *move) after(ctx context.Context, tx pgx.Tx) error {
 	batch := &pgx.Batch{}
 	batch.Queue(`INSERT INTO events(kind,object_id,about,note,people)
- SELECT 'delete_message',id,ARRAY[$1::bigint],$2,array_agg(user_id)
- FROM moving CROSS JOIN LATERAL unnest(seen) id
- WHERE NOT EXISTS(SELECT FROM may_read(user_id,$3)) GROUP BY id`, x.from, x.oldTopic, x.ids)
-	batch.Queue(`SELECT add_to_ranges(user_id,ARRAY(SELECT unread_among(user_id,$2) EXCEPT SELECT unnest(unread))),
- mark_unread(user_id,unread) FROM moving JOIN subscriptions USING(user_id)
- WHERE channel_id=$1 AND active ORDER BY user_id`, x.to, x.ids)
-	batch.Queue(`DELETE FROM message_flags f WHERE message_id=ANY($1) AND NOT EXISTS(SELECT FROM may_read(f.user_id,ARRAY[f.message_id]))`, x.ids)
+ SELECT 'delete_message',id,ARRAY[$1::bigint],$2,lost
+ FROM moving CROSS JOIN LATERAL (SELECT array_agg(p) AS lost FROM unnest(people) p WHERE p<>ALL($3)) l CROSS JOIN LATERAL unnest(seen) id
+ WHERE lost IS NOT NULL ORDER BY id`, x.from, x.oldTopic, x.readers)
+	// Ranges cover all numbers up to the messages beside them, so that they stay few.
+	batch.Queue(`CREATE TEMP TABLE moved_ranges ON COMMIT DROP AS WITH cells AS MATERIALIZED (
+ SELECT id,int8range(coalesce((SELECT max(message_id) FROM messages WHERE channel_id=$1 AND message_id<id)+1,id),
+ coalesce((SELECT min(message_id) FROM messages WHERE channel_id=$1 AND message_id>id),id+1)) AS cell FROM unnest($2::bigint[]) id
+ ), alike AS MATERIALIZED (
+ SELECT people,coalesce(range_agg(cell) FILTER (WHERE u.id IS NULL),'{}') AS known,coalesce(range_agg(cell) FILTER (WHERE u.id IS NOT NULL),'{}') AS new
+ FROM moving CROSS JOIN cells c LEFT JOIN LATERAL unnest(unread) u(id) ON u.id=c.id GROUP BY moving.ctid,people
+ ), ends AS MATERIALIZED (SELECT min(lower(cell)) AS first,max(upper(cell)) AS last FROM cells)
+ SELECT s.user_id,o.firsts,coalesce(o.ranges,'{}')+a.known-a.new AS ranges
+ FROM alike a CROSS JOIN ends CROSS JOIN LATERAL unnest(a.people) p JOIN subscriptions s ON s.user_id=p AND s.channel_id=$1 AND s.active
+ CROSS JOIN LATERAL (SELECT array_agg(r.first) AS firsts,range_agg(int8range(r.first,r.last,'[]')) AS ranges FROM read_ranges r
+ WHERE r.user_id=p AND r.place=$1*2 AND r.last>=ends.first-1 AND r.first<=ends.last) o`, x.to, x.ids)
+	// A batch is checked before it runs, so the table has to be there for the next one.
+	if err := tx.SendBatch(ctx, batch).Close(); err != nil {
+		return err
+	}
+	batch = &pgx.Batch{}
+	batch.Queue(`DELETE FROM read_ranges r USING moved_ranges m WHERE r.user_id=m.user_id AND r.place=$1*2 AND r.first=ANY(m.firsts)`, x.to)
+	batch.Queue(`INSERT INTO read_ranges SELECT user_id,$1*2,lower(r),upper(r)-1 FROM moved_ranges CROSS JOIN LATERAL unnest(ranges) r`, x.to)
+	batch.Queue(`DELETE FROM message_flags WHERE message_id=ANY($1) AND user_id IN (
+ SELECT user_id FROM (SELECT DISTINCT user_id FROM message_flags WHERE message_id=ANY($1)) f WHERE NOT EXISTS(SELECT FROM may_read(user_id,$1[1:1])))`, x.ids)
 	return tx.SendBatch(ctx, batch).Close()
 }
 
@@ -318,20 +357,14 @@ func (x *move) notes(ctx context.Context, tx pgx.Tx, s *Service) error {
 		return err
 	}
 	send := func(ch int64, topic, text string, resolution bool) error {
-		note := message{sender: bot, channel: &ch, topic: &topic, content: text, client: "Whisperwell"}
-		if err := note.save(ctx, tx); err != nil {
-			return err
-		}
-		_, err := tx.Exec(ctx, `WITH readers AS MATERIALIZED (
- SELECT u.user_id FROM users u JOIN subscriptions s USING(user_id) LEFT JOIN user_topics t ON t.channel_id=s.channel_id AND t.user_id=u.user_id AND lower(t.topic)=lower($3)
+		note := message{sender: bot, channel: &ch, topic: &topic, content: text, client: "Whisperwell", resolution: resolution}
+		err := tx.QueryRow(ctx, `SELECT ARRAY(SELECT u.user_id FROM users u JOIN subscriptions s USING(user_id) LEFT JOIN user_topics t ON t.channel_id=s.channel_id AND t.user_id=u.user_id AND lower(t.topic)=lower($3)
  WHERE s.active AND u.active AND s.channel_id=$2 AND (u.user_id=$1 OR $4 AND CASE coalesce(settings->>'resolved_topic_notice_auto_read_policy','except_followed')
- WHEN 'always' THEN true WHEN 'never' THEN false ELSE CASE WHEN $6::bigint[] IS NULL THEN t.policy IS DISTINCT FROM 3 ELSE NOT u.user_id=ANY($6) END END))
- UPDATE messages SET resolution_notice=$4,muted_by=ARRAY(SELECT user_id FROM readers ORDER BY user_id) WHERE message_id=$5`, x.actor, ch, topic, resolution, note.id, x.followers)
+ WHEN 'always' THEN true WHEN 'never' THEN false ELSE CASE WHEN $5::bigint[] IS NULL THEN t.policy IS DISTINCT FROM 3 ELSE NOT u.user_id=ANY($5) END END))`, x.actor, ch, topic, resolution, x.followers).Scan(&note.readers)
 		if err != nil {
 			return err
 		}
-		_, err = tx.Exec(ctx, `SELECT mark_read(person,ARRAY[message_id]) FROM messages CROSS JOIN LATERAL unnest(muted_by) person WHERE message_id=$1 ORDER BY person`, note.id)
-		return err
+		return note.save(ctx, tx)
 	}
 	actor := fmt.Sprintf("@_**|%d**", x.actor)
 	if x.state != "" && x.Channel == nil && x.Content == nil {
@@ -339,7 +372,7 @@ func (x *move) notes(ctx context.Context, tx pgx.Tx, s *Service) error {
 		var last message
 		err := tx.QueryRow(ctx, `SELECT message_id FROM (SELECT message_id,resolution_notice,sent_at FROM messages
  WHERE channel_id=$1 AND lower(topic)=lower($2) ORDER BY message_id DESC LIMIT 1) m
- WHERE resolution_notice AND sent_at>=now()-interval '60 seconds' AND message_id=ANY($3)`, x.to, x.topic, x.ids).Scan(&last.id)
+ WHERE resolution_notice AND sent_at>=now()-interval '60 seconds'`, x.to, x.topic).Scan(&last.id)
 		if err == nil {
 			last.channel = &x.to
 			if err = s.remove(ctx, tx, x.actor, last); err != nil {

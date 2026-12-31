@@ -7,6 +7,8 @@
 package server
 
 import (
+	"fmt"
+	"math/rand/v2"
 	"strings"
 	"testing"
 
@@ -290,5 +292,98 @@ func TestMovedTime(t *testing.T) {
 		m := a.zulip(200, "GET", "/messages/"+id, "").at("message").(object)
 		equal(t, c.from+" to "+c.to+" moved", m["last_moved_timestamp"] != nil, c.moved)
 		equal(t, c.from+" to "+c.to+" edited", m["last_edit_timestamp"] != nil, false)
+	}
+}
+
+// What the mover can't see still counts for the others.
+func TestMoveHidden(t *testing.T) {
+	s, a, b, _, _ := newPeopleSite(t)
+	ch := s.newChannel(a, "Tea", "invite_only", "true", "history_public_to_subscribers", "false")
+	s.putIn(ch, s.ada)
+	a.say(ch, "Plan", "before")
+	a.say(ch, "Next", "before")
+	s.putIn(ch, s.mei)
+	m := b.say(ch, "Plan", "after")
+	s.exec("SELECT set_topic($1,$2,'Plan',1::smallint),set_topic($1,$2,'Next',3::smallint)", s.ada, ch)
+	b.zulip(200, "PATCH", "/messages/"+m, form("topic", "Next", "propagate_mode", "change_all"))
+	policy := "SELECT policy FROM user_topics WHERE channel_id=$1 AND user_id=$2 AND topic=$3"
+	equal(t, "the new topic is still followed", s.one(policy, ch, s.ada, "Next"), "3")
+	equal(t, "the old topic is still muted", s.one(policy, ch, s.ada, "Plan"), "1")
+}
+
+func TestMoveAdministrators(t *testing.T) {
+	s, a, b, _, _ := newPeopleSite(t)
+	ch, dest := s.newChannel(a, "Tea"), s.newChannel(a, "Coffee")
+	s.putIn(ch, s.ada, s.mei)
+	s.putIn(dest, s.ada, s.mei)
+	nobody := newValue(s.systemGroup("nobody"))
+	a.zulip(200, "PATCH", "/realm", form("can_move_messages_between_channels_group", nobody, "can_move_messages_between_topics_group", nobody, "can_resolve_topics_group", nobody))
+	one, two := "/messages/"+b.say(ch, "Plan", "one"), "/messages/"+b.say(ch, "Plan", "two")
+	a.zulip(200, "PATCH", one, form("topic", "Next"))
+	a.zulip(200, "PATCH", one, form("stream_id", dest))
+	b.zulip(400, "PATCH", two, form("topic", "Next"))
+	s.exec("UPDATE channels SET can_administer_channel_group=system_group('role:everyone') WHERE channel_id=$1", ch)
+	b.zulip(200, "PATCH", two, form("topic", "Next"))
+	b.zulip(400, "PATCH", two, form("topic", "✔ Next"))
+	b.zulip(200, "PATCH", two, form("stream_id", dest))
+}
+
+func TestMoveMentions(t *testing.T) {
+	s, a, b, n, id := newPeopleSite(t)
+	ch := s.newChannel(a, "Tea")
+	s.putIn(ch, s.ada, s.mei, id)
+	b.say(ch, "Plan", "old writer")
+	n.say(ch, "Next", "new writer")
+	m := a.say(ch, "Plan", "text")
+	a.zulip(200, "PATCH", "/messages/"+m, form("topic", "Next", "content", "@**topic** hello"))
+	equal(t, "old topic", b.find(`[["is","mentioned"]]`), "")
+	equal(t, "new topic", n.find(`[["is","mentioned"]]`), m)
+}
+
+func TestResolveAgain(t *testing.T) {
+	s, a, b, _, _ := newPeopleSite(t)
+	ch := s.newChannel(a, "Tea")
+	s.putIn(ch, s.ada, s.mei)
+	one, two := a.say(ch, "Plan", "one"), a.say(ch, "Plan", "two")
+	s.exec("INSERT INTO user_mutes(user_id,muted) SELECT $1,user_id FROM users WHERE server_bot='notices'", s.mei)
+	b.zulip(200, "PATCH", "/settings", form("resolved_topic_notice_auto_read_policy", "never"))
+	a.zulip(200, "PATCH", "/messages/"+two, form("topic", "✔ Plan"))
+	equal(t, "muted", s.one("SELECT ($1=ANY(muted_by))::text FROM messages WHERE resolution_notice", s.mei), "true")
+	a.zulip(200, "PATCH", "/messages/"+one, form("topic", "✔ Plan", "propagate_mode", "change_all"))
+	equal(t, "notices", s.one("SELECT count(*) FROM messages WHERE resolution_notice"), "0")
+}
+
+// What each person has read stays so, whatever lies between the messages.
+func TestMoveKeepsRead(t *testing.T) {
+	s, a, _, _, id := newPeopleSite(t)
+	random := rand.New(rand.NewPCG(3, 4))
+	for round := range 6 {
+		from, to := s.newChannel(a, fmt.Sprint("From ", round)), s.newChannel(a, fmt.Sprint("To ", round))
+		s.putIn(from, s.ada, s.mei)
+		s.putIn(to, s.ada, id)
+		places := []string{from, from, to}
+		for range 60 {
+			i := random.IntN(3)
+			s.exec("INSERT INTO messages(channel_id,sender_id,topic,content) VALUES ($1,(SELECT user_id FROM users WHERE server_bot='notices'),$2,'x')", places[i], []string{"Plan", "Other", "There"}[i])
+		}
+		for _, p := range []string{s.ada, s.mei, id} {
+			s.exec("SELECT mark_read($1,ARRAY(SELECT message_id FROM messages WHERE channel_id IN ($2,$3) AND message_id*7919%11<$4))", p, from, to, random.IntN(12))
+			s.exec("SELECT mark_unread($1,ARRAY(SELECT message_id FROM messages WHERE channel_id IN ($2,$3) AND message_id*104729%13<$4))", p, from, to, random.IntN(4))
+		}
+		unread := func(p string) string {
+			return s.one("SELECT coalesce(string_agg(q::text,' ' ORDER BY q),'') FROM unread_among($1,ARRAY(SELECT message_id FROM messages WHERE channel_id=$2)) q", p, to)
+		}
+		wanted := map[string]string{}
+		for _, p := range []string{s.ada, id} {
+			// Someone new to the messages has them as read.
+			wanted[p] = s.one(`SELECT coalesce(string_agg(q::text,' ' ORDER BY q),'') FROM unread_among($1,
+ ARRAY(SELECT message_id FROM messages WHERE channel_id=$2 OR channel_id=$3 AND topic='Plan')) q`, p, to, from)
+		}
+		first := s.one("SELECT min(message_id)::text FROM messages WHERE channel_id=$1 AND topic='Plan'", from)
+		a.zulip(200, "PATCH", "/messages/"+first, form("stream_id", to, "propagate_mode", "change_all", "send_notification_to_new_thread", "false"))
+		for p, want := range wanted {
+			equal(t, fmt.Sprint("round ", round, ", person ", p), unread(p), want)
+		}
+		equal(t, "overlapping ranges", s.one("SELECT count(*)::text FROM read_ranges a JOIN read_ranges b USING(user_id,place) WHERE a.first<b.first AND a.last>=b.first"), "0")
 	}
 }

@@ -184,7 +184,24 @@ func (s *Service) edit(c *zulipapi.Call) (any, error) {
 		if err != nil {
 			return err
 		}
+		// @topic means the writers of the topic that the message goes to.
+		place := func(topic *string) error {
+			if in.Topic == nil {
+				return nil
+			}
+			_, err := tx.Exec(ctx, "UPDATE messages SET topic = $2 WHERE message_id = $1", id, topic)
+			return err
+		}
+		if in.Topic != nil {
+			topic, _ := cleanTopic(*in.Topic)
+			if err = place(&topic); err != nil {
+				return err
+			}
+		}
 		if err = m.mentions(ctx, tx, r, true); err != nil {
+			return err
+		}
+		if err = place(m.topic); err != nil {
 			return err
 		}
 		origin := ""
