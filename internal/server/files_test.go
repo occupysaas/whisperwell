@@ -891,7 +891,7 @@ func TestPreviews(t *testing.T) {
 	// One in a line of text opens for the readers too, and odd addresses are only links.
 	inLine, _ := uploaded(t, ada.postFiles(200, filePart{name: "line.png", kind: "image/png", body: b.Bytes()}))
 	mei.missing(inLine)
-	ada.zulip(200, "POST", "/messages", form("type", "channel", "to", secret, "topic", "plans", "content", "Here: ![line]("+inLine+") [x](/user_uploads/1/ab/token/%00.png) [y](/user_uploads/1/ab/token/%FF.png)"))
+	ada.zulip(200, "POST", "/messages", form("type", "channel", "to", secret, "topic", "plans", "content", "Here: ![line]("+inLine+") [x](/user_uploads/1/ab/abcdefghijklmnopqrstuvwx/a%00.png) [y](/user_uploads/1/ab/abcdefghijklmnopqrstuvwx/a%FF.png)"))
 	for _, at := range []string{inLine, "/user_uploads/thumbnail" + strings.TrimPrefix(inLine, "/user_uploads") + "/840x560.jpg"} {
 		if status, _, _ := mei.open(http.MethodGet, at, nil); status != 200 {
 			t.Errorf("%s: %d", at, status)

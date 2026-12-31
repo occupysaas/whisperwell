@@ -36,7 +36,6 @@ export function preparePictures(root: HTMLElement) {
     const { name, width, height } = read(img, link)
     // The link has the name. Hearing it twice helps nobody.
     img.alt = ''
-    img.loading = 'lazy'
     link.setAttribute('aria-label', name)
     if (width > 0 && height > 0) {
       img.style.width = `${Math.max(1, Math.round(Math.min(width, most.width, most.height * width / height)))}px`

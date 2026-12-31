@@ -91,7 +91,7 @@ function follow(event: MouseEvent) {
 </script>
 
 <template>
-  <div ref="root" class="content wrap-anywhere" dir="auto" @click="follow" v-html="html" />
+  <div ref="root" class="content wrap-anywhere" dir="auto" @click="follow" v-html="html.replaceAll('<img ', '<img loading=&quot;lazy&quot; ')" />
 </template>
 
 <style scoped>

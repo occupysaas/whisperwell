@@ -327,7 +327,8 @@ func validPath(path string) bool {
 	if len(parts) != 4 || parts[0] != "1" || !dirOK.MatchString(parts[1]) || !tokenOK.MatchString(parts[2]) {
 		return false
 	}
-	return parts[3] != "" && parts[3] != "." && parts[3] != ".."
+	// PostgreSQL takes neither broken text nor a zero.
+	return parts[3] != "" && parts[3] != "." && parts[3] != ".." && utf8.ValidString(parts[3]) && !strings.ContainsRune(parts[3], 0)
 }
 
 // Claim ties files that page, the HTML of the message, links to, to the message, when the sender may open
