@@ -130,7 +130,7 @@ func TestPermissionsBesideOthers(t *testing.T) {
 	}
 	ines.zulip(400, "POST", "/channels/create", form("name", "New", "subscribers", "[]"))
 
-	// Naming a guest gives them nothing, except for topics.
+	// Naming a guest gives them only what Zulip lets a guest have.
 	for _, rule := range access.Rules {
 		ada.permit(204, rule.Permission, `{"direct_members":[`+guestID+`],"direct_subgroups":[]}`)
 		equal(t, "guest has "+string(rule.Permission), s.one("SELECT has_permission($1, $2)::text", guestID, string(rule.Permission)), fmt.Sprint(rule.Everyone))
@@ -228,4 +228,30 @@ func TestInvitationsNeedPermission(t *testing.T) {
 	equal(t, "sending again", mei.zulip(400, "POST", invites+"/"+id+"/resend", "").at("msg"), "Insufficient permission")
 	ines.zulip(400, "POST", invites+"/"+id+"/resend", "")
 	mei.zulip(200, "DELETE", invites+"/"+id, "")
+}
+
+// Some of the organization's permissions are never a guest's, whatever group a guest is in.
+// A channel can give them these for itself.
+func TestGuestsAndMessages(t *testing.T) {
+	t.Parallel()
+	s, ada, _, _, _ := newPeopleSite(t)
+	id := s.addUser("guest@example.com", "Guest", auth.Guest)
+	guest := s.signIn("guest@example.com")
+	helpers := s.newGroup(ada, "Helpers")
+	ada.zulip(200, "POST", userGroups+"/"+helpers+"/members", form("add", "["+id+"]"))
+	open, other, hidden := s.newChannel(ada, "Open"), s.newChannel(ada, "Other"), s.newChannel(ada, "Hidden")
+	s.putIn(open, s.ada, id)
+	s.putIn(other, s.ada, id)
+	ada.zulip(200, "PATCH", "/realm", form("can_delete_any_message_group", newValue(helpers), "can_move_messages_between_channels_group", newValue(helpers)))
+	path := "/messages/" + ada.say(open, "Plan", "hello")
+	guest.refused("You don't have permission to delete this message", "DELETE", path, "")
+	guest.refused("You don't have permission to move this message", "PATCH", path, form("stream_id", other))
+
+	ada.zulip(200, "PATCH", "/streams/"+open, form("can_delete_any_message_group", newValue(helpers), "can_move_messages_out_of_channel_group", newValue(helpers)))
+	guest.zulip(200, "PATCH", path, form("stream_id", other))
+	guest.zulip(200, "DELETE", "/messages/"+ada.say(open, "Plan", "hello"), "")
+
+	ada.zulip(200, "PATCH", "/streams/"+hidden, form("can_delete_any_message_group", newValue(helpers)))
+	s.putIn(hidden, s.ada)
+	guest.refused("Invalid message(s)", "DELETE", "/messages/"+ada.say(hidden, "Plan", "hello"), "")
 }

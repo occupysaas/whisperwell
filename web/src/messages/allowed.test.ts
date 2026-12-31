@@ -19,6 +19,8 @@ it('offers what the server allows', () => {
   expect([1, 9].map((id) => mayDelete(live(), from(id), late))).toEqual([false, false])
   // Those of everyone, always.
   expect([mayDelete(live({ me: 3 }), from(1), late), mayDelete(live({ me: 3 }), from(1, 6), late)]).toEqual([true, false])
+  // Never a guest, unless the channel says so.
+  expect([mayDelete(live({ me: 3, role: 600 }), from(1), late), mayDelete(live({ me: 3, role: 600, channels: new Map([[5, { deleteAny: 11 }]]) }), from(1), late)]).toEqual([false, true])
   // A channel can allow more.
   expect(mayDelete(live({ channels: new Map([[5, { deleteAny: 10 }]]) }), from(2), late)).toBe(true)
 })
@@ -27,6 +29,7 @@ it('checks moving and resolving independently, including the destination', () =>
   const store = live({ role: 400, realm: { can_move_messages_between_channels_group: 10, move_messages_between_streams_limit_seconds: 600 } })
   store.channels.set(7, { ...store.channels.get(5)!, moveWithin: 10 })
   expect(moveRights(store, from(2), soon)).toMatchObject({ out: true, rename: false, resolve: false })
+  expect(moveRights({ ...store, role: 600 } as typeof store, from(2), soon).out).toBe(false)
   expect(moveRights(store, from(2), soon, 7).rename).toBe(true)
   expect(moveRights(store, from(2), late).out).toBe(false)
   store.role = 300
