@@ -419,10 +419,18 @@
   "compose.topic": "话题",
   "compose.unsure": "此消息可能未送达。如果重新发送，可能会出现两次。",
   "compose.uploadFailed": "上传失败。请重试。",
+  "message.changedElsewhere": "此消息在您打开后已被更改。请复制您的文字，取消后重新编辑。",
   "message.copyFailed": "无法复制链接。",
   "message.copyLink": "复制链接",
+  "message.deleteText": "所有人都将无法再看到此消息，且任何人都无法恢复。",
+  "message.deleteTitle": "要删除此消息吗？",
+  "message.edit": "编辑",
+  "message.edited": "已编辑",
+  "message.editing": "编辑消息",
   "message.menu": "消息选项",
+  "message.notDeleted": "此消息已无法删除。",
+  "message.notSaved": "此消息已无法更改。",
   "message.quote": "引用并回复",
-  "message.wrote": "{name} [写道]({link})：",
-  "message.react": "添加回应"
+  "message.react": "添加回应",
+  "message.wrote": "{name} [写道]({link})："
 }

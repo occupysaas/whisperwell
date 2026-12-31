@@ -419,10 +419,18 @@
   "compose.topic": "Téma",
   "compose.unsure": "Lehet, hogy ez az üzenet nem érkezett meg. Ha újra elküldi, kétszer is megjelenhet.",
   "compose.uploadFailed": "A feltöltés nem sikerült. Próbálja újra.",
+  "message.changedElsewhere": "Ez az üzenet megváltozott, mióta megnyitotta. Másolja ki a szövegét, lépjen vissza a Mégse gombbal, majd szerkessze újra.",
   "message.copyFailed": "A hivatkozást nem sikerült másolni.",
   "message.copyLink": "Hivatkozás másolása",
+  "message.deleteText": "Mindenkinél eltűnik, és senki sem tudja visszaállítani.",
+  "message.deleteTitle": "Törli ezt az üzenetet?",
+  "message.edit": "Szerkesztés",
+  "message.edited": "Szerkesztve",
+  "message.editing": "Üzenet szerkesztése",
   "message.menu": "Üzenet műveletei",
+  "message.notDeleted": "Ez az üzenet már nem törölhető.",
+  "message.notSaved": "Ez az üzenet már nem módosítható.",
   "message.quote": "Idézés és válasz",
-  "message.wrote": "{name} [ezt írta]({link}):",
-  "message.react": "Reakció hozzáadása"
+  "message.react": "Reakció hozzáadása",
+  "message.wrote": "{name} [ezt írta]({link}):"
 }

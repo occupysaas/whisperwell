@@ -419,10 +419,18 @@
   "compose.topic": "Tópico",
   "compose.unsure": "Esta mensagem pode não ter chegado. Se você a enviar novamente, ela poderá aparecer duas vezes.",
   "compose.uploadFailed": "O envio do arquivo falhou. Tente novamente.",
+  "message.changedElsewhere": "Esta mensagem mudou desde que você a abriu. Copie seu texto, cancele e edite-a novamente.",
   "message.copyFailed": "Não foi possível copiar o link.",
   "message.copyLink": "Copiar link",
+  "message.deleteText": "Ela desaparecerá para todos, e ninguém poderá recuperá-la.",
+  "message.deleteTitle": "Excluir esta mensagem?",
+  "message.edit": "Editar",
+  "message.edited": "Editada",
+  "message.editing": "Editar mensagem",
   "message.menu": "Opções da mensagem",
+  "message.notDeleted": "Esta mensagem não pode mais ser excluída.",
+  "message.notSaved": "Esta mensagem não pode mais ser alterada.",
   "message.quote": "Citar e responder",
-  "message.wrote": "{name} [escreveu]({link}):",
-  "message.react": "Adicionar reação"
+  "message.react": "Adicionar reação",
+  "message.wrote": "{name} [escreveu]({link}):"
 }

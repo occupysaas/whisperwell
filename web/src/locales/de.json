@@ -419,10 +419,18 @@
   "compose.topic": "Thema",
   "compose.unsure": "Diese Nachricht ist vielleicht nicht angekommen. Wenn Sie sie erneut senden, könnte sie doppelt erscheinen.",
   "compose.uploadFailed": "Das Hochladen ist fehlgeschlagen. Versuchen Sie es erneut.",
+  "message.changedElsewhere": "Diese Nachricht wurde geändert, seit Sie sie geöffnet haben. Kopieren Sie Ihren Text, brechen Sie ab und bearbeiten Sie sie erneut.",
   "message.copyFailed": "Der Link konnte nicht kopiert werden.",
   "message.copyLink": "Link kopieren",
+  "message.deleteText": "Sie verschwindet für alle, und niemand kann sie wiederherstellen.",
+  "message.deleteTitle": "Diese Nachricht löschen?",
+  "message.edit": "Bearbeiten",
+  "message.edited": "Bearbeitet",
+  "message.editing": "Nachricht bearbeiten",
   "message.menu": "Nachrichtenoptionen",
+  "message.notDeleted": "Diese Nachricht kann nicht mehr gelöscht werden.",
+  "message.notSaved": "Diese Nachricht kann nicht mehr geändert werden.",
   "message.quote": "Zitieren und antworten",
-  "message.wrote": "{name} [schrieb]({link}):",
-  "message.react": "Reaktion hinzufügen"
+  "message.react": "Reaktion hinzufügen",
+  "message.wrote": "{name} [schrieb]({link}):"
 }

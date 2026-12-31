@@ -419,10 +419,18 @@
   "compose.topic": "Téma",
   "compose.unsure": "Táto správa možno neprišla. Ak ju odošlete znova, môže sa zobraziť dvakrát.",
   "compose.uploadFailed": "Nahrávanie zlyhalo. Skúste to znova.",
+  "message.changedElsewhere": "Táto správa sa od otvorenia zmenila. Skopírujte svoj text, zrušte úpravy a upravte ju znova.",
   "message.copyFailed": "Odkaz sa nepodarilo skopírovať.",
   "message.copyLink": "Kopírovať odkaz",
+  "message.deleteText": "Zmizne všetkým a nikto ju nebude môcť obnoviť.",
+  "message.deleteTitle": "Odstrániť túto správu?",
+  "message.edit": "Upraviť",
+  "message.edited": "Upravené",
+  "message.editing": "Upraviť správu",
   "message.menu": "Možnosti správy",
+  "message.notDeleted": "Túto správu už nemožno odstrániť.",
+  "message.notSaved": "Túto správu už nemožno zmeniť.",
   "message.quote": "Citovať a odpovedať",
-  "message.wrote": "{name} [píše]({link}):",
-  "message.react": "Pridať reakciu"
+  "message.react": "Pridať reakciu",
+  "message.wrote": "{name} [píše]({link}):"
 }

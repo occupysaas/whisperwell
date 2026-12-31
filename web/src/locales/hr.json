@@ -419,10 +419,18 @@
   "compose.topic": "Tema",
   "compose.unsure": "Ova poruka možda nije stigla. Ako je pošaljete ponovno, mogla bi se pojaviti dvaput.",
   "compose.uploadFailed": "Prijenos nije uspio. Pokušajte ponovno.",
+  "message.changedElsewhere": "Ova se poruka promijenila otkad ste je otvorili. Kopirajte svoj tekst, odustanite i ponovno je uredite.",
   "message.copyFailed": "Poveznicu nije bilo moguće kopirati.",
   "message.copyLink": "Kopiraj poveznicu",
+  "message.deleteText": "Nestat će svima i nitko je neće moći vratiti.",
+  "message.deleteTitle": "Izbrisati ovu poruku?",
+  "message.edit": "Uredi",
+  "message.edited": "Uređeno",
+  "message.editing": "Uredi poruku",
   "message.menu": "Mogućnosti poruke",
+  "message.notDeleted": "Ova se poruka više ne može izbrisati.",
+  "message.notSaved": "Ova se poruka više ne može promijeniti.",
   "message.quote": "Citiraj i odgovori",
-  "message.wrote": "{name} [piše]({link}):",
-  "message.react": "Dodaj reakciju"
+  "message.react": "Dodaj reakciju",
+  "message.wrote": "{name} [piše]({link}):"
 }

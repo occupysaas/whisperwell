@@ -419,10 +419,18 @@
   "compose.topic": "Emne",
   "compose.unsure": "Denne besked er måske ikke kommet frem. Hvis du sender den igen, kan den blive vist to gange.",
   "compose.uploadFailed": "Uploaden mislykkedes. Prøv igen.",
+  "message.changedElsewhere": "Denne besked er ændret, siden du åbnede den. Kopiér din tekst, annuller, og rediger den igen.",
   "message.copyFailed": "Linket kunne ikke kopieres.",
   "message.copyLink": "Kopiér link",
+  "message.deleteText": "Den forsvinder for alle, og ingen kan gendanne den.",
+  "message.deleteTitle": "Vil du slette denne besked?",
+  "message.edit": "Rediger",
+  "message.edited": "Redigeret",
+  "message.editing": "Rediger besked",
   "message.menu": "Beskedindstillinger",
+  "message.notDeleted": "Denne besked kan ikke længere slettes.",
+  "message.notSaved": "Denne besked kan ikke længere ændres.",
   "message.quote": "Citér og svar",
-  "message.wrote": "{name} [skrev]({link}):",
-  "message.react": "Tilføj en reaktion"
+  "message.react": "Tilføj en reaktion",
+  "message.wrote": "{name} [skrev]({link}):"
 }

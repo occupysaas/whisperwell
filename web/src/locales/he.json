@@ -419,10 +419,18 @@
   "compose.topic": "נושא",
   "compose.unsure": "ייתכן שההודעה לא הגיעה. אם תשלחו אותה שוב, היא עלולה להופיע פעמיים.",
   "compose.uploadFailed": "ההעלאה נכשלה. נסו שוב.",
+  "message.changedElsewhere": "ההודעה השתנתה מאז שנפתחה לעריכה. יש להעתיק את הטקסט, לבטל ולערוך אותה שוב.",
   "message.copyFailed": "לא היה אפשר להעתיק את הקישור.",
   "message.copyLink": "העתקת קישור",
+  "message.deleteText": "היא תימחק אצל כולם, ואי אפשר יהיה לשחזר אותה.",
+  "message.deleteTitle": "למחוק את ההודעה הזאת?",
+  "message.edit": "עריכה",
+  "message.edited": "נערכה",
+  "message.editing": "עריכת ההודעה",
   "message.menu": "אפשרויות להודעה",
+  "message.notDeleted": "כבר אי אפשר למחוק את ההודעה הזאת.",
+  "message.notSaved": "כבר אי אפשר לשנות את ההודעה הזאת.",
   "message.quote": "ציטוט ותגובה",
-  "message.wrote": "{name} [כתב/ה]({link}):",
-  "message.react": "הוספת תגובה באמוג׳י"
+  "message.react": "הוספת תגובה באמוג׳י",
+  "message.wrote": "{name} [כתב/ה]({link}):"
 }

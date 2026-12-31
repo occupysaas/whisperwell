@@ -29,12 +29,15 @@ async function choose(page: Page, id: number, action: string) {
 }
 
 test('changes a message in its place', async ({ page }) => {
+  for (let i = 0; i < 4; i++) await say(noam, 'Edit', 'What about lunch?\n\n\n1. Soup\n2. Salad\n3. Bread\n4. Cake')
   const sent = await say(ada, 'Edit', 'Lunch at *noon*')
   await open(page, topic('Edit'))
   await choose(page, sent, 'Edit')
   const field = page.getByRole('textbox', { name: 'Edit message' })
   await expect(field).toHaveValue('Lunch at *noon*')
   await expect(field).toBeFocused()
+  await field.fill('One\nTwo\nThree\nFour\nFive')
+  await expect(page.getByRole('button', { name: 'Save', exact: true })).toBeInViewport({ ratio: 1 })
   await checkPage(page)
 
   // Escape leaves it as it was.

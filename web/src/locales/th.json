@@ -419,10 +419,18 @@
   "compose.topic": "หัวข้อ",
   "compose.unsure": "ข้อความนี้อาจไปไม่ถึง หากคุณส่งอีกครั้ง ข้อความอาจปรากฏสองครั้ง",
   "compose.uploadFailed": "การอัปโหลดล้มเหลว โปรดลองอีกครั้ง",
+  "message.changedElsewhere": "ข้อความนี้มีการเปลี่ยนแปลงหลังจากที่คุณเปิด โปรดคัดลอกข้อความของคุณ ยกเลิก แล้วแก้ไขอีกครั้ง",
   "message.copyFailed": "คัดลอกลิงก์ไม่ได้",
   "message.copyLink": "คัดลอกลิงก์",
+  "message.deleteText": "ข้อความจะหายไปสำหรับทุกคน และไม่มีใครกู้คืนได้",
+  "message.deleteTitle": "ลบข้อความนี้หรือไม่",
+  "message.edit": "แก้ไข",
+  "message.edited": "แก้ไขแล้ว",
+  "message.editing": "แก้ไขข้อความ",
   "message.menu": "ตัวเลือกข้อความ",
+  "message.notDeleted": "ลบข้อความนี้ไม่ได้แล้ว",
+  "message.notSaved": "เปลี่ยนแปลงข้อความนี้ไม่ได้แล้ว",
   "message.quote": "อ้างอิงและตอบกลับ",
-  "message.wrote": "{name} [เขียนว่า]({link}):",
-  "message.react": "เพิ่มรีแอ็กชัน"
+  "message.react": "เพิ่มรีแอ็กชัน",
+  "message.wrote": "{name} [เขียนว่า]({link}):"
 }

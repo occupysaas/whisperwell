@@ -419,10 +419,18 @@
   "compose.topic": "Topik",
   "compose.unsure": "Pesan ini mungkin belum sampai. Jika Anda mengirimnya lagi, pesan ini bisa muncul dua kali.",
   "compose.uploadFailed": "Pengunggahan gagal. Coba lagi.",
+  "message.changedElsewhere": "Pesan ini telah berubah sejak Anda membukanya. Salin teks Anda, batalkan, lalu edit lagi.",
   "message.copyFailed": "Tautan tidak dapat disalin.",
   "message.copyLink": "Salin tautan",
+  "message.deleteText": "Pesan akan hilang bagi semua orang, dan tidak ada yang dapat mengembalikannya.",
+  "message.deleteTitle": "Hapus pesan ini?",
+  "message.edit": "Edit",
+  "message.edited": "Diedit",
+  "message.editing": "Edit pesan",
   "message.menu": "Opsi pesan",
+  "message.notDeleted": "Pesan ini tidak dapat dihapus lagi.",
+  "message.notSaved": "Pesan ini tidak dapat diubah lagi.",
   "message.quote": "Kutip dan balas",
-  "message.wrote": "{name} [menulis]({link}):",
-  "message.react": "Tambahkan reaksi"
+  "message.react": "Tambahkan reaksi",
+  "message.wrote": "{name} [menulis]({link}):"
 }

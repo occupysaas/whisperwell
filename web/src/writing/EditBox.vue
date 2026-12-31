@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, useTemplateRef } from 'vue'
+import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { zulip, ZulipError } from '../api/zulip'
 import { useLiveStore } from '../live/live'
@@ -63,11 +63,22 @@ function onKey(event: KeyboardEvent) {
   event.preventDefault()
   void save()
 }
-onMounted(() => area.value?.focus())
+// The buttons stay in view, also below the newest message.
+const form = useTemplateRef('form')
+async function show() {
+  await nextTick()
+  // The list first puts its own place back, in the frame in which the box grows.
+  requestAnimationFrame(() => requestAnimationFrame(() => form.value?.scrollIntoView({ block: 'nearest' })))
+}
+watch(text, show)
+onMounted(() => {
+  area.value?.focus()
+  void show()
+})
 </script>
 
 <template>
-  <form data-editing :aria-label="t('message.editing')" @submit.prevent>
+  <form ref="form" data-editing class="scroll-my-3" :aria-label="t('message.editing')" @submit.prevent>
     <WritingArea ref="area" v-model="text" :label="t('message.editing')" :suggestions="suggestions" :count="suggestions.length ? t('compose.found', { n: suggestions.length }) : ''" @pick="pick" @dismiss="dismissed = token?.from" @cursor="cursor = $event" @key="onKey" />
     <p v-if="tooLong" role="alert" class="mt-1 text-sm font-bold text-accent">{{ t('compose.tooLong', { n: length - live.limits.text }) }}</p>
     <p v-if="problem" role="alert" class="mt-1 text-sm font-bold text-accent">{{ t(problem) }}</p>

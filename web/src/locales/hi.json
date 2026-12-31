@@ -419,10 +419,18 @@
   "compose.topic": "विषय",
   "compose.unsure": "हो सकता है कि यह संदेश न पहुँचा हो। अगर आप इसे फिर से भेजते हैं, तो यह दो बार दिख सकता है।",
   "compose.uploadFailed": "अपलोड विफल रहा। फिर से कोशिश करें।",
+  "message.changedElsewhere": "आपके खोलने के बाद यह संदेश बदल गया है। अपना टेक्स्ट कॉपी करें, रद्द करें और इसे फिर से संपादित करें।",
   "message.copyFailed": "लिंक कॉपी नहीं किया जा सका।",
   "message.copyLink": "लिंक कॉपी करें",
+  "message.deleteText": "यह सभी के लिए हट जाएगा और इसे कोई वापस नहीं ला सकेगा।",
+  "message.deleteTitle": "यह संदेश मिटाएँ?",
+  "message.edit": "संपादित करें",
+  "message.edited": "संपादित",
+  "message.editing": "संदेश संपादित करें",
   "message.menu": "संदेश के विकल्प",
+  "message.notDeleted": "यह संदेश अब नहीं मिटाया जा सकता।",
+  "message.notSaved": "यह संदेश अब नहीं बदला जा सकता।",
   "message.quote": "उद्धृत करके जवाब दें",
-  "message.wrote": "{name} [ने लिखा]({link}):",
-  "message.react": "प्रतिक्रिया जोड़ें"
+  "message.react": "प्रतिक्रिया जोड़ें",
+  "message.wrote": "{name} [ने लिखा]({link}):"
 }

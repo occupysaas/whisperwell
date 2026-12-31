@@ -419,10 +419,18 @@
   "compose.topic": "トピック",
   "compose.unsure": "このメッセージは届いていない可能性があります。もう一度送信すると、二重に表示されることがあります。",
   "compose.uploadFailed": "アップロードに失敗しました。もう一度お試しください。",
+  "message.changedElsewhere": "このメッセージは、開いた後に変更されました。入力した文章をコピーし、キャンセルしてからもう一度編集してください。",
   "message.copyFailed": "リンクをコピーできませんでした。",
   "message.copyLink": "リンクをコピー",
+  "message.deleteText": "全員の画面から消え、誰も元に戻せません。",
+  "message.deleteTitle": "このメッセージを削除しますか？",
+  "message.edit": "編集",
+  "message.edited": "編集済み",
+  "message.editing": "メッセージを編集",
   "message.menu": "メッセージの操作",
+  "message.notDeleted": "このメッセージはもう削除できません。",
+  "message.notSaved": "このメッセージはもう変更できません。",
   "message.quote": "引用して返信",
-  "message.wrote": "{name}さん[の発言]({link}):",
-  "message.react": "リアクションを追加"
+  "message.react": "リアクションを追加",
+  "message.wrote": "{name}さん[の発言]({link}):"
 }
