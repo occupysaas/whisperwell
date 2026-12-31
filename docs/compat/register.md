@@ -135,7 +135,7 @@ A field comes if the program asks for its type in `fetch_event_types`, or for no
 | `realm_icon_source` | `realm` | The value |
 | `realm_icon_url` | `realm` | The value |
 | `realm_incoming_webhook_bots` | `realm_incoming_webhook_bots` | None: `[]` |
-| `realm_inline_image_preview` | `realm` | Missing until M3 |
+| `realm_inline_image_preview` | `realm` | The value |
 | `realm_inline_url_embed_preview` | `realm` | Missing until M9 |
 | `realm_invite_required` | `realm` | The value |
 | `realm_jitsi_server_url` | `realm` | None: `null` |
@@ -196,7 +196,7 @@ A field comes if the program asks for its type in `fetch_event_types`, or for no
 | `server_emoji_data_url` | `realm` | The value |
 | `server_generation` | `realm` | The value |
 | `server_google_meet_app_internal` | `realm` | None: `false` |
-| `server_inline_image_preview` | `realm` | Missing until M3 |
+| `server_inline_image_preview` | `realm` | The value |
 | `server_inline_url_embed_preview` | `realm` | Missing until M9 |
 | `server_jitsi_server_url` | `realm` | None: `null` |
 | `server_max_deactivated_realm_deletion_days` | `realm` | Left out: only for Zulip Cloud |
@@ -207,7 +207,7 @@ A field comes if the program asks for its type in `fetch_event_types`, or for no
 | `server_presence_ping_interval_seconds` | `realm` | The value |
 | `server_report_message_types` | `realm` | Left out: no item has reports |
 | `server_supported_permission_settings` | `realm` | Missing until W4 |
-| `server_thumbnail_formats` | `realm` | Missing until M8 |
+| `server_thumbnail_formats` | `realm` | The value |
 | `server_timestamp` | `presence` | The value |
 | `server_typing_started_expiry_period_milliseconds` | `realm` | Missing until U3 |
 | `server_typing_started_wait_period_milliseconds` | `realm` | Missing until U3 |
