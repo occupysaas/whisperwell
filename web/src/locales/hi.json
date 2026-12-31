@@ -538,7 +538,13 @@
   "permissions.moveChannels": "संदेशों को एक चैनल से दूसरे में ले जाना",
   "permissions.moveTopics": "संदेशों को एक विषय से दूसरे में ले जाना",
   "permissions.resolve": "विषयों को सुलझा हुआ चिह्नित करना",
+  "picture.choose": "चित्र चुनें",
   "picture.download": "डाउनलोड करें",
+  "picture.remove": "चित्र हटाएँ",
+  "picture.removed": "चित्र हटाया गया।",
+  "picture.saved": "चित्र सहेजा गया।",
+  "picture.title": "प्रोफ़ाइल चित्र",
+  "picture.unreadable": "इस फ़ाइल का उपयोग चित्र के रूप में नहीं किया जा सकता। PNG, JPEG, GIF या WebP फ़ाइल चुनें।",
   "poll.addOption": "विकल्प जोड़ें",
   "poll.changeQuestion": "सवाल बदलें",
   "poll.new": "नया पोल",
@@ -574,5 +580,12 @@
   "search.more": "और दिखाएँ",
   "search.none": "कोई संदेश नहीं मिला",
   "search.refused": "यह खोज नहीं हो सकी",
-  "search.refusedText": "कम शब्दों या दूसरे शब्दों का इस्तेमाल करके देखें।"
+  "search.refusedText": "कम शब्दों या दूसरे शब्दों का इस्तेमाल करके देखें।",
+  "status.choose": "इमोजी चुनें",
+  "status.clear": "स्थिति साफ़ करें",
+  "status.hint": "जब तक आप इसे नहीं बदलते, दूसरे इसे आपके नाम के पास देखते हैं।",
+  "status.noEmoji": "बिना इमोजी के",
+  "status.of": "स्थिति: {text}",
+  "status.set": "स्थिति सेट करें",
+  "status.text": "आप क्या कर रहे हैं?"
 }

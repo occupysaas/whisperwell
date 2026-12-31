@@ -18,6 +18,7 @@ deactivate-custom-emoji
 deactivate-own-user
 deactivate-user
 deactivate-user-group
+delete-avatar
 delete-message
 delete-queue
 fetch-api-key
@@ -51,6 +52,7 @@ get-user-group-members
 get-user-group-subgroups
 get-user-groups
 get-user-presence
+get-user-status
 get-users
 mark-all-as-read
 mark-stream-as-read
@@ -85,6 +87,8 @@ update-presence
 update-realm
 update-realm-user-settings-defaults
 update-settings
+update-status
+update-status-for-user
 update-stream
 update-subscription-property
 update-subscription-settings
@@ -94,5 +98,6 @@ update-user-group
 update-user-group-members
 update-user-group-subgroups
 update-user-topic
+upload-avatar
 upload-custom-emoji
 upload-file

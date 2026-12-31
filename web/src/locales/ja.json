@@ -538,7 +538,13 @@
   "permissions.moveChannels": "チャンネル間でのメッセージの移動",
   "permissions.moveTopics": "トピック間でのメッセージの移動",
   "permissions.resolve": "トピックを解決済みにすること",
+  "picture.choose": "画像を選択",
   "picture.download": "ダウンロード",
+  "picture.remove": "画像を削除",
+  "picture.removed": "画像を削除しました。",
+  "picture.saved": "画像を保存しました。",
+  "picture.title": "プロフィール画像",
+  "picture.unreadable": "このファイルは画像として使えません。PNG、JPEG、GIF、WebP のいずれかのファイルを選んでください。",
   "poll.addOption": "選択肢を追加",
   "poll.changeQuestion": "質問を変更",
   "poll.new": "新しいアンケート",
@@ -574,5 +580,12 @@
   "search.more": "さらに表示",
   "search.none": "メッセージが見つかりませんでした",
   "search.refused": "検索できませんでした",
-  "search.refusedText": "キーワードを減らすか、別のキーワードでお試しください。"
+  "search.refusedText": "キーワードを減らすか、別のキーワードでお試しください。",
+  "status.choose": "絵文字を選択",
+  "status.clear": "ステータスを消去",
+  "status.hint": "変更するまで、ほかの人には名前の横に表示されます。",
+  "status.noEmoji": "絵文字なし",
+  "status.of": "ステータス：{text}",
+  "status.set": "ステータスを設定",
+  "status.text": "今何をしていますか？"
 }

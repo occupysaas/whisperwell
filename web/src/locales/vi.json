@@ -538,7 +538,13 @@
   "permissions.moveChannels": "Chuyển tin nhắn giữa các kênh",
   "permissions.moveTopics": "Chuyển tin nhắn giữa các chủ đề",
   "permissions.resolve": "Đánh dấu chủ đề là đã giải quyết",
+  "picture.choose": "Chọn ảnh",
   "picture.download": "Tải xuống",
+  "picture.remove": "Xóa ảnh",
+  "picture.removed": "Đã xóa ảnh.",
+  "picture.saved": "Đã lưu ảnh.",
+  "picture.title": "Ảnh hồ sơ",
+  "picture.unreadable": "Không thể dùng tệp này làm ảnh. Hãy chọn tệp PNG, JPEG, GIF hoặc WebP.",
   "poll.addOption": "Thêm lựa chọn",
   "poll.changeQuestion": "Đổi câu hỏi",
   "poll.new": "Bình chọn mới",
@@ -574,5 +580,12 @@
   "search.more": "Hiện thêm",
   "search.none": "Không tìm thấy tin nhắn nào",
   "search.refused": "Tìm kiếm không thành công",
-  "search.refusedText": "Hãy thử ít từ hơn hoặc dùng từ khác."
+  "search.refusedText": "Hãy thử ít từ hơn hoặc dùng từ khác.",
+  "status.choose": "Chọn biểu tượng cảm xúc",
+  "status.clear": "Xóa trạng thái",
+  "status.hint": "Người khác thấy trạng thái này bên cạnh tên bạn cho đến khi bạn thay đổi.",
+  "status.noEmoji": "Không có biểu tượng cảm xúc",
+  "status.of": "Trạng thái: {text}",
+  "status.set": "Đặt trạng thái",
+  "status.text": "Bạn đang làm gì?"
 }

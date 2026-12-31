@@ -9,14 +9,13 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"strconv"
 	"strings"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/occupysaas/whisperwell/internal/access"
 	"github.com/occupysaas/whisperwell/internal/auth"
+	"github.com/occupysaas/whisperwell/internal/emoji"
 	"github.com/occupysaas/whisperwell/internal/events"
-	"github.com/occupysaas/whisperwell/internal/markup"
 	"github.com/occupysaas/whisperwell/internal/zulipapi"
 )
 
@@ -74,7 +73,7 @@ func (s *Service) react(c *zulipapi.Call) (any, error) {
 			if in.Name == nil {
 				return zulipapi.Fail("At least one of the following arguments must be present: emoji_name, emoji_code")
 			}
-			code, kind, err := emojiData(ctx, tx, r.Name)
+			code, kind, err := emoji.Find(ctx, tx, r.Name)
 			if err != nil {
 				return err
 			}
@@ -152,31 +151,13 @@ func lockMessage(ctx context.Context, tx pgx.Tx, c *zulipapi.Call, id int64, cha
 	return nil
 }
 
-func emojiData(ctx context.Context, tx pgx.Tx, name string) (string, string, error) {
-	if strings.ContainsRune(name, 0) {
-		return "", "", zulipapi.Fail("Invalid emoji name.")
-	}
-	var code string
-	err := tx.QueryRow(ctx, "SELECT emoji_id::text FROM realm_emoji WHERE name = $1 AND NOT deactivated", name).Scan(&code)
-	if !errors.Is(err, pgx.ErrNoRows) {
-		return code, "realm_emoji", err
-	}
-	if name == "zulip" {
-		return name, "zulip_extra_emoji", nil
-	}
-	if code = markup.EmojiCode(name); code != "" {
-		return code, "unicode_emoji", nil
-	}
-	return "", "", zulipapi.Fail("Emoji '" + name + "' does not exist")
-}
-
 func (r *reaction) add(ctx context.Context, tx pgx.Tx, id int64) error {
 	// An existing vote keeps the first name, even after deactivation.
 	var first string
 	err := tx.QueryRow(ctx, `SELECT emoji_name FROM reactions WHERE message_id = $1 AND emoji_code = $2 AND reaction_type = $3 LIMIT 1`, id, r.Code, r.Kind).Scan(&first)
 	switch {
 	case errors.Is(err, pgx.ErrNoRows):
-		if err := r.validate(ctx, tx); err != nil {
+		if err := emoji.Check(ctx, tx, r.Name, r.Code, r.Kind); err != nil {
 			return err
 		}
 	case err != nil:
@@ -190,48 +171,6 @@ func (r *reaction) add(ctx context.Context, tx pgx.Tx, id int64) error {
 		return &zulipapi.Error{Code: "REACTION_ALREADY_EXISTS", Message: "Reaction already exists."}
 	}
 	return err
-}
-
-func (r reaction) validate(ctx context.Context, tx pgx.Tx) error {
-	switch r.Kind {
-	case "realm_emoji":
-		id, err := strconv.ParseInt(r.Code, 10, 64)
-		if err != nil || strconv.FormatInt(id, 10) != r.Code {
-			return zulipapi.Fail("Invalid custom emoji.")
-		}
-		var name string
-		var off bool
-		err = tx.QueryRow(ctx, "SELECT name, deactivated FROM realm_emoji WHERE emoji_id = $1", id).Scan(&name, &off)
-		if errors.Is(err, pgx.ErrNoRows) {
-			return zulipapi.Fail("Invalid custom emoji.")
-		}
-		if err != nil {
-			return err
-		}
-		if name != r.Name {
-			return zulipapi.Fail("Invalid custom emoji name.")
-		}
-		if off {
-			return zulipapi.Fail("This custom emoji has been deactivated.")
-		}
-	case "unicode_emoji":
-		if !markup.KnownEmojiCode(r.Code) {
-			return zulipapi.Fail("Invalid emoji code.")
-		}
-		if markup.EmojiCode(r.Name) != r.Code {
-			return zulipapi.Fail("Invalid emoji name.")
-		}
-	case "zulip_extra_emoji":
-		if r.Code != "zulip" {
-			return zulipapi.Fail("Invalid emoji code.")
-		}
-		if r.Name != "zulip" {
-			return zulipapi.Fail("Invalid emoji name.")
-		}
-	default:
-		return zulipapi.Fail("Invalid emoji type.")
-	}
-	return nil
 }
 
 func readReaction(ctx context.Context, tx pgx.Tx, to *events.Reader, c events.Change) ([]map[string]any, error) {

@@ -538,7 +538,13 @@
   "permissions.moveChannels": "Mover mensagens entre canais",
   "permissions.moveTopics": "Mover mensagens entre tópicos",
   "permissions.resolve": "Marcar tópicos como resolvidos",
+  "picture.choose": "Escolher uma imagem",
   "picture.download": "Baixar",
+  "picture.remove": "Remover a imagem",
+  "picture.removed": "Imagem removida.",
+  "picture.saved": "Imagem salva.",
+  "picture.title": "Foto do perfil",
+  "picture.unreadable": "Este arquivo não pode ser usado como imagem. Escolha um arquivo PNG, JPEG, GIF ou WebP.",
   "poll.addOption": "Adicionar uma opção",
   "poll.changeQuestion": "Alterar a pergunta",
   "poll.new": "Nova enquete",
@@ -574,5 +580,12 @@
   "search.more": "Mostrar mais",
   "search.none": "Nenhuma mensagem encontrada",
   "search.refused": "Esta pesquisa não funcionou",
-  "search.refusedText": "Tente com menos palavras ou com outras palavras."
+  "search.refusedText": "Tente com menos palavras ou com outras palavras.",
+  "status.choose": "Escolher um emoji",
+  "status.clear": "Limpar o status",
+  "status.hint": "Os outros o veem ao lado do seu nome até você mudá-lo.",
+  "status.noEmoji": "Sem emoji",
+  "status.of": "Status: {text}",
+  "status.set": "Definir um status",
+  "status.text": "O que você está fazendo?"
 }

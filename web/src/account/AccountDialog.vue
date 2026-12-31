@@ -9,6 +9,7 @@ import TabPanel from '../ui/TabPanel.vue'
 import ApiTokens from './ApiTokens.vue'
 import ChangePassword from './ChangePassword.vue'
 import OidcLinks from './OidcLinks.vue'
+import OwnPicture from './OwnPicture.vue'
 import NotificationsPanel from '../notifications/NotificationsPanel.vue'
 import PreferencesPanel from './PreferencesPanel.vue'
 
@@ -45,6 +46,7 @@ onMounted(async () => {
           <p class="text-lg font-bold"><bdi>{{ session.user.displayName }}</bdi></p>
           <p class="text-muted"><bdi>{{ session.user.emailAddress }}</bdi></p>
         </div>
+        <OwnPicture v-if="session.user" :name="session.user.displayName" />
         <OidcLinks :passwords />
         <ChangePassword v-if="passwords" />
       </div>

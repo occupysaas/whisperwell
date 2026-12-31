@@ -150,7 +150,7 @@ func (c *Call) parse() error {
 
 // uploadCap is how many bytes a request with a file may have.
 func (c *Call) uploadCap() int64 {
-	if c.operation.ID == "upload-custom-emoji" {
+	if c.operation.ID == "upload-custom-emoji" || c.operation.ID == "upload-avatar" {
 		return 6 << 20
 	}
 	if c.fileLimit == nil {

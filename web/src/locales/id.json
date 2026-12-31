@@ -538,7 +538,13 @@
   "permissions.moveChannels": "Memindahkan pesan antarsaluran",
   "permissions.moveTopics": "Memindahkan pesan antartopik",
   "permissions.resolve": "Menandai topik sebagai selesai",
+  "picture.choose": "Pilih gambar",
   "picture.download": "Unduh",
+  "picture.remove": "Hapus gambar",
+  "picture.removed": "Gambar dihapus.",
+  "picture.saved": "Gambar disimpan.",
+  "picture.title": "Foto profil",
+  "picture.unreadable": "File ini tidak dapat digunakan sebagai gambar. Pilih file PNG, JPEG, GIF, atau WebP.",
   "poll.addOption": "Tambahkan opsi",
   "poll.changeQuestion": "Ubah pertanyaan",
   "poll.new": "Poling baru",
@@ -574,5 +580,12 @@
   "search.more": "Tampilkan lebih banyak",
   "search.none": "Tidak ada pesan yang ditemukan",
   "search.refused": "Pencarian ini tidak berhasil",
-  "search.refusedText": "Coba dengan lebih sedikit kata atau kata lain."
+  "search.refusedText": "Coba dengan lebih sedikit kata atau kata lain.",
+  "status.choose": "Pilih emoji",
+  "status.clear": "Hapus status",
+  "status.hint": "Orang lain melihatnya di samping nama Anda sampai Anda mengubahnya.",
+  "status.noEmoji": "Tanpa emoji",
+  "status.of": "Status: {text}",
+  "status.set": "Atur status",
+  "status.text": "Apa yang sedang Anda lakukan?"
 }

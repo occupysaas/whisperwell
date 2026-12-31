@@ -538,7 +538,13 @@
   "permissions.moveChannels": "Moure missatges entre canals",
   "permissions.moveTopics": "Moure missatges entre temes",
   "permissions.resolve": "Resoldre temes",
+  "picture.choose": "Tria una imatge",
   "picture.download": "Baixa",
+  "picture.remove": "Suprimeix la imatge",
+  "picture.removed": "S’ha suprimit la imatge.",
+  "picture.saved": "S’ha desat la imatge.",
+  "picture.title": "Foto de perfil",
+  "picture.unreadable": "Aquest fitxer no es pot fer servir com a imatge. Trieu un fitxer PNG, JPEG, GIF o WebP.",
   "poll.addOption": "Afegeix una opció",
   "poll.changeQuestion": "Canvia la pregunta",
   "poll.new": "Enquesta nova",
@@ -574,5 +580,12 @@
   "search.more": "Mostra’n més",
   "search.none": "No s’ha trobat cap missatge",
   "search.refused": "Aquesta cerca no ha funcionat",
-  "search.refusedText": "Proveu amb menys paraules o amb unes altres."
+  "search.refusedText": "Proveu amb menys paraules o amb unes altres.",
+  "status.choose": "Tria un emoji",
+  "status.clear": "Esborra l’estat",
+  "status.hint": "Els altres el veuen al costat del vostre nom fins que el canvieu.",
+  "status.noEmoji": "Sense emoji",
+  "status.of": "Estat: {text}",
+  "status.set": "Defineix un estat",
+  "status.text": "Què feu?"
 }

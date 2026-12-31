@@ -341,7 +341,8 @@ type post struct {
 	lastEdit, lastMove    *int64
 	id                    int64
 	sender                someone
-	server                bool // the sender is the server's own bot
+	server                bool    // the sender is the server's own bot
+	picture               *string // the name of the one that the sender chose
 	channel, conversation *int64
 	channelName           *string
 	people                []someone // of the conversation
@@ -368,7 +369,7 @@ func fetch(ctx context.Context, tx pgx.Tx, ids []int64) ([]post, error) {
 	if len(ids) == 0 {
 		return nil, nil
 	}
-	rows, err := tx.Query(ctx, `SELECT m.message_id, m.sender_id, u.display_name, u.email, u.email_visibility = 1, u.server_bot IS NOT NULL,
+	rows, err := tx.Query(ctx, `SELECT m.message_id, m.sender_id, u.display_name, u.email, u.email_visibility = 1, u.server_bot IS NOT NULL, `+people.PictureSQL+`,
 			m.channel_id, c.name, m.conversation_id, coalesce(m.topic, ''), m.content, CASE WHEN m.rendered_content_version > 0 AND m.rendered_content_version <> ALL ($2) THEN m.rendered_content END, floor(extract(epoch FROM m.sent_at))::bigint, m.client, m.read_by_sender, m.muted_by, times.edited, times.moved,
 			CASE WHEN m.last_edit_timestamp IS NOT NULL THEN
 				CASE WHEN s.message_edit_history_visibility_policy <> 'none' THEN
@@ -396,7 +397,7 @@ func fetch(ctx context.Context, tx pgx.Tx, ids []int64) ([]post, error) {
 	}
 	conversations := map[int64][]someone{}
 	all, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (p post, err error) {
-		err = row.Scan(&p.id, &p.sender.id, &p.sender.name, &p.sender.email, &p.sender.everyone, &p.server, &p.channel, &p.channelName, &p.conversation, &p.topic, &p.content, &p.html, &p.sent, &p.client, &p.read, &p.mutedBy, &p.lastEdit, &p.lastMove, &p.history)
+		err = row.Scan(&p.id, &p.sender.id, &p.sender.name, &p.sender.email, &p.sender.everyone, &p.server, &p.picture, &p.channel, &p.channelName, &p.conversation, &p.topic, &p.content, &p.html, &p.sent, &p.client, &p.read, &p.mutedBy, &p.lastEdit, &p.lastMove, &p.history)
 		if p.history != nil {
 			for i, h := range *p.history {
 				if h.Content != "" && h.HTML == "" {
@@ -448,9 +449,9 @@ func (p *post) show(f format) shown {
 		Type: "private", ChannelID: p.channel, Topic: p.topic, Content: p.content, ContentType: "text/x-markdown", IsMe: strings.HasPrefix(p.content, "/me "),
 		Timestamp: p.sent, Client: p.client, Reactions: p.reactions, Submessages: p.submessages, TopicLinks: p.links, raw: p.content,
 	}
-	if picture := people.Picture; !f.Gravatar || !p.sender.everyone || p.server {
-		m.Avatar = &picture
-	}
+	// Also for programs that would ask Gravatar themselves.
+	picture := people.Picture(p.sender.id, p.picture, false)
+	m.Avatar = &picture
 	if p.channel != nil {
 		m.Type, m.To, m.RecipientID = "stream", *p.channelName, *p.channel*2
 		if m.Topic == "" && !f.EmptyTopic {

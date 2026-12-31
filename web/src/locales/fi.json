@@ -538,7 +538,13 @@
   "permissions.moveChannels": "Viestien siirtäminen kanavasta toiseen",
   "permissions.moveTopics": "Viestien siirtäminen aiheesta toiseen",
   "permissions.resolve": "Aiheiden merkitseminen ratkaistuiksi",
+  "picture.choose": "Valitse kuva",
   "picture.download": "Lataa",
+  "picture.remove": "Poista kuva",
+  "picture.removed": "Kuva poistettu.",
+  "picture.saved": "Kuva tallennettu.",
+  "picture.title": "Profiilikuva",
+  "picture.unreadable": "Tätä tiedostoa ei voi käyttää kuvana. Valitse PNG-, JPEG-, GIF- tai WebP-tiedosto.",
   "poll.addOption": "Lisää vaihtoehto",
   "poll.changeQuestion": "Muuta kysymystä",
   "poll.new": "Uusi kysely",
@@ -574,5 +580,12 @@
   "search.more": "Näytä lisää",
   "search.none": "Viestejä ei löytynyt",
   "search.refused": "Haku ei onnistunut",
-  "search.refusedText": "Kokeile pienempää määrää sanoja tai muita sanoja."
+  "search.refusedText": "Kokeile pienempää määrää sanoja tai muita sanoja.",
+  "status.choose": "Valitse emoji",
+  "status.clear": "Tyhjennä tila",
+  "status.hint": "Muut näkevät sen nimesi vieressä, kunnes muutat sitä.",
+  "status.noEmoji": "Ilman emojia",
+  "status.of": "Tila: {text}",
+  "status.set": "Aseta tila",
+  "status.text": "Mitä teet?"
 }

@@ -28,6 +28,7 @@ func (s *Service) Live(live *events.Service) {
 	s.presenceLive(live)
 	mutesLive(live)
 	alertsLive(live)
+	statusesLive(live)
 	live.Kind("realm_user", readPerson)
 	live.Kind("user_group", readGroup)
 	live.Kind("invites_changed", func(context.Context, pgx.Tx, *events.Reader, events.Change) ([]map[string]any, error) {
@@ -77,7 +78,7 @@ func (s *Service) peopleState(ctx context.Context, tx pgx.Tx, c *zulipapi.Call, 
 		}
 		state["user_id"], state["full_name"], state["email"], state["delivery_email"] = p.UserID, p.FullName, p.Email, p.DeliveryEmail
 		state["is_owner"], state["is_admin"], state["is_moderator"], state["is_guest"] = p.IsOwner, p.IsAdmin, p.Role <= auth.Moderator, p.IsGuest
-		state["avatar_url"], state["avatar_url_medium"], state["avatar_source"] = p.AvatarURL, p.AvatarURL, "U"
+		state["avatar_url"], state["avatar_url_medium"], state["avatar_source"] = p.AvatarURL, p.avatarMedium, p.avatarSource
 	}
 	for name, list := range lists {
 		state[name] = list
@@ -121,6 +122,8 @@ func readPerson(ctx context.Context, tx pgx.Tx, to *events.Reader, c events.Chan
 			person["email"], person["timezone"] = now.Email, now.Timezone
 		case "bot_owner_id":
 			person["bot_owner_id"] = now.BotOwnerID
+		case "avatar":
+			person["avatar_url"], person["avatar_url_medium"], person["avatar_source"], person["avatar_version"] = now.AvatarURL, now.avatarMedium, now.avatarSource, now.AvatarVersion
 		case "role":
 			person["role"] = now.Role
 		case "is_active":

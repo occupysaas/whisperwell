@@ -46,7 +46,6 @@ var absent = map[string]object{
 	"saved_snippets":              {"saved_snippets": []any{}},
 	"scheduled_messages":          {"scheduled_messages": []any{}},
 	"tenor":                       {"tenor_api_key": ""},
-	"user_status":                 {"user_status": object{}},
 	"video_calls":                 {"has_google_meet_token": false, "has_webex_token": false, "has_zoom_token": false},
 
 	"realm": {
@@ -229,6 +228,8 @@ func realm(ctx context.Context, tx pgx.Tx, accounts *auth.Service, c *zulipapi.C
 	state["max_stream_name_length"], state["max_channel_folder_name_length"] = channels.MaxName, channels.MaxName
 	state["max_stream_description_length"], state["max_channel_folder_description_length"] = channels.MaxDescription, channels.MaxDescription
 	state["password_min_length"], state["password_max_length"], state["password_min_guesses"] = auth.MinPassword, auth.MaxPassword, 0
+	state["max_avatar_file_size_mib"] = files.PersonMiB
+	state["realm_avatar_changes_disabled"], state["server_avatar_changes_disabled"] = false, false
 	state["max_file_upload_size_mib"] = stored.FileMiB()
 	state["server_inline_image_preview"], state["realm_inline_image_preview"] = true, true
 	state["server_thumbnail_formats"] = files.PreviewFormats()

@@ -538,7 +538,13 @@
   "permissions.moveChannels": "Μετακίνηση μηνυμάτων μεταξύ καναλιών",
   "permissions.moveTopics": "Μετακίνηση μηνυμάτων μεταξύ θεμάτων",
   "permissions.resolve": "Σήμανση θεμάτων ως επιλυμένων",
+  "picture.choose": "Επιλογή εικόνας",
   "picture.download": "Λήψη",
+  "picture.remove": "Αφαίρεση εικόνας",
+  "picture.removed": "Η εικόνα αφαιρέθηκε.",
+  "picture.saved": "Η εικόνα αποθηκεύτηκε.",
+  "picture.title": "Εικόνα προφίλ",
+  "picture.unreadable": "Αυτό το αρχείο δεν μπορεί να χρησιμοποιηθεί ως εικόνα. Επιλέξτε ένα αρχείο PNG, JPEG, GIF ή WebP.",
   "poll.addOption": "Προσθήκη επιλογής",
   "poll.changeQuestion": "Αλλαγή ερώτησης",
   "poll.new": "Νέα δημοσκόπηση",
@@ -574,5 +580,12 @@
   "search.more": "Εμφάνιση περισσότερων",
   "search.none": "Δεν βρέθηκαν μηνύματα",
   "search.refused": "Η αναζήτηση απέτυχε",
-  "search.refusedText": "Δοκιμάστε με λιγότερες ή άλλες λέξεις."
+  "search.refusedText": "Δοκιμάστε με λιγότερες ή άλλες λέξεις.",
+  "status.choose": "Επιλογή emoji",
+  "status.clear": "Εκκαθάριση κατάστασης",
+  "status.hint": "Οι άλλοι τη βλέπουν δίπλα στο όνομά σας μέχρι να την αλλάξετε.",
+  "status.noEmoji": "Χωρίς emoji",
+  "status.of": "Κατάσταση: {text}",
+  "status.set": "Ορισμός κατάστασης",
+  "status.text": "Τι κάνετε;"
 }

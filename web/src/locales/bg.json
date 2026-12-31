@@ -538,7 +538,13 @@
   "permissions.moveChannels": "Преместване на съобщения между канали",
   "permissions.moveTopics": "Преместване на съобщения между теми",
   "permissions.resolve": "Отбелязване на теми като решени",
+  "picture.choose": "Избор на снимка",
   "picture.download": "Изтегляне",
+  "picture.remove": "Премахване на снимката",
+  "picture.removed": "Снимката е премахната.",
+  "picture.saved": "Снимката е запазена.",
+  "picture.title": "Профилна снимка",
+  "picture.unreadable": "Този файл не може да се използва като снимка. Изберете файл PNG, JPEG, GIF или WebP.",
   "poll.addOption": "Добавяне на вариант",
   "poll.changeQuestion": "Промяна на въпроса",
   "poll.new": "Нова анкета",
@@ -574,5 +580,12 @@
   "search.more": "Показване на още",
   "search.none": "Няма намерени съобщения",
   "search.refused": "Търсенето не бе успешно",
-  "search.refusedText": "Опитайте с по-малко или други думи."
+  "search.refusedText": "Опитайте с по-малко или други думи.",
+  "status.choose": "Избор на емоджи",
+  "status.clear": "Изчистване на статуса",
+  "status.hint": "Другите го виждат до името ви, докато не го промените.",
+  "status.noEmoji": "Без емоджи",
+  "status.of": "Статус: {text}",
+  "status.set": "Задаване на статус",
+  "status.text": "Какво правите?"
 }

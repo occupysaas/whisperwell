@@ -538,7 +538,13 @@
   "permissions.moveChannels": "Flytta meddelanden mellan kanaler",
   "permissions.moveTopics": "Flytta meddelanden mellan ämnen",
   "permissions.resolve": "Markera ämnen som lösta",
+  "picture.choose": "Välj en bild",
   "picture.download": "Ladda ner",
+  "picture.remove": "Ta bort bilden",
+  "picture.removed": "Bilden har tagits bort.",
+  "picture.saved": "Bilden har sparats.",
+  "picture.title": "Profilbild",
+  "picture.unreadable": "Den här filen kan inte användas som bild. Välj en PNG-, JPEG-, GIF- eller WebP-fil.",
   "poll.addOption": "Lägg till ett alternativ",
   "poll.changeQuestion": "Ändra frågan",
   "poll.new": "Ny omröstning",
@@ -574,5 +580,12 @@
   "search.more": "Visa fler",
   "search.none": "Inga meddelanden hittades",
   "search.refused": "Sökningen misslyckades",
-  "search.refusedText": "Försök med färre eller andra ord."
+  "search.refusedText": "Försök med färre eller andra ord.",
+  "status.choose": "Välj en emoji",
+  "status.clear": "Rensa status",
+  "status.hint": "Andra ser den bredvid ditt namn tills du ändrar den.",
+  "status.noEmoji": "Utan emoji",
+  "status.of": "Status: {text}",
+  "status.set": "Ange en status",
+  "status.text": "Vad gör du?"
 }

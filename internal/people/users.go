@@ -44,6 +44,9 @@ func (s *Service) Users(a *zulipapi.API) {
 	a.Handle("get-presence", s.realmPresence)
 	a.Handle("update-presence", s.updatePresence)
 	a.Handle("get-user-presence", s.userPresence)
+	a.Handle("get-user-status", s.getStatus)
+	a.Handle("update-status", func(c *zulipapi.Call) (any, error) { return s.setStatus(c, false) })
+	a.Handle("update-status-for-user", func(c *zulipapi.Call) (any, error) { return s.setStatus(c, true) })
 	a.Handle("mute-user", s.mute)
 	a.Handle("unmute-user", s.mute)
 	a.Handle("get-alert-words", s.changeAlerts)
@@ -129,6 +132,8 @@ type profile struct {
 	Timezone      string    `json:"timezone"`
 	AvatarURL     string    `json:"avatar_url"`
 	AvatarVersion int       `json:"avatar_version"`
+	avatarMedium  string
+	avatarSource  string // U for one that they chose, and J for ours
 	// Imports aren't built yet.
 	IsImportedStub bool `json:"is_imported_stub"`
 
@@ -148,21 +153,26 @@ func (s *Service) read(c *zulipapi.Call, who condition, fields bool) ([]profile,
 // profiles is read for a reader, with the domain of the site as they know it. It has
 // the server's own bot too, unless who leaves it out.
 func profiles(ctx context.Context, db querier, reader int64, domain string, who condition, fields bool) ([]profile, error) {
-	rows, err := db.Query(ctx, "SELECT "+auth.Columns+", u.server_bot IS NOT NULL, u.email_visibility = 1, "+seenBy(reader)+" FROM users u WHERE "+who.sql+" ORDER BY u.user_id", who.args...)
+	rows, err := db.Query(ctx, "SELECT "+auth.Columns+", u.server_bot IS NOT NULL, u.email_visibility = 1, "+PictureSQL+", u.picture_version, "+seenBy(reader)+" FROM users u WHERE "+who.sql+" ORDER BY u.user_id", who.args...)
 	if err != nil {
 		return nil, err
 	}
 	return pgx.CollectRows(rows, func(row pgx.CollectableRow) (profile, error) {
 		var u auth.User
 		var system, everyone, visible bool
-		if err := row.Scan(append(u.Fields(), &system, &everyone, &visible)...); err != nil {
+		var picture *string
+		var version int
+		if err := row.Scan(append(u.Fields(), &system, &everyone, &picture, &version, &visible)...); err != nil {
 			return profile{}, err
 		}
 		p := profile{
 			UserID: u.ID, Email: Address(domain, u.ID, u.Email, everyone || system), FullName: u.DisplayName, Role: u.Role,
 			IsOwner: u.Role == auth.Owner, IsAdmin: u.Administrator(), IsGuest: u.Role == auth.Guest,
 			IsActive: &u.Active, SystemBot: system, IsBot: u.BotType != 0, DateJoined: u.Created.UTC().Format("2006-01-02T15:04+00:00"), Timezone: u.TimeZone,
-			AvatarURL: Picture, AvatarVersion: 1,
+			AvatarURL: Picture(u.ID, picture, false), AvatarVersion: version, avatarMedium: Picture(u.ID, picture, true), avatarSource: "J",
+		}
+		if picture != nil {
+			p.avatarSource = "U"
 		}
 		if u.ID == reader || visible || system {
 			p.DeliveryEmail = &u.Email

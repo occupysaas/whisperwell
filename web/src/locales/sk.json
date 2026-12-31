@@ -538,7 +538,13 @@
   "permissions.moveChannels": "Presúvať správy medzi kanálmi",
   "permissions.moveTopics": "Presúvať správy medzi témami",
   "permissions.resolve": "Označovať témy ako vyriešené",
+  "picture.choose": "Vybrať obrázok",
   "picture.download": "Stiahnuť",
+  "picture.remove": "Odstrániť obrázok",
+  "picture.removed": "Obrázok bol odstránený.",
+  "picture.saved": "Obrázok bol uložený.",
+  "picture.title": "Profilový obrázok",
+  "picture.unreadable": "Tento súbor sa nedá použiť ako obrázok. Vyberte súbor PNG, JPEG, GIF alebo WebP.",
   "poll.addOption": "Pridať možnosť",
   "poll.changeQuestion": "Zmeniť otázku",
   "poll.new": "Nová anketa",
@@ -574,5 +580,12 @@
   "search.more": "Zobraziť viac",
   "search.none": "Nenašli sa žiadne správy",
   "search.refused": "Toto hľadanie sa nepodarilo",
-  "search.refusedText": "Skúste menej slov alebo iné slová."
+  "search.refusedText": "Skúste menej slov alebo iné slová.",
+  "status.choose": "Vybrať emoji",
+  "status.clear": "Vymazať stav",
+  "status.hint": "Ostatní ho vidia vedľa vášho mena, kým ho nezmeníte.",
+  "status.noEmoji": "Bez emoji",
+  "status.of": "Stav: {text}",
+  "status.set": "Nastaviť stav",
+  "status.text": "Čo robíte?"
 }

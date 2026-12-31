@@ -1,0 +1,135 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/register as Ada",
+      "values": {
+        "event_types": "[\"realm_user\",\"message\"]",
+        "fetch_event_types": "[]"
+      },
+      "status": 200,
+      "body": {
+        "idle_queue_timeout_secs": 600,
+        "last_event_id": "a place",
+        "msg": "",
+        "queue_id": "secret",
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/avatar as Mei",
+      "values": {
+        "files": "me.png"
+      },
+      "status": 200,
+      "body": {
+        "avatar_url": "/user_avatars/(secret).png",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/avatar as Mei",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "You must upload exactly one avatar.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/avatar as Mei",
+      "values": {
+        "files": "a.png, b.png"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "You must upload exactly one avatar.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/avatar as Mei",
+      "values": {
+        "files": "me.png"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_IMAGE",
+        "msg": "Could not decode image; did you upload an image file?",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Ada",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "op": "update",
+            "person": {
+              "avatar_source": "U",
+              "avatar_url": "/user_avatars/(secret).png",
+              "avatar_url_medium": "/user_avatars/(secret)-medium.png",
+              "avatar_version": 2,
+              "user_id": "person Mei"
+            },
+            "type": "realm_user"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/users/me/avatar as Mei",
+      "status": 200,
+      "body": {
+        "avatar_url": "/user_avatars/(secret).png",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/users/me/avatar as Mei",
+      "status": 200,
+      "body": {
+        "avatar_url": "/user_avatars/(secret).png",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Ada",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "op": "update",
+            "person": {
+              "avatar_source": "J",
+              "avatar_url": "/user_avatars/(secret).png",
+              "avatar_url_medium": "/user_avatars/(secret)-medium.png",
+              "avatar_version": 3,
+              "user_id": "person Mei"
+            },
+            "type": "realm_user"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    }
+  ]
+}

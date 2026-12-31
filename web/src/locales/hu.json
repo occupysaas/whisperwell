@@ -538,7 +538,13 @@
   "permissions.moveChannels": "Üzenetek áthelyezése csatornák között",
   "permissions.moveTopics": "Üzenetek áthelyezése témák között",
   "permissions.resolve": "Témák megjelölése megoldottként",
+  "picture.choose": "Kép kiválasztása",
   "picture.download": "Letöltés",
+  "picture.remove": "Kép eltávolítása",
+  "picture.removed": "A kép eltávolítva.",
+  "picture.saved": "A kép mentve.",
+  "picture.title": "Profilkép",
+  "picture.unreadable": "Ez a fájl nem használható képként. Válasszon PNG-, JPEG-, GIF- vagy WebP-fájlt.",
   "poll.addOption": "Lehetőség hozzáadása",
   "poll.changeQuestion": "Kérdés módosítása",
   "poll.new": "Új szavazás",
@@ -574,5 +580,12 @@
   "search.more": "Továbbiak megjelenítése",
   "search.none": "Nem található üzenet",
   "search.refused": "A keresés nem sikerült",
-  "search.refusedText": "Próbálkozzon kevesebb vagy más szavakkal."
+  "search.refusedText": "Próbálkozzon kevesebb vagy más szavakkal.",
+  "status.choose": "Emodzsi kiválasztása",
+  "status.clear": "Állapot törlése",
+  "status.hint": "Mások a neve mellett látják, amíg meg nem változtatja.",
+  "status.noEmoji": "Emodzsi nélkül",
+  "status.of": "Állapot: {text}",
+  "status.set": "Állapot megadása",
+  "status.text": "Mit csinál?"
 }

@@ -370,7 +370,7 @@ func (c cleaner) value(at string, value any) (any, error) {
 					return nil, err
 				}
 				name = address.(string)
-			} else if at == "presences" || at == "events[].presences" || at == "subscribed" || at == "already_subscribed" {
+			} else if at == "presences" || at == "user_status" || at == "events[].presences" || at == "subscribed" || at == "already_subscribed" {
 				// The keys are people.
 				who, ok := c.names.byID["person "+name]
 				if !ok {
@@ -518,7 +518,7 @@ var (
 	// Refusals name the person or group. The number that belongs to nobody stays.
 	inRefusal = regexp.MustCompile(`(User group|user group ID:|channel ID|unknown channel) \d+|Channel with ID '\d+|(User|user ID:|member) '?\d+`)
 	// Names of pictures come from the person or organization and a secret.
-	picture = regexp.MustCompile(`(/user_avatars/)\d+/[0-9a-f]{40,64}(\.png)|(gravatar\.com/avatar/)[0-9a-f]{32,64}`)
+	picture = regexp.MustCompile(`(/user_avatars/)\d+/(?:[0-9a-f]{40,64}|user-\d+)(-medium)?(\.png)|(gravatar\.com/avatar/)[0-9a-f]{32,64}`)
 	// A file's address. The realm is not always 1. The name after the last slash stays.
 	uploadPath = regexp.MustCompile(`/user_uploads/(download/)?\d+/[0-9a-f]{1,2}/[A-Za-z0-9_-]{20,}/`)
 	// Signed with a secret that each server makes for itself.
@@ -565,7 +565,7 @@ func (c cleaner) text(at, value string) (any, error) {
 	value = strings.ReplaceAll(value, host, "site-name")
 	name, _, _ := strings.Cut(host, ":")
 	value = strings.ReplaceAll(value, "@"+name, "@site-name") // an address has no port
-	value = picture.ReplaceAllString(value, "$1$3(secret)$2")
+	value = picture.ReplaceAllString(value, "$1$4(secret)$2$3")
 	value = hideFiles(value)
 	var err error
 	named := func(pattern *regexp.Regexp, kind string) {

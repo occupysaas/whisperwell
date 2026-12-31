@@ -23,6 +23,7 @@ import { useWritingStore } from '../writing/writing'
 import { mayDelete, mayEdit, moveRights } from './allowed'
 import { addressOf, belongs, hashOf, narrowOf, others, viewAt, viewOf, type View } from './addresses'
 import { useHistory, type Page } from './history'
+import PersonStatus from '../people/PersonStatus.vue'
 import EmojiDialog from '../writing/EmojiDialog.vue'
 import type { Emoji } from '../writing/emoji'
 import { isRead, sameEmoji, type Message, type Reaction, type Submessage } from './message'
@@ -566,6 +567,7 @@ const again = () => {
       <div class="min-w-0 grow">
       <RouterLink v-if="channel && !whole && !missing" :to="addressOf({ kind: 'channel', channel: channel.id }, { name: channel.name })" class="inline-flex min-h-6 text-sm text-muted hover:underline"><bdi>{{ channel.name }}</bdi></RouterLink>
       <h1 ref="heading" tabindex="-1" class="truncate text-lg normal-case tracking-normal"><bdi>{{ title }}</bdi></h1>
+      <PersonStatus v-if="view?.kind === 'direct' && view.people.length === 1" :id="view.people[0]!" full />
       </div>
       <IconButton v-if="rights?.resolve" icon="check" :label="t(resolved ? 'move.unresolve' : 'move.resolve')" :disabled="resolving" @click="resolve" />
       <ChoiceMenu v-if="last && rights?.move" icon="more" :label="t('move.options')" :options="[{ value: 'move', label: t('move.topic') }]" @choose="moving = { message: last, whole: true }" />

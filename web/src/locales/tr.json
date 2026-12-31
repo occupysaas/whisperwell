@@ -538,7 +538,13 @@
   "permissions.moveChannels": "Mesajları kanallar arasında taşıma",
   "permissions.moveTopics": "Mesajları konular arasında taşıma",
   "permissions.resolve": "Konuları çözüldü olarak işaretleme",
+  "picture.choose": "Resim seç",
   "picture.download": "İndir",
+  "picture.remove": "Resmi kaldır",
+  "picture.removed": "Resim kaldırıldı.",
+  "picture.saved": "Resim kaydedildi.",
+  "picture.title": "Profil resmi",
+  "picture.unreadable": "Bu dosya resim olarak kullanılamaz. PNG, JPEG, GIF veya WebP dosyası seçin.",
   "poll.addOption": "Seçenek ekle",
   "poll.changeQuestion": "Soruyu değiştir",
   "poll.new": "Yeni anket",
@@ -574,5 +580,12 @@
   "search.more": "Daha fazla göster",
   "search.none": "Mesaj bulunamadı",
   "search.refused": "Bu arama yapılamadı",
-  "search.refusedText": "Daha az veya başka kelimelerle deneyin."
+  "search.refusedText": "Daha az veya başka kelimelerle deneyin.",
+  "status.choose": "Emoji seç",
+  "status.clear": "Durumu temizle",
+  "status.hint": "Siz değiştirene kadar başkaları bunu adınızın yanında görür.",
+  "status.noEmoji": "Emoji olmadan",
+  "status.of": "Durum: {text}",
+  "status.set": "Durum ayarla",
+  "status.text": "Ne yapıyorsunuz?"
 }

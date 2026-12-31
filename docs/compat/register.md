@@ -48,7 +48,7 @@ A field comes if the program asks for its type in `fetch_event_types`, or for no
 | `jitsi_server_url` | `realm` | None: `null` |
 | `klipy_api_key` | `klipy` | None: `""` |
 | `last_event_id` | always | The value |
-| `max_avatar_file_size_mib` | `realm` | Missing until U3 |
+| `max_avatar_file_size_mib` | `realm` | The value |
 | `max_bulk_subscription_messages` | `realm` | Missing until W4 |
 | `max_channel_folder_description_length` | `realm` | The value |
 | `max_channel_folder_name_length` | `realm` | The value |
@@ -77,7 +77,7 @@ A field comes if the program asks for its type in `fetch_event_types`, or for no
 | `realm_allow_message_editing` | `realm` | The value |
 | `realm_authentication_methods` | `realm` | The value |
 | `realm_available_video_chat_providers` | `realm` | None: `{"disabled": {"id": 0, "name": "None"}}` |
-| `realm_avatar_changes_disabled` | `realm` | Missing until U3 |
+| `realm_avatar_changes_disabled` | `realm` | The value |
 | `realm_billing` | `realm_billing` | Left out: only for Zulip Cloud |
 | `realm_bot_domain` | `realm` | Missing until B1 |
 | `realm_bots` | `realm_bot` | None: `[]` |
@@ -191,7 +191,7 @@ A field comes if the program asks for its type in `fetch_event_types`, or for no
 | `reminders` | `reminders` | None: `[]` |
 | `saved_snippets` | `saved_snippets` | None: `[]` |
 | `scheduled_messages` | `scheduled_messages` | None: `[]` |
-| `server_avatar_changes_disabled` | `realm` | Missing until U3 |
+| `server_avatar_changes_disabled` | `realm` | The value |
 | `server_can_summarize_topics` | `realm` | None: `false` |
 | `server_emoji_data_url` | `realm` | The value |
 | `server_generation` | `realm` | The value |
@@ -224,7 +224,7 @@ A field comes if the program asks for its type in `fetch_event_types`, or for no
 | `upgrade_text_for_wide_organization_logo` | `realm` | Left out: only for Zulip Cloud |
 | `user_id` | `realm_user` | The value |
 | `user_settings` | `user_settings` | The value |
-| `user_status` | `user_status` | None: `{}` |
+| `user_status` | `user_status` | The value |
 | `user_topics` | `user_topic` | The value |
 | `zulip_feature_level` | always | The value |
 | `zulip_merge_base` | always | The value |

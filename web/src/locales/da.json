@@ -538,7 +538,13 @@
   "permissions.moveChannels": "Flytte beskeder mellem kanaler",
   "permissions.moveTopics": "Flytte beskeder mellem emner",
   "permissions.resolve": "Markere emner som løste",
+  "picture.choose": "Vælg et billede",
   "picture.download": "Hent",
+  "picture.remove": "Fjern billedet",
+  "picture.removed": "Billedet er fjernet.",
+  "picture.saved": "Billedet er gemt.",
+  "picture.title": "Profilbillede",
+  "picture.unreadable": "Denne fil kan ikke bruges som billede. Vælg en PNG-, JPEG-, GIF- eller WebP-fil.",
   "poll.addOption": "Tilføj en svarmulighed",
   "poll.changeQuestion": "Skift spørgsmålet",
   "poll.new": "Ny afstemning",
@@ -574,5 +580,12 @@
   "search.more": "Vis flere",
   "search.none": "Ingen beskeder fundet",
   "search.refused": "Søgningen mislykkedes",
-  "search.refusedText": "Prøv med færre eller andre ord."
+  "search.refusedText": "Prøv med færre eller andre ord.",
+  "status.choose": "Vælg en emoji",
+  "status.clear": "Ryd status",
+  "status.hint": "Andre ser den ved siden af dit navn, indtil du ændrer den.",
+  "status.noEmoji": "Uden emoji",
+  "status.of": "Status: {text}",
+  "status.set": "Angiv en status",
+  "status.text": "Hvad laver du?"
 }

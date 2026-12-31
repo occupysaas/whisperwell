@@ -538,7 +538,13 @@
   "permissions.moveChannels": "Přesouvat zprávy mezi kanály",
   "permissions.moveTopics": "Přesouvat zprávy mezi tématy",
   "permissions.resolve": "Označovat témata jako vyřešená",
+  "picture.choose": "Vybrat obrázek",
   "picture.download": "Stáhnout",
+  "picture.remove": "Odebrat obrázek",
+  "picture.removed": "Obrázek byl odebrán.",
+  "picture.saved": "Obrázek byl uložen.",
+  "picture.title": "Profilový obrázek",
+  "picture.unreadable": "Tento soubor nelze použít jako obrázek. Vyberte soubor PNG, JPEG, GIF nebo WebP.",
   "poll.addOption": "Přidat možnost",
   "poll.changeQuestion": "Změnit otázku",
   "poll.new": "Nová anketa",
@@ -574,5 +580,12 @@
   "search.more": "Zobrazit další",
   "search.none": "Nebyly nalezeny žádné zprávy",
   "search.refused": "Toto hledání se nezdařilo",
-  "search.refusedText": "Zkuste méně slov nebo jiná slova."
+  "search.refusedText": "Zkuste méně slov nebo jiná slova.",
+  "status.choose": "Vybrat emoji",
+  "status.clear": "Vymazat stav",
+  "status.hint": "Ostatní ho vidí vedle vašeho jména, dokud ho nezměníte.",
+  "status.noEmoji": "Bez emoji",
+  "status.of": "Stav: {text}",
+  "status.set": "Nastavit stav",
+  "status.text": "Co děláte?"
 }

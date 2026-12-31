@@ -149,10 +149,6 @@ func Address(domain string, id int64, email string, everyone bool) string {
 // Domain is the domain in the addresses that stand in for others.
 func (s *Service) Domain(c *zulipapi.Call) string { return s.domain(c) }
 
-// Picture is the picture of everyone, until U3 brings real ones. The address is ours,
-// so nobody else learns who uses the server.
-const Picture = "/avatar.png"
-
 // InvalidCharacter finds the first character that Zulip doesn't take in the name of a
 // channel or topic, counted from 1.
 func InvalidCharacter(text string) int {

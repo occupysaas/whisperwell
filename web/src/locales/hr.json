@@ -538,7 +538,13 @@
   "permissions.moveChannels": "Premještanje poruka između kanala",
   "permissions.moveTopics": "Premještanje poruka između tema",
   "permissions.resolve": "Označavanje tema kao riješenih",
+  "picture.choose": "Odaberi sliku",
   "picture.download": "Preuzmi",
+  "picture.remove": "Ukloni sliku",
+  "picture.removed": "Slika je uklonjena.",
+  "picture.saved": "Slika je spremljena.",
+  "picture.title": "Profilna slika",
+  "picture.unreadable": "Ova se datoteka ne može koristiti kao slika. Odaberite datoteku PNG, JPEG, GIF ili WebP.",
   "poll.addOption": "Dodaj opciju",
   "poll.changeQuestion": "Promijeni pitanje",
   "poll.new": "Nova anketa",
@@ -574,5 +580,12 @@
   "search.more": "Prikaži više",
   "search.none": "Nema pronađenih poruka",
   "search.refused": "Pretraživanje nije uspjelo",
-  "search.refusedText": "Pokušajte s manje riječi ili s drugim riječima."
+  "search.refusedText": "Pokušajte s manje riječi ili s drugim riječima.",
+  "status.choose": "Odaberi emoji",
+  "status.clear": "Očisti status",
+  "status.hint": "Drugi ga vide pokraj vašeg imena dok ga ne promijenite.",
+  "status.noEmoji": "Bez emojija",
+  "status.of": "Status: {text}",
+  "status.set": "Postavi status",
+  "status.text": "Što radite?"
 }

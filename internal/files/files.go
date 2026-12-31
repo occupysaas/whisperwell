@@ -12,6 +12,7 @@ import (
 	"net/http"
 	"slices"
 	"strings"
+	"sync"
 	"unicode"
 	"unicode/utf8"
 
@@ -44,6 +45,8 @@ type Service struct {
 	Saved func()
 	// Auth finds the person a browser sent, for addresses outside the API.
 	Auth *auth.Service
+
+	choosing sync.Map // who is uploading a picture of themselves
 }
 
 var (

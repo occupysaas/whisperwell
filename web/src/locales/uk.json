@@ -538,7 +538,13 @@
   "permissions.moveChannels": "Переміщувати повідомлення між каналами",
   "permissions.moveTopics": "Переміщувати повідомлення між темами",
   "permissions.resolve": "Позначати теми як вирішені",
+  "picture.choose": "Вибрати зображення",
   "picture.download": "Завантажити",
+  "picture.remove": "Вилучити зображення",
+  "picture.removed": "Зображення вилучено.",
+  "picture.saved": "Зображення збережено.",
+  "picture.title": "Зображення профілю",
+  "picture.unreadable": "Цей файл не можна використати як зображення. Виберіть файл PNG, JPEG, GIF або WebP.",
   "poll.addOption": "Додати варіант",
   "poll.changeQuestion": "Змінити запитання",
   "poll.new": "Нове опитування",
@@ -574,5 +580,12 @@
   "search.more": "Показати більше",
   "search.none": "Повідомлень не знайдено",
   "search.refused": "Пошук не вдався",
-  "search.refusedText": "Спробуйте використати менше слів або інші слова."
+  "search.refusedText": "Спробуйте використати менше слів або інші слова.",
+  "status.choose": "Вибрати емодзі",
+  "status.clear": "Очистити статус",
+  "status.hint": "Інші бачать його поруч із вашим іменем, доки ви його не зміните.",
+  "status.noEmoji": "Без емодзі",
+  "status.of": "Статус: {text}",
+  "status.set": "Установити статус",
+  "status.text": "Що ви робите?"
 }

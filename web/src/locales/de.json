@@ -538,7 +538,13 @@
   "permissions.moveChannels": "Nachrichten zwischen Kanälen verschieben",
   "permissions.moveTopics": "Nachrichten zwischen Themen verschieben",
   "permissions.resolve": "Themen als gelöst markieren",
+  "picture.choose": "Bild auswählen",
   "picture.download": "Herunterladen",
+  "picture.remove": "Bild entfernen",
+  "picture.removed": "Bild entfernt.",
+  "picture.saved": "Bild gespeichert.",
+  "picture.title": "Profilbild",
+  "picture.unreadable": "Diese Datei kann nicht als Bild verwendet werden. Wählen Sie eine PNG-, JPEG-, GIF- oder WebP-Datei.",
   "poll.addOption": "Option hinzufügen",
   "poll.changeQuestion": "Frage ändern",
   "poll.new": "Neue Umfrage",
@@ -574,5 +580,12 @@
   "search.more": "Mehr anzeigen",
   "search.none": "Keine Nachrichten gefunden",
   "search.refused": "Diese Suche hat nicht funktioniert",
-  "search.refusedText": "Versuchen Sie es mit weniger oder anderen Wörtern."
+  "search.refusedText": "Versuchen Sie es mit weniger oder anderen Wörtern.",
+  "status.choose": "Emoji auswählen",
+  "status.clear": "Status löschen",
+  "status.hint": "Andere sehen ihn neben Ihrem Namen, bis Sie ihn ändern.",
+  "status.noEmoji": "Ohne Emoji",
+  "status.of": "Status: {text}",
+  "status.set": "Status festlegen",
+  "status.text": "Was machen Sie gerade?"
 }

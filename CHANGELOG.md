@@ -20,6 +20,9 @@ Not released yet. What is new since the preview:
 - Polls: ask a question, and everyone in the conversation can vote and add options. Choose the
   bars below the text field, or write `/poll`.
 - Uploaded pictures are shown in messages. Choose one to see it large.
+- Choose a picture of yourself in Your account. It stands beside your messages.
+- Say what you're doing: a short text, an emoji or both, with **Set a status** in the menu of
+  your account.
 - Formulas: write LaTeX between `$$` and `$$`, or below a line with ```` ```math ````.
 - Words to watch for: be notified when someone writes one of them.
 

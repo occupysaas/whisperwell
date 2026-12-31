@@ -538,7 +538,13 @@
   "permissions.moveChannels": "Mutarea mesajelor între canale",
   "permissions.moveTopics": "Mutarea mesajelor între subiecte",
   "permissions.resolve": "Marcarea subiectelor ca rezolvate",
+  "picture.choose": "Alegere imagine",
   "picture.download": "Descărcare",
+  "picture.remove": "Eliminare imagine",
+  "picture.removed": "Imaginea a fost eliminată.",
+  "picture.saved": "Imaginea a fost salvată.",
+  "picture.title": "Fotografie de profil",
+  "picture.unreadable": "Acest fișier nu poate fi folosit ca imagine. Alegeți un fișier PNG, JPEG, GIF sau WebP.",
   "poll.addOption": "Adăugați o opțiune",
   "poll.changeQuestion": "Schimbați întrebarea",
   "poll.new": "Sondaj nou",
@@ -574,5 +580,12 @@
   "search.more": "Afișează mai multe",
   "search.none": "Nu s-a găsit niciun mesaj",
   "search.refused": "Căutarea nu a reușit",
-  "search.refusedText": "Încercați cu mai puține cuvinte sau cu altele."
+  "search.refusedText": "Încercați cu mai puține cuvinte sau cu altele.",
+  "status.choose": "Alegere emoji",
+  "status.clear": "Ștergere stare",
+  "status.hint": "Ceilalți o văd lângă numele dvs. până când o schimbați.",
+  "status.noEmoji": "Fără emoji",
+  "status.of": "Stare: {text}",
+  "status.set": "Setare stare",
+  "status.text": "Ce faceți?"
 }

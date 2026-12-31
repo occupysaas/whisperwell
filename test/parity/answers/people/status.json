@@ -1,0 +1,409 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/register as Ada",
+      "values": {
+        "event_types": "[\"user_status\",\"message\"]",
+        "fetch_event_types": "[]"
+      },
+      "status": 200,
+      "body": {
+        "idle_queue_timeout_secs": 600,
+        "last_event_id": "a place",
+        "msg": "",
+        "queue_id": "secret",
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/{Mei}/status as Ada",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "status": {}
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/status as Mei",
+      "values": {
+        "emoji_name": "car",
+        "status_text": "  at lunch  "
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/{Mei}/status as Ada",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "status": {
+          "emoji_code": "1f697",
+          "emoji_name": "car",
+          "reaction_type": "unicode_emoji",
+          "status_text": "at lunch"
+        }
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/status as Mei",
+      "values": {
+        "status_text": "back soon"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/{Mei}/status as Ada",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "status": {
+          "emoji_code": "1f697",
+          "emoji_name": "car",
+          "reaction_type": "unicode_emoji",
+          "status_text": "back soon"
+        }
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/status as Mei",
+      "values": {
+        "emoji_name": ""
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/{Mei}/status as Ada",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "status": {
+          "status_text": "back soon"
+        }
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/status as Mei",
+      "values": {
+        "away": "true"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/{Mei}/status as Ada",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "status": {
+          "away": true,
+          "status_text": "back soon"
+        }
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Ada",
+      "values": {
+        "event_types": "[]",
+        "fetch_event_types": "[\"user_status\"]"
+      },
+      "status": 200,
+      "body": {
+        "user_status": {
+          "person Mei": {
+            "away": true,
+            "status_text": "back soon"
+          }
+        }
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/status as Mei",
+      "values": {
+        "away": "false",
+        "status_text": ""
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/{Mei}/status as Ada",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "status": {}
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/status as Mei",
+      "values": {
+        "emoji_code": "1f697",
+        "emoji_name": "car",
+        "reaction_type": "unicode_emoji"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/{Mei}/status as Ada",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "status": {
+          "emoji_code": "1f697",
+          "emoji_name": "car",
+          "reaction_type": "unicode_emoji"
+        }
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/status as Mei",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Client did not pass any new values.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/status as Mei",
+      "values": {
+        "status_text": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "status_text is too long (limit: 60 characters)",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/status as Mei",
+      "values": {
+        "status_text": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/status as Mei",
+      "values": {
+        "emoji_code": "1f697"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Client did not pass any new values.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/status as Mei",
+      "values": {
+        "emoji_name": "no_such_emoji"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Emoji 'no_such_emoji' does not exist",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/status as Mei",
+      "values": {
+        "emoji_code": "1f600",
+        "emoji_name": "car"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid emoji name.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/status as Mei",
+      "values": {
+        "emoji_code": "1f697",
+        "emoji_name": "car",
+        "reaction_type": "other"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid emoji type.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/users/{Mei}/status as Ada",
+      "values": {
+        "status_text": "away on Monday"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/{Mei}/status as Ada",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "status": {
+          "emoji_code": "1f697",
+          "emoji_name": "car",
+          "reaction_type": "unicode_emoji",
+          "status_text": "away on Monday"
+        }
+      }
+    },
+    {
+      "request": "POST /api/v1/users/{Mei}/status as Ada",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Client did not pass any new values.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/users/{Mei}/status as Noam",
+      "values": {
+        "status_text": "no"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Insufficient permission",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/users/999999999/status as Ada",
+      "values": {
+        "status_text": "no"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "No such user",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/999999999/status as Ada",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "No such user",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Ada",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "emoji_code": "1f697",
+            "emoji_name": "car",
+            "id": "a place",
+            "reaction_type": "unicode_emoji",
+            "status_text": "at lunch",
+            "type": "user_status",
+            "user_id": "person Mei"
+          },
+          {
+            "id": "a place",
+            "status_text": "back soon",
+            "type": "user_status",
+            "user_id": "person Mei"
+          },
+          {
+            "emoji_code": "",
+            "emoji_name": "",
+            "id": "a place",
+            "reaction_type": "unicode_emoji",
+            "type": "user_status",
+            "user_id": "person Mei"
+          },
+          {
+            "away": true,
+            "id": "a place",
+            "type": "user_status",
+            "user_id": "person Mei"
+          },
+          {
+            "away": false,
+            "id": "a place",
+            "status_text": "",
+            "type": "user_status",
+            "user_id": "person Mei"
+          },
+          {
+            "emoji_code": "1f697",
+            "emoji_name": "car",
+            "id": "a place",
+            "reaction_type": "unicode_emoji",
+            "type": "user_status",
+            "user_id": "person Mei"
+          },
+          {
+            "id": "a place",
+            "status_text": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+            "type": "user_status",
+            "user_id": "person Mei"
+          },
+          {
+            "id": "a place",
+            "status_text": "away on Monday",
+            "type": "user_status",
+            "user_id": "person Mei"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    }
+  ]
+}
