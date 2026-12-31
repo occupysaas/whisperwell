@@ -10,6 +10,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
@@ -25,6 +26,8 @@ type person struct {
 	email     string
 	active    bool
 	emoticons bool
+	member    bool // by role
+	waiting   bool // to become a full member
 	// away is the last message that Zulip kept notes about, for someone who was away for
 	// weeks. Without a value they weren't.
 	away *int64
@@ -54,6 +57,7 @@ func unbuilt(kind *int64) bool { return kind != nil && *kind > 2 }
 
 func (i *Import) learn() error {
 	b := base{people: map[int64]*person{}, bots: map[int64]string{}, places: map[int64]place{}, inside: map[int64][]int64{}, programs: map[int64]string{}}
+	joined, days := map[int64]time.Time{}, int64(0)
 	one := func(r row) error {
 		p := &person{id: r.id("id"), email: strings.ToLower(r.text("delivery_email")), active: r.yes("is_active") && !unbuilt(maybe[int64](r, "bot_type")), emoticons: r.yes("translate_emoticons")}
 		if r.yes("long_term_idle") {
@@ -62,14 +66,18 @@ func (i *Import) learn() error {
 				r.fail("last_active_message_id", "is empty")
 			}
 		}
+		if r.id("role") == 400 {
+			p.member, joined[p.id] = true, r.time("date_joined")
+		}
 		b.people[p.id] = p
 		if p.active && r.null("bot_type") && r.id("role") == 100 &&
-			(i.Owner == "" && (b.owner == nil || p.id < b.owner.id) || i.Owner != "" && strings.EqualFold(i.Owner, p.email)) {
+			(i.step > 0 && p.id == i.state.Owner || i.step == 0 && (i.Owner == "" && (b.owner == nil || p.id < b.owner.id) || i.Owner != "" && strings.EqualFold(i.Owner, p.email))) {
 			b.owner = p
 		}
 		return nil
 	}
 	err := i.x.each("realm", map[string]func(row) error{
+		"zerver_realm":                   func(r row) error { days = r.id("waiting_period_threshold"); return nil },
 		"zerver_userprofile":             one,
 		"zerver_userprofile_mirrordummy": one,
 		"zerver_userprofile_crossrealm": func(r row) error {
@@ -99,11 +107,14 @@ func (i *Import) learn() error {
 	if err != nil {
 		return err
 	}
+	for id, since := range joined {
+		b.people[id].waiting = time.Since(since) < time.Duration(days)*24*time.Hour
+	}
 	if b.owner == nil {
 		if i.Owner != "" {
 			return errors.New("the export has no active owner with that address")
 		}
-		return errors.New("the export has no active owner. If it has only the data of people who agreed, one of the owners has to be among them")
+		return errors.New("the export has no active owner. If it has only the data of people who agreed, one of the owners has to be among them. If it's a public one, at least administrators have to see that owner's address")
 	}
 	i.base = b
 	return nil
@@ -127,7 +138,7 @@ func named(number int64, names ...string) (string, bool) {
 
 // organization saves everything that has few rows.
 func (i *Import) organization(ctx context.Context, tx pgx.Tx, password string) error {
-	i.state = state{Groups: map[int64]int64{}, Saved: map[string]int64{}, Left: map[string]int64{}}
+	i.state = state{Groups: map[int64]int64{}, Saved: map[string]int64{}, Left: map[string]int64{}, Owner: i.owner.id}
 	// A new server has a channel already. Nobody is in it, and Zulip's have their own numbers.
 	if _, err := tx.Exec(ctx, "DELETE FROM channels"); err != nil {
 		return err
@@ -336,6 +347,38 @@ func (i *Import) groups(ctx context.Context, tx pgx.Tx) error {
 			unnamed.add(next)
 		}
 	}
+	// We have no waiting period. So as long as somebody still waits, what is for full members
+	// goes to a group with those who are. Otherwise the others could read more than in Zulip.
+	waiting := 0
+	for _, p := range i.people {
+		if p.waiting {
+			waiting++
+		}
+	}
+	if waiting > 0 {
+		next++
+		row := []any{next, "full members at the import", "Those who had waited long enough in Zulip", time.Now(), nil, false}
+		for _, s := range settings {
+			who := ours["role:administrators"]
+			if s == "can_mention_group" {
+				who = ours["role:everyone"]
+			}
+			row = append(row, who)
+		}
+		withNames.add(row...)
+		inside.add(next, ours["role:moderators"])
+		for _, r := range i.people {
+			if r.member && !r.waiting {
+				members.add(next, r.id)
+			}
+		}
+		for theirs, own := range i.state.Groups {
+			if own == ours["role:fullmembers"] {
+				i.state.Groups[theirs] = next
+			}
+		}
+		i.state.leave("new members who were still waiting to become full ones. What was for full members is for the group \"full members at the import\" now", waiting)
+	}
 	for _, r := range namedRows {
 		row := []any{i.group(r, "usergroup_ptr"), r.text("name"), r.text("description"), when(maybe[float64](r, "date_created")), maybe[int64](r, "creator"), r.yes("deactivated")}
 		for _, s := range settings {
@@ -523,7 +566,7 @@ func (i *Import) settings(ctx context.Context, tx pgx.Tx) error {
 				i.state.leave("rule that deletes old messages. That isn't built yet, so they stay", 1)
 			}
 			if r.id("waiting_period_threshold") > 0 {
-				i.state.leave("waiting period for new members. Here they are full members at once", 1)
+				i.state.leave("waiting period. It isn't built yet, so new people are full members at once", 1)
 			}
 			if r.yes("emails_restricted_to_domains") {
 				i.state.leave("list of domains that new people's addresses had to have", 1)

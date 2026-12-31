@@ -53,6 +53,7 @@ that you have everything.
    chooses "Forgot your password?" or your sign-in service.
 
 If the import stops, run the same command again. It goes on after the last step that is done, and stores the files again if it stopped among them.
+If the folder was damaged, unpack it once more and begin again with an empty database.
 Whisperwell doesn't start on half of an import. To begin again from nothing, use a new, empty
 database.
 
@@ -68,8 +69,10 @@ database.
   when it was written.
 - Pictures from Gravatar aren't in an export. Those people get a pattern, and can choose a
   picture.
-- **An export with only the data of people who agreed** needs one of the owners among them. It has
+- **An export with only the data of people who agreed** needs one of the owners among them, and a
+  public one needs an owner whose address administrators may see. It has
   every message that they could read, also from people who didn't agree, and the messages of
   public channels. The accounts of those who didn't agree are off.
-- **A waiting period for new members** isn't built here yet. People who were still waiting get what
-  full members may do.
+- **A waiting period for new members** isn't built here yet, so people who come later are full
+  members at once. If someone was still waiting, what was for full members is for a group named
+  "full members at the import" now. Change that when you like.

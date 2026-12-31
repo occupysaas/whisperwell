@@ -496,7 +496,16 @@ func (i *Import) details(ctx context.Context, tx pgx.Tx) error {
 		if *r.problem != nil {
 			return nil
 		}
-		_, err := tx.Exec(ctx, "INSERT INTO message_files (message_id, file_id) SELECT m, f.id FROM files f, unnest($2::bigint[]) AS m WHERE f.path = $1", path, in)
+		// Whoever reads the message can open the file, so the message has to name it. The third
+		// part of the address is random, and no other file has it.
+		var there bool
+		var tied int
+		err := tx.QueryRow(ctx, `WITH tied AS (INSERT INTO message_files (message_id, file_id) SELECT m.message_id, f.id FROM files f, messages m
+				WHERE f.path = $1 AND m.message_id = ANY($2) AND position(split_part($1, '/', 3) IN m.content) > 0 RETURNING 1)
+			SELECT EXISTS (SELECT FROM files WHERE path = $1), (SELECT count(*) FROM tied)`, path, in).Scan(&there, &tied)
+		if there {
+			i.state.leave("messages that don't name the file which the export has for them", len(in)-tied)
+		}
 		return private(err)
 	}})
 }
