@@ -3261,6 +3261,27 @@ func (e SetTypingStatusForMessageEditFormdataBodyOp) Valid() bool {
 	}
 }
 
+// Defines values for UpdateRealmFormdataBodyMessageEditHistoryVisibilityPolicy.
+const (
+	UpdateRealmFormdataBodyMessageEditHistoryVisibilityPolicyAll   UpdateRealmFormdataBodyMessageEditHistoryVisibilityPolicy = "all"
+	UpdateRealmFormdataBodyMessageEditHistoryVisibilityPolicyMoves UpdateRealmFormdataBodyMessageEditHistoryVisibilityPolicy = "moves"
+	UpdateRealmFormdataBodyMessageEditHistoryVisibilityPolicyNone  UpdateRealmFormdataBodyMessageEditHistoryVisibilityPolicy = "none"
+)
+
+// Valid indicates whether the value is a known member of the UpdateRealmFormdataBodyMessageEditHistoryVisibilityPolicy enum.
+func (e UpdateRealmFormdataBodyMessageEditHistoryVisibilityPolicy) Valid() bool {
+	switch e {
+	case UpdateRealmFormdataBodyMessageEditHistoryVisibilityPolicyAll:
+		return true
+	case UpdateRealmFormdataBodyMessageEditHistoryVisibilityPolicyMoves:
+		return true
+	case UpdateRealmFormdataBodyMessageEditHistoryVisibilityPolicyNone:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for UpdateRealmUserSettingsDefaultsFormdataBodyAutomaticallyFollowTopicsPolicy.
 const (
 	UpdateRealmUserSettingsDefaultsFormdataBodyAutomaticallyFollowTopicsPolicyN1 UpdateRealmUserSettingsDefaultsFormdataBodyAutomaticallyFollowTopicsPolicy = 1
@@ -9248,6 +9269,9 @@ type UpdateProfileDataResponse struct {
 	Result                       any                           `json:"result"`
 }
 
+// UpdateRealmResponse defines model for UpdateRealmResponse.
+type UpdateRealmResponse = map[string]any
+
 // UpdateRealmUserSettingsDefaultsResponse defines model for UpdateRealmUserSettingsDefaultsResponse.
 type UpdateRealmUserSettingsDefaultsResponse struct {
 	IgnoredParametersUnsupported *IgnoredParametersUnsupported `json:"ignored_parameters_unsupported,omitempty"`
@@ -10143,6 +10167,19 @@ type SetTypingStatusForMessageEditFormdataBody struct {
 
 // SetTypingStatusForMessageEditFormdataBodyOp defines model for SetTypingStatusForMessageEditFormdataBody.Op.
 type SetTypingStatusForMessageEditFormdataBodyOp string
+
+// UpdateRealmFormdataBody defines body for UpdateRealm for application/x-www-form-urlencoded ContentType.
+type UpdateRealmFormdataBody struct {
+	AllowMessageEditing                *bool                                                      `form:"allow_message_editing,omitempty" json:"allow_message_editing,omitempty"`
+	CanDeleteAnyMessageGroup           *map[string]any                                            `form:"can_delete_any_message_group,omitempty" json:"can_delete_any_message_group,omitempty"`
+	CanDeleteOwnMessageGroup           *map[string]any                                            `form:"can_delete_own_message_group,omitempty" json:"can_delete_own_message_group,omitempty"`
+	MessageContentDeleteLimitSeconds   *int                                                       `form:"message_content_delete_limit_seconds" json:"message_content_delete_limit_seconds"`
+	MessageContentEditLimitSeconds     *int                                                       `form:"message_content_edit_limit_seconds" json:"message_content_edit_limit_seconds"`
+	MessageEditHistoryVisibilityPolicy *UpdateRealmFormdataBodyMessageEditHistoryVisibilityPolicy `form:"message_edit_history_visibility_policy,omitempty" json:"message_edit_history_visibility_policy,omitempty"`
+}
+
+// UpdateRealmFormdataBodyMessageEditHistoryVisibilityPolicy defines model for UpdateRealmFormdataBody.MessageEditHistoryVisibilityPolicy.
+type UpdateRealmFormdataBodyMessageEditHistoryVisibilityPolicy string
 
 // UploadCustomEmojiMultipartBody defines body for UploadCustomEmoji for multipart/form-data ContentType.
 type UploadCustomEmojiMultipartBody struct {
@@ -11775,6 +11812,9 @@ type AddReactionFormdataRequestBody AddReactionFormdataBody
 
 // SetTypingStatusForMessageEditFormdataRequestBody defines body for SetTypingStatusForMessageEdit for application/x-www-form-urlencoded ContentType.
 type SetTypingStatusForMessageEditFormdataRequestBody SetTypingStatusForMessageEditFormdataBody
+
+// UpdateRealmFormdataRequestBody defines body for UpdateRealm for application/x-www-form-urlencoded ContentType.
+type UpdateRealmFormdataRequestBody UpdateRealmFormdataBody
 
 // UploadCustomEmojiMultipartRequestBody defines body for UploadCustomEmoji for multipart/form-data ContentType.
 type UploadCustomEmojiMultipartRequestBody UploadCustomEmojiMultipartBody

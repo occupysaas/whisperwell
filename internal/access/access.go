@@ -49,6 +49,8 @@ var Rules = []Rule{
 	{Permission: AddToChannels},
 	{Permission: AddCustomEmoji},
 	{Permission: MentionMany, Everyone: true},
+	{Permission: "can_delete_any_message_group", Everyone: true},
+	{Permission: "can_delete_own_message_group", Everyone: true},
 	{Permission: SetTopicsPolicy, Everyone: true},
 	{Permission: SetDeletePolicy},
 	{Permission: StartConversations, Everyone: true},

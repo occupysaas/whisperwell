@@ -107,7 +107,7 @@ func (s *Service) register(c *zulipapi.Call) (any, error) {
 	if in.Public && guest(c.User.Role) {
 		return nil, zulipapi.Fail("User not authorized for this query")
 	}
-	o := options{IndividualEmoji: in.Capabilities["individual_emoji_changes"], Public: in.Public, Markdown: in.Markdown, Gravatar: in.Gravatar == nil || *in.Gravatar, EmptyTopic: in.Capabilities["empty_topic_name"], Archived: in.Capabilities["archived_channels"], Deactivated: in.Capabilities["include_deactivated_groups"], Client: c.Client()}
+	o := options{BulkDeletion: in.Capabilities["bulk_message_deletion"], IndividualEmoji: in.Capabilities["individual_emoji_changes"], Public: in.Public, Markdown: in.Markdown, Gravatar: in.Gravatar == nil || *in.Gravatar, EmptyTopic: in.Capabilities["empty_topic_name"], Archived: in.Capabilities["archived_channels"], Deactivated: in.Capabilities["include_deactivated_groups"], Client: c.Client()}
 	if in.Types != nil {
 		o.Types = append([]string{}, *in.Types...)
 	}
@@ -438,7 +438,7 @@ func (q *queue) message(e *event) (sent, error) {
 // with the rights of now, so it can be nothing.
 func (s *Service) answer(c *zulipapi.Call, q *queue, all []*event) (list []any, err error) {
 	ctx := c.Request.Context()
-	if !slices.ContainsFunc(all, func(e *event) bool { return e.change != nil && e.change.personal() }) {
+	if !slices.ContainsFunc(all, func(e *event) bool { return e.message != nil || e.change != nil && e.change.personal() }) {
 		return s.render(ctx, nil, q, all)
 	}
 	err = s.view(ctx, func(tx pgx.Tx) error {
@@ -446,8 +446,64 @@ func (s *Service) answer(c *zulipapi.Call, q *queue, all []*event) (list []any, 
 		if err != nil {
 			return err
 		}
-		list, err = s.render(ctx, tx, now, all)
+		current, err := s.refresh(ctx, tx, now, all)
+		if err != nil {
+			return err
+		}
+		list, err = s.render(ctx, tx, now, current)
 		return err
 	})
 	return list, err
+}
+
+// A send may still be in memory after an edit or deletion. Only replace our
+// copy of the event, since other queues can be reading it too.
+func (s *Service) refresh(ctx context.Context, tx pgx.Tx, q *queue, all []*event) ([]*event, error) {
+	var ids []int64
+	for _, e := range all {
+		if e.message != nil {
+			ids = append(ids, e.message.id)
+		}
+	}
+	if len(ids) == 0 {
+		return all, nil
+	}
+	var stale []int64
+	err := tx.QueryRow(ctx, `SELECT ARRAY(SELECT id FROM unnest($1::bigint[]) id
+	LEFT JOIN messages m ON m.message_id = id WHERE m.message_id IS NULL OR m.last_edit_timestamp IS NOT NULL)`, ids).Scan(&stale)
+	if err != nil || len(stale) == 0 {
+		return all, err
+	}
+	fresh, err := s.Messages(ctx, tx, stale)
+	if err != nil {
+		return nil, err
+	}
+	changed := map[int64]*Message{}
+	for _, id := range stale {
+		changed[id] = nil
+	}
+	for _, m := range fresh {
+		changed[m.id] = m
+	}
+	current := make([]*event, 0, len(all))
+	for _, e := range all {
+		if e.message == nil {
+			current = append(current, e)
+			continue
+		}
+		m, ok := changed[e.message.id]
+		if !ok {
+			current = append(current, e)
+			continue
+		}
+		if m == nil {
+			continue
+		}
+		one := *e
+		one.message = m
+		if q.wants(&one, 0) == yes {
+			current = append(current, &one)
+		}
+	}
+	return current, nil
 }
