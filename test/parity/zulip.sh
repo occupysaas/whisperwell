@@ -69,7 +69,7 @@ start() {
 		--env SETTING_EXTERNAL_HOST=parity.test --env SETTING_ZULIP_ADMINISTRATOR=admin@parity.test \
 		--env CERTIFICATES=self-signed --env AUTO_BACKUP_ENABLED=False \
 		--env CONFIG_application_server__queue_workers_multiprocess=false \
-		--env SETTING_RATE_LIMITING=False --env SETTING_SEND_LOGIN_EMAILS=False \
+		--env SETTING_RATE_LIMITING=False --env SETTING_RATE_LIMITING_AUTHENTICATE=False --env SETTING_SEND_LOGIN_EMAILS=False \
 		--env "SECRETS_postgres_password=$password" --env "SECRETS_memcached_password=$password" \
 		--env "SECRETS_rabbitmq_password=$password" --env "SECRETS_redis_password=$password" "$zulip"
 	for try in {1..150}; do
