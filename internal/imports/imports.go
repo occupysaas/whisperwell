@@ -29,6 +29,7 @@ type Import struct {
 	Out      io.Writer
 
 	x     *export
+	lock  uint32 // the process in PostgreSQL that holds the lock
 	step  int
 	state state
 	base
@@ -41,6 +42,8 @@ type state struct {
 	Groups map[int64]int64 `json:"groups"`
 	// Saved is how many rows there have to be in the end, by kind.
 	Saved map[string]int64 `json:"saved"`
+	// Owner is the person who got the password.
+	Owner int64 `json:"owner"`
 	// Left is what doesn't come along, and how often.
 	Left map[string]int64 `json:"left"`
 }
@@ -75,6 +78,20 @@ func (i *Import) Run(ctx context.Context) error {
 	mark, err := x.fingerprint()
 	if err != nil {
 		return err
+	}
+	// One import at a time, until this ends.
+	conn, err := i.DB.Acquire(ctx)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = conn.Conn().Close(context.WithoutCancel(ctx)); conn.Release() }()
+	i.lock = conn.Conn().PgConn().PID()
+	var first bool
+	if err := conn.QueryRow(ctx, "SELECT pg_try_advisory_lock(hashtext('import'))").Scan(&first); err != nil {
+		return err
+	}
+	if !first {
+		return errors.New("another import is running")
 	}
 	if err := i.begin(ctx, mark); err != nil {
 		return err
@@ -194,7 +211,7 @@ func (i *Import) begin(ctx context.Context, mark string) error {
 
 // ownConnections are those of our pool, which don't count as somebody else's.
 func (i *Import) ownConnections(ctx context.Context) []int32 {
-	pids := []int32{}
+	pids := []int32{int32(i.lock)}
 	for _, c := range i.DB.AcquireAllIdle(ctx) {
 		pids = append(pids, int32(c.Conn().PgConn().PID()))
 		c.Release()

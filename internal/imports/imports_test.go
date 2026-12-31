@@ -342,10 +342,7 @@ func readable(t *testing.T, db *pgxpool.Pool, person int64) (ids string) {
 func TestNotesAboutOldMessages(t *testing.T) {
 	t.Parallel()
 	const ines = 15
-	before, after := storetest.New(t), storetest.New(t)
-	if err := newImport(before, folder).Run(t.Context()); err != nil {
-		t.Fatal(err)
-	}
+	db := storetest.New(t)
 	from := changed(t, "messages-000001.json", func(all map[string]any) {
 		one := map[string]any{}
 		for name, value := range rowsOf(all, "zerver_usermessage")[0] {
@@ -355,10 +352,10 @@ func TestNotesAboutOldMessages(t *testing.T) {
 		all["zerver_usermessage"] = append(all["zerver_usermessage"].([]any), one)
 	})
 	uncounted(t, from, "messages-000001", "zerver_usermessage")
-	if err := newImport(after, from).Run(t.Context()); err != nil {
+	if err := newImport(db, from).Run(t.Context()); err != nil {
 		t.Fatal(err)
 	}
-	if got, want := readable(t, after, ines), "42 "+readable(t, before, ines); got != want {
+	if got, want := readable(t, db, ines), "42 44 57"; got != want {
 		t.Errorf("Ines can read %s, not %s", got, want)
 	}
 }
@@ -420,9 +417,17 @@ func TestServerDuringTheImport(t *testing.T) {
 	}
 	one := newImport(db, folder)
 	during := false
-	one.Password = func(string) (string, error) { during = unfinished(); return "", io.EOF }
+	var other error
+	one.Password = func(string) (string, error) {
+		other = newImport(db, folder).Run(t.Context())
+		during = unfinished()
+		return "", io.EOF
+	}
 	if err := one.Run(t.Context()); err == nil || !during || unfinished() {
 		t.Errorf("Run = %v, unfinished was %t during it and is %t", err, during, unfinished())
+	}
+	if other == nil || !strings.Contains(other.Error(), "another import is running") {
+		t.Errorf("a second import at the same time: %v", other)
 	}
 	if err := newImport(db, folder).Run(t.Context()); err != nil {
 		t.Errorf("the next try: %v", err)
@@ -430,7 +435,7 @@ func TestServerDuringTheImport(t *testing.T) {
 }
 
 // After a stop among the files, the folder can be another copy, if the first was damaged.
-func TestFileAgain(t *testing.T) {
+func TestFilesAgain(t *testing.T) {
 	t.Parallel()
 	db := storetest.New(t)
 	one := newImport(db, folder)
@@ -438,17 +443,69 @@ func TestFileAgain(t *testing.T) {
 	if err := one.Run(t.Context()); err != nil {
 		t.Fatal(err)
 	}
-	for _, text := range []string{"damaged", "good"} {
-		if err := one.Files.Imported(t.Context(), 14, "a.txt", "3/97/mT6HXeEZTyhOCQpwyYlb3eM3/a.txt", "text/plain", time.Now(), strings.NewReader(text)); err != nil {
+	for _, path := range []string{"3/d3/MeXExwYRmhN7y_kwG4RnMrbA/notes.txt", "3/d3/MeXExwYRmhN7y_kwG4RnMrbB/gone.txt"} {
+		if err := one.Files.Imported(t.Context(), 14, "a.txt", path, "text/plain", time.Now(), strings.NewReader("damaged")); err != nil {
 			t.Fatal(err)
 		}
 	}
-	var text string
-	var used, size int64
-	if err := db.QueryRow(t.Context(), "SELECT string_agg(convert_from(data, 'UTF8'), ','), (SELECT used FROM file_space), (SELECT sum(files.size) FROM files) FROM file_pieces").Scan(&text, &used, &size); err != nil {
+	if err := newImport(db, folder).Run(t.Context()); err != nil {
 		t.Fatal(err)
 	}
-	if text != "good" || used != size {
-		t.Errorf("stored is %q, %d bytes used, %d of files", text, used, size)
+	var damaged int
+	var wrong int64
+	if err := db.QueryRow(t.Context(), "SELECT (SELECT count(*) FROM file_pieces WHERE data = 'damaged'), (SELECT used FROM file_space) - (SELECT sum(size) FROM files)").Scan(&damaged, &wrong); err != nil {
+		t.Fatal(err)
+	}
+	if damaged != 0 || wrong != 0 {
+		t.Errorf("%d damaged files, and %d bytes counted wrongly", damaged, wrong)
+	}
+}
+
+// Whoever still waits to become a full member in Zulip can't open what is for full members.
+func TestWaitingMembers(t *testing.T) {
+	t.Parallel()
+	const noam, board = 17, 9
+	for name, since := range map[string]float64{"waiting": float64(time.Now().Unix() - 3600), "full": 1e9} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			db := storetest.New(t)
+			err := newImport(db, changed(t, "realm.json", func(all map[string]any) {
+				rowsOf(all, "zerver_realm")[0]["waiting_period_threshold"] = 3650
+				for _, one := range rowsOf(all, "zerver_userprofile") {
+					if is(one["id"], "17") {
+						one["date_joined"] = since
+					}
+				}
+				for _, one := range rowsOf(all, "zerver_stream") {
+					if is(one["id"], "9") {
+						one["can_subscribe_group"] = 21 // full members
+					}
+				}
+			})).Run(t.Context())
+			if err != nil {
+				t.Fatal(err)
+			}
+			var opens bool
+			if err := db.QueryRow(t.Context(), "SELECT coalesce((SELECT can_open FROM channels_for($1) WHERE channel_id = $2), false)", noam, board).Scan(&opens); err != nil {
+				t.Fatal(err)
+			}
+			if opens != (name == "full") {
+				t.Errorf("Noam can open it: %t", opens)
+			}
+		})
+	}
+}
+
+// A file is only for those who read a message that names it.
+func TestFilesOfOtherMessages(t *testing.T) {
+	t.Parallel()
+	db := storetest.New(t)
+	from := changed(t, "attachment.json", func(all map[string]any) { rowsOf(all, "zerver_attachment")[0]["messages"] = []int{38, 41} })
+	if err := newImport(db, from).Run(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	var tied string
+	if err := db.QueryRow(t.Context(), "SELECT string_agg(message_id::text, ' ' ORDER BY message_id) FROM message_files").Scan(&tied); err != nil || tied != "38 39" {
+		t.Errorf("files are tied to %s: %v", tied, err)
 	}
 }

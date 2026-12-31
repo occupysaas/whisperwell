@@ -11,14 +11,10 @@ import (
 // ValidPath says whether a file can have this address, after /user_uploads/.
 func ValidPath(path string) bool { return path == normalizePath(path) && validPath(path) }
 
-// Imported stores a file under the address that it had on another server. What an attempt
-// that stopped has stored there goes away first, as it could be from a damaged copy.
+// Imported stores a file under the address that it had on another server.
 func (s *Service) Imported(ctx context.Context, owner int64, name, path, declared string, created time.Time, src io.Reader) error {
 	if !ValidPath(path) {
 		return errors.New("a file can't have this address")
-	}
-	if _, err := s.DB.Exec(ctx, "DELETE FROM files WHERE path = $1", path); err != nil {
-		return err
 	}
 	var id int64
 	err := s.DB.QueryRow(ctx, "INSERT INTO files (uploaded_by, name, path) VALUES ($1, $2, $3) RETURNING id",
