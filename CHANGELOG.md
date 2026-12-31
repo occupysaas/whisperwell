@@ -24,10 +24,14 @@ Not released yet. What is new since the preview:
 - Say what you're doing: a short text, an emoji or both, with **Set a status** in the menu of
   your account.
 - Choose a name to see someone's profile, and a green dot shows who is online.
+- Hide someone's messages from their profile. They aren't told, and you can show a message or
+  all of them again.
 - Administrators can set up fields for people's profiles, such as a phone number or a team, in
   Administration > Profile fields.
 - Bots for programs, with their own keys, through Zulip's API. Pages for them in the web app
   are still to come. Administration > Permissions says who can create them.
+- An invitation link for several people also works with a sign-in service, without passwords
+  or email.
 - Formulas: write LaTeX between `$$` and `$$`, or below a line with ```` ```math ````.
 - Words to watch for: be notified when someone writes one of them.
 

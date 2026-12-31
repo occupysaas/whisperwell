@@ -30,6 +30,7 @@ interface RawUnread {
 }
 interface State {
   realm_presence_disabled: boolean
+  muted_users?: { id: number }[]
   realm_default_external_accounts?: Record<string, Site>
   server_presence_offline_threshold_seconds?: number
   server_presence_ping_interval_seconds: number
@@ -64,7 +65,7 @@ export interface Listener {
 /** The messages that an event says are gone. */
 export const deletedIn = (event: LiveEvent) => (event.message_ids as number[] | undefined) ?? [event.message_id as number]
 
-const kinds = ['realm', 'realm_user_groups', 'user_group', 'message', 'update_message_flags', 'subscription', 'stream', 'realm_user', 'user_topic', 'recent_private_conversations', 'user_settings', 'reaction', 'submessage', 'realm_emoji', 'update_message', 'delete_message', 'default_streams', 'alert_words', 'user_status', 'custom_profile_fields']
+const kinds = ['realm', 'realm_user_groups', 'user_group', 'message', 'update_message_flags', 'subscription', 'stream', 'realm_user', 'user_topic', 'recent_private_conversations', 'user_settings', 'reaction', 'submessage', 'realm_emoji', 'update_message', 'delete_message', 'default_streams', 'alert_words', 'user_status', 'custom_profile_fields', 'muted_users']
 
 /** What the server says as it happens, for the whole app. */
 export const useLiveStore = defineStore('live', () => {
@@ -97,6 +98,17 @@ export const useLiveStore = defineStore('live', () => {
     else for (const [id, at] of heard) if (id !== me.value && active.value.has(id)) seen.value.set(id, at)
     online.value = new Set([...seen.value].filter(([, at]) => now - at < away).map(([id]) => id))
   }
+  /** People whose messages this person doesn't want to see. */
+  const muted = ref(new Set<number>())
+  /** Hidden messages that this person wanted to see all the same. */
+  const revealed = ref(new Set<number>())
+  const isHidden = (m: { id: number; sender_id: number }) => muted.value.has(m.sender_id) && !revealed.value.has(m.id)
+  function hearMuted(list: { id: number }[]) {
+    muted.value = new Set(list.map((p) => p.id))
+    revealed.value = new Set()
+  }
+  /** The event says when it's done. Events are in order, and answers may not be. */
+  const mute = (id: number, on: boolean) => zulip(on ? 'post' : 'delete', '/users/me/muted_users/{muted_user_id}', { path: { muted_user_id: id } })
   /** Sites where people have an account, for their profiles. */
   const sites = shallowRef<Record<string, Site>>({})
   /** All bots, and the server's own among them. */
@@ -179,6 +191,7 @@ export const useLiveStore = defineStore('live', () => {
     serverBots.value = new Set(state.cross_realm_bots.map((p) => p.user_id))
     bots.value = new Set([...state.cross_realm_bots, ...state.realm_non_active_users, ...state.realm_users].filter((p) => p.is_bot).map((p) => p.user_id))
     sites.value = state.realm_default_external_accounts ?? {}
+    hearMuted(state.muted_users ?? [])
     away = state.server_presence_offline_threshold_seconds ?? away
     ownBots.value = new Set(state.realm_users.filter((p) => p.bot_owner_id === me.value).map((p) => p.user_id))
     topicPolicies.value = new Map(state.user_topics.map((s) => [topicKey(s.stream_id, s.topic_name), s.visibility_policy]))
@@ -382,6 +395,8 @@ export const useLiveStore = defineStore('live', () => {
         seen.value.delete(person.user_id)
         online.value.delete(person.user_id)
       }
+    } else if (event.type === 'muted_users') {
+      hearMuted(event.muted_users as { id: number }[])
     } else if (event.type === 'user_topic') {
       const s = event as unknown as RawTopic
       setPolicy(s.stream_id, s.topic_name, s.visibility_policy)
@@ -431,6 +446,7 @@ export const useLiveStore = defineStore('live', () => {
     serverBots.value = new Set()
     seen.value = new Map()
     online.value = new Set()
+    hearMuted([])
     ownBots.value = new Set()
     groups.value = []
     ownEmoji.value = {}
@@ -497,5 +513,5 @@ export const useLiveStore = defineStore('live', () => {
     onScopeDispose(() => listeners.delete(listener))
   }
 
-  return { groups, ownEmoji, alertWords, changeAlertWords, settings, saveSetting: own.save, saveRealm: shared.save, limits, sendingFrom: () => ({ queue, newest }), channelOf, deliver, role, realm, ready, connected, channels, people, pictures, statuses, seen, online, sites, bots, serverBots, active, ownBots, me, unread, unreadMissing, conversations, topics, complete, policyOf, setPolicy, isMuted, loadTopics, listen }
+  return { groups, ownEmoji, alertWords, changeAlertWords, settings, saveSetting: own.save, saveRealm: shared.save, limits, sendingFrom: () => ({ queue, newest }), channelOf, deliver, role, realm, ready, connected, channels, people, pictures, statuses, seen, online, muted, mute, revealed, isHidden, sites, bots, serverBots, active, ownBots, me, unread, unreadMissing, conversations, topics, complete, policyOf, setPolicy, isMuted, loadTopics, listen }
 })

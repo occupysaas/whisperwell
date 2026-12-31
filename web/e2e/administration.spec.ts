@@ -293,6 +293,30 @@ test('a shared link asks for an address first', async ({ page }) => {
   await checkPage(page)
 })
 
+test('a shared link offers the sign-in providers, also without passwords', async ({ page }) => {
+  let passwords = true
+  await page.route('**/whisperwell/1/join/look', (route) => route.fulfill({ json: { email: '', name: '', inviter: 'Mei Tanaka', passwords, several: true } }))
+  await page.route('**/whisperwell/1/oidc', (route) => route.fulfill({ json: { passwords, providers: [{ id: 'main', name: 'Example Login' }] } }))
+  await page.route('**/whisperwell/1/join/provider', (route) => route.fulfill({ json: { url: '/sign-in?chosen' } }))
+  await open(page, '/join#TOKEN')
+  await expect(page.getByText('Sign in to accept the invitation.', { exact: true })).toBeVisible()
+  await expect(page.getByLabel('Email address')).toBeVisible()
+  await checkPage(page)
+  passwords = false
+  await page.reload()
+  await expect(page.getByRole('button', { name: 'Sign in with Example Login' })).toBeVisible()
+  await expect(page.getByLabel('Email address')).toHaveCount(0)
+  const asked = page.waitForRequest('**/whisperwell/1/join/provider')
+  await page.getByRole('button', { name: 'Sign in with Example Login' }).click()
+  expect((await asked).postDataJSON()).toEqual({ token: 'TOKEN', provider: 'main' })
+  await expect(page).not.toHaveURL(/join/) // it leaves for the provider
+
+  // It doesn't say that nobody can sign in when the providers are only unknown.
+  await page.route('**/whisperwell/1/oidc', (route) => route.fulfill({ status: 503, json: { message: 'x' } }))
+  await open(page, '/join#TOKEN')
+  await expect(page.getByRole('main').getByRole('button', { name: 'Try again' })).toBeVisible()
+})
+
 test('someone who is signed in sees why a provider refused another account', async ({ page }) => {
   await open(page, '/sign-in?error=oidc-other-address')
   await expect(page.getByText('The invitation is for another email address.')).toBeVisible()

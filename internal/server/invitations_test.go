@@ -553,3 +553,50 @@ func TestAdministratorsNeedTheLink(t *testing.T) {
 	ada.copyLink(id)
 	finishOIDC(t, c, at, refused+"use-link")
 }
+
+// A provider shows which address is someone's, so a link for several people works
+// without passwords and without email.
+func TestLinkForSeveralThroughProvider(t *testing.T) {
+	t.Parallel()
+	s := newSite(t)
+	main, partners := twoProviders(t, s)
+	ada := s.signIn("ada@example.com")
+	group := s.newGroup(ada, "Crew")
+	s.exec("UPDATE sign_in_settings SET passwords = false")
+	link := ada.zulip(200, "POST", invites+"/multiuse", "invite_as=600&group_ids=["+group+"]").at("invite_link").(string)
+	token := joinToken.FindStringSubmatch(link)[1]
+	c := s.anonymous()
+	about := c.want(200, "POST", lookPath, holding(token))
+	equal(t, "address", about.at("email"), "")
+	equal(t, "passwords", about.at("passwords"), false)
+	c.want(409, "POST", joinPath+"/address", `{"token":"`+token+`","email":"kim@example.com"}`)
+	c.want(403, "POST", joinPath, joining(token, "Kim"))
+
+	joined := func(sub, email string) string {
+		t.Helper()
+		c := s.anonymous()
+		at := main.join(t, c, token, fmt.Sprintf(`{"sub":%q,"email":%q,"name":"Kim Novak"}`, sub, email))
+		equal(t, "home", redirect(t, c, at).Header.Get("Location"), "/")
+		return number(c.want(200, "GET", "/whisperwell/1/me", "").at("userId"))
+	}
+	for _, who := range []string{"kim", "rosa"} {
+		id := joined(who, strings.ToUpper(who[:1])+who[1:]+"@Example.com") // providers keep capitals
+		equal(t, "role", s.one("SELECT role::text FROM users WHERE user_id = $1", id), "600")
+		equal(t, "groups", s.groupsOf(id), "Crew")
+		equal(t, "address", s.one("SELECT email::text FROM users WHERE user_id = $1", id), who+"@example.com")
+	}
+	// Someone with an account signs in to it, and gets nothing from the link.
+	mei := joined("mei", "mei@example.com")
+	equal(t, "Mei", mei, s.mei)
+	equal(t, "Mei's groups", s.groupsOf(mei), "")
+
+	// An address counts only if the provider checked it, and may speak for it.
+	finishOIDC(t, c, main.join(t, c, token, `{"sub":"x","email":"x@example.com","email_verified":false}`), refused+"unverified")
+	finishOIDC(t, c, partners.join(t, c, token, `{"sub":"x","email":"x@example.com"}`), noAccount)
+	// Nobody gets in with a link that ended while they were away.
+	at := main.join(t, c, token, `{"sub":"x","email":"x@example.com"}`)
+	id := s.one("SELECT invitation_id::text FROM invitations WHERE several")
+	ada.zulip(200, "DELETE", invites+"/multiuse/"+id, "")
+	finishOIDC(t, c, at, refused+"use-link")
+	equal(t, "nobody", s.count("SELECT count(*) FROM users WHERE email = 'x@example.com'"), 0)
+}
