@@ -25,7 +25,7 @@ test('someone finds a message and goes to it', async ({ page }) => {
   await checkPage(page)
 
   // What is chosen counts at once, and stays in the address.
-  await page.getByLabel('With').selectOption({ label: 'Links' })
+  await page.getByLabel('With', { exact: true }).selectOption({ label: 'Links' })
   await expect(found).toHaveCount(1)
   await page.getByLabel('Where').selectOption({ label: `Garden ${id}` })
   await expect(page).toHaveURL(new RegExp(`in=c${channel}`))

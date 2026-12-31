@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useShortcutStore } from '../app/shortcuts'
 import { useLiveStore } from '../live/live'
 import CheckBox from '../ui/CheckBox.vue'
 import FormField from '../ui/FormField.vue'
@@ -10,6 +11,7 @@ import SelectInput from '../ui/SelectInput.vue'
 // Each change is saved at once.
 const { t } = useI18n()
 const live = useLiveStore()
+const keys = useShortcutStore()
 const failed = ref('')
 /** Zulip's numbers, from everyone to nobody. */
 const readers = computed(() => [['1', 'groups.everyone'], ['2', 'groups.allMembers'], ['5', 'groups.moderators'], ['3', 'groups.administrators'], ['4', 'groups.nobody']]
@@ -34,6 +36,7 @@ async function save(name: string, value: boolean | number) {
     <div v-for="s in switches" :key="s.name">
       <CheckBox :model-value="live.settings[s.name] === true && !s.disabled" :label="s.label" :hint="s.hint" :disabled="s.disabled" @update:model-value="save(s.name, $event)" />
     </div>
+    <CheckBox v-model="keys.on" :label="t('keys.on')" :hint="t('keys.onHint')" />
     <FormField :label="t('preferences.email')">
       <SelectInput :model-value="String(live.settings.email_address_visibility)" :options="readers" @update:model-value="save('email_address_visibility', Number($event))" />
     </FormField>

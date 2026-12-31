@@ -164,6 +164,11 @@ export const useLiveStore = defineStore('live', () => {
 
   const topicKey = (channel: number, topic: string) => `${channel} ${topic.toLowerCase()}`
   const policyOf = (channel: number, topic: string): Policy => topicPolicies.value.get(topicKey(channel, topic)) ?? policies.usual
+  /** From an event, or from the answer to a change of one's own, which can come first. */
+  function setPolicy(channel: number, topic: string, policy: Policy) {
+    if (policy) topicPolicies.value.set(topicKey(channel, topic), policy)
+    else topicPolicies.value.delete(topicKey(channel, topic))
+  }
   /** Whether a topic is quiet, by itself or because its channel is. */
   function isMuted(channel: number, topic: string) {
     const policy = policyOf(channel, topic)
@@ -328,8 +333,7 @@ export const useLiveStore = defineStore('live', () => {
       else if (person.is_active === false) active.value.delete(person.user_id)
     } else if (event.type === 'user_topic') {
       const s = event as unknown as RawTopic
-      if (s.visibility_policy) topicPolicies.value.set(topicKey(s.stream_id, s.topic_name), s.visibility_policy)
-      else topicPolicies.value.delete(topicKey(s.stream_id, s.topic_name))
+      setPolicy(s.stream_id, s.topic_name, s.visibility_policy)
     } else if (event.type === 'message') arrive({ ...(event.message as Message), flags: event.flags as string[] })
     else if (event.type === 'update_message_flags') flag(event)
     else if (event.type === 'update_message') move(event)
@@ -436,5 +440,5 @@ export const useLiveStore = defineStore('live', () => {
     onScopeDispose(() => listeners.delete(listener))
   }
 
-  return { groups, ownEmoji, alertWords, changeAlertWords, settings, saveSetting: own.save, saveRealm: shared.save, limits, sendingFrom: () => ({ queue, newest }), channelOf, deliver, role, realm, ready, connected, channels, people, active, ownBots, me, unread, unreadMissing, conversations, topics, complete, policyOf, isMuted, loadTopics, listen }
+  return { groups, ownEmoji, alertWords, changeAlertWords, settings, saveSetting: own.save, saveRealm: shared.save, limits, sendingFrom: () => ({ queue, newest }), channelOf, deliver, role, realm, ready, connected, channels, people, active, ownBots, me, unread, unreadMissing, conversations, topics, complete, policyOf, setPolicy, isMuted, loadTopics, listen }
 })
