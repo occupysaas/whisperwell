@@ -7,6 +7,7 @@ import { useDates } from '../app/dates'
 import { deletedIn, useLiveStore } from '../live/live'
 import { addressOf, viewOf } from '../messages/addresses'
 import type { Message } from '../messages/message'
+import HiddenMessage from '../messages/HiddenMessage.vue'
 import MessageContent from '../messages/MessageContent.vue'
 import { byName } from '../navigation/inbox'
 import { useNames } from '../navigation/names'
@@ -116,6 +117,12 @@ watch(() => route.fullPath, start, { flush: 'post' })
 const viewIn = (m: Found) => viewOf(m, live.me)
 const addressIn = (m: Found) => addressOf(viewIn(m), { near: m.id, name: live.channels.get(m.stream_id ?? 0)?.name })
 const when = (m: Found) => new Date(m.timestamp * 1000).toISOString()
+
+async function show(id: number) {
+  live.revealed.add(id)
+  await nextTick()
+  document.getElementById(`found-${id}`)?.focus() // the button is gone
+}
 </script>
 
 <template>
@@ -141,7 +148,8 @@ const when = (m: Found) => new Date(m.timestamp * 1000).toISOString()
             <bdi v-else class="wrap-anywhere">{{ peopleName((viewIn(m) as { people: number[] }).people) }}</bdi>
           </RouterLink>
           <p class="text-sm text-muted"><bdi>{{ live.people.get(m.sender_id) || m.sender_full_name }}</bdi> · <time :datetime="when(m)">{{ formatTime(when(m)) }}</time></p>
-          <MessageContent :me="live.me" :html="m.match_content ?? m.content" class="mt-1" />
+          <HiddenMessage v-if="live.isHidden(m)" class="mt-1" @show="show(m.id)" />
+          <MessageContent v-else :me="live.me" :html="m.match_content ?? m.content" class="mt-1" />
         </article>
       </li>
     </ol>
