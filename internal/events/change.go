@@ -56,7 +56,7 @@ func (c *Change) personal() bool {
 		return c.Op == "add" || c.Property == "delivery_email" || c.Property == "new_email" || c.Property == "timezone" || c.Property == "custom_profile_field"
 	case "update_message_flags":
 		return c.Op == "remove" && c.Property == "read" // with details about the messages
-	case "delete_message", "update_message", "reaction", "submessage", "realm_emoji", "muted_topics", "user_topic", "presence", "user_status":
+	case "delete_message", "update_message", "reaction", "submessage", "realm_emoji", "muted_topics", "user_topic", "presence", "user_status", "realm_bot":
 		return true
 	case "user_group":
 		return c.Op == "update" && c.Note != "" // the group is turned off, or was

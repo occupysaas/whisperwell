@@ -1,0 +1,130 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "name": "Tools",
+        "subscribers": "[]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Tools",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/bots as Mei",
+      "values": {
+        "bot_type": "2",
+        "default_sending_stream": "Tools",
+        "full_name": "Hook",
+        "short_name": "hook"
+      },
+      "status": 200,
+      "body": {
+        "api_key": "secret",
+        "avatar_url": "/user_avatars/(secret).png",
+        "default_all_public_streams": false,
+        "default_events_register_stream": null,
+        "default_sending_stream": "Tools",
+        "msg": "",
+        "result": "success",
+        "user_id": "person Hook"
+      }
+    },
+    {
+      "request": "GET /api/v1/bots as Mei",
+      "status": 200,
+      "body": {
+        "bots": [
+          {
+            "api_key": "secret",
+            "avatar_url": "/user_avatars/(secret).png",
+            "default_all_public_streams": false,
+            "default_events_register_stream": null,
+            "default_sending_stream": "Tools",
+            "full_name": "Hook",
+            "username": "hook-bot@site-name"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Hook",
+      "values": {
+        "content": "one",
+        "to": "Tools",
+        "topic": "x",
+        "type": "stream"
+      },
+      "status": 200,
+      "body": {
+        "id": "message one",
+        "message_link": "[#Tools > x @ 💬](site/#narrow/channel/(Tools)-Tools/topic/x/near/(one))",
+        "message_url": "site/#narrow/channel/(Tools)-Tools/topic/x/near/(one)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Hook",
+      "values": {
+        "content": "two",
+        "topic": "x",
+        "type": "stream"
+      },
+      "status": 200,
+      "body": {
+        "id": "message two",
+        "message_link": "[#Tools > x @ 💬](site/#narrow/channel/(Tools)-Tools/topic/x/near/(two))",
+        "message_url": "site/#narrow/channel/(Tools)-Tools/topic/x/near/(two)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/me as Hook",
+      "status": 401,
+      "headers": {
+        "WWW-Authenticate": "Basic realm=\"zulip\""
+      },
+      "body": {
+        "code": "UNAUTHORIZED",
+        "msg": "This API is not available to incoming webhook bots.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Hook",
+      "values": {
+        "anchor": "newest",
+        "num_after": "0",
+        "num_before": "1"
+      },
+      "status": 401,
+      "headers": {
+        "WWW-Authenticate": "Basic realm=\"zulip\""
+      },
+      "body": {
+        "code": "UNAUTHORIZED",
+        "msg": "This API is not available to incoming webhook bots.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/bots as Hook",
+      "status": 401,
+      "headers": {
+        "WWW-Authenticate": "Basic realm=\"zulip\""
+      },
+      "body": {
+        "code": "UNAUTHORIZED",
+        "msg": "This API is not available to incoming webhook bots.",
+        "result": "error"
+      }
+    }
+  ]
+}

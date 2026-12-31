@@ -1,0 +1,746 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "name": "Tools",
+        "subscribers": "[]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Tools",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "invite_only": "true",
+        "name": "Quiet",
+        "subscribers": "[{{Ada}}]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Quiet",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Ada",
+      "values": {
+        "event_types": "[\"realm_bot\",\"message\"]",
+        "fetch_event_types": "[]"
+      },
+      "status": 200,
+      "body": {
+        "idle_queue_timeout_secs": 600,
+        "last_event_id": "a place",
+        "msg": "",
+        "queue_id": "secret",
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Mei",
+      "values": {
+        "event_types": "[\"realm_bot\",\"message\"]",
+        "fetch_event_types": "[]"
+      },
+      "status": 200,
+      "body": {
+        "idle_queue_timeout_secs": 600,
+        "last_event_id": "a place",
+        "msg": "",
+        "queue_id": "secret",
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "POST /api/v1/bots as Mei",
+      "values": {
+        "full_name": " Build ",
+        "short_name": " build "
+      },
+      "status": 200,
+      "body": {
+        "api_key": "secret",
+        "avatar_url": "/user_avatars/(secret).png",
+        "default_all_public_streams": false,
+        "default_events_register_stream": null,
+        "default_sending_stream": null,
+        "msg": "",
+        "result": "success",
+        "user_id": "person Build"
+      }
+    },
+    {
+      "request": "POST /api/v1/bots as Ada",
+      "values": {
+        "bot_type": "2",
+        "default_all_public_streams": "true",
+        "default_events_register_stream": "Quiet",
+        "default_sending_stream": "tools",
+        "full_name": "Deploy",
+        "short_name": "deploy"
+      },
+      "status": 200,
+      "body": {
+        "api_key": "secret",
+        "avatar_url": "/user_avatars/(secret).png",
+        "default_all_public_streams": true,
+        "default_events_register_stream": "Quiet",
+        "default_sending_stream": "Tools",
+        "msg": "",
+        "result": "success",
+        "user_id": "person Deploy"
+      }
+    },
+    {
+      "request": "GET /api/v1/bots as Mei",
+      "status": 200,
+      "body": {
+        "bots": [
+          {
+            "api_key": "secret",
+            "avatar_url": "/user_avatars/(secret).png",
+            "default_all_public_streams": false,
+            "default_events_register_stream": null,
+            "default_sending_stream": null,
+            "full_name": "Build",
+            "username": "build-bot@site-name"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/bots as Noam",
+      "status": 200,
+      "body": {
+        "bots": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/{Build} as Noam",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "user": {
+          "avatar_url": "/user_avatars/(secret).png",
+          "avatar_version": 1,
+          "bot_owner_id": "person Mei",
+          "bot_type": 1,
+          "date_joined": "time in minutes",
+          "delivery_email": "build-bot@site-name",
+          "email": "build-bot@site-name",
+          "full_name": "Build",
+          "is_active": true,
+          "is_admin": false,
+          "is_bot": true,
+          "is_guest": false,
+          "is_imported_stub": false,
+          "is_owner": false,
+          "role": 400,
+          "timezone": "",
+          "user_id": "person Build"
+        }
+      }
+    },
+    {
+      "request": "POST /api/v1/bots as Mei",
+      "values": {
+        "short_name": "x"
+      },
+      "status": 400,
+      "body": {
+        "code": "REQUEST_VARIABLE_MISSING",
+        "msg": "Missing 'full_name' argument",
+        "result": "error",
+        "var_name": "full_name"
+      }
+    },
+    {
+      "request": "POST /api/v1/bots as Mei",
+      "values": {
+        "full_name": "X"
+      },
+      "status": 400,
+      "body": {
+        "code": "REQUEST_VARIABLE_MISSING",
+        "msg": "Missing 'short_name' argument",
+        "result": "error",
+        "var_name": "short_name"
+      }
+    },
+    {
+      "request": "POST /api/v1/bots as Mei",
+      "values": {
+        "full_name": "X",
+        "short_name": " "
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Bad name or username",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/bots as Mei",
+      "values": {
+        "full_name": "X",
+        "short_name": "a b"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Bad name or username",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/bots as Mei",
+      "values": {
+        "full_name": " ",
+        "short_name": "x"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Name must not be empty!",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/bots as Mei",
+      "values": {
+        "full_name": "*",
+        "short_name": "x"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid characters in name!",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/bots as Mei",
+      "values": {
+        "full_name": "X",
+        "short_name": "build"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Email is already in use.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/bots as Mei",
+      "values": {
+        "full_name": "Build",
+        "short_name": "x"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Name is already in use.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/bots as Mei",
+      "values": {
+        "full_name": "Mei Tanaka",
+        "short_name": "x"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Name is already in use.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/bots as Mei",
+      "values": {
+        "bot_type": "7",
+        "full_name": "X",
+        "short_name": "x"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid bot type",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/bots as Mei",
+      "values": {
+        "bot_type": "a",
+        "full_name": "X",
+        "short_name": "x"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "bot_type is not valid JSON",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/bots as Mei",
+      "values": {
+        "default_sending_stream": "Quiet",
+        "full_name": "X",
+        "short_name": "x"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid channel name 'Quiet'",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/bots as Mei",
+      "values": {
+        "default_sending_stream": "None",
+        "full_name": "X",
+        "short_name": "x"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid channel name 'None'",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/bots as Gus",
+      "values": {
+        "full_name": "X",
+        "short_name": "x"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Not allowed for guest users",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/bots/{Build} as Mei",
+      "values": {
+        "full_name": "Builder"
+      },
+      "status": 200,
+      "body": {
+        "avatar_url": "/user_avatars/(secret).png",
+        "bot_owner": "user(Mei)@site-name",
+        "config_data": null,
+        "default_all_public_streams": false,
+        "default_events_register_stream": null,
+        "default_sending_stream": null,
+        "full_name": "Builder",
+        "msg": "",
+        "result": "success",
+        "service_interface": 1,
+        "service_payload_url": null
+      }
+    },
+    {
+      "request": "PATCH /api/v1/bots/{Build} as Mei",
+      "values": {
+        "full_name": "Builder",
+        "short_name": "builder"
+      },
+      "status": 200,
+      "body": {
+        "avatar_url": "/user_avatars/(secret).png",
+        "bot_owner": "user(Mei)@site-name",
+        "config_data": null,
+        "default_all_public_streams": false,
+        "default_events_register_stream": null,
+        "default_sending_stream": null,
+        "full_name": "Builder",
+        "msg": "",
+        "result": "success",
+        "service_interface": 1,
+        "service_payload_url": null
+      }
+    },
+    {
+      "request": "PATCH /api/v1/bots/{Build} as Mei",
+      "values": {
+        "default_sending_stream": "Tools"
+      },
+      "status": 200,
+      "body": {
+        "avatar_url": "/user_avatars/(secret).png",
+        "bot_owner": "user(Mei)@site-name",
+        "config_data": null,
+        "default_all_public_streams": false,
+        "default_events_register_stream": null,
+        "default_sending_stream": "Tools",
+        "full_name": "Builder",
+        "msg": "",
+        "result": "success",
+        "service_interface": 1,
+        "service_payload_url": null
+      }
+    },
+    {
+      "request": "PATCH /api/v1/bots/{Build} as Mei",
+      "values": {
+        "default_all_public_streams": "true",
+        "default_events_register_stream": "Tools",
+        "default_sending_stream": ""
+      },
+      "status": 200,
+      "body": {
+        "avatar_url": "/user_avatars/(secret).png",
+        "bot_owner": "user(Mei)@site-name",
+        "config_data": null,
+        "default_all_public_streams": true,
+        "default_events_register_stream": "Tools",
+        "default_sending_stream": null,
+        "full_name": "Builder",
+        "msg": "",
+        "result": "success",
+        "service_interface": 1,
+        "service_payload_url": null
+      }
+    },
+    {
+      "request": "PATCH /api/v1/bots/{Build} as Ada",
+      "values": {
+        "role": "300"
+      },
+      "status": 200,
+      "body": {
+        "avatar_url": "/user_avatars/(secret).png",
+        "bot_owner": "user(Mei)@site-name",
+        "config_data": null,
+        "default_all_public_streams": true,
+        "default_events_register_stream": "Tools",
+        "default_sending_stream": null,
+        "full_name": "Builder",
+        "msg": "",
+        "result": "success",
+        "service_interface": 1,
+        "service_payload_url": null
+      }
+    },
+    {
+      "request": "PATCH /api/v1/bots/{Build} as Mei",
+      "values": {
+        "full_name": " "
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Name must not be empty!",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/bots/{Build} as Mei",
+      "values": {
+        "full_name": "Deploy"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Name is already in use.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/bots/{Build} as Mei",
+      "values": {
+        "short_name": "deploy"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Email address already in use",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/bots/{Build} as Mei",
+      "values": {
+        "short_name": " "
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Bad name or username",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/bots/{Build} as Mei",
+      "values": {
+        "role": "200"
+      },
+      "status": 400,
+      "body": {
+        "code": "UNAUTHORIZED_PRINCIPAL",
+        "msg": "Must be an organization administrator",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/bots/{Build} as Mei",
+      "values": {
+        "role": "100"
+      },
+      "status": 400,
+      "body": {
+        "code": "UNAUTHORIZED_PRINCIPAL",
+        "msg": "Must be an organization owner",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/bots/{Build} as Mei",
+      "values": {
+        "role": "5"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid role: Value error, Not in the list of possible values",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/bots/{Build} as Mei",
+      "values": {
+        "bot_owner_id": "999999999"
+      },
+      "status": 400,
+      "body": {
+        "code": "UNAUTHORIZED_PRINCIPAL",
+        "msg": "Must be an organization administrator",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/bots/{Build} as Mei",
+      "values": {
+        "default_sending_stream": "Quiet"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid channel name 'Quiet'",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/bots/{Build} as Mei",
+      "status": 200,
+      "body": {
+        "avatar_url": "/user_avatars/(secret).png",
+        "bot_owner": "user(Mei)@site-name",
+        "config_data": null,
+        "default_all_public_streams": true,
+        "default_events_register_stream": "Tools",
+        "default_sending_stream": null,
+        "full_name": "Builder",
+        "msg": "",
+        "result": "success",
+        "service_interface": 1,
+        "service_payload_url": null
+      }
+    },
+    {
+      "request": "PATCH /api/v1/bots/{Build} as Noam",
+      "values": {
+        "full_name": "Mine"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Insufficient permission",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/bots/{Mei} as Ada",
+      "values": {
+        "full_name": "Mine"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "No such bot",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/bots/{Build} as Gus",
+      "values": {
+        "full_name": "Mine"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Not allowed for guest users",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Ada",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "bot": {
+              "default_all_public_streams": false,
+              "default_events_register_stream": null,
+              "default_sending_stream": null,
+              "services": [],
+              "user_id": "person Build"
+            },
+            "id": "a place",
+            "op": "add",
+            "type": "realm_bot"
+          },
+          {
+            "bot": {
+              "default_all_public_streams": true,
+              "default_events_register_stream": "Quiet",
+              "default_sending_stream": "Tools",
+              "services": [],
+              "user_id": "person Deploy"
+            },
+            "id": "a place",
+            "op": "add",
+            "type": "realm_bot"
+          },
+          {
+            "bot": {
+              "default_sending_stream": "Tools",
+              "user_id": "person Build"
+            },
+            "id": "a place",
+            "op": "update",
+            "type": "realm_bot"
+          },
+          {
+            "bot": {
+              "default_sending_stream": null,
+              "user_id": "person Build"
+            },
+            "id": "a place",
+            "op": "update",
+            "type": "realm_bot"
+          },
+          {
+            "bot": {
+              "default_events_register_stream": "Tools",
+              "user_id": "person Build"
+            },
+            "id": "a place",
+            "op": "update",
+            "type": "realm_bot"
+          },
+          {
+            "bot": {
+              "default_all_public_streams": true,
+              "user_id": "person Build"
+            },
+            "id": "a place",
+            "op": "update",
+            "type": "realm_bot"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "bot": {
+              "default_all_public_streams": false,
+              "default_events_register_stream": null,
+              "default_sending_stream": null,
+              "services": [],
+              "user_id": "person Build"
+            },
+            "id": "a place",
+            "op": "add",
+            "type": "realm_bot"
+          },
+          {
+            "bot": {
+              "default_sending_stream": "Tools",
+              "user_id": "person Build"
+            },
+            "id": "a place",
+            "op": "update",
+            "type": "realm_bot"
+          },
+          {
+            "bot": {
+              "default_sending_stream": null,
+              "user_id": "person Build"
+            },
+            "id": "a place",
+            "op": "update",
+            "type": "realm_bot"
+          },
+          {
+            "bot": {
+              "default_events_register_stream": "Tools",
+              "user_id": "person Build"
+            },
+            "id": "a place",
+            "op": "update",
+            "type": "realm_bot"
+          },
+          {
+            "bot": {
+              "default_all_public_streams": true,
+              "user_id": "person Build"
+            },
+            "id": "a place",
+            "op": "update",
+            "type": "realm_bot"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    }
+  ]
+}

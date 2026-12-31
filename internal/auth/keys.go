@@ -121,9 +121,21 @@ func saveProgram(ctx context.Context, tx pgx.Tx, id int64, name, key string, log
 	return err
 }
 
+// NewBotKey ends the key that a bot has, and returns its new one. Unlike the keys of
+// people's programs it doesn't end by itself. The caller has checked that it's allowed.
+func NewBotKey(ctx context.Context, tx pgx.Tx, bot int64) (string, error) {
+	if _, err := tx.Exec(ctx, "DELETE FROM api_tokens WHERE user_id = $1", bot); err != nil {
+		return "", err
+	}
+	key := newKey(true) // programs written for Zulip expect 32 letters and digits
+	_, err := tx.Exec(ctx, "INSERT INTO api_tokens (user_id, name, token_hash) VALUES ($1, 'bot', $2)", bot, hashSecret(key))
+	return key, err
+}
+
 // ReplaceKey deletes the old hash so that live requests wake up. Keep the
-// id so that a person deleting the key from an open page still ends it.
-func (s *Service) ReplaceKey(ctx context.Context, u User) (string, error) {
+// id so that a person deleting the key from an open page still ends it. replaced is part
+// of the same change.
+func (s *Service) ReplaceKey(ctx context.Context, u User, replaced func(pgx.Tx) error) (string, error) {
 	var key string
 	err := s.Begin(ctx, func(tx pgx.Tx) error {
 		// A change to provider groups must see either the old row or its replacement.
@@ -148,11 +160,14 @@ func (s *Service) ReplaceKey(ctx context.Context, u User) (string, error) {
 		if err != nil {
 			return err
 		}
-		key = newKey(program)
+		key = newKey(program || u.BotType != 0)
 		_, err = tx.Exec(ctx, `INSERT INTO api_tokens (id, user_id, name, program, token_hash, created_at,
 			provider_signed_in_at, group_limited, issuer, subject, sid, started_at)
 			OVERRIDING SYSTEM VALUE VALUES ($1, $2, $3, $4, $5, clock_timestamp(), $6, $7, $8, $9, $10, $11)`,
 			id, u.ID, name, program, hashSecret(key), signedIn, limited, issuer, subject, sid, started)
+		if err == nil {
+			err = replaced(tx)
+		}
 		return err
 	})
 	return key, err

@@ -77,6 +77,14 @@ type Service struct {
 	waiting, sending chan struct{}
 }
 
+// Kinds of bots, with Zulip's numbers. An incoming webhook can only send messages.
+const (
+	GeneralBot = 1
+	WebhookBot = 2
+)
+
+var errWebhook = httpapi.Fail(http.StatusForbidden, "A bot for incoming webhooks can only send messages.")
+
 var errSignIn = httpapi.Fail(http.StatusUnauthorized, "Sign in, or send an email address and API token that work.")
 
 // Require passes the signed-in user to h, and answers 401 if there is none.
@@ -99,6 +107,14 @@ func (s *Service) Require(h func(http.ResponseWriter, *http.Request, User) error
 // user finds who sent r. A request with an Authorization header never falls
 // back to the session, so a client with a bad token finds out.
 func (s *Service) user(r *http.Request) (User, bool, error) {
+	u, ok, err := s.anyUser(r)
+	if ok && u.BotType == WebhookBot {
+		return User{}, false, errWebhook
+	}
+	return u, ok, err
+}
+
+func (s *Service) anyUser(r *http.Request) (User, bool, error) {
 	if r.Header.Get("Authorization") != "" {
 		scheme, value, _ := strings.Cut(r.Header.Get("Authorization"), " ")
 		if strings.EqualFold(scheme, "Bearer") {

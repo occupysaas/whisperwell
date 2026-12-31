@@ -47,6 +47,7 @@ var (
 	adminOnly = httpapi.Fail(http.StatusForbidden, "Only server administrators can manage accounts.")
 	// ErrOwnerOnly means that only an owner may do that.
 	ErrOwnerOnly       = httpapi.Fail(http.StatusForbidden, "Only an owner can do this.")
+	errBotRole         = httpapi.Fail(http.StatusBadRequest, "A bot can't have a higher role than its owner.")
 	errMorePermissions = httpapi.Fail(http.StatusConflict, "The server gave this account a permission that yours doesn't have.")
 	// ErrLastOwner means that a change would leave no owner who can sign in.
 	ErrLastOwner = httpapi.Fail(http.StatusConflict, "Keep at least one active owner who can sign in.")
@@ -148,6 +149,15 @@ func (o *openID) ownerLeft(ctx context.Context, tx pgx.Tx) error {
 func (s *Service) SetRole(ctx context.Context, tx pgx.Tx, person User, role Role) error {
 	if person.Role == role {
 		return nil
+	}
+	if person.BotOwner != 0 {
+		var most Role
+		if err := tx.QueryRow(ctx, "SELECT role FROM users WHERE user_id = $1", person.BotOwner).Scan(&most); err != nil {
+			return err
+		}
+		if role < most { // lower numbers are higher roles
+			return errBotRole
+		}
 	}
 	if _, err := tx.Exec(ctx, "UPDATE users SET role = $2, kept_role = NULL WHERE user_id = $1", person.ID, role); err != nil {
 		return err

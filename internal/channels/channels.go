@@ -207,7 +207,8 @@ func (s *Service) list(c *zulipapi.Call) (any, error) {
 		return nil, err
 	}
 	if in.Owner && c.User.BotType != 0 {
-		c.Ignore("include_owner_subscribed") // B1
+		// The bot's earlier owner may still have its key.
+		c.Ignore("include_owner_subscribed")
 	}
 	all, err := listed(c.Request.Context(), s.DB, c.User, in)
 	return map[string]any{"streams": all}, err

@@ -15,6 +15,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/occupysaas/whisperwell/internal/auth"
+	"github.com/occupysaas/whisperwell/internal/bots"
 	"github.com/occupysaas/whisperwell/internal/channels"
 	"github.com/occupysaas/whisperwell/internal/events"
 	"github.com/occupysaas/whisperwell/internal/files"
@@ -158,6 +159,9 @@ func registerZulip(a *zulipapi.API, everyone *people.Service, places *channels.S
 	places.Live(live)
 	posts.Messages(a)
 	posts.Live(live)
+	robots := &bots.Service{People: everyone, Files: stored}
+	robots.Handlers(a)
+	robots.Live(live)
 	stored.Handlers(a)
 	stored.Live(live)
 	organization(a, everyone, live, stored)

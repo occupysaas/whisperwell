@@ -1,0 +1,497 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/register as Ada",
+      "values": {
+        "event_types": "[\"realm_bot\",\"realm_user\",\"message\"]",
+        "fetch_event_types": "[]"
+      },
+      "status": 200,
+      "body": {
+        "idle_queue_timeout_secs": 600,
+        "last_event_id": "a place",
+        "msg": "",
+        "queue_id": "secret",
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Mei",
+      "values": {
+        "event_types": "[\"realm_bot\",\"message\"]",
+        "fetch_event_types": "[]"
+      },
+      "status": 200,
+      "body": {
+        "idle_queue_timeout_secs": 600,
+        "last_event_id": "a place",
+        "msg": "",
+        "queue_id": "secret",
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Noam",
+      "values": {
+        "event_types": "[\"realm_bot\",\"message\"]",
+        "fetch_event_types": "[]"
+      },
+      "status": 200,
+      "body": {
+        "idle_queue_timeout_secs": 600,
+        "last_event_id": "a place",
+        "msg": "",
+        "queue_id": "secret",
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "POST /api/v1/bots as Mei",
+      "values": {
+        "full_name": "Build",
+        "short_name": "build"
+      },
+      "status": 200,
+      "body": {
+        "api_key": "secret",
+        "avatar_url": "/user_avatars/(secret).png",
+        "default_all_public_streams": false,
+        "default_events_register_stream": null,
+        "default_sending_stream": null,
+        "msg": "",
+        "result": "success",
+        "user_id": "person Build"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Ada",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "op": "add",
+            "person": {
+              "avatar_url": "/user_avatars/(secret).png",
+              "avatar_version": 1,
+              "bot_owner_id": "person Mei",
+              "bot_type": 1,
+              "date_joined": "time in minutes",
+              "delivery_email": "build-bot@site-name",
+              "email": "build-bot@site-name",
+              "full_name": "Build",
+              "is_active": true,
+              "is_admin": false,
+              "is_bot": true,
+              "is_guest": false,
+              "is_imported_stub": false,
+              "is_owner": false,
+              "role": 400,
+              "timezone": "",
+              "user_id": "person Build"
+            },
+            "type": "realm_user"
+          },
+          {
+            "bot": {
+              "default_all_public_streams": false,
+              "default_events_register_stream": null,
+              "default_sending_stream": null,
+              "services": [],
+              "user_id": "person Build"
+            },
+            "id": "a place",
+            "op": "add",
+            "type": "realm_bot"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/bots/{Build} as Ada",
+      "values": {
+        "bot_owner_id": "999999999"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Failed to change owner, no such user",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/bots/{Build} as Ada",
+      "values": {
+        "bot_owner_id": "{{Dora}}"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Failed to change owner, user is deactivated",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/bots/{Build} as Ada",
+      "values": {
+        "bot_owner_id": "{{Build}}"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Failed to change owner, bots can't own other bots",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/bots/{Build} as Mei",
+      "values": {
+        "bot_owner_id": "{{Noam}}"
+      },
+      "status": 400,
+      "body": {
+        "code": "UNAUTHORIZED_PRINCIPAL",
+        "msg": "Must be an organization administrator",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/bots/{Build} as Ada",
+      "values": {
+        "bot_owner_id": "{{Noam}}"
+      },
+      "status": 200,
+      "body": {
+        "avatar_url": "/user_avatars/(secret).png",
+        "bot_owner": "user(Noam)@site-name",
+        "config_data": null,
+        "default_all_public_streams": false,
+        "default_events_register_stream": null,
+        "default_sending_stream": null,
+        "full_name": "Build",
+        "msg": "",
+        "result": "success",
+        "service_interface": 1,
+        "service_payload_url": null
+      }
+    },
+    {
+      "request": "GET /api/v1/bots/{Build}/api_key as Noam",
+      "status": 200,
+      "body": {
+        "api_key": "secret",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/bots/{Build}/api_key as Mei",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Insufficient permission",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/bots/{Build}/api_key/regenerate as Noam",
+      "status": 200,
+      "body": {
+        "api_key": "secret",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/bots/{Build}/api_key/regenerate as Mei",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Insufficient permission",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/bots/{Build}/api_key/regenerate as Gus",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Not allowed for guest users",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Ada",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "op": "update",
+            "person": {
+              "bot_owner_id": "person Noam",
+              "user_id": "person Build"
+            },
+            "type": "realm_user"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/bots/{Build} as Mei",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Insufficient permission",
+        "result": "error"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/bots/{Mei} as Ada",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "No such bot",
+        "result": "error"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/bots/{Build} as Noam",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/bots as Noam",
+      "status": 200,
+      "body": {
+        "bots": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/bots as Mei",
+      "values": {
+        "full_name": "Build",
+        "short_name": "other"
+      },
+      "status": 200,
+      "body": {
+        "api_key": "secret",
+        "avatar_url": "/user_avatars/(secret).png",
+        "default_all_public_streams": false,
+        "default_events_register_stream": null,
+        "default_sending_stream": null,
+        "msg": "",
+        "result": "success",
+        "user_id": "person Other"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Ada",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "op": "update",
+            "person": {
+              "is_active": false,
+              "user_id": "person Build"
+            },
+            "type": "realm_user"
+          },
+          {
+            "id": "a place",
+            "op": "add",
+            "person": {
+              "avatar_url": "/user_avatars/(secret).png",
+              "avatar_version": 1,
+              "bot_owner_id": "person Mei",
+              "bot_type": 1,
+              "date_joined": "time in minutes",
+              "delivery_email": "other-bot@site-name",
+              "email": "other-bot@site-name",
+              "full_name": "Build",
+              "is_active": true,
+              "is_admin": false,
+              "is_bot": true,
+              "is_guest": false,
+              "is_imported_stub": false,
+              "is_owner": false,
+              "role": 400,
+              "timezone": "",
+              "user_id": "person Other"
+            },
+            "type": "realm_user"
+          },
+          {
+            "bot": {
+              "default_all_public_streams": false,
+              "default_events_register_stream": null,
+              "default_sending_stream": null,
+              "services": [],
+              "user_id": "person Other"
+            },
+            "id": "a place",
+            "op": "add",
+            "type": "realm_bot"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/users/{Build}/reactivate as Noam",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "There is already an active bot named \"Build\" in this organization. To reactivate this bot, you must rename or deactivate the other one first.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/bots/{Other} as Mei",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/users/{Build}/reactivate as Noam",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Ada",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "op": "update",
+            "person": {
+              "is_active": false,
+              "user_id": "person Other"
+            },
+            "type": "realm_user"
+          },
+          {
+            "id": "a place",
+            "op": "update",
+            "person": {
+              "is_active": true,
+              "user_id": "person Build"
+            },
+            "type": "realm_user"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "bot": {
+              "default_all_public_streams": false,
+              "default_events_register_stream": null,
+              "default_sending_stream": null,
+              "services": [],
+              "user_id": "person Build"
+            },
+            "id": "a place",
+            "op": "add",
+            "type": "realm_bot"
+          },
+          {
+            "bot": {
+              "user_id": "person Build"
+            },
+            "id": "a place",
+            "op": "delete",
+            "type": "realm_bot"
+          },
+          {
+            "bot": {
+              "default_all_public_streams": false,
+              "default_events_register_stream": null,
+              "default_sending_stream": null,
+              "services": [],
+              "user_id": "person Other"
+            },
+            "id": "a place",
+            "op": "add",
+            "type": "realm_bot"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Noam",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "bot": {
+              "default_all_public_streams": false,
+              "default_events_register_stream": null,
+              "default_sending_stream": null,
+              "services": [],
+              "user_id": "person Build"
+            },
+            "id": "a place",
+            "op": "add",
+            "type": "realm_bot"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    }
+  ]
+}

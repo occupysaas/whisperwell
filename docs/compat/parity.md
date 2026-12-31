@@ -126,6 +126,14 @@ Not asked:
 | Filters for places and people, alone, together and turned around | same | `test_message_fetch.py: NarrowBuilderTest`, `test_message_fetch.py: IncludeHistoryTest.test_ok_to_include_history`, `test_message_fetch.py: GetOldMessagesTest` |
 | Messages from before someone came, while they were there, away and back, in each kind of channel | differs on purpose in 15 places | `test_message_fetch.py: IncludeHistoryTest.test_ok_to_include_history`, `test_message_topics.py: TopicHistoryTest.test_topics_history`, `test_message_fetch.py: GetOldMessagesTest.test_message_fetch_for_inaccessible_message_ids` |
 
+## Bots
+
+| Case | State | From |
+|---|---|---|
+| Making bots, what is refused, changing them, and who hears about it | differs on purpose in 15 places | `test_bots.py: BotTest.test_add_bot`, `test_bots.py: BotTest.test_patch_bot_full_name`, `test_bots.py: BotTest.test_patch_bot_to_stream` |
+| A bot gets another owner and another key, and is turned off and on | differs on purpose in 5 places | `test_bots.py: BotTest.test_patch_bot_owner`, `test_bots.py: BotTest.test_deactivate_bot`, `test_users.py: ActivateTest` |
+| The key of a bot for incoming webhooks only sends messages, also without naming a channel | differs on purpose in 2 places | `test_decorators.py: TestValidateApiKey.test_validate_api_key_if_profile_is_incoming_webhook_and_is_webhook_endpoint`, `test_message_send.py: MessagePOSTTest` |
+
 ## Events
 
 | Case | State | From |
