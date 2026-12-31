@@ -18,6 +18,7 @@ deactivate-custom-emoji
 deactivate-own-user
 deactivate-user
 deactivate-user-group
+delete-avatar
 delete-message
 delete-queue
 fetch-api-key
@@ -94,5 +95,6 @@ update-user-group
 update-user-group-members
 update-user-group-subgroups
 update-user-topic
+upload-avatar
 upload-custom-emoji
 upload-file

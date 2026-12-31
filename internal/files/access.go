@@ -520,6 +520,8 @@ func (s *Service) Handlers(a *zulipapi.API) {
 	a.Handle("deactivate-custom-emoji", s.deactivateEmoji)
 	a.Handle("get-file-temporary-url", s.temporaryURL)
 	a.Handle("get-attachments", s.list)
+	a.Handle("upload-avatar", s.uploadPicture)
+	a.Handle("delete-avatar", s.removePicture)
 	a.Handle("check-thumbnail-status", s.previewStatus)
 	a.Handle("remove-attachment", s.remove)
 }

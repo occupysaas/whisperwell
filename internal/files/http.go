@@ -44,6 +44,7 @@ func (s *Service) Routes(mux *http.ServeMux) {
 	// GET also answers HEAD. A separate HEAD pattern conflicts with a more specific
 	// GET path, because it matches fewer methods and a wider path.
 	mux.HandleFunc("GET /user_avatars/1/emoji/images/{name}", s.emojiPicture)
+	mux.HandleFunc("GET /user_avatars/1/{name}", s.personPictureAt)
 	mux.HandleFunc("GET /user_uploads/download/{path...}", serve(true, false))
 	mux.HandleFunc("GET /user_uploads/temporary/{token}/{name}", s.withToken)
 	mux.HandleFunc("GET /user_uploads/thumbnail/{path...}", serve(false, true))
