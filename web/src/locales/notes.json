@@ -163,6 +163,7 @@
   "notice.answerFailed": "Message from the server’s bot.",
   "notice.answerFiles": "Message from the server’s bot.",
   "notice.joined": "Chat message to the person who invited {actor}. {actor} is a mention of a person.",
+  "notice.profile": "Chat message. A list of the names of profile fields follows below it. {actor} is a mention of a person.",
   "notice.removed": "Chat message to someone that {actor} took out of a chat channel. {actor} is a mention of a person, {channel} a link with the channel’s name.",
   "notice.removedSeveral": "Chat message. A list of channels follows below it. {actor} is a mention of a person.",
   "notice.welcome": "Chat message to someone new. What {actor} wrote follows below it as a quotation. {actor} is a mention of a person.",

@@ -204,6 +204,7 @@
   "notice.answerFailed": "Câu trả lời qua email của bạn chưa được gửi. Hãy mở cuộc trò chuyện và viết ở đó.",
   "notice.answerFiles": "Câu trả lời qua email của bạn đã được gửi, nhưng không kèm tệp. Hãy mở cuộc trò chuyện để thêm tệp.",
   "notice.joined": "{actor} đã chấp nhận lời mời tham gia Whisperwell của bạn.",
+  "notice.profile": "{actor} đã thay đổi các phần sau trong hồ sơ của bạn:",
   "notice.removed": "{actor} đã xóa bạn khỏi {channel}.",
   "notice.removedSeveral": "{actor} đã xóa bạn khỏi các kênh sau:",
   "notice.welcome": "Lời nhắn từ {actor}:",

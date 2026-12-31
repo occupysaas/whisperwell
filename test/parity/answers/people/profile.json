@@ -1,0 +1,946 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/realm/profile_fields as Ada",
+      "values": {
+        "field_type": "1",
+        "name": "phone"
+      },
+      "status": 200,
+      "body": {
+        "id": "field phone",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/realm/profile_fields as Ada",
+      "values": {
+        "field_type": "2",
+        "name": "about"
+      },
+      "status": 200,
+      "body": {
+        "id": "field about",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/realm/profile_fields as Ada",
+      "values": {
+        "editable_by_user": "false",
+        "field_data": "{\"b\": {\"text\": \"Blue & <green>\", \"order\": \"1\"}, \"a\": {\"text\": \"Ambér\", \"order\": \"2\"}}",
+        "field_type": "3",
+        "name": "team"
+      },
+      "status": 200,
+      "body": {
+        "id": "field team",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/realm/profile_fields as Ada",
+      "values": {
+        "field_type": "4",
+        "name": "born"
+      },
+      "status": 200,
+      "body": {
+        "id": "field born",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/realm/profile_fields as Ada",
+      "values": {
+        "field_type": "5",
+        "name": "site"
+      },
+      "status": 200,
+      "body": {
+        "id": "field site",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/realm/profile_fields as Ada",
+      "values": {
+        "field_type": "6",
+        "name": "who"
+      },
+      "status": 200,
+      "body": {
+        "id": "field who",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/realm/profile_fields as Ada",
+      "values": {
+        "field_data": "{\"subtype\": \"custom\", \"url_pattern\": \"https://wiki.example.com/%(username)s\"}",
+        "field_type": "7",
+        "name": "wiki"
+      },
+      "status": 200,
+      "body": {
+        "id": "field wiki",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/realm/profile_fields as Ada",
+      "values": {
+        "field_type": "8",
+        "name": "says"
+      },
+      "status": 200,
+      "body": {
+        "id": "field says",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Ada",
+      "values": {
+        "event_types": "[\"realm_user\",\"custom_profile_fields\",\"message\"]",
+        "fetch_event_types": "[]"
+      },
+      "status": 200,
+      "body": {
+        "idle_queue_timeout_secs": 600,
+        "last_event_id": "a place",
+        "msg": "",
+        "queue_id": "secret",
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/me/profile_data as Mei",
+      "values": {
+        "data": "[{\"id\": {{phone}}, \"value\": \"**12**\"}, {\"id\": {{about}}, \"value\": \"Tea\\n\\n* <b>\"}, {\"id\": {{born}}, \"value\": \"1990-02-28\"}, {\"id\": {{site}}, \"value\": \"https://example.com/me\"}, {\"id\": {{who}}, \"value\": [{{Ada}},{{Noam}}]}, {\"id\": {{wiki}}, \"value\": \"m/ei\"}, {\"id\": {{says}}, \"value\": \"they/them\"}]"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/me/profile_data as Mei",
+      "values": {
+        "data": "[{\"id\": {{phone}}, \"value\": \"**12**\"}]"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/{Mei} as Ada",
+      "values": {
+        "client_gravatar": "false",
+        "include_custom_profile_fields": "true"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "user": {
+          "avatar_url": "/user_avatars/(secret).png",
+          "avatar_version": 1,
+          "date_joined": "time in minutes",
+          "delivery_email": "mei@example.com",
+          "email": "user(Mei)@site-name",
+          "full_name": "Mei Tanaka",
+          "is_active": true,
+          "is_admin": false,
+          "is_bot": false,
+          "is_guest": false,
+          "is_imported_stub": false,
+          "is_owner": false,
+          "profile_data": {
+            "field about": {
+              "rendered_value": "<p>Tea</p>\n<ul>\n<li>&lt;b&gt;</li>\n</ul>",
+              "value": "Tea\n\n* <b>"
+            },
+            "field born": {
+              "value": "1990-02-28"
+            },
+            "field phone": {
+              "rendered_value": "<p><strong>12</strong></p>",
+              "value": "**12**"
+            },
+            "field says": {
+              "value": "they/them"
+            },
+            "field site": {
+              "value": "https://example.com/me"
+            },
+            "field who": {
+              "value": "[(Ada),(Noam)]"
+            },
+            "field wiki": {
+              "value": "m/ei"
+            }
+          },
+          "role": 400,
+          "timezone": "",
+          "user_id": "person Mei"
+        }
+      }
+    },
+    {
+      "request": "GET /api/v1/users/me as Mei",
+      "status": 200,
+      "body": {
+        "profile_data": {
+          "field about": {
+            "rendered_value": "<p>Tea</p>\n<ul>\n<li>&lt;b&gt;</li>\n</ul>",
+            "value": "Tea\n\n* <b>"
+          },
+          "field born": {
+            "value": "1990-02-28"
+          },
+          "field phone": {
+            "rendered_value": "<p><strong>12</strong></p>",
+            "value": "**12**"
+          },
+          "field says": {
+            "value": "they/them"
+          },
+          "field site": {
+            "value": "https://example.com/me"
+          },
+          "field who": {
+            "value": "[(Ada),(Noam)]"
+          },
+          "field wiki": {
+            "value": "m/ei"
+          }
+        }
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/me/profile_data as Mei",
+      "values": {
+        "data": "[{\"id\": {{phone}}, \"value\": \"ééééééééééééééééééééééééééééééééééééééééééééééééééé\"}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "phone is too long (limit: 50 characters)",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/me/profile_data as Mei",
+      "values": {
+        "data": "[{\"id\": {{phone}}, \"value\": \"\"}]"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/me/profile_data as Mei",
+      "values": {
+        "data": "[{\"id\": {{about}}, \"value\": \"ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé\"}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "about is too long (limit: 500 characters)",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/me/profile_data as Mei",
+      "values": {
+        "data": "[{\"id\": {{team}}, \"value\": \"a\"}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "You are not allowed to change this field. Contact an administrator to update it.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/me/profile_data as Mei",
+      "values": {
+        "data": "[{\"id\": {{born}}, \"value\": \"2020-2-3\"}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "born is not a date",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/me/profile_data as Mei",
+      "values": {
+        "data": "[{\"id\": {{born}}, \"value\": \"2021-02-29\"}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "born is not a date",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/me/profile_data as Mei",
+      "values": {
+        "data": "[{\"id\": {{born}}, \"value\": \"\"}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "born is not a date",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/me/profile_data as Mei",
+      "values": {
+        "data": "[{\"id\": {{site}}, \"value\": \"example\"}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "site is not a URL",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/me/profile_data as Mei",
+      "values": {
+        "data": "[{\"id\": {{site}}, \"value\": \"javascript:alert(1)\"}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "site is not a URL",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/me/profile_data as Mei",
+      "values": {
+        "data": "[{\"id\": {{who}}, \"value\": [999999999]}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid user IDs: 999999999",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/me/profile_data as Mei",
+      "values": {
+        "data": "[{\"id\": {{who}}, \"value\": []}]"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/me/profile_data as Mei",
+      "values": {
+        "data": "[{\"id\": {{wiki}}, \"value\": \"ééééééééééééééééééééééééééééééééééééééééééééééééééé\"}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "wiki is too long (limit: 50 characters)",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/me/profile_data as Mei",
+      "values": {
+        "data": "[{\"id\": {{says}}, \"value\": \"ééééééééééééééééééééééééééééééééééééééééééééééééééé\"}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "says is too long (limit: 50 characters)",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/me/profile_data as Mei",
+      "values": {
+        "data": "[{\"id\": 999999999, \"value\": \"x\"}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Field id 999999999 not found.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/me/profile_data as Mei",
+      "values": {
+        "data": "[]"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/{Mei} as Ada",
+      "values": {
+        "profile_data": "[{\"id\": {{team}}, \"value\": \"b\"}, {\"id\": {{phone}}, \"value\": \"13\"}, {\"id\": {{site}}, \"value\": \"\"}]"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/{Mei} as Ada",
+      "values": {
+        "profile_data": "[{\"id\": {{team}}, \"value\": \"c\"}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "'c' is not a valid choice for 'team'.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/users/{Mei} as Noam",
+      "values": {
+        "profile_data": "[{\"id\": {{phone}}, \"value\": \"c\"}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Insufficient permission",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/{Mei} as Ada",
+      "values": {
+        "client_gravatar": "false",
+        "include_custom_profile_fields": "true"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "user": {
+          "avatar_url": "/user_avatars/(secret).png",
+          "avatar_version": 1,
+          "date_joined": "time in minutes",
+          "delivery_email": "mei@example.com",
+          "email": "user(Mei)@site-name",
+          "full_name": "Mei Tanaka",
+          "is_active": true,
+          "is_admin": false,
+          "is_bot": false,
+          "is_guest": false,
+          "is_imported_stub": false,
+          "is_owner": false,
+          "profile_data": {
+            "field about": {
+              "rendered_value": "<p>Tea</p>\n<ul>\n<li>&lt;b&gt;</li>\n</ul>",
+              "value": "Tea\n\n* <b>"
+            },
+            "field born": {
+              "value": "1990-02-28"
+            },
+            "field phone": {
+              "rendered_value": "<p>13</p>",
+              "value": "13"
+            },
+            "field says": {
+              "value": "they/them"
+            },
+            "field team": {
+              "value": "b"
+            },
+            "field who": {
+              "value": "[]"
+            },
+            "field wiki": {
+              "value": "m/ei"
+            }
+          },
+          "role": 400,
+          "timezone": "",
+          "user_id": "person Mei"
+        }
+      }
+    },
+    {
+      "request": "PATCH /api/v1/realm/profile_fields/{team} as Ada",
+      "values": {
+        "field_data": "{\"a\": {\"text\": \"Amber\", \"order\": \"1\"}}"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/users/me/profile_data as Mei",
+      "values": {
+        "data": "[{{born}}, {{site}}]"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/users/me/profile_data as Mei",
+      "values": {
+        "data": "[{{team}}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "You are not allowed to change this field. Contact an administrator to update it.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/users/me/profile_data as Mei",
+      "values": {
+        "data": "[999999999]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Field id 999999999 not found.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/realm/profile_fields/{about} as Ada",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/{Mei} as Ada",
+      "values": {
+        "client_gravatar": "false",
+        "include_custom_profile_fields": "true"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "user": {
+          "avatar_url": "/user_avatars/(secret).png",
+          "avatar_version": 1,
+          "date_joined": "time in minutes",
+          "delivery_email": "mei@example.com",
+          "email": "user(Mei)@site-name",
+          "full_name": "Mei Tanaka",
+          "is_active": true,
+          "is_admin": false,
+          "is_bot": false,
+          "is_guest": false,
+          "is_imported_stub": false,
+          "is_owner": false,
+          "profile_data": {
+            "field phone": {
+              "rendered_value": "<p>13</p>",
+              "value": "13"
+            },
+            "field says": {
+              "value": "they/them"
+            },
+            "field who": {
+              "value": "[]"
+            },
+            "field wiki": {
+              "value": "m/ei"
+            }
+          },
+          "role": 400,
+          "timezone": "",
+          "user_id": "person Mei"
+        }
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Ada",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "op": "update",
+            "person": {
+              "custom_profile_field": {
+                "id": "field phone",
+                "rendered_value": "<p><strong>12</strong></p>",
+                "value": "**12**"
+              },
+              "user_id": "person Mei"
+            },
+            "type": "realm_user"
+          },
+          {
+            "id": "a place",
+            "op": "update",
+            "person": {
+              "custom_profile_field": {
+                "id": "field about",
+                "rendered_value": "<p>Tea</p>\n<ul>\n<li>&lt;b&gt;</li>\n</ul>",
+                "value": "Tea\n\n* <b>"
+              },
+              "user_id": "person Mei"
+            },
+            "type": "realm_user"
+          },
+          {
+            "id": "a place",
+            "op": "update",
+            "person": {
+              "custom_profile_field": {
+                "id": "field born",
+                "value": "1990-02-28"
+              },
+              "user_id": "person Mei"
+            },
+            "type": "realm_user"
+          },
+          {
+            "id": "a place",
+            "op": "update",
+            "person": {
+              "custom_profile_field": {
+                "id": "field site",
+                "value": "https://example.com/me"
+              },
+              "user_id": "person Mei"
+            },
+            "type": "realm_user"
+          },
+          {
+            "id": "a place",
+            "op": "update",
+            "person": {
+              "custom_profile_field": {
+                "id": "field who",
+                "value": "[(Ada),(Noam)]"
+              },
+              "user_id": "person Mei"
+            },
+            "type": "realm_user"
+          },
+          {
+            "id": "a place",
+            "op": "update",
+            "person": {
+              "custom_profile_field": {
+                "id": "field wiki",
+                "value": "m/ei"
+              },
+              "user_id": "person Mei"
+            },
+            "type": "realm_user"
+          },
+          {
+            "id": "a place",
+            "op": "update",
+            "person": {
+              "custom_profile_field": {
+                "id": "field says",
+                "value": "they/them"
+              },
+              "user_id": "person Mei"
+            },
+            "type": "realm_user"
+          },
+          {
+            "id": "a place",
+            "op": "update",
+            "person": {
+              "custom_profile_field": {
+                "id": "field phone",
+                "value": ""
+              },
+              "user_id": "person Mei"
+            },
+            "type": "realm_user"
+          },
+          {
+            "id": "a place",
+            "op": "update",
+            "person": {
+              "custom_profile_field": {
+                "id": "field who",
+                "value": "[]"
+              },
+              "user_id": "person Mei"
+            },
+            "type": "realm_user"
+          },
+          {
+            "id": "a place",
+            "op": "update",
+            "person": {
+              "custom_profile_field": {
+                "id": "field site",
+                "value": null
+              },
+              "user_id": "person Mei"
+            },
+            "type": "realm_user"
+          },
+          {
+            "id": "a place",
+            "op": "update",
+            "person": {
+              "custom_profile_field": {
+                "id": "field team",
+                "value": "b"
+              },
+              "user_id": "person Mei"
+            },
+            "type": "realm_user"
+          },
+          {
+            "id": "a place",
+            "op": "update",
+            "person": {
+              "custom_profile_field": {
+                "id": "field phone",
+                "rendered_value": "<p>13</p>",
+                "value": "13"
+              },
+              "user_id": "person Mei"
+            },
+            "type": "realm_user"
+          },
+          {
+            "id": "a place",
+            "op": "update",
+            "person": {
+              "custom_profile_field": {
+                "id": "field team",
+                "value": null
+              },
+              "user_id": "person Mei"
+            },
+            "type": "realm_user"
+          },
+          {
+            "fields": [
+              {
+                "editable_by_user": true,
+                "field_data": "",
+                "hint": "",
+                "id": "field phone",
+                "name": "phone",
+                "order": "as it was made",
+                "required": false,
+                "type": 1
+              },
+              {
+                "editable_by_user": true,
+                "field_data": "",
+                "hint": "",
+                "id": "field about",
+                "name": "about",
+                "order": "as it was made",
+                "required": false,
+                "type": 2
+              },
+              {
+                "editable_by_user": false,
+                "field_data": "{\"a\":{\"text\":\"Amber\",\"order\":\"1\"}}",
+                "hint": "",
+                "id": "field team",
+                "name": "team",
+                "order": "as it was made",
+                "required": false,
+                "type": 3
+              },
+              {
+                "editable_by_user": true,
+                "field_data": "",
+                "hint": "",
+                "id": "field born",
+                "name": "born",
+                "order": "as it was made",
+                "required": false,
+                "type": 4
+              },
+              {
+                "editable_by_user": true,
+                "field_data": "",
+                "hint": "",
+                "id": "field site",
+                "name": "site",
+                "order": "as it was made",
+                "required": false,
+                "type": 5
+              },
+              {
+                "editable_by_user": true,
+                "field_data": "",
+                "hint": "",
+                "id": "field who",
+                "name": "who",
+                "order": "as it was made",
+                "required": false,
+                "type": 6
+              },
+              {
+                "editable_by_user": true,
+                "field_data": "{\"subtype\":\"custom\",\"url_pattern\":\"https://wiki.example.com/%(username)s\"}",
+                "hint": "",
+                "id": "field wiki",
+                "name": "wiki",
+                "order": "as it was made",
+                "required": false,
+                "type": 7
+              },
+              {
+                "editable_by_user": true,
+                "field_data": "",
+                "hint": "",
+                "id": "field says",
+                "name": "says",
+                "order": "as it was made",
+                "required": false,
+                "type": 8
+              }
+            ],
+            "id": "a place",
+            "type": "custom_profile_fields"
+          },
+          {
+            "id": "a place",
+            "op": "update",
+            "person": {
+              "custom_profile_field": {
+                "id": "field born",
+                "value": null
+              },
+              "user_id": "person Mei"
+            },
+            "type": "realm_user"
+          },
+          {
+            "fields": [
+              {
+                "editable_by_user": true,
+                "field_data": "",
+                "hint": "",
+                "id": "field phone",
+                "name": "phone",
+                "order": "as it was made",
+                "required": false,
+                "type": 1
+              },
+              {
+                "editable_by_user": false,
+                "field_data": "{\"a\":{\"text\":\"Amber\",\"order\":\"1\"}}",
+                "hint": "",
+                "id": "field team",
+                "name": "team",
+                "order": "as it was made",
+                "required": false,
+                "type": 3
+              },
+              {
+                "editable_by_user": true,
+                "field_data": "",
+                "hint": "",
+                "id": "field born",
+                "name": "born",
+                "order": "as it was made",
+                "required": false,
+                "type": 4
+              },
+              {
+                "editable_by_user": true,
+                "field_data": "",
+                "hint": "",
+                "id": "field site",
+                "name": "site",
+                "order": "as it was made",
+                "required": false,
+                "type": 5
+              },
+              {
+                "editable_by_user": true,
+                "field_data": "",
+                "hint": "",
+                "id": "field who",
+                "name": "who",
+                "order": "as it was made",
+                "required": false,
+                "type": 6
+              },
+              {
+                "editable_by_user": true,
+                "field_data": "{\"subtype\":\"custom\",\"url_pattern\":\"https://wiki.example.com/%(username)s\"}",
+                "hint": "",
+                "id": "field wiki",
+                "name": "wiki",
+                "order": "as it was made",
+                "required": false,
+                "type": 7
+              },
+              {
+                "editable_by_user": true,
+                "field_data": "",
+                "hint": "",
+                "id": "field says",
+                "name": "says",
+                "order": "as it was made",
+                "required": false,
+                "type": 8
+              }
+            ],
+            "id": "a place",
+            "type": "custom_profile_fields"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    }
+  ]
+}

@@ -204,6 +204,7 @@
   "notice.answerFailed": "Nem sikerült továbbítani az e-mailben küldött válaszát. Nyissa meg a beszélgetést, és írja meg ott.",
   "notice.answerFiles": "Az e-mailben küldött válaszát továbbítottuk, de a fájlok nélkül. Nyissa meg a beszélgetést, és adja hozzá őket.",
   "notice.joined": "{actor} elfogadta az ön meghívását a Whisperwellbe.",
+  "notice.profile": "{actor} módosította profilja következő részeit:",
   "notice.removed": "{actor} eltávolította önt a következő csatornából: {channel}.",
   "notice.removedSeveral": "{actor} eltávolította önt ezekből a csatornákból:",
   "notice.welcome": "{actor} üzenete:",

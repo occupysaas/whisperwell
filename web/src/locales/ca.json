@@ -204,6 +204,7 @@
   "notice.answerFailed": "La vostra resposta per correu electrònic no s’ha enviat. Obriu la conversa i escriviu-la allà.",
   "notice.answerFiles": "La vostra resposta per correu electrònic s’ha enviat, però sense els fitxers. Obriu la conversa per afegir-los.",
   "notice.joined": "{actor} ha acceptat la vostra invitació a Whisperwell.",
+  "notice.profile": "{actor} ha canviat aquestes parts del vostre perfil:",
   "notice.removed": "{actor} us ha tret de {channel}.",
   "notice.removedSeveral": "{actor} us ha tret d’aquests canals:",
   "notice.welcome": "Una nota de {actor}:",

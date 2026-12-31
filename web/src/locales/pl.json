@@ -204,6 +204,7 @@
   "notice.answerFailed": "Twoja odpowiedź e-mailem nie została wysłana. Otwórz rozmowę i napisz ją tam.",
   "notice.answerFiles": "Twoja odpowiedź e-mailem została wysłana, ale bez plików. Otwórz rozmowę, aby je dodać.",
   "notice.joined": "{actor} przyjmuje Twoje zaproszenie do Whisperwell.",
+  "notice.profile": "{actor} zmienia te części Twojego profilu:",
   "notice.removed": "{actor} usuwa Cię z kanału {channel}.",
   "notice.removedSeveral": "{actor} usuwa Cię z tych kanałów:",
   "notice.welcome": "Wiadomość, którą przesyła {actor}:",

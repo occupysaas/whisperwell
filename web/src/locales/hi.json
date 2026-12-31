@@ -204,6 +204,7 @@
   "notice.answerFailed": "ईमेल से दिया गया आपका जवाब नहीं भेजा गया। बातचीत खोलें और उसे वहाँ लिखें।",
   "notice.answerFiles": "ईमेल से दिया गया आपका जवाब भेजा गया, लेकिन उसकी फ़ाइलों के बिना। उन्हें जोड़ने के लिए बातचीत खोलें।",
   "notice.joined": "{actor} ने Whisperwell के लिए आपका आमंत्रण स्वीकार कर लिया है।",
+  "notice.profile": "{actor} ने आपकी प्रोफ़ाइल के ये हिस्से बदल दिए हैं:",
   "notice.removed": "{actor} ने आपको {channel} से हटा दिया है।",
   "notice.removedSeveral": "{actor} ने आपको इन चैनलों से हटा दिया है:",
   "notice.welcome": "{actor} का संदेश:",

@@ -144,6 +144,13 @@ Not asked:
 
 - Everything but one direct message. M4 adds the rest. This case shows that the tool can save events.
 
+## People
+
+| Case | State | From |
+|---|---|---|
+| Setting up profile fields: every kind, what is refused, their order, and who hears it | same | `test_custom_profile_data.py: CreateCustomProfileFieldTest`, `test_custom_profile_data.py: UpdateCustomProfileFieldTest`, `test_custom_profile_data.py: ReorderCustomProfileFieldTest` |
+| What people say in the fields of their profile, by themselves and through an administrator, and who hears it | same | `test_custom_profile_data.py: UpdateCustomProfileFieldTest`, `test_custom_profile_data.py: DeleteCustomProfileFieldTest`, `test_custom_profile_data.py: ListCustomProfileFieldTest` |
+
 ## Files
 
 | Case | State | From |

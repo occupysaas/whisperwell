@@ -204,6 +204,7 @@
   "notice.answerFailed": "Vaša odpoveď e-mailom nebola odoslaná. Otvorte konverzáciu a napíšte ju tam.",
   "notice.answerFiles": "Vaša odpoveď e-mailom bola odoslaná, ale bez súborov. Otvorte konverzáciu a pridajte ich.",
   "notice.joined": "{actor} prijíma vašu pozvánku do aplikácie Whisperwell.",
+  "notice.profile": "{actor} mení tieto časti vášho profilu:",
   "notice.removed": "{actor} vás odoberá z kanála {channel}.",
   "notice.removedSeveral": "{actor} vás odoberá z týchto kanálov:",
   "notice.welcome": "Odkaz, ktorý píše {actor}:",

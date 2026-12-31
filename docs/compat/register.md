@@ -25,8 +25,8 @@ A field comes if the program asks for its type in `fetch_event_types`, or for no
 | `can_subscribe_other_users` | - | Left out: Zulip doesn't send it either |
 | `channel_folders` | `channel_folders` | The value |
 | `cross_realm_bots` | `realm_user` | The value |
-| `custom_profile_field_types` | `custom_profile_fields` | None: `{}` |
-| `custom_profile_fields` | `custom_profile_fields` | None: `[]` |
+| `custom_profile_field_types` | `custom_profile_fields` | The value |
+| `custom_profile_fields` | `custom_profile_fields` | The value |
 | `delivery_email` | `realm_user` | The value |
 | `demo_organization_scheduled_deletion_date` | `realm` | Left out: only for Zulip Cloud |
 | `development_environment` | `realm` | None: `false` |
@@ -109,7 +109,7 @@ A field comes if the program asks for its type in `fetch_event_types`, or for no
 | `realm_date_created` | `realm` | The value |
 | `realm_default_avatar_source` | `realm` | Missing until U3 |
 | `realm_default_code_block_language` | `realm` | Missing until M3 |
-| `realm_default_external_accounts` | `realm` | Missing until U3 |
+| `realm_default_external_accounts` | `realm` | The value |
 | `realm_default_language` | `realm` | Missing until W4 |
 | `realm_default_stream_groups` | `default_stream_groups` | None: `[]` |
 | `realm_default_streams` | `default_streams` | The value |

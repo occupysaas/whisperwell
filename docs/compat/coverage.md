@@ -3,7 +3,7 @@
 Written by `api/extract.mjs`. Don't edit it: `api/built.txt` says what is built.
 
 Whisperwell follows the API of the Zulip version in [upstream.md](../upstream.md).
-100 of the 116 operations planned for 0.1.0 work. The others, and those left out,
+107 of the 116 operations planned for 0.1.0 work. The others, and those left out,
 answer 404 with the code `NOT_SUPPORTED`.
 
 ## Planned for 0.1.0
@@ -50,8 +50,8 @@ answer 404 with the code `NOT_SUPPORTED`.
 | `POST /users/me/alert_words` | yes | N1 | `/api/v1` and `/json` |
 | `DELETE /users/me/alert_words` | yes | N1 | `/api/v1` and `/json` |
 | `POST /users/me/presence` | yes | U3 | `/api/v1` and `/json` |
-| `PATCH /users/me/profile_data` | not yet | U3 | `/api/v1` and `/json` |
-| `DELETE /users/me/profile_data` | not yet | U3 | `/api/v1` and `/json` |
+| `PATCH /users/me/profile_data` | yes | U3 | `/api/v1` and `/json` |
+| `DELETE /users/me/profile_data` | yes | U3 | `/api/v1` and `/json` |
 | `POST /users/me/status` | yes | U3 | `/api/v1` and `/json` |
 | `GET /users/me/{stream_id}/topics` | yes | M2 | `/api/v1` and `/json` |
 | `GET /users/me/subscriptions` | yes | M1 | `/api/v1` and `/json` |
@@ -67,11 +67,11 @@ answer 404 with the code `NOT_SUPPORTED`.
 | `DELETE /realm/emoji/{emoji_name}` | yes | M8 | `/api/v1` and `/json` |
 | `GET /realm/emoji` | yes | M8 | `/api/v1` and `/json` |
 | `GET /realm/presence` | yes | U3 | `/api/v1` and `/json` |
-| `GET /realm/profile_fields` | not yet | U3 | `/api/v1` and `/json` |
-| `PATCH /realm/profile_fields` | not yet | U3 | `/api/v1` and `/json` |
-| `POST /realm/profile_fields` | not yet | U3 | `/api/v1` and `/json` |
-| `PATCH /realm/profile_fields/{field_id}` | not yet | U3 | `/api/v1` and `/json` |
-| `DELETE /realm/profile_fields/{field_id}` | not yet | U3 | `/api/v1` and `/json` |
+| `GET /realm/profile_fields` | yes | U3 | `/api/v1` and `/json` |
+| `PATCH /realm/profile_fields` | yes | U3 | `/api/v1` and `/json` |
+| `POST /realm/profile_fields` | yes | U3 | `/api/v1` and `/json` |
+| `PATCH /realm/profile_fields/{field_id}` | yes | U3 | `/api/v1` and `/json` |
+| `DELETE /realm/profile_fields/{field_id}` | yes | U3 | `/api/v1` and `/json` |
 | `POST /submessage` | yes | M3 | `/api/v1` and `/json` |
 | `PATCH /realm` | yes | M6 | `/api/v1` and `/json` |
 | `PATCH /realm/user_settings_defaults` | yes | U3 | `/api/v1` and `/json` |

@@ -95,6 +95,17 @@ func Welcome(ctx context.Context, tx pgx.Tx, person int64, inviter Person, text 
 	})
 }
 
+// Profile tells someone which parts of their profile a person changed.
+func Profile(ctx context.Context, tx pgx.Tx, to int64, by Person, fields []string) error {
+	return tell(ctx, tx, to, to, func(language string) string {
+		text := mail.Phrase{Key: "notice.profile", Values: by.values()}.In(language) + "\n"
+		for _, name := range fields {
+			text += "\n* " + markup.Label(strings.Join(strings.Fields(name), " "))
+		}
+		return text
+	})
+}
+
 // Answer tells someone what became of an answer that they sent by email. key is the text.
 func Answer(ctx context.Context, tx pgx.Tx, person int64, key string) error {
 	return tell(ctx, tx, person, person, func(language string) string { return mail.Phrase{Key: key}.In(language) })

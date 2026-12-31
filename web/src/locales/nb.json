@@ -204,6 +204,7 @@
   "notice.answerFailed": "Svaret ditt på e-post ble ikke sendt. Åpne samtalen og skriv det der.",
   "notice.answerFiles": "Svaret ditt på e-post ble sendt, men uten filene. Åpne samtalen for å legge dem til.",
   "notice.joined": "{actor} har godtatt invitasjonen din til Whisperwell.",
+  "notice.profile": "{actor} har endret disse delene av profilen din:",
   "notice.removed": "{actor} har fjernet deg fra {channel}.",
   "notice.removedSeveral": "{actor} har fjernet deg fra disse kanalene:",
   "notice.welcome": "En melding fra {actor}:",

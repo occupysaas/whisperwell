@@ -204,6 +204,7 @@
   "notice.answerFailed": "Η απάντησή σας μέσω email δεν στάλθηκε. Ανοίξτε τη συνομιλία και γράψτε την εκεί.",
   "notice.answerFiles": "Η απάντησή σας μέσω email στάλθηκε, αλλά χωρίς τα αρχεία. Ανοίξτε τη συνομιλία για να τα προσθέσετε.",
   "notice.joined": "Η πρόσκλησή σας στο Whisperwell έγινε δεκτή από {actor}.",
+  "notice.profile": "Αυτά τα μέρη του προφίλ σας άλλαξαν από {actor}:",
   "notice.removed": "Αφαιρεθήκατε από {actor} από το κανάλι {channel}.",
   "notice.removedSeveral": "Αφαιρεθήκατε από {actor} από τα παρακάτω κανάλια:",
   "notice.welcome": "Σημείωμα από {actor}:",

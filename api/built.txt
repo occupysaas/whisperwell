@@ -11,6 +11,7 @@ check-messages-match-narrow
 check-thumbnail-status
 create-channel
 create-channel-folder
+create-custom-profile-field
 create-invite-link
 create-user
 create-user-group
@@ -19,6 +20,7 @@ deactivate-own-user
 deactivate-user
 deactivate-user-group
 delete-avatar
+delete-custom-profile-field
 delete-message
 delete-queue
 fetch-api-key
@@ -26,6 +28,7 @@ get-alert-words
 get-attachments
 get-channel-folders
 get-custom-emoji
+get-custom-profile-fields
 get-events
 get-file-temporary-url
 get-invites
@@ -67,8 +70,10 @@ remove-alert-words
 remove-attachment
 remove-default-stream
 remove-linkifier
+remove-profile-data
 remove-reaction
 render-message
+reorder-custom-profile-fields
 reorder-linkifiers
 resend-email-invite
 revoke-email-invite
@@ -79,11 +84,13 @@ subscribe
 unmute-user
 unsubscribe
 update-channel-folder
+update-custom-profile-field
 update-linkifier
 update-message
 update-message-flags
 update-message-flags-for-narrow
 update-presence
+update-profile-data
 update-realm
 update-realm-user-settings-defaults
 update-settings

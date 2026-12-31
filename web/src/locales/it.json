@@ -204,6 +204,7 @@
   "notice.answerFailed": "La risposta via email non è stata inviata. Aprire la conversazione e scriverla lì.",
   "notice.answerFiles": "La risposta via email è stata inviata, ma senza i file. Aprire la conversazione per aggiungerli.",
   "notice.joined": "{actor} ha accettato il suo invito su Whisperwell.",
+  "notice.profile": "{actor} modifica queste parti del suo profilo:",
   "notice.removed": "{actor} la rimuove da {channel}.",
   "notice.removedSeveral": "{actor} la rimuove da questi canali:",
   "notice.welcome": "Una nota da {actor}:",
