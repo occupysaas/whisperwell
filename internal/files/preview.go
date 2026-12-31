@@ -76,16 +76,14 @@ func withPicture(ctx context.Context, src io.ReadSeeker, use func(*picture) erro
 		}
 	}()
 	cfg, kind, err := image.DecodeConfig(src)
-	if err != nil || cfg.Width <= 0 || cfg.Height <= 0 || cfg.Width > maxPixels/cfg.Height {
+	if err != nil {
 		return errUnreadable
 	}
-	p := &picture{kind: kind, turned: 1}
-	if kind == "jpeg" {
-		if _, err := src.Seek(0, io.SeekStart); err != nil {
-			return errUnreadable
-		}
-		p.turned = orientation(src)
+	turned, ok := readable(src, cfg, kind)
+	if !ok {
+		return errUnreadable
 	}
+	p := &picture{kind: kind, turned: turned}
 	if _, err := src.Seek(0, io.SeekStart); err != nil {
 		return errUnreadable
 	}
@@ -208,31 +206,6 @@ func turn(src *image.RGBA, how int) *image.RGBA {
 		}
 	}
 	return dst
-}
-
-// orientation reads how a camera was held from the start of a JPEG, or is 1.
-func orientation(src io.Reader) int {
-	head := make([]byte, 4)
-	if _, err := io.ReadFull(src, head[:2]); err != nil || head[0] != 0xff || head[1] != 0xd8 {
-		return 1
-	}
-	for range 32 {
-		if _, err := io.ReadFull(src, head); err != nil || head[0] != 0xff || head[1] == 0xda {
-			return 1
-		}
-		size := int(binary.BigEndian.Uint16(head[2:])) - 2
-		if size < 0 {
-			return 1
-		}
-		part := make([]byte, size)
-		if _, err := io.ReadFull(src, part); err != nil {
-			return 1
-		}
-		if data, ok := bytes.CutPrefix(part, []byte("Exif\x00\x00")); head[1] == 0xe1 && ok {
-			return exifOrientation(data)
-		}
-	}
-	return 1
 }
 
 func exifOrientation(data []byte) int {
