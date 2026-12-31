@@ -12,7 +12,8 @@ export const mayEdit = (live: Live, m: Message, now: number) => m.sender_id === 
 export function mayDelete(live: Live, m: Message, now: number) {
   const channel = live.channels.get(m.stream_id ?? 0)
   if (channel?.archived || !live.groups.length) return false
-  const any = [live.realm.can_delete_any_message_group as Value | undefined, channel?.deleteAny]
+  // A guest never has the organization's permission, whatever group they are in.
+  const any = [live.role === 600 ? undefined : live.realm.can_delete_any_message_group as Value | undefined, channel?.deleteAny]
   const own = [live.realm.can_delete_own_message_group as Value | undefined, channel?.deleteOwn]
   const one = (values: (Value | undefined)[]) => values.some((v) => v !== undefined && allows(live.groups, v, live.me))
   return one(any) || ((m.sender_id === live.me || live.ownBots.has(m.sender_id)) && one(own) && within(m, live.realm.message_content_delete_limit_seconds, now))
@@ -27,7 +28,7 @@ export function moveRights(live: Live, m: Message, now: number, destination = m.
   const runs = (value: unknown) => role <= 200 || (role !== 600 && has(value))
   const timely = (limit: unknown) => role <= 300 || within(m, limit, now)
   const out = active && timely(live.realm.move_messages_between_streams_limit_seconds)
-    && (runs(from.administer) || has(from.moveOut) || has(live.realm.can_move_messages_between_channels_group))
+    && (runs(from.administer) || has(from.moveOut) || (role !== 600 && has(live.realm.can_move_messages_between_channels_group)))
   const rename = active && timely(live.realm.move_messages_within_stream_limit_seconds)
     && (runs(from.administer) || runs(to?.administer) || has(from.moveWithin) || has(to?.moveWithin) || has(live.realm.can_move_messages_between_topics_group))
   const resolve = active && !!m.subject && (has(from.resolve) || has(live.realm.can_resolve_topics_group))
