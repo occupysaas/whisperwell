@@ -14,6 +14,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"math"
 	"os"
 	"path"
@@ -30,7 +31,11 @@ type export struct {
 	messages []string // the files with messages, in their order
 }
 
-var known = regexp.MustCompile(`^13\.\d+(\.\d+)?$`)
+var (
+	known   = regexp.MustCompile(`^13\.\d+(\.\d+)?$`)
+	version = regexp.MustCompile(`^\d+(\.\d+){1,2}`)
+	number  = regexp.MustCompile(`^\d{1,19}$`)
+)
 
 func open(folder string) (*export, error) {
 	root, err := os.OpenRoot(folder)
@@ -45,7 +50,7 @@ func open(folder string) (*export, error) {
 		return x, fmt.Errorf("this doesn't look like an export from Zulip: %w", err)
 	}
 	if !known.MatchString(status.Version) {
-		return x, fmt.Errorf("the export is from Zulip %q, and only 13 is supported. Upgrade that server to Zulip 13, and export again", status.Version)
+		return x, fmt.Errorf("the export is from Zulip %q, and only 13 is supported. Upgrade that server to Zulip 13, and export again", version.FindString(status.Version))
 	}
 	var stats map[string]json.RawMessage
 	if err := x.whole("stats.json", &stats); err != nil {
@@ -64,10 +69,18 @@ func open(folder string) (*export, error) {
 		}
 		x.messages = append(x.messages, name)
 	}
+	listed := 0
 	for name := range x.counts {
-		if strings.HasPrefix(name, "messages-") && len(x.messages) == 0 {
-			return x, fmt.Errorf("stats.json: there is %s, but not the first file", name)
+		if strings.HasPrefix(name, "messages-") {
+			listed++
 		}
+	}
+	there, err := fs.Glob(root.FS(), "messages-*.json")
+	if err != nil {
+		return x, err
+	}
+	if listed != len(x.messages) || len(there) != len(x.messages) {
+		return x, fmt.Errorf("the export isn't complete: stats.json lists %d files with messages, %d of them without a gap, and the folder has %d", listed, len(x.messages), len(there))
 	}
 	return x, nil
 }
@@ -178,7 +191,11 @@ type row struct {
 
 func (r row) fail(name, what string) {
 	if *r.problem == nil {
-		*r.problem = fmt.Errorf("%s: %s of number %s %s", r.table, name, r.fields["id"], what)
+		id := string(r.fields["id"])
+		if !number.MatchString(id) {
+			id = "?" // it could be anything in an export that isn't Zulip's
+		}
+		*r.problem = fmt.Errorf("%s: %s of number %s %s", r.table, name, id, what)
 	}
 }
 

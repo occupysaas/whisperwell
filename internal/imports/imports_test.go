@@ -11,6 +11,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -56,6 +57,14 @@ func everything(t *testing.T, db *pgxpool.Pool) string {
 func TestGoingOn(t *testing.T) {
 	t.Parallel()
 	whole, parts := storetest.New(t), storetest.New(t)
+	// A bot of a kind that isn't built yet is turned off, and stays that after a stop.
+	folder := changed(t, "realm.json", func(all map[string]any) {
+		for _, one := range rowsOf(all, "zerver_userprofile") {
+			if is(one["id"], "16") {
+				one["bot_type"], one["bot_owner"] = 3, 14
+			}
+		}
+	})
 	if err := newImport(whole, folder).Run(t.Context()); err != nil {
 		t.Fatal(err)
 	}
@@ -139,7 +148,13 @@ func changed(t *testing.T, file string, change func(map[string]any)) string {
 	if err := os.CopyFS(to, os.DirFS(folder)); err != nil {
 		t.Fatal(err)
 	}
-	name := filepath.Join(to, file)
+	rewrite(t, to, file, change)
+	return to
+}
+
+func rewrite(t *testing.T, folder, file string, change func(map[string]any)) {
+	t.Helper()
+	name := filepath.Join(folder, file)
 	data, err := os.ReadFile(name)
 	if err != nil {
 		t.Fatal(err)
@@ -157,8 +172,15 @@ func changed(t *testing.T, file string, change func(map[string]any)) string {
 	if err := os.WriteFile(name, data, 0o600); err != nil {
 		t.Fatal(err)
 	}
-	return to
 }
+
+// uncounted takes the number of rows of a table out of stats.json, so that a test can change it.
+func uncounted(t *testing.T, folder, file, table string) {
+	t.Helper()
+	rewrite(t, folder, "stats.json", func(all map[string]any) { delete(all[file].(map[string]any), table) })
+}
+
+func is(value any, number string) bool { return fmt.Sprint(value) == number }
 
 func rowsOf(all map[string]any, table string) []map[string]any {
 	rows := []map[string]any{}
@@ -186,6 +208,12 @@ func TestBrokenExports(t *testing.T) {
 		{"a name that is too long", "realm.json", func(all map[string]any) {
 			rowsOf(all, "zerver_stream")[1]["name"] = secret + strings.Repeat("x", 60)
 		}, "channels_name_check"},
+		{"a version with a text", "migration_status.json", func(all map[string]any) { all["zulip_version"] = "9.1 " + secret }, `Zulip "9.1"`},
+		{"a number that is a text", "realm.json", func(all map[string]any) {
+			rowsOf(all, "zerver_stream")[0]["id"] = secret
+		}, "id of number ? has the wrong type"},
+		{"a file that isn't listed", "stats.json", func(all map[string]any) { delete(all, "messages-000001") }, "the export isn't complete"},
+		{"a gap between files", "stats.json", func(all map[string]any) { all["messages-000003"] = map[string]any{"zerver_message": 5} }, "the export isn't complete"},
 		{"no owner", "realm.json", func(all map[string]any) { rowsOf(all, "zerver_userprofile")[0]["role"] = 200 }, "no active owner"},
 	} {
 		t.Run(one.name, func(t *testing.T) {
@@ -232,7 +260,7 @@ func TestFilesElsewhere(t *testing.T) {
 // back. Until then the log says what they got.
 func TestSomeoneWhoWasAway(t *testing.T) {
 	t.Parallel()
-	const mei, secretPlans = 16, 8
+	const mei = 16
 	db := storetest.New(t)
 	from := changed(t, "messages-000001.json", func(all map[string]any) {
 		kept := []any{}
@@ -245,35 +273,14 @@ func TestSomeoneWhoWasAway(t *testing.T) {
 		}
 		all["zerver_usermessage"] = kept
 	})
-	for file, change := range map[string]func(map[string]any){
-		"realm.json": func(all map[string]any) {
-			for _, one := range rowsOf(all, "zerver_userprofile") {
-				if one["id"].(json.Number).String() == "16" {
-					one["long_term_idle"], one["last_active_message_id"] = true, 42
-				}
+	rewrite(t, from, "realm.json", func(all map[string]any) {
+		for _, one := range rowsOf(all, "zerver_userprofile") {
+			if is(one["id"], "16") {
+				one["long_term_idle"], one["last_active_message_id"] = true, 42
 			}
-		},
-		"stats.json": func(all map[string]any) { delete(all["messages-000001"].(map[string]any), "zerver_usermessage") },
-	} {
-		name := filepath.Join(from, file)
-		data, err := os.ReadFile(name)
-		if err != nil {
-			t.Fatal(err)
 		}
-		all := map[string]any{}
-		d := json.NewDecoder(bytes.NewReader(data))
-		d.UseNumber()
-		if err := d.Decode(&all); err != nil {
-			t.Fatal(err)
-		}
-		change(all)
-		if data, err = json.Marshal(all); err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile(name, data, 0o600); err != nil {
-			t.Fatal(err)
-		}
-	}
+	})
+	uncounted(t, from, "messages-000001", "zerver_usermessage")
 	if err := newImport(db, from).Run(t.Context()); err != nil {
 		t.Fatal(err)
 	}
@@ -315,5 +322,133 @@ func TestValuesAreChecked(t *testing.T) {
 	err := db.QueryRow(t.Context(), "SELECT (SELECT count(*) FROM profile_fields), (SELECT count(*) FROM profile_values), (SELECT count(*) FROM subscriptions WHERE color LIKE 'red%')").Scan(&fields, &values, &colors)
 	if err != nil || fields == 0 || values != 0 || colors != 0 {
 		t.Errorf("%d fields, %d values, %d colors: %v", fields, values, colors, err)
+	}
+}
+
+const secretPlans = 8 // private, and new people don't see what was before
+
+func readable(t *testing.T, db *pgxpool.Pool, person int64) (ids string) {
+	t.Helper()
+	err := db.QueryRow(t.Context(), `SELECT coalesce(string_agg(m.message_id::text, ' ' ORDER BY m.message_id), '') FROM messages m
+		JOIN readable($1) r USING (channel_id) WHERE channel_id = $2 AND m.arrival > r.after AND m.arrival <= coalesce(r.until, m.arrival)`, person, secretPlans).Scan(&ids)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return ids
+}
+
+// Someone starred an old message while a channel was public. In Zulip they still may read it
+// after the channel became private.
+func TestNotesAboutOldMessages(t *testing.T) {
+	t.Parallel()
+	const ines = 15
+	before, after := storetest.New(t), storetest.New(t)
+	if err := newImport(before, folder).Run(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	from := changed(t, "messages-000001.json", func(all map[string]any) {
+		one := map[string]any{}
+		for name, value := range rowsOf(all, "zerver_usermessage")[0] {
+			one[name] = value
+		}
+		one["id"], one["user_profile"], one["message"], one["flags_mask"] = 99999, ines, 42, historical|2|seen
+		all["zerver_usermessage"] = append(all["zerver_usermessage"].([]any), one)
+	})
+	uncounted(t, from, "messages-000001", "zerver_usermessage")
+	if err := newImport(after, from).Run(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	if got, want := readable(t, after, ines), "42 "+readable(t, before, ines); got != want {
+		t.Errorf("Ines can read %s, not %s", got, want)
+	}
+}
+
+// Zulip's log of joining and leaving can begin after someone joined.
+func TestAwayBeforeTheLog(t *testing.T) {
+	t.Parallel()
+	const ines = 15
+	db := storetest.New(t)
+	from := changed(t, "realm.json", func(all map[string]any) {
+		for _, one := range rowsOf(all, "zerver_userprofile") {
+			if is(one["id"], "15") {
+				one["long_term_idle"], one["last_active_message_id"] = true, 42
+			}
+		}
+		log := []any{}
+		for _, one := range rowsOf(all, "zerver_realmauditlog") {
+			if !is(one["modified_user"], "15") || !is(one["modified_stream"], "8") || !is(one["event_type"], "301") {
+				log = append(log, one)
+			}
+		}
+		all["zerver_realmauditlog"] = log
+	})
+	places := map[string]bool{}
+	rewrite(t, from, "messages-000001.json", func(all map[string]any) {
+		for _, one := range rowsOf(all, "zerver_message") {
+			if is(one["recipient"], "20") {
+				places[fmt.Sprint(one["id"])] = true
+			}
+		}
+		kept := []any{}
+		for _, one := range rowsOf(all, "zerver_usermessage") {
+			if !is(one["user_profile"], "15") || !places[fmt.Sprint(one["message"])] {
+				kept = append(kept, one)
+			}
+		}
+		all["zerver_usermessage"] = kept
+	})
+	uncounted(t, from, "messages-000001", "zerver_usermessage")
+	uncounted(t, from, "realm", "zerver_realmauditlog")
+	if err := newImport(db, from).Run(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	if got, want := readable(t, db, ines), "44 57"; got != want {
+		t.Errorf("Ines can read %s, not %s", got, want)
+	}
+}
+
+// While someone types the password, no server can start. If they give up, one can.
+func TestServerDuringTheImport(t *testing.T) {
+	t.Parallel()
+	db := storetest.New(t)
+	unfinished := func() bool {
+		yes, err := Unfinished(t.Context(), db)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return yes
+	}
+	one := newImport(db, folder)
+	during := false
+	one.Password = func(string) (string, error) { during = unfinished(); return "", io.EOF }
+	if err := one.Run(t.Context()); err == nil || !during || unfinished() {
+		t.Errorf("Run = %v, unfinished was %t during it and is %t", err, during, unfinished())
+	}
+	if err := newImport(db, folder).Run(t.Context()); err != nil {
+		t.Errorf("the next try: %v", err)
+	}
+}
+
+// After a stop among the files, the folder can be another copy, if the first was damaged.
+func TestFileAgain(t *testing.T) {
+	t.Parallel()
+	db := storetest.New(t)
+	one := newImport(db, folder)
+	one.stopAfter = 1
+	if err := one.Run(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	for _, text := range []string{"damaged", "good"} {
+		if err := one.Files.Imported(t.Context(), 14, "a.txt", "3/97/mT6HXeEZTyhOCQpwyYlb3eM3/a.txt", "text/plain", time.Now(), strings.NewReader(text)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	var text string
+	var used, size int64
+	if err := db.QueryRow(t.Context(), "SELECT string_agg(convert_from(data, 'UTF8'), ','), (SELECT used FROM file_space), (SELECT sum(files.size) FROM files) FROM file_pieces").Scan(&text, &used, &size); err != nil {
+		t.Fatal(err)
+	}
+	if text != "good" || used != size {
+		t.Errorf("stored is %q, %d bytes used, %d of files", text, used, size)
 	}
 }

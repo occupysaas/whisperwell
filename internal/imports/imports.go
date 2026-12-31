@@ -84,12 +84,21 @@ func (i *Import) Run(ctx context.Context) error {
 	}
 	hash := ""
 	if i.step == 0 {
+		defer func() {
+			if i.step == 0 { // nothing is there yet, so the database stays free for something else
+				_, _ = i.DB.Exec(context.WithoutCancel(ctx), "DELETE FROM imports WHERE step = 0")
+			}
+		}()
+		// From now on no server starts.
+		if err := i.mark(ctx, mark); err != nil {
+			return err
+		}
 		if hash, err = i.ownerPassword(); err != nil {
 			return err
 		}
 	}
 	steps := []step{
-		{"people, groups and channels", func(ctx context.Context, tx pgx.Tx) error { return i.organization(ctx, tx, mark, hash) }},
+		{"people, groups and channels", func(ctx context.Context, tx pgx.Tx) error { return i.organization(ctx, tx, hash) }},
 		{"files", i.files},
 	}
 	for _, name := range x.messages {
@@ -127,8 +136,19 @@ func (i *Import) Run(ctx context.Context) error {
 
 func (i *Import) say(format string, values ...any) { _, _ = fmt.Fprintf(i.Out, format+"\n", values...) }
 
-// begin finds out whether this import may begin or go on.
-func (i *Import) begin(ctx context.Context, mark string) error {
+// mark says in the database that an import began. A server looks for that when it starts, so
+// afterwards there can't be one that connected in the meantime.
+func (i *Import) mark(ctx context.Context, fingerprint string) error {
+	_, err := i.DB.Exec(ctx, `INSERT INTO imports (fingerprint) VALUES ($1)
+		ON CONFLICT (one) DO UPDATE SET fingerprint = excluded.fingerprint WHERE imports.step = 0`, fingerprint)
+	if err != nil {
+		return err
+	}
+	return i.alone(ctx)
+}
+
+// alone makes sure that no server or other import uses the database.
+func (i *Import) alone(ctx context.Context) error {
 	var others int
 	err := i.DB.QueryRow(ctx, `SELECT count(*) FROM pg_stat_activity WHERE datname = current_database() AND backend_type = 'client backend'
 		AND pid <> ALL ($1) AND pid <> pg_backend_pid()`, i.ownConnections(ctx)).Scan(&others)
@@ -138,16 +158,25 @@ func (i *Import) begin(ctx context.Context, mark string) error {
 	if others > 0 {
 		return errors.New("another program is connected to this database. Stop the server first, and close other connections")
 	}
+	return nil
+}
+
+// begin finds out whether this import may begin or go on.
+func (i *Import) begin(ctx context.Context, mark string) error {
+	if err := i.alone(ctx); err != nil {
+		return err
+	}
 	i.state = state{Groups: map[int64]int64{}, Saved: map[string]int64{}, Left: map[string]int64{}}
 	var before string
 	var finished bool
-	err = i.DB.QueryRow(ctx, "SELECT fingerprint, step, state, finished_at IS NOT NULL FROM imports").Scan(&before, &i.step, &i.state, &finished)
+	err := i.DB.QueryRow(ctx, "SELECT fingerprint, step, state, finished_at IS NOT NULL FROM imports").Scan(&before, &i.step, &i.state, &finished)
 	switch {
 	case errors.Is(err, pgx.ErrNoRows):
 	case err != nil:
 		return err
 	case finished:
 		return errors.New("this database has an import already, and it's finished")
+	case i.step == 0: // it was stopped before anything was there
 	case before != mark:
 		return errors.New("an import of another export began here. Go on with that one, or begin again with an empty database")
 	default:

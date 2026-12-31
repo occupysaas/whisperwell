@@ -6,28 +6,23 @@ import (
 	"io"
 	"math"
 	"time"
-
-	"github.com/jackc/pgx/v5"
 )
 
 // ValidPath says whether a file can have this address, after /user_uploads/.
 func ValidPath(path string) bool { return path == normalizePath(path) && validPath(path) }
 
-// Imported stores a file under the address that it had on another server, unless it's
-// there already. What is left of an attempt that stopped goes away first.
+// Imported stores a file under the address that it had on another server. What an attempt
+// that stopped has stored there goes away first, as it could be from a damaged copy.
 func (s *Service) Imported(ctx context.Context, owner int64, name, path, declared string, created time.Time, src io.Reader) error {
 	if !ValidPath(path) {
 		return errors.New("a file can't have this address")
 	}
-	if _, err := s.DB.Exec(ctx, "DELETE FROM files WHERE path = $1 AND created_at IS NULL", path); err != nil {
+	if _, err := s.DB.Exec(ctx, "DELETE FROM files WHERE path = $1", path); err != nil {
 		return err
 	}
 	var id int64
-	err := s.DB.QueryRow(ctx, "INSERT INTO files (uploaded_by, name, path) VALUES ($1, $2, $3) ON CONFLICT (path) WHERE path IS NOT NULL DO NOTHING RETURNING id",
+	err := s.DB.QueryRow(ctx, "INSERT INTO files (uploaded_by, name, path) VALUES ($1, $2, $3) RETURNING id",
 		owner, cleanName(name), path).Scan(&id)
-	if errors.Is(err, pgx.ErrNoRows) {
-		return nil
-	}
 	if err != nil {
 		return err
 	}

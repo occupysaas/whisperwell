@@ -26,6 +26,7 @@ type spot struct {
 	count  int // of its messages so far
 	people map[int64]*someone
 	inside map[int64]bool // who is in it now
+	closed bool           // a private channel, where everyone reads only what they have notes for
 	away   []*absent
 }
 
@@ -43,7 +44,7 @@ type joined struct {
 
 // inside says whether they were in the channel when a message came.
 func (a *absent) inside(message int64) bool {
-	in := false
+	in := len(a.log) > 0 && !a.log[0].in // who leaves first was there before the log began
 	for _, j := range a.log {
 		if j.after >= message {
 			break
@@ -56,9 +57,17 @@ func (a *absent) inside(message int64) bool {
 // reading makes what someone may read, and what they have read, from Zulip's notes, which
 // it has for each person and message. It goes through all files of messages once more.
 func (i *Import) reading(ctx context.Context, tx pgx.Tx) error {
+	rows, err := tx.Query(ctx, "SELECT channel_id FROM channels WHERE private AND NOT shared_history")
+	if err != nil {
+		return err
+	}
+	closed, err := pgx.CollectRows(rows, pgx.RowTo[int64])
+	if err != nil {
+		return err
+	}
 	spots := map[int64]*spot{}
 	for recipient, at := range i.places {
-		s := &spot{place: at, people: map[int64]*someone{}, inside: map[int64]bool{}}
+		s := &spot{place: at, people: map[int64]*someone{}, inside: map[int64]bool{}, closed: at.channel && slices.Contains(closed, at.id)}
 		for _, p := range i.inside[recipient] {
 			s.inside[p] = true
 			s.people[p] = &someone{}
@@ -99,8 +108,9 @@ func (i *Import) reading(ctx context.Context, tx pgx.Tx) error {
 			got := map[int64]bool{}
 			for _, n := range notes[m.id] {
 				got[n.person] = true
-				// Someone who noted something about an old message didn't get it.
-				if n.flags&historical == 0 {
+				// Someone who noted something about an old message didn't get it, but where only
+				// notes count, Zulip lets them read it.
+				if n.flags&historical == 0 || s.closed {
 					s.get(n.person, m.id, times)
 				}
 				if n.flags&seen == 0 && s.inside[n.person] {
@@ -147,7 +157,7 @@ func (i *Import) reading(ctx context.Context, tx pgx.Tx) error {
 	if _, err := tx.Exec(ctx, "CREATE TEMPORARY TABLE got (user_id bigint, channel_id bigint, messages bigint) ON COMMIT DROP"); err != nil {
 		return err
 	}
-	err := quietly(ctx, tx, []string{"channel_times"}, func() error { return saveAll(ctx, tx, times, ranges, got) })
+	err = quietly(ctx, tx, []string{"channel_times"}, func() error { return saveAll(ctx, tx, times, ranges, got) })
 	if err != nil {
 		return err
 	}

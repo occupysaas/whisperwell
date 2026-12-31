@@ -10,7 +10,7 @@ import (
 )
 
 // files stores each uploaded file under the address that it had. They are too large for one
-// transaction, so each is finished on its own, and one that is there already stays.
+// transaction, so each is finished on its own. After a stop here, all are stored again.
 func (i *Import) files(ctx context.Context, _ pgx.Tx) error {
 	missing, odd, saved := 0, 0, int64(0)
 	err := i.x.each("attachment", map[string]func(row) error{"zerver_attachment": func(r row) error {

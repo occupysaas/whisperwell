@@ -42,7 +42,8 @@ that you have everything.
    docker compose run --rm -v /path/to/the/folder:/export:ro whisperwell import-zulip /export
    ```
 
-   If the program can't read the folder, add `--user "$(id -u)"` after `--rm`. The command asks
+   If the program can't read the folder, add `--user "$(id -u)"` after `--rm`. With Podman without
+   root it's `--user 0`, which is you on that computer. The command asks
    for a password for the first owner. To choose another owner, put
    `-owner them@example.com` before the folder.
 
@@ -51,7 +52,7 @@ that you have everything.
 5. Start Whisperwell with `docker compose up -d`, and sign in as that owner. Everyone else
    chooses "Forgot your password?" or your sign-in service.
 
-If the import stops, run the same command again. It goes on after the last step that is done.
+If the import stops, run the same command again. It goes on after the last step that is done, and stores the files again if it stopped among them.
 Whisperwell doesn't start on half of an import. To begin again from nothing, use a new, empty
 database.
 
@@ -67,5 +68,8 @@ database.
   when it was written.
 - Pictures from Gravatar aren't in an export. Those people get a pattern, and can choose a
   picture.
-- An export with only some people's consent has only their messages. The others' accounts are
-  off.
+- **An export with only the data of people who agreed** needs one of the owners among them. It has
+  every message that they could read, also from people who didn't agree, and the messages of
+  public channels. The accounts of those who didn't agree are off.
+- **A waiting period for new members** isn't built here yet. People who were still waiting get what
+  full members may do.

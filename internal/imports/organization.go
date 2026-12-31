@@ -48,10 +48,14 @@ type base struct {
 
 const noticesBot = "notification-bot"
 
+// unbuilt says whether it's a bot that Zulip sends messages to, or that runs inside of it. We
+// have neither yet, so they are turned off.
+func unbuilt(kind *int64) bool { return kind != nil && *kind > 2 }
+
 func (i *Import) learn() error {
 	b := base{people: map[int64]*person{}, bots: map[int64]string{}, places: map[int64]place{}, inside: map[int64][]int64{}, programs: map[int64]string{}}
 	one := func(r row) error {
-		p := &person{id: r.id("id"), email: strings.ToLower(r.text("delivery_email")), active: r.yes("is_active"), emoticons: r.yes("translate_emoticons")}
+		p := &person{id: r.id("id"), email: strings.ToLower(r.text("delivery_email")), active: r.yes("is_active") && !unbuilt(maybe[int64](r, "bot_type")), emoticons: r.yes("translate_emoticons")}
 		if r.yes("long_term_idle") {
 			p.away = maybe[int64](r, "last_active_message_id")
 			if p.away == nil {
@@ -99,7 +103,7 @@ func (i *Import) learn() error {
 		if i.Owner != "" {
 			return errors.New("the export has no active owner with that address")
 		}
-		return errors.New("the export has no active owner")
+		return errors.New("the export has no active owner. If it has only the data of people who agreed, one of the owners has to be among them")
 	}
 	i.base = b
 	return nil
@@ -122,11 +126,8 @@ func named(number int64, names ...string) (string, bool) {
 }
 
 // organization saves everything that has few rows.
-func (i *Import) organization(ctx context.Context, tx pgx.Tx, mark, password string) error {
+func (i *Import) organization(ctx context.Context, tx pgx.Tx, password string) error {
 	i.state = state{Groups: map[int64]int64{}, Saved: map[string]int64{}, Left: map[string]int64{}}
-	if _, err := tx.Exec(ctx, "INSERT INTO imports (fingerprint) VALUES ($1)", mark); err != nil {
-		return err
-	}
 	// A new server has a channel already. Nobody is in it, and Zulip's have their own numbers.
 	if _, err := tx.Exec(ctx, "DELETE FROM channels"); err != nil {
 		return err
@@ -233,9 +234,8 @@ func (i *Import) savePeople(ctx context.Context, tx pgx.Tx, password string) err
 			if *kind < 1 || *kind > 4 {
 				r.fail("bot_type", "is unknown")
 			}
-			if *kind > 2 && active {
+			if unbuilt(kind) && active {
 				active = false
-				i.people[id].active = false
 				i.state.leave("bots of a kind that isn't built yet. They are turned off", 1)
 			}
 		}

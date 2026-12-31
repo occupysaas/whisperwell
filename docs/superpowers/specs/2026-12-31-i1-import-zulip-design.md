@@ -36,7 +36,7 @@ The third. Triggers are turned off inside each transaction, which others never s
 This matters most. A mistake shows private messages.
 
 - **Conversations, public channels, and private ones with a shared history** follow from who is in them.
-- **Private channels without a shared history:** in Zulip someone may read a message there if they have a row for it in `zerver_usermessage`. We keep times, from one message to another. They are made from those rows, one time for each run of messages without a gap, so nobody gets a message that they couldn't read in Zulip. Rows that are marked `historical` don't count.
+- **Private channels without a shared history:** in Zulip someone may read a message there if they have a row for it in `zerver_usermessage`. We keep times, from one message to another. They are made from those rows, one time for each run of messages without a gap, so nobody gets a message that they couldn't read in Zulip. Rows that are marked `historical` count only in these channels, because Zulip looks only for a row there.
 - **People who were away for weeks** (`long_term_idle`) have no rows for what came since, and Zulip adds them when they come back. For those, the log of joining and leaving says what they got after `last_active_message_id`.
 - In the end a check counts, for these channels, the messages that each person may read here and the rows in the export. If someone may read more, the import fails.
 
