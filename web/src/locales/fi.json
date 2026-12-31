@@ -419,10 +419,18 @@
   "compose.topic": "Aihe",
   "compose.unsure": "Tämä viesti ei ehkä saapunut perille. Jos lähetät sen uudelleen, se voi näkyä kahdesti.",
   "compose.uploadFailed": "Lataus epäonnistui. Yritä uudelleen.",
+  "message.changedElsewhere": "Viesti on muuttunut sen jälkeen, kun avasit sen. Kopioi tekstisi, peruuta ja muokkaa viestiä uudelleen.",
   "message.copyFailed": "Linkkiä ei voitu kopioida.",
   "message.copyLink": "Kopioi linkki",
+  "message.deleteText": "Se katoaa kaikilta, eikä kukaan voi palauttaa sitä.",
+  "message.deleteTitle": "Poistetaanko tämä viesti?",
+  "message.edit": "Muokkaa",
+  "message.edited": "Muokattu",
+  "message.editing": "Muokkaa viestiä",
   "message.menu": "Viestin toiminnot",
+  "message.notDeleted": "Tätä viestiä ei voi enää poistaa.",
+  "message.notSaved": "Tätä viestiä ei voi enää muuttaa.",
   "message.quote": "Lainaa ja vastaa",
-  "message.wrote": "{name} [kirjoitti]({link}):",
-  "message.react": "Lisää reaktio"
+  "message.react": "Lisää reaktio",
+  "message.wrote": "{name} [kirjoitti]({link}):"
 }

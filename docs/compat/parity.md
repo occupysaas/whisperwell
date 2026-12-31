@@ -170,6 +170,8 @@ Not asked:
 |---|---|---|
 | Formatting before sending, including silent mentions and code | same | `test_message_send.py: render_message_backend` |
 | Mentions in history, events and flag operations, including direct wildcards | same | `test_message_send.py: wildcard mentions`, `test_message_flags.py: mentions` |
+| Edit with the same topic, stale content and history for another reader | differs on purpose in 1 place | `test_message_edit.py` |
+| Delete a direct message with both versions of the event | same | `test_message_delete.py` |
 
 ## Events
 

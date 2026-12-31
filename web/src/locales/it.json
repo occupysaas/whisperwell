@@ -419,10 +419,18 @@
   "compose.topic": "Argomento",
   "compose.unsure": "Questo messaggio potrebbe non essere arrivato. Se inviato di nuovo, potrebbe comparire due volte.",
   "compose.uploadFailed": "Il caricamento non è riuscito. Riprovare.",
+  "message.changedElsewhere": "Questo messaggio è stato modificato dopo l’apertura. Copiare il testo, annullare e modificare di nuovo il messaggio.",
   "message.copyFailed": "Non è stato possibile copiare il link.",
   "message.copyLink": "Copiare il link",
+  "message.deleteText": "Scomparirà per tutti e nessuno potrà recuperarlo.",
+  "message.deleteTitle": "Eliminare questo messaggio?",
+  "message.edit": "Modificare",
+  "message.edited": "Modificato",
+  "message.editing": "Modificare il messaggio",
   "message.menu": "Opzioni del messaggio",
+  "message.notDeleted": "Questo messaggio non può più essere eliminato.",
+  "message.notSaved": "Questo messaggio non può più essere modificato.",
   "message.quote": "Citare e rispondere",
-  "message.wrote": "{name} [ha scritto]({link}):",
-  "message.react": "Aggiungere una reazione"
+  "message.react": "Aggiungere una reazione",
+  "message.wrote": "{name} [ha scritto]({link}):"
 }

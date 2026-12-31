@@ -4,9 +4,10 @@ import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { zulip, ZulipError } from '../api/zulip'
 import { useDates } from '../app/dates'
-import { policies, useLiveStore, type Policy, type RawChannel } from '../live/live'
+import { deletedIn, policies, useLiveStore, type Policy, type RawChannel } from '../live/live'
 import { useNames } from '../navigation/names'
 import AppButton from '../ui/AppButton.vue'
+import AppDialog from '../ui/AppDialog.vue'
 import ChoiceMenu from '../ui/ChoiceMenu.vue'
 import EmptyState from '../ui/EmptyState.vue'
 import LoadingSpinner from '../ui/LoadingSpinner.vue'
@@ -16,6 +17,7 @@ import { fenceFor } from '../writing/edit'
 import SendingRow from '../writing/SendingRow.vue'
 import { personText } from '../writing/suggest'
 import { useWritingStore } from '../writing/writing'
+import { mayDelete, mayEdit } from './allowed'
 import { addressOf, belongs, hashOf, narrowOf, others, viewAt, viewOf } from './addresses'
 import { useHistory, type Page } from './history'
 import EmojiDialog from '../writing/EmojiDialog.vue'
@@ -141,6 +143,15 @@ live.listen({
     } else if (event.type === 'reaction') {
       const { user_id, emoji_name, emoji_code, reaction_type } = event as unknown as Reaction
       history.react(event.message_id as number, { user_id, emoji_name, emoji_code, reaction_type }, event.op === 'add')
+    } else if (event.type === 'update_message' && !event.rendering_only) {
+      history.edit(event.message_id as number, event.rendered_content as string, event.flags as string[], event.edit_timestamp as number)
+    } else if (event.type === 'delete_message') {
+      const ids = deletedIn(event)
+      const focused = Number(document.activeElement?.closest<HTMLElement>('[data-message]')?.dataset.message)
+      if (ids.includes(doomed.value ?? 0) || ids.includes(focused)) void nextTick(() => requestAnimationFrame(() => document.activeElement === document.body && box.value?.focus({ preventScroll: true })))
+      history.remove(new Set(ids))
+      for (const id of ids) delete writing.edits[id]
+      if (ids.includes(doomed.value ?? 0)) doomed.value = undefined
     } else if (event.type === 'update_message_flags') {
       history.flag(event.all ? 'all' : new Set(event.messages as number[]), event.flag as string, event.op === 'add')
     }
@@ -245,6 +256,54 @@ async function copy(m: Message) {
     actionProblem.value = 'message.copyFailed' // browsers want https for it
   }
 }
+// Changing and deleting one's own messages, for as long as it is allowed.
+const now = ref(Date.now())
+const clock = setInterval(() => (now.value = Date.now()), 15_000)
+onBeforeUnmount(() => clearInterval(clock))
+async function edit(m: Message) {
+  if (writing.edits[m.id]) return
+  actionProblem.value = undefined
+  const mine = key.value
+  const person = live.me
+  try {
+    const { message } = await zulip('get', '/messages/{message_id}', { path: { message_id: m.id }, values: { apply_markdown: false, allow_empty_topic_name: true } })
+    if (mine !== key.value || person !== live.me || writing.edits[m.id]) return
+    const before = (message as unknown as Message).content
+    writing.edits[m.id] = { before, text: before }
+  } catch {
+    if (mine === key.value) actionProblem.value = 'error.connection'
+  }
+}
+function editLast() {
+  const last = messages.value.findLast((m) => m.sender_id === live.me)
+  if (newest.value && last && mayEdit(live, last, Date.now())) void edit(last)
+}
+/** The message that someone is asked about before it goes. */
+const doomed = ref<number>()
+const deleting = ref(false)
+const deleteProblem = ref<'error.connection' | 'message.notDeleted'>()
+function askToDelete(m: Message) {
+  deleteProblem.value = undefined
+  doomed.value = m.id
+}
+watch(key, () => (doomed.value = undefined))
+async function remove() {
+  const id = doomed.value
+  if (!id || deleting.value) return
+  deleting.value = true
+  deleteProblem.value = undefined
+  try {
+    await zulip('delete', '/messages/{message_id}', { path: { message_id: id } })
+    if (doomed.value === id) doomed.value = undefined
+    await nextTick()
+    requestAnimationFrame(() => document.activeElement === document.body && box.value?.focus({ preventScroll: true }))
+  } catch (error) {
+    if (doomed.value === id) deleteProblem.value = error instanceof ZulipError && error.status < 500 && error.status !== 429 ? 'message.notDeleted' : 'error.connection'
+  } finally {
+    deleting.value = false
+  }
+}
+
 // Reactions. The event shows them, here and for everyone else.
 const picking = ref(false)
 let picked = 0
@@ -315,7 +374,7 @@ const again = () => {
             <h2 v-if="row.place && whole" class="sticky top-0 z-1 mt-3 truncate border-y border-hair bg-tag px-4 text-base normal-case tracking-normal sm:px-6"><RouterLink :to="topicAddress(row.message)" class="inline-flex min-h-9 max-w-full items-center hover:underline"><bdi class="truncate">{{ topicName(row.message.subject) }}</bdi></RouterLink></h2>
             <p v-if="row.day" class="mt-3 text-center text-sm text-muted">{{ formatDate(row.message.timestamp) }}</p>
             <p v-if="row.line" class="mx-4 mt-3 border-t-2 border-accent pt-1 text-sm font-bold text-accent sm:mx-6">{{ t('messages.new') }}</p>
-            <MessageRow :row="row" :chosen="row.message.id === at?.near" :quotable="compose?.can" @quote="quote(row.message)" @copy="copy(row.message)" @pick="openPicker(row.message)" @react="react(row.message.id, $event)" />
+            <MessageRow :row="row" :chosen="row.message.id === at?.near" :quotable="compose?.can" :editable="mayEdit(live, row.message, now)" :deletable="mayDelete(live, row.message, now)" @edit="edit(row.message)" @remove="askToDelete(row.message)" @quote="quote(row.message)" @copy="copy(row.message)" @pick="openPicker(row.message)" @react="react(row.message.id, $event)" />
           </template>
           <template v-if="newest"><SendingRow v-for="one in onTheWay" :key="one.local" :one="one" /></template>
         </div>
@@ -327,7 +386,15 @@ const again = () => {
     </div>
     <p v-if="!live.connected" role="status" class="border-t border-hair px-4 py-2 text-muted sm:px-6">{{ t('messages.offline') }}</p>
     <p v-if="actionProblem" role="alert" class="px-4 py-2 font-bold text-accent sm:px-6">{{ t(actionProblem) }}</p>
-    <ComposeBox v-if="view && live.ready && !missing && status !== 'failed'" ref="compose" :view="view" :title="title" @sent="toEnd" />
+    <ComposeBox v-if="view && live.ready && !missing && status !== 'failed'" ref="compose" :view="view" :title="title" @sent="toEnd" @last="editLast" />
+    <AppDialog :open="doomed !== undefined" :title="t('message.deleteTitle')" @update:open="doomed = undefined">
+      <p>{{ t('message.deleteText') }}</p>
+      <p v-if="deleteProblem" role="alert" class="mt-3 font-bold text-accent">{{ t(deleteProblem) }}</p>
+      <template #footer="{ close }">
+        <AppButton @click="close">{{ t('action.cancel') }}</AppButton>
+        <AppButton variant="danger" :disabled="deleting" @click="remove">{{ t('action.delete') }}</AppButton>
+      </template>
+    </AppDialog>
     <EmojiDialog v-model:open="picking" @pick="pickReaction" />
   </section>
 </template>

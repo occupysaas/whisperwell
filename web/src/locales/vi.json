@@ -419,10 +419,18 @@
   "compose.topic": "Chủ đề",
   "compose.unsure": "Tin nhắn này có thể chưa đến. Nếu bạn gửi lại, nó có thể xuất hiện hai lần.",
   "compose.uploadFailed": "Tải lên thất bại. Hãy thử lại.",
+  "message.changedElsewhere": "Tin nhắn này đã thay đổi kể từ khi bạn mở nó. Hãy sao chép nội dung của bạn, hủy rồi sửa lại.",
   "message.copyFailed": "Không thể sao chép liên kết.",
   "message.copyLink": "Sao chép liên kết",
+  "message.deleteText": "Tin nhắn sẽ bị xóa đối với tất cả mọi người và không ai có thể khôi phục lại được.",
+  "message.deleteTitle": "Xóa tin nhắn này?",
+  "message.edit": "Sửa",
+  "message.edited": "Đã sửa",
+  "message.editing": "Sửa tin nhắn",
   "message.menu": "Tùy chọn tin nhắn",
+  "message.notDeleted": "Không thể xóa tin nhắn này nữa.",
+  "message.notSaved": "Không thể thay đổi tin nhắn này nữa.",
   "message.quote": "Trích dẫn và trả lời",
-  "message.wrote": "{name} [đã viết]({link}):",
-  "message.react": "Thêm cảm xúc"
+  "message.react": "Thêm cảm xúc",
+  "message.wrote": "{name} [đã viết]({link}):"
 }

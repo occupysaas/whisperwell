@@ -419,10 +419,18 @@
   "compose.topic": "주제",
   "compose.unsure": "이 메시지가 도착하지 않았을 수 있습니다. 다시 보내면 두 번 표시될 수 있습니다.",
   "compose.uploadFailed": "업로드에 실패했습니다. 다시 시도하세요.",
+  "message.changedElsewhere": "메시지를 연 후에 내용이 변경되었습니다. 작성한 내용을 복사하고 취소한 다음 다시 편집하세요.",
   "message.copyFailed": "링크를 복사할 수 없습니다.",
   "message.copyLink": "링크 복사",
+  "message.deleteText": "모든 사람의 채팅창에서 메시지가 삭제되며 아무도 복구할 수 없습니다.",
+  "message.deleteTitle": "이 메시지를 삭제하시겠습니까?",
+  "message.edit": "편집",
+  "message.edited": "편집됨",
+  "message.editing": "메시지 편집",
   "message.menu": "메시지 옵션",
+  "message.notDeleted": "이 메시지는 더 이상 삭제할 수 없습니다.",
+  "message.notSaved": "이 메시지는 더 이상 변경할 수 없습니다.",
   "message.quote": "인용하여 답장",
-  "message.wrote": "{name}님의 [글]({link}):",
-  "message.react": "반응 추가"
+  "message.react": "반응 추가",
+  "message.wrote": "{name}님의 [글]({link}):"
 }

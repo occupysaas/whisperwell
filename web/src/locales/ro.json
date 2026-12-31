@@ -419,10 +419,18 @@
   "compose.topic": "Subiect",
   "compose.unsure": "Este posibil ca acest mesaj să nu fi ajuns. Dacă îl trimiteți din nou, ar putea apărea de două ori.",
   "compose.uploadFailed": "Încărcarea a eșuat. Încercați din nou.",
+  "message.changedElsewhere": "Acest mesaj s-a schimbat de când l-ați deschis. Copiați textul, anulați și editați-l din nou.",
   "message.copyFailed": "Linkul nu a putut fi copiat.",
   "message.copyLink": "Copiați linkul",
+  "message.deleteText": "Va dispărea pentru toată lumea și nimeni nu îl va putea recupera.",
+  "message.deleteTitle": "Ștergeți acest mesaj?",
+  "message.edit": "Editare",
+  "message.edited": "Editat",
+  "message.editing": "Editare mesaj",
   "message.menu": "Opțiuni pentru mesaj",
+  "message.notDeleted": "Acest mesaj nu mai poate fi șters.",
+  "message.notSaved": "Acest mesaj nu mai poate fi modificat.",
   "message.quote": "Citați și răspundeți",
-  "message.wrote": "{name} [a scris]({link}):",
-  "message.react": "Adăugați o reacție"
+  "message.react": "Adăugați o reacție",
+  "message.wrote": "{name} [a scris]({link}):"
 }

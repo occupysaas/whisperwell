@@ -419,10 +419,18 @@
   "compose.topic": "Konu",
   "compose.unsure": "Bu mesaj ulaşmamış olabilir. Yeniden gönderirseniz iki kez görünebilir.",
   "compose.uploadFailed": "Yükleme başarısız oldu. Tekrar deneyin.",
+  "message.changedElsewhere": "Bu mesaj, siz açtıktan sonra değişti. Metninizi kopyalayın, iptal edin ve mesajı yeniden düzenleyin.",
   "message.copyFailed": "Bağlantı kopyalanamadı.",
   "message.copyLink": "Bağlantıyı kopyala",
+  "message.deleteText": "Herkes için silinir ve kimse geri getiremez.",
+  "message.deleteTitle": "Bu mesaj silinsin mi?",
+  "message.edit": "Düzenle",
+  "message.edited": "Düzenlendi",
+  "message.editing": "Mesajı düzenle",
   "message.menu": "Mesaj seçenekleri",
+  "message.notDeleted": "Bu mesaj artık silinemez.",
+  "message.notSaved": "Bu mesaj artık değiştirilemez.",
   "message.quote": "Alıntılayıp yanıtla",
-  "message.wrote": "{name} [yazdı]({link}):",
-  "message.react": "Tepki ekle"
+  "message.react": "Tepki ekle",
+  "message.wrote": "{name} [yazdı]({link}):"
 }

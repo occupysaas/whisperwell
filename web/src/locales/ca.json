@@ -419,10 +419,18 @@
   "compose.topic": "Tema",
   "compose.unsure": "Potser aquest missatge no ha arribat. Si el torneu a enviar, podria aparèixer dues vegades.",
   "compose.uploadFailed": "La pujada ha fallat. Torneu-ho a provar.",
+  "message.changedElsewhere": "Aquest missatge ha canviat des que l’heu obert. Copieu el text, cancel·leu i torneu-lo a editar.",
   "message.copyFailed": "No s’ha pogut copiar l’enllaç.",
   "message.copyLink": "Copia l’enllaç",
+  "message.deleteText": "Desapareixerà per a tothom i ningú no el podrà recuperar.",
+  "message.deleteTitle": "Voleu suprimir aquest missatge?",
+  "message.edit": "Edita",
+  "message.edited": "Editat",
+  "message.editing": "Edita el missatge",
   "message.menu": "Opcions del missatge",
+  "message.notDeleted": "Aquest missatge ja no es pot suprimir.",
+  "message.notSaved": "Aquest missatge ja no es pot canviar.",
   "message.quote": "Cita i respon",
-  "message.wrote": "{name} [ha escrit]({link}):",
-  "message.react": "Afegeix una reacció"
+  "message.react": "Afegeix una reacció",
+  "message.wrote": "{name} [ha escrit]({link}):"
 }

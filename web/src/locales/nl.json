@@ -419,10 +419,18 @@
   "compose.topic": "Onderwerp",
   "compose.unsure": "Dit bericht is misschien niet aangekomen. Als u het opnieuw verzendt, kan het twee keer verschijnen.",
   "compose.uploadFailed": "Het uploaden is mislukt. Probeer het opnieuw.",
+  "message.changedElsewhere": "Dit bericht is gewijzigd sinds u het hebt geopend. Kopieer uw tekst, annuleer en bewerk het opnieuw.",
   "message.copyFailed": "De link kon niet worden gekopieerd.",
   "message.copyLink": "Link kopiëren",
+  "message.deleteText": "Het verdwijnt voor iedereen en niemand kan het terughalen.",
+  "message.deleteTitle": "Dit bericht verwijderen?",
+  "message.edit": "Bewerken",
+  "message.edited": "Bewerkt",
+  "message.editing": "Bericht bewerken",
   "message.menu": "Berichtopties",
+  "message.notDeleted": "Dit bericht kan niet meer worden verwijderd.",
+  "message.notSaved": "Dit bericht kan niet meer worden gewijzigd.",
   "message.quote": "Citeren en antwoorden",
-  "message.wrote": "{name} [schreef]({link}):",
-  "message.react": "Reactie toevoegen"
+  "message.react": "Reactie toevoegen",
+  "message.wrote": "{name} [schreef]({link}):"
 }

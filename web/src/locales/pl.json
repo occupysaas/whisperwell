@@ -419,10 +419,18 @@
   "compose.topic": "Temat",
   "compose.unsure": "Ta wiadomość mogła nie dotrzeć. Jeśli wyślesz ją ponownie, może pojawić się dwa razy.",
   "compose.uploadFailed": "Przesyłanie nie powiodło się. Spróbuj ponownie.",
+  "message.changedElsewhere": "Ta wiadomość zmieniła się od czasu jej otwarcia. Proszę skopiować swój tekst, anulować edycję i ponownie edytować wiadomość.",
   "message.copyFailed": "Nie udało się skopiować linku.",
   "message.copyLink": "Kopiuj link",
+  "message.deleteText": "Wiadomość zostanie usunięta u wszystkich i nikt nie będzie mógł jej przywrócić.",
+  "message.deleteTitle": "Usunąć tę wiadomość?",
+  "message.edit": "Edytuj",
+  "message.edited": "Edytowano",
+  "message.editing": "Edytuj wiadomość",
   "message.menu": "Opcje wiadomości",
+  "message.notDeleted": "Tej wiadomości nie można już usunąć.",
+  "message.notSaved": "Tej wiadomości nie można już zmienić.",
   "message.quote": "Cytuj i odpowiedz",
-  "message.wrote": "{name} [pisze]({link}):",
-  "message.react": "Dodaj reakcję"
+  "message.react": "Dodaj reakcję",
+  "message.wrote": "{name} [pisze]({link}):"
 }

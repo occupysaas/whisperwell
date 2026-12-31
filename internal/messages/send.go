@@ -39,6 +39,9 @@ type Service struct {
 
 // Messages adds Zulip's operations for messages.
 func (s *Service) Messages(a *zulipapi.API) {
+	a.Handle("update-message", s.edit)
+	a.Handle("delete-message", s.edit)
+	a.Handle("get-message-history", s.history)
 	a.Handle("add-reaction", s.react)
 	a.Handle("remove-reaction", s.react)
 	a.Handle("render-message", s.preview)
@@ -70,8 +73,8 @@ func (s *Service) Live(live *events.Service) {
 		all := make([]*events.Message, len(posts))
 		for i := range posts {
 			p := posts[i] // a copy: memory may keep this one and not the others
-			// As it was sent. Reactions since then have events of their own.
-			p.reactions = votes{}
+			// Reactions and edits since then have events of their own.
+			p.reactions, p.history = votes{}, nil
 			all[i] = events.NewMessage(p.id, p.sender.id, p.channelName, p.topic, p.client, p.read, len(p.content)+p.htmlSize(), func(f format) any { return p.show(f) })
 			all[i].MutedBy = p.mutedBy
 			byID[p.id] = all[i]
@@ -96,6 +99,8 @@ func (s *Service) Live(live *events.Service) {
 	}
 	s.liveFlags(live)
 	live.Kind("reaction", readReaction)
+	live.Kind("update_message", readEdit)
+	live.Kind("delete_message", readDeletion)
 	s.liveTopics(live)
 	live.State("message", func(ctx context.Context, tx pgx.Tx, c *zulipapi.Call, _ events.Wishes, state map[string]any) error {
 		var newest *int64
@@ -200,8 +205,16 @@ func (m *message) save(ctx context.Context, tx pgx.Tx) error {
 	if err != nil || len(r.People)+len(r.Groups) == 0 && !r.StreamWildcard && !r.TopicWildcard {
 		return err
 	}
+	return m.mentions(ctx, tx, r, false)
+}
+
+func (m *message) mentions(ctx context.Context, tx pgx.Tx, r markup.Result, editing bool) error {
+	fn := "save_mentions"
+	if editing {
+		fn = "replace_mentions"
+	}
 	var denied string
-	err = tx.QueryRow(ctx, "SELECT save_mentions($1, $2, $3, $4, $5)", m.id, slices.Collect(maps.Keys(r.People)), slices.Collect(maps.Keys(r.Groups)), r.StreamWildcard, r.TopicWildcard).Scan(&denied)
+	err := tx.QueryRow(ctx, "SELECT "+fn+"($1, $2, $3, $4, $5)", m.id, slices.Collect(maps.Keys(r.People)), slices.Collect(maps.Keys(r.Groups)), r.StreamWildcard, r.TopicWildcard).Scan(&denied)
 	if err != nil {
 		return err
 	}

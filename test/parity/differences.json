@@ -93,5 +93,6 @@
   {"case": "files/upload-and-open", "request": "GET /user_uploads/(file)/notes.txt without signing in", "at": "body", "zulip": null, "ours": "a page", "why": "The same"},
   {"case": "files/upload-and-open", "request": "GET /api/v1/user_uploads/(file)/missing.txt as Mei", "at": "body", "zulip": "a page", "ours": {"code": "BAD_REQUEST", "msg": "File not found", "result": "error"}, "why": "A program can always read the answer"},
   {"case": "settings/preferences", "request": "any", "at": "body.user_settings.enter_sends", "zulip": false, "ours": true, "why": "Most chat apps send with Enter, so new accounts have it on"},
-  {"case": "settings/preferences", "request": "any", "at": "body.realm_user_settings_defaults.enter_sends", "zulip": false, "ours": true, "why": "Most chat apps send with Enter, so new accounts have it on"}
+  {"case": "settings/preferences", "request": "any", "at": "body.realm_user_settings_defaults.enter_sends", "zulip": false, "ours": true, "why": "Most chat apps send with Enter, so new accounts have it on"},
+  {"case": "messages/edit-history", "request": "any", "at": "body.message_history[].content_html_diff", "zulip": "<div><p><span class=\"highlight_text_inserted\">after</span></p> <p><span class=\"highlight_text_deleted\">before</span></p></div>", "ours": "<div><p><span class=\"highlight_text_deleted\">before</span> <span class=\"highlight_text_inserted\">after</span></p></div>", "why": "We compare the words that people see, so the HTML stays valid. Zulip compares the formatted text"}
 ]

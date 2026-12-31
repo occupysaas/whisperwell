@@ -419,10 +419,18 @@
   "compose.topic": "Emne",
   "compose.unsure": "Denne meldingen har kanskje ikke kommet fram. Hvis du sender den på nytt, kan den vises to ganger.",
   "compose.uploadFailed": "Opplastingen mislyktes. Prøv igjen.",
+  "message.changedElsewhere": "Denne meldingen er endret siden du åpnet den. Kopier teksten din, avbryt og rediger den på nytt.",
   "message.copyFailed": "Lenken kunne ikke kopieres.",
   "message.copyLink": "Kopier lenke",
+  "message.deleteText": "Den forsvinner for alle, og ingen kan hente den tilbake.",
+  "message.deleteTitle": "Vil du slette denne meldingen?",
+  "message.edit": "Rediger",
+  "message.edited": "Redigert",
+  "message.editing": "Rediger melding",
   "message.menu": "Meldingsvalg",
+  "message.notDeleted": "Denne meldingen kan ikke lenger slettes.",
+  "message.notSaved": "Denne meldingen kan ikke lenger endres.",
   "message.quote": "Siter og svar",
-  "message.wrote": "{name} [skrev]({link}):",
-  "message.react": "Legg til en reaksjon"
+  "message.react": "Legg til en reaksjon",
+  "message.wrote": "{name} [skrev]({link}):"
 }

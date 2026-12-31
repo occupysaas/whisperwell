@@ -88,6 +88,7 @@ var absent = map[string]object{
 
 // organization adds the state about the organization and the server.
 func organization(a *zulipapi.API, everyone *people.Service, live *events.Service, stored *files.Service) {
+	a.Handle("update-realm", func(c *zulipapi.Call) (any, error) { return nil, changeMessageSettings(a.Auth, c) })
 	for kind, fields := range absent {
 		live.State(kind, func(ctx context.Context, tx pgx.Tx, c *zulipapi.Call, _ events.Wishes, state map[string]any) error {
 			for name, value := range fields {
@@ -107,6 +108,12 @@ func organization(a *zulipapi.API, everyone *people.Service, live *events.Servic
 	live.Kind("realm", func(ctx context.Context, tx pgx.Tx, _ *events.Reader, c events.Change) ([]map[string]any, error) {
 		var value any
 		switch c.Property {
+		case "message_content_delete_limit_seconds", "message_edit_history_visibility_policy":
+			settings, err := messageSettings(ctx, tx)
+			return []object{{"op": "update", "property": c.Property, "value": settings[c.Property]}}, err
+		case "allow_message_editing", "message_content_edit_limit_seconds":
+			settings, err := messageSettings(ctx, tx)
+			return []object{{"op": "update_dict", "property": "default", "data": object{c.Property: settings[c.Property]}}}, err
 		case "authentication_methods":
 			methods, _, err := signIn(ctx, tx, a.Auth)
 			if err != nil {
@@ -140,6 +147,14 @@ func generation(ctx context.Context, tx pgx.Tx) (since int64, err error) {
 }
 
 func realm(ctx context.Context, tx pgx.Tx, accounts *auth.Service, c *zulipapi.Call, state map[string]any, stored *files.Service) error {
+	settings, err := messageSettings(ctx, tx)
+	if err != nil {
+		return err
+	}
+	for name, v := range settings {
+		state["realm_"+name] = v
+	}
+	state["realm_allow_edit_history"] = settings["message_edit_history_visibility_policy"] != "none"
 	permissions, err := people.Permissions(ctx, tx)
 	if err != nil {
 		return err
@@ -233,3 +248,66 @@ func inviteRequired(ctx context.Context, tx pgx.Tx) (needed bool, err error) {
 }
 
 const siteName = "Whisperwell"
+
+func messageSettings(ctx context.Context, tx pgx.Tx) (object, error) {
+	var settings object
+	err := tx.QueryRow(ctx, "SELECT to_jsonb(s)-'singleton' FROM message_settings s").Scan(&settings)
+	return settings, err
+}
+
+func changeMessageSettings(accounts *auth.Service, c *zulipapi.Call) error {
+	var in struct {
+		Any    *people.Change  `json:"can_delete_any_message_group"`
+		Own    *people.Change  `json:"can_delete_own_message_group"`
+		Allow  *bool           `json:"allow_message_editing"`
+		Policy *string         `json:"message_edit_history_visibility_policy"`
+		Edit   json.RawMessage `json:"message_content_edit_limit_seconds"`
+		Delete json.RawMessage `json:"message_content_delete_limit_seconds"`
+	}
+	if err := people.Read(c, &in); err != nil {
+		return err
+	}
+	ctx := c.Request.Context()
+	if !c.User.Administrator() {
+		return &zulipapi.Error{Code: "UNAUTHORIZED_PRINCIPAL", Message: "Must be an organization administrator"}
+	}
+	return accounts.Administer(ctx, c.User, func(tx pgx.Tx, u auth.User) error {
+		for setting, change := range map[people.Setting]*people.Change{people.CanDeleteAnyMessage: in.Any, people.CanDeleteOwnMessage: in.Own} {
+			if err := change.Check(setting); err != nil {
+				return err
+			}
+			if _, err := people.ChangeSetting(ctx, tx, "permissions", "id", 1, setting, change); err != nil {
+				return err
+			}
+		}
+		values := object{}
+		if in.Allow != nil {
+			values["allow_message_editing"] = *in.Allow
+		}
+		if in.Policy != nil {
+			values["message_edit_history_visibility_policy"] = *in.Policy
+		}
+		for name, raw := range map[string]json.RawMessage{"message_content_edit_limit_seconds": in.Edit, "message_content_delete_limit_seconds": in.Delete} {
+			if raw == nil {
+				continue
+			}
+			var limit *int32
+			if json.Unmarshal(raw, &limit) != nil || limit != nil && *limit < 1 {
+				return zulipapi.Fail("Invalid time limit")
+			}
+			values[name] = limit
+		}
+		for name, value := range values {
+			tag, err := tx.Exec(ctx, "UPDATE message_settings SET "+name+"=$1 WHERE "+name+" IS DISTINCT FROM $1", value)
+			if err != nil {
+				return err
+			}
+			if tag.RowsAffected() > 0 {
+				if _, err := tx.Exec(ctx, "SELECT tell_everyone('realm','update_dict',NULL,$1)", name); err != nil {
+					return err
+				}
+			}
+		}
+		return nil
+	})
+}

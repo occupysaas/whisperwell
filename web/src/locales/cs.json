@@ -419,10 +419,18 @@
   "compose.topic": "Téma",
   "compose.unsure": "Tato zpráva možná nedorazila. Pokud ji odešlete znovu, může se objevit dvakrát.",
   "compose.uploadFailed": "Nahrání se nezdařilo. Zkuste to znovu.",
+  "message.changedElsewhere": "Tato zpráva se od otevření změnila. Zkopírujte svůj text, zrušte úpravy a upravte ji znovu.",
   "message.copyFailed": "Odkaz se nepodařilo zkopírovat.",
   "message.copyLink": "Kopírovat odkaz",
+  "message.deleteText": "Zmizí všem a nikdo ji nebude moci obnovit.",
+  "message.deleteTitle": "Smazat tuto zprávu?",
+  "message.edit": "Upravit",
+  "message.edited": "Upraveno",
+  "message.editing": "Upravit zprávu",
   "message.menu": "Možnosti zprávy",
+  "message.notDeleted": "Tuto zprávu už nelze smazat.",
+  "message.notSaved": "Tuto zprávu už nelze změnit.",
   "message.quote": "Citovat a odpovědět",
-  "message.wrote": "{name} [píše]({link}):",
-  "message.react": "Přidat reakci"
+  "message.react": "Přidat reakci",
+  "message.wrote": "{name} [píše]({link}):"
 }

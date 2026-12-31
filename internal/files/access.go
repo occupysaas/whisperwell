@@ -345,7 +345,7 @@ func (s *Service) Claim(ctx context.Context, tx pgx.Tx, sender, message int64, p
 		return err
 	}
 	for _, f := range found {
-		tag, err := tx.Exec(ctx, "INSERT INTO message_files (message_id, file_id) VALUES ($1, $2) ON CONFLICT DO NOTHING", message, f.ID)
+		tag, err := tx.Exec(ctx, "INSERT INTO message_files (message_id, file_id) SELECT $1, $2 WHERE may_open($3, $2) ON CONFLICT DO NOTHING", message, f.ID, sender)
 		if err != nil {
 			return err
 		}
@@ -577,4 +577,43 @@ func scanAttachment(row pgx.CollectableRow) (map[string]any, error) {
 		"id": id, "name": name, "path_id": path, "size": size,
 		"create_time": created, "message_ids": messages,
 	}, err
+}
+
+// Replace locks old and new files together, in the order used by Claim.
+func (s *Service) Replace(ctx context.Context, tx pgx.Tx, user, message int64, page, origin string) ([]map[string]any, error) {
+	paths := linksIn(hrefs(page), origin)
+	if len(paths) > 0 && s != nil {
+		_, err := tx.Exec(ctx, `SELECT id FROM files WHERE id IN (SELECT file_id FROM message_files WHERE message_id = $1)
+		OR (path = ANY($2) AND may_open($3, id)) ORDER BY id FOR UPDATE`, message, paths, user)
+		if err != nil {
+			return nil, err
+		}
+		if err = s.Claim(ctx, tx, user, message, page, origin); err != nil {
+			return nil, err
+		}
+	}
+	return detach(ctx, tx, user, message, paths)
+}
+
+// detach drops links missing from the replacement and reports the caller's unused files.
+func detach(ctx context.Context, tx pgx.Tx, user, message int64, paths []string) ([]map[string]any, error) {
+	rows, err := tx.Query(ctx, `SELECT id FROM files JOIN message_files ON file_id = id
+		WHERE message_id = $1 AND NOT (path = ANY(coalesce($2::text[], '{}'))) ORDER BY id FOR UPDATE OF files`, message, paths)
+	if err != nil {
+		return nil, err
+	}
+	ids, err := pgx.CollectRows(rows, pgx.RowTo[int64])
+	if err != nil || len(ids) == 0 {
+		return []map[string]any{}, err
+	}
+	_, err = tx.Exec(ctx, `WITH removed AS (DELETE FROM message_files WHERE message_id = $1 AND file_id = ANY($2) RETURNING file_id)
+		INSERT INTO events(kind, op, object_id, people) SELECT 'attachment', 'update', id, ARRAY[uploaded_by] FROM removed JOIN files ON id = file_id`, message, ids)
+	if err != nil {
+		return nil, err
+	}
+	rows, err = tx.Query(ctx, attachmentSQL+" AND uploaded_by=$1 AND id=ANY($2) AND NOT EXISTS (SELECT FROM message_files WHERE file_id=id) ORDER BY id", user, ids)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, scanAttachment)
 }

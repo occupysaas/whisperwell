@@ -15,11 +15,13 @@ const state = {
 }
 let give: (events: object[]) => void
 let topics: (list: object[]) => void
+let left: object[] = []
 
 beforeEach(async () => {
   setActivePinia(createPinia())
   vi.stubGlobal('fetch', vi.fn((url: string) => {
     if (url.includes('/register')) return Promise.resolve(Response.json(state))
+    if (url.includes('/json/messages')) return Promise.resolve(Response.json({ result: 'success', messages: left }))
     if (url.includes('/topics')) return new Promise((resolve) => (topics = (list) => resolve(Response.json({ result: 'success', topics: list }))))
     return new Promise((resolve) => (give = (events) => resolve(Response.json({ result: 'success', events }))))
   }))
@@ -84,4 +86,37 @@ it('keeps topics that change while it asks for them, and none of a channel that 
   topics([{ name: 'Old', max_id: 1 }])
   await asking
   expect([...live.topics.keys()]).toEqual([])
+})
+
+const deleted = (id: number, topic?: string) => ({ type: 'delete_message', message_ids: [id], ...(topic === undefined ? { message_type: 'private' } : { message_type: 'stream', stream_id: 1, topic }) })
+
+it('forgets a topic whose last message is deleted, also while topics load', async () => {
+  const live = useLiveStore()
+  const names = () => [...live.topics.get(1)?.values() ?? []].map((one) => `${one.name} ${one.last}`)
+  const loading = live.loadTopics(1)
+  const first = topics
+  await happen(deleted(40, 'Lunch'))
+  await vi.waitFor(() => expect(topics).not.toBe(first))
+  topics([{ name: 'Plan', max_id: 8 }])
+  await vi.waitFor(() => expect(names()).toEqual(['Plan 8']))
+  first([{ name: 'Plan', max_id: 8 }, { name: 'Lunch', max_id: 40 }])
+  await loading
+  expect(names()).toEqual(['Plan 8'])
+  const before = topics
+  await happen(inTopic(50, 1, 'Later'), deleted(8, 'plan'))
+  await vi.waitFor(() => expect(topics).not.toBe(before))
+  await happen(inTopic(51, 1, 'New'))
+  topics([{ name: 'Later', max_id: 50 }])
+  await vi.waitFor(() => expect(names()).toEqual(['Later 50', 'New 51']))
+  expect(counts()['c1 plan']).toBe(1)
+})
+
+it('moves or forgets a conversation whose newest message is deleted', async () => {
+  const live = useLiveStore()
+  left = [{ id: 3 }]
+  await happen(deleted(5))
+  await vi.waitFor(() => expect(live.conversations.get('2')?.last).toBe(3))
+  left = []
+  await happen(deleted(3))
+  await vi.waitFor(() => expect(live.conversations.has('2')).toBe(false))
 })

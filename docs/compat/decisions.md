@@ -5,6 +5,11 @@ answers differently on purpose. Each roadmap item adds its own differences.
 
 | What | Zulip | Whisperwell | Why |
 |---|---|---|---|
+| Editing a topic or channel | Moves the message | A change of destination returns `NOT_SUPPORTED` until M6 part 2 | Editing the text is available first |
+| `content_html_diff` | Compares formatted HTML | Compares visible words, marking the changed middle with `highlight_text_deleted` and `highlight_text_inserted` | Escaping the words keeps the HTML valid even across tags. Formatting alone is left out |
+| The text before an edit, in the event `update_message` | Always there | Only if `message_edit_history_visibility_policy` is `all` | Hidden history stays hidden from someone who reads events later |
+| Several edits before a program asks for events | Each event has the text of its time | Each has the present text | Nobody sees a text again that was replaced |
+| Deleting a message | Keeps a copy for recovery | Removes the message and history immediately | A backup is the only way to recover them |
 | An operation that we don't have | Does it | 404 with the code `NOT_SUPPORTED`, which Zulip doesn't have | A 5xx answer would make programs try again and again |
 | An address that Zulip doesn't have either | 404, sometimes a page | 404 with the code `BAD_REQUEST`, always JSON | A program can always read the answer |
 | `zulip_feature_level` | Promises every feature up to that level | 517, although we leave some out | Programs choose what to send by this number, and Zulip's phone app refuses servers below 277 |

@@ -269,3 +269,38 @@ it('adds and removes a reaction once, also while messages load', async () => {
   h.react(5, tada, false)
   expect(its()!.map((r) => r.user_id)).toEqual([3])
 })
+
+it('changes and removes messages, also while they load', async () => {
+  const { load, state } = server(5, 3)
+  const h = useHistory(load)
+  await h.open('first_unread')
+  h.edit(2, '<p>new</p>', ['read'], 9)
+  expect(h.messages.value[1]).toMatchObject({ content: '<p>new</p>', last_edit_timestamp: 9 })
+  h.remove(new Set([4]))
+  expect(ids(h)).toEqual([1, 2, 3, 5])
+  expect(h.firstUnread.value).toBe(5)
+
+  let go = () => {}
+  state.hold = new Promise((resolve) => (go = resolve))
+  const loading = h.open('newest')
+  h.arrive(message(6), false)
+  h.arrive(message(7), false)
+  h.edit(3, '<p>later</p>', ['read'], 10)
+  h.edit(7, '<p>seven</p>', [], 11)
+  h.remove(new Set([1, 6]))
+  go()
+  await loading
+  expect(ids(h)).toEqual([2, 3, 4, 5, 7])
+  expect([h.messages.value[1]!.content, h.messages.value[4]!.content]).toEqual(['<p>later</p>', '<p>seven</p>'])
+})
+
+it('moves the line to a message that is unread, if its own is deleted', async () => {
+  const h = useHistory(server(6, 2).load)
+  await h.open('first_unread')
+  h.flag(new Set([4]), 'read', true)
+  h.remove(new Set([3]))
+  expect(h.firstUnread.value).toBe(5)
+  h.flag('all', 'read', true)
+  h.remove(new Set([5]))
+  expect(h.firstUnread.value).toBeUndefined()
+})

@@ -2,13 +2,11 @@
 import { computed, nextTick, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { zulip, ZulipError } from '../api/zulip'
-import { collator, lower } from '../i18n'
 import { useLiveStore } from '../live/live'
 import { others, type View } from '../messages/addresses'
 import MessageContent from '../messages/MessageContent.vue'
-import { byName } from '../navigation/inbox'
 import { useNames } from '../navigation/names'
-import { allows, groupName, useful, type Value } from '../people/groups'
+import { allows } from '../people/groups'
 import { roles } from '../people/roles'
 import AppButton from '../ui/AppButton.vue'
 import CheckBox from '../ui/CheckBox.vue'
@@ -19,17 +17,16 @@ import IconButton from '../ui/IconButton.vue'
 import WritingArea from '../ui/WritingArea.vue'
 import { placeOf } from './drafts'
 import { code, inFence, lines, link, paragraph, wrap, type Edit } from './edit'
-import { findEmoji, rememberEmoji, useEmoji, type Emoji } from './emoji'
+import type { Emoji } from './emoji'
 import EmojiDialog from './EmojiDialog.vue'
-import { personText, placeText, tokenAt } from './suggest'
+import { useSuggestions } from './suggestions'
 import { useWritingStore } from './writing'
 
 const props = defineProps<{ view: View; title: string }>()
-const emit = defineEmits<{ sent: [] }>()
+const emit = defineEmits<{ sent: []; last: [] }>()
 const { t } = useI18n()
 const live = useLiveStore()
 const writing = useWritingStore()
-const emoji = useEmoji()
 const { topicName, topicMeant } = useNames()
 const area = useTemplateRef('area')
 
@@ -73,65 +70,7 @@ const needsTopic = computed(() => policy.value === 'disable_empty_topic' && prop
 const topicMissing = ref(false)
 watch([topic, place], () => (topicMissing.value = false))
 
-// Suggestions.
-const cursor = ref(-1)
-const dismissed = ref<number>()
-const token = computed(() => (cursor.value < 0 ? undefined : tokenAt(text.value, cursor.value)))
-watch(() => token.value?.from, () => (dismissed.value = undefined))
-watch(() => live.limits.emoji, (address) => void emoji.load(address), { immediate: true })
-const channelNamed = (name: string) => [...live.channels.values()].find((c) => c.name === name) ?? [...live.channels.values()].find((c) => lower(c.name) === lower(name))
-watch(() => (token.value?.kind === 'topic' ? channelNamed(token.value.channel)?.id : undefined), (id) => id && live.loadTopics(id).catch(() => {}))
-interface Option { key: string; name: string; sign?: string; picture?: string; about?: string; put: string }
-/** Names that begin with the text come first, then words in them, then the rest. */
-function best<T>(list: T[], name: (one: T) => string, query: string) {
-  const wanted = lower(query.trim())
-  const rank = (one: T) => {
-    const at = lower(name(one)).indexOf(wanted)
-    return at < 0 ? 9 : at === 0 ? 0 : /\s/.test(lower(name(one))[at - 1]!) ? 1 : 2
-  }
-  return list.map((one) => ({ one, rank: rank(one) })).filter((r) => r.rank < 9).sort((a, b) => a.rank - b.rank).map((r) => r.one)
-}
-const counts = computed(() => {
-  const all = new Map<string, number>()
-  for (const name of live.people.values()) all.set(lower(name), (all.get(lower(name)) ?? 0) + 1)
-  return all
-})
-const suggestions = computed((): Option[] => {
-  const now = token.value
-  if (!now || now.from === dismissed.value) return []
-  if (now.kind === 'emoji') return findEmoji(emoji.all.value, now.query, 8).map((e) => ({ key: e.name, name: e.name.replaceAll('_', ' '), sign: e.character, picture: e.picture, put: `:${e.name}: ` }))
-  if (now.kind === 'channel') {
-    const list = [...live.channels.values()].filter((c) => !c.archived).sort((a, b) => Number(b.subscribed) - Number(a.subscribed) || byName(a, b))
-    return best(list, (c) => c.name, now.query).slice(0, 8).map((c) => ({ key: String(c.id), name: c.name, sign: '#', put: `${placeText(c.id, c.name)} ` }))
-  }
-  if (now.kind === 'topic') {
-    const at = channelNamed(now.channel)
-    if (!at) return []
-    const list = [...live.topics.get(at.id)?.values() ?? []].sort((a, b) => b.last - a.last)
-    const name = (one: { name: string }) => one.name || t('messages.noTopic')
-    return best(list, name, now.query).slice(0, 8).map((one) => ({ key: one.name, name: name(one), sign: '>', about: at.name, put: `${placeText(at.id, at.name, one.name)} ` }))
-  }
-  const silent = now.silent ? '_' : ''
-  const everyone: Option[] = now.silent ? [] : [
-    { key: '*all', name: 'all', about: t('compose.all'), put: '@**all** ' },
-    ...(props.view.kind === 'channel' ? [{ key: '*topic', name: 'topic', about: t('compose.inTopic'), put: '@**topic** ' }] : []),
-  ]
-  const people = [...live.active].map((id) => ({ id, name: live.people.get(id) ?? '' })).filter((p) => p.name).sort((a, b) => collator.value.compare(a.name, b.name))
-  const groups = live.groups.filter((g) => !g.deactivated && !/[*\n]/.test(g.name) && useful(g) && (now.silent || allows(live.groups, (g as unknown as { can_mention_group?: Value }).can_mention_group ?? g.id, live.me)))
-  return best<Option>([
-    ...people.map((p) => ({ key: String(p.id), name: p.name, sign: '@', put: `${personText(p.name, p.id, counts.value.get(lower(p.name)) === 1, now.silent)} ` })),
-    ...everyone,
-    ...groups.map((g) => ({ key: `g${g.id}`, name: groupName(g, t), sign: '@', about: t('compose.group'), put: `@${silent}*${g.name}* ` })),
-  ], (o) => o.name, now.query).slice(0, 8)
-})
-function pick(option: Option) {
-  const now = token.value!
-  if (now.kind === 'emoji') rememberEmoji(option.key)
-  const end = now.from + option.put.length
-  // A space that is there already is enough.
-  const to = text.value[cursor.value] === ' ' ? cursor.value + 1 : cursor.value
-  area.value?.apply({ from: now.from, to, text: option.put, start: end, end })
-}
+const { cursor, dismissed, token, suggestions, pick } = useSuggestions(text, area, () => props.view.kind === 'channel')
 
 // Changes by buttons and keys.
 const choosing = ref(false)
@@ -169,6 +108,10 @@ function onKey(event: KeyboardEvent) {
     if (!command && (!plain || !writing.enterSends || touch || inFence(text.value, area.value!.selection().start))) return
     event.preventDefault()
     return void send()
+  }
+  if (event.key === 'ArrowUp' && !text.value && !command && !event.shiftKey && !event.altKey) {
+    event.preventDefault()
+    return emit('last')
   }
   if (!command) return
   const key = event.key.toLowerCase()

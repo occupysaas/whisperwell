@@ -419,10 +419,18 @@
   "compose.topic": "Ämne",
   "compose.unsure": "Det här meddelandet kanske inte kom fram. Om du skickar det igen kan det visas två gånger.",
   "compose.uploadFailed": "Uppladdningen misslyckades. Försök igen.",
+  "message.changedElsewhere": "Det här meddelandet har ändrats sedan du öppnade det. Kopiera din text, avbryt och redigera det igen.",
   "message.copyFailed": "Länken kunde inte kopieras.",
   "message.copyLink": "Kopiera länk",
+  "message.deleteText": "Det försvinner för alla, och ingen kan återställa det.",
+  "message.deleteTitle": "Vill du radera det här meddelandet?",
+  "message.edit": "Redigera",
+  "message.edited": "Redigerat",
+  "message.editing": "Redigera meddelande",
   "message.menu": "Meddelandealternativ",
+  "message.notDeleted": "Det här meddelandet kan inte längre raderas.",
+  "message.notSaved": "Det här meddelandet kan inte längre ändras.",
   "message.quote": "Citera och svara",
-  "message.wrote": "{name} [skrev]({link}):",
-  "message.react": "Lägg till en reaktion"
+  "message.react": "Lägg till en reaktion",
+  "message.wrote": "{name} [skrev]({link}):"
 }

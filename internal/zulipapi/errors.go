@@ -34,6 +34,8 @@ func Fail(message string) *Error { return &Error{Code: "BAD_REQUEST", Message: m
 
 var errNoAddress = &Error{Status: http.StatusNotFound, Code: "BAD_REQUEST", Message: "There is nothing at this address."}
 
+func (c *Call) Unsupported() error { return notSupported(c.Request) }
+
 func notSupported(r *http.Request) *Error {
 	return &Error{Status: http.StatusNotFound, Code: "NOT_SUPPORTED", Message: "Whisperwell doesn't support this operation: " + r.Method + " " + r.URL.Path}
 }
