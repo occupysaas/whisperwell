@@ -1,17 +1,20 @@
 # Zulip's operations that work, one ID on each line. Each roadmap item adds its own.
 add-default-stream
+add-reaction
 archive-stream
 create-channel
 create-channel-folder
 create-invite-link
 create-user
 create-user-group
+deactivate-custom-emoji
 deactivate-own-user
 deactivate-user
 deactivate-user-group
 delete-queue
 get-attachments
 get-channel-folders
+get-custom-emoji
 get-events
 get-file-temporary-url
 get-invites
@@ -44,7 +47,9 @@ patch-channel-folders
 reactivate-user
 register-queue
 remove-attachment
+render-message
 remove-default-stream
+remove-reaction
 resend-email-invite
 revoke-email-invite
 revoke-invite-link
@@ -67,4 +72,5 @@ update-user-group
 update-user-group-members
 update-user-group-subgroups
 update-user-topic
+upload-custom-emoji
 upload-file

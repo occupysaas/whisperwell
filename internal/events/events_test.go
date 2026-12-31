@@ -408,7 +408,7 @@ func TestWhatPrograms(t *testing.T) {
 	n := serve(t, db)
 	equal(t, "a guest wants all public channels", gus.do(t, n, "POST", "/register", "all_public_streams", "true").Msg, "User not authorized for this query")
 	for narrow, msg := range map[string]string{
-		`[["is","mentioned"]]`: "Operand mentioned not supported.", `[["near","1"]]`: "Operator near not supported.", `[["is"]]`: "Invalid narrow[0]: Value error, element is not a string pair",
+		`[["near","1"]]`: "Operator near not supported.", `[["is"]]`: "Invalid narrow[0]: Value error, element is not a string pair",
 	} {
 		equal(t, narrow, mei.do(t, n, "POST", "/register", "narrow", narrow).Msg, msg)
 	}
@@ -734,5 +734,20 @@ func TestBothWaysAgree(t *testing.T) {
 	wrong("someone gets what they may not read", "("+since("true")+") EXCEPT (SELECT u.user_id, r FROM users u CROSS JOIN LATERAL may_read(u.user_id, ARRAY(SELECT message_id FROM messages)) r)")
 	if ids(t, db, "SELECT count(*) FROM ("+waiting+") x")[0] == 0 {
 		t.Error("nobody gets anything")
+	}
+}
+
+func TestMentionQueue(t *testing.T) {
+	db := storetest.New(t)
+	a, b := add(t, db, "ada", auth.Owner), add(t, db, "mei", auth.Guest)
+	c := channel(t, db, "Tea", false, true, a, b)
+	n := serve(t, db)
+	q := b.register(t, n, "narrow", `[["is","mentioned"]]`, "event_types", `["message"]`, "apply_markdown", "true")
+	a.say(t, n, c, "Tea", "nothing")
+	id := a.say(t, n, c, "Tea", "**hello** @**mei**")
+	b.do(t, n, "POST", "/messages/flags", "messages", fmt.Sprintf("[%d]", id), "op", "add", "flag", "read")
+	got := b.events(t, n, q.Queue, q.Last).Events
+	if len(got) != 1 || got[0].Message.ID != id || !strings.Contains(got[0].Message.Content, "<strong>hello</strong>") || fmt.Sprint(got[0].Flags) != "[mentioned]" {
+		t.Fatalf("%+v", got)
 	}
 }

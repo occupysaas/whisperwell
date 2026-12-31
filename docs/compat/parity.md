@@ -144,7 +144,7 @@ Not asked:
 
 | Case | State | From |
 |---|---|---|
-| Uploading a file, who can open it, and deleting it | differs on purpose in 4 places | `test_upload.py: FileUploadTest`, `test_attachments.py: AttachmentsTests` |
+| Uploading a file, who can open it, and deleting it | differs on purpose in 3 places | `test_upload.py: FileUploadTest`, `test_attachments.py: AttachmentsTests` |
 | The owner hears when a file is uploaded and deleted | same | `test_attachments.py: AttachmentsTests` |
 
 Not asked:
@@ -162,6 +162,13 @@ Not asked:
 | Messages from before someone joined, and who has read a message | same | `test_message_flags.py: MarkUnreadTest`, `test_read_receipts.py: TestReadReceipts` |
 | What the other programs of a person hear | differs on purpose in 2 places | `test_events.py: NormalActionsTest` |
 
+## Messages
+
+| Case | State | From |
+|---|---|---|
+| Formatting before sending, including silent mentions and code | same | `test_message_send.py: render_message_backend` |
+| Mentions in history, events and flag operations, including direct wildcards | same | `test_message_send.py: wildcard mentions`, `test_message_flags.py: mentions` |
+
 ## Events
 
 | Case | State | From |
@@ -174,6 +181,13 @@ Not asked:
 Not asked:
 
 - Everything but one direct message. M4 adds the rest. This case shows that the tool can save events.
+
+## Reactions
+
+| Case | State | From |
+|---|---|---|
+| Two names for one reaction, duplicate votes and removal | same | `test_reactions.py: DefaultEmojiReactionTests` |
+| Upload, list and turn off an emoji | same | `test_realm_emoji.py: RealmEmojiTest` |
 
 ## Settings
 

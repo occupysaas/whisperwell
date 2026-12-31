@@ -1,0 +1,183 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/register as Mei",
+      "values": {
+        "event_types": "[\"realm_emoji\",\"message\"]",
+        "fetch_event_types": "[\"realm_emoji\"]"
+      },
+      "status": 200,
+      "body": {
+        "idle_queue_timeout_secs": 600,
+        "last_event_id": "a place",
+        "msg": "",
+        "queue_id": "secret",
+        "realm_emoji": {},
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Ada",
+      "values": {
+        "client_capabilities": "{\"notification_settings_null\":true,\"individual_emoji_changes\":true}",
+        "event_types": "[\"realm_emoji\",\"message\"]",
+        "fetch_event_types": "[]"
+      },
+      "status": 200,
+      "body": {
+        "idle_queue_timeout_secs": 600,
+        "last_event_id": "a place",
+        "msg": "",
+        "queue_id": "secret",
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "POST /api/v1/realm/emoji/test_vote as Mei",
+      "values": {
+        "files": "vote.png"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/realm/emoji as Mei",
+      "status": 200,
+      "body": {
+        "emoji": {
+          "test_vote": {
+            "author_id": "person Mei",
+            "deactivated": false,
+            "id": "emoji test_vote",
+            "name": "test_vote",
+            "source_url": "emoji picture",
+            "still_url": null
+          }
+        },
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "op": "update",
+            "realm_emoji": {
+              "test_vote": {
+                "author_id": "person Mei",
+                "deactivated": false,
+                "id": "emoji test_vote",
+                "name": "test_vote",
+                "source_url": "emoji picture",
+                "still_url": null
+              }
+            },
+            "type": "realm_emoji"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Ada",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "emoji": {
+              "author_id": "person Mei",
+              "deactivated": false,
+              "id": "emoji test_vote",
+              "name": "test_vote",
+              "source_url": "emoji picture",
+              "still_url": null
+            },
+            "id": "a place",
+            "op": "add",
+            "type": "realm_emoji"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/realm/emoji/test_vote as Mei",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "op": "update",
+            "realm_emoji": {
+              "test_vote": {
+                "author_id": "person Mei",
+                "deactivated": true,
+                "id": "emoji test_vote",
+                "name": "test_vote",
+                "source_url": "emoji picture",
+                "still_url": null
+              }
+            },
+            "type": "realm_emoji"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Ada",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "data": {
+              "deactivated": true
+            },
+            "emoji_id": "emoji test_vote",
+            "id": "a place",
+            "op": "update_one",
+            "type": "realm_emoji"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    }
+  ]
+}

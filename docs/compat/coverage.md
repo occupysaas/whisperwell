@@ -3,7 +3,7 @@
 Written by `api/extract.mjs`. Don't edit it: `api/built.txt` says what is built.
 
 Whisperwell follows the API of the Zulip version in [upstream.md](../upstream.md).
-69 of the 114 operations planned for 0.1.0 work. The others, and those left out,
+75 of the 114 operations planned for 0.1.0 work. The others, and those left out,
 answer 404 with the code `NOT_SUPPORTED`.
 
 ## Planned for 0.1.0
@@ -26,9 +26,9 @@ answer 404 with the code `NOT_SUPPORTED`.
 | `GET /messages/{message_id}/history` | not yet | M6 | `/api/v1` and `/json` |
 | `POST /messages/flags` | yes | M5 | `/api/v1` and `/json` |
 | `POST /messages/flags/narrow` | yes | M5 | `/api/v1` and `/json` |
-| `POST /messages/render` | not yet | M3, W2 | `/api/v1` and `/json` |
-| `POST /messages/{message_id}/reactions` | not yet | M8 | `/api/v1` and `/json` |
-| `DELETE /messages/{message_id}/reactions` | not yet | M8 | `/api/v1` and `/json` |
+| `POST /messages/render` | yes | M3, W2 | `/api/v1` and `/json` |
+| `POST /messages/{message_id}/reactions` | yes | M8 | `/api/v1` and `/json` |
+| `DELETE /messages/{message_id}/reactions` | yes | M8 | `/api/v1` and `/json` |
 | `GET /messages/{message_id}/read_receipts` | yes | M5 | `/api/v1` and `/json` |
 | `GET /messages/matches_narrow` | not yet | M7 | `/api/v1` and `/json` |
 | `GET /messages/{message_id}` | yes | M2 | `/api/v1` and `/json` |
@@ -63,9 +63,9 @@ answer 404 with the code `NOT_SUPPORTED`.
 | `DELETE /users/me/muted_users/{muted_user_id}` | yes | U3 | `/api/v1` and `/json` |
 | `GET /users/{user_id}/subscriptions/{stream_id}` | yes | M1 | `/api/v1` and `/json` |
 | `GET /users/{user_id}/channels` | yes | M1 | `/api/v1` and `/json` |
-| `POST /realm/emoji/{emoji_name}` | not yet | M8 | `/api/v1` and `/json` |
-| `DELETE /realm/emoji/{emoji_name}` | not yet | M8 | `/api/v1` and `/json` |
-| `GET /realm/emoji` | not yet | M8 | `/api/v1` and `/json` |
+| `POST /realm/emoji/{emoji_name}` | yes | M8 | `/api/v1` and `/json` |
+| `DELETE /realm/emoji/{emoji_name}` | yes | M8 | `/api/v1` and `/json` |
+| `GET /realm/emoji` | yes | M8 | `/api/v1` and `/json` |
 | `GET /realm/presence` | not yet | U3 | `/api/v1` and `/json` |
 | `GET /realm/profile_fields` | not yet | U3 | `/api/v1` and `/json` |
 | `PATCH /realm/profile_fields` | not yet | U3 | `/api/v1` and `/json` |

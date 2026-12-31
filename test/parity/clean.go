@@ -97,6 +97,7 @@ var identifiers = map[string]string{
 	"user_groups[].id":         "group",
 	"group_id":                 "group",
 	"creator_id":               "person",
+	"author_id":                "person",
 	"members[]":                "person",
 	"direct_members[]":         "person",
 	"subgroups[]":              "group",
@@ -117,6 +118,7 @@ var identifiers = map[string]string{
 	"subscribed_channel_ids[]":               "channel",
 	"subscribers[]":                          "person",
 	"can_add_subscribers_group":              "group",
+	"can_add_custom_emoji_group":             "group",
 	"can_administer_channel_group":           "group",
 	"can_create_topic_group":                 "group",
 	"can_delete_any_message_group":           "group",
@@ -137,6 +139,7 @@ var identifiers = map[string]string{
 
 	"bot_owner_id":                              "person",
 	"realm_can_add_subscribers_group":           "group",
+	"realm_can_add_custom_emoji_group":          "group",
 	"realm_can_create_groups":                   "group",
 	"realm_can_create_private_channel_group":    "group",
 	"realm_can_create_public_channel_group":     "group",
@@ -273,6 +276,43 @@ func (c cleaner) value(at string, value any) (any, error) {
 		}
 		if err := c.names.nameConversation(value); err != nil {
 			return nil, fmt.Errorf("%s: %w", at, err)
+		}
+		// Emoji IDs are strings. The list uses them as keys too.
+		if at == "emoji" || at == "realm_emoji" || at == "events[].realm_emoji" {
+			named := map[string]any{}
+			for id, item := range value {
+				entry, ok := item.(map[string]any)
+				if !ok || entry["id"] != id {
+					return nil, fmt.Errorf("%s: wrong emoji ID", at)
+				}
+				name, ok := entry["name"].(string)
+				if !ok || named[name] != nil {
+					return nil, fmt.Errorf("%s: expected distinct emoji names", at)
+				}
+				named[name] = entry
+			}
+			value = named
+		}
+		if id, ok := value["id"].(string); ok && value["source_url"] != nil && value["deactivated"] != nil {
+			n, err := strconv.ParseInt(id, 10, 64)
+			if err != nil {
+				return nil, err
+			}
+			name := "emoji " + fmt.Sprint(value["name"])
+			if err := c.names.add("emoji", n, name); err != nil {
+				return nil, err
+			}
+			value = maps.Clone(value)
+			value["id"] = name
+			value["source_url"] = "emoji picture"
+		}
+		if id, ok := value["emoji_id"].(string); ok && value["type"] == "realm_emoji" {
+			name, known := c.names.byID["emoji "+id]
+			if !known {
+				return nil, fmt.Errorf("unknown emoji %s", id)
+			}
+			value = maps.Clone(value)
+			value["emoji_id"] = name
 		}
 		out := map[string]any{}
 		for _, name := range slices.Sorted(maps.Keys(value)) {
@@ -431,7 +471,10 @@ var (
 	// Links to a conversation and a message in it.
 	linkPeople  = regexp.MustCompile(`#narrow/dm/([\d,]+)`)
 	linkChannel = regexp.MustCompile(`#narrow/channel/(\d+)`)
-	linkMessage = regexp.MustCompile(`/near/(\d+)`)
+	linkMessage = regexp.MustCompile(`/(near|with)/(\d+)`)
+	// People and channels in a message's HTML.
+	htmlPerson  = regexp.MustCompile(`data-user-id="\d+"`)
+	htmlChannel = regexp.MustCompile(`data-stream-id="\d+"`)
 	// People in the text of a message.
 	mention = regexp.MustCompile(`\|\d+\*\*`)
 	digits  = regexp.MustCompile(`\d+`)
@@ -512,5 +555,7 @@ func (c cleaner) text(at, value string) (any, error) {
 	named(linkChannel, "channel")
 	named(linkMessage, "message")
 	named(mention, "person")
+	named(htmlPerson, "person")
+	named(htmlChannel, "channel")
 	return value, err
 }
