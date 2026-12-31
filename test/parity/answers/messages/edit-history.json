@@ -1,0 +1,192 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "name": "Edits",
+        "subscribers": "[{{Ada}},{{Mei}}]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Edits",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": "before",
+        "to": "{{Edits}}",
+        "topic": "test",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "automatic_new_visibility_policy": 3,
+        "id": "message before",
+        "message_link": "[#Edits > test @ 💬](site/#narrow/channel/(Edits)-Edits/topic/test/near/(before))",
+        "message_url": "site/#narrow/channel/(Edits)-Edits/topic/test/near/(before)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Ada",
+      "values": {
+        "event_types": "[\"update_message\",\"message\"]",
+        "fetch_event_types": "[]"
+      },
+      "status": 200,
+      "body": {
+        "idle_queue_timeout_secs": 600,
+        "last_event_id": "a place",
+        "msg": "",
+        "queue_id": "secret",
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/messages/{before} as Ada",
+      "values": {
+        "content": "other"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "You don't have permission to edit this message",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/messages/{before} as Mei",
+      "values": {
+        "content": "after",
+        "stream_id": "{{Edits}}",
+        "topic": "test"
+      },
+      "status": 200,
+      "body": {
+        "detached_uploads": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/messages/{before} as Mei",
+      "values": {
+        "content": "late",
+        "prev_content_sha256": "wrong"
+      },
+      "status": 400,
+      "body": {
+        "code": "EXPECTATION_MISMATCH",
+        "field_name": "prev_content_sha256",
+        "msg": "'prev_content_sha256' value does not match the expected value.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages/{before} as Ada",
+      "status": 200,
+      "body": {
+        "message": {
+          "avatar_url": "/user_avatars/(secret).png",
+          "client": "ZulipParity",
+          "content": "<p>after</p>",
+          "content_type": "text/html",
+          "display_recipient": "Edits",
+          "edit_history": [
+            {
+              "prev_content": "before",
+              "prev_rendered_content": "<p>before</p>",
+              "timestamp": "time",
+              "user_id": "person Mei"
+            }
+          ],
+          "flags": [],
+          "id": "message before",
+          "is_me_message": false,
+          "last_edit_timestamp": "time",
+          "reactions": [],
+          "recipient_id": "conversation in Edits",
+          "sender_email": "user(Mei)@site-name",
+          "sender_full_name": "Mei Tanaka",
+          "sender_id": "person Mei",
+          "sender_realm_str": "realm",
+          "stream_id": "channel Edits",
+          "subject": "test",
+          "submessages": [],
+          "timestamp": "time",
+          "topic_links": [],
+          "type": "stream"
+        },
+        "msg": "",
+        "raw_content": "after",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages/{before}/history as Ada",
+      "status": 200,
+      "body": {
+        "message_history": [
+          {
+            "content": "before",
+            "rendered_content": "<p>before</p>",
+            "timestamp": "time",
+            "topic": "test",
+            "user_id": "person Mei"
+          },
+          {
+            "content": "after",
+            "content_html_diff": "<div><p><span class=\"highlight_text_inserted\">after</span></p> <p><span class=\"highlight_text_deleted\">before</span></p></div>",
+            "prev_content": "before",
+            "prev_rendered_content": "<p>before</p>",
+            "rendered_content": "<p>after</p>",
+            "timestamp": "time",
+            "topic": "test",
+            "user_id": "person Mei"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Ada",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "content": "after",
+            "edit_timestamp": "time",
+            "flags": [],
+            "id": "a place",
+            "is_me_message": false,
+            "message_id": "message before",
+            "message_ids": [
+              "message before"
+            ],
+            "orig_content": "before",
+            "orig_rendered_content": "<p>before</p>",
+            "rendered_content": "<p>after</p>",
+            "rendering_only": false,
+            "stream_id": "channel Edits",
+            "stream_name": "Edits",
+            "type": "update_message",
+            "user_id": "person Mei"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    }
+  ]
+}

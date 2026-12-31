@@ -47,6 +47,9 @@ func (s *Service) change(ctx context.Context, tx pgx.Tx, person int64, op, flag 
 		return 0, nil, zulipapi.Fail("Flag not editable: '" + flag + "'")
 	}
 	ids = slices.Compact(slices.Sorted(slices.Values(ids)))
+	if _, err := tx.Exec(ctx, "SELECT message_id FROM messages WHERE message_id = ANY($1) ORDER BY message_id FOR KEY SHARE", ids); err != nil {
+		return 0, nil, err
+	}
 	query, args := "SELECT coalesce(cardinality(set_flag($1, $2, $3, $4)), 0)", []any{person, flag, op == "add", ids}
 	switch {
 	case flag == "read" && op == "add":

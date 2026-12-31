@@ -11,6 +11,7 @@ deactivate-custom-emoji
 deactivate-own-user
 deactivate-user
 deactivate-user-group
+delete-message
 delete-queue
 get-attachments
 get-channel-folders
@@ -20,6 +21,7 @@ get-file-temporary-url
 get-invites
 get-is-user-group-member
 get-message
+get-message-history
 get-messages
 get-own-user
 get-read-receipts
@@ -59,8 +61,10 @@ subscribe
 unmute-user
 unsubscribe
 update-channel-folder
+update-message
 update-message-flags
 update-message-flags-for-narrow
+update-realm
 update-realm-user-settings-defaults
 update-settings
 update-stream

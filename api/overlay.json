@@ -20,5 +20,79 @@
       }
     }
   },
-  "paths": {}
+  "paths": {
+    "/realm": {
+      "patch": {
+        "operationId": "update-realm",
+        "x-source": "zerver/views/realm.py",
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "allow_message_editing": {
+                    "type": "boolean"
+                  },
+                  "message_edit_history_visibility_policy": {
+                    "type": "string",
+                    "enum": [
+                      "all",
+                      "moves",
+                      "none"
+                    ]
+                  },
+                  "message_content_edit_limit_seconds": {
+                    "type": "integer",
+                    "nullable": true
+                  },
+                  "message_content_delete_limit_seconds": {
+                    "type": "integer",
+                    "nullable": true
+                  },
+                  "can_delete_any_message_group": {
+                    "type": "object",
+                    "additionalProperties": true
+                  },
+                  "can_delete_own_message_group": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              },
+              "encoding": {
+                "allow_message_editing": {
+                  "contentType": "application/json"
+                },
+                "message_content_edit_limit_seconds": {
+                  "contentType": "application/json"
+                },
+                "message_content_delete_limit_seconds": {
+                  "contentType": "application/json"
+                },
+                "can_delete_any_message_group": {
+                  "contentType": "application/json"
+                },
+                "can_delete_own_message_group": {
+                  "contentType": "application/json"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
 }

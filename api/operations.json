@@ -102,6 +102,7 @@
   "POST /realm/profile_fields": {"id": "create-custom-profile-field", "items": ["U3"]},
   "PATCH /realm/profile_fields/{field_id}": {"id": "update-custom-profile-field", "items": ["U3"]},
   "DELETE /realm/profile_fields/{field_id}": {"id": "delete-custom-profile-field", "items": ["U3"]},
+  "PATCH /realm": {"id": "update-realm", "items": ["M6"]},
   "PATCH /realm/user_settings_defaults": {"id": "update-realm-user-settings-defaults", "items": ["U3"]},
   "POST /users/me/avatar": {"id": "upload-avatar", "items": ["U3"]},
   "DELETE /users/me/avatar": {"id": "delete-avatar", "items": ["U3"]},

@@ -1,0 +1,267 @@
+// Adapted from Zulip: zerver/actions/message_edit.py, zerver/actions/message_delete.py,
+// zerver/views/message_edit.py and zerver/lib/message.py, commit 64fa112d55f151116fdddbfc2d11c62925195c46.
+// Copyright 2012-2015 Dropbox, Inc., 2015-2021 Kandra Labs, Inc., and contributors.
+// Licensed under the Apache License, Version 2.0.
+// Changed for Whisperwell: translated to Go with history in PostgreSQL.
+
+package messages
+
+import (
+	"context"
+	"crypto/sha256"
+	"fmt"
+	"slices"
+	"strings"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/occupysaas/whisperwell/internal/access"
+	"github.com/occupysaas/whisperwell/internal/audit"
+	"github.com/occupysaas/whisperwell/internal/events"
+	"github.com/occupysaas/whisperwell/internal/markup"
+	"github.com/occupysaas/whisperwell/internal/zulipapi"
+)
+
+type revision struct {
+	Editor    int64  `json:"user_id"`
+	Timestamp int64  `json:"timestamp"`
+	Content   string `json:"prev_content"`
+	HTML      string `json:"prev_rendered_content"`
+}
+
+func (s *Service) edit(c *zulipapi.Call) (any, error) {
+	var in struct {
+		Content *string `json:"content"`
+		Hash    *string `json:"prev_content_sha256"`
+		Topic   *string `json:"topic"`
+		Channel *int64  `json:"stream_id"`
+		Mode    string  `json:"propagate_mode"`
+	}
+	if err := c.Read(&in); err != nil {
+		return nil, err
+	}
+	ctx, id, user := c.Request.Context(), c.ID("message_id"), c.User.ID
+	out := map[string]any{}
+	err := s.People.Auth.Begin(ctx, func(tx pgx.Tx) error {
+		if err := lockMessage(ctx, tx, c, id, true); err != nil {
+			return err
+		}
+		var m message
+		m.id = id
+		// Zulip gives the editor twenty seconds to finish. Deletion has no grace period.
+		var enabled, anyMessage, own, lateEdit, lateDelete bool
+		var old, html string
+		var version int32
+		err := tx.QueryRow(ctx, `SELECT m.sender_id, m.channel_id, m.conversation_id, m.topic, m.content,
+			coalesce(m.rendered_content, ''), coalesce(m.rendered_content_version, 0),
+			allow_message_editing,
+			has_permission($2, 'can_delete_any_message_group') OR coalesce(is_in_group($2, c.can_delete_any_message_group), false),
+			(m.sender_id = $2 OR (u.bot_type IS NOT NULL AND u.bot_owner_id IS NOT DISTINCT FROM $2)) AND
+			(has_permission($2, 'can_delete_own_message_group') OR coalesce(is_in_group($2, c.can_delete_own_message_group), false)),
+			coalesce(extract(epoch FROM clock_timestamp() - sent_at) > message_content_edit_limit_seconds::bigint + 20, false),
+			coalesce(extract(epoch FROM clock_timestamp() - sent_at) > message_content_delete_limit_seconds, false)
+			FROM messages m JOIN users u ON u.user_id = m.sender_id LEFT JOIN channels c USING(channel_id)
+			CROSS JOIN message_settings WHERE message_id = $1`, id, user).Scan(&m.sender, &m.channel, &m.conversation, &m.topic, &old, &html, &version, &enabled, &anyMessage, &own, &lateEdit, &lateDelete)
+		if err != nil {
+			return err
+		}
+		if c.Request.Method == "DELETE" {
+			if !anyMessage && !own {
+				return zulipapi.Fail("You don't have permission to delete this message")
+			}
+			if !anyMessage && lateDelete {
+				return zulipapi.Fail("The time limit for deleting this message has passed")
+			}
+			return s.remove(ctx, tx, user, m)
+		}
+		if in.Topic != nil {
+			topic, err := cleanTopic(*in.Topic)
+			if err != nil {
+				return err
+			}
+			if m.topic == nil || topic != *m.topic {
+				return c.Unsupported()
+			}
+		}
+		if in.Channel != nil && (m.channel == nil || *m.channel != *in.Channel) {
+			return c.Unsupported()
+		}
+		if in.Content == nil {
+			return zulipapi.Fail("Nothing to change")
+		}
+		if in.Mode != "" && in.Mode != "change_one" {
+			return zulipapi.Fail("Invalid propagate_mode without topic or channel edit")
+		}
+		if !enabled {
+			return zulipapi.Fail("Your organization has turned off message editing")
+		}
+		if m.sender != user {
+			return zulipapi.Fail("You don't have permission to edit this message")
+		}
+		if lateEdit {
+			return zulipapi.Fail("The time limit for editing this message has passed")
+		}
+		if in.Hash != nil && *in.Hash != fmt.Sprintf("%x", sha256.Sum256([]byte(old))) {
+			return &zulipapi.Error{Code: "EXPECTATION_MISMATCH", Message: "'prev_content_sha256' value does not match the expected value.", Data: map[string]any{"field_name": "prev_content_sha256"}}
+		}
+		m.content, err = cleanContent(*in.Content)
+		if err != nil {
+			return err
+		}
+		out = map[string]any{"detached_uploads": []any{}}
+		r, err := render(ctx, tx, user, m.content)
+		if err != nil {
+			return err
+		}
+		m.html = r.HTML
+		if version == 0 || slices.Contains(markup.Unsafe, version) {
+			html = asHTML(old)
+			version = markup.Version
+		}
+		var rev, stamp int64
+		err = tx.QueryRow(ctx, `INSERT INTO message_history(message_id, editor, edited, channel_id, topic, content, rendered_content, rendered_content_version)
+			VALUES($1, $2, floor(extract(epoch FROM clock_timestamp())), $3, $4, $5, $6, $7) RETURNING revision, edited`, id, user, m.channel, m.topic, old, html, version).Scan(&rev, &stamp)
+		if err != nil {
+			return err
+		}
+		_, err = tx.Exec(ctx, "UPDATE messages SET content = $2, rendered_content = $3, rendered_content_version = $4, last_edit_timestamp = $5 WHERE message_id = $1", id, m.content, m.html, markup.Version, stamp)
+		if err != nil {
+			return err
+		}
+		if err = m.mentions(ctx, tx, r, true); err != nil {
+			return err
+		}
+		origin := ""
+		if s.People.Auth.Origin != nil {
+			origin = s.People.Auth.Origin(c.Request)
+		}
+		out["detached_uploads"], err = s.Files.Replace(ctx, tx, user, id, m.html, origin)
+		if err != nil {
+			return err
+		}
+		_, err = tx.Exec(ctx, `INSERT INTO events(kind, object_id, about, people) VALUES('update_message', $1, ARRAY[$2::bigint], ARRAY(SELECT audience($1)))`, id, rev)
+		return err
+	})
+	return out, err
+}
+
+func (s *Service) remove(ctx context.Context, tx pgx.Tx, user int64, m message) error {
+	if err := audit.Record(ctx, tx, user, "api"); err != nil {
+		return err
+	}
+	if _, err := s.Files.Replace(ctx, tx, user, m.id, "", ""); err != nil {
+		return err
+	}
+	batch := &pgx.Batch{}
+	batch.Queue(`INSERT INTO events(kind, object_id, about, note, people)
+			SELECT 'delete_message', message_id, CASE WHEN channel_id IS NOT NULL THEN ARRAY[channel_id] END, topic, ARRAY(SELECT audience(message_id)) FROM messages WHERE message_id = $1`, m.id)
+	if m.channel != nil {
+		batch.Queue(`INSERT INTO events(kind, op, object_id, property, people)
+			SELECT 'stream', 'update', $1, 'first_message_id', array_agg(person) FROM audience($2) person
+			WHERE EXISTS(SELECT FROM first_messages(person) WHERE message_id = $2) HAVING count(*) > 0`, m.channel, m.id)
+		batch.Queue(`UPDATE channel_days SET messages = messages - 1 WHERE channel_id = $1 AND day = (SELECT (sent_at AT TIME ZONE 'UTC')::date FROM messages WHERE message_id = $2)`, m.channel, m.id)
+	}
+	batch.Queue(`SELECT append_audit('messages', 'messages', 'DELETE',
+		jsonb_build_object('id', message_id, 'sender_id', sender_id, 'channel_id', channel_id, 'conversation_id', conversation_id),
+		NULL, ARRAY[]::text[], NULL) FROM messages WHERE message_id = $1`, m.id)
+	batch.Queue("DELETE FROM messages WHERE message_id = $1", m.id)
+	return tx.SendBatch(ctx, batch).Close()
+}
+
+func readDeletion(_ context.Context, _ pgx.Tx, to *events.Reader, c events.Change) ([]map[string]any, error) {
+	body := map[string]any{"message_type": "private"}
+	if len(c.About) > 0 {
+		topic := c.Note
+		if topic == "" && !to.EmptyTopic {
+			topic = EmptyTopic
+		}
+		body["message_type"], body["stream_id"], body["topic"] = "stream", c.About[0], topic
+	}
+	if to.BulkDeletion {
+		body["message_ids"] = []int64{c.Object}
+	} else {
+		body["message_id"] = c.Object
+	}
+	return []map[string]any{body}, nil
+}
+
+func readEdit(ctx context.Context, tx pgx.Tx, to *events.Reader, c events.Change) ([]map[string]any, error) {
+	ids, err := access.Readable(ctx, tx, to.ID, []int64{c.Object})
+	if err != nil || len(ids) == 0 {
+		return nil, err
+	}
+	mine, err := flags(ctx, tx, to.ID, ids)
+	if err != nil {
+		return nil, err
+	}
+	var editor, stamp int64
+	var beforeVersion, version int32
+	var old, before, text, page string
+	var channel *int64
+	var name *string
+	err = tx.QueryRow(ctx, `SELECT h.editor, h.edited, h.content, h.rendered_content, coalesce(n.content, m.content),
+		coalesce(n.rendered_content, m.rendered_content), h.rendered_content_version, coalesce(n.rendered_content_version, m.rendered_content_version), m.channel_id, c.name
+		FROM message_history h JOIN messages m USING(message_id) LEFT JOIN channels c ON c.channel_id = m.channel_id
+			LEFT JOIN LATERAL (SELECT * FROM message_history WHERE message_id = m.message_id AND revision > h.revision ORDER BY revision LIMIT 1) n ON true WHERE h.revision = $1`, c.About[0]).Scan(&editor, &stamp, &old, &before, &text, &page, &beforeVersion, &version, &channel, &name)
+	if err != nil {
+		return nil, err
+	}
+	if slices.Contains(markup.Unsafe, beforeVersion) {
+		before = asHTML(old)
+	}
+	if slices.Contains(markup.Unsafe, version) {
+		page = asHTML(text)
+	}
+	body := map[string]any{"user_id": editor, "edit_timestamp": stamp, "message_id": c.Object, "message_ids": ids, "orig_content": old, "orig_rendered_content": before, "content": text, "rendered_content": page, "is_me_message": strings.HasPrefix(text, "/me "), "flags": mine[c.Object], "rendering_only": false}
+	if channel != nil {
+		body["stream_id"], body["stream_name"] = channel, name
+	}
+	return []map[string]any{body}, nil
+}
+
+func (s *Service) history(c *zulipapi.Call) (any, error) {
+	var in struct {
+		Empty bool `json:"allow_empty_topic_name"`
+	}
+	if err := c.Read(&in); err != nil {
+		return nil, err
+	}
+	ctx, id := c.Request.Context(), c.ID("message_id")
+	var list []map[string]any
+	err := s.view(ctx, func(tx pgx.Tx) error {
+		ids, err := access.Readable(ctx, tx, c.User.ID, []int64{id})
+		if err != nil {
+			return err
+		}
+		if len(ids) == 0 {
+			return zulipapi.Fail("Invalid message(s)")
+		}
+		var policy string
+		if err = tx.QueryRow(ctx, "SELECT message_edit_history_visibility_policy FROM message_settings").Scan(&policy); err != nil {
+			return err
+		}
+		if policy == "none" {
+			return zulipapi.Fail("Message edit history is disabled in this organization")
+		}
+		posts, err := fetch(ctx, tx, ids)
+		if err != nil {
+			return err
+		}
+		p := posts[0]
+		now := p.show(format{Markdown: true, EmptyTopic: in.Empty})
+		if policy == "moves" {
+			list = []map[string]any{{"topic": now.Topic, "timestamp": p.sent, "user_id": p.sender.id}}
+			return nil
+		}
+		text, page := p.content, now.Content
+		if p.history != nil {
+			for _, h := range *p.history {
+				list = append(list, map[string]any{"content": text, "rendered_content": page, "topic": now.Topic, "timestamp": h.Timestamp, "user_id": h.Editor, "prev_content": h.Content, "prev_rendered_content": h.HTML, "content_html_diff": htmlDiff(h.HTML, page)})
+				text, page = h.Content, h.HTML
+			}
+		}
+		list = append(list, map[string]any{"content": text, "rendered_content": page, "topic": now.Topic, "timestamp": p.sent, "user_id": p.sender.id})
+		slices.Reverse(list)
+		return nil
+	})
+	return map[string]any{"message_history": list}, err
+}

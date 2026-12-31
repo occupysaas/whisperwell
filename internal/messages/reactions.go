@@ -63,7 +63,7 @@ func (s *Service) react(c *zulipapi.Call) (any, error) {
 	id, user := c.ID("message_id"), c.User.ID
 	add := c.Request.Method == "POST"
 	return nil, s.People.Auth.Begin(ctx, func(tx pgx.Tx) error {
-		if err := lockForReaction(ctx, tx, c, id); err != nil {
+		if err := lockMessage(ctx, tx, c, id, false); err != nil {
 			return err
 		}
 		r := reaction{User: user, Kind: "unicode_emoji"}
@@ -119,9 +119,14 @@ func (s *Service) react(c *zulipapi.Call) (any, error) {
 
 // Hold channel settings and membership steady. Votes on different messages
 // can proceed together. Ask about access after any move or deletion finishes.
-func lockForReaction(ctx context.Context, tx pgx.Tx, c *zulipapi.Call, id int64) error {
+func lockMessage(ctx context.Context, tx pgx.Tx, c *zulipapi.Call, id int64, changing bool) error {
 	batch := &pgx.Batch{}
 	batch.Queue("SELECT pg_advisory_xact_lock_shared(hashtext('account administration'))")
+	batch.Queue("SELECT channel_id FROM channels WHERE channel_id = (SELECT channel_id FROM messages WHERE message_id = $1) FOR SHARE", id)
+	// Edits and deletions also serialize with sends, in number_message order.
+	if changing {
+		batch.Queue("SELECT pg_advisory_xact_lock(hashtextextended(coalesce('messages of channel ' || channel_id, 'messages of conversation ' || conversation_id), 0)) FROM messages WHERE message_id = $1", id)
+	}
 	batch.Queue("SELECT message_id FROM messages WHERE message_id = $1 FOR UPDATE", id).QueryRow(func(row pgx.Row) error {
 		var locked int64
 		err := row.Scan(&locked)
