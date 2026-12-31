@@ -68,6 +68,7 @@ function follow(event: MouseEvent) {
   padding-inline: 0.2em;
 }
 .content :deep(.mine) { color: light-dark(#fff, #111); background: var(--accent-hover); font-weight: bold; }
+.content :deep(.highlight) { color: var(--selected-ink); background: var(--selected); border-radius: 0.125rem; font-weight: bold; }
 .content :deep(blockquote) { padding-inline-start: 1rem; border-inline-start: 3px solid var(--muted); }
 .content :deep(ul) { list-style: disc; padding-inline-start: 1.5rem; }
 .content :deep(ol) { list-style: decimal; padding-inline-start: 1.5rem; }

@@ -48,6 +48,12 @@ function openSwitch() {
   switching.value = true
 }
 function onKey(event: KeyboardEvent) {
+  const writes = event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable]')
+  if (event.key === '/' && signedIn.value && !writes && !event.ctrlKey && !event.metaKey && !event.altKey && !document.querySelector('dialog[open]')) {
+    event.preventDefault()
+    void router.push('/search')
+    return
+  }
   if (event.key.toLowerCase() !== 'k' || !(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey || !signedIn.value) return
   event.preventDefault()
   if (!document.querySelector('dialog[open]')) openSwitch()
@@ -126,6 +132,7 @@ router.afterEach(async (to, from, failure) => {
       <IconButton v-if="signedIn" class="lg:hidden" icon="menu" :label="t('nav.open')" @click="menuOpen = true" />
       <RouterLink to="/" class="px-2 text-xl leading-11 font-bold tracking-wide max-[26rem]:px-0 max-[26rem]:text-sm" dir="ltr" translate="no">WHISPER<span class="text-brand">WELL</span></RouterLink>
       <div class="ms-auto flex items-center gap-1 max-[26rem]:gap-0">
+        <IconButton v-if="signedIn" icon="search" :label="t('search.title')" aria-keyshortcuts="/" @click="router.push('/search')" />
         <ChoiceMenu v-model="theme.theme" icon="theme" :label="t('theme.label')" :options="themeOptions" />
         <ChoiceMenu v-model="language" icon="globe" :label="t('language.label')" :options="languageOptions" />
         <ChoiceMenu v-if="signedIn" icon="account" :label="t('account.title')" :text="session.user?.displayName" :options="accountOptions" @choose="useAccount" />
