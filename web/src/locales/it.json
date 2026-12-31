@@ -458,5 +458,22 @@
   "preferences.online": "Mostrare agli altri quando si è online",
   "preferences.onlineOff": "Un amministratore ha disattivato questa opzione per tutti.",
   "preferences.receipts": "Mostrare agli altri quali messaggi si sono letti",
-  "preferences.title": "Preferenze"
+  "preferences.title": "Preferenze",
+  "search.title": "Cercare",
+  "search.words": "Parole",
+  "search.where": "Dove",
+  "search.from": "Da",
+  "search.with": "Contiene",
+  "search.received": "Messaggi ricevuti",
+  "search.receivedHint": "Per trovare messaggi meno recenti di un canale, scegliere il canale o tutti i canali pubblici.",
+  "search.public": "Tutti i canali pubblici",
+  "search.anything": "Qualsiasi cosa",
+  "search.links": "Link",
+  "search.images": "Immagini",
+  "search.files": "File",
+  "search.shown": "Messaggi mostrati: {count}",
+  "search.more": "Mostra altro",
+  "search.none": "Nessun messaggio trovato",
+  "search.refused": "Questa ricerca non è riuscita",
+  "search.refusedText": "Provare con meno parole o con altre parole."
 }

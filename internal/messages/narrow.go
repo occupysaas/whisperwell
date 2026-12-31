@@ -127,12 +127,17 @@ func badNarrow(what string) error {
 
 // narrow is a list of filters as SQL.
 type narrow struct {
-	args []any // the first is the person
+	search   []string
+	positive []string
+	count    int
+	args     []any // the first is the person
 	// history is whether it looks at all that they may read, and not only at what
 	// they received.
 	history bool
 	// unread is whether it looks only at what is between the ranges of what they read.
 	unread bool
+	// cut is whether a search ended early, so that there may be more than it found.
+	cut bool
 	// followed is whether it looks only at the topics that they follow.
 	followed bool
 	// inChannel is whether a filter names a channel, muted or not.
@@ -326,7 +331,7 @@ func (s *Service) narrow(ctx context.Context, tx pgx.Tx, c *zulipapi.Call, terms
 			case "muted":
 				silent(!t.negated)
 			case "alerted":
-				return nil, notYet("is:" + t.text())
+				messageIs("false")
 			default:
 				return nil, badNarrow("unknown 'is' operand " + t.text())
 			}
@@ -390,6 +395,8 @@ func (s *Service) narrow(ctx context.Context, tx pgx.Tx, c *zulipapi.Call, terms
 			}
 		case "has":
 			switch t.text() {
+			case "link", "image":
+				messageIs("EXISTS (SELECT FROM message_search x WHERE x.message_id=m.message_id AND x." + t.text() + ")")
 			case "reaction":
 				messageIs("EXISTS (SELECT 1 FROM reactions r WHERE r.message_id = m.message_id)")
 			case "attachment":
@@ -397,8 +404,18 @@ func (s *Service) narrow(ctx context.Context, tx pgx.Tx, c *zulipapi.Call, terms
 			default:
 				return nil, notYet("has:" + t.text())
 			}
-		case "search", "mentions":
-			return nil, notYet(t.operator)
+		case "mentions":
+			id, err := person(t)
+			if err != nil {
+				return nil, err
+			}
+			messageIs("EXISTS (SELECT FROM message_flags f WHERE f.message_id=m.message_id AND f.user_id=" + n.arg(id) + " AND 'mentioned'=ANY(f.flags))" +
+				// The flag also stands for groups. This filter is only for people's own names.
+				" AND strpos(m.rendered_content, " + n.arg(fmt.Sprintf(`class="user-mention" data-user-id="%d"`, id)) + ") > 0")
+		case "search":
+			if err := n.addSearch(ctx, tx, t); err != nil {
+				return nil, err
+			}
 		default:
 			return nil, badNarrow("unknown operator " + t.operator)
 		}
@@ -478,6 +495,9 @@ func (n *narrow) find(ctx context.Context, tx pgx.Tx, down bool, from int64, lim
 		bound, order = "m.message_id <= $"+strconv.Itoa(len(args)-1), "ORDER BY m.message_id DESC"
 	}
 	most := "$" + strconv.Itoa(len(args))
+	if len(n.search) > 0 {
+		return n.searchIDs(ctx, tx, args, bound, order, most, from, limit)
+	}
 	where := bound + n.inRange()
 	for _, condition := range n.conditions() {
 		where += " AND " + condition
@@ -494,8 +514,9 @@ func (n *narrow) find(ctx context.Context, tx pgx.Tx, down bool, from int64, lim
 			" " + strings.ReplaceAll(order, "m.message_id", "message_id") + " LIMIT " + limit
 	}
 	if n.flags != "" {
-		rows, err := tx.Query(ctx, "WITH mine AS MATERIALIZED (SELECT * FROM "+n.from()+" r"+n.chosen()+") SELECT m.message_id FROM messages m JOIN message_flags f USING (message_id) WHERE f.user_id = $1 AND "+n.flags+" AND "+
-			strings.Join(append([]string{bound}, n.conditions()...), " AND ")+n.reached()+" "+order+" LIMIT "+most, args...)
+		sql, args := only("WITH mine AS MATERIALIZED (SELECT * FROM "+n.from()+" r"+n.chosen()+") SELECT m.message_id FROM messages m JOIN message_flags f USING (message_id) WHERE f.user_id = $1 AND "+n.flags+" AND "+
+			strings.Join(append([]string{bound}, n.conditions()...), " AND ")+n.reached()+" "+order+" LIMIT "+most, args)
+		rows, err := tx.Query(ctx, sql, args...)
 		if err != nil {
 			return nil, err
 		}
@@ -505,6 +526,7 @@ func (n *narrow) find(ctx context.Context, tx pgx.Tx, down bool, from int64, lim
 	sql := "WITH mine AS MATERIALIZED (SELECT * FROM " + n.from() + " r" + n.chosen() + `), nearest AS MATERIALIZED (
 			SELECT r.*, m.message_id FROM mine r CROSS JOIN LATERAL (` + pick("1") + ") m " + order + " LIMIT " + most + `
 		) SELECT m.message_id FROM nearest r CROSS JOIN LATERAL (` + pick(most) + ") m " + order + " LIMIT " + most
+	sql, args = only(sql, args)
 	rows, err := tx.Query(ctx, sql, args...)
 	if err != nil {
 		return nil, err
@@ -529,6 +551,12 @@ func (n *narrow) chosen() string {
 func (n *narrow) among(ctx context.Context, tx pgx.Tx, ids []int64) ([]int64, error) {
 	args := append(slices.Clone(n.args), ids)
 	where := fmt.Sprintf("m.message_id = ANY($%d)", len(args))
+	if len(n.search) > 0 {
+		if err := searchTimeout(ctx, tx, 0); err != nil {
+			return nil, err
+		}
+		where += " AND EXISTS (SELECT FROM message_search x WHERE x.message_id=m.message_id AND " + strings.Join(n.search, " AND ") + ")"
+	}
 	for _, condition := range n.conditions() {
 		where += " AND " + condition
 	}

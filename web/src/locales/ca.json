@@ -458,5 +458,22 @@
   "preferences.online": "Mostra als altres quan esteu en línia",
   "preferences.onlineOff": "Un administrador ho ha desactivat per a tothom.",
   "preferences.receipts": "Mostra als altres quins missatges heu llegit",
-  "preferences.title": "Preferències"
+  "preferences.title": "Preferències",
+  "search.title": "Cerca",
+  "search.words": "Paraules",
+  "search.where": "On",
+  "search.from": "De",
+  "search.with": "Conté",
+  "search.received": "Missatges que heu rebut",
+  "search.receivedHint": "Per trobar missatges més antics d’un canal, trieu el canal o tots els canals públics.",
+  "search.public": "Tots els canals públics",
+  "search.anything": "Qualsevol cosa",
+  "search.links": "Enllaços",
+  "search.images": "Imatges",
+  "search.files": "Fitxers",
+  "search.shown": "Missatges mostrats: {count}",
+  "search.more": "Mostra’n més",
+  "search.none": "No s’ha trobat cap missatge",
+  "search.refused": "Aquesta cerca no ha funcionat",
+  "search.refusedText": "Proveu amb menys paraules o amb unes altres."
 }

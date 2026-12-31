@@ -458,5 +458,22 @@
   "preferences.online": "Vis andre når du er pålogget",
   "preferences.onlineOff": "En administrator har slått av dette for alle.",
   "preferences.receipts": "Vis andre hvilke meldinger du har lest",
-  "preferences.title": "Innstillinger"
+  "preferences.title": "Innstillinger",
+  "search.title": "Søk",
+  "search.words": "Ord",
+  "search.where": "Hvor",
+  "search.from": "Fra",
+  "search.with": "Inneholder",
+  "search.received": "Meldinger du har mottatt",
+  "search.receivedHint": "Velg kanalen eller alle offentlige kanaler for å finne eldre meldinger i en kanal.",
+  "search.public": "Alle offentlige kanaler",
+  "search.anything": "Hva som helst",
+  "search.links": "Lenker",
+  "search.images": "Bilder",
+  "search.files": "Filer",
+  "search.shown": "Viste meldinger: {count}",
+  "search.more": "Vis flere",
+  "search.none": "Fant ingen meldinger",
+  "search.refused": "Søket mislyktes",
+  "search.refusedText": "Prøv med færre eller andre ord."
 }

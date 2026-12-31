@@ -458,5 +458,22 @@
   "preferences.online": "Montrer aux autres quand vous êtes en ligne",
   "preferences.onlineOff": "Un administrateur a désactivé cette option pour tout le monde.",
   "preferences.receipts": "Montrer aux autres quels messages vous avez lus",
-  "preferences.title": "Préférences"
+  "preferences.title": "Préférences",
+  "search.title": "Rechercher",
+  "search.words": "Mots",
+  "search.where": "Où",
+  "search.from": "De",
+  "search.with": "Contient",
+  "search.received": "Messages que vous avez reçus",
+  "search.receivedHint": "Pour trouver des messages plus anciens d’un canal, choisissez ce canal ou tous les canaux publics.",
+  "search.public": "Tous les canaux publics",
+  "search.anything": "Peu importe",
+  "search.links": "Liens",
+  "search.images": "Images",
+  "search.files": "Fichiers",
+  "search.shown": "Messages affichés : {count}",
+  "search.more": "Afficher plus",
+  "search.none": "Aucun message trouvé",
+  "search.refused": "Cette recherche n’a pas fonctionné",
+  "search.refusedText": "Essayez avec moins de mots ou d’autres mots."
 }

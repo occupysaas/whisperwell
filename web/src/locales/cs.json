@@ -458,5 +458,22 @@
   "preferences.online": "Ukazovat ostatním, kdy jste online",
   "preferences.onlineOff": "Správce to vypnul pro všechny.",
   "preferences.receipts": "Ukazovat ostatním, které zprávy jste si přečetli",
-  "preferences.title": "Předvolby"
+  "preferences.title": "Předvolby",
+  "search.title": "Hledat",
+  "search.words": "Slova",
+  "search.where": "Kde",
+  "search.from": "Od",
+  "search.with": "Obsahuje",
+  "search.received": "Přijaté zprávy",
+  "search.receivedHint": "Chcete-li najít starší zprávy kanálu, vyberte tento kanál nebo všechny veřejné kanály.",
+  "search.public": "Všechny veřejné kanály",
+  "search.anything": "Cokoli",
+  "search.links": "Odkazy",
+  "search.images": "Obrázky",
+  "search.files": "Soubory",
+  "search.shown": "Zobrazené zprávy: {count}",
+  "search.more": "Zobrazit další",
+  "search.none": "Nebyly nalezeny žádné zprávy",
+  "search.refused": "Toto hledání se nezdařilo",
+  "search.refusedText": "Zkuste méně slov nebo jiná slova."
 }

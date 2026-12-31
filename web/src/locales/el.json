@@ -458,5 +458,22 @@
   "preferences.online": "Να βλέπουν οι άλλοι πότε είστε συνδεδεμένοι",
   "preferences.onlineOff": "Ένας διαχειριστής το έχει απενεργοποιήσει για όλους.",
   "preferences.receipts": "Να βλέπουν οι άλλοι ποια μηνύματα έχετε διαβάσει",
-  "preferences.title": "Προτιμήσεις"
+  "preferences.title": "Προτιμήσεις",
+  "search.title": "Αναζήτηση",
+  "search.words": "Λέξεις",
+  "search.where": "Πού",
+  "search.from": "Από",
+  "search.with": "Περιέχει",
+  "search.received": "Μηνύματα που έχετε λάβει",
+  "search.receivedHint": "Για να βρείτε παλαιότερα μηνύματα ενός καναλιού, επιλέξτε το κανάλι ή όλα τα δημόσια κανάλια.",
+  "search.public": "Όλα τα δημόσια κανάλια",
+  "search.anything": "Οτιδήποτε",
+  "search.links": "Σύνδεσμοι",
+  "search.images": "Εικόνες",
+  "search.files": "Αρχεία",
+  "search.shown": "Μηνύματα που εμφανίζονται: {count}",
+  "search.more": "Εμφάνιση περισσότερων",
+  "search.none": "Δεν βρέθηκαν μηνύματα",
+  "search.refused": "Η αναζήτηση απέτυχε",
+  "search.refusedText": "Δοκιμάστε με λιγότερες ή άλλες λέξεις."
 }

@@ -458,5 +458,22 @@
   "preferences.online": "Anderen anzeigen, wann Sie online sind",
   "preferences.onlineOff": "Die Administration hat dies für alle ausgeschaltet.",
   "preferences.receipts": "Anderen anzeigen, welche Nachrichten Sie gelesen haben",
-  "preferences.title": "Einstellungen"
+  "preferences.title": "Einstellungen",
+  "search.title": "Suchen",
+  "search.words": "Wörter",
+  "search.where": "Wo",
+  "search.from": "Von",
+  "search.with": "Enthält",
+  "search.received": "Nachrichten, die Sie erhalten haben",
+  "search.receivedHint": "Um ältere Nachrichten eines Kanals zu finden, wählen Sie den Kanal oder alle öffentlichen Kanäle.",
+  "search.public": "Alle öffentlichen Kanäle",
+  "search.anything": "Egal",
+  "search.links": "Links",
+  "search.images": "Bilder",
+  "search.files": "Dateien",
+  "search.shown": "Angezeigte Nachrichten: {count}",
+  "search.more": "Mehr anzeigen",
+  "search.none": "Keine Nachrichten gefunden",
+  "search.refused": "Diese Suche hat nicht funktioniert",
+  "search.refusedText": "Versuchen Sie es mit weniger oder anderen Wörtern."
 }

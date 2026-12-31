@@ -458,5 +458,22 @@
   "preferences.online": "Другите да виждат кога сте онлайн",
   "preferences.onlineOff": "Администратор е изключил това за всички.",
   "preferences.receipts": "Другите да виждат кои съобщения сте прочели",
-  "preferences.title": "Предпочитания"
+  "preferences.title": "Предпочитания",
+  "search.title": "Търсене",
+  "search.words": "Думи",
+  "search.where": "Къде",
+  "search.from": "От",
+  "search.with": "Съдържа",
+  "search.received": "Съобщения, които сте получили",
+  "search.receivedHint": "За да намерите по-стари съобщения от канал, изберете канала или всички публични канали.",
+  "search.public": "Всички публични канали",
+  "search.anything": "Без значение",
+  "search.links": "Връзки",
+  "search.images": "Изображения",
+  "search.files": "Файлове",
+  "search.shown": "Показани съобщения: {count}",
+  "search.more": "Показване на още",
+  "search.none": "Няма намерени съобщения",
+  "search.refused": "Търсенето не бе успешно",
+  "search.refusedText": "Опитайте с по-малко или други думи."
 }

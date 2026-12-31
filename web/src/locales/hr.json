@@ -458,5 +458,22 @@
   "preferences.online": "Pokaži drugima kada ste na mreži",
   "preferences.onlineOff": "Administrator je ovo isključio za sve.",
   "preferences.receipts": "Pokaži drugima koje ste poruke pročitali",
-  "preferences.title": "Postavke"
+  "preferences.title": "Postavke",
+  "search.title": "Pretraži",
+  "search.words": "Riječi",
+  "search.where": "Gdje",
+  "search.from": "Od",
+  "search.with": "Sadrži",
+  "search.received": "Poruke koje ste primili",
+  "search.receivedHint": "Da biste pronašli starije poruke kanala, odaberite taj kanal ili sve javne kanale.",
+  "search.public": "Svi javni kanali",
+  "search.anything": "Bilo što",
+  "search.links": "Poveznice",
+  "search.images": "Slike",
+  "search.files": "Datoteke",
+  "search.shown": "Prikazane poruke: {count}",
+  "search.more": "Prikaži više",
+  "search.none": "Nema pronađenih poruka",
+  "search.refused": "Pretraživanje nije uspjelo",
+  "search.refusedText": "Pokušajte s manje riječi ili s drugim riječima."
 }

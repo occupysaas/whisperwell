@@ -458,5 +458,22 @@
   "preferences.online": "दूसरों को दिखाएँ कि आप कब ऑनलाइन हैं",
   "preferences.onlineOff": "किसी एडमिन ने इसे सबके लिए बंद कर दिया है।",
   "preferences.receipts": "दूसरों को दिखाएँ कि आपने कौन से संदेश पढ़े हैं",
-  "preferences.title": "प्राथमिकताएँ"
+  "preferences.title": "प्राथमिकताएँ",
+  "search.title": "खोजें",
+  "search.words": "शब्द",
+  "search.where": "कहाँ",
+  "search.from": "प्रेषक",
+  "search.with": "सामग्री",
+  "search.received": "आपको मिले संदेश",
+  "search.receivedHint": "किसी चैनल के पुराने संदेश खोजने के लिए वह चैनल या सभी सार्वजनिक चैनल चुनें।",
+  "search.public": "सभी सार्वजनिक चैनल",
+  "search.anything": "कुछ भी",
+  "search.links": "लिंक",
+  "search.images": "चित्र",
+  "search.files": "फ़ाइलें",
+  "search.shown": "दिखाए गए संदेश: {count}",
+  "search.more": "और दिखाएँ",
+  "search.none": "कोई संदेश नहीं मिला",
+  "search.refused": "यह खोज नहीं हो सकी",
+  "search.refusedText": "कम शब्दों या दूसरे शब्दों का इस्तेमाल करके देखें।"
 }

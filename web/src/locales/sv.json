@@ -458,5 +458,22 @@
   "preferences.online": "Visa andra när du är online",
   "preferences.onlineOff": "En administratör har stängt av detta för alla.",
   "preferences.receipts": "Visa andra vilka meddelanden du har läst",
-  "preferences.title": "Inställningar"
+  "preferences.title": "Inställningar",
+  "search.title": "Sök",
+  "search.words": "Ord",
+  "search.where": "Var",
+  "search.from": "Från",
+  "search.with": "Innehåller",
+  "search.received": "Meddelanden du har fått",
+  "search.receivedHint": "Välj kanalen eller alla offentliga kanaler om du vill hitta äldre meddelanden i en kanal.",
+  "search.public": "Alla offentliga kanaler",
+  "search.anything": "Vad som helst",
+  "search.links": "Länkar",
+  "search.images": "Bilder",
+  "search.files": "Filer",
+  "search.shown": "Meddelanden som visas: {count}",
+  "search.more": "Visa fler",
+  "search.none": "Inga meddelanden hittades",
+  "search.refused": "Sökningen misslyckades",
+  "search.refusedText": "Försök med färre eller andra ord."
 }

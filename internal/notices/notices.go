@@ -12,6 +12,7 @@ import (
 	"cmp"
 	"context"
 	"errors"
+	h "html"
 	"slices"
 	"strings"
 
@@ -19,6 +20,7 @@ import (
 	"github.com/occupysaas/whisperwell/internal/access"
 	"github.com/occupysaas/whisperwell/internal/mail"
 	"github.com/occupysaas/whisperwell/internal/markup"
+	"github.com/occupysaas/whisperwell/internal/store"
 )
 
 // MostPeople is how many people one request writes to. If there are more, nobody
@@ -112,7 +114,15 @@ func tell(ctx context.Context, tx pgx.Tx, to, other int64, text func(language st
 	if err != nil {
 		return err
 	}
-	_, err = tx.Exec(ctx, "INSERT INTO messages (conversation_id, sender_id, content, client, rendered_content, rendered_content_version) VALUES (conversation_of(ARRAY[$1, $2]::bigint[]), $1, $3, 'Internal', $4, $5)",
-		bot, to, body, html, markup.Version)
+	var id int64
+	err = tx.QueryRow(ctx, "INSERT INTO messages (conversation_id, sender_id, content, client, rendered_content, rendered_content_version) VALUES (conversation_of(ARRAY[$1, $2]::bigint[]), $1, $3, 'Internal', $4, $5) RETURNING message_id",
+		bot, to, body, html, markup.Version).Scan(&id)
+	if err == nil {
+		page := h.EscapeString(body)
+		if html != nil {
+			page = *html
+		}
+		err = store.IndexMessage(ctx, tx, id, nil, page)
+	}
 	return err
 }

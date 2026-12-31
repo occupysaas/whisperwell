@@ -458,5 +458,22 @@
   "preferences.online": "Mások láthatják, mikor van online",
   "preferences.onlineOff": "Egy adminisztrátor ezt mindenki számára kikapcsolta.",
   "preferences.receipts": "Mások láthatják, mely üzeneteket olvasta el",
-  "preferences.title": "Beállítások"
+  "preferences.title": "Beállítások",
+  "search.title": "Keresés",
+  "search.words": "Szavak",
+  "search.where": "Hol",
+  "search.from": "Feladó",
+  "search.with": "Tartalom",
+  "search.received": "Az Ön által kapott üzenetek",
+  "search.receivedHint": "Egy csatorna régebbi üzeneteinek kereséséhez válassza ki a csatornát vagy az összes nyilvános csatornát.",
+  "search.public": "Összes nyilvános csatorna",
+  "search.anything": "Bármi",
+  "search.links": "Hivatkozások",
+  "search.images": "Képek",
+  "search.files": "Fájlok",
+  "search.shown": "Megjelenített üzenetek: {count}",
+  "search.more": "Továbbiak megjelenítése",
+  "search.none": "Nem található üzenet",
+  "search.refused": "A keresés nem sikerült",
+  "search.refusedText": "Próbálkozzon kevesebb vagy más szavakkal."
 }

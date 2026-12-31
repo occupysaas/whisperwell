@@ -458,5 +458,22 @@
   "preferences.online": "Çevrimiçi olduğunuzu başkalarına göster",
   "preferences.onlineOff": "Bir yönetici bunu herkes için kapattı.",
   "preferences.receipts": "Hangi mesajları okuduğunuzu başkalarına göster",
-  "preferences.title": "Tercihler"
+  "preferences.title": "Tercihler",
+  "search.title": "Ara",
+  "search.words": "Kelimeler",
+  "search.where": "Nerede",
+  "search.from": "Gönderen",
+  "search.with": "İçerik",
+  "search.received": "Aldığınız mesajlar",
+  "search.receivedHint": "Bir kanalın daha eski mesajlarını bulmak için kanalı veya herkese açık tüm kanalları seçin.",
+  "search.public": "Herkese açık tüm kanallar",
+  "search.anything": "Fark etmez",
+  "search.links": "Bağlantılar",
+  "search.images": "Görseller",
+  "search.files": "Dosyalar",
+  "search.shown": "Gösterilen mesajlar: {count}",
+  "search.more": "Daha fazla göster",
+  "search.none": "Mesaj bulunamadı",
+  "search.refused": "Bu arama yapılamadı",
+  "search.refusedText": "Daha az veya başka kelimelerle deneyin."
 }

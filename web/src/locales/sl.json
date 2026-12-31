@@ -458,5 +458,22 @@
   "preferences.online": "Pokaži drugim, kdaj ste na spletu",
   "preferences.onlineOff": "Skrbnik je to izklopil za vse.",
   "preferences.receipts": "Pokaži drugim, katera sporočila ste prebrali",
-  "preferences.title": "Nastavitve"
+  "preferences.title": "Nastavitve",
+  "search.title": "Iskanje",
+  "search.words": "Besede",
+  "search.where": "Kje",
+  "search.from": "Od",
+  "search.with": "Vsebuje",
+  "search.received": "Sporočila, ki ste jih prejeli",
+  "search.receivedHint": "Če želite najti starejša sporočila kanala, izberite ta kanal ali vse javne kanale.",
+  "search.public": "Vsi javni kanali",
+  "search.anything": "Karkoli",
+  "search.links": "Povezave",
+  "search.images": "Slike",
+  "search.files": "Datoteke",
+  "search.shown": "Prikazana sporočila: {count}",
+  "search.more": "Pokaži več",
+  "search.none": "Ni najdenih sporočil",
+  "search.refused": "Iskanje ni uspelo",
+  "search.refusedText": "Poskusite z manj besedami ali z drugimi."
 }

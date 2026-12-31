@@ -1,0 +1,463 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/channels/create as Mei",
+      "values": {
+        "name": "Public",
+        "subscribers": "[{{Mei}},{{Noam}}]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Public",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": "deploy today",
+        "to": "{{Public}}",
+        "topic": "Plans & dates",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "automatic_new_visibility_policy": 3,
+        "id": "message deploy today",
+        "message_link": "[#Public > Plans &amp; dates @ 💬](site/#narrow/channel/(Public)-Public/topic/Plans.20.26.20dates/near/(deploy today))",
+        "message_url": "site/#narrow/channel/(Public)-Public/topic/Plans.20.26.20dates/near/(deploy today)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": "[photo](https://example.com/photo.png) @**|{{Noam}}**",
+        "to": "{{Public}}",
+        "topic": "News",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "automatic_new_visibility_policy": 3,
+        "id": "message [photo](https://example.com/photo.png) @**|{{Noam}}**",
+        "message_link": "[#Public > News @ 💬](site/#narrow/channel/(Public)-Public/topic/News/near/([photo](https://example.com/photo.png) @**|{{Noam}}**))",
+        "message_url": "site/#narrow/channel/(Public)-Public/topic/News/near/([photo](https://example.com/photo.png) @**|{{Noam}}**)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}},[\"search\",\"deploy\"]]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>deploy today</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message deploy today",
+            "is_me_message": false,
+            "match_content": "<p><span class=\"highlight\">deploy</span> today</p>",
+            "match_subject": "Plans &amp; dates",
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plans & dates",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}},[\"search\",\"plans\"]]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>deploy today</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message deploy today",
+            "is_me_message": false,
+            "match_content": "<p>deploy today</p>",
+            "match_subject": "<span class=\"highlight\">Plans</span> &amp; dates",
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plans & dates",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}},[\"search\",\"deployed\"]]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>deploy today</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message deploy today",
+            "is_me_message": false,
+            "match_content": "<p><span class=\"highlight\">deploy</span> today</p>",
+            "match_subject": "Plans &amp; dates",
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plans & dates",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}},[\"search\",\"\\\"deploy today\\\"\"]]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>deploy today</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message deploy today",
+            "is_me_message": false,
+            "match_content": "<p><span class=\"highlight\">deploy</span> <span class=\"highlight\">today</span></p>",
+            "match_subject": "Plans &amp; dates",
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plans & dates",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}},{\"operator\":\"search\",\"operand\":\"deploy\",\"negated\":true}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>deploy today</p>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message deploy today",
+            "is_me_message": false,
+            "match_content": "<p><span class=\"highlight\">deploy</span> today</p>",
+            "match_subject": "Plans &amp; dates",
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "Plans & dates",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}},[\"has\",\"link\"]]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p><a href=\"https://example.com/photo.png\">photo</a> <span class=\"user-mention\" data-user-id=\"(Noam)\">@Noam Levy</span></p>\n<div class=\"message_inline_image\"><a href=\"https://example.com/photo.png\" title=\"photo\"><img src=\"/external_content/(signature)/68747470733a2f2f6578616d706c652e636f6d2f70686f746f2e706e67\"></a></div>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message [photo](https://example.com/photo.png) @**|{{Noam}}**",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "News",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}},[\"has\",\"image\"]]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p><a href=\"https://example.com/photo.png\">photo</a> <span class=\"user-mention\" data-user-id=\"(Noam)\">@Noam Levy</span></p>\n<div class=\"message_inline_image\"><a href=\"https://example.com/photo.png\" title=\"photo\"><img src=\"/external_content/(signature)/68747470733a2f2f6578616d706c652e636f6d2f70686f746f2e706e67\"></a></div>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message [photo](https://example.com/photo.png) @**|{{Noam}}**",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "News",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}},[\"is\",\"alerted\"]]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[{\"operator\": \"channel\", \"operand\": {{Public}}},{\"operator\":\"mentions\",\"operand\":{{Noam}}}]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p><a href=\"https://example.com/photo.png\">photo</a> <span class=\"user-mention\" data-user-id=\"(Noam)\">@Noam Levy</span></p>\n<div class=\"message_inline_image\"><a href=\"https://example.com/photo.png\" title=\"photo\"><img src=\"/external_content/(signature)/68747470733a2f2f6578616d706c652e636f6d2f70686f746f2e706e67\"></a></div>",
+            "content_type": "text/html",
+            "display_recipient": "Public",
+            "flags": [],
+            "id": "message [photo](https://example.com/photo.png) @**|{{Noam}}**",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Public",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Public",
+            "subject": "News",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages/matches_narrow as Mei",
+      "values": {
+        "msg_ids": "[{{deploy today}},999999999]",
+        "narrow": "[[\"search\",\"deploy\"]]"
+      },
+      "status": 200,
+      "body": {
+        "messages": {
+          "message deploy today": {
+            "match_content": "<p><span class=\"highlight\">deploy</span> today</p>",
+            "match_subject": "Plans &amp; dates"
+          }
+        },
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages/matches_narrow as Mei",
+      "values": {
+        "msg_ids": "[{{deploy today}},999999999]",
+        "narrow": "[[\"topic\",\"Plans & dates\"]]"
+      },
+      "status": 200,
+      "body": {
+        "messages": {
+          "message deploy today": {
+            "match_content": "<p>deploy today</p>",
+            "match_subject": "Plans &amp; dates"
+          }
+        },
+        "msg": "",
+        "result": "success"
+      }
+    }
+  ]
+}

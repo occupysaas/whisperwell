@@ -458,5 +458,22 @@
   "preferences.online": "让其他人看到您何时在线",
   "preferences.onlineOff": "管理员已为所有人关闭此功能。",
   "preferences.receipts": "让其他人看到您读过哪些消息",
-  "preferences.title": "偏好设置"
+  "preferences.title": "偏好设置",
+  "search.title": "搜索",
+  "search.words": "关键词",
+  "search.where": "位置",
+  "search.from": "发送者",
+  "search.with": "包含",
+  "search.received": "您收到的消息",
+  "search.receivedHint": "要查找频道中较早的消息，请选择该频道或所有公开频道。",
+  "search.public": "所有公开频道",
+  "search.anything": "不限",
+  "search.links": "链接",
+  "search.images": "图片",
+  "search.files": "文件",
+  "search.shown": "已显示的消息：{count}",
+  "search.more": "显示更多",
+  "search.none": "未找到消息",
+  "search.refused": "搜索未成功",
+  "search.refusedText": "请尝试减少关键词或换用其他关键词。"
 }

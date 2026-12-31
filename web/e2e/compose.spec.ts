@@ -141,6 +141,8 @@ test('fits a phone from right to left, and says why someone can’t write', asyn
   await open(page, topic('Lunch'), 'he', 'dark')
   await expect(page.locator('[data-writing]')).toBeVisible()
   await checkPage(page)
+  await page.setViewportSize({ width: 360, height: 640 }) // the smallest with our name at the top
+  await checkPage(page)
   await call(ada, 'delete', '/users/me/subscriptions', { subscriptions: JSON.stringify([name]) })
   await expect(page.locator('[data-writing]')).toHaveCount(0)
   await checkPage(page)
