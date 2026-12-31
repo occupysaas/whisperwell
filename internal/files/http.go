@@ -68,21 +68,24 @@ func (s *Service) serve(w http.ResponseWriter, r *http.Request, download, previe
 	}
 	path := r.PathValue("path")
 	if preview {
-		// The last part is the preview's format. There is no preview yet: after the
-		// same access check as the file, this is the same answer as a missing file.
-		if i := strings.LastIndex(path, "/"); i >= 0 {
-			path = path[:i]
-		} else {
-			path = ""
+		file, ok := previewPath(path)
+		if !ok {
+			writeMissing(w, r)
+			return
 		}
+		path = file
 	}
 	id, err := s.lookup(r.Context(), person, path)
 	if err != nil && !errors.Is(err, ErrMissing) {
 		http.Error(w, "Internal server error", http.StatusInternalServerError)
 		return
 	}
-	if err != nil || preview {
+	if err != nil {
 		writeMissing(w, r)
+		return
+	}
+	if preview {
+		s.writePreview(w, r, id)
 		return
 	}
 	f, err := s.Open(r.Context(), id)

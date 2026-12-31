@@ -13,6 +13,7 @@ require (
 	github.com/jackc/pgx/v5 v5.14.0
 	github.com/oapi-codegen/runtime v1.11.0
 	golang.org/x/crypto v0.62.0
+	golang.org/x/image v0.49.0
 	golang.org/x/net v0.65.0
 	golang.org/x/oauth2 v0.38.0
 	golang.org/x/term v0.49.0

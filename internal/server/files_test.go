@@ -6,6 +6,8 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
+	"image"
+	"image/png"
 	"io"
 	"mime"
 	"mime/multipart"
@@ -72,7 +74,7 @@ func TestFileAccess(t *testing.T) {
 	reg := ada.zulip(200, "POST", "/register", form("event_types", "[]", "fetch_event_types", `["realm"]`))
 	equal(t, "max file", reg.at("max_file_upload_size_mib"), float64(100))
 	equal(t, "quota", reg.at("realm_upload_quota_mib"), nil)
-	equal(t, "thumbnail status", ada.zulip(404, "GET", "/thumbnail/status/1/ab/abcdefghijklmnopqrstuvwx/a.png", "").at("code"), "NOT_SUPPORTED")
+	ada.refused("Invalid attachment", "GET", "/thumbnail/status/1/ab/abcdefghijklmnopqrstuvwx/a.png", "")
 
 	const body = "hello notes\n"
 	sent := ada.postFiles(200, filePart{name: "notes.txt", kind: "text/plain", body: []byte(body)})
@@ -80,7 +82,7 @@ func TestFileAccess(t *testing.T) {
 	if display != "notes.txt" || sent.at("uri") != fileURL {
 		t.Fatalf("upload = %v", sent.body)
 	}
-	thumb := "/user_uploads/thumbnail" + strings.TrimPrefix(fileURL, "/user_uploads") + "/840x560.webp"
+	thumb := "/user_uploads/thumbnail" + strings.TrimPrefix(fileURL, "/user_uploads") + "/840x560.jpg"
 	download := "/user_uploads/download" + strings.TrimPrefix(fileURL, "/user_uploads")
 
 	// Before it is in a message, only the person who uploaded it can open it.
@@ -840,4 +842,55 @@ func waitShot(t *testing.T, shots <-chan upshot) upshot {
 		t.Fatal("an upload didn't finish")
 	}
 	return upshot{}
+}
+
+// A picture has a preview, which opens for whoever may open the picture.
+func TestPreviews(t *testing.T) {
+	t.Parallel()
+	s := newFileSite(t, nil, nil)
+	ada, mei := s.signIn("ada@example.com"), s.signIn("mei@example.com")
+	noam := s.addUser("noam@example.com", "Noam Levy", auth.Member)
+	outsider := s.signIn("noam@example.com")
+	secret := s.newChannel(ada, "Secret", "invite_only", "true")
+	s.putIn(secret, s.ada, s.mei)
+	reg := ada.zulip(200, "POST", "/register", form("event_types", "[]", "fetch_event_types", `["realm"]`))
+	equal(t, "formats", fmt.Sprint(reg.at("server_thumbnail_formats")), "[map[animated:false format:jpg max_height:560 max_width:840 name:840x560.jpg]]")
+
+	var b bytes.Buffer
+	if err := png.Encode(&b, image.NewGray(image.Rect(0, 0, 1680, 1120))); err != nil {
+		t.Fatal(err)
+	}
+	file, _ := uploaded(t, ada.postFiles(200, filePart{name: "my plan.png", kind: "image/png", body: b.Bytes()}))
+	broken, _ := uploaded(t, ada.postFiles(200, filePart{name: "broken.png", kind: "image/png", body: b.Bytes()[:200]}))
+	path := strings.TrimPrefix(file, "/user_uploads")
+	preview := "/user_uploads/thumbnail" + path + "/840x560.jpg"
+
+	// Someone else can't use its address to see it, or to learn that it's a picture.
+	content := func(c *client, id string) any {
+		return c.zulip(200, "GET", "/messages/"+id, "").at("message").(map[string]any)["content"]
+	}
+	equal(t, "stolen", content(outsider, outsider.tell(noam, "[plan]("+file+")")), `<p><a href="`+file+`">plan</a></p>`)
+	outsider.missing(preview)
+	outsider.refused("Invalid attachment", "GET", "/thumbnail/status"+path, "")
+
+	id := ada.zulip(200, "POST", "/messages", form("type", "channel", "to", secret, "topic", "plans", "content", "[plan]("+file+") [broken]("+broken+")")).at("id")
+	equal(t, "message", content(mei, fmt.Sprint(id)), `<p><a href="`+file+`">plan</a> <a href="`+broken+`">broken</a></p>`+"\n"+
+		`<div class="message_inline_image"><a href="`+file+`" title="plan"><img data-original-content-type="image/png" data-original-dimensions="1680x1120" src="`+preview+`"></a></div>`)
+	status, header, data := mei.open(http.MethodGet, preview, nil)
+	equal(t, "preview's status", status, 200)
+	wantSecurity(t, header)
+	if c, kind, err := image.DecodeConfig(bytes.NewReader(data)); err != nil || kind != "png" || c.Width != 840 || c.Height != 560 || header.Get("Content-Type") != "image/png" {
+		t.Errorf("preview %v %s %v %v", c, kind, err, header)
+	}
+	equal(t, "status", mei.zulip(200, "GET", "/thumbnail/status"+path, "").at("has_thumbnail"), true)
+	mei.refused("Invalid attachment", "GET", "/thumbnail/status"+strings.TrimPrefix(broken, "/user_uploads"), "")
+	mei.missing("/user_uploads/thumbnail" + strings.TrimPrefix(broken, "/user_uploads") + "/840x560.jpg")
+	mei.missing("/user_uploads/thumbnail" + path + "/100x100.png")
+	outsider.missing(preview)
+
+	// It goes with the file.
+	list := ada.zulip(200, "GET", "/attachments", "").at("attachments").([]any)
+	ada.zulip(200, "DELETE", fmt.Sprintf("/attachments/%v", list[0].(map[string]any)["id"]), "")
+	mei.missing(preview)
+	equal(t, "previews left", s.count("SELECT count(*) FROM file_previews"), 0)
 }

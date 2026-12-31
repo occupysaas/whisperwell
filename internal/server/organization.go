@@ -230,6 +230,8 @@ func realm(ctx context.Context, tx pgx.Tx, accounts *auth.Service, c *zulipapi.C
 	state["max_stream_description_length"], state["max_channel_folder_description_length"] = channels.MaxDescription, channels.MaxDescription
 	state["password_min_length"], state["password_max_length"], state["password_min_guesses"] = auth.MinPassword, auth.MaxPassword, 0
 	state["max_file_upload_size_mib"] = stored.FileMiB()
+	state["server_inline_image_preview"], state["realm_inline_image_preview"] = true, true
+	state["server_thumbnail_formats"] = files.PreviewFormats()
 	state["realm_upload_quota_mib"] = stored.UploadQuota()
 	// Longer than any request waits.
 	state["event_queue_longpoll_timeout_seconds"] = 90

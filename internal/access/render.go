@@ -2,6 +2,8 @@ package access
 
 import (
 	"context"
+	"net/url"
+	"slices"
 	"strings"
 
 	"github.com/jackc/pgx/v5"
@@ -15,7 +17,7 @@ func Render(ctx context.Context, tx pgx.Tx, reader int64, text string) (markup.R
 	if err != nil {
 		return markup.Result{}, err
 	}
-	o := markup.Options{ByName: map[string]markup.User{}, ByID: map[int]markup.User{}, Groups: map[string]int{}, Channels: map[string]markup.ChannelInfo{}, Emoji: map[string]string{}}
+	o := markup.Options{ByName: map[string]markup.User{}, ByID: map[int]markup.User{}, Groups: map[string]int{}, Channels: map[string]markup.ChannelInfo{}, Emoji: map[string]string{}, Pictures: map[string]markup.Picture{}}
 	var channels []string
 	for _, c := range q.Channels {
 		channels = append(channels, c.Name)
@@ -78,11 +80,44 @@ func Render(ctx context.Context, tx pgx.Tx, reader int64, text string) (markup.R
 	for _, n := range channels {
 		o.Channels[n] = o.Channels[strings.ToLower(n)]
 	}
+	if o.Pictures, err = pictures(ctx, tx, reader, q.Files); err != nil {
+		return markup.Result{}, err
+	}
 	o.Linkifiers, err = Linkifiers(ctx, tx)
 	if err != nil {
 		return markup.Result{}, err
 	}
 	return markup.Render(ctx, text, o)
+}
+
+// pictures finds those with a preview that reader may open, by the paths as they were written.
+func pictures(ctx context.Context, tx pgx.Tx, reader int64, files []string) (map[string]markup.Picture, error) {
+	found := map[string]markup.Picture{}
+	if len(files) == 0 {
+		return found, nil
+	}
+	written := map[string][]string{}
+	var paths []string
+	for _, f := range files {
+		if path, err := url.PathUnescape(f); err == nil && !slices.Contains(written[path], f) {
+			written[path] = append(written[path], f)
+			paths = append(paths, path)
+		}
+	}
+	rows, err := tx.Query(ctx, `SELECT f.path, p.width, p.height, f.mime_type FROM files f JOIN file_previews p ON p.file_id = f.id
+        WHERE f.path = ANY($2) AND f.created_at IS NOT NULL AND may_open($1, f.id)`, reader, paths)
+	if err != nil {
+		return nil, err
+	}
+	var path string
+	var one markup.Picture
+	_, err = pgx.ForEachRow(rows, []any{&path, &one.Width, &one.Height, &one.Type}, func() error {
+		for _, f := range written[path] {
+			found[f] = one
+		}
+		return nil
+	})
+	return found, err
 }
 
 // newest finds the last message that reader may read in each topic, so that a link

@@ -104,7 +104,12 @@ func (s *Service) accept(ctx context.Context, user int64, name, declared string,
 		}
 		return nil, err
 	}
-	return &arrived{id: id, owner: user, size: size, kind: kind, display: display, path: path}, nil
+	got := &arrived{id: id, owner: user, size: size, kind: kind, display: display, path: path}
+	if err := s.addPreview(ctx, got); err != nil {
+		s.drop(ctx, id)
+		return nil, err
+	}
+	return got, nil
 }
 
 // reserve takes a slot and a path. The quota and the count of uploads in progress
@@ -515,6 +520,7 @@ func (s *Service) Handlers(a *zulipapi.API) {
 	a.Handle("deactivate-custom-emoji", s.deactivateEmoji)
 	a.Handle("get-file-temporary-url", s.temporaryURL)
 	a.Handle("get-attachments", s.list)
+	a.Handle("check-thumbnail-status", s.previewStatus)
 	a.Handle("remove-attachment", s.remove)
 }
 
