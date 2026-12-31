@@ -39,6 +39,7 @@ const failed = ref(false)
 const editing = ref(false)
 const busy = ref(false)
 let latest = 0
+let visit = 0 // counts the cards that were opened
 async function load() {
   const mine = ++latest
   failed.value = false
@@ -54,6 +55,7 @@ async function load() {
   }
 }
 watch(id, (now, before) => {
+  visit++
   found.value = undefined
   editing.value = busy.value = false
   void load()
@@ -77,13 +79,17 @@ const mayChange = computed(() => !!found.value?.fields.length && !found.value.us
 const seen = computed(() => live.seen.get(id.value))
 
 async function edit() {
+  latest++ // a new answer must not change what the form started with
   editing.value = true
   await nextTick()
   document.getElementById(form)?.querySelector<HTMLElement>(':is(input, select, textarea):not(:disabled)')?.focus()
 }
 async function done(saved: boolean) {
-  if (saved) await load()
-  editing.value = false
+  const mine = visit
+  await load() // also for what was missed meanwhile
+  if (mine !== visit) return
+  if (saved && failed.value) found.value = undefined // what it shows is no longer true
+  editing.value = busy.value = false
   await nextTick()
   document.getElementById(change)?.focus()
 }

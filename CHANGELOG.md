@@ -23,8 +23,9 @@ Not released yet. What is new since the preview:
 - Choose a picture of yourself in Your account. It stands beside your messages.
 - Say what you're doing: a short text, an emoji or both, with **Set a status** in the menu of
   your account.
-- Administrators can set up fields for people's profiles, such as a phone number or a team, for
-  now with Zulip's API.
+- Choose a name to see someone's profile, and a green dot shows who is online.
+- Administrators can set up fields for people's profiles, such as a phone number or a team, in
+  Administration > Profile fields.
 - Formulas: write LaTeX between `$$` and `$$`, or below a line with ```` ```math ````.
 - Words to watch for: be notified when someone writes one of them.
 

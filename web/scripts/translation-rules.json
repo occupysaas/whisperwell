@@ -24,7 +24,9 @@
       "Notifications",
       "Messages",
       "Code",
-      "Images"
+      "Images",
+      "Date",
+      "Site"
     ],
     "pt-BR": [
       "Spoiler",
@@ -32,7 +34,8 @@
       "Link",
       "Links",
       "Status: {text}",
-      "Online"
+      "Online",
+      "Site"
     ],
     "he": [],
     "es": [
@@ -57,7 +60,8 @@
       "Spoiler",
       "Emoji",
       "Link",
-      "Online"
+      "Online",
+      "Site"
     ],
     "nl": [
       "Moderator",
@@ -67,7 +71,8 @@
       "Link",
       "Links",
       "Status: {text}",
-      "Online"
+      "Online",
+      "Site"
     ],
     "da": [
       "Person",
@@ -106,7 +111,8 @@
       "Online"
     ],
     "hu": [
-      "Spoiler"
+      "Spoiler",
+      "Online"
     ],
     "bg": [],
     "hr": [
@@ -161,11 +167,13 @@
       "Moderator",
       "Spoiler",
       "Emoji",
-      "Status: {text}"
+      "Status: {text}",
+      "Online"
     ],
     "tr": [
       "Spoiler",
-      "Emoji"
+      "Emoji",
+      "Site"
     ]
   },
   "quotes": {

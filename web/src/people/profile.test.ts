@@ -21,5 +21,5 @@ it('leads only to websites', () => {
   expect(leadsTo(account('custom', ',"url_pattern":"https://wiki.example.com/%(username)s"'), 'mei', sites)).toBe('https://wiki.example.com/mei')
   expect(wantsLink(account('mastodon'), sites)).toBe(true)
   expect(wantsLink(account('github'), sites)).toBe(false)
-  for (const wrong of ['', 'example.com', 'https:example.com', 'ftp://example.com', 'https://bank.example@other.example']) expect(isLink(wrong), wrong).toBe(false)
+  for (const wrong of ['', 'example.com', 'https:example.com', 'ftp://example.com', 'https://intranet', 'https://example.com/a b', 'https://bank.example@other.example']) expect(isLink(wrong), wrong).toBe(false)
 })

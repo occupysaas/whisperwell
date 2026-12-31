@@ -92,8 +92,9 @@ export const useLiveStore = defineStore('live', () => {
   const seen = ref(new Map<number, number>())
   const online = ref(new Set<number>())
   let away = 140 // seconds without a report
-  function hearPresence(active: Map<number, number>, now: number) {
-    for (const [id, at] of active) if (id !== me.value) seen.value.set(id, at)
+  function hearPresence(heard?: Map<number, number>, now = 0) {
+    if (!heard) seen.value = new Map()
+    else for (const [id, at] of heard) if (id !== me.value && active.value.has(id)) seen.value.set(id, at)
     online.value = new Set([...seen.value].filter(([, at]) => now - at < away).map(([id]) => id))
   }
   /** Sites where people have an account, for their profiles. */
@@ -173,6 +174,8 @@ export const useLiveStore = defineStore('live', () => {
     pictures.value = new Map()
     for (const p of [...state.realm_non_active_users, ...state.realm_users]) setPicture(p.user_id, p.avatar_url)
     active.value = new Set(state.realm_users.map((p) => p.user_id))
+    seen.value = new Map([...seen.value].filter(([id]) => active.value.has(id)))
+    online.value = new Set([...online.value].filter((id) => active.value.has(id)))
     serverBots.value = new Set(state.cross_realm_bots.map((p) => p.user_id))
     bots.value = new Set([...state.cross_realm_bots, ...state.realm_non_active_users, ...state.realm_users].filter((p) => p.is_bot).map((p) => p.user_id))
     sites.value = state.realm_default_external_accounts ?? {}
@@ -444,11 +447,7 @@ export const useLiveStore = defineStore('live', () => {
     unreadMissing.value = false
     if (!person) return
     stop = new AbortController()
-    const tell = reportPresence(stop.signal, hearPresence)
-    const report = (allowed: boolean, enabled: boolean, seconds: number) => {
-      if (!allowed || !enabled) online.value = new Set() // nobody says any more who is here
-      tell(allowed, enabled, seconds)
-    }
+    const report = reportPresence(stop.signal, hearPresence)
     let allowed: boolean
     let enabled: boolean
     let interval: number

@@ -21,7 +21,7 @@ declare module 'vue-router' {
 }
 
 /** The tabs of the administration dialog, as they are in its address. */
-export const adminTabs = ['people', 'invitations', 'groups', 'permissions', 'messages', 'sign-in', 'email'] as const
+export const adminTabs = ['people', 'invitations', 'groups', 'permissions', 'profiles', 'messages', 'sign-in', 'email'] as const
 
 export const router = createRouter({
   history: createWebHistory(),

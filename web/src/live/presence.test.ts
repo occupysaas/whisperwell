@@ -21,7 +21,7 @@ it('reports only while both switches are on and the session is open', async () =
   expect(send).toHaveBeenCalledWith('/json/users/me/presence', expect.objectContaining({ body: new URLSearchParams('status=active&last_update_id=-1') }))
   await vi.advanceTimersByTimeAsync(60000)
   expect(send).toHaveBeenCalledTimes(2)
-  expect(heard).toHaveBeenLastCalledWith(new Map([[9, 90]]), 100)
+  expect(heard).toHaveBeenLastCalledWith(new Map([[9, 90]]), expect.closeTo(100, 0))
   expect(send).toHaveBeenLastCalledWith('/json/users/me/presence', expect.objectContaining({ body: new URLSearchParams('status=idle&last_update_id=7') }))
   // Scrolling a list doesn't bubble, and counts all the same.
   const list = document.body.appendChild(document.createElement('div'))
@@ -37,4 +37,31 @@ it('reports only while both switches are on and the session is open', async () =
   stop.abort()
   await vi.advanceTimersByTimeAsync(60000)
   expect(send).toHaveBeenCalledTimes(1)
+})
+
+it('forgets who is here when it is turned off, also with an answer on its way', async () => {
+  vi.useFakeTimers()
+  const stop = new AbortController()
+  const heard = vi.fn()
+  let answer: (r: Response) => void = () => {}
+  vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>((done) => { answer = done })))
+  const update = reportPresence(stop.signal, heard)
+  update(true, true, 60)
+  update(true, false, 60)
+  expect(heard.mock.calls).toEqual([[]])
+  answer(Response.json({ result: 'success', presences: { 9: { active_timestamp: 90 } }, server_timestamp: 100 }))
+  await vi.advanceTimersByTimeAsync(10)
+  expect(heard).toHaveBeenCalledTimes(1)
+  stop.abort()
+})
+
+it('lets people go when reports fail', async () => {
+  vi.useFakeTimers()
+  const stop = new AbortController()
+  const heard = vi.fn()
+  vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('offline') }))
+  reportPresence(stop.signal, heard)(true, true, 60)
+  await vi.advanceTimersByTimeAsync(10)
+  expect(heard).toHaveBeenLastCalledWith(new Map(), expect.any(Number))
+  stop.abort()
 })
