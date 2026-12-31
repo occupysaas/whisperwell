@@ -95,6 +95,11 @@ func Welcome(ctx context.Context, tx pgx.Tx, person int64, inviter Person, text 
 	})
 }
 
+// Answer tells someone what became of an answer that they sent by email. key is the text.
+func Answer(ctx context.Context, tx pgx.Tx, person int64, key string) error {
+	return tell(ctx, tx, person, person, func(language string) string { return mail.Phrase{Key: key}.In(language) })
+}
+
 // tell sends a message from the server's bot in the language of a person, or else in
 // that of another. The caller holds the lock on the administration.
 func tell(ctx context.Context, tx pgx.Tx, to, other int64, text func(language string) string) error {

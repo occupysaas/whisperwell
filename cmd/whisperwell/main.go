@@ -30,6 +30,7 @@ import (
 	"github.com/occupysaas/whisperwell/internal/messages"
 	"github.com/occupysaas/whisperwell/internal/notifications"
 	"github.com/occupysaas/whisperwell/internal/outbound"
+	"github.com/occupysaas/whisperwell/internal/people"
 	"github.com/occupysaas/whisperwell/internal/s3"
 	"github.com/occupysaas/whisperwell/internal/server"
 	"github.com/occupysaas/whisperwell/internal/store"
@@ -86,6 +87,13 @@ Settings, from the environment:
   WHISPERWELL_SMTP_USERNAME       leave empty if the server needs no sign-in
   WHISPERWELL_SMTP_PASSWORD       paired with WHISPERWELL_SMTP_USERNAME
   WHISPERWELL_SMTP_TLS            off for a server on a private network without TLS
+  WHISPERWELL_REPLY_ADDRESS      where answers to emails arrive, such as whisperwell@example.com. Each gets a
+                                 token, as in whisperwell+TOKEN@example.com, or for *@answers.example.com
+                                 in the place of the star
+  WHISPERWELL_IMAP_ADDR          mailbox with those answers, such as imap.example.com:993
+  WHISPERWELL_IMAP_USERNAME      sign-in to the mailbox
+  WHISPERWELL_IMAP_PASSWORD      paired with WHISPERWELL_IMAP_USERNAME
+  WHISPERWELL_IMAP_TLS           off for a mailbox on a private network without TLS
   WHISPERWELL_SMTP_OAUTH_TOKEN_URL      token endpoint for sign-in with OAuth, such as https://login.example.com/oauth/token
   WHISPERWELL_SMTP_OAUTH_CLIENT_ID      client ID at the token endpoint, with the secret below
   WHISPERWELL_SMTP_OAUTH_CLIENT_SECRET  client secret at the token endpoint
@@ -219,6 +227,19 @@ func run(ctx context.Context, ready func(address string)) error {
 	if err != nil {
 		return err
 	}
+	mailbox, err := notifications.ReadMailbox(notifications.Mailbox{
+		Address:  os.Getenv("WHISPERWELL_REPLY_ADDRESS"),
+		Addr:     os.Getenv("WHISPERWELL_IMAP_ADDR"),
+		Username: os.Getenv("WHISPERWELL_IMAP_USERNAME"),
+		Password: os.Getenv("WHISPERWELL_IMAP_PASSWORD"),
+		TLS:      os.Getenv("WHISPERWELL_IMAP_TLS"),
+	})
+	if err != nil {
+		return err
+	}
+	if mailbox != nil && sender == nil {
+		return errors.New("WHISPERWELL_REPLY_ADDRESS needs WHISPERWELL_SMTP_ADDR, as answers are to emails that the server sent")
+	}
 	providers, err := auth.ReadOIDC(os.Environ())
 	if err != nil {
 		return err
@@ -295,7 +316,11 @@ func run(ctx context.Context, ready func(address string)) error {
 		}
 	})
 	work.Go(func() { live.Run(working) })
-	work.Go(func() { (&notifications.Service{DB: db, Mail: sender, Site: site}).Run(working) })
+	accounts := &auth.Service{DB: db, Origin: func(*http.Request) string { return site }, Mail: sender, Committed: live.Saved}
+	missed := &notifications.Service{DB: db, Mail: sender, Site: site, Mailbox: mailbox,
+		Messages: &messages.Service{DB: db, People: &people.Service{DB: db, Auth: accounts}, Files: stored}}
+	work.Go(func() { missed.Run(working) })
+	work.Go(func() { missed.RunMailbox(working) })
 	srv := &http.Server{
 		Handler:           handler,
 		ReadHeaderTimeout: 10 * time.Second,

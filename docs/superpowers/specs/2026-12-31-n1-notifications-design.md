@@ -8,7 +8,7 @@ Someone who isn't looking at Whisperwell should learn of what is meant for them,
 
 1. **In the browser**: a notification on the screen and a sound. Only the web app changes, because the settings and the flags of messages are there. First, since people who try the preview meet it first.
 2. **By email**: what someone missed while they were away.
-3. **A reply address**: answering such an email writes in the conversation. It needs a way for mail to come in, so it gets its own design.
+3. **A reply address**: answering such an email writes in the conversation. It needs a way for mail to come in.
 4. **Alert words**: the three operations, the flag on messages, and both ways of telling.
 
 Not here: digests, push notifications for phones (P3), and notifications while no page is open. Those need a service worker and a push service.
@@ -60,6 +60,19 @@ Zulip's rules (`message_notifications.ts`, `notification_data.py`), the same for
 - **If the mail server fails**, it's tried again for a day. An email that may have been sent already isn't sent twice.
 - Not for bots, accounts that are off, or a server without email.
 
+## Part 3: Answering an email
+
+An answer to such an email is written in the conversation, as if the person had sent it in the app.
+
+**How mail comes in: approaches.** A mail server of our own needs a public port and DNS records, and has to deal with spam. A program that the mail server starts for each email works only if both are on one machine. Reading a mailbox works with any provider, needs no open port, and nothing is lost while the server is off. So: the server looks into a mailbox over IMAP every 30 seconds. Without one, emails have no reply address, as before.
+
+- **Settings:** `WHISPERWELL_REPLY_ADDRESS` and `WHISPERWELL_IMAP_ADDR`, `_USERNAME`, `_PASSWORD`, `_TLS`. Sign-in with OAuth is left for later.
+- **Each email has an address of its own,** with a random token for one person and one message. We keep only its hash, for 60 days. The message says where the answer goes, so it follows a move.
+- **Who may answer:** the sender has to be the person's own address too, so a forwarded email isn't enough. An address can be forged, which is why the token is what counts. The usual permissions apply, at the time of the answer.
+- **What is written:** the text above the line "Write your answer above this line", without the programs' "On Friday … wrote" and an obvious signature. Files are left out.
+- **When it isn't sent,** a message from the server's bot says so. Holiday notices and other automatic emails are ignored, as are addresses that don't work any more.
+- **Nothing is written twice,** also if the server stops in the middle. Of several servers, one reads the mailbox. Answers that were sent are marked as deleted; other emails stay as they are.
+
 ## Part 4: Alert words
 
 Words that someone waits for. A message with one is told like a mention, on the screen and with a sound, but not by email, as in Zulip.
@@ -75,4 +88,5 @@ Words that someone waits for. A message with one is told like a mention, on the 
 
 - The rules: a table of cases, each setting on and off, with muted, unmuted and followed.
 - Browser tests: a direct message in another conversation is told and opens on a click, nothing is told in the open one, two tabs tell once, reading elsewhere takes it away.
+- Answers: texts as common programs send them, someone else's address, permissions, a move, an email that comes again.
 - Email: the parity cases of Zulip's rules, permissions lost while waiting, a restart between both steps, two servers, a mail server that fails.

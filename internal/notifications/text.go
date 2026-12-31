@@ -10,8 +10,17 @@ import (
 // mostText is how much of one message an email shows.
 const mostText = 2000
 
-// plain is a message as text with line breaks. What a spoiler hides stays hidden.
+// plain is a message as text with line breaks, up to a limit. What a spoiler hides
+// stays hidden.
 func plain(page string) string {
+	text := []rune(textOnly(page))
+	if len(text) > mostText {
+		return strings.TrimSpace(string(text[:mostText-1])) + "…"
+	}
+	return string(text)
+}
+
+func textOnly(page string) string {
 	root, err := html.Parse(strings.NewReader(page))
 	if err != nil {
 		return ""
@@ -87,9 +96,5 @@ func plain(page string) string {
 		}
 	}
 	walk(root, false)
-	text := []rune(strings.TrimSpace(out.String()))
-	if len(text) > mostText {
-		return strings.TrimSpace(string(text[:mostText-1])) + "…"
-	}
-	return string(text)
+	return strings.TrimSpace(out.String())
 }

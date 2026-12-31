@@ -43,6 +43,9 @@ type Service struct {
 	Mail *mail.Sender
 	// Site is the site's address, without a final slash.
 	Site string
+	// Mailbox gets answers to the emails, and Messages writes them. Both can be nil.
+	Mailbox  *Mailbox
+	Messages *messages.Service
 }
 
 // Run works until ctx ends.
@@ -78,6 +81,10 @@ func (s *Service) Once(ctx context.Context) error {
 	}
 	// A server stopped while it was sending these. They may have arrived.
 	if _, err := s.DB.Exec(ctx, "DELETE FROM missed_messages WHERE taken < clock_timestamp() - interval '15 minutes'"); err != nil {
+		return err
+	}
+	if _, err := s.DB.Exec(ctx, `WITH old AS (DELETE FROM reply_addresses WHERE made < now() - interval '60 days')
+		DELETE FROM answered_emails WHERE done < now() - interval '60 days'`); err != nil {
 		return err
 	}
 	var all sync.WaitGroup
@@ -220,6 +227,12 @@ func (s *Service) write(ctx context.Context, person int64, ids []int64) ([]email
 			}
 		} else {
 			one.Text = mail.Phrase{Key: "email.missed"}
+		}
+		if s.Mailbox != nil {
+			one.Above = above
+			if one.ReplyTo, err = s.replyTo(ctx, person, one.ids[len(one.ids)-1]); err != nil {
+				return nil, err
+			}
 		}
 		out = append(out, one)
 	}

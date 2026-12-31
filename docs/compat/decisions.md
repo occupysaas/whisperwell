@@ -188,7 +188,9 @@ All other settings round-trip through state and events. Their effects belong to 
   conversation. What a spoiler hides stays hidden.
 - With `message_content_in_email_notifications` off, the email names no sender, channel or
   topic.
-- Answers to these emails don't arrive yet. A mention that an edit adds
+- Answers arrive through a mailbox that the server reads (`WHISPERWELL_REPLY_ADDRESS`), if
+  there is one. They have to come from the account's own address, their files are left out,
+  and an address works for 60 days. A mention that an edit adds
   sends one, but no notification in the browser. As in Zulip, alert words send none.
 - The link to turn them off works without signing in. It turns off the three general
   settings and those of single channels.

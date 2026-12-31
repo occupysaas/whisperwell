@@ -13,6 +13,8 @@ Not released yet. What is new since the preview:
 - Notifications in the browser, with a sound, for what is meant for you. Turn them on in the inbox, and choose what to be told about in Your account.
 - Emails about messages that you missed while you were away, if your server can send email.
   You choose which ones and how soon, and each email has a link that turns them off.
+- Answer such an email, and it's written in the conversation. The server needs a mailbox for
+  that: see `WHISPERWELL_REPLY_ADDRESS` in `whisperwell help`.
 - Words to watch for: be notified when someone writes one of them.
 
 ## 0.1.0-rc.1
