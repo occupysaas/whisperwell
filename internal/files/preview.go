@@ -140,27 +140,30 @@ func makePreview(ctx context.Context, src io.ReadSeeker) (*preview, error) {
 	return made, nil
 }
 
-// shrink makes a part of a picture smaller. Each pixel is the average of at most 8 by 8 of
-// those that it stands for. It needs no memory besides the result, whatever the proportions.
+// shrink makes a part of a picture smaller. Each pixel is the average of all that it
+// stands for. It needs no memory besides the result, whatever the proportions. The size
+// must not be larger than the part.
 func shrink(src image.Image, from image.Rectangle, size image.Point) *image.RGBA {
-	const most = 8
 	dst := image.NewRGBA(image.Rectangle{Max: size})
 	at, fast := src.(image.RGBA64Image)
 	if !fast {
 		at = plain{src}
 	}
-	w, h := from.Dx(), from.Dy()
-	nx, ny := min(most, (w+size.X-1)/size.X), min(most, (h+size.Y-1)/size.Y)
-	n := uint32(nx * ny)
+	// In 64 bits, as the products can be large.
+	column := func(x int) int { return from.Min.X + int(int64(x)*int64(from.Dx())/int64(size.X)) }
+	row := func(y int) int { return from.Min.Y + int(int64(y)*int64(from.Dy())/int64(size.Y)) }
 	for y := range size.Y {
+		top, bottom := row(y), row(y+1)
 		for x := range size.X {
-			var r, g, b, a uint32
-			for j := range ny {
-				for i := range nx {
-					c := at.RGBA64At(from.Min.X+(x*nx+i)*w/(size.X*nx), from.Min.Y+(y*ny+j)*h/(size.Y*ny))
-					r, g, b, a = r+uint32(c.R), g+uint32(c.G), b+uint32(c.B), a+uint32(c.A)
+			left, right := column(x), column(x+1)
+			var r, g, b, a uint64
+			for j := top; j < bottom; j++ {
+				for i := left; i < right; i++ {
+					c := at.RGBA64At(i, j)
+					r, g, b, a = r+uint64(c.R), g+uint64(c.G), b+uint64(c.B), a+uint64(c.A)
 				}
 			}
+			n := uint64(bottom-top) * uint64(right-left)
 			dst.SetRGBA(x, y, color.RGBA{R: uint8(r / n >> 8), G: uint8(g / n >> 8), B: uint8(b / n >> 8), A: uint8(a / n >> 8)})
 		}
 	}
@@ -180,10 +183,11 @@ func fit(w, h int, most image.Point) image.Point {
 	if w <= most.X && h <= most.Y {
 		return image.Pt(w, h)
 	}
-	if w*most.Y > h*most.X {
-		return image.Pt(most.X, max(1, h*most.X/w))
+	part := func(a, b, c int) int { return max(1, int(int64(a)*int64(b)/int64(c))) }
+	if int64(w)*int64(most.Y) > int64(h)*int64(most.X) {
+		return image.Pt(most.X, part(h, most.X, w))
 	}
-	return image.Pt(max(1, w*most.Y/h), most.Y)
+	return image.Pt(part(w, most.Y, h), most.Y)
 }
 
 // turn holds a picture as its camera was held. The numbers are those of Exif.

@@ -131,6 +131,20 @@ func TestThinPictures(t *testing.T) {
 	}
 }
 
+// No pixel is left out, however regular the picture is.
+func TestShrinkAveragesAll(t *testing.T) {
+	stripes := image.NewGray(image.Rect(0, 0, 13_440, 1))
+	for x := 1; x < 13_440; x += 2 {
+		stripes.SetGray(x, 0, color.Gray{Y: 255})
+	}
+	small := shrink(stripes, stripes.Bounds(), image.Pt(840, 1))
+	for x := range 840 {
+		if got := small.RGBAAt(x, 0); got.R != 127 || got.A != 255 {
+			t.Fatalf("%d: %v", x, got)
+		}
+	}
+}
+
 func TestNoPreview(t *testing.T) {
 	good := encoded(t, "png", image.NewRGBA(image.Rect(0, 0, 30, 20)))
 	huge := bytes.Clone(good)
