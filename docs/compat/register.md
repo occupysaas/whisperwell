@@ -96,9 +96,9 @@ A field comes if the program asks for its type in `fetch_event_types`, or for no
 | `realm_can_manage_all_groups` | `realm` | The value |
 | `realm_can_manage_billing_group` | `realm` | Left out: only for Zulip Cloud |
 | `realm_can_mention_many_users_group` | `realm` | The value |
-| `realm_can_move_messages_between_channels_group` | `realm` | Missing until M6 |
-| `realm_can_move_messages_between_topics_group` | `realm` | Missing until M6 |
-| `realm_can_resolve_topics_group` | `realm` | Missing until M6 |
+| `realm_can_move_messages_between_channels_group` | `realm` | The value |
+| `realm_can_move_messages_between_topics_group` | `realm` | The value |
+| `realm_can_resolve_topics_group` | `realm` | The value |
 | `realm_can_set_delete_message_policy_group` | `realm` | The value |
 | `realm_can_set_topics_policy_group` | `realm` | The value |
 | `realm_can_summarize_topics_group` | `realm` | Left out: summaries by a language model |
@@ -150,8 +150,8 @@ A field comes if the program asks for its type in `fetch_event_types`, or for no
 | `realm_message_edit_history_visibility_policy` | `realm` | The value |
 | `realm_message_retention_days` | `realm` | None: `-1` |
 | `realm_moderation_request_channel_id` | `realm` | None: `-1` |
-| `realm_move_messages_between_streams_limit_seconds` | `realm` | Missing until M6 |
-| `realm_move_messages_within_stream_limit_seconds` | `realm` | Missing until M6 |
+| `realm_move_messages_between_streams_limit_seconds` | `realm` | The value |
+| `realm_move_messages_within_stream_limit_seconds` | `realm` | The value |
 | `realm_name` | `realm` | The value |
 | `realm_name_changes_disabled` | `realm` | Missing until U3 |
 | `realm_new_stream_announcements_stream_id` | `realm` | None: `-1` |
