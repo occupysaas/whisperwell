@@ -41,6 +41,7 @@ type Service struct {
 // Routes adds our own operations: Zulip's list of members has no pages and no names,
 // and its documented API has no permissions.
 func (s *Service) Routes(mux *http.ServeMux) {
+	mux.HandleFunc("PUT /whisperwell/1/presence", s.Auth.Require(s.changePresence))
 	mux.HandleFunc("GET /whisperwell/1/group/{groupId}/member", s.Auth.Require(s.members))
 	mux.HandleFunc("GET /whisperwell/1/permissions", s.Auth.Require(s.permissions))
 	mux.HandleFunc("PUT /whisperwell/1/permissions/{name}", s.Auth.Require(s.changePermission))

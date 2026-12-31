@@ -21,6 +21,7 @@ import (
 type Zulip struct {
 	port   string
 	realms chan realm
+	off    realm
 }
 
 type realm struct {
@@ -30,7 +31,7 @@ type realm struct {
 
 // NewZulip creates this many organizations, one for each case that will run.
 func NewZulip(ctx context.Context, script string, count int) (*Zulip, error) {
-	command := exec.CommandContext(ctx, script, "realms", strconv.Itoa(count))
+	command := exec.CommandContext(ctx, script, "realms", strconv.Itoa(count+1))
 	command.Stderr = os.Stderr
 	out, err := command.Output()
 	if err != nil {
@@ -38,13 +39,17 @@ func NewZulip(ctx context.Context, script string, count int) (*Zulip, error) {
 	}
 	var all []realm
 	if err := json.Unmarshal(out, &all); err != nil {
-		return nil, fmt.Errorf("%s realms: %w in %s", script, err, out)
+		return nil, fmt.Errorf("%s realms: %w", script, err)
 	}
 	z := &Zulip{port: "18443", realms: make(chan realm, len(all))}
 	if port := os.Getenv("PORT"); port != "" {
 		z.port = port
 	}
-	for _, r := range all {
+	if len(all) != count+1 {
+		return nil, fmt.Errorf("expected %d organizations", count+1)
+	}
+	z.off = all[count]
+	for _, r := range all[:count] {
 		z.realms <- r
 	}
 	return z, nil
@@ -54,24 +59,27 @@ func NewZulip(ctx context.Context, script string, count int) (*Zulip, error) {
 func (z *Zulip) Built(string) bool { return true }
 
 // Start gives an organization that no case has used.
-func (z *Zulip) Start(context.Context) (*Organization, error) {
-	select {
-	case r := <-z.realms:
-		o := &Organization{URL: "https://" + r.Realm + ".parity.test", Realm: r.Realm, Accounts: r.Accounts}
-		// The organizations' names are in no DNS, and the certificate is made up.
-		transport := &http.Transport{
-			TLSClientConfig: &tls.Config{InsecureSkipVerify: true}, //nolint:gosec // only this computer
-			DialContext: func(ctx context.Context, network, _ string) (net.Conn, error) {
-				return (&net.Dialer{}).DialContext(ctx, network, "127.0.0.1:"+z.port)
-			},
+func (z *Zulip) Start(_ context.Context, passwordsOff bool) (*Organization, error) {
+	r := z.off
+	if !passwordsOff {
+		select {
+		case r = <-z.realms:
+		default:
+			return nil, fmt.Errorf("there are more cases than organizations")
 		}
-		o.Client = &http.Client{Transport: transport, Timeout: 30 * time.Second, CheckRedirect: noRedirect}
-		o.SignIn = func(ctx context.Context, a Account) ([]*http.Cookie, error) { return z.signIn(ctx, o, a) }
-		o.Close = transport.CloseIdleConnections
-		return o, nil
-	default:
-		return nil, fmt.Errorf("there are more cases than organizations")
 	}
+	o := &Organization{URL: "https://" + r.Realm + ".parity.test", Realm: r.Realm, Accounts: r.Accounts}
+	// The organizations' names are in no DNS, and the certificate is made up.
+	transport := &http.Transport{
+		TLSClientConfig: &tls.Config{InsecureSkipVerify: true}, //nolint:gosec // only this computer
+		DialContext: func(ctx context.Context, network, _ string) (net.Conn, error) {
+			return (&net.Dialer{}).DialContext(ctx, network, "127.0.0.1:"+z.port)
+		},
+	}
+	o.Client = &http.Client{Transport: transport, Timeout: 30 * time.Second, CheckRedirect: noRedirect}
+	o.SignIn = func(ctx context.Context, a Account) ([]*http.Cookie, error) { return z.signIn(ctx, o, a) }
+	o.Close = transport.CloseIdleConnections
+	return o, nil
 }
 
 func noRedirect(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }

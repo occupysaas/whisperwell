@@ -24,7 +24,7 @@ func TestOIDCLink(t *testing.T) {
 	mei.want(403, "DELETE", remove, "")
 	ada.want(403, "DELETE", peoplePath+"/"+s.ada+"/oidc-link", "")
 	ada.want(404, "DELETE", peoplePath+"/missing/oidc-link", "")
-	token := ada.want(201, "POST", "/whisperwell/1/tokens", `{"name":"Demo"}`).at("token").(string)
+	token := ada.want(201, "POST", "/whisperwell/1/tokens", `{"name":"Demo","current":"`+password+`"}`).at("token").(string)
 	script := s.withToken("ada@example.com", token)
 	script.want(403, "GET", ownLink, "")
 	script.want(403, "DELETE", ownLink, "{}")
@@ -65,7 +65,9 @@ func TestOIDCLinkWithoutPassword(t *testing.T) {
 	}
 	equal(t, "invalid hash", noam.want(200, "GET", ownLink, "").at("hasPassword"), false)
 	noam.want(409, "DELETE", ownLink, `{"current":"wrong"}`)
+	noam.want(201, "POST", "/whisperwell/1/tokens", `{"name":"Demo"}`)
 	ada.want(204, "DELETE", peoplePath+"/"+id+"/oidc-link", "")
+	equal(t, "keys ended", s.count("SELECT count(*) FROM api_tokens"), 0)
 	noam.want(401, "GET", ownLink, "")
 	equal(t, "providers after removal", len(ada.want(200, "GET", peoplePath+"?query=Noam", "").at("values", 0, "providers").([]any)), 0)
 }

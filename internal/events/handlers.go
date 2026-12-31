@@ -99,15 +99,10 @@ func (s *Service) register(c *zulipapi.Call) (any, error) {
 	if err := c.Read(&in); err != nil {
 		return nil, err
 	}
-	for name, sent := range map[string]bool{"slim_presence": in.Slim != nil, "presence_history_limit_days": in.Presence != nil} {
-		if sent {
-			c.Ignore(name) // U3
-		}
-	}
 	if in.Public && guest(c.User.Role) {
 		return nil, zulipapi.Fail("User not authorized for this query")
 	}
-	o := options{Public: in.Public, Markdown: in.Markdown, Gravatar: in.Gravatar == nil || *in.Gravatar, EmptyTopic: in.Capabilities["empty_topic_name"], Archived: in.Capabilities["archived_channels"], Deactivated: in.Capabilities["include_deactivated_groups"], Client: c.Client()}
+	o := options{SimplePresence: in.Capabilities["simplified_presence_events"], IndividualEmoji: in.Capabilities["individual_emoji_changes"], Public: in.Public, Markdown: in.Markdown, Gravatar: in.Gravatar == nil || *in.Gravatar, EmptyTopic: in.Capabilities["empty_topic_name"], Archived: in.Capabilities["archived_channels"], Deactivated: in.Capabilities["include_deactivated_groups"], Client: c.Client()}
 	if in.Types != nil {
 		o.Types = append([]string{}, *in.Types...)
 	}
@@ -128,7 +123,7 @@ func (s *Service) register(c *zulipapi.Call) (any, error) {
 		fetch = in.Fetch
 	}
 	// "partial" lets a server leave out people in large channels. This one doesn't.
-	wishes := Wishes{Archived: o.Archived, Subscribers: in.Subscribers == "true" || in.Subscribers == "partial", Unset: in.Capabilities["notification_settings_null"], Templates: in.Capabilities["linkifier_url_template"], Deactivated: o.Deactivated, EmptyTopic: o.EmptyTopic, Messages: fetch == nil || slices.Contains(*fetch, "message")}
+	wishes := Wishes{Templates: in.Capabilities["linkifier_url_template"], SlimPresence: in.Slim != nil && *in.Slim, PresenceDays: in.Presence, Archived: o.Archived, Subscribers: in.Subscribers == "true" || in.Subscribers == "partial", Unset: in.Capabilities["notification_settings_null"], Deactivated: o.Deactivated, EmptyTopic: o.EmptyTopic, Messages: fetch == nil || slices.Contains(*fetch, "message")}
 	name := newName()
 	life := time.Duration(in.Life)
 	state := zulipapi.Versions()

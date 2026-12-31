@@ -44,7 +44,9 @@ func (s *Service) permissions(w http.ResponseWriter, r *http.Request, u auth.Use
 		return httpapi.Fail(http.StatusForbidden, "Only an administrator can see this.")
 	}
 	all := []permission{}
+	var disabled bool
 	batch := &pgx.Batch{}
+	batch.Queue("SELECT disabled FROM presence_settings").QueryRow(func(row pgx.Row) error { return row.Scan(&disabled) })
 	for _, rule := range access.Rules {
 		batch.Queue("SELECT " + valueSQL("p."+string(rule.Permission)) + " FROM permissions p").QueryRow(func(row pgx.Row) error {
 			p := permission{Name: rule.Permission, Owners: rule.Owners, Everyone: rule.Everyone, Nobody: !rule.Somebody}
@@ -62,7 +64,7 @@ func (s *Service) permissions(w http.ResponseWriter, r *http.Request, u auth.Use
 	if err := s.DB.SendBatch(r.Context(), batch).Close(); err != nil {
 		return err
 	}
-	httpapi.JSON(w, http.StatusOK, map[string]any{"permissions": all})
+	httpapi.JSON(w, http.StatusOK, map[string]any{"permissions": all, "presenceDisabled": disabled})
 	return nil
 }
 

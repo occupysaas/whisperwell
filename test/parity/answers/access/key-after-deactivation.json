@@ -1,0 +1,76 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/fetch_api_key without signing in",
+      "values": {
+        "password": "{password}",
+        "username": "mei@example.com"
+      },
+      "status": 200,
+      "body": {
+        "api_key": "secret",
+        "email": "mei@example.com",
+        "msg": "",
+        "result": "success",
+        "user_id": "person Mei"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/me as Mei",
+      "status": 200,
+      "body": {
+        "avatar_url": "/user_avatars/(secret).png",
+        "avatar_version": 1,
+        "date_joined": "time in minutes",
+        "delivery_email": "mei@example.com",
+        "email": "user(Mei)@site-name",
+        "full_name": "Mei Tanaka",
+        "is_active": true,
+        "is_admin": false,
+        "is_bot": false,
+        "is_guest": false,
+        "is_imported_stub": false,
+        "is_owner": false,
+        "max_message_id": "a message",
+        "msg": "",
+        "profile_data": {},
+        "result": "success",
+        "role": 400,
+        "timezone": "",
+        "user_id": "person Mei"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/users/{Mei} as Ada",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/me as Mei",
+      "status": 401,
+      "headers": {
+        "WWW-Authenticate": "Basic realm=\"zulip\""
+      },
+      "body": {
+        "code": "UNAUTHORIZED",
+        "msg": "Account is deactivated",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/api_key/regenerate as Mei",
+      "status": 401,
+      "headers": {
+        "WWW-Authenticate": "Basic realm=\"zulip\""
+      },
+      "body": {
+        "code": "UNAUTHORIZED",
+        "msg": "Account is deactivated",
+        "result": "error"
+      }
+    }
+  ]
+}

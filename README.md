@@ -9,10 +9,22 @@ Kandra Labs or Slack.
 
 ## Status
 
-You can sign in, and manage people and groups. There are no channels or messages
-yet. The [roadmap](docs/paths/README.md) lists what is planned and
+![A conversation about onboarding, with a list, a table and a mention](docs/screenshots/conversation.png)
+
+| Inbox | Dark | Phone |
+|---|---|---|
+| ![Unread conversations by channel and topic](docs/screenshots/inbox.png) | ![A channel with its topics and highlighted code](docs/screenshots/dark.png) | ![The same conversation in a narrow window](docs/screenshots/phone.png) |
+
+The people in the pictures are made up.
+
+There is no release yet. You can sign in, manage people and groups, and read channels,
+topics and direct messages as they arrive. Programs can send messages, files and reactions
+through the API. **Writing in the web app comes next.** The [roadmap](docs/paths/README.md) lists what is planned and
 what you can build, and the [design](docs/superpowers/specs/2026-12-29-whisperwell-roadmap-design.md)
 says why.
+
+**We would like to hear what you think of it:** what is hard to find, what surprised you,
+what you missed. [Open a suggestion](https://github.com/occupysaas/whisperwell/issues/new?template=suggestion.yml).
 
 ## Try it
 
@@ -20,11 +32,18 @@ You need Docker or Podman with Compose. In a copy of this repository:
 
 ```bash
 docker compose up -d --build
+docker compose run --rm whisperwell demo
+```
+
+The second command asks for a password, and fills the empty server with made-up people
+and conversations. Then open <http://127.0.0.1:8080> and sign in as `ada@example.com`, or
+as the others in private windows. To start with an empty server instead:
+
+```bash
 docker compose run --rm whisperwell add-user -email you@example.com -name "Your name" -admin
 ```
 
-The second command asks for a password. Then open <http://127.0.0.1:8080>. If
-something else uses that port, set `WHISPERWELL_PORT`. `whisperwell help` lists
+If something else uses that port, set `WHISPERWELL_PORT`. `whisperwell help` lists
 every setting, and [compose.yaml](compose.yaml) passes on the usual ones.
 
 ## Install a release

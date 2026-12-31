@@ -90,14 +90,16 @@ func (m *Message) in(f Format) (made, error) {
 
 // options are what a program asked for when it registered.
 type options struct {
-	Types    []string    `json:"types"` // nil is all
-	Public   bool        `json:"public,omitempty"`
-	Narrow   [][2]string `json:"narrow,omitempty"`
-	Markdown bool        `json:"markdown,omitempty"`
-	Gravatar bool        `json:"gravatar,omitempty"`
+	SimplePresence bool        `json:"simple_presence,omitempty"`
+	Types          []string    `json:"types"` // nil is all
+	Public         bool        `json:"public,omitempty"`
+	Narrow         [][2]string `json:"narrow,omitempty"`
+	Markdown       bool        `json:"markdown,omitempty"`
+	Gravatar       bool        `json:"gravatar,omitempty"`
 	// EmptyTopic says that it knows the topic without a name.
-	EmptyTopic bool `json:"empty_topic,omitempty"`
-	Archived   bool `json:"archived,omitempty"` // it knows archived channels
+	EmptyTopic      bool `json:"empty_topic,omitempty"`
+	IndividualEmoji bool `json:"individual_emoji,omitempty"`
+	Archived        bool `json:"archived,omitempty"` // it knows archived channels
 	// Deactivated says that it knows groups that are turned off.
 	Deactivated bool   `json:"deactivated,omitempty"`
 	Client      string `json:"client"`

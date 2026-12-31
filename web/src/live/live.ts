@@ -4,6 +4,7 @@ import { zulip, ZulipError } from '../api/zulip'
 import { others, viewOf, type View } from '../messages/addresses'
 import { isRead, type Message } from '../messages/message'
 import { useSessionStore } from '../stores/session'
+import { reportPresence } from './presence'
 import { follow, type LiveEvent } from './queue'
 import { UnreadMessages } from './unread'
 
@@ -23,6 +24,9 @@ interface RawUnread {
   old_unreads_missing: boolean
 }
 interface State {
+  realm_presence_disabled: boolean
+  server_presence_ping_interval_seconds: number
+  user_settings: { presence_enabled: boolean }
   subscriptions: RawChannel[]
   unsubscribed: RawChannel[]
   never_subscribed: RawChannel[]
@@ -40,7 +44,7 @@ export interface Listener {
   restarted: () => void
 }
 
-const kinds = ['message', 'update_message_flags', 'subscription', 'stream', 'realm_user', 'user_topic', 'recent_private_conversations']
+const kinds = ['realm', 'user_settings', 'message', 'update_message_flags', 'subscription', 'stream', 'realm_user', 'user_topic', 'recent_private_conversations']
 
 /** What the server says as it happens, for the whole app. */
 export const useLiveStore = defineStore('live', () => {
@@ -205,6 +209,10 @@ export const useLiveStore = defineStore('live', () => {
     unreadMissing.value = false
     if (!person) return
     stop = new AbortController()
+    const report = reportPresence(stop.signal)
+    let allowed: boolean
+    let enabled: boolean
+    let interval: number
     void follow<State>({
       register: async (signal) => {
         const answer = await zulip('post', '/register', { signal, values: { event_types: kinds, apply_markdown: true, client_gravatar: false, include_subscribers: 'false', client_capabilities: { empty_topic_name: true } as object as Record<string, never> } })
@@ -212,8 +220,24 @@ export const useLiveStore = defineStore('live', () => {
       },
       events: async (queue, last, wait, signal) => (await zulip('get', '/events', { signal, values: { queue_id: queue, last_event_id: last, dont_block: !wait } })).events as LiveEvent[],
     }, {
-      started: start,
-      event: apply,
+      started(state) {
+        allowed = state.realm_presence_disabled === false
+        enabled = state.user_settings?.presence_enabled
+        interval = state.server_presence_ping_interval_seconds
+        report(allowed, enabled, interval)
+        start(state)
+      },
+      event(event) {
+        if (event.type === 'realm' && event.property === 'presence_disabled') {
+          allowed = event.value === false
+          report(allowed, enabled, interval)
+        }
+        if (event.type === 'user_settings' && event.property === 'presence_enabled') {
+          enabled = event.value === true
+          report(allowed, enabled, interval)
+        }
+        apply(event)
+      },
       connected: (yes) => (connected.value = yes),
       judge: (error) => {
         if (!(error instanceof ZulipError)) return 'again'
@@ -225,6 +249,8 @@ export const useLiveStore = defineStore('live', () => {
       },
     }, stop.signal)
   }, { immediate: true })
+
+  onScopeDispose(() => stop?.abort())
 
   /** Listens until the component goes away. */
   function listen(listener: Listener) {

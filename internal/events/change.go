@@ -19,12 +19,14 @@ type Change struct {
 
 // Reader is the person whom an event is for.
 type Reader struct {
-	ID          int64
-	Guest       bool
-	Archived    bool   // the program knows archived channels
-	Deactivated bool   // it knows groups that are turned off
-	EmptyTopic  bool   // it knows the topic without a name
-	Domain      string // for addresses that stand in for hidden ones
+	SimplePresence  bool
+	ID              int64
+	Guest           bool
+	IndividualEmoji bool
+	Archived        bool   // the program knows archived channels
+	Deactivated     bool   // it knows groups that are turned off
+	EmptyTopic      bool   // it knows the topic without a name
+	Domain          string // for addresses that stand in for hidden ones
 }
 
 // Read makes what programs get for a change, with the values that tx sees. For one
@@ -53,7 +55,7 @@ func (c *Change) personal() bool {
 		return c.Op == "add" || c.Property == "delivery_email" || c.Property == "new_email" || c.Property == "timezone"
 	case "update_message_flags":
 		return c.Op == "remove" && c.Property == "read" // with details about the messages
-	case "muted_topics", "user_topic":
+	case "reaction", "realm_emoji", "muted_topics", "user_topic", "presence":
 		return true
 	case "user_group":
 		return c.Op == "update" && c.Note != "" // the group is turned off, or was
@@ -85,7 +87,7 @@ func (s *Service) render(ctx context.Context, tx pgx.Tx, q *queue, all []*event)
 		bodies := e.bodies
 		if e.change.personal() {
 			var err error
-			if bodies, err = s.readChange(ctx, tx, &Reader{ID: q.person, Guest: q.guest, Archived: q.Archived, Deactivated: q.Deactivated, EmptyTopic: q.EmptyTopic, Domain: q.domain}, *e.change); err != nil {
+			if bodies, err = s.readChange(ctx, tx, &Reader{SimplePresence: q.SimplePresence, IndividualEmoji: q.IndividualEmoji, ID: q.person, Guest: q.guest, Archived: q.Archived, Deactivated: q.Deactivated, EmptyTopic: q.EmptyTopic, Domain: q.domain}, *e.change); err != nil {
 				return nil, err
 			}
 		}

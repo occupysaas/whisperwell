@@ -14,6 +14,57 @@ var Cases = slices.Concat(accessCases, peopleCases, groupCases, invitationCases,
 
 var accessCases = []Case{
 	{
+		Area: "access", Name: "phone sign-in methods", Shows: "Which sign-in methods a phone sees",
+		From: []string{"test_auth_backends.py: FetchAuthBackends"}, Run: phoneMethods,
+	},
+	{
+		Area: "access", Name: "phone without passwords", Shows: "Which sign-in methods a phone sees with passwords off",
+		From: []string{"test_auth_backends.py: FetchAuthBackends"}, PasswordsOff: true, Run: phoneMethods,
+	},
+	{
+		Area: "access", Name: "fetch key", Shows: "Sign in with a password and use the key",
+		From: []string{"test_auth_backends.py: FetchAPIKeyTest"},
+		Run: func(r *Run) {
+			fetch(r, "mei@example.com", "wrong")
+			fetch(r, "missing@example.com", "wrong")
+			fetch(r, "mei", "wrong")
+			useKey(r, fetch(r, "mei@example.com", "{password}"))
+		},
+	},
+	{
+		Area: "access", Name: "fetch key without passwords", Shows: "A program tries to sign in where passwords are off",
+		From: []string{"test_auth_backends.py: FetchAPIKeyTest"}, PasswordsOff: true,
+		Run: func(r *Run) { fetch(r, "mei@example.com", "{password}") },
+	},
+	{
+		Area: "access", Name: "key after deactivation", Shows: "What happens to a program's key when an administrator deactivates the account",
+		From: []string{"test_users.py: ActivateTest", "test_auth_backends.py: FetchAPIKeyTest"}, Waits: []string{"deactivate-user"},
+		Run: func(r *Run) {
+			useKey(r, fetch(r, "mei@example.com", "{password}"))
+			r.Send(Request{Who: Key("Ada"), Method: "DELETE", Path: people + "/{Mei}", Waits: "deactivate-user"})
+			r.Send(Request{Who: Key("Mei"), Method: "GET", Path: "/api/v1/users/me"})
+			r.Send(Request{Who: Key("Mei"), Method: "POST", Path: "/api/v1/users/me/api_key/regenerate"})
+		},
+	},
+	{
+		Area: "access", Name: "fetch key after deactivation", Shows: "A program tries the right and wrong passwords after the account ends",
+		From: []string{"test_users.py: ActivateTest", "test_auth_backends.py: FetchAPIKeyTest"}, Waits: []string{"deactivate-user"},
+		Run: func(r *Run) {
+			r.Send(Request{Who: Key("Ada"), Method: "DELETE", Path: people + "/{Mei}", Waits: "deactivate-user"})
+			fetch(r, "mei@example.com", "wrong")
+			fetch(r, "mei@example.com", "{password}")
+		},
+	},
+	{
+		Area: "access", Name: "replace key", Shows: "Only the replacement works",
+		From: []string{"test_auth_backends.py: FetchAPIKeyTest", "test_decorators.py: TestValidateApiKey"},
+		Run: func(r *Run) {
+			replacement := r.Send(Request{Who: Key("Mei"), Method: "POST", Path: "/api/v1/users/me/api_key/regenerate"})
+			r.Send(Request{Who: Key("Mei"), Method: "GET", Path: "/api/v1/users/me"})
+			useKey(r, replacement)
+		},
+	},
+	{
 		Area: "access", Name: "server settings", Shows: "What the server says about itself, with and without a key",
 		From: []string{"test_auth_backends.py: FetchAuthBackends"},
 		Run: func(r *Run) {
@@ -105,4 +156,27 @@ var accessCases = []Case{
 			}
 		},
 	},
+}
+
+func phoneMethods(r *Run) {
+	r.Send(Request{
+		Who: Anyone, Method: "GET", Path: "/api/v1/server_settings",
+		Values: Values{"client": "ZulipMobile"},
+		Only:   []string{"authentication_methods", "external_authentication_methods", "email_auth_enabled"},
+	})
+}
+
+func fetch(r *Run, email, password string) Answer {
+	return r.Send(Request{Who: Anyone, Method: "POST", Path: "/api/v1/fetch_api_key", Values: Values{"username": email, "password": password}})
+}
+
+func useKey(r *Run, answer Answer) {
+	a := r.account("Mei")
+	body, _ := answer.body.(map[string]any)
+	a.Key, _ = body["api_key"].(string)
+	if a.Key == "" {
+		r.fail("no API key")
+	}
+	r.org.Accounts["Mei"] = a
+	r.Send(Request{Who: Key("Mei"), Method: "GET", Path: "/api/v1/users/me"})
 }

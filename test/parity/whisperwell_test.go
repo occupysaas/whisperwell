@@ -31,7 +31,7 @@ type whisperwell struct {
 
 func (w whisperwell) Built(operation string) bool { return slices.Contains(w.built, operation) }
 
-func (w whisperwell) Start(ctx context.Context) (*Organization, error) {
+func (w whisperwell) Start(ctx context.Context, passwordsOff bool) (*Organization, error) {
 	db := storetest.New(w.t)
 	// Zulip sends emails, and some invitations need them.
 	sender, err := mail.New(mail.Config{Addr: mailtest.New(w.t).Addr, From: "whisperwell@example.com", TLS: "off"}, "https://whisperwell.example.com")
@@ -76,7 +76,7 @@ func (w whisperwell) Start(ctx context.Context) (*Organization, error) {
 			return nil, err
 		}
 		var token struct{ Token string }
-		if _, err := call(ctx, o, cookies, "POST", "/whisperwell/1/tokens", map[string]string{"name": "parity"}, &token); err != nil {
+		if _, err := call(ctx, o, cookies, "POST", "/whisperwell/1/tokens", map[string]string{"name": "parity", "current": Password}, &token); err != nil {
 			return nil, err
 		}
 		a.Key = token.Token
@@ -91,6 +91,11 @@ func (w whisperwell) Start(ctx context.Context) (*Organization, error) {
 			}
 		}
 		o.Accounts[first(p)] = a
+	}
+	if passwordsOff {
+		if _, err := db.Exec(ctx, "UPDATE sign_in_settings SET passwords=false"); err != nil {
+			return nil, err
+		}
 	}
 	return o, nil
 }
@@ -174,7 +179,7 @@ type fake struct {
 
 func (f fake) Built(string) bool { return f.built }
 
-func (f fake) Start(context.Context) (*Organization, error) {
+func (f fake) Start(context.Context, bool) (*Organization, error) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		status, body := f.answer(r)
 		w.Header().Set("Content-Type", "application/json")

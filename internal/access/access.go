@@ -22,6 +22,7 @@ const (
 	AddToChannels        Permission = "can_add_subscribers_group"
 	CreateGroups         Permission = "can_create_groups"
 	CreatePrivateChannel Permission = "can_create_private_channel_group"
+	AddCustomEmoji       Permission = "can_add_custom_emoji_group"
 	CreatePublicChannel  Permission = "can_create_public_channel_group"
 	DirectMessages       Permission = "direct_message_permission_group"
 	Invite               Permission = "can_invite_users_group"
@@ -46,6 +47,7 @@ var Rules = []Rule{
 	{Permission: CreatePublicChannel},
 	{Permission: CreatePrivateChannel},
 	{Permission: AddToChannels},
+	{Permission: AddCustomEmoji},
 	{Permission: MentionMany, Everyone: true},
 	{Permission: SetTopicsPolicy, Everyone: true},
 	{Permission: SetDeletePolicy},

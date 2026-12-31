@@ -52,7 +52,7 @@ A field comes if the program asks for its type in `fetch_event_types`, or for no
 | `max_bulk_subscription_messages` | `realm` | Missing until W4 |
 | `max_channel_folder_description_length` | `realm` | The value |
 | `max_channel_folder_name_length` | `realm` | The value |
-| `max_file_upload_size_mib` | `realm` | Missing until M8 |
+| `max_file_upload_size_mib` | `realm` | The value |
 | `max_icon_file_size_mib` | `realm` | Missing until W4 |
 | `max_logo_file_size_mib` | `realm` | Missing until W4 |
 | `max_message_id` | `message` | The value |
@@ -70,8 +70,8 @@ A field comes if the program asks for its type in `fetch_event_types`, or for no
 | `password_max_length` | `realm` | The value |
 | `password_min_guesses` | `realm` | The value |
 | `password_min_length` | `realm` | The value |
-| `presence_last_update_id` | `presence` | None: `-1` |
-| `presences` | `presence` | None: `{}` |
+| `presence_last_update_id` | `presence` | The value |
+| `presences` | `presence` | The value |
 | `queue_id` | always | The value |
 | `realm_allow_edit_history` | `realm` | Missing until M6 |
 | `realm_allow_message_editing` | `realm` | Missing until M6 |
@@ -82,7 +82,7 @@ A field comes if the program asks for its type in `fetch_event_types`, or for no
 | `realm_bot_domain` | `realm` | Missing until B1 |
 | `realm_bots` | `realm_bot` | None: `[]` |
 | `realm_can_access_all_users_group` | `realm` | The value |
-| `realm_can_add_custom_emoji_group` | `realm` | Missing until M8 |
+| `realm_can_add_custom_emoji_group` | `realm` | The value |
 | `realm_can_add_subscribers_group` | `realm` | The value |
 | `realm_can_create_bots_group` | `realm` | Missing until B1 |
 | `realm_can_create_groups` | `realm` | The value |
@@ -124,7 +124,7 @@ A field comes if the program asks for its type in `fetch_event_types`, or for no
 | `realm_email_changes_disabled` | `realm` | Missing until U3 |
 | `realm_emails_restricted_to_domains` | `realm` | None: `false` |
 | `realm_embedded_bots` | `realm_embedded_bots` | None: `[]` |
-| `realm_emoji` | `realm_emoji` | None: `{}` |
+| `realm_emoji` | `realm_emoji` | The value |
 | `realm_empty_topic_display_name` | `realm` | The value |
 | `realm_enable_guest_user_dm_warning` | `realm` | Missing until W3 |
 | `realm_enable_guest_user_indicator` | `realm` | Missing until W3 |
@@ -163,7 +163,7 @@ A field comes if the program asks for its type in `fetch_event_types`, or for no
 | `realm_password_auth_enabled` | `realm` | The value |
 | `realm_plan_type` | `realm` | None: `1` |
 | `realm_playgrounds` | `realm_playgrounds` | None: `[]` |
-| `realm_presence_disabled` | `realm` | Missing until U3 |
+| `realm_presence_disabled` | `realm` | The value |
 | `realm_push_notifications_enabled` | `realm` | None: `false` |
 | `realm_push_notifications_enabled_end_timestamp` | `realm` | None: `null` |
 | `realm_require_e2ee_push_notifications` | `realm` | None: `false` |
@@ -172,7 +172,7 @@ A field comes if the program asks for its type in `fetch_event_types`, or for no
 | `realm_send_welcome_emails` | `realm` | Missing until W4 |
 | `realm_signup_announcements_stream_id` | `realm` | None: `-1` |
 | `realm_topics_policy` | `realm` | The value |
-| `realm_upload_quota_mib` | `realm` | Missing until M8 |
+| `realm_upload_quota_mib` | `realm` | The value |
 | `realm_uri` | `realm` | The value |
 | `realm_url` | `realm` | The value |
 | `realm_user_groups` | `realm_user_groups` | The value |
@@ -203,8 +203,8 @@ A field comes if the program asks for its type in `fetch_event_types`, or for no
 | `server_min_deactivated_realm_deletion_days` | `realm` | Left out: only for Zulip Cloud |
 | `server_name_changes_disabled` | `realm` | Missing until U3 |
 | `server_needs_upgrade` | `realm` | Missing until L3 |
-| `server_presence_offline_threshold_seconds` | `realm` | Missing until U3 |
-| `server_presence_ping_interval_seconds` | `realm` | Missing until U3 |
+| `server_presence_offline_threshold_seconds` | `realm` | The value |
+| `server_presence_ping_interval_seconds` | `realm` | The value |
 | `server_report_message_types` | `realm` | Left out: no item has reports |
 | `server_supported_permission_settings` | `realm` | Missing until W4 |
 | `server_thumbnail_formats` | `realm` | Missing until M8 |

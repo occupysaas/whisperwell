@@ -3,22 +3,22 @@
 Written by `api/extract.mjs`. Don't edit it: `api/built.txt` says what is built.
 
 Whisperwell follows the API of the Zulip version in [upstream.md](../upstream.md).
-71 of the 114 operations planned for 0.1.0 work. The others, and those left out,
+85 of the 114 operations planned for 0.1.0 work. The others, and those left out,
 answer 404 with the code `NOT_SUPPORTED`.
 
 ## Planned for 0.1.0
 
 | Operation | Works | Item | Address |
 |---|---|---|---|
-| `POST /fetch_api_key` | not yet | U2 | `/api/v1` without signing in, `/json` for a session with the password again |
+| `POST /fetch_api_key` | yes | U2 | `/api/v1` without signing in, `/json` for a session with the password again |
 | `GET /events` | yes | M4 | `/api/v1` and `/json` |
 | `DELETE /events` | yes | M4 | `/api/v1` and `/json` |
 | `GET /get_stream_id` | yes | M1 | `/api/v1` and `/json` |
 | `POST /mark_all_as_read` | yes | M5 | `/api/v1` and `/json` |
 | `POST /mark_stream_as_read` | yes | M5 | `/api/v1` and `/json` |
 | `POST /mark_topic_as_read` | yes | M5 | `/api/v1` and `/json` |
-| `GET /attachments` | not yet | M8, W4 | `/api/v1` and `/json` |
-| `DELETE /attachments/{attachment_id}` | not yet | M8 | `/api/v1` and `/json` |
+| `GET /attachments` | yes | M8, W4 | `/api/v1` and `/json` |
+| `DELETE /attachments/{attachment_id}` | yes | M8 | `/api/v1` and `/json` |
 | `POST /default_streams` | yes | M1 | `/api/v1` and `/json` |
 | `DELETE /default_streams` | yes | M1 | `/api/v1` and `/json` |
 | `GET /messages` | yes | M2, M7 | `/api/v1` and `/json` |
@@ -27,29 +27,29 @@ answer 404 with the code `NOT_SUPPORTED`.
 | `POST /messages/flags` | yes | M5 | `/api/v1` and `/json` |
 | `POST /messages/flags/narrow` | yes | M5 | `/api/v1` and `/json` |
 | `POST /messages/render` | yes | M3, W2 | `/api/v1` and `/json` |
-| `POST /messages/{message_id}/reactions` | not yet | M8 | `/api/v1` and `/json` |
-| `DELETE /messages/{message_id}/reactions` | not yet | M8 | `/api/v1` and `/json` |
+| `POST /messages/{message_id}/reactions` | yes | M8 | `/api/v1` and `/json` |
+| `DELETE /messages/{message_id}/reactions` | yes | M8 | `/api/v1` and `/json` |
 | `GET /messages/{message_id}/read_receipts` | yes | M5 | `/api/v1` and `/json` |
 | `GET /messages/matches_narrow` | not yet | M7 | `/api/v1` and `/json` |
 | `GET /messages/{message_id}` | yes | M2 | `/api/v1` and `/json` |
 | `PATCH /messages/{message_id}` | not yet | M6 | `/api/v1` and `/json` |
 | `DELETE /messages/{message_id}` | not yet | M6 | `/api/v1` and `/json` |
-| `POST /user_uploads` | not yet | M8 | `/api/v1` and `/json` |
+| `POST /user_uploads` | yes | M8 | `/api/v1` and `/json` |
 | `GET /thumbnail/status/{realm_id_str}/{filename}` | not yet | M8 | `/api/v1` and `/json` |
-| `GET /user_uploads/{realm_id_str}/{filename}` | not yet | M8 | `/api/v1` and `/json` |
+| `GET /user_uploads/{realm_id_str}/{filename}` | yes | M8 | `/api/v1` and `/json` |
 | `GET /users` | yes | U1 | `/api/v1` and `/json` |
 | `POST /users` | yes | U1 | `/api/v1` and `/json` |
 | `POST /users/{user_id}/reactivate` | yes | U1 | `/api/v1` and `/json` |
 | `POST /users/{user_id}/status` | not yet | U3 | `/api/v1` and `/json` |
 | `GET /users/{user_id}/status` | not yet | U3 | `/api/v1` and `/json` |
-| `GET /users/{user_id_or_email}/presence` | not yet | U3 | `/api/v1` and `/json` |
+| `GET /users/{user_id_or_email}/presence` | yes | U3 | `/api/v1` and `/json` |
 | `GET /users/me` | yes | U1 | `/api/v1` and `/json` |
 | `DELETE /users/me` | yes | U1 | `/api/v1` and `/json` |
-| `POST /users/me/api_key/regenerate` | not yet | U2 | `/api/v1` with an API key |
+| `POST /users/me/api_key/regenerate` | yes | U2 | `/api/v1` with an API key |
 | `GET /users/me/alert_words` | not yet | N1 | `/api/v1` and `/json` |
 | `POST /users/me/alert_words` | not yet | N1 | `/api/v1` and `/json` |
 | `DELETE /users/me/alert_words` | not yet | N1 | `/api/v1` and `/json` |
-| `POST /users/me/presence` | not yet | U3 | `/api/v1` and `/json` |
+| `POST /users/me/presence` | yes | U3 | `/api/v1` and `/json` |
 | `PATCH /users/me/profile_data` | not yet | U3 | `/api/v1` and `/json` |
 | `DELETE /users/me/profile_data` | not yet | U3 | `/api/v1` and `/json` |
 | `POST /users/me/status` | not yet | U3 | `/api/v1` and `/json` |
@@ -63,10 +63,10 @@ answer 404 with the code `NOT_SUPPORTED`.
 | `DELETE /users/me/muted_users/{muted_user_id}` | yes | U3 | `/api/v1` and `/json` |
 | `GET /users/{user_id}/subscriptions/{stream_id}` | yes | M1 | `/api/v1` and `/json` |
 | `GET /users/{user_id}/channels` | yes | M1 | `/api/v1` and `/json` |
-| `POST /realm/emoji/{emoji_name}` | not yet | M8 | `/api/v1` and `/json` |
-| `DELETE /realm/emoji/{emoji_name}` | not yet | M8 | `/api/v1` and `/json` |
-| `GET /realm/emoji` | not yet | M8 | `/api/v1` and `/json` |
-| `GET /realm/presence` | not yet | U3 | `/api/v1` and `/json` |
+| `POST /realm/emoji/{emoji_name}` | yes | M8 | `/api/v1` and `/json` |
+| `DELETE /realm/emoji/{emoji_name}` | yes | M8 | `/api/v1` and `/json` |
+| `GET /realm/emoji` | yes | M8 | `/api/v1` and `/json` |
+| `GET /realm/presence` | yes | U3 | `/api/v1` and `/json` |
 | `GET /realm/profile_fields` | not yet | U3 | `/api/v1` and `/json` |
 | `PATCH /realm/profile_fields` | not yet | U3 | `/api/v1` and `/json` |
 | `POST /realm/profile_fields` | not yet | U3 | `/api/v1` and `/json` |

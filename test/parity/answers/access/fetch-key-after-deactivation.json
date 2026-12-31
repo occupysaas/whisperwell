@@ -1,0 +1,38 @@
+{
+  "steps": [
+    {
+      "request": "DELETE /api/v1/users/{Mei} as Ada",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/fetch_api_key without signing in",
+      "values": {
+        "password": "wrong",
+        "username": "mei@example.com"
+      },
+      "status": 401,
+      "body": {
+        "code": "USER_DEACTIVATED",
+        "msg": "Account is deactivated",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/fetch_api_key without signing in",
+      "values": {
+        "password": "{password}",
+        "username": "mei@example.com"
+      },
+      "status": 401,
+      "body": {
+        "code": "USER_DEACTIVATED",
+        "msg": "Account is deactivated",
+        "result": "error"
+      }
+    }
+  ]
+}

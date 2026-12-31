@@ -1,5 +1,5 @@
 /whisperwell
-node_modules/
+node_modules
 /web/dist/*
 !/web/dist/.gitkeep
 /web/test-results/

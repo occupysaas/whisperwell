@@ -1,6 +1,7 @@
 package server
 
 import (
+	"net/url"
 	"regexp"
 	"strings"
 	"sync"
@@ -88,9 +89,12 @@ func TestForgottenPassword(t *testing.T) {
 	equal(t, "one email", len(smtp.Messages()), 1)
 
 	// The link works once and ends the sessions. The browser becomes a known one.
+	mei.want(201, "POST", "/whisperwell/1/tokens", `{"name":"Demo","current":"`+password+`"}`)
+	mei.zulip(200, "POST", "/fetch_api_key", "username=mei@example.com&password="+url.QueryEscape(password))
 	token := tokenIn(t, smtp, 0)
 	stranger.want(400, "POST", resetPath, setNew(token, "short"))
 	stranger.want(204, "POST", resetPath, setNew(token, another))
+	equal(t, "all keys ended", s.count("SELECT count(*) FROM api_tokens"), 0)
 	stranger.want(400, "POST", resetPath, setNew(token, another))
 	mei.want(401, "GET", "/whisperwell/1/me", "")
 	stranger.want(401, "POST", sessionPath, details("mei@example.com", password))

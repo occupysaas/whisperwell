@@ -23,6 +23,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/occupysaas/whisperwell/internal/access"
 	"github.com/occupysaas/whisperwell/internal/events"
+	"github.com/occupysaas/whisperwell/internal/files"
 	"github.com/occupysaas/whisperwell/internal/markup"
 	"github.com/occupysaas/whisperwell/internal/people"
 	"github.com/occupysaas/whisperwell/internal/zulipapi"
@@ -32,10 +33,14 @@ import (
 type Service struct {
 	DB     *pgxpool.Pool
 	People *people.Service
+	// Files ties uploaded files to a message as it is sent. Nil skips that.
+	Files *files.Service
 }
 
 // Messages adds Zulip's operations for messages.
 func (s *Service) Messages(a *zulipapi.API) {
+	a.Handle("add-reaction", s.react)
+	a.Handle("remove-reaction", s.react)
 	a.Handle("render-message", s.preview)
 	a.Handle("send-message", s.send)
 	a.Handle("get-messages", s.list)
@@ -65,6 +70,8 @@ func (s *Service) Live(live *events.Service) {
 		all := make([]*events.Message, len(posts))
 		for i := range posts {
 			p := posts[i] // a copy: memory may keep this one and not the others
+			// As it was sent. Reactions since then have events of their own.
+			p.reactions = votes{}
 			size := len(p.content) + p.htmlSize()
 			for _, link := range p.links {
 				size += len(link.Text) + len(link.URL) + 32
@@ -92,6 +99,7 @@ func (s *Service) Live(live *events.Service) {
 		return all, err
 	}
 	s.liveFlags(live)
+	live.Kind("reaction", readReaction)
 	s.liveTopics(live)
 	live.State("message", func(ctx context.Context, tx pgx.Tx, c *zulipapi.Call, _ events.Wishes, state map[string]any) error {
 		var newest *int64
@@ -169,7 +177,20 @@ type message struct {
 	topic                 *string
 	content, client       string
 	read                  bool // by the sender
+	html                  string
 	policy                *int // what the sender now has for the topic, if that is new
+}
+
+// claim ties the files that the message links to, to it.
+func (s *Service) claim(c *zulipapi.Call, tx pgx.Tx, m *message) error {
+	if s.Files == nil {
+		return nil
+	}
+	origin := ""
+	if s.People != nil && s.People.Auth != nil && s.People.Auth.Origin != nil {
+		origin = s.People.Auth.Origin(c.Request)
+	}
+	return s.Files.Claim(c.Request.Context(), tx, m.sender, m.id, m.html, origin)
 }
 
 func (m *message) save(ctx context.Context, tx pgx.Tx) error {
@@ -177,6 +198,7 @@ func (m *message) save(ctx context.Context, tx pgx.Tx) error {
 	if err != nil {
 		return err
 	}
+	m.html = r.HTML
 	err = tx.QueryRow(ctx, `INSERT INTO messages (channel_id, conversation_id, sender_id, topic, content, client, read_by_sender, rendered_content, rendered_content_version)
 		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING message_id`, m.channel, m.conversation, m.sender, m.topic, m.content, m.client, m.read, r.HTML, markup.Version).Scan(&m.id)
 	if err != nil || len(r.People)+len(r.Groups) == 0 && !r.StreamWildcard && !r.TopicWildcard {
@@ -347,6 +369,9 @@ func (s *Service) toChannel(c *zulipapi.Call, tx pgx.Tx, m *message, raw json.Ra
 	if err := m.save(ctx, tx); err != nil {
 		return "", "", err
 	}
+	if err := s.claim(c, tx, m); err != nil {
+		return "", "", err
+	}
 	if err := tx.QueryRow(ctx, "SELECT follow_mentions($1)", m.id).Scan(&m.policy); err != nil {
 		return "", "", err
 	}
@@ -470,6 +495,9 @@ func (s *Service) toPeople(c *zulipapi.Call, tx pgx.Tx, m *message, raw json.Raw
 		return "", err
 	}
 	if err := m.save(ctx, tx); err != nil {
+		return "", err
+	}
+	if err := s.claim(c, tx, m); err != nil {
 		return "", err
 	}
 	place := strings.ReplaceAll(strings.Trim(fmt.Sprint(ids), "[]"), " ", ",")

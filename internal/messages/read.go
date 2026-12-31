@@ -299,8 +299,8 @@ type shown struct {
 	Timestamp   int64              `json:"timestamp"`
 	Client      string             `json:"client"`
 	Flags       []string           `json:"flags,omitzero"` // an event has them beside the message
-	Reactions   []any              `json:"reactions"`      // M8
-	Submessages []any              `json:"submessages"`    // none are planned
+	Reactions   votes              `json:"reactions"`
+	Submessages []any              `json:"submessages"` // none are planned
 	TopicLinks  []markup.TopicLink `json:"topic_links"`
 
 	raw string
@@ -336,6 +336,7 @@ type post struct {
 	client                string
 	read                  bool // by its sender, when it was sent
 	mutedBy               []int64
+	reactions             votes
 }
 
 func (p *post) htmlSize() int {
@@ -367,6 +368,9 @@ func fetch(ctx context.Context, tx pgx.Tx, ids []int64) ([]post, error) {
 		return p, err
 	})
 	if err == nil {
+		err = loadReactions(ctx, tx, ids, all)
+	}
+	if err == nil {
 		err = topicLinks(ctx, tx, all)
 	}
 	if err != nil || len(conversations) == 0 {
@@ -396,7 +400,7 @@ func (p *post) show(f format) shown {
 	m := shown{
 		ID: p.id, SenderID: p.sender.id, SenderName: p.sender.name, SenderEmail: people.Address(f.Domain, p.sender.id, p.sender.email, p.sender.everyone),
 		Type: "private", ChannelID: p.channel, Topic: p.topic, Content: p.content, ContentType: "text/x-markdown", IsMe: strings.HasPrefix(p.content, "/me "),
-		Timestamp: p.sent, Client: p.client, Reactions: []any{}, Submessages: []any{}, TopicLinks: p.links, raw: p.content,
+		Timestamp: p.sent, Client: p.client, Reactions: p.reactions, Submessages: []any{}, TopicLinks: p.links, raw: p.content,
 	}
 	if picture := people.Picture; !f.Gravatar || !p.sender.everyone || p.server {
 		m.Avatar = &picture

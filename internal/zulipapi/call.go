@@ -32,9 +32,15 @@ import (
 const (
 	// maxForm is the size of a request without files. Zulip takes 25 MB.
 	maxForm = 1 << 20
-	// maxUpload is the size of a request with files. Zulip takes 100 MB unless it's
-	// set otherwise. M8 decides ours.
+	// maxUpload is the size of a request with files when the server sets none.
+	// Zulip takes 100 MB unless it's set otherwise.
 	maxUpload = 25 << 20
+)
+
+// ErrNoFile means the request had no file. ErrTwoFiles means it had two.
+var (
+	ErrNoFile   = errors.New("zulipapi: no file")
+	ErrTwoFiles = errors.New("zulipapi: two files")
 )
 
 // Call is a request for an operation.
@@ -51,6 +57,9 @@ type Call struct {
 	values    map[string]string
 	form      *multipart.Form
 	ignored   []string
+	// fileLimit is the largest file, in bytes. Nil means maxUpload. A pointer
+	// to 0 turns uploads off and keeps the ordinary form limit.
+	fileLimit *int64
 }
 
 // Path returns a value in the address.
@@ -109,13 +118,18 @@ func (c *Call) parse() error {
 		}
 		return add(form)
 	case "multipart/form-data":
-		limit := int64(maxForm)
+		file := false
 		for _, f := range c.operation.Fields {
 			if f.File {
-				limit = maxUpload
+				file = true
 			}
 		}
-		c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, limit)
+		if file {
+			// The file is read later, by ReadFile, so it isn't kept in memory.
+			c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, c.uploadCap())
+			return nil
+		}
+		c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, maxForm)
 		reader, err := c.Request.MultipartReader()
 		if err != nil {
 			return Fail("Malformed payload")
@@ -132,6 +146,89 @@ func (c *Call) parse() error {
 		}
 	}
 	return nil
+}
+
+// uploadCap is how many bytes a request with a file may have.
+func (c *Call) uploadCap() int64 {
+	if c.operation.ID == "upload-custom-emoji" {
+		return 6 << 20
+	}
+	if c.fileLimit == nil {
+		return maxUpload
+	}
+	if *c.fileLimit <= 0 {
+		return maxForm
+	}
+	return *c.fileLimit + (1 << 20) // room for the rest of the form
+}
+
+// ReadFile gives the one uploaded file to use, as a stream. The function has to
+// read the body. A request that isn't multipart, or that has no file, is ErrNoFile.
+func (c *Call) ReadFile(use func(name, declared string, body io.Reader) error) error {
+	reader, err := c.Request.MultipartReader()
+	if err != nil {
+		return ErrNoFile
+	}
+	saw := false
+	left := maxForm // for all other fields together
+	for {
+		part, err := reader.NextPart()
+		if err == io.EOF {
+			break
+		}
+		if err != nil {
+			return bodyError(err)
+		}
+		name, file := partFileName(part)
+		if !file {
+			data, err := io.ReadAll(io.LimitReader(part, int64(left)+1))
+			if err != nil {
+				return bodyError(err)
+			}
+			// 100 for what a field needs besides its text.
+			if left -= len(part.FormName()) + len(data) + 100; left < 0 {
+				return &Error{Status: http.StatusRequestEntityTooLarge, Code: "BAD_REQUEST", Message: "The request is too large."}
+			}
+			if c.values == nil {
+				c.values = map[string]string{}
+			}
+			field, value := part.FormName(), string(data)
+			if !utf8.ValidString(field) || !utf8.ValidString(value) {
+				return Fail("Malformed payload")
+			}
+			c.values[field] = value
+			continue
+		}
+		if saw {
+			return ErrTwoFiles // closing the part would read the rest of it first
+		}
+		saw = true
+		err = use(name, part.Header.Get("Content-Type"), part)
+		if err != nil {
+			return err // the first failure is the answer; a later file isn't checked
+		}
+		if _, err = io.Copy(io.Discard, part); err != nil {
+			return bodyError(err)
+		}
+	}
+	if !saw {
+		return ErrNoFile
+	}
+	return nil
+}
+
+// partFileName reports the file's name. An empty name is still a file when the
+// part says it has one; a part without that is ordinary text.
+func partFileName(part *multipart.Part) (string, bool) {
+	if name := part.FileName(); name != "" {
+		return name, true
+	}
+	_, params, err := mime.ParseMediaType(part.Header.Get("Content-Disposition"))
+	if err != nil {
+		return "", false
+	}
+	name, ok := params["filename"]
+	return name, ok
 }
 
 // close removes files that didn't fit in memory.
@@ -184,6 +281,9 @@ func (c *Call) Read(into any) error {
 			return err
 		}
 		if len(f.Enum) > 0 && !slices.ContainsFunc(f.Enum, func(allowed json.RawMessage) bool { return bytes.Equal(allowed, bytes.TrimSpace(value)) }) {
+			if c.operation.ID == "update-presence" && name == "status" {
+				return Fail("Invalid status: " + text)
+			}
 			if slices.Contains(f.Types, "integer") {
 				return Fail("Invalid " + name + ": Value error, Not in the list of possible values")
 			}
