@@ -1,0 +1,286 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/channels/create as Mei",
+      "values": {
+        "name": "Tools",
+        "subscribers": "[{{Mei}}]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Tools",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/bots as Mei",
+      "values": {
+        "bot_type": "2",
+        "full_name": "Hook",
+        "short_name": "hook"
+      },
+      "status": 200,
+      "body": {
+        "api_key": "secret",
+        "avatar_url": "/user_avatars/(secret).png",
+        "default_all_public_streams": false,
+        "default_events_register_stream": null,
+        "default_sending_stream": null,
+        "msg": "",
+        "result": "success",
+        "user_id": "person Hook"
+      }
+    },
+    {
+      "request": "POST /api/v1/external/slack_incoming with the key of Hook in the address",
+      "values": {
+        "body": "{\"text\":\"Hello, *world*. <https://example.com|A link>, _slanted_ and ~gone~.\"}",
+        "stream": "Tools"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "ok": true,
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/external/slack_incoming with the key of Hook in the address",
+      "values": {
+        "body": "{\"channel\":\"#deploys\",\"text\":\"Done\",\"icon_emoji\":\":tada:\",\"username\":\"Ada Bello\"}",
+        "stream": "Tools"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "ok": true,
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/external/slack_incoming with the key of Hook in the address",
+      "values": {
+        "body": "{\"channel\":\"@kim\",\"blocks\":[{\"type\":\"header\",\"text\":{\"type\":\"plain_text\",\"text\":\"Report\"}},{\"type\":\"divider\"},{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"*Three* things\"},\"fields\":[{\"type\":\"mrkdwn\",\"text\":\"a|b\"},{\"type\":\"plain_text\",\"text\":\"c\\nd\"},{\"type\":\"mrkdwn\",\"text\":\"e\"}]},{\"type\":\"context\",\"elements\":[{\"type\":\"image\",\"image_url\":\"https://example.com/a.png\",\"alt_text\":\"A chart\"},{\"type\":\"mrkdwn\",\"text\":\"Today\"}]},{\"type\":\"actions\",\"elements\":[]}]}",
+        "stream": "Tools"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "ok": true,
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/external/slack_incoming with the key of Hook in the address",
+      "values": {
+        "body": "{\"text\":\"left out\",\"attachments\":[{\"title\":\"Load\",\"title_link\":\"https://example.com/load\",\"pretext\":\"Before\",\"text\":\"High\",\"fields\":[{\"title\":\"Host\",\"value\":\"web-1\"},{\"title\":\"Only a title\"},{\"value\":\"Only a value\"}],\"image_url\":\"https://example.com/load.png\",\"footer\":\"Monitor\",\"ts\":1700000000}]}",
+        "stream": "Tools"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "ok": true,
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/external/slack_incoming with the key of Hook in the address",
+      "values": {
+        "body": "{\"text\":\"\"}",
+        "stream": "Tools"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "ok": true,
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/external/slack_incoming with the key of Hook in the address",
+      "values": {
+        "body": "{\"channel\":\"#deploys\",\"text\":\"With a topic\"}",
+        "stream": "Tools",
+        "topic": "Chosen"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "ok": true,
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/external/slack_incoming with the key of Hook in the address",
+      "values": {
+        "body": "{\"text\":\"To the owner\"}"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "ok": true,
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "apply_markdown": "false",
+        "narrow": "[{\"operator\":\"sender\",\"operand\":{{Hook}}}]",
+        "num_after": "0",
+        "num_before": "6"
+      },
+      "status": 200,
+      "body": {
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipSlackIncomingWebhook",
+            "content": "Hello, **world**. [A link](https://example.com), *slanted* and ~~gone~~.",
+            "content_type": "text/x-markdown",
+            "display_recipient": "Tools",
+            "flags": [],
+            "id": "message text 1",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Tools",
+            "sender_email": "hook-bot@site-name",
+            "sender_full_name": "Hook",
+            "sender_id": "person Hook",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Tools",
+            "subject": "general chat",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipSlackIncomingWebhook",
+            "content": ":tada: Done",
+            "content_type": "text/x-markdown",
+            "display_recipient": "Tools",
+            "flags": [],
+            "id": "message text 2",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Tools",
+            "sender_email": "hook-bot@site-name",
+            "sender_full_name": "Hook",
+            "sender_id": "person Hook",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Tools",
+            "subject": "deploys",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipSlackIncomingWebhook",
+            "content": "## Report\n\n----\n\n**Three** things\n\n| | |\n|-|-|\n| a b | c d |\n| e |  |\n\n[A chart](https://example.com/a.png)\n\nToday",
+            "content_type": "text/x-markdown",
+            "display_recipient": "Tools",
+            "flags": [],
+            "id": "message text 3",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Tools",
+            "sender_email": "hook-bot@site-name",
+            "sender_full_name": "Hook",
+            "sender_id": "person Hook",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Tools",
+            "subject": "kim",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipSlackIncomingWebhook",
+            "content": "## [Load](https://example.com/load)\n\nBefore\n\nHigh\n\n**Host**: web-1\n**Only a title**\nOnly a value\n\n[](https://example.com/load.png)\n\nMonitor\n\n<time:2023-11-14T22:13:20+00:00>",
+            "content_type": "text/x-markdown",
+            "display_recipient": "Tools",
+            "flags": [],
+            "id": "message text 4",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Tools",
+            "sender_email": "hook-bot@site-name",
+            "sender_full_name": "Hook",
+            "sender_id": "person Hook",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Tools",
+            "subject": "general chat",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipSlackIncomingWebhook",
+            "content": "With a topic",
+            "content_type": "text/x-markdown",
+            "display_recipient": "Tools",
+            "flags": [],
+            "id": "message text 5",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Tools",
+            "sender_email": "hook-bot@site-name",
+            "sender_full_name": "Hook",
+            "sender_id": "person Hook",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Tools",
+            "subject": "Chosen",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipSlackIncomingWebhook",
+            "content": "To the owner",
+            "content_type": "text/x-markdown",
+            "display_recipient": [
+              {
+                "email": "user(Mei)@site-name",
+                "full_name": "Mei Tanaka",
+                "id": "person Mei",
+                "is_mirror_dummy": false
+              },
+              {
+                "email": "hook-bot@site-name",
+                "full_name": "Hook",
+                "id": "person Hook",
+                "is_mirror_dummy": false
+              }
+            ],
+            "flags": [],
+            "id": "message text 6",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation of Hook, Mei",
+            "sender_email": "hook-bot@site-name",
+            "sender_full_name": "Hook",
+            "sender_id": "person Hook",
+            "sender_realm_str": "realm",
+            "subject": "",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "private"
+          }
+        ]
+      }
+    }
+  ]
+}

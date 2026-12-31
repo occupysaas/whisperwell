@@ -76,9 +76,10 @@ direct message.
 
 - The key in the address works for this kind of bot alone. It isn't written to our logs.
 - `only_events` and `exclude_events` as in Zulip.
+- What GitHub reports can come from anyone, so mentions in it don't notify people.
 - If the channel is gone or closed to the bot, its owner gets a message, at most once an
   hour for each bot. The same for text that isn't JSON.
-- Limits: 1 MiB for each request, and the message's own limit after that. Text is
+- Limits: 5 MiB for each request, and the message's own limit after that. Text is
   shortened, not refused.
 - `slack_incoming` answers `ok` as Zulip does. The bot's name and picture are used, never
   `username` or `icon_url` from the request: a webhook must not be able to look like a person.

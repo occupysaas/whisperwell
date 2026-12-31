@@ -237,6 +237,8 @@
   "notice.botMade": "Yeni bir botunuz var: {bot}. Bunu siz oluşturmadıysanız hesabınızı başka biri kullanıyor olabilir.",
   "notice.botOldKey": "{bot} botunun önceki sahibi {person} ve API anahtarını hâlâ biliyor olabilir. Kullanılmasını önlemek için yeni bir anahtar oluşturun. Şu anki anahtarı kullanan programlar yenisini alana kadar çalışmaz.",
   "notice.botOwner": "{actor} sizi {bot} botunun sahibi yaptı.",
+  "notice.botRefused": "{bot}, “{channel}” kanalına mesaj gönderemedi. Kanalın var olduğunu ve botun oraya mesaj gönderebildiğini kontrol edin.",
+  "notice.botUnread": "{bot}, {tool} biçiminde olmayan veriler aldı. Webhook adresini doğru programa girdiğinizi kontrol edin.",
   "notice.joined": "{actor}, Whisperwell davetinizi kabul etti.",
   "notice.profile": "{actor} profilinizin şu bölümlerini değiştirdi:",
   "notice.removed": "{actor} sizi {channel} kanalından çıkardı.",

@@ -140,6 +140,21 @@ func BotOwner(ctx context.Context, tx pgx.Tx, to int64, by Person, before *Perso
 	})
 }
 
+// BotRefused tells the owner of a webhook bot that a channel in its address doesn't take its
+// messages. channel is what the address says, and may be the name of nothing.
+func BotRefused(ctx context.Context, tx pgx.Tx, to int64, bot Person, channel string) error {
+	return tell(ctx, tx, to, to, func(language string) string {
+		return mail.Phrase{Key: "notice.botRefused", Values: both(bot.as("bot"), map[string]string{"channel": markup.Label(strings.Join(strings.Fields(channel), " "))})}.In(language)
+	})
+}
+
+// BotUnread tells the owner of a webhook bot that a request wasn't in the format of tool.
+func BotUnread(ctx context.Context, tx pgx.Tx, to int64, bot Person, tool string) error {
+	return tell(ctx, tx, to, to, func(language string) string {
+		return mail.Phrase{Key: "notice.botUnread", Values: both(bot.as("bot"), map[string]string{"tool": tool})}.In(language)
+	})
+}
+
 func (p Person) as(name string) map[string]string {
 	return map[string]string{name: markup.Person(p.ID, p.Name)}
 }

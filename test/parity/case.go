@@ -222,6 +222,15 @@ func OthersKey(name, other string) Who {
 	}}
 }
 
+// KeyInAddress is a bot whose key is in the address, as webhooks have it.
+func KeyInAddress(name string) Who {
+	return Who{"with the key of " + name + " in the address", func(r *Run, req *http.Request) {
+		query := req.URL.Query()
+		query.Set("api_key", r.account(name).Key)
+		req.URL.RawQuery = query.Encode()
+	}}
+}
+
 // ShortKey is a person with a key that lacks its end.
 func ShortKey(name string) Who {
 	return Who{"as " + name + " with a key that is too short", func(r *Run, req *http.Request) {
@@ -274,6 +283,9 @@ type Request struct {
 	// Files are sent as multipart, so an upload can carry more than one. Other
 	// requests stay form-urlencoded.
 	Files []File
+	// JSON is the body, with Values in the address. Header goes with it.
+	JSON   string
+	Header map[string]string
 }
 
 // File is one part of an upload.
@@ -327,6 +339,17 @@ func (r *Run) ask(q Request) (Step, Answer) {
 
 func (r *Run) send(q Request) (Step, Answer) {
 	step := Step{Request: q.Method + " " + q.Path + " " + q.Who.text, Values: q.Values, Headers: map[string]string{}}
+	if q.JSON != "" {
+		// The saved request has the body, and the headers that matter.
+		step.Values = maps.Clone(q.Values)
+		if step.Values == nil {
+			step.Values = Values{}
+		}
+		step.Values["body"] = q.JSON
+		for name, value := range q.Header {
+			step.Values[name] = value
+		}
+	}
 	if len(q.Files) > 0 {
 		// The saved request names the files. The bytes are the same every time.
 		step.Values = maps.Clone(q.Values)
@@ -353,6 +376,9 @@ func (r *Run) send(q Request) (Step, Answer) {
 		if len(values) > 0 {
 			address += "?" + values.Encode()
 		}
+	} else if q.JSON != "" {
+		address += "?" + values.Encode()
+		body, contentType = strings.NewReader(q.JSON), "application/json"
 	} else if len(q.Files) > 0 {
 		body, contentType = r.multipart(values, q.Files)
 	} else {
@@ -367,6 +393,9 @@ func (r *Run) send(q Request) (Step, Answer) {
 		req.Header.Set("Content-Type", contentType)
 	}
 	req.Header.Set("User-Agent", "ZulipParity/1.0")
+	for name, value := range q.Header {
+		req.Header.Set(name, value)
+	}
 	q.Who.prepare(r, req)
 	res, err := r.client.Do(req)
 	if err != nil {

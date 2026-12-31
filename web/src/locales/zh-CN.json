@@ -237,6 +237,8 @@
   "notice.botMade": "您有一个新机器人：{bot}。如果不是您创建的，可能有其他人正在使用您的账号。",
   "notice.botOldKey": "{bot} 之前的所有者是 {person}，对方可能仍知道其 API 密钥。如需防止他人使用该密钥，请创建新密钥。使用当前密钥的程序在获得新密钥之前将无法运行。",
   "notice.botOwner": "{actor} 已将您设为 {bot} 的所有者。",
+  "notice.botRefused": "{bot} 无法向频道“{channel}”发送消息。请检查该频道是否存在，以及机器人能否在其中发送消息。",
+  "notice.botUnread": "{bot} 收到的数据不是 {tool} 格式。请检查您是否在正确的程序中填写了 Webhook 地址。",
   "notice.joined": "{actor} 接受了您的 Whisperwell 邀请。",
   "notice.profile": "{actor} 更改了您个人资料的以下部分：",
   "notice.removed": "{actor} 已将您从 {channel} 移除。",

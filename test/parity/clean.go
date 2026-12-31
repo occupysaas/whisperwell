@@ -344,10 +344,6 @@ func (c cleaner) value(at string, value any) (any, error) {
 		if err := c.names.nameSubmessage(value); err != nil {
 			return nil, fmt.Errorf("%s: %w", at, err)
 		}
-		if value["field_data"] != nil && fmt.Sprint(value["id"]) == fmt.Sprint(value["order"]) {
-			value = maps.Clone(value)
-			value["order"] = "as it was made"
-		}
 		if id, ok := value["emoji_id"].(string); ok && value["type"] == "realm_emoji" {
 			name, known := c.names.byID["emoji "+id]
 			if !known {
@@ -427,7 +423,15 @@ func (c cleaner) value(at string, value any) (any, error) {
 			}
 		}
 		out := []any{}
-		for _, item := range value {
+		for place, item := range value {
+			// A new field gets its number as its order. Once someone orders them, each has its
+			// place, from 0. On a new server that can be its number too, but only then.
+			if field, ok := item.(map[string]any); ok && field["field_data"] != nil &&
+				fmt.Sprint(field["id"]) == fmt.Sprint(field["order"]) && fmt.Sprint(field["order"]) != fmt.Sprint(place) {
+				field = maps.Clone(field)
+				field["order"] = "as it was made"
+				item = field
+			}
 			clean, err := c.value(at+"[]", item)
 			if err != nil {
 				return nil, err

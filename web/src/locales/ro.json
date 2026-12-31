@@ -237,6 +237,8 @@
   "notice.botMade": "Aveți un bot nou: {bot}. Dacă nu l-ați creat dvs., este posibil ca altcineva să vă folosească contul.",
   "notice.botOldKey": "Proprietarul anterior al botului {bot} a fost {person}, care ar putea să știe încă cheia API a botului. Pentru a împiedica folosirea ei, creați o cheie nouă. Programele cu cheia actuală nu vor mai funcționa până când nu o vor primi pe cea nouă.",
   "notice.botOwner": "{actor} v-a desemnat proprietarul botului {bot}.",
+  "notice.botRefused": "{bot} nu a putut trimite un mesaj în canalul „{channel}”. Verificați dacă există canalul și dacă botul poate trimite mesaje acolo.",
+  "notice.botUnread": "{bot} a primit date care nu sunt în formatul {tool}. Verificați dacă ați introdus adresa webhookului în programul potrivit.",
   "notice.joined": "{actor} a acceptat invitația dumneavoastră în Whisperwell.",
   "notice.profile": "{actor} v-a modificat aceste părți ale profilului:",
   "notice.removed": "{actor} v-a eliminat din {channel}.",

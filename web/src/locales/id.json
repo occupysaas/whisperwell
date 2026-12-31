@@ -237,6 +237,8 @@
   "notice.botMade": "Anda memiliki bot baru: {bot}. Jika bukan Anda yang membuatnya, mungkin ada orang lain yang menggunakan akun Anda.",
   "notice.botOldKey": "Pemilik {bot} sebelumnya adalah {person}, yang mungkin masih mengetahui kunci API-nya. Untuk mencegah penggunaannya, buat kunci baru. Program dengan kunci saat ini akan berhenti berfungsi sampai mendapatkan kunci baru.",
   "notice.botOwner": "{actor} menjadikan Anda pemilik {bot}.",
+  "notice.botRefused": "{bot} tidak dapat mengirim pesan ke saluran “{channel}”. Pastikan saluran tersebut ada dan bot dapat mengirim pesan di sana.",
+  "notice.botUnread": "{bot} menerima data yang tidak dalam format {tool}. Pastikan Anda memasukkan alamat webhook di program yang benar.",
   "notice.joined": "{actor} menerima undangan Anda ke Whisperwell.",
   "notice.profile": "{actor} mengubah bagian profil Anda berikut:",
   "notice.removed": "{actor} mengeluarkan Anda dari {channel}.",

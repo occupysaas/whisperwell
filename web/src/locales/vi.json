@@ -237,6 +237,8 @@
   "notice.botMade": "Bạn có một bot mới: {bot}. Nếu bạn không tạo bot này, có thể người khác đang dùng tài khoản của bạn.",
   "notice.botOldKey": "Chủ sở hữu trước đây của {bot} là {person}, người có thể vẫn biết khóa API của bot. Để ngăn việc sử dụng khóa đó, hãy tạo khóa mới. Các chương trình dùng khóa hiện tại sẽ ngừng hoạt động cho đến khi có khóa mới.",
   "notice.botOwner": "{actor} đã đặt bạn làm chủ sở hữu của {bot}.",
+  "notice.botRefused": "{bot} không thể gửi tin nhắn đến kênh “{channel}”. Hãy kiểm tra xem kênh có tồn tại không và bot có thể gửi tin nhắn ở đó không.",
+  "notice.botUnread": "{bot} đã nhận dữ liệu không đúng định dạng của {tool}. Hãy kiểm tra xem bạn đã nhập địa chỉ webhook vào đúng chương trình chưa.",
   "notice.joined": "{actor} đã chấp nhận lời mời tham gia Whisperwell của bạn.",
   "notice.profile": "{actor} đã thay đổi các phần sau trong hồ sơ của bạn:",
   "notice.removed": "{actor} đã xóa bạn khỏi {channel}.",

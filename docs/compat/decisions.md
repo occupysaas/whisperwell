@@ -161,6 +161,27 @@ place where an answer may differ.
 | Turning a bot on again | Its old key works | It needs a new key | A key that was turned off stays off |
 | A webhook's key at our own addresses | There are none | 403 | It can only send messages |
 
+### Incoming webhooks
+
+Two of Zulip's: `/api/v1/external/slack_incoming` and `/api/v1/external/github`, with the
+same options and the same texts.
+
+| What | Zulip | Whisperwell | Why |
+|---|---|---|---|
+| Keys that work in the address | Those of all accounts | Only those of webhook bots | Addresses end up in the settings and logs of other tools |
+| Mentions in GitHub's titles, names and commits | Notify people | Don't | Anyone can write in a public repository |
+| GitHub's requests as a form | Refused | Work | It's what GitHub does unless someone changes it |
+| A link without a domain name in Slack's format, such as `<http://localhost:3000>` | Stays as it is | Works | Tools inside a network have such addresses |
+| A block that Slack added later | The message is refused | Everything else is sent | |
+| Formatted text (`rich_text`) in Slack's format | The blocks before it, and `text` | Only `text` | `text` has all of it already |
+| `text` beside attachments in Slack's format | Left out | Stands first | Many tools write there what happened, and only the details in the attachment |
+| Links in two columns in Slack's format | Broken if they have a label | Work | |
+| GitHub's reviews that someone changed or dismissed | "submitted" | "edited", "dismissed" | |
+| Sponsors on GitHub, and reviews that a team is asked for | Refused, because the requests aren't what it expects | Work | |
+| Tags on GitHub that now stand elsewhere | "removed" | "moved" | |
+| When something is wrong | The bot's owner hears of channels that don't exist, and of requests that aren't JSON | Also of channels that the bot can't write in, and of requests from the wrong tool. At most once an hour for each bot | |
+| The largest request | 25 MB | 5 MiB | |
+
 ## M3 formatter
 
 New messages and notices keep their HTML at send time. Previews use the same formatter.

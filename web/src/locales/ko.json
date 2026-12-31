@@ -237,6 +237,8 @@
   "notice.botMade": "새 봇이 생겼습니다: {bot}. 직접 만들지 않았다면 다른 사람이 회원님의 계정을 사용하고 있을 수 있습니다.",
   "notice.botOldKey": "{bot} 봇의 이전 소유자는 {person} 님이며, 아직 API 키를 알고 있을 수 있습니다. 키가 사용되지 않게 하려면 새 키를 만드세요. 현재 키를 쓰는 프로그램은 새 키를 받을 때까지 작동하지 않습니다.",
   "notice.botOwner": "{actor} 님이 회원님을 {bot} 봇의 소유자로 지정했습니다.",
+  "notice.botRefused": "{bot} 봇이 “{channel}” 채널에 메시지를 보내지 못했습니다. 채널이 있는지, 봇이 그 채널에 메시지를 보낼 수 있는지 확인하세요.",
+  "notice.botUnread": "{bot} 봇이 {tool} 형식이 아닌 데이터를 받았습니다. 웹훅 주소를 올바른 프로그램에 입력했는지 확인하세요.",
   "notice.joined": "{actor} 님이 Whisperwell 초대를 수락했습니다.",
   "notice.profile": "{actor} 님이 회원님 프로필의 다음 항목을 변경했습니다:",
   "notice.removed": "{actor} 님이 {channel} 채널에서 회원님을 제외했습니다.",

@@ -15,6 +15,7 @@ import (
 	"errors"
 	"fmt"
 	"maps"
+	"net/http"
 	"slices"
 	"strconv"
 	"strings"
@@ -24,6 +25,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/occupysaas/whisperwell/internal/access"
+	"github.com/occupysaas/whisperwell/internal/auth"
 	"github.com/occupysaas/whisperwell/internal/events"
 	"github.com/occupysaas/whisperwell/internal/files"
 	"github.com/occupysaas/whisperwell/internal/markup"
@@ -197,6 +199,28 @@ func (s *Service) send(c *zulipapi.Call) (any, error) {
 		answer["automatic_new_visibility_policy"] = *m.policy
 	}
 	return answer, nil
+}
+
+// Report sends what another tool has to say, as a webhook bot: to a channel by its name or
+// number, or to the bot's owner.
+func (s *Service) Report(r *http.Request, bot auth.User, client, channel, topic, text string) error {
+	c := &zulipapi.Call{Request: r, User: bot}
+	m := message{sender: bot.ID, client: client}
+	return s.People.Auth.Begin(r.Context(), func(tx pgx.Tx) error {
+		if channel == "" {
+			_, err := s.toPeople(c, tx, &m, fmt.Appendf(nil, "[%d]", bot.BotOwner), text)
+			return err
+		}
+		var to json.RawMessage
+		if strings.Trim(channel, "0123456789") != "" || len(channel) > 18 {
+			to, _ = json.Marshal(channel)
+		} else {
+			id, _ := strconv.ParseInt(channel, 10, 64) // JSON has no 007
+			to = strconv.AppendInt(nil, id, 10)
+		}
+		_, _, err := s.toChannel(c, tx, &m, to, &topic, text)
+		return err
+	})
 }
 
 // message is one that is about to be saved.

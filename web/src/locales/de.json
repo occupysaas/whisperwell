@@ -255,6 +255,8 @@
   "notice.botMade": "Sie haben einen neuen Bot: {bot}. Wenn Sie ihn nicht erstellt haben, verwendet möglicherweise jemand anderes Ihr Konto.",
   "notice.botOldKey": "{bot} gehörte vorher {person}. Diese Person kennt möglicherweise noch den API-Schlüssel des Bots. Erstellen Sie einen neuen Schlüssel, um die Verwendung des bisherigen Schlüssels zu verhindern. Programme mit dem bisherigen Schlüssel funktionieren erst wieder, wenn sie den neuen haben.",
   "notice.botOwner": "{actor} hat Ihnen {bot} übertragen.",
+  "notice.botRefused": "{bot} konnte keine Nachricht an den Kanal „{channel}“ senden. Prüfen Sie, ob es den Kanal gibt und ob der Bot dort Nachrichten senden kann.",
+  "notice.botUnread": "{bot} hat Daten erhalten, die nicht im Format von {tool} sind. Prüfen Sie, ob Sie die Webhook-Adresse im richtigen Programm eingetragen haben.",
   "notice.joined": "{actor} hat Ihre Einladung zu Whisperwell angenommen.",
   "notice.profile": "{actor} hat diese Teile Ihres Profils geändert:",
   "notice.removed": "{actor} hat Sie aus {channel} entfernt.",

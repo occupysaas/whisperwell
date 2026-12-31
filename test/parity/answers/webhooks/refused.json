@@ -1,0 +1,159 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/channels/create as Mei",
+      "values": {
+        "name": "Tools",
+        "subscribers": "[{{Mei}}]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Tools",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/bots as Mei",
+      "values": {
+        "bot_type": "2",
+        "full_name": "Hook",
+        "short_name": "hook"
+      },
+      "status": 200,
+      "body": {
+        "api_key": "secret",
+        "avatar_url": "/user_avatars/(secret).png",
+        "default_all_public_streams": false,
+        "default_events_register_stream": null,
+        "default_sending_stream": null,
+        "msg": "",
+        "result": "success",
+        "user_id": "person Hook"
+      }
+    },
+    {
+      "request": "POST /api/v1/external/slack_incoming with the key of Hook in the address",
+      "values": {
+        "body": "not JSON"
+      },
+      "status": 400,
+      "body": {
+        "error": "Malformed JSON",
+        "ok": false
+      }
+    },
+    {
+      "request": "POST /api/v1/external/slack_incoming with the key of Hook in the address",
+      "values": {
+        "body": "{\"text\":\"x\"}",
+        "stream": "Nowhere"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "ok": true,
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/external/github with the key of Hook in the address",
+      "values": {
+        "body": "{\"action\":\"created\",\"sender\":{\"login\":\"kim-park\",\"html_url\":\"https://github.com/kim-park\"},\"repository\":{\"name\":\"tools\",\"full_name\":\"team/tools\",\"html_url\":\"https://github.com/team/tools\",\"private\":true}}"
+      },
+      "status": 400,
+      "body": {
+        "code": "MISSING_HTTP_EVENT_HEADER",
+        "header": "X-GitHub-Event",
+        "msg": "Missing the HTTP event header 'X-GitHub-Event'",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/external/github with the key of Hook in the address",
+      "values": {
+        "X-GitHub-Event": "star",
+        "body": "not JSON"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Malformed JSON",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/external/github with the key of Hook in the address",
+      "values": {
+        "X-GitHub-Event": "star",
+        "body": "{\"action\":\"created\",\"sender\":{\"login\":\"kim-park\",\"html_url\":\"https://github.com/kim-park\"},\"repository\":{\"name\":\"tools\",\"full_name\":\"team/tools\",\"html_url\":\"https://github.com/team/tools\",\"private\":true}}",
+        "stream": "Nowhere"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/external/github with the key of Hook in the address",
+      "values": {
+        "X-GitHub-Event": "star",
+        "body": "{\"action\":\"created\",\"sender\":{\"login\":\"kim-park\",\"html_url\":\"https://github.com/kim-park\"},\"repository\":{\"name\":\"tools\",\"full_name\":\"team/tools\",\"html_url\":\"https://github.com/team/tools\",\"private\":true}}",
+        "ignore_private_repositories": "perhaps"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "ignore_private_repositories is not valid JSON",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/external/github without signing in",
+      "values": {
+        "body": "{}"
+      },
+      "status": 400,
+      "body": {
+        "code": "REQUEST_VARIABLE_MISSING",
+        "msg": "Missing 'api_key' argument",
+        "result": "error",
+        "var_name": "api_key"
+      }
+    },
+    {
+      "request": "GET /api/v1/external/github with the key of Hook in the address",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Malformed JSON",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/external/github without signing in",
+      "values": {
+        "api_key": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "body": "{}"
+      },
+      "status": 401,
+      "body": {
+        "code": "INVALID_API_KEY",
+        "msg": "Invalid API key",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/external/slack_incoming with the key of Mei in the address",
+      "values": {
+        "body": "{\"text\":\"With a person's key\"}"
+      },
+      "status": 500,
+      "body": {
+        "msg": "Internal server error",
+        "result": "error"
+      }
+    }
+  ]
+}
