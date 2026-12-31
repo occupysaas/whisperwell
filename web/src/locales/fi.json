@@ -419,7 +419,7 @@
   "compose.topic": "Aihe",
   "compose.unsure": "Tämä viesti ei ehkä saapunut perille. Jos lähetät sen uudelleen, se voi näkyä kahdesti.",
   "compose.uploadFailed": "Lataus epäonnistui. Yritä uudelleen.",
-  "message.changedElsewhere": "Viesti on muuttunut sen jälkeen, kun avasitte sen. Kopioikaa tekstinne, peruuttakaa ja muokatkaa viestiä uudelleen.",
+  "message.changedElsewhere": "Viesti on muuttunut sen jälkeen, kun avasit sen. Kopioi tekstisi, peruuta ja muokkaa viestiä uudelleen.",
   "message.copyFailed": "Linkkiä ei voitu kopioida.",
   "message.copyLink": "Kopioi linkki",
   "message.deleteText": "Se katoaa kaikilta, eikä kukaan voi palauttaa sitä.",

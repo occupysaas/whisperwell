@@ -419,7 +419,7 @@
   "compose.topic": "Argomento",
   "compose.unsure": "Questo messaggio potrebbe non essere arrivato. Se inviato di nuovo, potrebbe comparire due volte.",
   "compose.uploadFailed": "Il caricamento non è riuscito. Riprovare.",
-  "message.changedElsewhere": "Questo messaggio è cambiato da quando è stato aperto. Copi il testo, annulli e lo modifichi di nuovo.",
+  "message.changedElsewhere": "Questo messaggio è stato modificato dopo l’apertura. Copiare il testo, annullare e modificare di nuovo il messaggio.",
   "message.copyFailed": "Non è stato possibile copiare il link.",
   "message.copyLink": "Copiare il link",
   "message.deleteText": "Scomparirà per tutti e nessuno potrà recuperarlo.",

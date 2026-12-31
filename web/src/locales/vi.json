@@ -422,7 +422,7 @@
   "message.changedElsewhere": "Tin nhắn này đã thay đổi kể từ khi bạn mở nó. Hãy sao chép nội dung của bạn, hủy rồi sửa lại.",
   "message.copyFailed": "Không thể sao chép liên kết.",
   "message.copyLink": "Sao chép liên kết",
-  "message.deleteText": "Tin nhắn sẽ biến mất với tất cả mọi người và không ai có thể khôi phục.",
+  "message.deleteText": "Tin nhắn sẽ bị xóa đối với tất cả mọi người và không ai có thể khôi phục lại được.",
   "message.deleteTitle": "Xóa tin nhắn này?",
   "message.edit": "Sửa",
   "message.edited": "Đã sửa",

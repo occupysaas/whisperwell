@@ -422,7 +422,7 @@
   "message.changedElsewhere": "To sporočilo se je spremenilo, odkar ste ga odprli. Kopirajte svoje besedilo, prekličite in ga znova uredite.",
   "message.copyFailed": "Povezave ni bilo mogoče kopirati.",
   "message.copyLink": "Kopiraj povezavo",
-  "message.deleteText": "Izginilo bo za vse in nihče ga ne bo mogel obnoviti.",
+  "message.deleteText": "Sporočilo bo izbrisano pri vseh in nihče ga ne bo mogel obnoviti.",
   "message.deleteTitle": "Želite izbrisati to sporočilo?",
   "message.edit": "Uredi",
   "message.edited": "Urejeno",
