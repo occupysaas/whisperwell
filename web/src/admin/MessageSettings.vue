@@ -13,6 +13,8 @@ const { t, locale } = useI18n()
 const live = useLiveStore()
 const failed = ref(false)
 const edit = 'message_content_edit_limit_seconds'
+const within = 'move_messages_within_stream_limit_seconds'
+const between = 'move_messages_between_streams_limit_seconds'
 const remove = 'message_content_delete_limit_seconds'
 const history = 'message_edit_history_visibility_policy'
 const limits = (name: string) => [...limitsWith(live.realm[name]).map((s) => ({ value: String(s), label: limitName(s, locale.value) })), { value: '', label: t('messageSettings.noLimit') }]
@@ -32,6 +34,12 @@ const saveLimit = (name: string, value: string) => save(name, value ? Number(val
     <CheckBox :model-value="live.realm.allow_message_editing === true" :label="t('messageSettings.edit')" @update:model-value="save('allow_message_editing', $event)" />
     <FormField v-if="live.realm.allow_message_editing" :label="t('messageSettings.editLimit')">
       <SelectInput :model-value="chosen(edit)" :options="limits(edit)" @update:model-value="saveLimit(edit, $event)" />
+    </FormField>
+    <FormField :label="t('messageSettings.within')">
+      <SelectInput :model-value="chosen(within)" :options="limits(within)" @update:model-value="saveLimit(within, $event)" />
+    </FormField>
+    <FormField :label="t('messageSettings.between')">
+      <SelectInput :model-value="chosen(between)" :options="limits(between)" @update:model-value="saveLimit(between, $event)" />
     </FormField>
     <FormField :label="t('messageSettings.deleteLimit')" :hint="t('messageSettings.deleteHint')">
       <SelectInput :model-value="chosen(remove)" :options="limits(remove)" @update:model-value="saveLimit(remove, $event)" />

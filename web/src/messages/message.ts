@@ -19,6 +19,7 @@ export interface Message {
   flags: string[]
   /** When its text changed last. */
   last_edit_timestamp?: number
+  last_moved_timestamp?: number
   /** In the order they were added. */
   reactions?: Reaction[]
 }

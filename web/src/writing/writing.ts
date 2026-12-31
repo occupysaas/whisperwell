@@ -58,6 +58,15 @@ export const useWritingStore = defineStore('writing', () => {
     unsaved.add(place)
     timer ??= setTimeout(save, 300)
   }
+  function moveDraft(from: string, to: string) {
+    if (from === to) return
+    for (const file of uploads.value) if (file.place === from) file.place = to
+    const text = drafts.value[from]?.text
+    if (!text) return
+    write(to, { text: [drafts.value[to]?.text, text].filter(Boolean).join('\n\n') })
+    write(from, { text: '' })
+    save()
+  }
   watch(() => live.me, (now) => {
     save() // signing out on purpose deletes them afterwards
     edits.value = {}
@@ -271,5 +280,5 @@ export const useWritingStore = defineStore('writing', () => {
     drafts.value = readDrafts(person)
   }
 
-  return { edits, drafts, write, save, sending, send, again, takeBack, refusals, uploads, add, open, focus, enterSends, setEnterSends }
+  return { edits, drafts, moveDraft, write, save, sending, send, again, takeBack, refusals, uploads, add, open, focus, enterSends, setEnterSends }
 })

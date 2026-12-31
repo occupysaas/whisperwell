@@ -17,3 +17,19 @@ export function mayDelete(live: Live, m: Message, now: number) {
   const one = (values: (Value | undefined)[]) => values.some((v) => v !== undefined && allows(live.groups, v, live.me))
   return one(any) || ((m.sender_id === live.me || live.ownBots.has(m.sender_id)) && one(own) && within(m, live.realm.message_content_delete_limit_seconds, now))
 }
+
+export function moveRights(live: Live, m: Message, now: number, destination = m.stream_id) {
+  const from = live.channels.get(m.stream_id ?? 0)
+  const to = live.channels.get(destination ?? 0)
+  const active = !!from && !from.archived
+  const role = live.role ?? 600
+  const has = (value: unknown) => value != null && allows(live.groups, value as Value, live.me)
+  const runs = (value: unknown) => role <= 200 || (role !== 600 && has(value))
+  const timely = (limit: unknown) => role <= 300 || within(m, limit, now)
+  const out = active && timely(live.realm.move_messages_between_streams_limit_seconds)
+    && (runs(from.administer) || has(from.moveOut) || has(live.realm.can_move_messages_between_channels_group))
+  const rename = active && timely(live.realm.move_messages_within_stream_limit_seconds)
+    && (runs(from.administer) || runs(to?.administer) || has(from.moveWithin) || has(to?.moveWithin) || has(live.realm.can_move_messages_between_topics_group))
+  const resolve = active && !!m.subject && (has(from.resolve) || has(live.realm.can_resolve_topics_group))
+  return { out, rename, resolve, move: out || rename }
+}

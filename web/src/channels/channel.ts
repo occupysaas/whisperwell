@@ -16,6 +16,11 @@ export interface Stream {
   can_remove_subscribers_group: Value
   can_subscribe_group: Value
   can_send_message_group: Value
+  can_delete_any_message_group: Value
+  can_delete_own_message_group: Value
+  can_move_messages_out_of_channel_group: Value
+  can_move_messages_within_channel_group: Value
+  can_resolve_topics_group: Value
 }
 
 export function rights(groups: Group[], me: number, role: number | undefined, realm: Record<string, unknown>) {

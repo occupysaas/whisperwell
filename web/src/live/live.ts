@@ -1,3 +1,4 @@
+import { moveOf } from '../messages/move'
 import { defineStore } from 'pinia'
 import { computed, onScopeDispose, ref, shallowRef, triggerRef, watch } from 'vue'
 import { zulip, ZulipError } from '../api/zulip'
@@ -10,13 +11,13 @@ import { useSaving } from './saving'
 import { follow, type LiveEvent } from './queue'
 import { UnreadMessages } from './unread'
 
-export interface Channel { id: number; name: string; subscribed: boolean; muted: boolean; pinned: boolean; archived?: boolean; send?: Value; topics?: string; deleteAny?: Value; deleteOwn?: Value }
+export interface Channel { id: number; name: string; subscribed: boolean; muted: boolean; pinned: boolean; archived?: boolean; send?: Value; topics?: string; deleteAny?: Value; deleteOwn?: Value; administer?: Value; moveOut?: Value; moveWithin?: Value; resolve?: Value }
 export interface Topic { name: string; last: number }
 export interface Conversation { people: number[]; last: number }
 /** What someone wants of a topic. */
 export const policies = { usual: 0, muted: 1, unmuted: 2, followed: 3 } as const
 export type Policy = (typeof policies)[keyof typeof policies]
-export interface RawChannel { stream_id: number; name: string; is_muted?: boolean; pin_to_top?: boolean; is_archived?: boolean; can_send_message_group?: Value; can_delete_any_message_group?: Value; can_delete_own_message_group?: Value; topics_policy?: string }
+export interface RawChannel { stream_id: number; name: string; is_muted?: boolean; pin_to_top?: boolean; is_archived?: boolean; can_send_message_group?: Value; can_delete_any_message_group?: Value; can_delete_own_message_group?: Value; topics_policy?: string; can_administer_channel_group?: Value; can_move_messages_out_of_channel_group?: Value; can_move_messages_within_channel_group?: Value; can_resolve_topics_group?: Value }
 interface RawPerson { bot_owner_id?: number | null; role?: number; user_id: number; full_name?: string; is_active?: boolean }
 interface RawTopic { stream_id: number; topic_name: string; visibility_policy: Policy }
 interface RawUnread {
@@ -102,12 +103,14 @@ export const useLiveStore = defineStore('live', () => {
     id: c.stream_id, name: c.name || before?.name || '', subscribed: before?.subscribed ?? false,
     muted: c.is_muted ?? before?.muted ?? false, pinned: c.pin_to_top ?? before?.pinned ?? false,
     archived: c.is_archived ?? before?.archived, send: c.can_send_message_group ?? before?.send, topics: c.topics_policy ?? before?.topics,
+    administer: c.can_administer_channel_group ?? before?.administer, resolve: c.can_resolve_topics_group ?? before?.resolve,
+    moveOut: c.can_move_messages_out_of_channel_group ?? before?.moveOut, moveWithin: c.can_move_messages_within_channel_group ?? before?.moveWithin,
     deleteAny: c.can_delete_any_message_group ?? before?.deleteAny, deleteOwn: c.can_delete_own_message_group ?? before?.deleteOwn,
   })
 
   function start(state: State) {
     role.value = state.realm_users.find(p => p.user_id === me.value)?.role
-    realm.value = Object.fromEntries(Object.entries(state).filter(([key]) => /^realm_(can_|allow_message_editing|message_content_|message_edit_history_|presence_disabled)/.test(key)).map(([key, value]) => [key.slice(6), value]))
+    realm.value = Object.fromEntries(Object.entries(state).filter(([key]) => /^realm_(can_|move_messages_|allow_message_editing|message_content_|message_edit_history_|presence_disabled)/.test(key)).map(([key, value]) => [key.slice(6), value]))
     const sorted = (list: RawChannel[], subscribed: boolean) => list.map((c) => [c.stream_id, { ...channelOf(c), subscribed }] as const)
     groups.value = state.realm_user_groups ?? []
     ownEmoji.value = state.realm_emoji ?? {}
@@ -196,6 +199,24 @@ export const useLiveStore = defineStore('live', () => {
       else all.delete(key)
     } catch {
       // It stays where it is until the page loads again.
+    }
+  }
+  function move(event: LiveEvent) {
+    const moved = moveOf(event)
+    if (!moved) return
+    const { ids, channel, topic, from, old } = moved
+    unread.value.move(ids, channels.value.get(channel)?.subscribed ? { kind: 'channel', channel, topic } : undefined)
+    triggerRef(unread)
+    const last = topics.value.get(from)?.get(old.toLowerCase())?.last
+    if (last !== undefined && ids.includes(last)) topics.value.get(from)?.delete(old.toLowerCase())
+    noteTopic(channel, topic, ids.reduce((a, b) => Math.max(a, b), 0))
+    // A move can merge topics or overtake an answer with larger message numbers.
+    for (const id of new Set([channel, from])) {
+      if (!channels.value.has(id)) continue
+      if (!complete.value.has(id) || asked.get(id)?.over === false || (id === from && last !== undefined && ids.includes(last))) {
+        complete.value.delete(id)
+        fetchTopics(id).catch(() => {})
+      }
     }
   }
   function remove(event: LiveEvent) {
@@ -287,6 +308,7 @@ export const useLiveStore = defineStore('live', () => {
       else topicPolicies.value.delete(topicKey(s.stream_id, s.topic_name))
     } else if (event.type === 'message') arrive({ ...(event.message as Message), flags: event.flags as string[] })
     else if (event.type === 'update_message_flags') flag(event)
+    else if (event.type === 'update_message') move(event)
     else if (event.type === 'delete_message') remove(event)
     else if (kind === 'realm_emoji update') ownEmoji.value = event.realm_emoji as Record<string, OwnEmoji>
     else if (event.type === 'user_group') void refreshGroups()

@@ -304,3 +304,18 @@ it('moves the line to a message that is unread, if its own is deleted', async ()
   h.remove(new Set([5]))
   expect(h.firstUnread.value).toBeUndefined()
 })
+
+it('replays moves during a load without losing text, flags or prior edits', async () => {
+  const s = server(3)
+  s.all[0]!.content = 'Keep'
+  const h = useHistory(s.load)
+  const loading = h.open('newest')
+  h.move(new Set([1, 2]), 4, 'Maps', 'Route', 50)
+  h.edit(2, 'Changed', [], 50)
+  h.remove(new Set([3]))
+  await loading
+  expect(ids(h)).toEqual([1, 2])
+  expect(h.messages.value[0]).toMatchObject({ content: 'Keep', flags: ['read'], stream_id: 4, subject: 'Route', display_recipient: 'Maps', last_moved_timestamp: 50 })
+  h.move(new Set([2]), 4, 'Maps', '✔ Route', undefined)
+  expect(h.messages.value[1]).toMatchObject({ content: 'Changed', last_edit_timestamp: 50, last_moved_timestamp: 50 })
+})
