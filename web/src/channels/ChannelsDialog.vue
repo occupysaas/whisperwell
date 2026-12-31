@@ -175,7 +175,13 @@ function setting(c: Stream, property: 'pin_to_top' | 'is_muted', value: boolean)
 async function setWriters(_: string, now: Value, old: Value) {
   await zulip('patch', '/streams/{stream_id}', { path: { stream_id: id.value }, values: { can_send_message_group: { new: now, old } } as object })
 }
-const setDefault = (c: Stream, value: boolean) => run(() => zulip('patch', '/streams/{stream_id}', { path: { stream_id: c.stream_id }, values: { is_default_stream: value } }))
+/** What was just chosen, until the server has answered. */
+const usual = ref<boolean>()
+async function setDefault(c: Stream, value: boolean) {
+  usual.value = value
+  await run(() => zulip('patch', '/streams/{stream_id}', { path: { stream_id: c.stream_id }, values: { is_default_stream: value } }))
+  usual.value = undefined
+}
 
 function submit() {
   if (unchosen('#channel-picker')) return
@@ -247,7 +253,7 @@ const warning = computed(() => mode.value === 'leave' ? t('channels.leaveWarning
           </div>
           <AppButton v-if="may(current).manage" :disabled="busy" aria-describedby="channel-writers" @click="writers?.begin({ key: 'send', label: t('channels.writers'), value: current.can_send_message_group, everyone: true, nobody: true })">{{ t('groups.change') }}</AppButton>
         </div>
-        <CheckBox v-if="live.role && live.role <= roles.administrator && !current.invite_only" :model-value="current.is_default" :disabled="busy" :label="t('channels.default')" @update:model-value="setDefault(current, $event)" />
+        <CheckBox v-if="live.role && live.role <= roles.administrator && !current.invite_only" :model-value="usual ?? current.is_default" :disabled="busy" :label="t('channels.default')" @update:model-value="setDefault(current, $event)" />
         <h2 class="mt-6 mb-3 text-lg">{{ t('groups.count', { members: members.length }) }}</h2>
         <FormRow>
           <FormField :label="t('groups.find')"><TextInput v-model="query" type="search" dir="auto" /></FormField>
