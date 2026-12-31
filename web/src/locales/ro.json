@@ -375,7 +375,7 @@
   "channels.pin": "Fixați",
   "channels.unpin": "Anulați fixarea",
   "channels.archive": "Arhivați",
-  "channels.restrict": "Faceți privat",
+  "channels.restrict": "Transformați în canal privat",
   "channels.leaveWarning": "Este posibil să aveți nevoie de o invitație pentru a reveni",
   "channels.archiveWarning": "După arhivare, nimeni nu mai poate trimite mesaje aici",
   "channels.restrictWarning": "Persoanele din afara canalului pot pierde accesul la mesajele lui",
