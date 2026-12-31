@@ -80,10 +80,22 @@ test('deletes a message for everyone, after a question', async ({ page }) => {
   await dialog.getByRole('button', { name: 'Delete' }).click()
   await expect(row(page, first)).toHaveCount(0)
   await expect(dialog).toBeHidden()
-  await expect(page.getByRole('region', { name: 'Delete' })).toBeFocused()
+  // Reading goes on at the message after it.
+  await expect(row(page, second)).toBeFocused()
   // Someone else's deletion arrives by itself.
   await call(ada, 'delete', `/messages/${second}`, {})
   await expect(row(page, second)).toHaveCount(0)
+})
+
+test('reading goes on at the next message, also when the event comes right after the answer', async ({ page }) => {
+  const [first, second] = [await say(noam, 'Slow', 'One'), await say(ada, 'Slow', 'Two')]
+  // Slow frames let the event in between the answer and the focus.
+  await page.addInitScript(() => (window.requestAnimationFrame = (use) => window.setTimeout(() => use(performance.now()), 500)))
+  await open(page, topic('Slow'))
+  await choose(page, first, 'Delete')
+  await page.getByRole('dialog', { name: 'Delete this message?' }).getByRole('button', { name: 'Delete' }).click()
+  await expect(row(page, first)).toHaveCount(0)
+  await expect(row(page, second)).toBeFocused()
 })
 
 test('offers only what someone may do', async ({ page }) => {

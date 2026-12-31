@@ -15,6 +15,8 @@ Not released yet. What is new since the preview:
   You choose which ones and how soon, and each email has a link that turns them off.
 - Answer such an email, and it's written in the conversation. The server needs a mailbox for
   that: see `WHISPERWELL_REPLY_ADDRESS` in `whisperwell help`.
+- Read, answer and get around with the keyboard, with Zulip's main keys. `?` shows them all,
+  and they can be turned off. Screen readers hear what others write in the open conversation.
 - Words to watch for: be notified when someone writes one of them.
 
 ## 0.1.0-rc.1

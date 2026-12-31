@@ -42,11 +42,11 @@ const address = computed(() => addressOf(viewOf(m.value, live.me), { near: m.val
 </script>
 
 <template>
-  <article :data-message="m.id" :aria-labelledby="`sender-${m.id} time-${m.id}`" class="group relative grid grid-cols-[2.5rem_minmax(0,1fr)_auto] gap-x-3 px-4 sm:px-6" :class="[row.sender ? 'pt-3' : 'pt-1', { 'bg-selected': chosen }]">
+  <article :data-message="m.id" tabindex="-1" :aria-labelledby="`sender-${m.id} time-${m.id}`" :aria-describedby="`text-${m.id}`" class="group focus-visible:-outline-offset-3 relative grid grid-cols-[2.5rem_minmax(0,1fr)_auto] gap-x-3 px-4 sm:px-6" :class="[row.sender ? 'pt-3' : 'pt-1', { 'bg-selected': chosen }]">
     <span v-if="row.sender" aria-hidden="true" class="row-span-2 grid size-10 place-items-center rounded bg-tag font-bold">{{ letter }}</span>
     <p :id="`sender-${m.id}`" class="col-start-2 min-w-0 font-bold wrap-anywhere" :class="{ 'sr-only': !row.sender }"><bdi>{{ name }}</bdi></p>
     <EditBox v-if="writing.edits[m.id]" :message="m" class="col-start-2" />
-    <MessageContent v-else :me="live.me" :html="m.content" :words="m.flags.includes('has_alert_word') ? live.alertWords : undefined" class="col-start-2" />
+    <MessageContent v-else :id="`text-${m.id}`" :me="live.me" :html="m.content" :words="m.flags.includes('has_alert_word') ? live.alertWords : undefined" class="col-start-2" />
     <p v-if="edited && !writing.edits[m.id]" class="col-start-2 text-sm text-muted"><time :datetime="edited" :title="formatTime(edited)">{{ t(m.last_edit_timestamp ? 'message.edited' : 'message.moved') }}</time></p>
     <ReactionList v-if="m.reactions?.length" :reactions="m.reactions" class="col-start-2 mt-2" @react="emit('react', $event)" />
     <div class="relative col-start-3 row-span-4 row-start-1 text-end">

@@ -29,7 +29,7 @@ async function close() {
   const { id } = props.message
   delete writing.edits[id]
   await nextTick()
-  document.getElementById(`time-${id}`)?.focus()
+  document.querySelector<HTMLElement>(`[data-message="${id}"]`)?.focus({ preventScroll: true })
 }
 async function hashOf(text: string) {
   const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))

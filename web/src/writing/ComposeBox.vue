@@ -23,12 +23,13 @@ import { useSuggestions } from './suggestions'
 import { useWritingStore } from './writing'
 
 const props = defineProps<{ view: View; title: string }>()
-const emit = defineEmits<{ sent: []; last: [] }>()
+const emit = defineEmits<{ sent: []; last: []; leave: [] }>()
 const { t } = useI18n()
 const live = useLiveStore()
 const writing = useWritingStore()
 const { topicName, topicMeant } = useNames()
 const area = useTemplateRef('area')
+const form = useTemplateRef<HTMLElement>('form')
 
 const place = computed(() => placeOf(props.view, live.me))
 const draft = computed(() => writing.drafts[place.value])
@@ -188,7 +189,21 @@ async function quote(more: string, at?: string) {
   await nextTick()
   change((s, a, b) => paragraph(s, a, b, more))
 }
-defineExpose({ quote, add, can: computed(() => !reason.value) })
+/** Starts writing, in a message's topic if there is one to choose. */
+async function write(at?: string) {
+  if (asksTopic.value && at !== undefined) topic.value = topicName(at)
+  if (preview.value !== undefined) preview.value = undefined
+  await nextTick()
+  if (asksTopic.value && !topic.value) form.value?.querySelector('input')?.focus()
+  else area.value?.focus()
+}
+/** Escape goes back to the messages. A list or a dialog in here takes it first. */
+function onEscape(event: KeyboardEvent) {
+  if (event.defaultPrevented || event.isComposing || (event.target as Element).closest('dialog, [role=menu]')) return
+  event.preventDefault()
+  emit('leave')
+}
+defineExpose({ quote, write, add, can: computed(() => !reason.value) })
 const guest = computed(() => live.role === roles.guest)
 </script>
 
@@ -198,7 +213,7 @@ const guest = computed(() => live.role === roles.guest)
     <AppButton v-if="reason === 'compose.notIn' && !guest" :disabled="joining" @click="join">{{ t('channels.join') }}</AppButton>
     <p v-if="joinFailed" role="alert" class="font-bold text-accent">{{ t('error.connection') }}</p>
   </div>
-  <form v-else data-writing class="shrink-0 border-t border-hair px-4 pt-3 pb-2 sm:px-6" :aria-label="t('compose.to', { name: title })" @submit.prevent>
+  <form v-else ref="form" data-writing class="shrink-0 border-t border-hair px-4 pt-3 pb-2 sm:px-6" :aria-label="t('compose.to', { name: title })" @submit.prevent @keydown.esc="onEscape">
     <p v-if="writing.refusals[place]" role="alert" class="mb-2 font-bold text-accent">{{ t('compose.refused') }} <bdi>{{ writing.refusals[place] }}</bdi></p>
     <FormField v-if="asksTopic" :label="t('compose.topic')"  class="mb-2" :error="topicMissing ? t('compose.needsTopic') : undefined"><ComboInput v-model="topic" :options="topics" :most="60" @enter="area?.focus()" /></FormField>
     <ul v-if="uploads.length" class="mb-2 grid gap-1">

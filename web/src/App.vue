@@ -2,7 +2,14 @@
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
+import { announcement } from './app/announce'
 import AppSidebar from './app/AppSidebar.vue'
+import { keyOf, press, useShortcuts, useShortcutStore } from './app/shortcuts'
+import { others, viewAt } from './messages/addresses'
+import { useLiveStore } from './live/live'
+import type { Unread } from './live/unread'
+import { afterOpen, byName, useInbox } from './navigation/inbox'
+import { useNames } from './navigation/names'
 import { useNotifications } from './notifications/tell'
 import { hasUnsaved } from './app/unsaved'
 import { collator, languages, type Locale } from './i18n'
@@ -20,6 +27,7 @@ const ChannelsDialog = defineAsyncComponent(() => import('./channels/ChannelsDia
 const AdminDialog = defineAsyncComponent(() => import('./admin/AdminDialog.vue'))
 
 const NewMessageDialog = defineAsyncComponent(() => import('./writing/NewMessageDialog.vue'))
+const ShortcutsDialog = defineAsyncComponent(() => import('./app/ShortcutsDialog.vue'))
 const SwitchDialog = defineAsyncComponent(() => import('./navigation/SwitchDialog.vue'))
 
 const { t } = useI18n()
@@ -40,6 +48,7 @@ const themeNames = { system: 'theme.system', light: 'theme.light', dark: 'theme.
 const themeOptions = computed(() => themes.map((value) => ({ value, label: t(themeNames[value]) })))
 const menuOpen = ref(false)
 const switching = ref(false)
+const helping = ref(false)
 const writingNew = ref(false)
 function openNew() {
   menuOpen.value = false
@@ -53,14 +62,29 @@ const openSearch = () => {
   if (route.fullPath === '/search') document.querySelector<HTMLElement>('main form[role=search] input')?.focus()
   else void router.push('/search')
 }
+// Keys that work on every page. A view adds its own.
+const keys = useShortcutStore()
+const inbox = useInbox()
+const live = useLiveStore()
+const { address } = useNames()
+/** Goes to what is unread after the open conversation, and at the end to the first. */
+function nextUnread(all: Unread[]) {
+  const view = route.meta.fills ? viewAt(route.params, route.query)?.view : undefined
+  const open = view?.kind === 'direct' ? { ...view, people: others(view.people, live.me) } : view
+  const next = afterOpen(all, open, [...live.channels.values()].sort(byName).map((c) => c.id))
+  void router.push(next ? address(next.view) : '/')
+}
+useShortcuts({
+  search: openSearch,
+  help: () => (helping.value = true),
+  compose: openNew,
+  inbox: () => void router.push('/'),
+  unreadTopic: () => nextUnread(inbox.channels.value.flatMap((c) => c.topics)),
+  unreadDirect: () => nextUnread(inbox.direct.value),
+})
 function onKey(event: KeyboardEvent) {
-  const writes = event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable]')
-  if (event.key === '/' && signedIn.value && !writes && !event.ctrlKey && !event.metaKey && !event.altKey && !document.querySelector('dialog[open]')) {
-    event.preventDefault()
-    openSearch()
-    return
-  }
-  if (event.key.toLowerCase() !== 'k' || !(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey || !signedIn.value) return
+  if (!signedIn.value || (keys.on && press(event))) return
+  if (!(event.ctrlKey || event.metaKey) || event.altKey || keyOf(event) !== 'K') return
   event.preventDefault()
   if (!document.querySelector('dialog[open]')) openSwitch()
 }
@@ -80,12 +104,14 @@ watch(() => session.status, (status) => {
 
 const accountOptions = computed(() => [
   { value: 'account', label: t('account.title') },
+  { value: 'keys', label: t('keys.title') },
   ...(session.administrator ? [{ value: 'administration', label: t('admin.title') }] : []),
   { value: 'signOut', label: t('account.signOut') },
 ])
 const signOutFailed = ref(false)
 async function useAccount(choice: string) {
   signOutFailed.value = false
+  if (choice === 'keys') return void (helping.value = true)
   if (choice !== 'signOut') return router.push('/' + choice)
   const { done, url } = await session.signOut()
   signOutFailed.value = !done
@@ -144,6 +170,7 @@ router.afterEach(async (to, from, failure) => {
         <ChoiceMenu v-if="signedIn" icon="account" :label="t('account.title')" :text="session.user?.displayName" :options="accountOptions" @choose="useAccount" />
       </div>
     </header>
+    <p aria-live="polite" class="sr-only">{{ announcement }}</p>
     <p v-if="locale.failed" role="alert" class="p-4 font-bold text-accent">{{ t('language.failed') }}</p>
     <p v-if="signOutFailed" role="alert" class="p-4 font-bold text-accent">{{ t('error.connection') }}</p>
     <div class="flex grow" :class="{ 'min-h-0': fills }">
@@ -158,6 +185,7 @@ router.afterEach(async (to, from, failure) => {
     </AppDialog>
     <template v-if="signedIn">
       <SwitchDialog v-model:open="switching" />
+      <ShortcutsDialog v-model:open="helping" />
       <NewMessageDialog v-model:open="writingNew" />
       <AccountDialog v-if="route.meta.dialog === 'account'" @close="closeDialog" />
       <ChannelsDialog v-if="route.meta.dialog === 'channels'" @close="closeDialog" />
