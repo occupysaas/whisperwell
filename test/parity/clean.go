@@ -218,6 +218,7 @@ var times = map[string]when{
 	"create_time":                     during,
 	"edit_timestamp":                  during,
 	"last_edit_timestamp":             during,
+	"last_moved_timestamp":            during,
 }
 
 // secrets have to have one of these forms.

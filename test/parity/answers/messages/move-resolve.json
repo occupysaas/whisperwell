@@ -1,0 +1,237 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "name": "Tea",
+        "subscribers": "[{{Ada}},{{Mei}}]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Tea",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "name": "Coffee",
+        "subscribers": "[{{Ada}},{{Mei}}]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Coffee",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": "first",
+        "to": "{{Tea}}",
+        "topic": "Plan",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "automatic_new_visibility_policy": 3,
+        "id": "message first",
+        "message_link": "[#Tea > Plan @ 💬](site/#narrow/channel/(Tea)-Tea/topic/Plan/near/(first))",
+        "message_url": "site/#narrow/channel/(Tea)-Tea/topic/Plan/near/(first)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": "middle",
+        "to": "{{Tea}}",
+        "topic": "Plan",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "id": "message middle",
+        "message_link": "[#Tea > Plan @ 💬](site/#narrow/channel/(Tea)-Tea/topic/Plan/near/(middle))",
+        "message_url": "site/#narrow/channel/(Tea)-Tea/topic/Plan/near/(middle)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": "last",
+        "to": "{{Tea}}",
+        "topic": "Plan",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "id": "message last",
+        "message_link": "[#Tea > Plan @ 💬](site/#narrow/channel/(Tea)-Tea/topic/Plan/near/(last))",
+        "message_url": "site/#narrow/channel/(Tea)-Tea/topic/Plan/near/(last)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/messages/{middle} as Ada",
+      "values": {
+        "propagate_mode": "change_all",
+        "topic": "✔ Plan"
+      },
+      "status": 200,
+      "body": {
+        "detached_uploads": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages/{first} as Mei",
+      "status": 200,
+      "body": {
+        "message": {
+          "avatar_url": "/user_avatars/(secret).png",
+          "client": "ZulipParity",
+          "content": "<p>first</p>",
+          "content_type": "text/html",
+          "display_recipient": "Tea",
+          "edit_history": [
+            {
+              "prev_topic": "Plan",
+              "timestamp": "time",
+              "topic": "✔ Plan",
+              "user_id": "person Ada"
+            }
+          ],
+          "flags": [],
+          "id": "message first",
+          "is_me_message": false,
+          "reactions": [],
+          "recipient_id": "conversation in Tea",
+          "sender_email": "user(Mei)@site-name",
+          "sender_full_name": "Mei Tanaka",
+          "sender_id": "person Mei",
+          "sender_realm_str": "realm",
+          "stream_id": "channel Tea",
+          "subject": "✔ Plan",
+          "submessages": [],
+          "timestamp": "time",
+          "topic_links": [],
+          "type": "stream"
+        },
+        "msg": "",
+        "raw_content": "first",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages/{middle} as Mei",
+      "status": 200,
+      "body": {
+        "message": {
+          "avatar_url": "/user_avatars/(secret).png",
+          "client": "ZulipParity",
+          "content": "<p>middle</p>",
+          "content_type": "text/html",
+          "display_recipient": "Tea",
+          "edit_history": [
+            {
+              "prev_topic": "Plan",
+              "timestamp": "time",
+              "topic": "✔ Plan",
+              "user_id": "person Ada"
+            }
+          ],
+          "flags": [],
+          "id": "message middle",
+          "is_me_message": false,
+          "reactions": [],
+          "recipient_id": "conversation in Tea",
+          "sender_email": "user(Mei)@site-name",
+          "sender_full_name": "Mei Tanaka",
+          "sender_id": "person Mei",
+          "sender_realm_str": "realm",
+          "stream_id": "channel Tea",
+          "subject": "✔ Plan",
+          "submessages": [],
+          "timestamp": "time",
+          "topic_links": [],
+          "type": "stream"
+        },
+        "msg": "",
+        "raw_content": "middle",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages/{last} as Mei",
+      "status": 200,
+      "body": {
+        "message": {
+          "avatar_url": "/user_avatars/(secret).png",
+          "client": "ZulipParity",
+          "content": "<p>last</p>",
+          "content_type": "text/html",
+          "display_recipient": "Tea",
+          "edit_history": [
+            {
+              "prev_topic": "Plan",
+              "timestamp": "time",
+              "topic": "✔ Plan",
+              "user_id": "person Ada"
+            }
+          ],
+          "flags": [],
+          "id": "message last",
+          "is_me_message": false,
+          "reactions": [],
+          "recipient_id": "conversation in Tea",
+          "sender_email": "user(Mei)@site-name",
+          "sender_full_name": "Mei Tanaka",
+          "sender_id": "person Mei",
+          "sender_realm_str": "realm",
+          "stream_id": "channel Tea",
+          "subject": "✔ Plan",
+          "submessages": [],
+          "timestamp": "time",
+          "topic_links": [],
+          "type": "stream"
+        },
+        "msg": "",
+        "raw_content": "last",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages/{middle}/history as Mei",
+      "status": 200,
+      "body": {
+        "message_history": [
+          {
+            "content": "middle",
+            "rendered_content": "<p>middle</p>",
+            "timestamp": "time",
+            "topic": "Plan",
+            "user_id": "person Mei"
+          },
+          {
+            "content": "middle",
+            "prev_topic": "Plan",
+            "rendered_content": "<p>middle</p>",
+            "timestamp": "time",
+            "topic": "✔ Plan",
+            "user_id": "person Ada"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    }
+  ]
+}
