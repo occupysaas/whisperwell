@@ -52,6 +52,7 @@ get-user-group-members
 get-user-group-subgroups
 get-user-groups
 get-user-presence
+get-user-status
 get-users
 mark-all-as-read
 mark-stream-as-read
@@ -86,6 +87,8 @@ update-presence
 update-realm
 update-realm-user-settings-defaults
 update-settings
+update-status
+update-status-for-user
 update-stream
 update-subscription-property
 update-subscription-settings
