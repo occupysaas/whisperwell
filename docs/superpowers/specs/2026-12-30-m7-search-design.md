@@ -8,14 +8,14 @@ Measured on 2026-12-30 through the server, with ten million made-up messages of 
 
 | Search | Time |
 |---|---|
-| A rare word, a word in about 1 of 1,000 messages, a frequent word, a word in half of all messages, or no match | 34 to 138 ms |
-| Two frequent words | 180 ms |
-| A rare or common word in a channel with 10,000 messages | 37 to 69 ms |
-| In a topic, or among starred messages | 8 to 15 ms |
-| A word in half of all messages, together with a rare one | 3.6 s |
+| A rare word, a word in about 1 of 1,000 messages, a frequent word, a word in half of all messages, or no match | 59 to 175 ms |
+| Two frequent words | 163 ms |
+| A rare or common word in a channel with 10,000 messages | 38 to 241 ms |
+| In a topic, or among starred messages | 9 to 14 ms |
+| A word in half of all messages, together with a rare one | 1.6 s, and up to 3.6 s on a busy computer |
 | A phrase of two frequent words that hardly anybody wrote | 4 s, with only the first matches |
 
-The first search for something also reads from the disk and took up to 1.1 s. PostgreSQL's own plan for one query took over 15 s for a rare word, because it expects matches soon and walks through all messages from the newest. So a search does this:
+The first search for something also reads from the disk and took up to half a second. PostgreSQL's own plan for one query took over 15 s for a rare word, because it expects matches soon and walks through all messages from the newest. So a search does this:
 
 1. In at most 50 channels and conversations, or among someone's flagged messages: look through the newest 2,000 messages there. If there are no more, that's the answer.
 2. Look through the newest 50,000 messages of the server. A frequent word has enough matches there.
