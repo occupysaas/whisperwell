@@ -14,6 +14,7 @@ import EmptyState from '../ui/EmptyState.vue'
 import LoadingSpinner from '../ui/LoadingSpinner.vue'
 import NameButton from '../ui/NameButton.vue'
 import PersonOnline from './PersonOnline.vue'
+import BotMark from '../bots/BotMark.vue'
 import PersonPicture from './PersonPicture.vue'
 import PersonStatus from './PersonStatus.vue'
 import { choicesOf, kinds, leadsTo, peopleOf, shownPerson, type ProfileField, type Said } from './profile'
@@ -126,7 +127,7 @@ async function write() {
         <div class="flex flex-wrap items-center gap-4">
           <PersonPicture :id="id" :name="name" class="size-24 shrink-0 text-4xl" />
           <div class="min-w-0 grow basis-40 wrap-anywhere">
-            <p>{{ t(roleName(found.user.role)) }}<template v-if="!found.user.is_active"> · {{ t('people.inactive') }}</template></p>
+            <p><template v-if="found.user.is_bot"><BotMark :id="id" /> </template>{{ t(roleName(found.user.role)) }}<template v-if="!found.user.is_active"> · {{ t('people.inactive') }}</template></p>
             <p v-if="live.online.has(id)" class="flex items-center gap-2"><PersonOnline :id="id" /><span aria-hidden="true">{{ t('presence.online') }}</span></p>
             <p v-else-if="seen" class="text-muted">{{ t('presence.seen', { when: formatTime(new Date(seen * 1000).toISOString()) }) }}</p>
             <p v-if="found.user.delivery_email"><a :href="`mailto:${found.user.delivery_email}`" class="underline"><bdi>{{ found.user.delivery_email }}</bdi></a></p>

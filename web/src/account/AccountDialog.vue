@@ -3,6 +3,9 @@ import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { api } from '../api/client'
+import BotsPanel from '../bots/BotsPanel.vue'
+import { mayMake } from '../bots/bots'
+import { useLiveStore } from '../live/live'
 import { useSessionStore } from '../stores/session'
 import AppDialog from '../ui/AppDialog.vue'
 import TabPanel from '../ui/TabPanel.vue'
@@ -18,10 +21,11 @@ import PreferencesPanel from './PreferencesPanel.vue'
 const emit = defineEmits<{ close: [] }>()
 const { t } = useI18n()
 const session = useSessionStore()
+const live = useLiveStore()
 const route = useRoute()
 const router = useRouter()
 const tab = ref('')
-const tabs = computed(() => [{ key: 'signIn', label: t('signIn.title') }, { key: 'preferences', label: t('preferences.title') }, { key: 'notifications', label: t('notifications.title') }, { key: 'tokens', label: t('tokens.title') }])
+const tabs = computed(() => [{ key: 'signIn', label: t('signIn.title') }, { key: 'preferences', label: t('preferences.title') }, { key: 'notifications', label: t('notifications.title') }, { key: 'tokens', label: t('tokens.title') }, ...(live.ownBots.size || mayMake(live).length ? [{ key: 'bots', label: t('bots.title') }] : [])])
 const linkProblem = ref('')
 const passwords = ref<boolean>()
 onMounted(async () => {
@@ -57,5 +61,6 @@ onMounted(async () => {
     <TabPanel tab="preferences"><PreferencesPanel /></TabPanel>
     <TabPanel tab="notifications"><NotificationsPanel /></TabPanel>
     <TabPanel tab="tokens"><ApiTokens :passwords class="max-w-3xl" /></TabPanel>
+    <TabPanel tab="bots"><BotsPanel v-if="live.ownBots.size || mayMake(live).length" /></TabPanel>
   </AppDialog>
 </template>

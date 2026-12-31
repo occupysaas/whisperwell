@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed, reactive, watch } from 'vue'
+import { computed, h, reactive, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { useSessionStore } from '../stores/session'
 import { adminTabs } from '../router'
 import AppDialog from '../ui/AppDialog.vue'
 import TabPanel from '../ui/TabPanel.vue'
+import BotsPanel from '../bots/BotsPanel.vue'
 import EmailSettings from './EmailSettings.vue'
 import FieldsPanel from './FieldsPanel.vue'
 import GroupsPanel from './GroupsPanel.vue'
@@ -19,8 +20,8 @@ const emit = defineEmits<{ close: [] }>()
 const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
-const names = { people: 'people.title', invitations: 'invitations.title', groups: 'groups.title', permissions: 'groups.permissions', profiles: 'fields.title', messages: 'messages.title', 'sign-in': 'signIn.settings', email: 'email.title' }
-const panels = { people: PeoplePanel, invitations: InvitationsPanel, groups: GroupsPanel, permissions: PermissionsPanel, profiles: FieldsPanel, messages: MessageSettings, 'sign-in': SignInSettings, email: EmailSettings }
+const names = { people: 'people.title', invitations: 'invitations.title', groups: 'groups.title', permissions: 'groups.permissions', profiles: 'fields.title', bots: 'bots.title', messages: 'messages.title', 'sign-in': 'signIn.settings', email: 'email.title' }
+const panels = { people: PeoplePanel, invitations: InvitationsPanel, groups: GroupsPanel, permissions: PermissionsPanel, profiles: FieldsPanel, bots: () => h(BotsPanel, { all: true }), messages: MessageSettings, 'sign-in': SignInSettings, email: EmailSettings }
 const tabs = computed(() => adminTabs.map((key) => ({ key, label: t(names[key]) })))
 // The open tab is in the address. The dialog empties it when it closes.
 const tab = computed({
