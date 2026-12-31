@@ -26,6 +26,7 @@ import (
 	"github.com/occupysaas/whisperwell/internal/demo"
 	"github.com/occupysaas/whisperwell/internal/events"
 	"github.com/occupysaas/whisperwell/internal/files"
+	"github.com/occupysaas/whisperwell/internal/imports"
 	"github.com/occupysaas/whisperwell/internal/mail"
 	"github.com/occupysaas/whisperwell/internal/messages"
 	"github.com/occupysaas/whisperwell/internal/notifications"
@@ -55,6 +56,9 @@ const usage = `Usage:
                                                       the ones that are missing
   whisperwell demo                                    fill an empty server with made-up people and conversations,
                                                       to try it; asks for a password for all of them
+  whisperwell import-zulip [-owner ADDRESS] FOLDER    fill an empty server with an unpacked export from Zulip 13;
+                                                      asks for a password for the first owner, or for ADDRESS.
+                                                      After a stop the same command goes on
   whisperwell version                                 print the version
   whisperwell help                                    print this text
 
@@ -119,6 +123,8 @@ func main() {
 		err = checkFiles(ctx, os.Stdout)
 	case args[0] == "demo" && len(args) == 1:
 		err = fillDemo(ctx, os.Stdin, os.Stdout)
+	case args[0] == "import-zulip":
+		err = importZulip(ctx, args[1:], os.Stdin, os.Stdout)
 	case args[0] == "version":
 		fmt.Println(version)
 	case args[0] == "help":
@@ -278,6 +284,11 @@ func run(ctx context.Context, ready func(address string)) error {
 		return err
 	}
 	defer db.Close()
+	if unfinished, err := imports.Unfinished(ctx, db); err != nil {
+		return err
+	} else if unfinished {
+		return errors.New("an import into this database isn't finished. Run whisperwell import-zulip again to go on, or begin again with an empty database")
+	}
 	stored := &files.Service{DB: db, Store: bucket, KeepDays: keep, MaxMiB: maxFile, QuotaMiB: quota}
 	live := &events.Service{DB: db, Version: version}
 	handler, err := server.New(server.Config{
@@ -402,6 +413,28 @@ func fillDemo(ctx context.Context, in *os.File, out io.Writer) error {
 		_, _ = fmt.Fprintf(out, "  %-18s %s\n", p.Email, p.DisplayName)
 	}
 	return nil
+}
+
+func importZulip(ctx context.Context, args []string, in *os.File, out io.Writer) error {
+	flags := flag.NewFlagSet("import-zulip", flag.ContinueOnError)
+	owner := flags.String("owner", "", "the email address of the owner who gets the password")
+	if err := flags.Parse(args); err != nil {
+		return err
+	}
+	if flags.NArg() != 1 {
+		return errors.New("name one folder: whisperwell import-zulip FOLDER")
+	}
+	db, err := openStore(ctx)
+	if err != nil {
+		return err
+	}
+	defer db.Close()
+	one := imports.Import{DB: db, Files: &files.Service{DB: db}, Folder: flags.Arg(0), Owner: *owner, Out: out,
+		Password: func(address string) (string, error) {
+			_, _ = fmt.Fprintf(out, "A password for %s, who can then sign in:\n", address)
+			return readPassword(in, out)
+		}}
+	return one.Run(ctx)
 }
 
 // allow gives someone a permission that nobody can give in the web app.

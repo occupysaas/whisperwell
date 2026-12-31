@@ -140,3 +140,49 @@ func TestDemo(t *testing.T) {
 		t.Errorf("fillDemo again = %v, want a refusal", err)
 	}
 }
+
+func TestImportZulip(t *testing.T) {
+	t.Setenv("WHISPERWELL_DATABASE_URL", storetest.URL(t))
+	file := filepath.Join(t.TempDir(), "password")
+	if err := os.WriteFile(file, []byte("a long password\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	do := func(args ...string) (string, error) {
+		in, err := os.Open(file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer func() { _ = in.Close() }()
+		var out strings.Builder
+		err = importZulip(t.Context(), args, in, &out)
+		return out.String(), err
+	}
+	const export = "../../internal/imports/testdata/zulip-13.5"
+	if _, err := do(); err == nil || !strings.Contains(err.Error(), "name one folder") {
+		t.Errorf("without a folder: %v", err)
+	}
+	if _, err := do("-owner", "nobody@example.com", export); err == nil || !strings.Contains(err.Error(), "no active owner with that address") {
+		t.Errorf("another owner: %v", err)
+	}
+	out, err := do("-owner", "ada@example.com", export)
+	if err != nil || !strings.Contains(out, "A password for ada@example.com") || !strings.Contains(out, "29  messages") {
+		t.Errorf("importZulip = %q, %v", out, err)
+	}
+	if _, err := do(export); err == nil {
+		t.Error("a second import went through")
+	}
+
+	// A server doesn't start on half of an import.
+	db, err := openStore(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	if _, err := db.Exec(t.Context(), "UPDATE imports SET finished_at = NULL"); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("WHISPERWELL_ADDRESS", "127.0.0.1:0")
+	if err := run(t.Context(), func(string) { t.Error("the server started") }); err == nil || !strings.Contains(err.Error(), "isn't finished") {
+		t.Errorf("run = %v", err)
+	}
+}

@@ -310,6 +310,8 @@ func truncateName(name string, max int) string {
 }
 
 var (
+	// Ours is 1. Files from an import keep the number that they had.
+	realmOK = regexp.MustCompile(`^[1-9][0-9]{0,8}$`)
 	dirOK   = regexp.MustCompile(`^[0-9a-f]{1,2}$`)
 	tokenOK = regexp.MustCompile(`^[A-Za-z0-9_-]{24}$`)
 )
@@ -324,7 +326,7 @@ func normalizePath(path string) string {
 
 func validPath(path string) bool {
 	parts := strings.Split(path, "/")
-	if len(parts) != 4 || parts[0] != "1" || !dirOK.MatchString(parts[1]) || !tokenOK.MatchString(parts[2]) {
+	if len(parts) != 4 || !realmOK.MatchString(parts[0]) || !dirOK.MatchString(parts[1]) || !tokenOK.MatchString(parts[2]) {
 		return false
 	}
 	// PostgreSQL takes neither broken text nor a zero.

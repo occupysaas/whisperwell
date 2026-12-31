@@ -1,0 +1,4000 @@
+{
+ "Ada": {
+  "channels": {
+   "never_subscribed": [],
+   "subscriptions": [
+    {
+     "can_add_subscribers_group": "role:nobody",
+     "can_administer_channel_group": "role:nobody",
+     "can_create_topic_group": "role:everyone",
+     "can_delete_any_message_group": "role:nobody",
+     "can_delete_own_message_group": "role:nobody",
+     "can_move_messages_out_of_channel_group": "role:nobody",
+     "can_move_messages_within_channel_group": "role:nobody",
+     "can_remove_subscribers_group": "role:administrators",
+     "can_resolve_topics_group": "role:nobody",
+     "can_send_message_group": "role:everyone",
+     "can_subscribe_group": "role:nobody",
+     "color": "#76ce90",
+     "creator_id": null,
+     "description": "For everyone",
+     "desktop_notifications": null,
+     "folder_id": null,
+     "history_public_to_subscribers": true,
+     "invite_only": false,
+     "is_archived": false,
+     "is_muted": false,
+     "name": "general",
+     "pin_to_top": false,
+     "stream_id": 6,
+     "subscribers": [
+      14,
+      15,
+      16,
+      17,
+      18
+     ],
+     "topics_policy": "inherit",
+     "wildcard_mentions_notify": null
+    },
+    {
+     "can_add_subscribers_group": "role:nobody",
+     "can_administer_channel_group": {
+      "groups": [],
+      "people": [
+       14
+      ]
+     },
+     "can_create_topic_group": "role:everyone",
+     "can_delete_any_message_group": "role:nobody",
+     "can_delete_own_message_group": "role:nobody",
+     "can_move_messages_out_of_channel_group": "role:nobody",
+     "can_move_messages_within_channel_group": "role:nobody",
+     "can_remove_subscribers_group": "role:administrators",
+     "can_resolve_topics_group": "role:nobody",
+     "can_send_message_group": {
+      "groups": [
+       "everyone who writes"
+      ],
+      "people": [
+       14
+      ]
+     },
+     "can_subscribe_group": "role:nobody",
+     "color": "#fae589",
+     "creator_id": 14,
+     "description": "About engineering",
+     "desktop_notifications": null,
+     "folder_id": 1,
+     "history_public_to_subscribers": true,
+     "invite_only": false,
+     "is_archived": false,
+     "is_muted": false,
+     "name": "engineering",
+     "pin_to_top": false,
+     "stream_id": 7,
+     "subscribers": [
+      14,
+      15,
+      16,
+      17
+     ],
+     "topics_policy": "inherit",
+     "wildcard_mentions_notify": null
+    },
+    {
+     "can_add_subscribers_group": "role:nobody",
+     "can_administer_channel_group": {
+      "groups": [],
+      "people": [
+       14
+      ]
+     },
+     "can_create_topic_group": "role:everyone",
+     "can_delete_any_message_group": "role:nobody",
+     "can_delete_own_message_group": "role:nobody",
+     "can_move_messages_out_of_channel_group": "role:nobody",
+     "can_move_messages_within_channel_group": "role:nobody",
+     "can_remove_subscribers_group": "role:administrators",
+     "can_resolve_topics_group": "role:nobody",
+     "can_send_message_group": "role:everyone",
+     "can_subscribe_group": "role:nobody",
+     "color": "#a6c7e5",
+     "creator_id": 14,
+     "description": "About secret plans",
+     "desktop_notifications": null,
+     "folder_id": null,
+     "history_public_to_subscribers": false,
+     "invite_only": true,
+     "is_archived": false,
+     "is_muted": false,
+     "name": "secret plans",
+     "pin_to_top": false,
+     "stream_id": 8,
+     "subscribers": [
+      14,
+      15,
+      16
+     ],
+     "topics_policy": "inherit",
+     "wildcard_mentions_notify": null
+    },
+    {
+     "can_add_subscribers_group": "role:nobody",
+     "can_administer_channel_group": "writers",
+     "can_create_topic_group": "role:everyone",
+     "can_delete_any_message_group": "role:nobody",
+     "can_delete_own_message_group": "role:nobody",
+     "can_move_messages_out_of_channel_group": "role:nobody",
+     "can_move_messages_within_channel_group": "role:nobody",
+     "can_remove_subscribers_group": "role:administrators",
+     "can_resolve_topics_group": "role:nobody",
+     "can_send_message_group": "role:everyone",
+     "can_subscribe_group": "role:nobody",
+     "color": "#e79ab5",
+     "creator_id": 14,
+     "description": "About board",
+     "desktop_notifications": null,
+     "folder_id": null,
+     "history_public_to_subscribers": true,
+     "invite_only": true,
+     "is_archived": false,
+     "is_muted": false,
+     "name": "board",
+     "pin_to_top": false,
+     "stream_id": 9,
+     "subscribers": [
+      14,
+      15,
+      16
+     ],
+     "topics_policy": "inherit",
+     "wildcard_mentions_notify": null
+    },
+    {
+     "can_add_subscribers_group": "role:nobody",
+     "can_administer_channel_group": {
+      "groups": [],
+      "people": [
+       14
+      ]
+     },
+     "can_create_topic_group": "role:everyone",
+     "can_delete_any_message_group": "role:nobody",
+     "can_delete_own_message_group": "role:nobody",
+     "can_move_messages_out_of_channel_group": "role:nobody",
+     "can_move_messages_within_channel_group": "role:nobody",
+     "can_remove_subscribers_group": "role:administrators",
+     "can_resolve_topics_group": "role:nobody",
+     "can_send_message_group": "role:everyone",
+     "can_subscribe_group": "role:nobody",
+     "color": "#bfd56f",
+     "creator_id": 14,
+     "description": "About old stuff",
+     "desktop_notifications": null,
+     "folder_id": null,
+     "history_public_to_subscribers": true,
+     "invite_only": false,
+     "is_archived": true,
+     "is_muted": false,
+     "name": "old stuff",
+     "pin_to_top": false,
+     "stream_id": 10,
+     "subscribers": [
+      14,
+      17,
+      18
+     ],
+     "topics_policy": "inherit",
+     "wildcard_mentions_notify": null
+    }
+   ],
+   "unsubscribed": []
+  },
+  "emoji": [
+   [
+    "1",
+    "team_cat",
+    14,
+    false
+   ]
+  ],
+  "fields": [
+   [
+    1,
+    "Team",
+    1,
+    "Which one",
+    "",
+    1
+   ],
+   [
+    2,
+    "Pet",
+    3,
+    "",
+    "{\"0\":{\"text\":\"Cat\",\"order\":\"1\"},\"1\":{\"text\":\"Dog\",\"order\":\"2\"}}",
+    2
+   ],
+   [
+    3,
+    "Mentor",
+    6,
+    "",
+    "",
+    3
+   ]
+  ],
+  "groups": [
+   {
+    "can_add_members_group": {
+     "groups": [],
+     "people": [
+      14
+     ]
+    },
+    "can_join_group": "role:nobody",
+    "can_leave_group": "role:everyone",
+    "can_manage_group": {
+     "groups": [],
+     "people": [
+      14
+     ]
+    },
+    "can_mention_group": "role:everyone",
+    "can_remove_members_group": "role:nobody",
+    "description": "",
+    "inside": [
+     "writers"
+    ],
+    "name": "everyone who writes",
+    "people": [
+     14
+    ]
+   },
+   {
+    "can_add_members_group": {
+     "groups": [],
+     "people": [
+      14
+     ]
+    },
+    "can_join_group": "role:nobody",
+    "can_leave_group": "role:everyone",
+    "can_manage_group": {
+     "groups": [],
+     "people": [
+      14
+     ]
+    },
+    "can_mention_group": "role:everyone",
+    "can_remove_members_group": "role:nobody",
+    "description": "They write",
+    "inside": [],
+    "name": "writers",
+    "people": [
+     16,
+     17
+    ]
+   }
+  ],
+  "history": {
+   "37": [
+    {
+     "content": "Welcome @**Mei** and @**all**! See #**engineering>Release 1**",
+     "rendered_content": "<p>Welcome @<strong>Mei</strong> and <span class=\"user-mention channel-wildcard-mention\" data-user-id=\"*\">@all</span>! See <a class=\"stream-topic\" data-stream-id=\"7\" href=\"/#narrow/channel/7-engineering/topic/Release.201\">#engineering &gt; Release 1</a></p>",
+     "timestamp": 1798746019,
+     "topic": "Release 1",
+     "user_id": 14
+    },
+    {
+     "content": "Welcome @**Mei**, everyone! See #**engineering>Release 1**",
+     "content_html_diff": "<div><p>Welcome @<strong>Mei</strong> <span class=\"highlight_text_inserted\">, everyone!</span> <span class=\"highlight_text_deleted\">and <span class=\"user-mention channel-wildcard-mention\" data-user-id=\"*\">@all</span>!</span> See <a class=\"stream-topic\" data-stream-id=\"7\" href=\"/#narrow/channel/7-engineering/topic/Release.201/with/39\">#engineering &gt; Release 1 <span class=\"highlight_text_inserted\"> Link: /#narrow/channel/7-engineering/topic/Release.201/with/39</span> </a> <span class=\"highlight_text_deleted\"> Link: /#narrow/channel/7-engineering/topic/Release.201</span> </p></div>",
+     "prev_content": "Welcome @**Mei** and @**all**! See #**engineering>Release 1**",
+     "prev_rendered_content": "<p>Welcome @<strong>Mei</strong> and <span class=\"user-mention channel-wildcard-mention\" data-user-id=\"*\">@all</span>! See <a class=\"stream-topic\" data-stream-id=\"7\" href=\"/#narrow/channel/7-engineering/topic/Release.201\">#engineering &gt; Release 1</a></p>",
+     "rendered_content": "<p>Welcome @<strong>Mei</strong>, everyone! See <a class=\"stream-topic\" data-stream-id=\"7\" href=\"/#narrow/channel/7-engineering/topic/Release.201/with/39\">#engineering &gt; Release 1</a></p>",
+     "timestamp": 1798746022,
+     "topic": "Release 1",
+     "user_id": 14
+    }
+   ],
+   "40": [
+    {
+     "content": "First\n\n* one\n* two",
+     "rendered_content": "<p>First</p>\n<ul>\n<li>one</li>\n<li>two</li>\n</ul>",
+     "timestamp": 1798746019,
+     "topic": "Release 2",
+     "user_id": 15
+    },
+    {
+     "content": "First\n\n* one\n* two",
+     "prev_topic": "Release 2",
+     "rendered_content": "<p>First</p>\n<ul>\n<li>one</li>\n<li>two</li>\n</ul>",
+     "timestamp": 1798746022,
+     "topic": "Release 2b",
+     "user_id": 14
+    }
+   ],
+   "45": [
+    {
+     "content": "The budget",
+     "rendered_content": "<p>The budget</p>",
+     "timestamp": 1798746020,
+     "topic": "Money",
+     "user_id": 14
+    },
+    {
+     "content": "The budget",
+     "prev_stream": 9,
+     "rendered_content": "<p>The budget</p>",
+     "stream": 7,
+     "timestamp": 1798746022,
+     "topic": "Money",
+     "user_id": 14
+    }
+   ]
+  },
+  "id": 14,
+  "limits": {
+   "realm_allow_message_editing": true,
+   "realm_message_content_allowed_in_email_notifications": true,
+   "realm_message_content_delete_limit_seconds": 600,
+   "realm_message_content_edit_limit_seconds": 3600,
+   "realm_message_edit_history_visibility_policy": "all",
+   "realm_move_messages_between_streams_limit_seconds": 604800,
+   "realm_move_messages_within_stream_limit_seconds": 604800
+  },
+  "linkifiers": [
+   [
+    "#(?P<id>[0-9]+)",
+    "https://example.com/{id}"
+   ]
+  ],
+  "messages": [
+   {
+    "client": "Internal",
+    "content": "Made-up welcome",
+    "edited": null,
+    "flags": [
+     "starred"
+    ],
+    "html": "<p>Made-up welcome</p>",
+    "id": 31,
+    "reactions": [],
+    "sender_id": 7,
+    "stream": null,
+    "subject": "",
+    "submessages": [],
+    "timestamp": 1798746011,
+    "to": [
+     7,
+     14
+    ],
+    "type": "private"
+   },
+   {
+    "client": "Python-urllib",
+    "content": "Welcome @**Mei**, everyone! See #**engineering>Release 1**",
+    "edited": 1798746022,
+    "flags": [],
+    "html": "<p>Welcome @<strong>Mei</strong>, everyone! See <a class=\"stream-topic\" data-stream-id=\"7\" href=\"/#narrow/channel/7-engineering/topic/Release.201/with/39\">#engineering &gt; Release 1</a></p>",
+    "id": 37,
+    "reactions": [],
+    "sender_id": 14,
+    "stream": 7,
+    "subject": "Release 1",
+    "submessages": [],
+    "timestamp": 1798746019,
+    "to": null,
+    "type": "stream"
+   },
+   {
+    "client": "Python-urllib",
+    "content": "Here is the plan: [Plan](/user_uploads/3/97/mT6HXeEZTyhOCQpwyYlb3eM3/Plan-ü.png) :team_cat: :tada:",
+    "edited": null,
+    "flags": [],
+    "html": "<p>Here is the plan: <a href=\"/user_uploads/3/97/mT6HXeEZTyhOCQpwyYlb3eM3/Plan-ü.png\">Plan</a> <img alt=\":team_cat:\" class=\"emoji\" src=\"/user_avatars/3/emoji/images/2b8eeb40.png\" title=\"team cat\"> <span aria-label=\"tada\" class=\"emoji emoji-1f389\" role=\"img\" title=\"tada\">:tada:</span></p>\n<div class=\"message_inline_image\"><a href=\"/user_uploads/3/97/mT6HXeEZTyhOCQpwyYlb3eM3/Plan-ü.png\" title=\"Plan\"><img data-original-content-type=\"image/png\" data-original-dimensions=\"32x32\" src=\"/user_uploads/thumbnail/3/97/mT6HXeEZTyhOCQpwyYlb3eM3/Plan-ü.png/840x560.webp\"></a></div>",
+    "id": 38,
+    "reactions": [
+     [
+      17,
+      "team_cat",
+      "1",
+      "realm_emoji"
+     ],
+     [
+      14,
+      "thumbs_up",
+      "1f44d",
+      "unicode_emoji"
+     ]
+    ],
+    "sender_id": 16,
+    "stream": 7,
+    "subject": "Release 1",
+    "submessages": [],
+    "timestamp": 1798746019,
+    "to": null,
+    "type": "stream"
+   },
+   {
+    "client": "Python-urllib",
+    "content": "```python\nprint('hi')\n```\n[notes](/user_uploads/3/d3/MeXExwYRmhN7y_kwG4RnMrbA/notes.txt) $$x^2$$",
+    "edited": null,
+    "flags": [],
+    "html": "<div class=\"codehilite\" data-code-language=\"Python\"><pre><span></span><code><span class=\"nb\">print</span><span class=\"p\">(</span><span class=\"s1\">'hi'</span><span class=\"p\">)</span>\n</code></pre></div>\n<p><a href=\"/user_uploads/3/d3/MeXExwYRmhN7y_kwG4RnMrbA/notes.txt\">notes</a> <span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msup><mi>x</mi><mn>2</mn></msup></mrow><annotation encoding=\"application/x-tex\">x^2</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.8141em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\">x</span><span class=\"msupsub\"><span class=\"vlist-t\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.8141em;\"><span style=\"top:-3.063em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mtight\">2</span></span></span></span></span></span></span></span></span></span></span></p>",
+    "id": 39,
+    "reactions": [],
+    "sender_id": 17,
+    "stream": 7,
+    "subject": "release 1",
+    "submessages": [],
+    "timestamp": 1798746019,
+    "to": null,
+    "type": "stream"
+   },
+   {
+    "client": "Python-urllib",
+    "content": "First\n\n* one\n* two",
+    "edited": null,
+    "flags": [],
+    "html": "<p>First</p>\n<ul>\n<li>one</li>\n<li>two</li>\n</ul>",
+    "id": 40,
+    "reactions": [],
+    "sender_id": 15,
+    "stream": 7,
+    "subject": "Release 2b",
+    "submessages": [],
+    "timestamp": 1798746019,
+    "to": null,
+    "type": "stream"
+   },
+   {
+    "client": "Python-urllib",
+    "content": "/poll Lunch?\nNoodles\nSoup",
+    "edited": null,
+    "flags": [],
+    "html": "<p>/poll Lunch?<br>\nNoodles<br>\nSoup</p>",
+    "id": 41,
+    "reactions": [],
+    "sender_id": 16,
+    "stream": 7,
+    "subject": "Lunch",
+    "submessages": [
+     [
+      16,
+      {
+       "extra_data": {
+        "options": [
+         "Noodles",
+         "Soup"
+        ],
+        "question": "Lunch?"
+       },
+       "widget_type": "poll"
+      }
+     ],
+     [
+      17,
+      {
+       "key": "canned,0",
+       "type": "vote",
+       "vote": 1
+      }
+     ]
+    ],
+    "timestamp": 1798746019,
+    "to": null,
+    "type": "stream"
+   },
+   {
+    "client": "Python-urllib",
+    "content": "Before Ines came",
+    "edited": null,
+    "flags": [],
+    "html": "<p>Before Ines came</p>",
+    "id": 42,
+    "reactions": [],
+    "sender_id": 16,
+    "stream": 8,
+    "subject": "Plan",
+    "submessages": [],
+    "timestamp": 1798746019,
+    "to": null,
+    "type": "stream"
+   },
+   {
+    "client": "Python-urllib",
+    "content": "After Ines came",
+    "edited": null,
+    "flags": [],
+    "html": "<p>After Ines came</p>",
+    "id": 44,
+    "reactions": [],
+    "sender_id": 14,
+    "stream": 8,
+    "subject": "Plan",
+    "submessages": [],
+    "timestamp": 1798746020,
+    "to": null,
+    "type": "stream"
+   },
+   {
+    "client": "Python-urllib",
+    "content": "The budget",
+    "edited": null,
+    "flags": [],
+    "html": "<p>The budget</p>",
+    "id": 45,
+    "reactions": [],
+    "sender_id": 14,
+    "stream": 7,
+    "subject": "Money",
+    "submessages": [],
+    "timestamp": 1798746020,
+    "to": null,
+    "type": "stream"
+   },
+   {
+    "client": "Python-urllib",
+    "content": "Hello from a guest",
+    "edited": null,
+    "flags": [],
+    "html": "<p>Hello from a guest</p>",
+    "id": 47,
+    "reactions": [],
+    "sender_id": 18,
+    "stream": 10,
+    "subject": "",
+    "submessages": [],
+    "timestamp": 1798746021,
+    "to": null,
+    "type": "stream"
+   },
+   {
+    "client": "Python-urllib",
+    "content": "Only for Mei",
+    "edited": null,
+    "flags": [],
+    "html": "<p>Only for Mei</p>",
+    "id": 48,
+    "reactions": [],
+    "sender_id": 14,
+    "stream": null,
+    "subject": "",
+    "submessages": [],
+    "timestamp": 1798746021,
+    "to": [
+     14,
+     16
+    ],
+    "type": "private"
+   },
+   {
+    "client": "Python-urllib",
+    "content": "Thanks",
+    "edited": null,
+    "flags": [],
+    "html": "<p>Thanks</p>",
+    "id": 49,
+    "reactions": [],
+    "sender_id": 16,
+    "stream": null,
+    "subject": "",
+    "submessages": [],
+    "timestamp": 1798746021,
+    "to": [
+     14,
+     16
+    ],
+    "type": "private"
+   },
+   {
+    "client": "Python-urllib",
+    "content": "For the three of us",
+    "edited": null,
+    "flags": [],
+    "html": "<p>For the three of us</p>",
+    "id": 50,
+    "reactions": [],
+    "sender_id": 14,
+    "stream": null,
+    "subject": "",
+    "submessages": [],
+    "timestamp": 1798746021,
+    "to": [
+     14,
+     16,
+     17
+    ],
+    "type": "private"
+   },
+   {
+    "client": "Internal",
+    "content": "This topic was moved here from #**board>Money** by @_**Ada Bello|14**.",
+    "edited": null,
+    "flags": [
+     "read"
+    ],
+    "html": "<p>This topic was moved here from <a class=\"stream-topic\" data-stream-id=\"9\" href=\"/#narrow/channel/9-board/topic/Money\">#board &gt; Money</a> by <span class=\"user-mention silent\" data-user-id=\"14\">Ada Bello</span>.</p>",
+    "id": 52,
+    "reactions": [],
+    "sender_id": 6,
+    "stream": 7,
+    "subject": "Money",
+    "submessages": [],
+    "timestamp": 1798746022,
+    "to": null,
+    "type": "stream"
+   },
+   {
+    "client": "Python-urllib",
+    "content": "@**Mei Tanaka** and @**Noam Levy** and @*writers*, please look at **this** ~~now~~",
+    "edited": null,
+    "flags": [],
+    "html": "<p><span class=\"user-mention\" data-user-id=\"16\">@Mei Tanaka</span> and <span class=\"user-mention\" data-user-id=\"17\">@Noam Levy</span> and <span class=\"user-group-mention\" data-user-group-id=\"31\">@writers</span>, please look at <strong>this</strong> <del>now</del></p>",
+    "id": 53,
+    "reactions": [],
+    "sender_id": 14,
+    "stream": 7,
+    "subject": "✔ Mentions",
+    "submessages": [],
+    "timestamp": 1798746283,
+    "to": null,
+    "type": "stream"
+   },
+   {
+    "client": "Python-urllib",
+    "content": "@**all** lunch?",
+    "edited": null,
+    "flags": [
+     "stream_wildcard_mentioned",
+     "wildcard_mentioned"
+    ],
+    "html": "<p><span class=\"user-mention channel-wildcard-mention\" data-user-id=\"*\">@all</span> lunch?</p>",
+    "id": 54,
+    "reactions": [],
+    "sender_id": 14,
+    "stream": 7,
+    "subject": "✔ Mentions",
+    "submessages": [],
+    "timestamp": 1798746283,
+    "to": null,
+    "type": "stream"
+   },
+   {
+    "client": "Python-urllib",
+    "content": "While Ines is away",
+    "edited": null,
+    "flags": [],
+    "html": "<p>While Ines is away</p>",
+    "id": 55,
+    "reactions": [],
+    "sender_id": 16,
+    "stream": 8,
+    "subject": "Plan",
+    "submessages": [],
+    "timestamp": 1798746283,
+    "to": null,
+    "type": "stream"
+   },
+   {
+    "client": "Python-urllib",
+    "content": "Ines is back",
+    "edited": null,
+    "flags": [],
+    "html": "<p>Ines is back</p>",
+    "id": 57,
+    "reactions": [],
+    "sender_id": 16,
+    "stream": 8,
+    "subject": "Plan",
+    "submessages": [],
+    "timestamp": 1798746283,
+    "to": null,
+    "type": "stream"
+   },
+   {
+    "client": "Internal",
+    "content": "@_**Ada Bello|14** has marked this topic as resolved.",
+    "edited": null,
+    "flags": [
+     "read"
+    ],
+    "html": "<p><span class=\"user-mention silent\" data-user-id=\"14\">Ada Bello</span> has marked this topic as resolved.</p>",
+    "id": 59,
+    "reactions": [],
+    "sender_id": 6,
+    "stream": 7,
+    "subject": "✔ Mentions",
+    "submessages": [],
+    "timestamp": 1798746284,
+    "to": null,
+    "type": "stream"
+   }
+  ],
+  "muted": [],
+  "people": [
+   [
+    14,
+    "Ada Bello",
+    100,
+    false,
+    {}
+   ],
+   [
+    15,
+    "Ines Prado",
+    200,
+    false,
+    {}
+   ],
+   [
+    16,
+    "Mei Tanaka",
+    400,
+    false,
+    {
+     "1": "Design *and* more",
+     "2": "1",
+     "3": "[14]"
+    }
+   ],
+   [
+    17,
+    "Noam Levy-Bar",
+    400,
+    false,
+    {}
+   ],
+   [
+    18,
+    "Gus Okafor",
+    600,
+    false,
+    {}
+   ],
+   [
+    20,
+    "Build Bot",
+    400,
+    true,
+    {}
+   ],
+   [
+    21,
+    "Hook Bot",
+    400,
+    true,
+    {}
+   ]
+  ],
+  "permissions": {
+   "realm_can_access_all_users_group": "role:everyone",
+   "realm_can_add_custom_emoji_group": "role:members",
+   "realm_can_add_subscribers_group": "role:members",
+   "realm_can_create_bots_group": "role:members",
+   "realm_can_create_groups": "role:members",
+   "realm_can_create_private_channel_group": "role:members",
+   "realm_can_create_public_channel_group": "role:members",
+   "realm_can_create_web_public_channel_group": "role:owners",
+   "realm_can_create_write_only_bots_group": "role:members",
+   "realm_can_delete_any_message_group": "role:administrators",
+   "realm_can_delete_own_message_group": "role:everyone",
+   "realm_can_invite_users_group": "role:members",
+   "realm_can_manage_all_groups": "role:owners",
+   "realm_can_manage_billing_group": "role:administrators",
+   "realm_can_mention_many_users_group": "role:administrators",
+   "realm_can_move_messages_between_channels_group": "role:members",
+   "realm_can_move_messages_between_topics_group": "role:everyone",
+   "realm_can_resolve_topics_group": "role:everyone",
+   "realm_can_set_delete_message_policy_group": "role:moderators",
+   "realm_can_set_topics_policy_group": "role:members",
+   "realm_can_summarize_topics_group": "role:everyone",
+   "realm_create_multiuse_invite_group": "role:administrators",
+   "realm_direct_message_initiator_group": "role:everyone",
+   "realm_direct_message_permission_group": "role:everyone"
+  },
+  "public": [
+   37,
+   38,
+   39,
+   40,
+   41,
+   45,
+   47,
+   52,
+   53,
+   54,
+   59
+  ],
+  "settings": {
+   "automatically_follow_topics_policy": 3,
+   "automatically_follow_topics_where_mentioned": true,
+   "automatically_unmute_topics_in_muted_streams_policy": 2,
+   "color_scheme": 1,
+   "default_language": "en",
+   "demote_inactive_streams": 1,
+   "desktop_icon_count_display": 1,
+   "display_emoji_reaction_users": true,
+   "email_address_visibility": 3,
+   "email_notifications_batching_period_seconds": 120,
+   "emojiset": "google",
+   "enable_desktop_notifications": true,
+   "enable_digest_emails": true,
+   "enable_drafts_synchronization": true,
+   "enable_followed_topic_audible_notifications": true,
+   "enable_followed_topic_desktop_notifications": true,
+   "enable_followed_topic_email_notifications": true,
+   "enable_followed_topic_push_notifications": true,
+   "enable_followed_topic_wildcard_mentions_notify": true,
+   "enable_login_emails": true,
+   "enable_marketing_emails": true,
+   "enable_offline_email_notifications": true,
+   "enable_offline_push_notifications": true,
+   "enable_online_push_notifications": true,
+   "enable_sounds": true,
+   "enable_stream_audible_notifications": false,
+   "enable_stream_desktop_notifications": false,
+   "enable_stream_email_notifications": false,
+   "enable_stream_push_notifications": false,
+   "enter_sends": false,
+   "fluid_layout_width": false,
+   "hide_ai_features": false,
+   "high_contrast_mode": false,
+   "left_side_userlist": false,
+   "message_content_in_email_notifications": true,
+   "notification_sound": "zulip",
+   "pm_content_in_desktop_notifications": true,
+   "presence_enabled": true,
+   "realm_name_in_email_notifications_policy": 1,
+   "receives_typing_notifications": true,
+   "resolved_topic_notice_auto_read_policy": "except_followed",
+   "send_private_typing_notifications": true,
+   "send_read_receipts": true,
+   "send_stream_typing_notifications": true,
+   "starred_message_counts": true,
+   "timezone": "",
+   "translate_emoticons": false,
+   "twenty_four_hour_time": false,
+   "user_list_style": 3,
+   "web_animate_image_previews": "on_hover",
+   "web_channel_default_view": 1,
+   "web_escape_navigates_to_home_view": true,
+   "web_font_size_px": 16,
+   "web_home_view": "inbox",
+   "web_inbox_show_channel_folders": true,
+   "web_left_sidebar_show_channel_folders": true,
+   "web_left_sidebar_unreads_count_summary": true,
+   "web_line_height_percent": 140,
+   "web_mark_read_on_scroll_policy": 1,
+   "web_navigate_to_sent_message": true,
+   "web_stream_unreads_count_display_policy": 2,
+   "web_suggest_update_timezone": true,
+   "wildcard_mentions_notify": true
+  },
+  "starred": [
+   31
+  ],
+  "statuses": {
+   "16": {
+    "emoji_code": "1",
+    "emoji_name": "team_cat",
+    "reaction_type": "realm_emoji",
+    "status_text": "On holiday"
+   }
+  },
+  "topics": [
+   [
+    7,
+    "Money",
+    3
+   ],
+   [
+    7,
+    "Release 1",
+    3
+   ],
+   [
+    7,
+    "✔ Mentions",
+    3
+   ]
+  ],
+  "unread": {
+   "channels": [
+    [
+     7,
+     "Lunch",
+     [
+      41
+     ]
+    ],
+    [
+     7,
+     "Money",
+     [
+      45
+     ]
+    ],
+    [
+     7,
+     "Release 1",
+     [
+      37,
+      38,
+      39
+     ]
+    ],
+    [
+     7,
+     "Release 2b",
+     [
+      40
+     ]
+    ],
+    [
+     7,
+     "✔ Mentions",
+     [
+      53,
+      54
+     ]
+    ],
+    [
+     8,
+     "Plan",
+     [
+      42,
+      44,
+      55,
+      57
+     ]
+    ],
+    [
+     10,
+     "",
+     [
+      47
+     ]
+    ]
+   ],
+   "direct": [
+    31,
+    48,
+    49,
+    50
+   ],
+   "mentions": [
+    54
+   ]
+  },
+  "words": []
+ },
+ "Gus": {
+  "channels": {
+   "never_subscribed": [],
+   "subscriptions": [
+    {
+     "can_add_subscribers_group": "role:nobody",
+     "can_administer_channel_group": "role:nobody",
+     "can_create_topic_group": "role:everyone",
+     "can_delete_any_message_group": "role:nobody",
+     "can_delete_own_message_group": "role:nobody",
+     "can_move_messages_out_of_channel_group": "role:nobody",
+     "can_move_messages_within_channel_group": "role:nobody",
+     "can_remove_subscribers_group": "role:administrators",
+     "can_resolve_topics_group": "role:nobody",
+     "can_send_message_group": "role:everyone",
+     "can_subscribe_group": "role:nobody",
+     "color": "#76ce90",
+     "creator_id": null,
+     "description": "For everyone",
+     "desktop_notifications": null,
+     "folder_id": null,
+     "history_public_to_subscribers": true,
+     "invite_only": false,
+     "is_archived": false,
+     "is_muted": false,
+     "name": "general",
+     "pin_to_top": false,
+     "stream_id": 6,
+     "subscribers": [
+      14,
+      15,
+      16,
+      17,
+      18
+     ],
+     "topics_policy": "inherit",
+     "wildcard_mentions_notify": null
+    },
+    {
+     "can_add_subscribers_group": "role:nobody",
+     "can_administer_channel_group": {
+      "groups": [],
+      "people": [
+       14
+      ]
+     },
+     "can_create_topic_group": "role:everyone",
+     "can_delete_any_message_group": "role:nobody",
+     "can_delete_own_message_group": "role:nobody",
+     "can_move_messages_out_of_channel_group": "role:nobody",
+     "can_move_messages_within_channel_group": "role:nobody",
+     "can_remove_subscribers_group": "role:administrators",
+     "can_resolve_topics_group": "role:nobody",
+     "can_send_message_group": "role:everyone",
+     "can_subscribe_group": "role:nobody",
+     "color": "#fae589",
+     "creator_id": 14,
+     "description": "About old stuff",
+     "desktop_notifications": null,
+     "folder_id": null,
+     "history_public_to_subscribers": true,
+     "invite_only": false,
+     "is_archived": true,
+     "is_muted": false,
+     "name": "old stuff",
+     "pin_to_top": false,
+     "stream_id": 10,
+     "subscribers": [
+      14,
+      17,
+      18
+     ],
+     "topics_policy": "inherit",
+     "wildcard_mentions_notify": null
+    }
+   ],
+   "unsubscribed": []
+  },
+  "emoji": [
+   [
+    "1",
+    "team_cat",
+    14,
+    false
+   ]
+  ],
+  "fields": [
+   [
+    1,
+    "Team",
+    1,
+    "Which one",
+    "",
+    1
+   ],
+   [
+    2,
+    "Pet",
+    3,
+    "",
+    "{\"0\":{\"text\":\"Cat\",\"order\":\"1\"},\"1\":{\"text\":\"Dog\",\"order\":\"2\"}}",
+    2
+   ],
+   [
+    3,
+    "Mentor",
+    6,
+    "",
+    "",
+    3
+   ]
+  ],
+  "groups": [
+   {
+    "can_add_members_group": {
+     "groups": [],
+     "people": [
+      14
+     ]
+    },
+    "can_join_group": "role:nobody",
+    "can_leave_group": "role:everyone",
+    "can_manage_group": {
+     "groups": [],
+     "people": [
+      14
+     ]
+    },
+    "can_mention_group": "role:everyone",
+    "can_remove_members_group": "role:nobody",
+    "description": "",
+    "inside": [
+     "writers"
+    ],
+    "name": "everyone who writes",
+    "people": [
+     14
+    ]
+   },
+   {
+    "can_add_members_group": {
+     "groups": [],
+     "people": [
+      14
+     ]
+    },
+    "can_join_group": "role:nobody",
+    "can_leave_group": "role:everyone",
+    "can_manage_group": {
+     "groups": [],
+     "people": [
+      14
+     ]
+    },
+    "can_mention_group": "role:everyone",
+    "can_remove_members_group": "role:nobody",
+    "description": "They write",
+    "inside": [],
+    "name": "writers",
+    "people": [
+     16,
+     17
+    ]
+   }
+  ],
+  "history": {},
+  "id": 18,
+  "limits": {
+   "realm_allow_message_editing": true,
+   "realm_message_content_allowed_in_email_notifications": true,
+   "realm_message_content_delete_limit_seconds": 600,
+   "realm_message_content_edit_limit_seconds": 3600,
+   "realm_message_edit_history_visibility_policy": "all",
+   "realm_move_messages_between_streams_limit_seconds": 604800,
+   "realm_move_messages_within_stream_limit_seconds": 604800
+  },
+  "linkifiers": [
+   [
+    "#(?P<id>[0-9]+)",
+    "https://example.com/{id}"
+   ]
+  ],
+  "messages": [
+   {
+    "client": "Internal",
+    "content": "Made-up welcome",
+    "edited": null,
+    "flags": [
+     "starred"
+    ],
+    "html": "<p>Made-up welcome</p>",
+    "id": 35,
+    "reactions": [],
+    "sender_id": 7,
+    "stream": null,
+    "subject": "",
+    "submessages": [],
+    "timestamp": 1798746014,
+    "to": [
+     7,
+     18
+    ],
+    "type": "private"
+   },
+   {
+    "client": "Python-urllib",
+    "content": "Hello from a guest",
+    "edited": null,
+    "flags": [],
+    "html": "<p>Hello from a guest</p>",
+    "id": 47,
+    "reactions": [],
+    "sender_id": 18,
+    "stream": 10,
+    "subject": "",
+    "submessages": [],
+    "timestamp": 1798746021,
+    "to": null,
+    "type": "stream"
+   }
+  ],
+  "muted": [],
+  "people": [
+   [
+    14,
+    "Ada Bello",
+    100,
+    false,
+    {}
+   ],
+   [
+    15,
+    "Ines Prado",
+    200,
+    false,
+    {}
+   ],
+   [
+    16,
+    "Mei Tanaka",
+    400,
+    false,
+    {
+     "1": "Design *and* more",
+     "2": "1",
+     "3": "[14]"
+    }
+   ],
+   [
+    17,
+    "Noam Levy-Bar",
+    400,
+    false,
+    {}
+   ],
+   [
+    18,
+    "Gus Okafor",
+    600,
+    false,
+    {}
+   ],
+   [
+    20,
+    "Build Bot",
+    400,
+    true,
+    {}
+   ],
+   [
+    21,
+    "Hook Bot",
+    400,
+    true,
+    {}
+   ]
+  ],
+  "permissions": {
+   "realm_can_access_all_users_group": "role:everyone",
+   "realm_can_add_custom_emoji_group": "role:members",
+   "realm_can_add_subscribers_group": "role:members",
+   "realm_can_create_bots_group": "role:members",
+   "realm_can_create_groups": "role:members",
+   "realm_can_create_private_channel_group": "role:members",
+   "realm_can_create_public_channel_group": "role:members",
+   "realm_can_create_web_public_channel_group": "role:owners",
+   "realm_can_create_write_only_bots_group": "role:members",
+   "realm_can_delete_any_message_group": "role:administrators",
+   "realm_can_delete_own_message_group": "role:everyone",
+   "realm_can_invite_users_group": "role:members",
+   "realm_can_manage_all_groups": "role:owners",
+   "realm_can_manage_billing_group": "role:administrators",
+   "realm_can_mention_many_users_group": "role:administrators",
+   "realm_can_move_messages_between_channels_group": "role:members",
+   "realm_can_move_messages_between_topics_group": "role:everyone",
+   "realm_can_resolve_topics_group": "role:everyone",
+   "realm_can_set_delete_message_policy_group": "role:moderators",
+   "realm_can_set_topics_policy_group": "role:members",
+   "realm_can_summarize_topics_group": "role:everyone",
+   "realm_create_multiuse_invite_group": "role:administrators",
+   "realm_direct_message_initiator_group": "role:everyone",
+   "realm_direct_message_permission_group": "role:everyone"
+  },
+  "public": [
+   47
+  ],
+  "settings": {
+   "automatically_follow_topics_policy": 3,
+   "automatically_follow_topics_where_mentioned": true,
+   "automatically_unmute_topics_in_muted_streams_policy": 2,
+   "color_scheme": 1,
+   "default_language": "en",
+   "demote_inactive_streams": 1,
+   "desktop_icon_count_display": 1,
+   "display_emoji_reaction_users": true,
+   "email_address_visibility": 3,
+   "email_notifications_batching_period_seconds": 120,
+   "emojiset": "google",
+   "enable_desktop_notifications": true,
+   "enable_digest_emails": true,
+   "enable_drafts_synchronization": true,
+   "enable_followed_topic_audible_notifications": true,
+   "enable_followed_topic_desktop_notifications": true,
+   "enable_followed_topic_email_notifications": true,
+   "enable_followed_topic_push_notifications": true,
+   "enable_followed_topic_wildcard_mentions_notify": true,
+   "enable_login_emails": true,
+   "enable_marketing_emails": true,
+   "enable_offline_email_notifications": true,
+   "enable_offline_push_notifications": true,
+   "enable_online_push_notifications": true,
+   "enable_sounds": true,
+   "enable_stream_audible_notifications": false,
+   "enable_stream_desktop_notifications": false,
+   "enable_stream_email_notifications": false,
+   "enable_stream_push_notifications": false,
+   "enter_sends": false,
+   "fluid_layout_width": false,
+   "hide_ai_features": false,
+   "high_contrast_mode": false,
+   "left_side_userlist": false,
+   "message_content_in_email_notifications": true,
+   "notification_sound": "zulip",
+   "pm_content_in_desktop_notifications": true,
+   "presence_enabled": true,
+   "realm_name_in_email_notifications_policy": 1,
+   "receives_typing_notifications": true,
+   "resolved_topic_notice_auto_read_policy": "except_followed",
+   "send_private_typing_notifications": true,
+   "send_read_receipts": true,
+   "send_stream_typing_notifications": true,
+   "starred_message_counts": true,
+   "timezone": "",
+   "translate_emoticons": false,
+   "twenty_four_hour_time": false,
+   "user_list_style": 3,
+   "web_animate_image_previews": "on_hover",
+   "web_channel_default_view": 1,
+   "web_escape_navigates_to_home_view": true,
+   "web_font_size_px": 16,
+   "web_home_view": "inbox",
+   "web_inbox_show_channel_folders": true,
+   "web_left_sidebar_show_channel_folders": true,
+   "web_left_sidebar_unreads_count_summary": true,
+   "web_line_height_percent": 140,
+   "web_mark_read_on_scroll_policy": 1,
+   "web_navigate_to_sent_message": true,
+   "web_stream_unreads_count_display_policy": 2,
+   "web_suggest_update_timezone": true,
+   "wildcard_mentions_notify": true
+  },
+  "starred": [
+   35
+  ],
+  "statuses": {
+   "16": {
+    "emoji_code": "1",
+    "emoji_name": "team_cat",
+    "reaction_type": "realm_emoji",
+    "status_text": "On holiday"
+   }
+  },
+  "topics": [],
+  "unread": {
+   "channels": [
+    [
+     10,
+     "",
+     [
+      47
+     ]
+    ]
+   ],
+   "direct": [
+    35
+   ],
+   "mentions": []
+  },
+  "words": []
+ },
+ "Ines": {
+  "channels": {
+   "never_subscribed": [
+    {
+     "can_add_subscribers_group": "role:nobody",
+     "can_administer_channel_group": {
+      "groups": [],
+      "people": [
+       14
+      ]
+     },
+     "can_create_topic_group": "role:everyone",
+     "can_delete_any_message_group": "role:nobody",
+     "can_delete_own_message_group": "role:nobody",
+     "can_move_messages_out_of_channel_group": "role:nobody",
+     "can_move_messages_within_channel_group": "role:nobody",
+     "can_remove_subscribers_group": "role:administrators",
+     "can_resolve_topics_group": "role:nobody",
+     "can_send_message_group": "role:everyone",
+     "can_subscribe_group": "role:nobody",
+     "creator_id": 14,
+     "description": "About old stuff",
+     "folder_id": null,
+     "history_public_to_subscribers": true,
+     "invite_only": false,
+     "is_archived": true,
+     "name": "old stuff",
+     "stream_id": 10,
+     "subscribers": [
+      14,
+      17,
+      18
+     ],
+     "topics_policy": "inherit"
+    }
+   ],
+   "subscriptions": [
+    {
+     "can_add_subscribers_group": "role:nobody",
+     "can_administer_channel_group": "role:nobody",
+     "can_create_topic_group": "role:everyone",
+     "can_delete_any_message_group": "role:nobody",
+     "can_delete_own_message_group": "role:nobody",
+     "can_move_messages_out_of_channel_group": "role:nobody",
+     "can_move_messages_within_channel_group": "role:nobody",
+     "can_remove_subscribers_group": "role:administrators",
+     "can_resolve_topics_group": "role:nobody",
+     "can_send_message_group": "role:everyone",
+     "can_subscribe_group": "role:nobody",
+     "color": "#76ce90",
+     "creator_id": null,
+     "description": "For everyone",
+     "desktop_notifications": null,
+     "folder_id": null,
+     "history_public_to_subscribers": true,
+     "invite_only": false,
+     "is_archived": false,
+     "is_muted": false,
+     "name": "general",
+     "pin_to_top": false,
+     "stream_id": 6,
+     "subscribers": [
+      14,
+      15,
+      16,
+      17,
+      18
+     ],
+     "topics_policy": "inherit",
+     "wildcard_mentions_notify": null
+    },
+    {
+     "can_add_subscribers_group": "role:nobody",
+     "can_administer_channel_group": {
+      "groups": [],
+      "people": [
+       14
+      ]
+     },
+     "can_create_topic_group": "role:everyone",
+     "can_delete_any_message_group": "role:nobody",
+     "can_delete_own_message_group": "role:nobody",
+     "can_move_messages_out_of_channel_group": "role:nobody",
+     "can_move_messages_within_channel_group": "role:nobody",
+     "can_remove_subscribers_group": "role:administrators",
+     "can_resolve_topics_group": "role:nobody",
+     "can_send_message_group": {
+      "groups": [
+       "everyone who writes"
+      ],
+      "people": [
+       14
+      ]
+     },
+     "can_subscribe_group": "role:nobody",
+     "color": "#fae589",
+     "creator_id": 14,
+     "description": "About engineering",
+     "desktop_notifications": null,
+     "folder_id": 1,
+     "history_public_to_subscribers": true,
+     "invite_only": false,
+     "is_archived": false,
+     "is_muted": false,
+     "name": "engineering",
+     "pin_to_top": false,
+     "stream_id": 7,
+     "subscribers": [
+      14,
+      15,
+      16,
+      17
+     ],
+     "topics_policy": "inherit",
+     "wildcard_mentions_notify": null
+    },
+    {
+     "can_add_subscribers_group": "role:nobody",
+     "can_administer_channel_group": {
+      "groups": [],
+      "people": [
+       14
+      ]
+     },
+     "can_create_topic_group": "role:everyone",
+     "can_delete_any_message_group": "role:nobody",
+     "can_delete_own_message_group": "role:nobody",
+     "can_move_messages_out_of_channel_group": "role:nobody",
+     "can_move_messages_within_channel_group": "role:nobody",
+     "can_remove_subscribers_group": "role:administrators",
+     "can_resolve_topics_group": "role:nobody",
+     "can_send_message_group": "role:everyone",
+     "can_subscribe_group": "role:nobody",
+     "color": "#e79ab5",
+     "creator_id": 14,
+     "description": "About secret plans",
+     "desktop_notifications": null,
+     "folder_id": null,
+     "history_public_to_subscribers": false,
+     "invite_only": true,
+     "is_archived": false,
+     "is_muted": false,
+     "name": "secret plans",
+     "pin_to_top": false,
+     "stream_id": 8,
+     "subscribers": [
+      14,
+      15,
+      16
+     ],
+     "topics_policy": "inherit",
+     "wildcard_mentions_notify": null
+    },
+    {
+     "can_add_subscribers_group": "role:nobody",
+     "can_administer_channel_group": "writers",
+     "can_create_topic_group": "role:everyone",
+     "can_delete_any_message_group": "role:nobody",
+     "can_delete_own_message_group": "role:nobody",
+     "can_move_messages_out_of_channel_group": "role:nobody",
+     "can_move_messages_within_channel_group": "role:nobody",
+     "can_remove_subscribers_group": "role:administrators",
+     "can_resolve_topics_group": "role:nobody",
+     "can_send_message_group": "role:everyone",
+     "can_subscribe_group": "role:nobody",
+     "color": "#a6c7e5",
+     "creator_id": 14,
+     "description": "About board",
+     "desktop_notifications": null,
+     "folder_id": null,
+     "history_public_to_subscribers": true,
+     "invite_only": true,
+     "is_archived": false,
+     "is_muted": false,
+     "name": "board",
+     "pin_to_top": false,
+     "stream_id": 9,
+     "subscribers": [
+      14,
+      15,
+      16
+     ],
+     "topics_policy": "inherit",
+     "wildcard_mentions_notify": null
+    }
+   ],
+   "unsubscribed": []
+  },
+  "emoji": [
+   [
+    "1",
+    "team_cat",
+    14,
+    false
+   ]
+  ],
+  "fields": [
+   [
+    1,
+    "Team",
+    1,
+    "Which one",
+    "",
+    1
+   ],
+   [
+    2,
+    "Pet",
+    3,
+    "",
+    "{\"0\":{\"text\":\"Cat\",\"order\":\"1\"},\"1\":{\"text\":\"Dog\",\"order\":\"2\"}}",
+    2
+   ],
+   [
+    3,
+    "Mentor",
+    6,
+    "",
+    "",
+    3
+   ]
+  ],
+  "groups": [
+   {
+    "can_add_members_group": {
+     "groups": [],
+     "people": [
+      14
+     ]
+    },
+    "can_join_group": "role:nobody",
+    "can_leave_group": "role:everyone",
+    "can_manage_group": {
+     "groups": [],
+     "people": [
+      14
+     ]
+    },
+    "can_mention_group": "role:everyone",
+    "can_remove_members_group": "role:nobody",
+    "description": "",
+    "inside": [
+     "writers"
+    ],
+    "name": "everyone who writes",
+    "people": [
+     14
+    ]
+   },
+   {
+    "can_add_members_group": {
+     "groups": [],
+     "people": [
+      14
+     ]
+    },
+    "can_join_group": "role:nobody",
+    "can_leave_group": "role:everyone",
+    "can_manage_group": {
+     "groups": [],
+     "people": [
+      14
+     ]
+    },
+    "can_mention_group": "role:everyone",
+    "can_remove_members_group": "role:nobody",
+    "description": "They write",
+    "inside": [],
+    "name": "writers",
+    "people": [
+     16,
+     17
+    ]
+   }
+  ],
+  "history": {
+   "37": [
+    {
+     "content": "Welcome @**Mei** and @**all**! See #**engineering>Release 1**",
+     "rendered_content": "<p>Welcome @<strong>Mei</strong> and <span class=\"user-mention channel-wildcard-mention\" data-user-id=\"*\">@all</span>! See <a class=\"stream-topic\" data-stream-id=\"7\" href=\"/#narrow/channel/7-engineering/topic/Release.201\">#engineering &gt; Release 1</a></p>",
+     "timestamp": 1798746019,
+     "topic": "Release 1",
+     "user_id": 14
+    },
+    {
+     "content": "Welcome @**Mei**, everyone! See #**engineering>Release 1**",
+     "content_html_diff": "<div><p>Welcome @<strong>Mei</strong> <span class=\"highlight_text_inserted\">, everyone!</span> <span class=\"highlight_text_deleted\">and <span class=\"user-mention channel-wildcard-mention\" data-user-id=\"*\">@all</span>!</span> See <a class=\"stream-topic\" data-stream-id=\"7\" href=\"/#narrow/channel/7-engineering/topic/Release.201/with/39\">#engineering &gt; Release 1 <span class=\"highlight_text_inserted\"> Link: /#narrow/channel/7-engineering/topic/Release.201/with/39</span> </a> <span class=\"highlight_text_deleted\"> Link: /#narrow/channel/7-engineering/topic/Release.201</span> </p></div>",
+     "prev_content": "Welcome @**Mei** and @**all**! See #**engineering>Release 1**",
+     "prev_rendered_content": "<p>Welcome @<strong>Mei</strong> and <span class=\"user-mention channel-wildcard-mention\" data-user-id=\"*\">@all</span>! See <a class=\"stream-topic\" data-stream-id=\"7\" href=\"/#narrow/channel/7-engineering/topic/Release.201\">#engineering &gt; Release 1</a></p>",
+     "rendered_content": "<p>Welcome @<strong>Mei</strong>, everyone! See <a class=\"stream-topic\" data-stream-id=\"7\" href=\"/#narrow/channel/7-engineering/topic/Release.201/with/39\">#engineering &gt; Release 1</a></p>",
+     "timestamp": 1798746022,
+     "topic": "Release 1",
+     "user_id": 14
+    }
+   ],
+   "40": [
+    {
+     "content": "First\n\n* one\n* two",
+     "rendered_content": "<p>First</p>\n<ul>\n<li>one</li>\n<li>two</li>\n</ul>",
+     "timestamp": 1798746019,
+     "topic": "Release 2",
+     "user_id": 15
+    },
+    {
+     "content": "First\n\n* one\n* two",
+     "prev_topic": "Release 2",
+     "rendered_content": "<p>First</p>\n<ul>\n<li>one</li>\n<li>two</li>\n</ul>",
+     "timestamp": 1798746022,
+     "topic": "Release 2b",
+     "user_id": 14
+    }
+   ],
+   "45": [
+    {
+     "content": "The budget",
+     "rendered_content": "<p>The budget</p>",
+     "timestamp": 1798746020,
+     "topic": "Money",
+     "user_id": 14
+    },
+    {
+     "content": "The budget",
+     "prev_stream": 9,
+     "rendered_content": "<p>The budget</p>",
+     "stream": 7,
+     "timestamp": 1798746022,
+     "topic": "Money",
+     "user_id": 14
+    }
+   ]
+  },
+  "id": 15,
+  "limits": {
+   "realm_allow_message_editing": true,
+   "realm_message_content_allowed_in_email_notifications": true,
+   "realm_message_content_delete_limit_seconds": 600,
+   "realm_message_content_edit_limit_seconds": 3600,
+   "realm_message_edit_history_visibility_policy": "all",
+   "realm_move_messages_between_streams_limit_seconds": 604800,
+   "realm_move_messages_within_stream_limit_seconds": 604800
+  },
+  "linkifiers": [
+   [
+    "#(?P<id>[0-9]+)",
+    "https://example.com/{id}"
+   ]
+  ],
+  "messages": [
+   {
+    "client": "Internal",
+    "content": "Made-up welcome",
+    "edited": null,
+    "flags": [
+     "read",
+     "starred"
+    ],
+    "html": "<p>Made-up welcome</p>",
+    "id": 32,
+    "reactions": [],
+    "sender_id": 7,
+    "stream": null,
+    "subject": "",
+    "submessages": [],
+    "timestamp": 1798746012,
+    "to": [
+     7,
+     15
+    ],
+    "type": "private"
+   },
+   {
+    "client": "Python-urllib",
+    "content": "Welcome @**Mei**, everyone! See #**engineering>Release 1**",
+    "edited": 1798746022,
+    "flags": [
+     "read"
+    ],
+    "html": "<p>Welcome @<strong>Mei</strong>, everyone! See <a class=\"stream-topic\" data-stream-id=\"7\" href=\"/#narrow/channel/7-engineering/topic/Release.201/with/39\">#engineering &gt; Release 1</a></p>",
+    "id": 37,
+    "reactions": [],
+    "sender_id": 14,
+    "stream": 7,
+    "subject": "Release 1",
+    "submessages": [],
+    "timestamp": 1798746019,
+    "to": null,
+    "type": "stream"
+   },
+   {
+    "client": "Python-urllib",
+    "content": "Here is the plan: [Plan](/user_uploads/3/97/mT6HXeEZTyhOCQpwyYlb3eM3/Plan-ü.png) :team_cat: :tada:",
+    "edited": null,
+    "flags": [
+     "read"
+    ],
+    "html": "<p>Here is the plan: <a href=\"/user_uploads/3/97/mT6HXeEZTyhOCQpwyYlb3eM3/Plan-ü.png\">Plan</a> <img alt=\":team_cat:\" class=\"emoji\" src=\"/user_avatars/3/emoji/images/2b8eeb40.png\" title=\"team cat\"> <span aria-label=\"tada\" class=\"emoji emoji-1f389\" role=\"img\" title=\"tada\">:tada:</span></p>\n<div class=\"message_inline_image\"><a href=\"/user_uploads/3/97/mT6HXeEZTyhOCQpwyYlb3eM3/Plan-ü.png\" title=\"Plan\"><img data-original-content-type=\"image/png\" data-original-dimensions=\"32x32\" src=\"/user_uploads/thumbnail/3/97/mT6HXeEZTyhOCQpwyYlb3eM3/Plan-ü.png/840x560.webp\"></a></div>",
+    "id": 38,
+    "reactions": [
+     [
+      17,
+      "team_cat",
+      "1",
+      "realm_emoji"
+     ],
+     [
+      14,
+      "thumbs_up",
+      "1f44d",
+      "unicode_emoji"
+     ]
+    ],
+    "sender_id": 16,
+    "stream": 7,
+    "subject": "Release 1",
+    "submessages": [],
+    "timestamp": 1798746019,
+    "to": null,
+    "type": "stream"
+   },
+   {
+    "client": "Python-urllib",
+    "content": "```python\nprint('hi')\n```\n[notes](/user_uploads/3/d3/MeXExwYRmhN7y_kwG4RnMrbA/notes.txt) $$x^2$$",
+    "edited": null,
+    "flags": [
+     "read"
+    ],
+    "html": "<div class=\"codehilite\" data-code-language=\"Python\"><pre><span></span><code><span class=\"nb\">print</span><span class=\"p\">(</span><span class=\"s1\">'hi'</span><span class=\"p\">)</span>\n</code></pre></div>\n<p><a href=\"/user_uploads/3/d3/MeXExwYRmhN7y_kwG4RnMrbA/notes.txt\">notes</a> <span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msup><mi>x</mi><mn>2</mn></msup></mrow><annotation encoding=\"application/x-tex\">x^2</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.8141em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\">x</span><span class=\"msupsub\"><span class=\"vlist-t\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.8141em;\"><span style=\"top:-3.063em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mtight\">2</span></span></span></span></span></span></span></span></span></span></span></p>",
+    "id": 39,
+    "reactions": [],
+    "sender_id": 17,
+    "stream": 7,
+    "subject": "release 1",
+    "submessages": [],
+    "timestamp": 1798746019,
+    "to": null,
+    "type": "stream"
+   },
+   {
+    "client": "Python-urllib",
+    "content": "First\n\n* one\n* two",
+    "edited": null,
+    "flags": [
+     "read"
+    ],
+    "html": "<p>First</p>\n<ul>\n<li>one</li>\n<li>two</li>\n</ul>",
+    "id": 40,
+    "reactions": [],
+    "sender_id": 15,
+    "stream": 7,
+    "subject": "Release 2b",
+    "submessages": [],
+    "timestamp": 1798746019,
+    "to": null,
+    "type": "stream"
+   },
+   {
+    "client": "Python-urllib",
+    "content": "/poll Lunch?\nNoodles\nSoup",
+    "edited": null,
+    "flags": [
+     "read"
+    ],
+    "html": "<p>/poll Lunch?<br>\nNoodles<br>\nSoup</p>",
+    "id": 41,
+    "reactions": [],
+    "sender_id": 16,
+    "stream": 7,
+    "subject": "Lunch",
+    "submessages": [
+     [
+      16,
+      {
+       "extra_data": {
+        "options": [
+         "Noodles",
+         "Soup"
+        ],
+        "question": "Lunch?"
+       },
+       "widget_type": "poll"
+      }
+     ],
+     [
+      17,
+      {
+       "key": "canned,0",
+       "type": "vote",
+       "vote": 1
+      }
+     ]
+    ],
+    "timestamp": 1798746019,
+    "to": null,
+    "type": "stream"
+   },
+   {
+    "client": "Internal",
+    "content": "@_**Ada Bello|14** subscribed you to #**secret plans**.",
+    "edited": null,
+    "flags": [
+     "read"
+    ],
+    "html": "<p><span class=\"user-mention silent\" data-user-id=\"14\">Ada Bello</span> subscribed you to <a class=\"stream\" data-stream-id=\"8\" href=\"/#narrow/channel/8-secret-plans\">#secret plans</a>.</p>",
+    "id": 43,
+    "reactions": [],
+    "sender_id": 6,
+    "stream": null,
+    "subject": "",
+    "submessages": [],
+    "timestamp": 1798746020,
+    "to": [
+     6,
+     15
+    ],
+    "type": "private"
+   },
+   {
+    "client": "Python-urllib",
+    "content": "After Ines came",
+    "edited": null,
+    "flags": [
+     "read"
+    ],
+    "html": "<p>After Ines came</p>",
+    "id": 44,
+    "reactions": [],
+    "sender_id": 14,
+    "stream": 8,
+    "subject": "Plan",
+    "submessages": [],
+    "timestamp": 1798746020,
+    "to": null,
+    "type": "stream"
+   },
+   {
+    "client": "Python-urllib",
+    "content": "The budget",
+    "edited": null,
+    "flags": [
+     "read"
+    ],
+    "html": "<p>The budget</p>",
+    "id": 45,
+    "reactions": [],
+    "sender_id": 14,
+    "stream": 7,
+    "subject": "Money",
+    "submessages": [],
+    "timestamp": 1798746020,
+    "to": null,
+    "type": "stream"
+   },
+   {
+    "client": "Internal",
+    "content": "This topic was moved here from #**board>Money** by @_**Ada Bello|14**.",
+    "edited": null,
+    "flags": [
+     "read"
+    ],
+    "html": "<p>This topic was moved here from <a class=\"stream-topic\" data-stream-id=\"9\" href=\"/#narrow/channel/9-board/topic/Money\">#board &gt; Money</a> by <span class=\"user-mention silent\" data-user-id=\"14\">Ada Bello</span>.</p>",
+    "id": 52,
+    "reactions": [],
+    "sender_id": 6,
+    "stream": 7,
+    "subject": "Money",
+    "submessages": [],
+    "timestamp": 1798746022,
+    "to": null,
+    "type": "stream"
+   },
+   {
+    "client": "Python-urllib",
+    "content": "@**Mei Tanaka** and @**Noam Levy** and @*writers*, please look at **this** ~~now~~",
+    "edited": null,
+    "flags": [],
+    "html": "<p><span class=\"user-mention\" data-user-id=\"16\">@Mei Tanaka</span> and <span class=\"user-mention\" data-user-id=\"17\">@Noam Levy</span> and <span class=\"user-group-mention\" data-user-group-id=\"31\">@writers</span>, please look at <strong>this</strong> <del>now</del></p>",
+    "id": 53,
+    "reactions": [],
+    "sender_id": 14,
+    "stream": 7,
+    "subject": "✔ Mentions",
+    "submessages": [],
+    "timestamp": 1798746283,
+    "to": null,
+    "type": "stream"
+   },
+   {
+    "client": "Python-urllib",
+    "content": "@**all** lunch?",
+    "edited": null,
+    "flags": [
+     "stream_wildcard_mentioned",
+     "wildcard_mentioned"
+    ],
+    "html": "<p><span class=\"user-mention channel-wildcard-mention\" data-user-id=\"*\">@all</span> lunch?</p>",
+    "id": 54,
+    "reactions": [],
+    "sender_id": 14,
+    "stream": 7,
+    "subject": "✔ Mentions",
+    "submessages": [],
+    "timestamp": 1798746283,
+    "to": null,
+    "type": "stream"
+   },
+   {
+    "client": "Internal",
+    "content": "@_**Ada Bello|14** subscribed you to #**secret plans**.",
+    "edited": null,
+    "flags": [],
+    "html": "<p><span class=\"user-mention silent\" data-user-id=\"14\">Ada Bello</span> subscribed you to <a class=\"stream\" data-stream-id=\"8\" href=\"/#narrow/channel/8-secret-plans\">#secret plans</a>.</p>",
+    "id": 56,
+    "reactions": [],
+    "sender_id": 6,
+    "stream": null,
+    "subject": "",
+    "submessages": [],
+    "timestamp": 1798746283,
+    "to": [
+     6,
+     15
+    ],
+    "type": "private"
+   },
+   {
+    "client": "Python-urllib",
+    "content": "Ines is back",
+    "edited": null,
+    "flags": [
+     "starred"
+    ],
+    "html": "<p>Ines is back</p>",
+    "id": 57,
+    "reactions": [],
+    "sender_id": 16,
+    "stream": 8,
+    "subject": "Plan",
+    "submessages": [],
+    "timestamp": 1798746283,
+    "to": null,
+    "type": "stream"
+   },
+   {
+    "client": "Internal",
+    "content": "@_**Ada Bello|14** has marked this topic as resolved.",
+    "edited": null,
+    "flags": [
+     "read"
+    ],
+    "html": "<p><span class=\"user-mention silent\" data-user-id=\"14\">Ada Bello</span> has marked this topic as resolved.</p>",
+    "id": 59,
+    "reactions": [],
+    "sender_id": 6,
+    "stream": 7,
+    "subject": "✔ Mentions",
+    "submessages": [],
+    "timestamp": 1798746284,
+    "to": null,
+    "type": "stream"
+   }
+  ],
+  "muted": [],
+  "people": [
+   [
+    14,
+    "Ada Bello",
+    100,
+    false,
+    {}
+   ],
+   [
+    15,
+    "Ines Prado",
+    200,
+    false,
+    {}
+   ],
+   [
+    16,
+    "Mei Tanaka",
+    400,
+    false,
+    {
+     "1": "Design *and* more",
+     "2": "1",
+     "3": "[14]"
+    }
+   ],
+   [
+    17,
+    "Noam Levy-Bar",
+    400,
+    false,
+    {}
+   ],
+   [
+    18,
+    "Gus Okafor",
+    600,
+    false,
+    {}
+   ],
+   [
+    20,
+    "Build Bot",
+    400,
+    true,
+    {}
+   ],
+   [
+    21,
+    "Hook Bot",
+    400,
+    true,
+    {}
+   ]
+  ],
+  "permissions": {
+   "realm_can_access_all_users_group": "role:everyone",
+   "realm_can_add_custom_emoji_group": "role:members",
+   "realm_can_add_subscribers_group": "role:members",
+   "realm_can_create_bots_group": "role:members",
+   "realm_can_create_groups": "role:members",
+   "realm_can_create_private_channel_group": "role:members",
+   "realm_can_create_public_channel_group": "role:members",
+   "realm_can_create_web_public_channel_group": "role:owners",
+   "realm_can_create_write_only_bots_group": "role:members",
+   "realm_can_delete_any_message_group": "role:administrators",
+   "realm_can_delete_own_message_group": "role:everyone",
+   "realm_can_invite_users_group": "role:members",
+   "realm_can_manage_all_groups": "role:owners",
+   "realm_can_manage_billing_group": "role:administrators",
+   "realm_can_mention_many_users_group": "role:administrators",
+   "realm_can_move_messages_between_channels_group": "role:members",
+   "realm_can_move_messages_between_topics_group": "role:everyone",
+   "realm_can_resolve_topics_group": "role:everyone",
+   "realm_can_set_delete_message_policy_group": "role:moderators",
+   "realm_can_set_topics_policy_group": "role:members",
+   "realm_can_summarize_topics_group": "role:everyone",
+   "realm_create_multiuse_invite_group": "role:administrators",
+   "realm_direct_message_initiator_group": "role:everyone",
+   "realm_direct_message_permission_group": "role:everyone"
+  },
+  "public": [
+   37,
+   38,
+   39,
+   40,
+   41,
+   45,
+   47,
+   52,
+   53,
+   54,
+   59
+  ],
+  "settings": {
+   "automatically_follow_topics_policy": 3,
+   "automatically_follow_topics_where_mentioned": true,
+   "automatically_unmute_topics_in_muted_streams_policy": 2,
+   "color_scheme": 1,
+   "default_language": "en",
+   "demote_inactive_streams": 1,
+   "desktop_icon_count_display": 1,
+   "display_emoji_reaction_users": true,
+   "email_address_visibility": 3,
+   "email_notifications_batching_period_seconds": 120,
+   "emojiset": "google",
+   "enable_desktop_notifications": true,
+   "enable_digest_emails": true,
+   "enable_drafts_synchronization": true,
+   "enable_followed_topic_audible_notifications": true,
+   "enable_followed_topic_desktop_notifications": true,
+   "enable_followed_topic_email_notifications": true,
+   "enable_followed_topic_push_notifications": true,
+   "enable_followed_topic_wildcard_mentions_notify": true,
+   "enable_login_emails": true,
+   "enable_marketing_emails": true,
+   "enable_offline_email_notifications": true,
+   "enable_offline_push_notifications": true,
+   "enable_online_push_notifications": true,
+   "enable_sounds": true,
+   "enable_stream_audible_notifications": false,
+   "enable_stream_desktop_notifications": false,
+   "enable_stream_email_notifications": false,
+   "enable_stream_push_notifications": false,
+   "enter_sends": false,
+   "fluid_layout_width": false,
+   "hide_ai_features": false,
+   "high_contrast_mode": false,
+   "left_side_userlist": false,
+   "message_content_in_email_notifications": true,
+   "notification_sound": "zulip",
+   "pm_content_in_desktop_notifications": true,
+   "presence_enabled": true,
+   "realm_name_in_email_notifications_policy": 1,
+   "receives_typing_notifications": true,
+   "resolved_topic_notice_auto_read_policy": "except_followed",
+   "send_private_typing_notifications": true,
+   "send_read_receipts": true,
+   "send_stream_typing_notifications": true,
+   "starred_message_counts": true,
+   "timezone": "",
+   "translate_emoticons": false,
+   "twenty_four_hour_time": false,
+   "user_list_style": 3,
+   "web_animate_image_previews": "on_hover",
+   "web_channel_default_view": 1,
+   "web_escape_navigates_to_home_view": true,
+   "web_font_size_px": 16,
+   "web_home_view": "inbox",
+   "web_inbox_show_channel_folders": true,
+   "web_left_sidebar_show_channel_folders": true,
+   "web_left_sidebar_unreads_count_summary": true,
+   "web_line_height_percent": 140,
+   "web_mark_read_on_scroll_policy": 1,
+   "web_navigate_to_sent_message": true,
+   "web_stream_unreads_count_display_policy": 2,
+   "web_suggest_update_timezone": true,
+   "wildcard_mentions_notify": true
+  },
+  "starred": [
+   32,
+   57
+  ],
+  "statuses": {
+   "16": {
+    "emoji_code": "1",
+    "emoji_name": "team_cat",
+    "reaction_type": "realm_emoji",
+    "status_text": "On holiday"
+   }
+  },
+  "topics": [
+   [
+    7,
+    "Release 2b",
+    3
+   ]
+  ],
+  "unread": {
+   "channels": [
+    [
+     7,
+     "✔ Mentions",
+     [
+      53,
+      54
+     ]
+    ],
+    [
+     8,
+     "Plan",
+     [
+      57
+     ]
+    ]
+   ],
+   "direct": [
+    56
+   ],
+   "mentions": [
+    54
+   ]
+  },
+  "words": []
+ },
+ "Mei": {
+  "channels": {
+   "never_subscribed": [
+    {
+     "can_add_subscribers_group": "role:nobody",
+     "can_administer_channel_group": {
+      "groups": [],
+      "people": [
+       14
+      ]
+     },
+     "can_create_topic_group": "role:everyone",
+     "can_delete_any_message_group": "role:nobody",
+     "can_delete_own_message_group": "role:nobody",
+     "can_move_messages_out_of_channel_group": "role:nobody",
+     "can_move_messages_within_channel_group": "role:nobody",
+     "can_remove_subscribers_group": "role:administrators",
+     "can_resolve_topics_group": "role:nobody",
+     "can_send_message_group": "role:everyone",
+     "can_subscribe_group": "role:nobody",
+     "creator_id": 14,
+     "description": "About old stuff",
+     "folder_id": null,
+     "history_public_to_subscribers": true,
+     "invite_only": false,
+     "is_archived": true,
+     "name": "old stuff",
+     "stream_id": 10,
+     "subscribers": [
+      14,
+      17,
+      18
+     ],
+     "topics_policy": "inherit"
+    }
+   ],
+   "subscriptions": [
+    {
+     "can_add_subscribers_group": "role:nobody",
+     "can_administer_channel_group": "role:nobody",
+     "can_create_topic_group": "role:everyone",
+     "can_delete_any_message_group": "role:nobody",
+     "can_delete_own_message_group": "role:nobody",
+     "can_move_messages_out_of_channel_group": "role:nobody",
+     "can_move_messages_within_channel_group": "role:nobody",
+     "can_remove_subscribers_group": "role:administrators",
+     "can_resolve_topics_group": "role:nobody",
+     "can_send_message_group": "role:everyone",
+     "can_subscribe_group": "role:nobody",
+     "color": "#76ce90",
+     "creator_id": null,
+     "description": "For everyone",
+     "desktop_notifications": null,
+     "folder_id": null,
+     "history_public_to_subscribers": true,
+     "invite_only": false,
+     "is_archived": false,
+     "is_muted": false,
+     "name": "general",
+     "pin_to_top": false,
+     "stream_id": 6,
+     "subscribers": [
+      14,
+      15,
+      16,
+      17,
+      18
+     ],
+     "topics_policy": "inherit",
+     "wildcard_mentions_notify": null
+    },
+    {
+     "can_add_subscribers_group": "role:nobody",
+     "can_administer_channel_group": {
+      "groups": [],
+      "people": [
+       14
+      ]
+     },
+     "can_create_topic_group": "role:everyone",
+     "can_delete_any_message_group": "role:nobody",
+     "can_delete_own_message_group": "role:nobody",
+     "can_move_messages_out_of_channel_group": "role:nobody",
+     "can_move_messages_within_channel_group": "role:nobody",
+     "can_remove_subscribers_group": "role:administrators",
+     "can_resolve_topics_group": "role:nobody",
+     "can_send_message_group": {
+      "groups": [
+       "everyone who writes"
+      ],
+      "people": [
+       14
+      ]
+     },
+     "can_subscribe_group": "role:nobody",
+     "color": "#fae589",
+     "creator_id": 14,
+     "description": "About engineering",
+     "desktop_notifications": null,
+     "folder_id": 1,
+     "history_public_to_subscribers": true,
+     "invite_only": false,
+     "is_archived": false,
+     "is_muted": false,
+     "name": "engineering",
+     "pin_to_top": false,
+     "stream_id": 7,
+     "subscribers": [
+      14,
+      15,
+      16,
+      17
+     ],
+     "topics_policy": "inherit",
+     "wildcard_mentions_notify": null
+    },
+    {
+     "can_add_subscribers_group": "role:nobody",
+     "can_administer_channel_group": {
+      "groups": [],
+      "people": [
+       14
+      ]
+     },
+     "can_create_topic_group": "role:everyone",
+     "can_delete_any_message_group": "role:nobody",
+     "can_delete_own_message_group": "role:nobody",
+     "can_move_messages_out_of_channel_group": "role:nobody",
+     "can_move_messages_within_channel_group": "role:nobody",
+     "can_remove_subscribers_group": "role:administrators",
+     "can_resolve_topics_group": "role:nobody",
+     "can_send_message_group": "role:everyone",
+     "can_subscribe_group": "role:nobody",
+     "color": "#a6c7e5",
+     "creator_id": 14,
+     "description": "About secret plans",
+     "desktop_notifications": null,
+     "folder_id": null,
+     "history_public_to_subscribers": false,
+     "invite_only": true,
+     "is_archived": false,
+     "is_muted": false,
+     "name": "secret plans",
+     "pin_to_top": false,
+     "stream_id": 8,
+     "subscribers": [
+      14,
+      15,
+      16
+     ],
+     "topics_policy": "inherit",
+     "wildcard_mentions_notify": null
+    },
+    {
+     "can_add_subscribers_group": "role:nobody",
+     "can_administer_channel_group": "writers",
+     "can_create_topic_group": "role:everyone",
+     "can_delete_any_message_group": "role:nobody",
+     "can_delete_own_message_group": "role:nobody",
+     "can_move_messages_out_of_channel_group": "role:nobody",
+     "can_move_messages_within_channel_group": "role:nobody",
+     "can_remove_subscribers_group": "role:administrators",
+     "can_resolve_topics_group": "role:nobody",
+     "can_send_message_group": "role:everyone",
+     "can_subscribe_group": "role:nobody",
+     "color": "#e79ab5",
+     "creator_id": 14,
+     "description": "About board",
+     "desktop_notifications": null,
+     "folder_id": null,
+     "history_public_to_subscribers": true,
+     "invite_only": true,
+     "is_archived": false,
+     "is_muted": false,
+     "name": "board",
+     "pin_to_top": false,
+     "stream_id": 9,
+     "subscribers": [
+      14,
+      15,
+      16
+     ],
+     "topics_policy": "inherit",
+     "wildcard_mentions_notify": null
+    }
+   ],
+   "unsubscribed": []
+  },
+  "emoji": [
+   [
+    "1",
+    "team_cat",
+    14,
+    false
+   ]
+  ],
+  "fields": [
+   [
+    1,
+    "Team",
+    1,
+    "Which one",
+    "",
+    1
+   ],
+   [
+    2,
+    "Pet",
+    3,
+    "",
+    "{\"0\":{\"text\":\"Cat\",\"order\":\"1\"},\"1\":{\"text\":\"Dog\",\"order\":\"2\"}}",
+    2
+   ],
+   [
+    3,
+    "Mentor",
+    6,
+    "",
+    "",
+    3
+   ]
+  ],
+  "groups": [
+   {
+    "can_add_members_group": {
+     "groups": [],
+     "people": [
+      14
+     ]
+    },
+    "can_join_group": "role:nobody",
+    "can_leave_group": "role:everyone",
+    "can_manage_group": {
+     "groups": [],
+     "people": [
+      14
+     ]
+    },
+    "can_mention_group": "role:everyone",
+    "can_remove_members_group": "role:nobody",
+    "description": "",
+    "inside": [
+     "writers"
+    ],
+    "name": "everyone who writes",
+    "people": [
+     14
+    ]
+   },
+   {
+    "can_add_members_group": {
+     "groups": [],
+     "people": [
+      14
+     ]
+    },
+    "can_join_group": "role:nobody",
+    "can_leave_group": "role:everyone",
+    "can_manage_group": {
+     "groups": [],
+     "people": [
+      14
+     ]
+    },
+    "can_mention_group": "role:everyone",
+    "can_remove_members_group": "role:nobody",
+    "description": "They write",
+    "inside": [],
+    "name": "writers",
+    "people": [
+     16,
+     17
+    ]
+   }
+  ],
+  "history": {
+   "37": [
+    {
+     "content": "Welcome @**Mei** and @**all**! See #**engineering>Release 1**",
+     "rendered_content": "<p>Welcome @<strong>Mei</strong> and <span class=\"user-mention channel-wildcard-mention\" data-user-id=\"*\">@all</span>! See <a class=\"stream-topic\" data-stream-id=\"7\" href=\"/#narrow/channel/7-engineering/topic/Release.201\">#engineering &gt; Release 1</a></p>",
+     "timestamp": 1798746019,
+     "topic": "Release 1",
+     "user_id": 14
+    },
+    {
+     "content": "Welcome @**Mei**, everyone! See #**engineering>Release 1**",
+     "content_html_diff": "<div><p>Welcome @<strong>Mei</strong> <span class=\"highlight_text_inserted\">, everyone!</span> <span class=\"highlight_text_deleted\">and <span class=\"user-mention channel-wildcard-mention\" data-user-id=\"*\">@all</span>!</span> See <a class=\"stream-topic\" data-stream-id=\"7\" href=\"/#narrow/channel/7-engineering/topic/Release.201/with/39\">#engineering &gt; Release 1 <span class=\"highlight_text_inserted\"> Link: /#narrow/channel/7-engineering/topic/Release.201/with/39</span> </a> <span class=\"highlight_text_deleted\"> Link: /#narrow/channel/7-engineering/topic/Release.201</span> </p></div>",
+     "prev_content": "Welcome @**Mei** and @**all**! See #**engineering>Release 1**",
+     "prev_rendered_content": "<p>Welcome @<strong>Mei</strong> and <span class=\"user-mention channel-wildcard-mention\" data-user-id=\"*\">@all</span>! See <a class=\"stream-topic\" data-stream-id=\"7\" href=\"/#narrow/channel/7-engineering/topic/Release.201\">#engineering &gt; Release 1</a></p>",
+     "rendered_content": "<p>Welcome @<strong>Mei</strong>, everyone! See <a class=\"stream-topic\" data-stream-id=\"7\" href=\"/#narrow/channel/7-engineering/topic/Release.201/with/39\">#engineering &gt; Release 1</a></p>",
+     "timestamp": 1798746022,
+     "topic": "Release 1",
+     "user_id": 14
+    }
+   ],
+   "40": [
+    {
+     "content": "First\n\n* one\n* two",
+     "rendered_content": "<p>First</p>\n<ul>\n<li>one</li>\n<li>two</li>\n</ul>",
+     "timestamp": 1798746019,
+     "topic": "Release 2",
+     "user_id": 15
+    },
+    {
+     "content": "First\n\n* one\n* two",
+     "prev_topic": "Release 2",
+     "rendered_content": "<p>First</p>\n<ul>\n<li>one</li>\n<li>two</li>\n</ul>",
+     "timestamp": 1798746022,
+     "topic": "Release 2b",
+     "user_id": 14
+    }
+   ]
+  },
+  "id": 16,
+  "limits": {
+   "realm_allow_message_editing": true,
+   "realm_message_content_allowed_in_email_notifications": true,
+   "realm_message_content_delete_limit_seconds": 600,
+   "realm_message_content_edit_limit_seconds": 3600,
+   "realm_message_edit_history_visibility_policy": "all",
+   "realm_move_messages_between_streams_limit_seconds": 604800,
+   "realm_move_messages_within_stream_limit_seconds": 604800
+  },
+  "linkifiers": [
+   [
+    "#(?P<id>[0-9]+)",
+    "https://example.com/{id}"
+   ]
+  ],
+  "messages": [
+   {
+    "client": "Internal",
+    "content": "Made-up welcome",
+    "edited": null,
+    "flags": [
+     "starred"
+    ],
+    "html": "<p>Made-up welcome</p>",
+    "id": 33,
+    "reactions": [],
+    "sender_id": 7,
+    "stream": null,
+    "subject": "",
+    "submessages": [],
+    "timestamp": 1798746013,
+    "to": [
+     7,
+     16
+    ],
+    "type": "private"
+   },
+   {
+    "client": "Python-urllib",
+    "content": "Welcome @**Mei**, everyone! See #**engineering>Release 1**",
+    "edited": 1798746022,
+    "flags": [
+     "read",
+     "starred"
+    ],
+    "html": "<p>Welcome @<strong>Mei</strong>, everyone! See <a class=\"stream-topic\" data-stream-id=\"7\" href=\"/#narrow/channel/7-engineering/topic/Release.201/with/39\">#engineering &gt; Release 1</a></p>",
+    "id": 37,
+    "reactions": [],
+    "sender_id": 14,
+    "stream": 7,
+    "subject": "Release 1",
+    "submessages": [],
+    "timestamp": 1798746019,
+    "to": null,
+    "type": "stream"
+   },
+   {
+    "client": "Python-urllib",
+    "content": "Here is the plan: [Plan](/user_uploads/3/97/mT6HXeEZTyhOCQpwyYlb3eM3/Plan-ü.png) :team_cat: :tada:",
+    "edited": null,
+    "flags": [],
+    "html": "<p>Here is the plan: <a href=\"/user_uploads/3/97/mT6HXeEZTyhOCQpwyYlb3eM3/Plan-ü.png\">Plan</a> <img alt=\":team_cat:\" class=\"emoji\" src=\"/user_avatars/3/emoji/images/2b8eeb40.png\" title=\"team cat\"> <span aria-label=\"tada\" class=\"emoji emoji-1f389\" role=\"img\" title=\"tada\">:tada:</span></p>\n<div class=\"message_inline_image\"><a href=\"/user_uploads/3/97/mT6HXeEZTyhOCQpwyYlb3eM3/Plan-ü.png\" title=\"Plan\"><img data-original-content-type=\"image/png\" data-original-dimensions=\"32x32\" src=\"/user_uploads/thumbnail/3/97/mT6HXeEZTyhOCQpwyYlb3eM3/Plan-ü.png/840x560.webp\"></a></div>",
+    "id": 38,
+    "reactions": [
+     [
+      17,
+      "team_cat",
+      "1",
+      "realm_emoji"
+     ],
+     [
+      14,
+      "thumbs_up",
+      "1f44d",
+      "unicode_emoji"
+     ]
+    ],
+    "sender_id": 16,
+    "stream": 7,
+    "subject": "Release 1",
+    "submessages": [],
+    "timestamp": 1798746019,
+    "to": null,
+    "type": "stream"
+   },
+   {
+    "client": "Python-urllib",
+    "content": "```python\nprint('hi')\n```\n[notes](/user_uploads/3/d3/MeXExwYRmhN7y_kwG4RnMrbA/notes.txt) $$x^2$$",
+    "edited": null,
+    "flags": [
+     "starred"
+    ],
+    "html": "<div class=\"codehilite\" data-code-language=\"Python\"><pre><span></span><code><span class=\"nb\">print</span><span class=\"p\">(</span><span class=\"s1\">'hi'</span><span class=\"p\">)</span>\n</code></pre></div>\n<p><a href=\"/user_uploads/3/d3/MeXExwYRmhN7y_kwG4RnMrbA/notes.txt\">notes</a> <span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msup><mi>x</mi><mn>2</mn></msup></mrow><annotation encoding=\"application/x-tex\">x^2</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.8141em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\">x</span><span class=\"msupsub\"><span class=\"vlist-t\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.8141em;\"><span style=\"top:-3.063em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mtight\">2</span></span></span></span></span></span></span></span></span></span></span></p>",
+    "id": 39,
+    "reactions": [],
+    "sender_id": 17,
+    "stream": 7,
+    "subject": "release 1",
+    "submessages": [],
+    "timestamp": 1798746019,
+    "to": null,
+    "type": "stream"
+   },
+   {
+    "client": "Python-urllib",
+    "content": "First\n\n* one\n* two",
+    "edited": null,
+    "flags": [],
+    "html": "<p>First</p>\n<ul>\n<li>one</li>\n<li>two</li>\n</ul>",
+    "id": 40,
+    "reactions": [],
+    "sender_id": 15,
+    "stream": 7,
+    "subject": "Release 2b",
+    "submessages": [],
+    "timestamp": 1798746019,
+    "to": null,
+    "type": "stream"
+   },
+   {
+    "client": "Python-urllib",
+    "content": "/poll Lunch?\nNoodles\nSoup",
+    "edited": null,
+    "flags": [],
+    "html": "<p>/poll Lunch?<br>\nNoodles<br>\nSoup</p>",
+    "id": 41,
+    "reactions": [],
+    "sender_id": 16,
+    "stream": 7,
+    "subject": "Lunch",
+    "submessages": [
+     [
+      16,
+      {
+       "extra_data": {
+        "options": [
+         "Noodles",
+         "Soup"
+        ],
+        "question": "Lunch?"
+       },
+       "widget_type": "poll"
+      }
+     ],
+     [
+      17,
+      {
+       "key": "canned,0",
+       "type": "vote",
+       "vote": 1
+      }
+     ]
+    ],
+    "timestamp": 1798746019,
+    "to": null,
+    "type": "stream"
+   },
+   {
+    "client": "Python-urllib",
+    "content": "Before Ines came",
+    "edited": null,
+    "flags": [],
+    "html": "<p>Before Ines came</p>",
+    "id": 42,
+    "reactions": [],
+    "sender_id": 16,
+    "stream": 8,
+    "subject": "Plan",
+    "submessages": [],
+    "timestamp": 1798746019,
+    "to": null,
+    "type": "stream"
+   },
+   {
+    "client": "Python-urllib",
+    "content": "After Ines came",
+    "edited": null,
+    "flags": [],
+    "html": "<p>After Ines came</p>",
+    "id": 44,
+    "reactions": [],
+    "sender_id": 14,
+    "stream": 8,
+    "subject": "Plan",
+    "submessages": [],
+    "timestamp": 1798746020,
+    "to": null,
+    "type": "stream"
+   },
+   {
+    "client": "Internal",
+    "content": "@_**Ada Bello|14** subscribed you to #**board**.",
+    "edited": null,
+    "flags": [],
+    "html": "<p><span class=\"user-mention silent\" data-user-id=\"14\">Ada Bello</span> subscribed you to <a class=\"stream\" data-stream-id=\"9\" href=\"/#narrow/channel/9-board\">#board</a>.</p>",
+    "id": 46,
+    "reactions": [],
+    "sender_id": 6,
+    "stream": null,
+    "subject": "",
+    "submessages": [],
+    "timestamp": 1798746020,
+    "to": [
+     6,
+     16
+    ],
+    "type": "private"
+   },
+   {
+    "client": "Python-urllib",
+    "content": "Only for Mei",
+    "edited": null,
+    "flags": [],
+    "html": "<p>Only for Mei</p>",
+    "id": 48,
+    "reactions": [],
+    "sender_id": 14,
+    "stream": null,
+    "subject": "",
+    "submessages": [],
+    "timestamp": 1798746021,
+    "to": [
+     14,
+     16
+    ],
+    "type": "private"
+   },
+   {
+    "client": "Python-urllib",
+    "content": "Thanks",
+    "edited": null,
+    "flags": [],
+    "html": "<p>Thanks</p>",
+    "id": 49,
+    "reactions": [],
+    "sender_id": 16,
+    "stream": null,
+    "subject": "",
+    "submessages": [],
+    "timestamp": 1798746021,
+    "to": [
+     14,
+     16
+    ],
+    "type": "private"
+   },
+   {
+    "client": "Python-urllib",
+    "content": "For the three of us",
+    "edited": null,
+    "flags": [],
+    "html": "<p>For the three of us</p>",
+    "id": 50,
+    "reactions": [],
+    "sender_id": 14,
+    "stream": null,
+    "subject": "",
+    "submessages": [],
+    "timestamp": 1798746021,
+    "to": [
+     14,
+     16,
+     17
+    ],
+    "type": "private"
+   },
+   {
+    "client": "Internal",
+    "content": "This topic was moved here from #**board>Money** by @_**Ada Bello|14**.",
+    "edited": null,
+    "flags": [],
+    "html": "<p>This topic was moved here from <a class=\"stream-topic\" data-stream-id=\"9\" href=\"/#narrow/channel/9-board/topic/Money\">#board &gt; Money</a> by <span class=\"user-mention silent\" data-user-id=\"14\">Ada Bello</span>.</p>",
+    "id": 52,
+    "reactions": [],
+    "sender_id": 6,
+    "stream": 7,
+    "subject": "Money",
+    "submessages": [],
+    "timestamp": 1798746022,
+    "to": null,
+    "type": "stream"
+   },
+   {
+    "client": "Python-urllib",
+    "content": "@**Mei Tanaka** and @**Noam Levy** and @*writers*, please look at **this** ~~now~~",
+    "edited": null,
+    "flags": [
+     "mentioned"
+    ],
+    "html": "<p><span class=\"user-mention\" data-user-id=\"16\">@Mei Tanaka</span> and <span class=\"user-mention\" data-user-id=\"17\">@Noam Levy</span> and <span class=\"user-group-mention\" data-user-group-id=\"31\">@writers</span>, please look at <strong>this</strong> <del>now</del></p>",
+    "id": 53,
+    "reactions": [],
+    "sender_id": 14,
+    "stream": 7,
+    "subject": "✔ Mentions",
+    "submessages": [],
+    "timestamp": 1798746283,
+    "to": null,
+    "type": "stream"
+   },
+   {
+    "client": "Python-urllib",
+    "content": "@**all** lunch?",
+    "edited": null,
+    "flags": [
+     "stream_wildcard_mentioned",
+     "wildcard_mentioned"
+    ],
+    "html": "<p><span class=\"user-mention channel-wildcard-mention\" data-user-id=\"*\">@all</span> lunch?</p>",
+    "id": 54,
+    "reactions": [],
+    "sender_id": 14,
+    "stream": 7,
+    "subject": "✔ Mentions",
+    "submessages": [],
+    "timestamp": 1798746283,
+    "to": null,
+    "type": "stream"
+   },
+   {
+    "client": "Python-urllib",
+    "content": "While Ines is away",
+    "edited": null,
+    "flags": [],
+    "html": "<p>While Ines is away</p>",
+    "id": 55,
+    "reactions": [],
+    "sender_id": 16,
+    "stream": 8,
+    "subject": "Plan",
+    "submessages": [],
+    "timestamp": 1798746283,
+    "to": null,
+    "type": "stream"
+   },
+   {
+    "client": "Python-urllib",
+    "content": "Ines is back",
+    "edited": null,
+    "flags": [],
+    "html": "<p>Ines is back</p>",
+    "id": 57,
+    "reactions": [],
+    "sender_id": 16,
+    "stream": 8,
+    "subject": "Plan",
+    "submessages": [],
+    "timestamp": 1798746283,
+    "to": null,
+    "type": "stream"
+   },
+   {
+    "client": "Internal",
+    "content": "@_**Ada Bello|14** has marked this topic as resolved.",
+    "edited": null,
+    "flags": [],
+    "html": "<p><span class=\"user-mention silent\" data-user-id=\"14\">Ada Bello</span> has marked this topic as resolved.</p>",
+    "id": 59,
+    "reactions": [],
+    "sender_id": 6,
+    "stream": 7,
+    "subject": "✔ Mentions",
+    "submessages": [],
+    "timestamp": 1798746284,
+    "to": null,
+    "type": "stream"
+   }
+  ],
+  "muted": [
+   18
+  ],
+  "people": [
+   [
+    14,
+    "Ada Bello",
+    100,
+    false,
+    {}
+   ],
+   [
+    15,
+    "Ines Prado",
+    200,
+    false,
+    {}
+   ],
+   [
+    16,
+    "Mei Tanaka",
+    400,
+    false,
+    {
+     "1": "Design *and* more",
+     "2": "1",
+     "3": "[14]"
+    }
+   ],
+   [
+    17,
+    "Noam Levy-Bar",
+    400,
+    false,
+    {}
+   ],
+   [
+    18,
+    "Gus Okafor",
+    600,
+    false,
+    {}
+   ],
+   [
+    20,
+    "Build Bot",
+    400,
+    true,
+    {}
+   ],
+   [
+    21,
+    "Hook Bot",
+    400,
+    true,
+    {}
+   ]
+  ],
+  "permissions": {
+   "realm_can_access_all_users_group": "role:everyone",
+   "realm_can_add_custom_emoji_group": "role:members",
+   "realm_can_add_subscribers_group": "role:members",
+   "realm_can_create_bots_group": "role:members",
+   "realm_can_create_groups": "role:members",
+   "realm_can_create_private_channel_group": "role:members",
+   "realm_can_create_public_channel_group": "role:members",
+   "realm_can_create_web_public_channel_group": "role:owners",
+   "realm_can_create_write_only_bots_group": "role:members",
+   "realm_can_delete_any_message_group": "role:administrators",
+   "realm_can_delete_own_message_group": "role:everyone",
+   "realm_can_invite_users_group": "role:members",
+   "realm_can_manage_all_groups": "role:owners",
+   "realm_can_manage_billing_group": "role:administrators",
+   "realm_can_mention_many_users_group": "role:administrators",
+   "realm_can_move_messages_between_channels_group": "role:members",
+   "realm_can_move_messages_between_topics_group": "role:everyone",
+   "realm_can_resolve_topics_group": "role:everyone",
+   "realm_can_set_delete_message_policy_group": "role:moderators",
+   "realm_can_set_topics_policy_group": "role:members",
+   "realm_can_summarize_topics_group": "role:everyone",
+   "realm_create_multiuse_invite_group": "role:administrators",
+   "realm_direct_message_initiator_group": "role:everyone",
+   "realm_direct_message_permission_group": "role:everyone"
+  },
+  "public": [
+   37,
+   38,
+   39,
+   40,
+   41,
+   45,
+   47,
+   52,
+   53,
+   54,
+   59
+  ],
+  "settings": {
+   "automatically_follow_topics_policy": 3,
+   "automatically_follow_topics_where_mentioned": true,
+   "automatically_unmute_topics_in_muted_streams_policy": 2,
+   "color_scheme": 2,
+   "default_language": "de",
+   "demote_inactive_streams": 1,
+   "desktop_icon_count_display": 1,
+   "display_emoji_reaction_users": true,
+   "email_address_visibility": 3,
+   "email_notifications_batching_period_seconds": 120,
+   "emojiset": "google",
+   "enable_desktop_notifications": true,
+   "enable_digest_emails": true,
+   "enable_drafts_synchronization": true,
+   "enable_followed_topic_audible_notifications": true,
+   "enable_followed_topic_desktop_notifications": true,
+   "enable_followed_topic_email_notifications": true,
+   "enable_followed_topic_push_notifications": true,
+   "enable_followed_topic_wildcard_mentions_notify": true,
+   "enable_login_emails": true,
+   "enable_marketing_emails": true,
+   "enable_offline_email_notifications": false,
+   "enable_offline_push_notifications": true,
+   "enable_online_push_notifications": true,
+   "enable_sounds": true,
+   "enable_stream_audible_notifications": false,
+   "enable_stream_desktop_notifications": false,
+   "enable_stream_email_notifications": false,
+   "enable_stream_push_notifications": false,
+   "enter_sends": false,
+   "fluid_layout_width": false,
+   "hide_ai_features": false,
+   "high_contrast_mode": false,
+   "left_side_userlist": false,
+   "message_content_in_email_notifications": true,
+   "notification_sound": "zulip",
+   "pm_content_in_desktop_notifications": true,
+   "presence_enabled": true,
+   "realm_name_in_email_notifications_policy": 1,
+   "receives_typing_notifications": true,
+   "resolved_topic_notice_auto_read_policy": "except_followed",
+   "send_private_typing_notifications": true,
+   "send_read_receipts": true,
+   "send_stream_typing_notifications": true,
+   "starred_message_counts": true,
+   "timezone": "",
+   "translate_emoticons": false,
+   "twenty_four_hour_time": true,
+   "user_list_style": 3,
+   "web_animate_image_previews": "on_hover",
+   "web_channel_default_view": 1,
+   "web_escape_navigates_to_home_view": true,
+   "web_font_size_px": 16,
+   "web_home_view": "inbox",
+   "web_inbox_show_channel_folders": true,
+   "web_left_sidebar_show_channel_folders": true,
+   "web_left_sidebar_unreads_count_summary": true,
+   "web_line_height_percent": 140,
+   "web_mark_read_on_scroll_policy": 1,
+   "web_navigate_to_sent_message": true,
+   "web_stream_unreads_count_display_policy": 2,
+   "web_suggest_update_timezone": true,
+   "wildcard_mentions_notify": true
+  },
+  "starred": [
+   33,
+   37,
+   39
+  ],
+  "statuses": {
+   "16": {
+    "emoji_code": "1",
+    "emoji_name": "team_cat",
+    "reaction_type": "realm_emoji",
+    "status_text": "On holiday"
+   }
+  },
+  "topics": [
+   [
+    7,
+    "Lunch",
+    1
+   ],
+   [
+    7,
+    "✔ Mentions",
+    3
+   ],
+   [
+    8,
+    "Plan",
+    3
+   ]
+  ],
+  "unread": {
+   "channels": [
+    [
+     7,
+     "Lunch",
+     [
+      41
+     ]
+    ],
+    [
+     7,
+     "Money",
+     [
+      52
+     ]
+    ],
+    [
+     7,
+     "Release 1",
+     [
+      38,
+      39
+     ]
+    ],
+    [
+     7,
+     "Release 2b",
+     [
+      40
+     ]
+    ],
+    [
+     7,
+     "✔ Mentions",
+     [
+      53,
+      54,
+      59
+     ]
+    ],
+    [
+     8,
+     "Plan",
+     [
+      42,
+      44,
+      55,
+      57
+     ]
+    ]
+   ],
+   "direct": [
+    33,
+    46,
+    48,
+    49,
+    50
+   ],
+   "mentions": [
+    53,
+    54
+   ]
+  },
+  "words": []
+ },
+ "Noam": {
+  "channels": {
+   "never_subscribed": [
+    {
+     "can_add_subscribers_group": "role:nobody",
+     "can_administer_channel_group": "writers",
+     "can_create_topic_group": "role:everyone",
+     "can_delete_any_message_group": "role:nobody",
+     "can_delete_own_message_group": "role:nobody",
+     "can_move_messages_out_of_channel_group": "role:nobody",
+     "can_move_messages_within_channel_group": "role:nobody",
+     "can_remove_subscribers_group": "role:administrators",
+     "can_resolve_topics_group": "role:nobody",
+     "can_send_message_group": "role:everyone",
+     "can_subscribe_group": "role:nobody",
+     "creator_id": 14,
+     "description": "About board",
+     "folder_id": null,
+     "history_public_to_subscribers": true,
+     "invite_only": true,
+     "is_archived": false,
+     "name": "board",
+     "stream_id": 9,
+     "subscribers": [
+      14,
+      15,
+      16
+     ],
+     "topics_policy": "inherit"
+    }
+   ],
+   "subscriptions": [
+    {
+     "can_add_subscribers_group": "role:nobody",
+     "can_administer_channel_group": "role:nobody",
+     "can_create_topic_group": "role:everyone",
+     "can_delete_any_message_group": "role:nobody",
+     "can_delete_own_message_group": "role:nobody",
+     "can_move_messages_out_of_channel_group": "role:nobody",
+     "can_move_messages_within_channel_group": "role:nobody",
+     "can_remove_subscribers_group": "role:administrators",
+     "can_resolve_topics_group": "role:nobody",
+     "can_send_message_group": "role:everyone",
+     "can_subscribe_group": "role:nobody",
+     "color": "#76ce90",
+     "creator_id": null,
+     "description": "For everyone",
+     "desktop_notifications": null,
+     "folder_id": null,
+     "history_public_to_subscribers": true,
+     "invite_only": false,
+     "is_archived": false,
+     "is_muted": false,
+     "name": "general",
+     "pin_to_top": false,
+     "stream_id": 6,
+     "subscribers": [
+      14,
+      15,
+      16,
+      17,
+      18
+     ],
+     "topics_policy": "inherit",
+     "wildcard_mentions_notify": null
+    },
+    {
+     "can_add_subscribers_group": "role:nobody",
+     "can_administer_channel_group": {
+      "groups": [],
+      "people": [
+       14
+      ]
+     },
+     "can_create_topic_group": "role:everyone",
+     "can_delete_any_message_group": "role:nobody",
+     "can_delete_own_message_group": "role:nobody",
+     "can_move_messages_out_of_channel_group": "role:nobody",
+     "can_move_messages_within_channel_group": "role:nobody",
+     "can_remove_subscribers_group": "role:administrators",
+     "can_resolve_topics_group": "role:nobody",
+     "can_send_message_group": {
+      "groups": [
+       "everyone who writes"
+      ],
+      "people": [
+       14
+      ]
+     },
+     "can_subscribe_group": "role:nobody",
+     "color": "#c2726a",
+     "creator_id": 14,
+     "description": "About engineering",
+     "desktop_notifications": null,
+     "folder_id": 1,
+     "history_public_to_subscribers": true,
+     "invite_only": false,
+     "is_archived": false,
+     "is_muted": true,
+     "name": "engineering",
+     "pin_to_top": true,
+     "stream_id": 7,
+     "subscribers": [
+      14,
+      15,
+      16,
+      17
+     ],
+     "topics_policy": "inherit",
+     "wildcard_mentions_notify": null
+    },
+    {
+     "can_add_subscribers_group": "role:nobody",
+     "can_administer_channel_group": {
+      "groups": [],
+      "people": [
+       14
+      ]
+     },
+     "can_create_topic_group": "role:everyone",
+     "can_delete_any_message_group": "role:nobody",
+     "can_delete_own_message_group": "role:nobody",
+     "can_move_messages_out_of_channel_group": "role:nobody",
+     "can_move_messages_within_channel_group": "role:nobody",
+     "can_remove_subscribers_group": "role:administrators",
+     "can_resolve_topics_group": "role:nobody",
+     "can_send_message_group": "role:everyone",
+     "can_subscribe_group": "role:nobody",
+     "color": "#a6c7e5",
+     "creator_id": 14,
+     "description": "About old stuff",
+     "desktop_notifications": null,
+     "folder_id": null,
+     "history_public_to_subscribers": true,
+     "invite_only": false,
+     "is_archived": true,
+     "is_muted": false,
+     "name": "old stuff",
+     "pin_to_top": false,
+     "stream_id": 10,
+     "subscribers": [
+      14,
+      17,
+      18
+     ],
+     "topics_policy": "inherit",
+     "wildcard_mentions_notify": null
+    }
+   ],
+   "unsubscribed": []
+  },
+  "emoji": [
+   [
+    "1",
+    "team_cat",
+    14,
+    false
+   ]
+  ],
+  "fields": [
+   [
+    1,
+    "Team",
+    1,
+    "Which one",
+    "",
+    1
+   ],
+   [
+    2,
+    "Pet",
+    3,
+    "",
+    "{\"0\":{\"text\":\"Cat\",\"order\":\"1\"},\"1\":{\"text\":\"Dog\",\"order\":\"2\"}}",
+    2
+   ],
+   [
+    3,
+    "Mentor",
+    6,
+    "",
+    "",
+    3
+   ]
+  ],
+  "groups": [
+   {
+    "can_add_members_group": {
+     "groups": [],
+     "people": [
+      14
+     ]
+    },
+    "can_join_group": "role:nobody",
+    "can_leave_group": "role:everyone",
+    "can_manage_group": {
+     "groups": [],
+     "people": [
+      14
+     ]
+    },
+    "can_mention_group": "role:everyone",
+    "can_remove_members_group": "role:nobody",
+    "description": "",
+    "inside": [
+     "writers"
+    ],
+    "name": "everyone who writes",
+    "people": [
+     14
+    ]
+   },
+   {
+    "can_add_members_group": {
+     "groups": [],
+     "people": [
+      14
+     ]
+    },
+    "can_join_group": "role:nobody",
+    "can_leave_group": "role:everyone",
+    "can_manage_group": {
+     "groups": [],
+     "people": [
+      14
+     ]
+    },
+    "can_mention_group": "role:everyone",
+    "can_remove_members_group": "role:nobody",
+    "description": "They write",
+    "inside": [],
+    "name": "writers",
+    "people": [
+     16,
+     17
+    ]
+   }
+  ],
+  "history": {
+   "37": [
+    {
+     "content": "Welcome @**Mei** and @**all**! See #**engineering>Release 1**",
+     "rendered_content": "<p>Welcome @<strong>Mei</strong> and <span class=\"user-mention channel-wildcard-mention\" data-user-id=\"*\">@all</span>! See <a class=\"stream-topic\" data-stream-id=\"7\" href=\"/#narrow/channel/7-engineering/topic/Release.201\">#engineering &gt; Release 1</a></p>",
+     "timestamp": 1798746019,
+     "topic": "Release 1",
+     "user_id": 14
+    },
+    {
+     "content": "Welcome @**Mei**, everyone! See #**engineering>Release 1**",
+     "content_html_diff": "<div><p>Welcome @<strong>Mei</strong> <span class=\"highlight_text_inserted\">, everyone!</span> <span class=\"highlight_text_deleted\">and <span class=\"user-mention channel-wildcard-mention\" data-user-id=\"*\">@all</span>!</span> See <a class=\"stream-topic\" data-stream-id=\"7\" href=\"/#narrow/channel/7-engineering/topic/Release.201/with/39\">#engineering &gt; Release 1 <span class=\"highlight_text_inserted\"> Link: /#narrow/channel/7-engineering/topic/Release.201/with/39</span> </a> <span class=\"highlight_text_deleted\"> Link: /#narrow/channel/7-engineering/topic/Release.201</span> </p></div>",
+     "prev_content": "Welcome @**Mei** and @**all**! See #**engineering>Release 1**",
+     "prev_rendered_content": "<p>Welcome @<strong>Mei</strong> and <span class=\"user-mention channel-wildcard-mention\" data-user-id=\"*\">@all</span>! See <a class=\"stream-topic\" data-stream-id=\"7\" href=\"/#narrow/channel/7-engineering/topic/Release.201\">#engineering &gt; Release 1</a></p>",
+     "rendered_content": "<p>Welcome @<strong>Mei</strong>, everyone! See <a class=\"stream-topic\" data-stream-id=\"7\" href=\"/#narrow/channel/7-engineering/topic/Release.201/with/39\">#engineering &gt; Release 1</a></p>",
+     "timestamp": 1798746022,
+     "topic": "Release 1",
+     "user_id": 14
+    }
+   ],
+   "40": [
+    {
+     "content": "First\n\n* one\n* two",
+     "rendered_content": "<p>First</p>\n<ul>\n<li>one</li>\n<li>two</li>\n</ul>",
+     "timestamp": 1798746019,
+     "topic": "Release 2",
+     "user_id": 15
+    },
+    {
+     "content": "First\n\n* one\n* two",
+     "prev_topic": "Release 2",
+     "rendered_content": "<p>First</p>\n<ul>\n<li>one</li>\n<li>two</li>\n</ul>",
+     "timestamp": 1798746022,
+     "topic": "Release 2b",
+     "user_id": 14
+    }
+   ]
+  },
+  "id": 17,
+  "limits": {
+   "realm_allow_message_editing": true,
+   "realm_message_content_allowed_in_email_notifications": true,
+   "realm_message_content_delete_limit_seconds": 600,
+   "realm_message_content_edit_limit_seconds": 3600,
+   "realm_message_edit_history_visibility_policy": "all",
+   "realm_move_messages_between_streams_limit_seconds": 604800,
+   "realm_move_messages_within_stream_limit_seconds": 604800
+  },
+  "linkifiers": [
+   [
+    "#(?P<id>[0-9]+)",
+    "https://example.com/{id}"
+   ]
+  ],
+  "messages": [
+   {
+    "client": "Internal",
+    "content": "Made-up welcome",
+    "edited": null,
+    "flags": [
+     "starred"
+    ],
+    "html": "<p>Made-up welcome</p>",
+    "id": 34,
+    "reactions": [],
+    "sender_id": 7,
+    "stream": null,
+    "subject": "",
+    "submessages": [],
+    "timestamp": 1798746013,
+    "to": [
+     7,
+     17
+    ],
+    "type": "private"
+   },
+   {
+    "client": "Python-urllib",
+    "content": "Welcome @**Mei**, everyone! See #**engineering>Release 1**",
+    "edited": 1798746022,
+    "flags": [],
+    "html": "<p>Welcome @<strong>Mei</strong>, everyone! See <a class=\"stream-topic\" data-stream-id=\"7\" href=\"/#narrow/channel/7-engineering/topic/Release.201/with/39\">#engineering &gt; Release 1</a></p>",
+    "id": 37,
+    "reactions": [],
+    "sender_id": 14,
+    "stream": 7,
+    "subject": "Release 1",
+    "submessages": [],
+    "timestamp": 1798746019,
+    "to": null,
+    "type": "stream"
+   },
+   {
+    "client": "Python-urllib",
+    "content": "Here is the plan: [Plan](/user_uploads/3/97/mT6HXeEZTyhOCQpwyYlb3eM3/Plan-ü.png) :team_cat: :tada:",
+    "edited": null,
+    "flags": [],
+    "html": "<p>Here is the plan: <a href=\"/user_uploads/3/97/mT6HXeEZTyhOCQpwyYlb3eM3/Plan-ü.png\">Plan</a> <img alt=\":team_cat:\" class=\"emoji\" src=\"/user_avatars/3/emoji/images/2b8eeb40.png\" title=\"team cat\"> <span aria-label=\"tada\" class=\"emoji emoji-1f389\" role=\"img\" title=\"tada\">:tada:</span></p>\n<div class=\"message_inline_image\"><a href=\"/user_uploads/3/97/mT6HXeEZTyhOCQpwyYlb3eM3/Plan-ü.png\" title=\"Plan\"><img data-original-content-type=\"image/png\" data-original-dimensions=\"32x32\" src=\"/user_uploads/thumbnail/3/97/mT6HXeEZTyhOCQpwyYlb3eM3/Plan-ü.png/840x560.webp\"></a></div>",
+    "id": 38,
+    "reactions": [
+     [
+      17,
+      "team_cat",
+      "1",
+      "realm_emoji"
+     ],
+     [
+      14,
+      "thumbs_up",
+      "1f44d",
+      "unicode_emoji"
+     ]
+    ],
+    "sender_id": 16,
+    "stream": 7,
+    "subject": "Release 1",
+    "submessages": [],
+    "timestamp": 1798746019,
+    "to": null,
+    "type": "stream"
+   },
+   {
+    "client": "Python-urllib",
+    "content": "```python\nprint('hi')\n```\n[notes](/user_uploads/3/d3/MeXExwYRmhN7y_kwG4RnMrbA/notes.txt) $$x^2$$",
+    "edited": null,
+    "flags": [],
+    "html": "<div class=\"codehilite\" data-code-language=\"Python\"><pre><span></span><code><span class=\"nb\">print</span><span class=\"p\">(</span><span class=\"s1\">'hi'</span><span class=\"p\">)</span>\n</code></pre></div>\n<p><a href=\"/user_uploads/3/d3/MeXExwYRmhN7y_kwG4RnMrbA/notes.txt\">notes</a> <span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msup><mi>x</mi><mn>2</mn></msup></mrow><annotation encoding=\"application/x-tex\">x^2</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.8141em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\">x</span><span class=\"msupsub\"><span class=\"vlist-t\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.8141em;\"><span style=\"top:-3.063em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mtight\">2</span></span></span></span></span></span></span></span></span></span></span></p>",
+    "id": 39,
+    "reactions": [],
+    "sender_id": 17,
+    "stream": 7,
+    "subject": "release 1",
+    "submessages": [],
+    "timestamp": 1798746019,
+    "to": null,
+    "type": "stream"
+   },
+   {
+    "client": "Python-urllib",
+    "content": "First\n\n* one\n* two",
+    "edited": null,
+    "flags": [],
+    "html": "<p>First</p>\n<ul>\n<li>one</li>\n<li>two</li>\n</ul>",
+    "id": 40,
+    "reactions": [],
+    "sender_id": 15,
+    "stream": 7,
+    "subject": "Release 2b",
+    "submessages": [],
+    "timestamp": 1798746019,
+    "to": null,
+    "type": "stream"
+   },
+   {
+    "client": "Python-urllib",
+    "content": "/poll Lunch?\nNoodles\nSoup",
+    "edited": null,
+    "flags": [],
+    "html": "<p>/poll Lunch?<br>\nNoodles<br>\nSoup</p>",
+    "id": 41,
+    "reactions": [],
+    "sender_id": 16,
+    "stream": 7,
+    "subject": "Lunch",
+    "submessages": [
+     [
+      16,
+      {
+       "extra_data": {
+        "options": [
+         "Noodles",
+         "Soup"
+        ],
+        "question": "Lunch?"
+       },
+       "widget_type": "poll"
+      }
+     ],
+     [
+      17,
+      {
+       "key": "canned,0",
+       "type": "vote",
+       "vote": 1
+      }
+     ]
+    ],
+    "timestamp": 1798746019,
+    "to": null,
+    "type": "stream"
+   },
+   {
+    "client": "Python-urllib",
+    "content": "Hello from a guest",
+    "edited": null,
+    "flags": [],
+    "html": "<p>Hello from a guest</p>",
+    "id": 47,
+    "reactions": [],
+    "sender_id": 18,
+    "stream": 10,
+    "subject": "",
+    "submessages": [],
+    "timestamp": 1798746021,
+    "to": null,
+    "type": "stream"
+   },
+   {
+    "client": "Python-urllib",
+    "content": "For the three of us",
+    "edited": null,
+    "flags": [],
+    "html": "<p>For the three of us</p>",
+    "id": 50,
+    "reactions": [],
+    "sender_id": 14,
+    "stream": null,
+    "subject": "",
+    "submessages": [],
+    "timestamp": 1798746021,
+    "to": [
+     14,
+     16,
+     17
+    ],
+    "type": "private"
+   },
+   {
+    "client": "Python-urllib",
+    "content": "A note to myself",
+    "edited": null,
+    "flags": [],
+    "html": "<p>A note to myself</p>",
+    "id": 51,
+    "reactions": [],
+    "sender_id": 17,
+    "stream": null,
+    "subject": "",
+    "submessages": [],
+    "timestamp": 1798746021,
+    "to": [
+     17
+    ],
+    "type": "private"
+   },
+   {
+    "client": "Internal",
+    "content": "This topic was moved here from #**board>Money** by @_**Ada Bello|14**.",
+    "edited": null,
+    "flags": [],
+    "html": "<p>This topic was moved here from <a class=\"stream-topic\" data-stream-id=\"9\" href=\"/#narrow/channel/9-board/topic/Money\">#board &gt; Money</a> by <span class=\"user-mention silent\" data-user-id=\"14\">Ada Bello</span>.</p>",
+    "id": 52,
+    "reactions": [],
+    "sender_id": 6,
+    "stream": 7,
+    "subject": "Money",
+    "submessages": [],
+    "timestamp": 1798746022,
+    "to": null,
+    "type": "stream"
+   },
+   {
+    "client": "Python-urllib",
+    "content": "@**Mei Tanaka** and @**Noam Levy** and @*writers*, please look at **this** ~~now~~",
+    "edited": null,
+    "flags": [
+     "read",
+     "mentioned"
+    ],
+    "html": "<p><span class=\"user-mention\" data-user-id=\"16\">@Mei Tanaka</span> and <span class=\"user-mention\" data-user-id=\"17\">@Noam Levy</span> and <span class=\"user-group-mention\" data-user-group-id=\"31\">@writers</span>, please look at <strong>this</strong> <del>now</del></p>",
+    "id": 53,
+    "reactions": [],
+    "sender_id": 14,
+    "stream": 7,
+    "subject": "✔ Mentions",
+    "submessages": [],
+    "timestamp": 1798746283,
+    "to": null,
+    "type": "stream"
+   },
+   {
+    "client": "Python-urllib",
+    "content": "@**all** lunch?",
+    "edited": null,
+    "flags": [
+     "collapsed",
+     "stream_wildcard_mentioned",
+     "wildcard_mentioned"
+    ],
+    "html": "<p><span class=\"user-mention channel-wildcard-mention\" data-user-id=\"*\">@all</span> lunch?</p>",
+    "id": 54,
+    "reactions": [],
+    "sender_id": 14,
+    "stream": 7,
+    "subject": "✔ Mentions",
+    "submessages": [],
+    "timestamp": 1798746283,
+    "to": null,
+    "type": "stream"
+   },
+   {
+    "client": "Internal",
+    "content": "@_**Ada Bello|14** has made the following changes to your account.\n- **Old full name:** Noam Levy\n- **New full name:** Noam Levy-Bar",
+    "edited": null,
+    "flags": [],
+    "html": "<p><span class=\"user-mention silent\" data-user-id=\"14\">Ada Bello</span> has made the following changes to your account.</p>\n<ul>\n<li><strong>Old full name:</strong> Noam Levy</li>\n<li><strong>New full name:</strong> Noam Levy-Bar</li>\n</ul>",
+    "id": 58,
+    "reactions": [],
+    "sender_id": 6,
+    "stream": null,
+    "subject": "",
+    "submessages": [],
+    "timestamp": 1798746284,
+    "to": [
+     6,
+     17
+    ],
+    "type": "private"
+   },
+   {
+    "client": "Internal",
+    "content": "@_**Ada Bello|14** has marked this topic as resolved.",
+    "edited": null,
+    "flags": [],
+    "html": "<p><span class=\"user-mention silent\" data-user-id=\"14\">Ada Bello</span> has marked this topic as resolved.</p>",
+    "id": 59,
+    "reactions": [],
+    "sender_id": 6,
+    "stream": 7,
+    "subject": "✔ Mentions",
+    "submessages": [],
+    "timestamp": 1798746284,
+    "to": null,
+    "type": "stream"
+   }
+  ],
+  "muted": [],
+  "people": [
+   [
+    14,
+    "Ada Bello",
+    100,
+    false,
+    {}
+   ],
+   [
+    15,
+    "Ines Prado",
+    200,
+    false,
+    {}
+   ],
+   [
+    16,
+    "Mei Tanaka",
+    400,
+    false,
+    {
+     "1": "Design *and* more",
+     "2": "1",
+     "3": "[14]"
+    }
+   ],
+   [
+    17,
+    "Noam Levy-Bar",
+    400,
+    false,
+    {}
+   ],
+   [
+    18,
+    "Gus Okafor",
+    600,
+    false,
+    {}
+   ],
+   [
+    20,
+    "Build Bot",
+    400,
+    true,
+    {}
+   ],
+   [
+    21,
+    "Hook Bot",
+    400,
+    true,
+    {}
+   ]
+  ],
+  "permissions": {
+   "realm_can_access_all_users_group": "role:everyone",
+   "realm_can_add_custom_emoji_group": "role:members",
+   "realm_can_add_subscribers_group": "role:members",
+   "realm_can_create_bots_group": "role:members",
+   "realm_can_create_groups": "role:members",
+   "realm_can_create_private_channel_group": "role:members",
+   "realm_can_create_public_channel_group": "role:members",
+   "realm_can_create_web_public_channel_group": "role:owners",
+   "realm_can_create_write_only_bots_group": "role:members",
+   "realm_can_delete_any_message_group": "role:administrators",
+   "realm_can_delete_own_message_group": "role:everyone",
+   "realm_can_invite_users_group": "role:members",
+   "realm_can_manage_all_groups": "role:owners",
+   "realm_can_manage_billing_group": "role:administrators",
+   "realm_can_mention_many_users_group": "role:administrators",
+   "realm_can_move_messages_between_channels_group": "role:members",
+   "realm_can_move_messages_between_topics_group": "role:everyone",
+   "realm_can_resolve_topics_group": "role:everyone",
+   "realm_can_set_delete_message_policy_group": "role:moderators",
+   "realm_can_set_topics_policy_group": "role:members",
+   "realm_can_summarize_topics_group": "role:everyone",
+   "realm_create_multiuse_invite_group": "role:administrators",
+   "realm_direct_message_initiator_group": "role:everyone",
+   "realm_direct_message_permission_group": "role:everyone"
+  },
+  "public": [
+   37,
+   38,
+   39,
+   40,
+   41,
+   45,
+   47,
+   52,
+   53,
+   54,
+   59
+  ],
+  "settings": {
+   "automatically_follow_topics_policy": 3,
+   "automatically_follow_topics_where_mentioned": true,
+   "automatically_unmute_topics_in_muted_streams_policy": 2,
+   "color_scheme": 1,
+   "default_language": "en",
+   "demote_inactive_streams": 1,
+   "desktop_icon_count_display": 1,
+   "display_emoji_reaction_users": true,
+   "email_address_visibility": 3,
+   "email_notifications_batching_period_seconds": 120,
+   "emojiset": "google",
+   "enable_desktop_notifications": true,
+   "enable_digest_emails": true,
+   "enable_drafts_synchronization": true,
+   "enable_followed_topic_audible_notifications": true,
+   "enable_followed_topic_desktop_notifications": true,
+   "enable_followed_topic_email_notifications": true,
+   "enable_followed_topic_push_notifications": true,
+   "enable_followed_topic_wildcard_mentions_notify": true,
+   "enable_login_emails": true,
+   "enable_marketing_emails": true,
+   "enable_offline_email_notifications": true,
+   "enable_offline_push_notifications": true,
+   "enable_online_push_notifications": true,
+   "enable_sounds": true,
+   "enable_stream_audible_notifications": false,
+   "enable_stream_desktop_notifications": false,
+   "enable_stream_email_notifications": false,
+   "enable_stream_push_notifications": false,
+   "enter_sends": false,
+   "fluid_layout_width": false,
+   "hide_ai_features": false,
+   "high_contrast_mode": false,
+   "left_side_userlist": false,
+   "message_content_in_email_notifications": true,
+   "notification_sound": "zulip",
+   "pm_content_in_desktop_notifications": true,
+   "presence_enabled": true,
+   "realm_name_in_email_notifications_policy": 1,
+   "receives_typing_notifications": true,
+   "resolved_topic_notice_auto_read_policy": "except_followed",
+   "send_private_typing_notifications": true,
+   "send_read_receipts": true,
+   "send_stream_typing_notifications": true,
+   "starred_message_counts": true,
+   "timezone": "",
+   "translate_emoticons": false,
+   "twenty_four_hour_time": false,
+   "user_list_style": 3,
+   "web_animate_image_previews": "on_hover",
+   "web_channel_default_view": 1,
+   "web_escape_navigates_to_home_view": true,
+   "web_font_size_px": 16,
+   "web_home_view": "inbox",
+   "web_inbox_show_channel_folders": true,
+   "web_left_sidebar_show_channel_folders": true,
+   "web_left_sidebar_unreads_count_summary": true,
+   "web_line_height_percent": 140,
+   "web_mark_read_on_scroll_policy": 1,
+   "web_navigate_to_sent_message": true,
+   "web_stream_unreads_count_display_policy": 2,
+   "web_suggest_update_timezone": true,
+   "wildcard_mentions_notify": true
+  },
+  "starred": [
+   34
+  ],
+  "statuses": {
+   "16": {
+    "emoji_code": "1",
+    "emoji_name": "team_cat",
+    "reaction_type": "realm_emoji",
+    "status_text": "On holiday"
+   }
+  },
+  "topics": [
+   [
+    7,
+    "Release 1",
+    3
+   ],
+   [
+    7,
+    "✔ Mentions",
+    3
+   ]
+  ],
+  "unread": {
+   "channels": [
+    [
+     7,
+     "Lunch",
+     [
+      41
+     ]
+    ],
+    [
+     7,
+     "Money",
+     [
+      52
+     ]
+    ],
+    [
+     7,
+     "Release 1",
+     [
+      37,
+      38,
+      39
+     ]
+    ],
+    [
+     7,
+     "Release 2b",
+     [
+      40
+     ]
+    ],
+    [
+     7,
+     "✔ Mentions",
+     [
+      54,
+      59
+     ]
+    ],
+    [
+     10,
+     "",
+     [
+      47
+     ]
+    ]
+   ],
+   "direct": [
+    34,
+    50,
+    51,
+    58
+   ],
+   "mentions": [
+    54
+   ]
+  },
+  "words": [
+   "Deploy",
+   "budget"
+  ]
+ }
+}

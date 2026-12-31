@@ -63,3 +63,6 @@ func passwordMatches(password, hash string) bool {
 	h := parsePassword(hash)
 	return h != nil && h.matches(password)
 }
+
+// HashPassword is for a password that doesn't come from a request.
+func HashPassword(password string) string { return hashPassword(password) }

@@ -1,0 +1,36 @@
+{
+ "zerver_attachment": [
+  {
+   "content_type": "image/png",
+   "create_time": 1798746018.531405,
+   "file_name": "Plan ü.png",
+   "id": 1,
+   "is_realm_public": true,
+   "is_web_public": false,
+   "messages": [
+    38
+   ],
+   "owner": 16,
+   "path_id": "3/97/mT6HXeEZTyhOCQpwyYlb3eM3/Plan-ü.png",
+   "realm": 3,
+   "scheduled_messages": [],
+   "size": 106
+  },
+  {
+   "content_type": "text/plain; charset=\"ascii\"",
+   "create_time": 1798746018.795869,
+   "file_name": "notes.txt",
+   "id": 2,
+   "is_realm_public": true,
+   "is_web_public": false,
+   "messages": [
+    39
+   ],
+   "owner": 17,
+   "path_id": "3/d3/MeXExwYRmhN7y_kwG4RnMrbA/notes.txt",
+   "realm": 3,
+   "scheduled_messages": [],
+   "size": 14
+  }
+ ]
+}

@@ -33,6 +33,8 @@ Not released yet. What is new since the preview:
 - Bots for programs, with their own keys: in Your account > Bots, and for administrators in
   Administration > Bots. Administration > Permissions says who can create them. A mark beside
   the name says that a message is from a bot.
+- [Move from Zulip 13](docs/import-from-zulip.md) with everything that people wrote, into an empty
+  server: `whisperwell import-zulip`.
 - An invitation link for several people also works with a sign-in service, without passwords
   or email.
 - Formulas: write LaTeX between `$$` and `$$`, or below a line with ```` ```math ````.
