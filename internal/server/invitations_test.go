@@ -580,7 +580,7 @@ func TestLinkForSeveralThroughProvider(t *testing.T) {
 		return number(c.want(200, "GET", "/whisperwell/1/me", "").at("userId"))
 	}
 	for _, who := range []string{"kim", "rosa"} {
-		id := joined(who, who+"@example.com")
+		id := joined(who, strings.ToUpper(who[:1])+who[1:]+"@Example.com") // providers keep capitals
 		equal(t, "role", s.one("SELECT role::text FROM users WHERE user_id = $1", id), "600")
 		equal(t, "groups", s.groupsOf(id), "Crew")
 		equal(t, "address", s.one("SELECT email::text FROM users WHERE user_id = $1", id), who+"@example.com")

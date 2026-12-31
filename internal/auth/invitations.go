@@ -474,6 +474,7 @@ func invitedAccount(ctx context.Context, tx pgx.Tx, person *identity, hash []byt
 		if err == nil {
 			if i.email == "" { // a link for several people
 				i.email = person.email
+				return accept(ctx, tx, i, accountName(person, i.name), "")
 			}
 			var same bool
 			if err := tx.QueryRow(ctx, "SELECT email_matches($1::text, $2)", i.email, person.email).Scan(&same); err != nil {
