@@ -285,7 +285,7 @@ func changeMessageSettings(accounts *auth.Service, c *zulipapi.Call) error {
 		return &zulipapi.Error{Code: "UNAUTHORIZED_PRINCIPAL", Message: "Must be an organization administrator"}
 	}
 	return accounts.Administer(ctx, c.User, func(tx pgx.Tx, u auth.User) error {
-		for setting, change := range map[people.Setting]*people.Change{people.MoveTopics: in.MoveTopics, people.MoveChannels: in.MoveChannels, people.Resolve: in.Resolve, people.CanDeleteAnyMessage: in.Any, people.CanDeleteOwnMessage: in.Own} {
+		for setting, change := range map[people.Setting]*people.Change{people.MoveTopics: in.MoveTopics, people.MoveChannels: in.MoveChannels, people.Resolve: in.Resolve, people.DeleteAnyMessage: in.Any, people.CanDeleteOwnMessage: in.Own} {
 			if err := change.Check(setting); err != nil {
 				return err
 			}

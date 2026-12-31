@@ -37,6 +37,8 @@ Not released yet. What is new since the preview:
   or email.
 - Formulas: write LaTeX between `$$` and `$$`, or below a line with ```` ```math ````.
 - Words to watch for: be notified when someone writes one of them.
+- Guests no longer get the organization's permissions to delete any message and to move messages to
+  other channels when they are in a group that has them. A channel can still give them these.
 
 ## 0.1.0-rc.1
 

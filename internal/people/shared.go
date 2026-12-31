@@ -40,9 +40,11 @@ func (s setting) Name() string { return s.name }
 var (
 	CanCreateTopic      = setting{name: "can_create_topic_group", everyone: true, usual: everyoneGroup}
 	MoveTopics          = setting{name: "can_move_messages_between_topics_group", everyone: true, usual: nobodyGroup}
-	MoveChannels        = setting{name: "can_move_messages_between_channels_group", everyone: true, usual: nobodyGroup}
+	MoveChannels        = setting{name: "can_move_messages_between_channels_group", usual: nobodyGroup}
 	Resolve             = setting{name: "can_resolve_topics_group", everyone: true, usual: nobodyGroup}
 	CanDeleteAnyMessage = setting{name: "can_delete_any_message_group", everyone: true, usual: nobodyGroup}
+	// Of the organization. A guest never has it.
+	DeleteAnyMessage    = setting{name: "can_delete_any_message_group", usual: nobodyGroup}
 	CanDeleteOwnMessage = setting{name: "can_delete_own_message_group", everyone: true, usual: nobodyGroup}
 )
 
