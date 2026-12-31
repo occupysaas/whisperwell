@@ -51,6 +51,7 @@ This needs GNU tar and Docker, and changes nothing on GitHub:
 ./scripts/build-release.sh 0.2.0-test /tmp/whisperwell-release
 ./scripts/smoke-compose.sh   # installs it
 ./scripts/smoke-restore.sh   # copies a server and restores it
+./scripts/smoke-upgrade.sh 0.1.0-rc.1   # starts that release, fills it and upgrades it
 ```
 
 Pull requests that change how a release is made run the workflow `package`, which is this part of a release.
