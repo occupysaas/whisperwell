@@ -103,10 +103,40 @@ it('keeps drafts of a session that ended, and forgets them on signing out', asyn
   expect(readDrafts(1)).toEqual({})
 })
 
-it('takes what another tab wrote, but not over new text', () => {
+it('takes what another tab wrote, if it is newer', () => {
   const writing = useWritingStore()
   writing.write('d2', { text: 'mine' })
-  localStorage.setItem('whisperwell.drafts.1', JSON.stringify({ d2: { text: 'theirs', at: Date.now() }, d3: { text: 'other', at: Date.now() } }))
+  writing.write('d4', { text: 'mine' })
+  const at = Date.now()
+  localStorage.setItem('whisperwell.drafts.1', JSON.stringify({ d2: { text: 'theirs', at: at - 1 }, d3: { text: 'other', at }, d4: { text: 'theirs', at: at + 1 } }))
   dispatchEvent(new StorageEvent('storage', { key: 'whisperwell.drafts.1' }))
-  expect([writing.drafts.d2!.text, writing.drafts.d3!.text]).toEqual(['mine', 'other'])
+  expect(['d2', 'd3', 'd4'].map((place) => writing.drafts[place]!.text)).toEqual(['mine', 'other', 'theirs'])
+})
+
+it('keeps the text of a message when the session ends before its answer', async () => {
+  const writing = useWritingStore()
+  writing.send(topic, place, 'Meet at 5')
+  await vi.waitFor(() => expect(sent).toHaveLength(1))
+  sent[0]!.fail()
+  await vi.waitFor(() => expect(writing.sending[0]!.state).toBe('checking'))
+  useSessionStore().status = 'signedOut'
+  useSessionStore().user = undefined
+  await vi.advanceTimersByTimeAsync(60_000)
+  expect(readDrafts(1)[place]?.text).toBe('Meet at 5')
+})
+
+it('doesn’t take a second message with the same text for the first', async () => {
+  const writing = useWritingStore()
+  writing.send(topic, place, 'OK')
+  await vi.waitFor(() => expect(sent).toHaveLength(1))
+  sent[0]!.fail()
+  await vi.waitFor(() => expect(writing.sending[0]!.state).toBe('checking'))
+  writing.send(topic, place, 'OK')
+  await vi.waitFor(() => expect(sent).toHaveLength(2))
+  stored = [message(12, 'OK')]
+  await vi.advanceTimersByTimeAsync(3000)
+  expect(writing.sending).toHaveLength(2)
+  sent[1]!.answer({ result: 'success', id: 12 })
+  await vi.advanceTimersByTimeAsync(60_000)
+  expect(writing.sending.map((s) => s.state)).toEqual(['unsure'])
 })

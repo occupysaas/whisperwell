@@ -7,6 +7,7 @@ import { useLiveStore } from '../live/live'
 import { others, type View } from '../messages/addresses'
 import MessageContent from '../messages/MessageContent.vue'
 import { byName } from '../navigation/inbox'
+import { useNames } from '../navigation/names'
 import { allows, groupName, useful, type Value } from '../people/groups'
 import { roles } from '../people/roles'
 import AppButton from '../ui/AppButton.vue'
@@ -29,6 +30,7 @@ const { t } = useI18n()
 const live = useLiveStore()
 const writing = useWritingStore()
 const emoji = useEmoji()
+const { topicName, topicMeant } = useNames()
 const area = useTemplateRef('area')
 
 const place = computed(() => placeOf(props.view, live.me))
@@ -66,8 +68,8 @@ async function join() {
 const policy = computed(() => channel.value?.topics)
 const asksTopic = computed(() => props.view.kind === 'channel' && props.view.topic === undefined && policy.value !== 'empty_topic_only')
 const topic = computed({ get: () => draft.value?.topic ?? '', set: (topic) => writing.write(place.value, { topic }) })
-const topics = computed(() => [...live.topics.get(channel.value?.id ?? 0)?.values() ?? []].sort((a, b) => b.last - a.last).map((one) => one.name).filter(Boolean))
-const needsTopic = computed(() => policy.value === 'disable_empty_topic' && props.view.kind === 'channel' && !(props.view.topic ?? topic.value).trim())
+const topics = computed(() => [...live.topics.get(channel.value?.id ?? 0)?.values() ?? []].sort((a, b) => b.last - a.last).map((one) => topicName(one.name)).filter((name) => topicMeant(name) || policy.value !== 'disable_empty_topic'))
+const needsTopic = computed(() => policy.value === 'disable_empty_topic' && props.view.kind === 'channel' && !(props.view.topic ?? topicMeant(topic.value)))
 const topicMissing = ref(false)
 watch([topic, place], () => (topicMissing.value = false))
 
@@ -115,7 +117,7 @@ const suggestions = computed((): Option[] => {
     ...(props.view.kind === 'channel' ? [{ key: '*topic', name: 'topic', about: t('compose.inTopic'), put: '@**topic** ' }] : []),
   ]
   const people = [...live.active].map((id) => ({ id, name: live.people.get(id) ?? '' })).filter((p) => p.name).sort((a, b) => collator.value.compare(a.name, b.name))
-  const groups = live.groups.filter((g) => !g.deactivated && useful(g) && (now.silent || allows(live.groups, (g as unknown as { can_mention_group?: Value }).can_mention_group ?? g.id, live.me)))
+  const groups = live.groups.filter((g) => !g.deactivated && !/[*\n]/.test(g.name) && useful(g) && (now.silent || allows(live.groups, (g as unknown as { can_mention_group?: Value }).can_mention_group ?? g.id, live.me)))
   return best<Option>([
     ...people.map((p) => ({ key: String(p.id), name: p.name, sign: '@', put: `${personText(p.name, p.id, counts.value.get(lower(p.name)) === 1, now.silent)} ` })),
     ...everyone,
@@ -222,7 +224,7 @@ const ready = computed(() => length.value > 0 && !tooLong.value && !waiting.valu
 function send() {
   if (!ready.value) return
   if (needsTopic.value) return void (topicMissing.value = true)
-  const to: View = props.view.kind === 'direct' ? { kind: 'direct', people: others(props.view.people, live.me) } : { kind: 'channel', channel: props.view.channel, topic: (props.view.topic ?? topic.value).trim() }
+  const to: View = props.view.kind === 'direct' ? { kind: 'direct', people: others(props.view.people, live.me) } : { kind: 'channel', channel: props.view.channel, topic: props.view.topic ?? topicMeant(topic.value) }
   for (const upload of uploads.value) upload.stop() // only those that failed are left
   writing.send(to, place.value, text.value)
   cursor.value = -1
@@ -238,7 +240,7 @@ watch([() => writing.focus, place, area], ([wanted]) => {
 
 /** Adds a paragraph where the cursor is, such as a quotation. */
 async function quote(more: string, at?: string) {
-  if (asksTopic.value && at !== undefined && !topic.value) topic.value = at
+  if (asksTopic.value && at !== undefined && !topic.value) topic.value = topicName(at)
   if (preview.value !== undefined) preview.value = undefined
   await nextTick()
   change((s, a, b) => paragraph(s, a, b, more))
@@ -253,7 +255,7 @@ const guest = computed(() => live.role === roles.guest)
     <AppButton v-if="reason === 'compose.notIn' && !guest" :disabled="joining" @click="join">{{ t('channels.join') }}</AppButton>
     <p v-if="joinFailed" role="alert" class="font-bold text-accent">{{ t('error.connection') }}</p>
   </div>
-  <form v-else data-writing class="shrink-0 border-t border-hair px-4 pt-3 pb-2 sm:px-6" :aria-label="t('compose.to', { name: title })" @submit.prevent="send">
+  <form v-else data-writing class="shrink-0 border-t border-hair px-4 pt-3 pb-2 sm:px-6" :aria-label="t('compose.to', { name: title })" @submit.prevent="area?.focus()">
     <p v-if="writing.refusals[place]" role="alert" class="mb-2 font-bold text-accent">{{ t('compose.refused') }} <bdi>{{ writing.refusals[place] }}</bdi></p>
     <FormField v-if="asksTopic" :label="t('compose.topic')"  class="mb-2" :error="topicMissing ? t('compose.needsTopic') : undefined"><ComboInput v-model="topic" :options="topics" :most="60" /></FormField>
     <ul v-if="uploads.length" class="mb-2 grid gap-1">
@@ -278,7 +280,7 @@ const guest = computed(() => live.role === roles.guest)
       <IconButton icon="eye" :label="t('compose.preview')" :aria-pressed="preview !== undefined" :disabled="!length" @click="togglePreview" />
       <div class="ms-auto flex items-center gap-3">
         <div class="pointer-coarse:hidden max-sm:hidden"><CheckBox :model-value="writing.enterSends" :label="t('compose.enterSends')" @update:model-value="writing.setEnterSends" /></div>
-        <AppButton type="submit" variant="primary" :disabled="!ready">{{ t('compose.send') }}</AppButton>
+        <AppButton variant="primary" :disabled="!ready" @click="send">{{ t('compose.send') }}</AppButton>
       </div>
     </div>
     <EmojiDialog v-model:open="choosing" @pick="pickEmoji" />

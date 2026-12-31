@@ -48,7 +48,7 @@ it('writes names that the server understands', () => {
   expect(personText('Mei', 5, false, true)).toBe('@_**Mei|5**')
   expect(personText('all', 5, true)).toBe('@**|5**')
   expect(placeText(3, 'lobby', 'Plan')).toBe('#**lobby>Plan**')
-  expect(placeText(3, 'a*b', 'c.d')).toBe('[#a\\*b > c.d](#narrow/channel/3-a.2Ab/topic/c.2Ed)')
+  expect(placeText(3, 'a*b', 'c.d')).toBe('[#a&#42;b > c.d](#narrow/channel/3-a.2Ab/topic/c.2Ed)')
 })
 it('finds emoji by any of their names', () => {
   const list = [{ name: '+1', code: '1f44d', others: ['thumbs_up'], character: '👍' }, { name: 'tada', code: '1f389', others: ['party'], character: '🎉' }]
@@ -60,5 +60,9 @@ it('keeps a hundred drafts for a month', () => {
   const now = Date.now()
   for (let i = 0; i < 101; i++) saveDraft(9, `d${i}`, { text: 'x', at: now - i })
   expect(Object.keys(readDrafts(9))).toHaveLength(100)
+  saveDraft(9, 'd0', { text: 'older', at: now - 5 })
+  expect(readDrafts(9).d0!.text).toBe('x')
+  saveDraft(9, 'd0', { text: '', topic: 'Plan', at: now + 1 })
+  expect(readDrafts(9).d0!.topic).toBe('Plan')
   expect(readDrafts(9, now + 31 * 24 * 3600 * 1000)).toEqual({})
 })

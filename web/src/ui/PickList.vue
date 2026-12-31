@@ -16,7 +16,7 @@ watch(text, () => (chosen.value = undefined))
 watch(at, (i) => list.value?.children[i]?.scrollIntoView({ block: 'nearest' }), { flush: 'post' })
 
 function onKey(event: KeyboardEvent) {
-  if (event.isComposing) return
+  if (event.isComposing || event.keyCode === 229) return
   const n = props.options.length
   const to = { ArrowDown: at.value + 1, ArrowUp: at.value - 1 }[event.key]
   if (to !== undefined && n) chosen.value = props.options[(to + n) % n]!.key

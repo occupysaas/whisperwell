@@ -39,9 +39,11 @@ export function personText(name: string, id: number, unique: boolean, silent = f
   return unique ? `${start}${name}**` : `${start}${name}|${id}**`
 }
 
+/** As the server writes these signs in the text of a link. */
+const signs: Record<string, string> = { '&': '&amp;', '>': '&gt;', '*': '&#42;', '`': '&#96;', '[': '&#91;', ']': '&#93;', $$: '&#36;&#36;' }
 /** Links to a channel or topic, also if its name has signs with a meaning. */
 export function placeText(id: number, name: string, topicName?: string) {
-  if (!/[*>\n`]|\$\$/.test(name) && !(topicName !== undefined && /[*\n`]|\$\$/.test(topicName)) && topicName !== '') return `#**${name}${topicName === undefined ? '' : `>${topicName}`}**`
-  const label = (text: string) => text.replace(/[\\`*_[\]<>$]/g, '\\$&')
+  if (!/[*>&[\]\n`]|\$\$/.test(name) && !(topicName !== undefined && /[*>&[\]\n`]|\$\$/.test(topicName)) && topicName !== '') return `#**${name}${topicName === undefined ? '' : `>${topicName}`}**`
+  const label = (text: string) => text.replace(/[&>*`[\]]|\$\$/g, (sign) => signs[sign]!)
   return `[#${label(name)}${topicName === undefined ? '' : ` > ${label(topicName || 'general chat')}`}](#narrow/channel/${id}-${inHash(name.replaceAll(' ', '-'))}${topicName === undefined ? '' : `/topic/${inHash(topicName)}`})`
 }

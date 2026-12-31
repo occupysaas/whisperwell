@@ -22,7 +22,7 @@ const { t } = useI18n()
 const router = useRouter()
 const live = useLiveStore()
 const writing = useWritingStore()
-const { address, peopleName } = useNames()
+const { address, peopleName, topicName, topicMeant } = useNames()
 const tab = ref('channel')
 const tabs = computed(() => [{ key: 'channel', label: t('switch.channel') }, { key: 'people', label: t('people.title') }])
 const channel = ref('')
@@ -35,7 +35,7 @@ watch(open, () => {
 })
 const channels = computed(() => [...live.channels.values()].filter((c) => c.subscribed && !c.archived).sort(byName).map((c) => ({ value: String(c.id), label: c.name })))
 watch(channel, (id) => id && live.loadTopics(Number(id)).catch(() => {}))
-const topics = computed(() => [...live.topics.get(Number(channel.value))?.values() ?? []].sort((a, b) => b.last - a.last).map((one) => one.name).filter(Boolean))
+const topics = computed(() => [...live.topics.get(Number(channel.value))?.values() ?? []].sort((a, b) => b.last - a.last).map((one) => topicName(one.name)))
 const search = computed(() => {
   const all = [...live.active].filter((id) => !people.value.includes(id)).map((id) => ({ value: String(id), label: live.people.get(id) || String(id) }))
   return (text: string) => {
@@ -45,7 +45,7 @@ const search = computed(() => {
 })
 const view = computed((): View | undefined => {
   if (tab.value === 'people') return people.value.length ? { kind: 'direct', people: [...people.value].sort((a, b) => a - b) } : undefined
-  return channel.value ? { kind: 'channel', channel: Number(channel.value), ...(topic.value.trim() && { topic: topic.value.trim() }) } : undefined
+  return channel.value ? { kind: 'channel', channel: Number(channel.value), ...(topic.value.trim() && { topic: topicMeant(topic.value) }) } : undefined
 })
 async function start() {
   if (!view.value) return
