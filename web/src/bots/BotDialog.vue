@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, useTemplateRef } from 'vue'
+import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { zulip, ZulipError } from '../api/zulip'
 import { focusError } from '../app/focus'
@@ -12,7 +12,7 @@ import FormField from '../ui/FormField.vue'
 import SelectInput from '../ui/SelectInput.vue'
 import TextInput from '../ui/TextInput.vue'
 import BotKey from './BotKey.vue'
-import { kindName, mayMake, shortName, type Bot } from './bots'
+import { kindName, kinds, mayMake, shortName, type Bot } from './bots'
 
 // Makes a bot, changes one, or makes a new key for it. A new key is shown here once.
 const props = defineProps<{ bots?: readonly Bot[] }>()
@@ -35,7 +35,10 @@ const result = useTemplateRef<HTMLElement>('result')
 const current = computed(() => props.bots?.find((b) => b.user_id === bot.value?.user_id) ?? bot.value)
 const options = computed(() => mayMake(live).map((k) => ({ value: String(k), label: t(kindName(k)) })))
 const title = computed(() => (apiKey.value && bot.value ? bot.value.full_name : t({ create: 'bots.create', edit: 'bots.edit', key: 'bots.newKey' }[task.value])))
-const dirty = computed(() => !apiKey.value && task.value !== 'key' && name.value !== (bot.value?.full_name ?? ''))
+// While the server makes a key, too: nobody sees it who leaves then, and the old one has ended.
+const dirty = computed(() => !apiKey.value && (busy.value || task.value !== 'key' && name.value !== (bot.value?.full_name ?? '')))
+// Turning a bot off ends its key.
+watch(() => current.value?.is_active, (active) => { if (apiKey.value && !active) close() })
 
 function begin(what: typeof task.value, of?: Bot) {
   if (busy.value) return
@@ -59,7 +62,9 @@ async function show(key: string) {
   open.value = true
   // The button that had the focus is gone.
   await nextTick()
-  result.value?.querySelector<HTMLElement>('select, input')?.focus()
+  const first = result.value?.querySelector<HTMLInputElement>(bot.value?.bot_type === kinds.webhook ? 'select' : '[data-key]')
+  first?.focus()
+  first?.select?.()
 }
 async function make() {
   const values = { full_name: name.value.trim(), bot_type: Number(kind.value) }
@@ -133,7 +138,7 @@ async function picture([file]: File[]) {
           <p class="wrap-anywhere"><bdi class="font-bold">{{ bot?.full_name }}</bdi></p>
           <p>{{ t('bots.newKeyText') }}</p>
         </template>
-        <FormField v-else :label="t('tokens.name')" :error="nameError"><TextInput v-model="name" autocomplete="off" maxlength="100" /></FormField>
+        <FormField v-else :label="t('tokens.name')" :error="nameError"><TextInput v-model="name" autocomplete="off" maxlength="100" dir="auto" /></FormField>
         <FormField v-if="task === 'create'" :label="t('fields.kind')"><SelectInput v-model="kind" :options="options" /></FormField>
       </form>
     </template>

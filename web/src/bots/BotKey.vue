@@ -15,13 +15,13 @@ import { kinds, tools, webhookAddress, type Bot } from './bots'
 const props = defineProps<{ bot: Bot; apiKey: string }>()
 const { t, locale } = useI18n()
 const live = useLiveStore()
-const origin = location.origin
+const origin = String(live.realm.url ?? location.origin)
 const tool = ref<string>(tools[0].value)
 const channel = ref('')
 const topic = ref('')
 const channels = computed(() => [
   { value: '', label: props.bot.bot_owner_id === live.me ? t('bots.toMe') : t('bots.toOwner') },
-  ...[...live.channels.values()].filter((c) => c.subscribed && !c.archived).sort((a, b) => a.name.localeCompare(b.name, locale.value)).map((c) => ({ value: String(c.id), label: c.name })),
+  ...[...live.channels.values()].filter((c) => c.subscribed && !c.archived && (!c.private || props.bot.bot_owner_id === live.me)).sort((a, b) => a.name.localeCompare(b.name, locale.value)).map((c) => ({ value: String(c.id), label: c.name })),
 ])
 // Someone can leave the channel elsewhere, or archive it.
 watch(channels, (all) => { if (!all.some((c) => c.value === channel.value)) channel.value = '' })
@@ -53,7 +53,7 @@ async function copy(text: string) {
       <FormField :label="t('bots.server')"><TextInput :model-value="origin" readonly dir="ltr" /></FormField>
       <FormField :label="t('signIn.email')"><TextInput :model-value="bot.email" readonly dir="ltr" /></FormField>
       <FormRow>
-        <FormField :label="t('bots.key')" :hint="t('tokens.newHint')"><TextInput :model-value="apiKey" readonly dir="ltr" /></FormField>
+        <FormField :label="t('bots.key')" :hint="t('tokens.newHint')"><TextInput data-key :model-value="apiKey" readonly dir="ltr" /></FormField>
         <FormActions v-if="canCopy"><AppButton @click="copy(apiKey)">{{ copied === apiKey ? t('tokens.copied') : t('tokens.copy') }}</AppButton></FormActions>
       </FormRow>
     </template>
