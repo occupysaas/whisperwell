@@ -487,7 +487,7 @@
   "notifications.sound": "Звук",
   "notifications.test": "Такий вигляд має сповіщення.",
   "notifications.title": "Сповіщення",
-  "notifications.try": "Надіслати пробне",
+  "notifications.try": "Надіслати пробне сповіщення",
   "notifications.turnOn": "Увімкнути",
   "notifications.what": "Про що сповіщати",
   "notifications.wildcard": "Вважати {'@'}all і {'@'}topic згадками",

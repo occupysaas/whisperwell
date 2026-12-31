@@ -487,7 +487,7 @@
   "notifications.sound": "Geluid",
   "notifications.test": "Zo ziet een melding eruit.",
   "notifications.title": "Meldingen",
-  "notifications.try": "Test versturen",
+  "notifications.try": "Test verzenden",
   "notifications.turnOn": "Inschakelen",
   "notifications.what": "Waarover u een melding krijgt",
   "notifications.wildcard": "{'@'}all en {'@'}topic als vermeldingen behandelen",

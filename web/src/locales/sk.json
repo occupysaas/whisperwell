@@ -487,7 +487,7 @@
   "notifications.sound": "Zvuk",
   "notifications.test": "Takto vyzerá oznámenie.",
   "notifications.title": "Oznámenia",
-  "notifications.try": "Odoslať skúšku",
+  "notifications.try": "Odoslať skúšobné oznámenie",
   "notifications.turnOn": "Zapnúť",
   "notifications.what": "Na čo upozorňovať",
   "notifications.wildcard": "Považovať {'@'}all a {'@'}topic za zmienky",

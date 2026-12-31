@@ -487,7 +487,7 @@
   "notifications.sound": "ध्वनि",
   "notifications.test": "सूचना ऐसी दिखती है।",
   "notifications.title": "सूचनाएँ",
-  "notifications.try": "परीक्षण भेजें",
+  "notifications.try": "परीक्षण सूचना भेजें",
   "notifications.turnOn": "चालू करें",
   "notifications.what": "आपको किस बारे में बताया जाए",
   "notifications.wildcard": "{'@'}all और {'@'}topic को उल्लेख मानें",

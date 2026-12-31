@@ -487,7 +487,7 @@
   "notifications.sound": "Suono",
   "notifications.test": "Ecco come appare una notifica.",
   "notifications.title": "Notifiche",
-  "notifications.try": "Invia una prova",
+  "notifications.try": "Inviare una notifica di prova",
   "notifications.turnOn": "Attiva",
   "notifications.what": "Che cosa segnalare",
   "notifications.wildcard": "Trattare {'@'}all e {'@'}topic come menzioni",
