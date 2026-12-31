@@ -10,8 +10,10 @@ deactivate-own-user
 deactivate-user
 deactivate-user-group
 delete-queue
+get-attachments
 get-channel-folders
 get-events
+get-file-temporary-url
 get-invites
 get-is-user-group-member
 get-message
@@ -41,6 +43,7 @@ mute-user
 patch-channel-folders
 reactivate-user
 register-queue
+remove-attachment
 remove-default-stream
 resend-email-invite
 revoke-email-invite
@@ -64,3 +67,4 @@ update-user-group
 update-user-group-members
 update-user-group-subgroups
 update-user-topic
+upload-file

@@ -188,18 +188,17 @@ func TestReadFile(t *testing.T) {
 	r.Header.Set("Content-Type", w.FormDataContentType())
 	status, body := try(t, "upload-file", r, func(c *Call) (any, error) {
 		defer c.close()
-		if len(c.Files) != 1 || c.Files[0].Filename != "Grüße 1.png" {
-			t.Fatalf("files: %+v", c.Files)
-		}
-		f, err := c.Files[0].Open()
-		if err != nil {
-			return nil, err
-		}
-		defer func() { _ = f.Close() }()
-		if got, err := io.ReadAll(f); err != nil || !bytes.Equal(got, data) {
-			t.Errorf("the file arrived with %d of %d bytes: %v", len(got), len(data), err)
-		}
-		return nil, nil
+		err := c.ReadFile(func(name, declared string, body io.Reader) error {
+			if name != "Grüße 1.png" || !strings.HasPrefix(declared, "application/octet-stream") {
+				t.Fatalf("file %q %q", name, declared)
+			}
+			got, err := io.ReadAll(body)
+			if err != nil || !bytes.Equal(got, data) {
+				t.Errorf("the file arrived with %d of %d bytes: %v", len(got), len(data), err)
+			}
+			return nil
+		})
+		return nil, err
 	})
 	if status != 200 {
 		t.Errorf("%d %v", status, body)

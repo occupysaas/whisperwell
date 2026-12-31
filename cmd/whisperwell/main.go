@@ -73,6 +73,9 @@ Settings, from the environment:
   WHISPERWELL_S3_ACCESS_KEY       access key for the bucket, paired with WHISPERWELL_S3_SECRET_KEY
   WHISPERWELL_S3_SECRET_KEY       secret key for the bucket
   WHISPERWELL_S3_KEEP_DAYS        days to keep an object after its file is deleted, 7 by default
+  WHISPERWELL_MAX_FILE_MIB        largest upload, in mebibytes, 100 by default; 0 turns uploads off
+  WHISPERWELL_FILES_QUOTA_MIB     how much every finished attachment may use together, in mebibytes;
+                                  without it there is no limit
   WHISPERWELL_SMTP_ADDR           mail server, such as smtp.example.com:587, for sending email
   WHISPERWELL_SMTP_FROM           sender, such as Whisperwell <whisperwell@example.com>
   WHISPERWELL_SMTP_USERNAME       leave empty if the server needs no sign-in
@@ -156,6 +159,19 @@ func storageClient() (*s3.Client, error) {
 	})
 }
 
+// wholeMiB reads a setting that is a number of mebibytes, 0 or more. Empty is nil.
+func wholeMiB(name string) (*int, error) {
+	text := os.Getenv(name)
+	if text == "" {
+		return nil, nil
+	}
+	n, err := strconv.Atoi(text)
+	if err != nil || n < 0 {
+		return nil, errors.New(name + " must be a whole number of mebibytes, 0 or more")
+	}
+	return &n, nil
+}
+
 // s3KeepDays reads WHISPERWELL_S3_KEEP_DAYS.
 func s3KeepDays() (int, error) {
 	text := os.Getenv("WHISPERWELL_S3_KEEP_DAYS")
@@ -208,6 +224,14 @@ func run(ctx context.Context, ready func(address string)) error {
 	if err != nil {
 		return err
 	}
+	maxFile, err := wholeMiB("WHISPERWELL_MAX_FILE_MIB")
+	if err != nil {
+		return err
+	}
+	quota, err := wholeMiB("WHISPERWELL_FILES_QUOTA_MIB")
+	if err != nil {
+		return err
+	}
 	proxies, err := outbound.ReadNetworks(os.Getenv("WHISPERWELL_PROXIES"))
 	if err != nil {
 		return fmt.Errorf("WHISPERWELL_PROXIES: %w", err)
@@ -226,11 +250,11 @@ func run(ctx context.Context, ready func(address string)) error {
 		return err
 	}
 	defer db.Close()
-	stored := &files.Service{DB: db, Store: bucket, KeepDays: keep}
+	stored := &files.Service{DB: db, Store: bucket, KeepDays: keep, MaxMiB: maxFile, QuotaMiB: quota}
 	live := &events.Service{DB: db, Version: version}
 	handler, err := server.New(server.Config{
-		Live: live,
-		App:  web.Dist(), DB: db, URL: site, Mail: sender, OIDC: providers, S3: bucket, Proxies: proxies, Version: version,
+		Live: live, Files: stored,
+		App: web.Dist(), DB: db, URL: site, Mail: sender, OIDC: providers, S3: bucket, Proxies: proxies, Version: version,
 	})
 	if err != nil {
 		return err

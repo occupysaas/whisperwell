@@ -88,5 +88,9 @@
   {"case": "flags/stars-and-others", "request": "any", "at": "body.msg", "zulip": "Invalid message flag operation: 'turn'", "ours": "Invalid op", "why": "The description of the API allows only add and remove, and we check that first for all operations"},
   {"case": "flags/events", "request": "any", "at": "body.events[].all", "zulip": true, "ours": false, "why": "We name the messages that became read, so that one that comes at the same moment stays unread"},
   {"case": "flags/events", "request": "any", "at": "body.events[].messages", "zulip": [], "ours": ["message direct", "message group", "message mark 1", "message mark 2", "message mark 3", "message mark 4"], "why": "The same"},
-  {"case": "topics/events", "request": "any", "at": "body.events[].muted_topics", "zulip": [], "ours": [["Tea", "", "time"]], "why": "We read this old list when we send it, so it can already have what a later event brings"}
+  {"case": "topics/events", "request": "any", "at": "body.events[].muted_topics", "zulip": [], "ours": [["Tea", "", "time"]], "why": "We read this old list when we send it, so it can already have what a later event brings"},
+  {"case": "files/upload-and-open", "request": "GET /user_uploads/(file)/notes.txt without signing in", "at": "status", "zulip": 302, "ours": 404, "why": "The answer must not say whether a file exists"},
+  {"case": "files/upload-and-open", "request": "GET /user_uploads/(file)/notes.txt without signing in", "at": "body", "zulip": null, "ours": "a page", "why": "The same"},
+  {"case": "files/upload-and-open", "request": "GET /api/v1/user_uploads/(file)/missing.txt as Mei", "at": "body", "zulip": "a page", "ours": {"code": "BAD_REQUEST", "msg": "File not found", "result": "error"}, "why": "A program can always read the answer"},
+  {"case": "files/upload-and-open", "request": "any", "at": "body.messages[0].content", "zulip": "<p>see <a href=\"/user_uploads/(file)/notes.txt\">notes.txt</a></p>", "ours": "<p>see [notes.txt](/user_uploads/(file)/notes.txt)</p>", "why": "Messages are shown as they were written until M3"}
 ]

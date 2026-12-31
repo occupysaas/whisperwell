@@ -140,6 +140,18 @@ Not asked:
 
 - Everything but one direct message. M4 adds the rest. This case shows that the tool can save events.
 
+## Files
+
+| Case | State | From |
+|---|---|---|
+| Uploading a file, who can open it, and deleting it | differs on purpose in 4 places | `test_upload.py: FileUploadTest`, `test_attachments.py: AttachmentsTests` |
+| The owner hears when a file is uploaded and deleted | same | `test_attachments.py: AttachmentsTests` |
+
+Not asked:
+
+- Previews, and pictures that are hostile. The third part of M8 adds them. Until then a preview address is the same 404 as a missing file.
+- Headers, ranges and how much may be stored. The saved answers keep only a few headers, so Go tests check those.
+
 ## Flags
 
 | Case | State | From |

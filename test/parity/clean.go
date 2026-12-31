@@ -162,6 +162,10 @@ var identifiers = map[string]string{
 
 	"invites[].id":       "invitation",
 	"invited_by_user_id": "person",
+
+	"attachments[].id": "attachment",
+	"attachment.id":    "attachment",
+	"message_ids[]":    "message",
 }
 
 // created says what the id at the top of an answer is.
@@ -201,6 +205,7 @@ var times = map[string]when{
 	"never_subscribed[].date_created": recent,
 	"invited":                         during,
 	"expiry_date":                     later,
+	"create_time":                     during,
 }
 
 // secrets have to have one of these forms.
@@ -245,6 +250,15 @@ func (c cleaner) step(s Step) (Step, error) {
 		return s, err
 	}
 	s.Body = body
+	// The address of a file is random, including in the request that sends it on.
+	s.Request = hideFiles(s.Request)
+	if s.Values != nil {
+		values := maps.Clone(s.Values)
+		for name, value := range values {
+			values[name] = hideFiles(value)
+		}
+		s.Values = values
+	}
 	if len(s.Headers) == 0 {
 		s.Headers = nil
 	}
@@ -425,7 +439,19 @@ var (
 	inRefusal = regexp.MustCompile(`(User group|user group ID:|channel ID|unknown channel) \d+|Channel with ID '\d+|(User|user ID:|member) '?\d+`)
 	// Names of pictures come from the person or organization and a secret.
 	picture = regexp.MustCompile(`(/user_avatars/)\d+/[0-9a-f]{40,64}(\.png)|(gravatar\.com/avatar/)[0-9a-f]{32,64}`)
+	// A file's address. The realm is not always 1. The name after the last slash stays.
+	uploadPath = regexp.MustCompile(`/user_uploads/(download/)?\d+/[0-9a-f]{1,2}/[A-Za-z0-9_-]{20,}/`)
+	tempToken  = regexp.MustCompile(`/user_uploads/temporary/[A-Za-z0-9_-]+/`)
+	pathID     = regexp.MustCompile(`\d+/[0-9a-f]{1,2}/[A-Za-z0-9_-]{20,}/`)
 )
+
+// hideFiles replaces a random file address with a fixed one. The address rewrite
+// comes first, so the bare path doesn't rewrite it again.
+func hideFiles(value string) string {
+	value = uploadPath.ReplaceAllString(value, "/user_uploads/${1}(file)/")
+	value = tempToken.ReplaceAllString(value, "/user_uploads/temporary/(secret)/")
+	return pathID.ReplaceAllString(value, "(file)/")
+}
 
 func (c cleaner) text(at, value string) (any, error) {
 	if form, ok := rule(secrets, at); ok {
@@ -457,6 +483,7 @@ func (c cleaner) text(at, value string) (any, error) {
 	name, _, _ := strings.Cut(host, ":")
 	value = strings.ReplaceAll(value, "@"+name, "@site-name") // an address has no port
 	value = picture.ReplaceAllString(value, "$1$3(secret)$2")
+	value = hideFiles(value)
 	var err error
 	named := func(pattern *regexp.Regexp, kind string) {
 		value = pattern.ReplaceAllStringFunc(value, func(found string) string {

@@ -4,11 +4,17 @@
 package parity
 
 import (
+	"bytes"
+	"cmp"
 	"context"
 	"encoding/json"
 	"fmt"
 	"io"
+	"maps"
+	"mime"
+	"mime/multipart"
 	"net/http"
+	"net/textproto"
 	"net/url"
 	"regexp"
 	"slices"
@@ -264,6 +270,16 @@ type Request struct {
 	Waits string
 	// Only keeps these fields of the answer, if there are any.
 	Only []string
+	// Files are sent as multipart, so an upload can carry more than one. Other
+	// requests stay form-urlencoded.
+	Files []File
+}
+
+// File is one part of an upload.
+type File struct {
+	Name, Body, Type string
+	// Field is the part's name, or empty for filename.
+	Field string
 }
 
 // Answer is what came back.
@@ -310,25 +326,41 @@ func (r *Run) ask(q Request) (Step, Answer) {
 
 func (r *Run) send(q Request) (Step, Answer) {
 	step := Step{Request: q.Method + " " + q.Path + " " + q.Who.text, Values: q.Values, Headers: map[string]string{}}
+	if len(q.Files) > 0 {
+		// The saved request names the files. The bytes are the same every time.
+		step.Values = maps.Clone(q.Values)
+		if step.Values == nil {
+			step.Values = Values{}
+		}
+		names := make([]string, len(q.Files))
+		for i, f := range q.Files {
+			names[i] = f.Name
+		}
+		step.Values["files"] = strings.Join(names, ", ")
+	}
 	values := url.Values{}
 	for name, value := range q.Values {
 		values.Set(name, r.fillJSON(value))
 	}
 	address := r.org.URL + r.fill(q.Path)
 	var body io.Reader
+	var contentType string
 	if q.Method == http.MethodGet || q.Method == http.MethodHead {
 		if len(values) > 0 {
 			address += "?" + values.Encode()
 		}
+	} else if len(q.Files) > 0 {
+		body, contentType = r.multipart(values, q.Files)
 	} else {
 		body = strings.NewReader(values.Encode())
+		contentType = "application/x-www-form-urlencoded"
 	}
 	req, err := http.NewRequestWithContext(r.ctx, q.Method, address, body)
 	if err != nil {
 		r.fail("%w", err)
 	}
-	if body != nil {
-		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	if contentType != "" {
+		req.Header.Set("Content-Type", contentType)
 	}
 	req.Header.Set("User-Agent", "ZulipParity/1.0")
 	q.Who.prepare(r, req)
@@ -389,6 +421,52 @@ func (r *Run) fillJSON(text string) string {
 		}
 		return id
 	})
+}
+
+// multipart sends values and files. The part's name is filename unless the file says otherwise.
+func (r *Run) multipart(values url.Values, files []File) (io.Reader, string) {
+	var buf bytes.Buffer
+	w := multipart.NewWriter(&buf)
+	for name, all := range values {
+		for _, value := range all {
+			if err := w.WriteField(name, value); err != nil {
+				r.fail("%w", err)
+			}
+		}
+	}
+	for _, f := range files {
+		kind := f.Type
+		if kind == "" {
+			kind = "application/octet-stream"
+		}
+		h := make(textproto.MIMEHeader)
+		h.Set("Content-Disposition", mime.FormatMediaType("form-data", map[string]string{"name": cmp.Or(f.Field, "filename"), "filename": f.Name}))
+		h.Set("Content-Type", kind)
+		part, err := w.CreatePart(h)
+		if err != nil {
+			r.fail("%w", err)
+		}
+		if _, err := part.Write([]byte(f.Body)); err != nil {
+			r.fail("%w", err)
+		}
+	}
+	if err := w.Close(); err != nil {
+		r.fail("%w", err)
+	}
+	return &buf, w.FormDataContentType()
+}
+
+// Text is the string at a place in the answer, such as url.
+func (a Answer) Text(at string) string {
+	value, ok := lookup(a.body, at)
+	if !ok {
+		a.run.fail("there is no %s in %v", at, a.body)
+	}
+	text, ok := value.(string)
+	if !ok {
+		a.run.fail("%s is %v, not text", at, value)
+	}
+	return text
 }
 
 // Name calls the identifier at a place in the answer, such as

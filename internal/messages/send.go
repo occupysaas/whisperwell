@@ -21,6 +21,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/occupysaas/whisperwell/internal/events"
+	"github.com/occupysaas/whisperwell/internal/files"
 	"github.com/occupysaas/whisperwell/internal/markup"
 	"github.com/occupysaas/whisperwell/internal/people"
 	"github.com/occupysaas/whisperwell/internal/zulipapi"
@@ -30,6 +31,8 @@ import (
 type Service struct {
 	DB     *pgxpool.Pool
 	People *people.Service
+	// Files ties uploaded files to a message as it is sent. Nil skips that.
+	Files *files.Service
 }
 
 // Messages adds Zulip's operations for messages.
@@ -140,6 +143,18 @@ type message struct {
 	content, client       string
 	read                  bool // by the sender
 	policy                *int // what the sender now has for the topic, if that is new
+}
+
+// claim links files in the message. Until M3, a link inside code counts too.
+func (s *Service) claim(c *zulipapi.Call, tx pgx.Tx, m *message) error {
+	if s.Files == nil {
+		return nil
+	}
+	origin := ""
+	if s.People != nil && s.People.Auth != nil && s.People.Auth.Origin != nil {
+		origin = s.People.Auth.Origin(c.Request)
+	}
+	return s.Files.Claim(c.Request.Context(), tx, m.sender, m.id, m.content, origin)
 }
 
 func (m *message) save(ctx context.Context, tx pgx.Tx) error {
@@ -272,6 +287,9 @@ func (s *Service) toChannel(c *zulipapi.Call, tx pgx.Tx, m *message, raw json.Ra
 	if err := m.save(ctx, tx); err != nil {
 		return "", "", err
 	}
+	if err := s.claim(c, tx, m); err != nil {
+		return "", "", err
+	}
 	if err := tx.QueryRow(ctx, "SELECT follow_own_topic($1)", m.id).Scan(&m.policy); err != nil {
 		return "", "", err
 	}
@@ -395,6 +413,9 @@ func (s *Service) toPeople(c *zulipapi.Call, tx pgx.Tx, m *message, raw json.Raw
 		return "", err
 	}
 	if err := m.save(ctx, tx); err != nil {
+		return "", err
+	}
+	if err := s.claim(c, tx, m); err != nil {
 		return "", err
 	}
 	place := strings.ReplaceAll(strings.Trim(fmt.Sprint(ids), "[]"), " ", ",")
