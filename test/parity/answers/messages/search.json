@@ -293,7 +293,7 @@
           {
             "avatar_url": "/user_avatars/(secret).png",
             "client": "ZulipParity",
-            "content": "<p><a href=\"https://example.com/photo.png\">photo</a> <span class=\"user-mention\" data-user-id=\"(Noam)\">@Noam Levy</span></p>\n<div class=\"message_inline_image\"><a href=\"https://example.com/photo.png\" title=\"photo\"><img src=\"/external_content/647159edff7c869a0224c573f84534773df254c4/68747470733a2f2f6578616d706c652e636f6d2f70686f746f2e706e67\"></a></div>",
+            "content": "<p><a href=\"https://example.com/photo.png\">photo</a> <span class=\"user-mention\" data-user-id=\"(Noam)\">@Noam Levy</span></p>\n<div class=\"message_inline_image\"><a href=\"https://example.com/photo.png\" title=\"photo\"><img src=\"/external_content/(signature)/68747470733a2f2f6578616d706c652e636f6d2f70686f746f2e706e67\"></a></div>",
             "content_type": "text/html",
             "display_recipient": "Public",
             "flags": [],
@@ -336,7 +336,7 @@
           {
             "avatar_url": "/user_avatars/(secret).png",
             "client": "ZulipParity",
-            "content": "<p><a href=\"https://example.com/photo.png\">photo</a> <span class=\"user-mention\" data-user-id=\"(Noam)\">@Noam Levy</span></p>\n<div class=\"message_inline_image\"><a href=\"https://example.com/photo.png\" title=\"photo\"><img src=\"/external_content/647159edff7c869a0224c573f84534773df254c4/68747470733a2f2f6578616d706c652e636f6d2f70686f746f2e706e67\"></a></div>",
+            "content": "<p><a href=\"https://example.com/photo.png\">photo</a> <span class=\"user-mention\" data-user-id=\"(Noam)\">@Noam Levy</span></p>\n<div class=\"message_inline_image\"><a href=\"https://example.com/photo.png\" title=\"photo\"><img src=\"/external_content/(signature)/68747470733a2f2f6578616d706c652e636f6d2f70686f746f2e706e67\"></a></div>",
             "content_type": "text/html",
             "display_recipient": "Public",
             "flags": [],
@@ -399,7 +399,7 @@
           {
             "avatar_url": "/user_avatars/(secret).png",
             "client": "ZulipParity",
-            "content": "<p><a href=\"https://example.com/photo.png\">photo</a> <span class=\"user-mention\" data-user-id=\"(Noam)\">@Noam Levy</span></p>\n<div class=\"message_inline_image\"><a href=\"https://example.com/photo.png\" title=\"photo\"><img src=\"/external_content/647159edff7c869a0224c573f84534773df254c4/68747470733a2f2f6578616d706c652e636f6d2f70686f746f2e706e67\"></a></div>",
+            "content": "<p><a href=\"https://example.com/photo.png\">photo</a> <span class=\"user-mention\" data-user-id=\"(Noam)\">@Noam Levy</span></p>\n<div class=\"message_inline_image\"><a href=\"https://example.com/photo.png\" title=\"photo\"><img src=\"/external_content/(signature)/68747470733a2f2f6578616d706c652e636f6d2f70686f746f2e706e67\"></a></div>",
             "content_type": "text/html",
             "display_recipient": "Public",
             "flags": [],

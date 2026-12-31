@@ -496,6 +496,8 @@ var (
 	picture = regexp.MustCompile(`(/user_avatars/)\d+/[0-9a-f]{40,64}(\.png)|(gravatar\.com/avatar/)[0-9a-f]{32,64}`)
 	// A file's address. The realm is not always 1. The name after the last slash stays.
 	uploadPath = regexp.MustCompile(`/user_uploads/(download/)?\d+/[0-9a-f]{1,2}/[A-Za-z0-9_-]{20,}/`)
+	// Signed with a secret that each server makes for itself.
+	previewKey = regexp.MustCompile(`/external_content/[0-9a-f]{40}/`)
 	tempToken  = regexp.MustCompile(`/user_uploads/temporary/[A-Za-z0-9_-]+/`)
 	pathID     = regexp.MustCompile(`\d+/[0-9a-f]{1,2}/[A-Za-z0-9_-]{20,}/`)
 )
@@ -503,6 +505,7 @@ var (
 // hideFiles replaces a random file address with a fixed one. The address rewrite
 // comes first, so the bare path doesn't rewrite it again.
 func hideFiles(value string) string {
+	value = previewKey.ReplaceAllString(value, "/external_content/(signature)/")
 	value = uploadPath.ReplaceAllString(value, "/user_uploads/${1}(file)/")
 	value = tempToken.ReplaceAllString(value, "/user_uploads/temporary/(secret)/")
 	return pathID.ReplaceAllString(value, "(file)/")
