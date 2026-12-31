@@ -5,7 +5,7 @@ answers differently on purpose. Each roadmap item adds its own differences.
 
 | What | Zulip | Whisperwell | Why |
 |---|---|---|---|
-| Editing a topic or channel | Moves the message | A change of destination returns `NOT_SUPPORTED` until M6 part 2 | Editing the text is available first |
+| Move notices | Names and links for the channels and topics | Links use channel numbers and a generic label. Move events omit the old channel name for readers who cannot open it | Readers of the two channels can have different access |
 | `content_html_diff` | Compares formatted HTML | Compares visible words, marking the changed middle with `highlight_text_deleted` and `highlight_text_inserted` | Escaping the words keeps the HTML valid even across tags. Formatting alone is left out |
 | The text before an edit, in the event `update_message` | Always there | Only if `message_edit_history_visibility_policy` is `all` | Hidden history stays hidden from someone who reads events later |
 | Several edits before a program asks for events | Each event has the text of its time | Each has the present text | Nobody sees a text again that was replaced |

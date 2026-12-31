@@ -1929,6 +1929,22 @@
           "none"
         ]
       },
+      "move_messages_within_stream_limit_seconds": {
+        "in": "form",
+        "types": [
+          "integer",
+          "null"
+        ],
+        "json": true
+      },
+      "move_messages_between_streams_limit_seconds": {
+        "in": "form",
+        "types": [
+          "integer",
+          "null"
+        ],
+        "json": true
+      },
       "message_content_edit_limit_seconds": {
         "in": "form",
         "types": [
@@ -1942,6 +1958,27 @@
         "types": [
           "integer",
           "null"
+        ],
+        "json": true
+      },
+      "can_move_messages_between_topics_group": {
+        "in": "form",
+        "types": [
+          "object"
+        ],
+        "json": true
+      },
+      "can_move_messages_between_channels_group": {
+        "in": "form",
+        "types": [
+          "object"
+        ],
+        "json": true
+      },
+      "can_resolve_topics_group": {
+        "in": "form",
+        "types": [
+          "object"
         ],
         "json": true
       },

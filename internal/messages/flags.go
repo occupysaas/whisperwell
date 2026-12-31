@@ -47,6 +47,17 @@ func (s *Service) change(ctx context.Context, tx pgx.Tx, person int64, op, flag 
 		return 0, nil, zulipapi.Fail("Flag not editable: '" + flag + "'")
 	}
 	ids = slices.Compact(slices.Sorted(slices.Values(ids)))
+	if flag == "read" && op != "add" {
+		// Subscriptions, channels, then messages, as a move locks channels before messages.
+		for _, lock := range []string{
+			"SELECT FROM subscriptions WHERE user_id = $1 AND active AND channel_id IN (SELECT channel_id FROM messages WHERE message_id = ANY($2)) ORDER BY channel_id FOR SHARE",
+			"SELECT FROM channels WHERE $1::bigint IS NOT NULL AND channel_id IN (SELECT channel_id FROM messages WHERE message_id = ANY($2)) ORDER BY channel_id FOR SHARE",
+		} {
+			if _, err := tx.Exec(ctx, lock, person, ids); err != nil {
+				return 0, nil, err
+			}
+		}
+	}
 	if _, err := tx.Exec(ctx, "SELECT message_id FROM messages WHERE message_id = ANY($1) ORDER BY message_id FOR KEY SHARE", ids); err != nil {
 		return 0, nil, err
 	}

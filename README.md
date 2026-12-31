@@ -28,7 +28,7 @@ The people in the pictures are made up.
 
 **[The first preview](https://github.com/occupysaas/whisperwell/releases/tag/v0.1.0-rc.1), 0.1.0-rc.1, is out.** You can sign in, manage people, groups and channels, and read,
 write, edit and delete messages with mentions, emoji, files and reactions, in 31 languages. Search is
-done since, and comes with the next preview. **Still missing:** notifications, moving messages, profile pictures, imports
+done since, and so is moving messages. Both come with 0.1.0. **Still missing:** notifications, profile pictures, imports
 from Zulip and Slack, and bots. The [roadmap](docs/paths/README.md) lists what is planned and
 what you can build, and the [design](docs/superpowers/specs/2026-12-29-whisperwell-roadmap-design.md)
 says why.

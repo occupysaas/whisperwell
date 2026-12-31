@@ -120,3 +120,30 @@ it('moves or forgets a conversation whose newest message is deleted', async () =
   await happen(deleted(3))
   await vi.waitFor(() => expect(live.conversations.has('2')).toBe(false))
 })
+
+it('moves only existing unreads and renews the old topic when its last message leaves', async () => {
+  const live = useLiveStore()
+  const move = { type: 'update_message', stream_id: 1, orig_subject: 'PLAN', new_stream_id: 2, subject: '', message_ids: [8, 10] }
+  await happen(move)
+  expect(counts()).toMatchObject({ 'c1 plan': 1, 'c2 ': 1 })
+  expect(live.topics.get(2)?.get('')?.last).toBe(10)
+  expect(live.topics.get(1)?.has('plan')).toBe(true)
+  topics([{ name: 'Plan', max_id: 7 }])
+  await vi.waitFor(() => expect(live.topics.get(1)?.get('plan')?.last).toBe(7))
+  await happen({ ...move, stream_id: 2, orig_subject: '', new_stream_id: 3 })
+  expect(counts()).toEqual({ d3: 1, 'd2,3': 1, 'c1 plan': 1 })
+})
+
+it('keeps a newer destination message and replaces a stale topic response', async () => {
+  const live = useLiveStore()
+  await happen(inTopic(20, 1, 'Later', ['read']))
+  const loading = live.loadTopics(1)
+  const stale = topics
+  await happen({ type: 'update_message', stream_id: 1, orig_subject: 'Plan', subject: 'Later', message_ids: [7, 8] })
+  expect(live.topics.get(1)?.get('later')?.last).toBe(20)
+  expect(counts()['c1 later']).toBe(2)
+  topics([{ name: 'Later', max_id: 20 }])
+  stale([{ name: 'Plan', max_id: 8 }])
+  await loading
+  expect([...live.topics.get(1)!.values()]).toEqual([{ name: 'Later', last: 20 }])
+})

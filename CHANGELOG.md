@@ -3,12 +3,13 @@
 Each release has a part here, headed with its version. It becomes the start of the
 release's text.
 
-## 0.1.0-rc.2
+## 0.1.0
 
-The second preview. **It is not ready for production.** Use made-up conversations, as with the first one.
+Not released yet. What is new since the preview:
 
 - Search messages by words, place, person, and whether they have links, images or files.
   Choose the magnifying glass at the top, or press `/`.
+- Move messages, or a whole topic, to another topic or channel, and mark topics as resolved.
 
 ## 0.1.0-rc.1
 

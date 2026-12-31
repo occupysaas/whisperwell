@@ -6,7 +6,7 @@ import { unchosen } from '../ui/search'
 import { zulip, ZulipError } from '../api/zulip'
 import { useLiveStore } from '../live/live'
 import PermissionDialog from '../admin/PermissionDialog.vue'
-import { allowedNames, loadGroups, matches, type Group, type Value } from '../people/groups'
+import { allows, allowedNames, loadGroups, matches, type Group, type Value } from '../people/groups'
 import { roles } from '../people/roles'
 import AppDialog from '../ui/AppDialog.vue'
 import AppButton from '../ui/AppButton.vue'
@@ -172,8 +172,18 @@ function setting(c: Stream, property: 'pin_to_top' | 'is_muted', value: boolean)
   void run(() => zulip('patch', '/users/me/subscriptions/{stream_id}', { path: { stream_id: c.stream_id }, values: { property, value } }))
 }
 
-async function setWriters(_: string, now: Value, old: Value) {
-  await zulip('patch', '/streams/{stream_id}', { path: { stream_id: id.value }, values: { can_send_message_group: { new: now, old } } as object })
+const permissions = [
+  ['can_send_message_group', 'channels.writers'],
+  ['can_move_messages_out_of_channel_group', 'channels.moveOut'],
+  ['can_move_messages_within_channel_group', 'channels.moveWithin'],
+  ['can_resolve_topics_group', 'permissions.resolve'],
+  ['can_delete_any_message_group', 'permissions.deleteAny'],
+  ['can_delete_own_message_group', 'permissions.deleteOwn'],
+] as const
+const setDeleting = computed(() => (live.role ?? 600) <= roles.administrator || (live.realm.can_set_delete_message_policy_group != null
+  && allows(groups.value, live.realm.can_set_delete_message_policy_group as Value, live.me)))
+async function setPermission(key: string, now: Value, old: Value) {
+  await zulip('patch', '/streams/{stream_id}', { path: { stream_id: id.value }, values: { [key]: { new: now, old } } as object })
 }
 /** What was just chosen, until the server has answered. */
 const usual = ref<boolean>()
@@ -246,12 +256,12 @@ const warning = computed(() => mode.value === 'leave' ? t('channels.leaveWarning
             <AppButton :disabled="busy" variant="danger" @click="begin('archive', current)">{{ t('channels.archive') }}</AppButton>
           </template>
         </div>
-        <div class="flex flex-wrap items-center gap-2 border-t border-hair py-3 wrap-anywhere">
+        <div v-for="[key, label] in permissions" :key="key" class="flex flex-wrap items-center gap-2 border-t border-hair py-3 wrap-anywhere">
           <div class="min-w-0 grow basis-64">
-            <p id="channel-writers" class="font-bold">{{ t('channels.writers') }}</p>
-            <p v-for="(who, i) in allowedNames(live.groups, current.can_send_message_group, names, t)" :key="i"><bdi>{{ who }}</bdi></p>
+            <p :id="key" class="font-bold">{{ t(label) }}</p>
+            <p v-for="(who, i) in allowedNames(live.groups, current[key], names, t)" :key="i"><bdi>{{ who }}</bdi></p>
           </div>
-          <AppButton v-if="may(current).manage" :disabled="busy" aria-describedby="channel-writers" @click="writers?.begin({ key: 'send', label: t('channels.writers'), value: current.can_send_message_group, everyone: true, nobody: true })">{{ t('groups.change') }}</AppButton>
+          <AppButton v-if="may(current).manage && (!key.startsWith('can_delete') || setDeleting)" :disabled="busy" :aria-describedby="key" @click="writers?.begin({ key, label: t(label), value: current![key], everyone: true, nobody: true })">{{ t('groups.change') }}</AppButton>
         </div>
         <CheckBox v-if="live.role && live.role <= roles.administrator && !current.invite_only" :model-value="usual ?? current.is_default" :disabled="busy" :label="t('channels.default')" @update:model-value="setDefault(current, $event)" />
         <h2 class="mt-6 mb-3 text-lg">{{ t('groups.count', { members: members.length }) }}</h2>
@@ -290,7 +300,7 @@ const warning = computed(() => mode.value === 'leave' ? t('channels.leaveWarning
         </TabPanel>
       </template>
     </template>
-    <PermissionDialog ref="writers" :all="groups" :names="names" :save="setWriters" @changed="load" />
+    <PermissionDialog ref="writers" :all="groups" :names="names" :save="setPermission" @changed="load" />
     <AppDialog v-if="mode" :open="true" :title="title" :dirty="editing && (name !== (target?.name ?? '') || description !== (target?.description ?? ''))" @update:open="mode = undefined">
       <p v-if="target"><bdi>{{ target.name }}</bdi></p>
       <template v-if="editing">

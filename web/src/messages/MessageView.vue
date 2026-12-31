@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { zulip, ZulipError } from '../api/zulip'
 import { useDates } from '../app/dates'
 import { deletedIn, policies, useLiveStore, type Policy, type RawChannel } from '../live/live'
@@ -17,12 +17,15 @@ import { fenceFor } from '../writing/edit'
 import SendingRow from '../writing/SendingRow.vue'
 import { personText } from '../writing/suggest'
 import { useWritingStore } from '../writing/writing'
-import { mayDelete, mayEdit } from './allowed'
-import { addressOf, belongs, hashOf, narrowOf, others, viewAt, viewOf } from './addresses'
+import { mayDelete, mayEdit, moveRights } from './allowed'
+import { addressOf, belongs, hashOf, narrowOf, others, viewAt, viewOf, type View } from './addresses'
 import { useHistory, type Page } from './history'
 import EmojiDialog from '../writing/EmojiDialog.vue'
 import type { Emoji } from '../writing/emoji'
 import { isRead, sameEmoji, type Message, type Reaction } from './message'
+import IconButton from '../ui/IconButton.vue'
+import MoveDialog from './MoveDialog.vue'
+import { moveOf } from './move'
 import MessageRow from './MessageRow.vue'
 import { usePlace, type Seen } from './place'
 import { useReading } from './reading'
@@ -31,6 +34,7 @@ import { rowsOf } from './rows'
 const { t, locale } = useI18n()
 const { formatDate } = useDates()
 const route = useRoute()
+const router = useRouter()
 const live = useLiveStore()
 const box = useTemplateRef<HTMLElement>('box')
 const list = useTemplateRef<HTMLElement>('list')
@@ -125,15 +129,53 @@ async function start() {
   }
   await open(at.value!.near ?? 'first_unread')
 }
+// Keep the current window until the merged topic comes back around the same message.
+let following: View | undefined
+function reloadWindow() {
+  const anchor = place() ?? messages.value[0]?.id
+  if (anchor && status.value === 'ready') void history.refresh(anchor)
+  else void open(at.value?.near ?? 'first_unread')
+}
 watch([key, () => at.value?.near, () => live.ready], ([now, near, ready], [before, , was]) => {
   if (!ready) return
+  const followed = following && JSON.stringify(following) === now
+  following = undefined
+  if (followed && channel.value) return reloadWindow()
   if (was && now === before && near !== undefined && messages.value.some((m) => m.id === near && belongs(m, view.value!, live.me))) return void go(near)
   void start()
 }, { immediate: true })
 watch(key, async () => {
   await nextTick()
-  if (!document.activeElement?.closest('[data-writing]')) heading.value?.focus({ preventScroll: true })
+  if (!document.activeElement?.closest('[data-writing], header button')) heading.value?.focus({ preventScroll: true })
 })
+
+function moved(move: NonNullable<ReturnType<typeof moveOf>>) {
+  const here = following ?? view.value
+  if (here?.kind !== 'channel') return
+  const { from, old, channel, topic, ids, all, time } = move
+  // What the dialog says about it is no longer so.
+  if (moving.value && ids.includes(moving.value.message.id)) moving.value = undefined
+  const name = live.channels.get(channel)?.name ?? ''
+  const follow = all && here.channel === from && here.topic?.toLowerCase() === old.toLowerCase()
+  const inside = here.channel === channel && (here.topic === undefined || here.topic.toLowerCase() === topic.toLowerCase())
+  if (!follow && !inside) {
+    if (here.channel !== from || (here.topic !== undefined && here.topic.toLowerCase() !== old.toLowerCase())) return
+    const anchor = place() ?? messages.value[0]?.id
+    history.remove(new Set(ids))
+    if (anchor && empty.value && (!oldest.value || !newest.value)) void history.refresh(anchor)
+    return
+  }
+  history.move(new Set(ids), channel, name, topic, time)
+  if (follow) {
+    const to = { kind: 'channel' as const, channel, topic }
+    writing.follow(here, to)
+    following = to
+    void router.replace(addressOf(to, { name, near: at.value?.near }))
+  } else {
+    const known = new Set(messages.value.map((m) => m.id))
+    if (!following && ids.some((id) => !known.has(id))) reloadWindow()
+  }
+}
 
 live.listen({
   event(event) {
@@ -144,9 +186,12 @@ live.listen({
       const { user_id, emoji_name, emoji_code, reaction_type } = event as unknown as Reaction
       history.react(event.message_id as number, { user_id, emoji_name, emoji_code, reaction_type }, event.op === 'add')
     } else if (event.type === 'update_message' && !event.rendering_only) {
-      history.edit(event.message_id as number, event.rendered_content as string, event.flags as string[], event.edit_timestamp as number)
+      const move = moveOf(event)
+      if (move) moved(move)
+      if (typeof event.rendered_content === 'string') history.edit(event.message_id as number, event.rendered_content, event.flags as string[], event.edit_timestamp as number)
     } else if (event.type === 'delete_message') {
       const ids = deletedIn(event)
+      if (moving.value && ids.includes(moving.value.message.id)) moving.value = undefined
       const focused = Number(document.activeElement?.closest<HTMLElement>('[data-message]')?.dataset.message)
       if (ids.includes(doomed.value ?? 0) || ids.includes(focused)) void nextTick(() => requestAnimationFrame(() => document.activeElement === document.body && box.value?.focus({ preventScroll: true })))
       history.remove(new Set(ids))
@@ -230,7 +275,7 @@ const onTheWay = computed(() => writing.sending.filter((one) => {
 }))
 const nothing = computed(() => empty.value && !onTheWay.value.length)
 watch(() => onTheWay.value.length, (now, before) => now > before && newest.value && go(), { flush: 'post' })
-const actionProblem = ref<'error.connection' | 'message.copyFailed'>()
+const actionProblem = ref<'error.connection' | 'message.copyFailed' | 'move.denied'>()
 watch(key, () => (actionProblem.value = undefined))
 async function quote(m: Message) {
   actionProblem.value = undefined
@@ -260,6 +305,27 @@ async function copy(m: Message) {
 const now = ref(Date.now())
 const clock = setInterval(() => (now.value = Date.now()), 15_000)
 onBeforeUnmount(() => clearInterval(clock))
+const moving = ref<{ message: Message; whole: boolean }>()
+watch(key, () => (moving.value = undefined))
+const last = computed(() => topic.value && messages.value.at(-1))
+const rights = computed(() => last.value && moveRights(live, last.value, now.value))
+const resolved = computed(() => last.value?.subject.startsWith('✔ '))
+const resolving = ref(false)
+async function resolve() {
+  const m = last.value
+  if (!m || resolving.value) return
+  resolving.value = true
+  actionProblem.value = undefined
+  try {
+    await zulip('patch', '/messages/{message_id}', { path: { message_id: m.id }, values: {
+      topic: resolved.value ? m.subject.slice(2) : '✔ ' + m.subject, propagate_mode: 'change_all',
+    } })
+  } catch (error) {
+    actionProblem.value = error instanceof ZulipError && error.status < 500 && error.status !== 429 ? 'move.denied' : 'error.connection'
+  } finally {
+    resolving.value = false
+  }
+}
 async function edit(m: Message) {
   if (writing.edits[m.id]) return
   actionProblem.value = undefined
@@ -359,6 +425,8 @@ const again = () => {
       <RouterLink v-if="channel && !whole && !missing" :to="addressOf({ kind: 'channel', channel: channel.id }, { name: channel.name })" class="inline-flex min-h-6 text-sm text-muted hover:underline"><bdi>{{ channel.name }}</bdi></RouterLink>
       <h1 ref="heading" tabindex="-1" class="truncate text-lg normal-case tracking-normal"><bdi>{{ title }}</bdi></h1>
       </div>
+      <IconButton v-if="rights?.resolve" icon="check" :label="t(resolved ? 'move.unresolve' : 'move.resolve')" :disabled="resolving" @click="resolve" />
+      <ChoiceMenu v-if="last && rights?.move" icon="more" :label="t('move.options')" :options="[{ value: 'move', label: t('move.topic') }]" @choose="moving = { message: last, whole: true }" />
       <ChoiceMenu v-if="topic" icon="bell" :label="t('topic.menu')" :options="policyOptions" :model-value="String(policy)" @update:model-value="setPolicy" />
     </header>
     <p v-if="policyFailed" role="alert" class="px-4 py-2 font-bold text-accent sm:px-6">{{ t('error.connection') }}</p>
@@ -374,7 +442,7 @@ const again = () => {
             <h2 v-if="row.place && whole" class="sticky top-0 z-1 mt-3 truncate border-y border-hair bg-tag px-4 text-base normal-case tracking-normal sm:px-6"><RouterLink :to="topicAddress(row.message)" class="inline-flex min-h-9 max-w-full items-center hover:underline"><bdi class="truncate">{{ topicName(row.message.subject) }}</bdi></RouterLink></h2>
             <p v-if="row.day" class="mt-3 text-center text-sm text-muted">{{ formatDate(row.message.timestamp) }}</p>
             <p v-if="row.line" class="mx-4 mt-3 border-t-2 border-accent pt-1 text-sm font-bold text-accent sm:mx-6">{{ t('messages.new') }}</p>
-            <MessageRow :row="row" :chosen="row.message.id === at?.near" :quotable="compose?.can" :editable="mayEdit(live, row.message, now)" :deletable="mayDelete(live, row.message, now)" @edit="edit(row.message)" @remove="askToDelete(row.message)" @quote="quote(row.message)" @copy="copy(row.message)" @pick="openPicker(row.message)" @react="react(row.message.id, $event)" />
+            <MessageRow :row="row" :chosen="row.message.id === at?.near" :quotable="compose?.can" :movable="moveRights(live, row.message, now).move" @move="moving = { message: row.message, whole: false }" :editable="mayEdit(live, row.message, now)" :deletable="mayDelete(live, row.message, now)" @edit="edit(row.message)" @remove="askToDelete(row.message)" @quote="quote(row.message)" @copy="copy(row.message)" @pick="openPicker(row.message)" @react="react(row.message.id, $event)" />
           </template>
           <template v-if="newest"><SendingRow v-for="one in onTheWay" :key="one.local" :one="one" /></template>
         </div>
@@ -395,6 +463,7 @@ const again = () => {
         <AppButton variant="danger" :disabled="deleting" @click="remove">{{ t('action.delete') }}</AppButton>
       </template>
     </AppDialog>
+    <MoveDialog v-if="moving" :message="moving.message" :whole="moving.whole" :now="now" @close="moving = undefined" />
     <EmojiDialog v-model:open="picking" @pick="pickReaction" />
   </section>
 </template>

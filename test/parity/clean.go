@@ -114,6 +114,9 @@ var identifiers = map[string]string{
 	"can_remove_members_group": "group",
 
 	"stream_id":                              "channel",
+	"prev_stream":                            "channel",
+	"message_history[].stream":               "channel",
+	"edit_history[].stream":                  "channel",
 	"folder_id":                              "folder",
 	"channel_folder_id":                      "folder",
 	"channel_folders[].id":                   "folder",
@@ -215,6 +218,7 @@ var times = map[string]when{
 	"create_time":                     during,
 	"edit_timestamp":                  during,
 	"last_edit_timestamp":             during,
+	"last_moved_timestamp":            during,
 }
 
 // secrets have to have one of these forms.

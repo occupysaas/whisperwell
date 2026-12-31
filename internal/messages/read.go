@@ -294,6 +294,7 @@ type shown struct {
 	page        string
 	History     *[]revision        `json:"edit_history,omitempty"`
 	LastEdit    *int64             `json:"last_edit_timestamp,omitempty"`
+	LastMove    *int64             `json:"last_moved_timestamp,omitempty"`
 	ID          int64              `json:"id"`
 	SenderID    int64              `json:"sender_id"`
 	SenderName  string             `json:"sender_full_name"`
@@ -337,7 +338,7 @@ type someone struct {
 type post struct {
 	links                 []markup.TopicLink
 	history               *[]revision
-	lastEdit              *int64
+	lastEdit, lastMove    *int64
 	id                    int64
 	sender                someone
 	server                bool // the sender is the server's own bot
@@ -367,27 +368,37 @@ func fetch(ctx context.Context, tx pgx.Tx, ids []int64) ([]post, error) {
 		return nil, nil
 	}
 	rows, err := tx.Query(ctx, `SELECT m.message_id, m.sender_id, u.display_name, u.email, u.email_visibility = 1, u.server_bot IS NOT NULL,
-			m.channel_id, c.name, m.conversation_id, coalesce(m.topic, ''), m.content, CASE WHEN m.rendered_content_version > 0 AND m.rendered_content_version <> ALL ($2) THEN m.rendered_content END, floor(extract(epoch FROM m.sent_at))::bigint, m.client, m.read_by_sender, m.muted_by, m.last_edit_timestamp,
+			m.channel_id, c.name, m.conversation_id, coalesce(m.topic, ''), m.content, CASE WHEN m.rendered_content_version > 0 AND m.rendered_content_version <> ALL ($2) THEN m.rendered_content END, floor(extract(epoch FROM m.sent_at))::bigint, m.client, m.read_by_sender, m.muted_by, times.edited, times.moved,
 			CASE WHEN m.last_edit_timestamp IS NOT NULL THEN
-				CASE s.message_edit_history_visibility_policy
-					WHEN 'moves' THEN '[]'::jsonb
-					WHEN 'all' THEN (SELECT jsonb_agg(jsonb_build_object(
-						'user_id', editor, 'timestamp', edited, 'prev_content', content,
-						'prev_rendered_content', CASE WHEN rendered_content_version > 0 AND rendered_content_version <> ALL ($2) THEN rendered_content END)
-						ORDER BY revision DESC) FROM message_history h WHERE h.message_id = m.message_id)
-				END
-			END
-		FROM messages m CROSS JOIN message_settings s JOIN users u ON u.user_id = m.sender_id LEFT JOIN channels c ON c.channel_id = m.channel_id
+				CASE WHEN s.message_edit_history_visibility_policy <> 'none' THEN
+ coalesce((SELECT jsonb_agg(jsonb_build_object(
+ 'user_id',editor,'timestamp',edited,
+ 'prev_stream',CASE WHEN new_channel IS NOT NULL THEN channel_id END,'stream',new_channel,
+ 'prev_topic',CASE WHEN new_topic IS NOT NULL THEN topic END,'topic',new_topic,
+ 'prev_content',CASE WHEN changed_content AND s.message_edit_history_visibility_policy='all' THEN content END,
+ 'prev_rendered_content',CASE WHEN changed_content AND s.message_edit_history_visibility_policy='all' AND rendered_content_version>0 AND rendered_content_version<>ALL($2) THEN rendered_content END)
+ ORDER BY revision DESC) FROM message_history h WHERE h.message_id=m.message_id AND
+ (s.message_edit_history_visibility_policy='all' OR new_topic IS NOT NULL OR new_channel IS NOT NULL)), '[]'::jsonb)
+ END END
+ FROM messages m CROSS JOIN message_settings s
+ -- Resolving a topic is neither an edit nor a move.
+ CROSS JOIN LATERAL (SELECT max(edited) FILTER (WHERE changed_content) AS edited,
+ max(edited) FILTER (WHERE new_channel IS NOT NULL OR new_topic IS NOT NULL AND NOT CASE
+ WHEN starts_with(topic,'✔ ') THEN topic='✔ '||new_topic AND NOT starts_with(new_topic,'✔ ')
+ WHEN length(topic)<=58 THEN new_topic='✔ '||topic
+ ELSE new_topic='✔ '||left(topic,55)||'...' END) AS moved
+ FROM message_history h WHERE m.last_edit_timestamp IS NOT NULL AND h.message_id=m.message_id) times
+ JOIN users u ON u.user_id = m.sender_id LEFT JOIN channels c ON c.channel_id = m.channel_id
 		WHERE m.message_id = ANY($1) ORDER BY m.message_id`, ids, markup.Unsafe)
 	if err != nil {
 		return nil, err
 	}
 	conversations := map[int64][]someone{}
 	all, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (p post, err error) {
-		err = row.Scan(&p.id, &p.sender.id, &p.sender.name, &p.sender.email, &p.sender.everyone, &p.server, &p.channel, &p.channelName, &p.conversation, &p.topic, &p.content, &p.html, &p.sent, &p.client, &p.read, &p.mutedBy, &p.lastEdit, &p.history)
+		err = row.Scan(&p.id, &p.sender.id, &p.sender.name, &p.sender.email, &p.sender.everyone, &p.server, &p.channel, &p.channelName, &p.conversation, &p.topic, &p.content, &p.html, &p.sent, &p.client, &p.read, &p.mutedBy, &p.lastEdit, &p.lastMove, &p.history)
 		if p.history != nil {
 			for i, h := range *p.history {
-				if h.HTML == "" {
+				if h.Content != "" && h.HTML == "" {
 					(*p.history)[i].HTML = AsHTML(h.Content)
 				}
 			}
@@ -428,7 +439,7 @@ func fetch(ctx context.Context, tx pgx.Tx, ids []int64) ([]post, error) {
 // show gives a message the form that a program wants, without flags.
 func (p *post) show(f format) shown {
 	m := shown{
-		History: p.history, LastEdit: p.lastEdit,
+		History: p.history, LastEdit: p.lastEdit, LastMove: p.lastMove,
 		ID: p.id, SenderID: p.sender.id, SenderName: p.sender.name, SenderEmail: people.Address(f.Domain, p.sender.id, p.sender.email, p.sender.everyone),
 		Type: "private", ChannelID: p.channel, Topic: p.topic, Content: p.content, ContentType: "text/x-markdown", IsMe: strings.HasPrefix(p.content, "/me "),
 		Timestamp: p.sent, Client: p.client, Reactions: p.reactions, Submessages: []any{}, TopicLinks: p.links, raw: p.content,

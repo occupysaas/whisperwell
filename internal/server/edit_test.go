@@ -49,7 +49,6 @@ func TestEditLimits(t *testing.T) {
 	s.putIn(ch, id)
 	n.refused("Invalid message(s)", "GET", path+"/history", "")
 	n.refused("Invalid message(s)", "DELETE", path, "")
-	b.zulip(404, "PATCH", path, form("topic", "Elsewhere"))
 	s.exec("UPDATE messages SET sent_at=now()-interval '610 seconds' WHERE message_id=$1", m)
 	b.zulip(200, "PATCH", path, form("content", "changed"))
 	b.refused("The time limit for deleting this message has passed", "DELETE", path, "")

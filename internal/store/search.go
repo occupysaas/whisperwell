@@ -13,6 +13,13 @@ import (
 
 // IndexMessage saves what search needs of a message, which has just been saved.
 func IndexMessage(ctx context.Context, tx pgx.Tx, id int64, topic *string, page string) error {
+	batch := &pgx.Batch{}
+	QueueIndex(batch, id, topic, page)
+	return tx.SendBatch(ctx, batch).Close()
+}
+
+// QueueIndex is IndexMessage for many messages at once.
+func QueueIndex(batch *pgx.Batch, id int64, topic *string, page string) {
 	d := search.Read(page)
 	subject := ""
 	if topic != nil {
@@ -24,9 +31,8 @@ func IndexMessage(ctx context.Context, tx pgx.Tx, id int64, topic *string, page 
 			tokens[i] = string([]rune(w)[:128])
 		}
 	}
-	_, err := tx.Exec(ctx, `INSERT INTO message_search VALUES ($1,search_vector($2::text[] || (SELECT coalesce('#c' || channel_id, '#d' || conversation_id) FROM messages WHERE message_id = $1)),$3,$4,$5,$6)
+	batch.Queue(`INSERT INTO message_search VALUES ($1,search_vector($2::text[] || (SELECT coalesce('#c' || channel_id, '#d' || conversation_id) FROM messages WHERE message_id = $1)),$3,$4,$5,$6)
  ON CONFLICT (message_id) DO UPDATE SET words=excluded.words, body=excluded.body, subject=excluded.subject, link=excluded.link,image=excluded.image`, id, tokens, search.Fold(d.Text), search.Fold(subject), d.Link, d.Image)
-	return err
 }
 
 // FillSearch indexes the messages from before the update, and those that an older

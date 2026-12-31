@@ -11,12 +11,14 @@ Issue: [#31](https://github.com/occupysaas/whisperwell/issues/31)
 
 If this seems to need more, raise it on the issue rather than widening the item.
 
-- If a desktop app is needed, write our own in Rust around the web app, with our name and update channel.
+- If a desktop app is needed, write our own in Rust, with a native interface, our name and our update channel. It talks to the server through the same API as the web app and other programs.
+- It has to need little memory. That is why it doesn't show the web app inside.
 
 ## Out of scope
 
 - Forking `zulip-desktop`.
-- A second interface beside the web app.
+- Electron, or a web page in a window of its own (a web view).
+- Everything that the web app can do. Administration can stay in the browser.
 
 ## Code areas
 
@@ -24,8 +26,10 @@ If this seems to need more, raise it on the issue rather than widening the item.
 
 ## Decisions needed
 
-- Whether an installable web page is enough.
-- Which Rust framework.
+- Whether to have one at all.
+- Which Rust framework. It needs a licence that we accept, right-to-left text and all our languages, and screen readers.
+- How much memory it may use, measured with a large organization.
+- Which parts of the web app it has at first.
 
 ## How to start
 

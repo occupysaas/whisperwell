@@ -181,6 +181,10 @@ Not asked:
 | Mentions in history, events and flag operations, including direct wildcards | same | `test_message_send.py: wildcard mentions`, `test_message_flags.py: mentions` |
 | Edit with the same topic, stale content and history for another reader | differs on purpose in 1 place | `test_message_edit.py` |
 | Delete a direct message with both versions of the event | same | `test_message_delete.py` |
+| Move messages and inspect history with change_one | same | `test_message_move_topic.py`, `test_message_move_stream.py` |
+| Move messages and inspect history with change_later | same | `test_message_move_topic.py`, `test_message_move_stream.py` |
+| Move messages and inspect history with change_all | same | `test_message_move_topic.py`, `test_message_move_stream.py` |
+| Move messages and inspect history with resolve | same | `test_message_move_topic.py`, `test_message_move_stream.py` |
 
 ## Events
 

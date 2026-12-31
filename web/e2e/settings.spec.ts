@@ -48,7 +48,7 @@ test('an administrator lets only some write in a channel', async ({ page }) => {
   await open(page, '/')
   const { id: channel } = await call(page.request, 'post', '/channels/create', { name: `News ${id}`, subscribers: '[]' }) as { id: number }
   await open(page, `/channels/${channel}`)
-  await page.getByRole('button', { name: 'Change', exact: true }).click()
+  await page.getByRole('button', { name: 'Change', exact: true, description: 'Who can write here' }).click()
   const dialog = page.getByRole('dialog', { name: 'Who can write here' })
   await dialog.getByLabel('Who can do this').selectOption({ label: 'Administrators and owners' })
   await dialog.getByRole('button', { name: 'Save' }).click()

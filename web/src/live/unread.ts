@@ -27,6 +27,12 @@ export class UnreadMessages {
     this.where.set(id, place)
   }
 
+  move(ids: number[], destination?: View) {
+    const unread = ids.filter((id) => this.where.has(id))
+    this.remove(unread)
+    if (destination) for (const id of unread) this.add(id, destination)
+  }
+
   remove(ids: Iterable<number>) {
     for (const id of ids) {
       const place = this.where.get(id)
