@@ -32,7 +32,7 @@ People react to messages, add their own emoji and share files. A file opens only
 ### What a browser may do with a file
 
 - Pictures (PNG, JPEG, GIF, WebP), sound, video and plain text are shown. **Everything else is downloaded**, including PDF, HTML and SVG. Zulip shows PDFs. They would need a weaker policy.
-- The type of a picture comes from its content, never from the sender. Every answer has `nosniff`, a policy that allows nothing (`default-src 'none'; sandbox`) and `Cache-Control: private`.
+- The type of a picture comes from its content, never from the sender. Every answer has `nosniff`, a policy that allows nothing (`default-src 'none'; sandbox`) and `Cache-Control: private, no-cache`: a browser may keep a file, but asks each time whether the reader still may see it.
 - Ranges work, so that video can be moved forward.
 
 ### Limits
@@ -56,7 +56,7 @@ An upload is read as a stream and stored in pieces of 1 MiB, so its size isn't h
 | libvips, as in Zulip | More formats and WebP output, but a C library in the image, and a history of weaknesses |
 | **Go's own decoders** (chosen) | PNG, JPEG, GIF and WebP. Memory-safe, nothing to install. Other formats are files to download |
 
-- One size, as in Zulip: at most 840 × 560, as JPEG, or PNG if something is see-through. `server_thumbnail_formats` says so. Animated pictures show their first frame, and the original when opened.
+- One size, as in Zulip: at most 840 × 560, as JPEG, or PNG if something is see-through. `server_thumbnail_formats` says so. Animated GIFs show their first frame, and the original when opened. Go's decoder can't read animated WebP, so it stays a link.
 - The size in pixels is read before decoding. More than 40 million is a file without a preview. One picture is decoded at a time.
 - The preview is made while uploading, before the file counts as arrived. So a picture has one from the start, or none.
 - A preview has the same rule for access as its file.

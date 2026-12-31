@@ -96,18 +96,22 @@ func words(s string, most int) string {
 	return s
 }
 
-type linked struct{ link, parent, above *node }
+// linked is a link to a picture, below all that it stands in.
+type linked struct {
+	link *node
+	in   []*node
+}
 
-// showPictures puts each picture that a message links to below the paragraph with the link.
-// What is quoted was shown before.
+// showPictures puts each picture that a message links to below the paragraph, or the like,
+// with the link. What is quoted was shown before.
 func (p *parser) showPictures(root *node) {
 	if len(p.Pictures) == 0 {
 		return
 	}
 	var all []linked
 	different := map[string]bool{}
-	var walk func(n, parent, above *node)
-	walk = func(n, parent, above *node) {
+	var walk func(n *node, in []*node)
+	walk = func(n *node, in []*node) {
 		if n.tag == "blockquote" {
 			return
 		}
@@ -115,60 +119,67 @@ func (p *parser) showPictures(root *node) {
 			if address := n.attrs[1]; !different[address] {
 				if _, ok := p.upload(address); ok {
 					different[address] = true
-					all = append(all, linked{n, parent, above})
+					all = append(all, linked{n, slices.Clone(in)})
 				}
 			}
 			return
 		}
 		for _, c := range n.children {
-			walk(c, n, parent)
+			walk(c, append(in, n))
 		}
 	}
-	walk(root, nil, nil)
+	walk(root, nil)
 	if len(different) > mostPictures {
 		return
 	}
-	// How many pictures already stand below a paragraph.
-	below := map[*node]int{}
+	below := map[*node]int{} // how many pictures already stand below something
 	for _, one := range all {
-		address := one.link.attrs[1]
-		found, _ := p.upload(address)
-		title := words(plainText(one.link), 500)
-		bare := title == address
-		if bare {
-			title = ""
+		p.show(one, below)
+	}
+}
+
+func (p *parser) show(one linked, below map[*node]int) {
+	address := one.link.attrs[1]
+	found, _ := p.upload(address)
+	title := words(plainText(one.link), 500)
+	bare := title == address
+	if bare {
+		title = ""
+	}
+	p.count++
+	p.check(0)
+	shown := &node{line: one.link.line, tag: "picture", shown: &uploaded{Picture: found, address: address, title: title}}
+	// The innermost part that can hold it, so that it stays in a spoiler or a list. The
+	// parts around the link that can't are above it.
+	last := len(one.in) - 1
+	at, above := last, one.link
+	for !has("root div li", one.in[at].tag) {
+		above = one.in[at]
+		at--
+	}
+	holder := one.in[at]
+	alone := bare && len(one.in[last].children) == 1
+	if holder.tag == "li" && above.tag != "p" && above.tag != "table" {
+		if alone && at == last {
+			holder.children = nil
 		}
-		p.count++
-		p.check(0)
-		picture := &node{line: one.link.line, tag: "picture", shown: &uploaded{Picture: found, address: address, title: title}}
-		alone := bare && len(one.parent.children) == 1
-		switch {
-		case one.parent.tag == "p" && one.above != nil:
-			at := slices.Index(one.above.children, one.parent) + 1
-			broken := at < len(one.above.children) && one.above.children[at].value == "\n"
-			switch {
-			case alone && broken:
-				one.above.children = slices.Replace(one.above.children, at-1, at+1, picture)
-			case alone:
-				one.above.children[at-1] = picture
-			case broken:
-				below[one.parent]++
-				one.above.children = slices.Insert(one.above.children, at+below[one.parent], picture)
-			default:
-				one.above.children = append(one.above.children, &node{line: one.link.line, value: "\n"}, picture)
-				below[one.parent]++
-			}
-		case one.parent.tag == "li":
-			if alone {
-				one.parent.children = nil
-			}
-			one.parent.children = append(one.parent.children, picture)
-		default:
-			if last := len(root.children) - 1; root.children[last].value != "\n" && root.children[last].tag != "picture" {
-				root.children = append(root.children, &node{line: one.link.line, value: "\n"})
-			}
-			root.children = append(root.children, picture)
+		holder.children = append(holder.children, shown)
+		return
+	}
+	i := slices.Index(holder.children, above) + 1
+	broken := i < len(holder.children) && holder.children[i].value == "\n"
+	switch {
+	case alone && above.tag == "p" && at == last-1:
+		if broken {
+			holder.children = slices.Delete(holder.children, i, i+1)
 		}
+		holder.children[i-1] = shown
+	case broken:
+		below[above]++
+		holder.children = slices.Insert(holder.children, i+below[above], shown)
+	default:
+		below[above]++
+		holder.children = slices.Insert(holder.children, i, &node{line: one.link.line, value: "\n"}, shown)
 	}
 }
 

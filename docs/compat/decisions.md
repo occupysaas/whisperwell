@@ -126,6 +126,8 @@ answers differently on purpose. Each roadmap item adds its own differences.
 | PDF, HTML, SVG, and pictures other than PNG, JPEG, GIF and WebP | Some are shown, including PDF | Downloaded | Showing them would need a weaker policy |
 | Previews of pictures | WebP, made after the message is sent. A placeholder stands there until then. Animated ones move | One size, `840x560.jpg`, made while the file is uploaded, so there is no placeholder and no `update_message` for it. It's a JPEG, or a PNG if that is small or something is see-through: the type says which. Animated pictures stand still until they're opened | Go has decoders for PNG, JPEG, GIF and WebP, and writes PNG and JPEG |
 | Pictures of more than 40 million pixels, animated WebP, AVIF, HEIC and TIFF | Have a preview up to other limits | A link to the file | The same decoders |
+| A picture in a heading, a table or bold text | Shown at the end of the message | Shown below the heading, table or paragraph | It stays in a closed spoiler |
+| More than 24 pictures in a message | No previews for links | The same. Those written as `![text](address)` are all shown, and load when they come into view | As in Zulip |
 | A picture that the sender may not open | Its preview is in the message, and doesn't open | A plain link, the same as for a file that doesn't exist | Nobody learns from a guessed address that there is a picture |
 | A file address inside code or a quote | Not tied to the message | Tied to it, until M3 | Addresses are found in the text until the formatter says which links are real |
 | The type of plain text | May name a character set | `text/plain`, with no character set | The type comes from the content, and we don't guess a character set |

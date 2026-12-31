@@ -5,6 +5,7 @@ import (
 	"net/url"
 	"slices"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/occupysaas/whisperwell/internal/markup"
@@ -99,7 +100,7 @@ func pictures(ctx context.Context, tx pgx.Tx, reader int64, files []string) (map
 	written := map[string][]string{}
 	var paths []string
 	for _, f := range files {
-		if path, err := url.PathUnescape(f); err == nil && !slices.Contains(written[path], f) {
+		if path, err := url.PathUnescape(f); err == nil && utf8.ValidString(path) && !strings.ContainsRune(path, 0) && !slices.Contains(written[path], f) {
 			written[path] = append(written[path], f)
 			paths = append(paths, path)
 		}

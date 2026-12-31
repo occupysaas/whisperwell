@@ -76,6 +76,9 @@ test('leaves the link when a picture was deleted', async ({ page, baseURL }) => 
   await open(page, `/channel/${String(to)}?topic=Trip`)
   await expect(page.locator('.picture img')).toHaveCount(2)
   await expect(page.locator('.picture img').first()).toBeVisible()
+  await page.getByRole('link', { name: 'this one' }).click()
+  await expect(page.getByRole('dialog', { name: 'this one' }).getByRole('img', { name: 'this one' })).toBeVisible()
+  await page.keyboard.press('Escape')
   const { attachments } = await call(ada, 'get', '/attachments', {}) as { attachments: { id: number; name: string }[] }
   await call(ada, 'delete', `/attachments/${String(attachments.find((a) => a.name === 'gone.png')!.id)}`, {})
   await page.reload()

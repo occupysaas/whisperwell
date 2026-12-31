@@ -13,6 +13,7 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"errors"
+	"fmt"
 	"io"
 	"mime"
 	"net/http"
@@ -104,7 +105,8 @@ func fileHeaders(w http.ResponseWriter) {
 	h := w.Header()
 	h.Set("X-Content-Type-Options", "nosniff")
 	h.Set("Content-Security-Policy", "default-src 'none'; sandbox")
-	h.Set("Cache-Control", "private")
+	// A browser may keep it, and asks each time whether the reader still may see it.
+	h.Set("Cache-Control", "private, no-cache")
 }
 
 func writeMissing(w http.ResponseWriter, r *http.Request) {
@@ -128,6 +130,7 @@ func writeFile(w http.ResponseWriter, r *http.Request, f *File, download bool) {
 		disp = "inline"
 	}
 	w.Header().Set("Content-Disposition", mime.FormatMediaType(disp, map[string]string{"filename": f.Name}))
+	w.Header().Set("ETag", fmt.Sprintf(`"f%d"`, f.id))
 	// An empty name and the zero time keep the type and leave out Last-Modified.
 	http.ServeContent(w, r, "", time.Time{}, f)
 }

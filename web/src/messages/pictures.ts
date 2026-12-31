@@ -12,7 +12,7 @@ function read(img: HTMLImageElement, link: HTMLAnchorElement): Picture {
   const [width = 0, height = 0] = (img.dataset.originalDimensions ?? '').split('x').map(Number)
   let name = link.pathname.split('/').pop()!
   try { name = decodeURIComponent(name) } catch { /* as it's written */ }
-  return { address: link.getAttribute('href')!, preview: img.getAttribute('src')!, name: link.title || img.alt || name, width, height }
+  return { address: link.getAttribute('href')!, preview: img.getAttribute('src')!, name: link.getAttribute('aria-label') || link.title || img.alt || name, width, height }
 }
 
 /** The picture that was clicked, if it was one. */
@@ -36,6 +36,7 @@ export function preparePictures(root: HTMLElement) {
     const { name, width, height } = read(img, link)
     // The link has the name. Hearing it twice helps nobody.
     img.alt = ''
+    img.loading = 'lazy'
     link.setAttribute('aria-label', name)
     if (width > 0 && height > 0) {
       img.style.width = `${Math.max(1, Math.round(Math.min(width, most.width, most.height * width / height)))}px`

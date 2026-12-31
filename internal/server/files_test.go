@@ -755,7 +755,7 @@ func (c *client) missing(path string) {
 
 func wantSecurity(t *testing.T, h http.Header) {
 	t.Helper()
-	if h.Get("X-Content-Type-Options") != "nosniff" || h.Get("Content-Security-Policy") != "default-src 'none'; sandbox" || h.Get("Cache-Control") != "private" {
+	if h.Get("X-Content-Type-Options") != "nosniff" || h.Get("Content-Security-Policy") != "default-src 'none'; sandbox" || h.Get("Cache-Control") != "private, no-cache" {
 		t.Errorf("nosniff=%q policy=%q cache=%q", h.Get("X-Content-Type-Options"), h.Get("Content-Security-Policy"), h.Get("Cache-Control"))
 	}
 }
@@ -888,9 +888,24 @@ func TestPreviews(t *testing.T) {
 	mei.missing("/user_uploads/thumbnail" + path + "/100x100.png")
 	outsider.missing(preview)
 
+	// One in a line of text opens for the readers too, and odd addresses are only links.
+	inLine, _ := uploaded(t, ada.postFiles(200, filePart{name: "line.png", kind: "image/png", body: b.Bytes()}))
+	mei.missing(inLine)
+	ada.zulip(200, "POST", "/messages", form("type", "channel", "to", secret, "topic", "plans", "content", "Here: ![line]("+inLine+") [x](/user_uploads/1/ab/token/%00.png) [y](/user_uploads/1/ab/token/%FF.png)"))
+	for _, at := range []string{inLine, "/user_uploads/thumbnail" + strings.TrimPrefix(inLine, "/user_uploads") + "/840x560.jpg"} {
+		if status, _, _ := mei.open(http.MethodGet, at, nil); status != 200 {
+			t.Errorf("%s: %d", at, status)
+		}
+	}
+	// A browser asks again, and gets the same answer without the picture.
+	if status, _, data := mei.open(http.MethodGet, preview, http.Header{"If-None-Match": {header.Get("ETag")}}); status != 304 || len(data) > 0 {
+		t.Errorf("asked again: %d", status)
+	}
+	outsider.missing(preview)
+
 	// It goes with the file.
 	list := ada.zulip(200, "GET", "/attachments", "").at("attachments").([]any)
 	ada.zulip(200, "DELETE", fmt.Sprintf("/attachments/%v", list[0].(map[string]any)["id"]), "")
 	mei.missing(preview)
-	equal(t, "previews left", s.count("SELECT count(*) FROM file_previews"), 0)
+	equal(t, "previews left", s.count("SELECT count(*) FROM file_previews"), 1)
 }
