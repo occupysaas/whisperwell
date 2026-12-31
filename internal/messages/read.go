@@ -383,7 +383,10 @@ func fetch(ctx context.Context, tx pgx.Tx, ids []int64) ([]post, error) {
  FROM messages m CROSS JOIN message_settings s
  -- Resolving a topic is neither an edit nor a move.
  CROSS JOIN LATERAL (SELECT max(edited) FILTER (WHERE changed_content) AS edited,
- max(edited) FILTER (WHERE new_channel IS NOT NULL OR new_topic IS NOT NULL AND new_topic<>'✔ '||topic AND topic<>'✔ '||new_topic) AS moved
+ max(edited) FILTER (WHERE new_channel IS NOT NULL OR new_topic IS NOT NULL AND NOT CASE
+ WHEN starts_with(topic,'✔ ') THEN topic='✔ '||new_topic AND NOT starts_with(new_topic,'✔ ')
+ WHEN length(topic)<=58 THEN new_topic='✔ '||topic
+ ELSE new_topic='✔ '||left(topic,55)||'...' END) AS moved
  FROM message_history h WHERE m.last_edit_timestamp IS NOT NULL AND h.message_id=m.message_id) times
  JOIN users u ON u.user_id = m.sender_id LEFT JOIN channels c ON c.channel_id = m.channel_id
 		WHERE m.message_id = ANY($1) ORDER BY m.message_id`, ids, markup.Unsafe)

@@ -7,6 +7,7 @@
 package server
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/occupysaas/whisperwell/internal/auth"
@@ -270,4 +271,24 @@ func TestMoveBoundaries(t *testing.T) {
 	s.exec("UPDATE messages SET sent_at=now()-interval '141 seconds' WHERE message_id=$1", m)
 	b.zulip(400, "PATCH", path, form("stream_id", dest))
 	mod.zulip(200, "PATCH", path, form("topic", "Done", "stream_id", dest))
+}
+
+func TestMovedTime(t *testing.T) {
+	s, a, _, _, _ := newPeopleSite(t)
+	ch := s.newChannel(a, "Times")
+	s.putIn(ch, s.ada)
+	long := strings.Repeat("a", 60)
+	for _, c := range []struct {
+		from, to string
+		moved    bool
+	}{
+		{"Plan", "✔ Plan", false}, {"✔ Plan", "Plan", false}, {long, "✔ " + long, false},
+		{"Plan", "Next", true}, {"✔ Plan", "✔ ✔ Plan", true}, {"✔ Plan", "Next", true},
+	} {
+		id := s.one("INSERT INTO messages(channel_id,sender_id,topic,content) VALUES ($1,$2,$3,'x') RETURNING message_id::text", ch, s.ada, c.from)
+		a.zulip(200, "PATCH", "/messages/"+id, form("topic", c.to))
+		m := a.zulip(200, "GET", "/messages/"+id, "").at("message").(object)
+		equal(t, c.from+" to "+c.to+" moved", m["last_moved_timestamp"] != nil, c.moved)
+		equal(t, c.from+" to "+c.to+" edited", m["last_edit_timestamp"] != nil, false)
+	}
 }
