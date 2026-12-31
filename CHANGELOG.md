@@ -19,6 +19,7 @@ Not released yet. What is new since the preview:
   and they can be turned off. Screen readers hear what others write in the open conversation.
 - Polls: ask a question, and everyone in the conversation can vote and add options. Choose the
   bars below the text field, or write `/poll`.
+- Uploaded pictures are shown in messages. Choose one to see it large.
 - Formulas: write LaTeX between `$$` and `$$`, or below a line with ```` ```math ````.
 - Words to watch for: be notified when someone writes one of them.
 

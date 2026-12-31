@@ -538,6 +538,7 @@
   "permissions.moveChannels": "채널 간 메시지 이동",
   "permissions.moveTopics": "주제 간 메시지 이동",
   "permissions.resolve": "주제를 해결됨으로 표시",
+  "picture.download": "다운로드",
   "poll.addOption": "선택지 추가",
   "poll.changeQuestion": "질문 변경",
   "poll.new": "새 설문",

@@ -538,6 +538,7 @@
   "permissions.moveChannels": "Chuyển tin nhắn giữa các kênh",
   "permissions.moveTopics": "Chuyển tin nhắn giữa các chủ đề",
   "permissions.resolve": "Đánh dấu chủ đề là đã giải quyết",
+  "picture.download": "Tải xuống",
   "poll.addOption": "Thêm lựa chọn",
   "poll.changeQuestion": "Đổi câu hỏi",
   "poll.new": "Bình chọn mới",

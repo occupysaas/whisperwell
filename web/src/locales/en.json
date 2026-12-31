@@ -445,6 +445,7 @@
   "picker.nobody": "Nobody found that you can see",
   "picker.none": "Nothing found",
   "picker.suggested": "Suggestions: {count}. Use the arrow keys to choose.",
+  "picture.download": "Download",
   "poll.addOption": "Add an option",
   "poll.changeQuestion": "Change the question",
   "poll.new": "New poll",

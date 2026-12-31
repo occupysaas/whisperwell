@@ -538,6 +538,7 @@
   "permissions.moveChannels": "Premikanje sporočil med kanali",
   "permissions.moveTopics": "Premikanje sporočil med temami",
   "permissions.resolve": "Označevanje tem kot rešenih",
+  "picture.download": "Prenesi",
   "poll.addOption": "Dodaj možnost",
   "poll.changeQuestion": "Spremeni vprašanje",
   "poll.new": "Nova anketa",

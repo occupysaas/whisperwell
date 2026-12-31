@@ -538,6 +538,7 @@
   "permissions.moveChannels": "Переміщувати повідомлення між каналами",
   "permissions.moveTopics": "Переміщувати повідомлення між темами",
   "permissions.resolve": "Позначати теми як вирішені",
+  "picture.download": "Завантажити",
   "poll.addOption": "Додати варіант",
   "poll.changeQuestion": "Змінити запитання",
   "poll.new": "Нове опитування",

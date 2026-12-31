@@ -58,7 +58,7 @@ An upload is read as a stream and stored in pieces of 1 MiB, so its size isn't h
 
 - One size, as in Zulip: at most 840 × 560, as JPEG, or PNG if something is see-through. `server_thumbnail_formats` says so. Animated pictures show their first frame, and the original when opened.
 - The size in pixels is read before decoding. More than 40 million is a file without a preview. One picture is decoded at a time.
-- The preview is made while uploading. If the server stops in between, it's made when first asked for.
+- The preview is made while uploading, before the file counts as arrived. So a picture has one from the start, or none.
 - A preview has the same rule for access as its file.
 - Location and camera data stay in the original, as in Zulip. Previews don't have them.
 - Messages show pictures with Zulip's markup (`message_inline_image`), written by M3's safe writer.

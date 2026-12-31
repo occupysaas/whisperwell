@@ -538,6 +538,7 @@
   "permissions.moveChannels": "在频道之间移动消息",
   "permissions.moveTopics": "在话题之间移动消息",
   "permissions.resolve": "将话题标记为已解决",
+  "picture.download": "下载",
   "poll.addOption": "添加选项",
   "poll.changeQuestion": "更改问题",
   "poll.new": "新建投票",

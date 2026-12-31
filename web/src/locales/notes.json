@@ -301,6 +301,7 @@
   "permissions.moveChannels": "Name of a permission, above who has it.",
   "permissions.moveTopics": "Name of a permission, above who has it.",
   "permissions.resolve": "Name of a permission, above who has it: mark topics as resolved.",
+  "picture.download": "A button below a picture that is shown large. It saves the picture on the computer.",
   "poll.addOption": "A button below a poll, and the title of its dialog.",
   "poll.changeQuestion": "A button below one’s own poll, and the title of its dialog.",
   "poll.new": "A button beside the text field, and the title of its dialog.",

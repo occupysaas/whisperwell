@@ -538,6 +538,7 @@
   "permissions.moveChannels": "Mover mensajes entre canales",
   "permissions.moveTopics": "Mover mensajes entre temas",
   "permissions.resolve": "Marcar temas como resueltos",
+  "picture.download": "Descargar",
   "poll.addOption": "Añadir una opción",
   "poll.changeQuestion": "Cambiar la pregunta",
   "poll.new": "Nueva encuesta",

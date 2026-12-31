@@ -538,6 +538,7 @@
   "permissions.moveChannels": "संदेशों को एक चैनल से दूसरे में ले जाना",
   "permissions.moveTopics": "संदेशों को एक विषय से दूसरे में ले जाना",
   "permissions.resolve": "विषयों को सुलझा हुआ चिह्नित करना",
+  "picture.download": "डाउनलोड करें",
   "poll.addOption": "विकल्प जोड़ें",
   "poll.changeQuestion": "सवाल बदलें",
   "poll.new": "नया पोल",

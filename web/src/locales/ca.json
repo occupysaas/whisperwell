@@ -538,6 +538,7 @@
   "permissions.moveChannels": "Moure missatges entre canals",
   "permissions.moveTopics": "Moure missatges entre temes",
   "permissions.resolve": "Resoldre temes",
+  "picture.download": "Baixa",
   "poll.addOption": "Afegeix una opció",
   "poll.changeQuestion": "Canvia la pregunta",
   "poll.new": "Enquesta nova",

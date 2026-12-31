@@ -538,6 +538,7 @@
   "permissions.moveChannels": "Viestien siirtäminen kanavasta toiseen",
   "permissions.moveTopics": "Viestien siirtäminen aiheesta toiseen",
   "permissions.resolve": "Aiheiden merkitseminen ratkaistuiksi",
+  "picture.download": "Lataa",
   "poll.addOption": "Lisää vaihtoehto",
   "poll.changeQuestion": "Muuta kysymystä",
   "poll.new": "Uusi kysely",

@@ -538,6 +538,7 @@
   "permissions.moveChannels": "チャンネル間でのメッセージの移動",
   "permissions.moveTopics": "トピック間でのメッセージの移動",
   "permissions.resolve": "トピックを解決済みにすること",
+  "picture.download": "ダウンロード",
   "poll.addOption": "選択肢を追加",
   "poll.changeQuestion": "質問を変更",
   "poll.new": "新しいアンケート",

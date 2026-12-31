@@ -6,6 +6,7 @@ import { useDates } from '../app/dates'
 import { emojiAt } from '../writing/emoji'
 import { fromZulip } from './addresses'
 import { markWords } from './alerts'
+import { picture, pictureAt, preparePictures } from './pictures'
 
 const props = defineProps<{ html: string; me: number; words?: readonly string[] }>()
 const root = ref<HTMLElement>()
@@ -64,6 +65,7 @@ watchPostEffect(() => {
     }
     button.textContent = t('messages.spoiler')
   }
+  preparePictures(root.value)
   scrolls?.disconnect()
   for (const one of root.value.querySelectorAll('pre, table, .katex-display')) scrolls?.observe(one)
   if (root.value.querySelector('math')) scrolls?.observe(root.value)
@@ -72,6 +74,12 @@ watchPostEffect(() => {
 
 function follow(event: MouseEvent) {
   if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+  const shown = pictureAt(event.target as Element)
+  if (shown) {
+    event.preventDefault()
+    picture.value = shown
+    return
+  }
   const link = (event.target as Element).closest('a')
   if (!link || link.origin !== location.origin) return
   const path = fromZulip(link.hash)
@@ -131,6 +139,13 @@ function follow(event: MouseEvent) {
 .content :deep(menclose[notation='updiagonalstrike downdiagonalstrike']) { background: var(--up), var(--down); }
 .content :deep(menclose[notation='horizontalstrike']) { background: linear-gradient(currentcolor, currentcolor) center / 100% 1px no-repeat; }
 .content :deep(.tex-error) { color: var(--accent); font-family: monospace; white-space: pre-wrap; }
+.content :deep(.message_inline_image) { display: inline-block; max-width: 100%; margin-inline-end: 0.5rem; vertical-align: top; }
+.content :deep(.picture) { display: inline-block; max-width: 100%; vertical-align: middle; }
+.content :deep(.picture img) { display: block; max-width: 100%; height: auto; border: 1px solid var(--hair); border-radius: 0.25rem; background: var(--tag); }
+/* The text that links to it is still there, or its name is shown. */
+.content :deep(.missing img) { display: none; }
+.content :deep(.missing::after) { content: attr(aria-label); }
+.content :deep(.message_inline_image .missing) { display: none; }
 .content :deep(.emoji) { font-size: 1.15em; }
 .content :deep(img.emoji) { display: inline; height: 1.5em; vertical-align: text-bottom; }
 </style>

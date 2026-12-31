@@ -538,6 +538,7 @@
   "permissions.moveChannels": "Berichten tussen kanalen verplaatsen",
   "permissions.moveTopics": "Berichten tussen onderwerpen verplaatsen",
   "permissions.resolve": "Onderwerpen als opgelost markeren",
+  "picture.download": "Downloaden",
   "poll.addOption": "Optie toevoegen",
   "poll.changeQuestion": "Vraag wijzigen",
   "poll.new": "Nieuwe peiling",
