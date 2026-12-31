@@ -175,7 +175,7 @@ func useKey(r *Run, answer Answer) {
 	body, _ := answer.body.(map[string]any)
 	a.Key, _ = body["api_key"].(string)
 	if a.Key == "" {
-		r.fail("no API key")
+		r.fail("no API key in %v", answer.body)
 	}
 	r.org.Accounts["Mei"] = a
 	r.Send(Request{Who: Key("Mei"), Method: "GET", Path: "/api/v1/users/me"})
