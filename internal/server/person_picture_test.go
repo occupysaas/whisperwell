@@ -94,6 +94,11 @@ func TestPicturesOfPeople(t *testing.T) {
 	}
 	equal(t, "still", own(mei), second)
 
+	// The limit for files isn't the one for pictures.
+	small := 0
+	noFiles := newFileSite(t, &small, nil)
+	noFiles.signIn("ada@example.com").postFilesTo("/json/users/me/avatar", 200, filePart{name: "me.png", kind: "image/png", body: b.Bytes()})
+
 	// Removing it twice is one change.
 	none := drawnFor(s.mei, "")
 	for range 2 {

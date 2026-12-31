@@ -451,5 +451,5 @@ export const useLiveStore = defineStore('live', () => {
     onScopeDispose(() => listeners.delete(listener))
   }
 
-  return { groups, ownEmoji, alertWords, changeAlertWords, settings, saveSetting: own.save, saveRealm: shared.save, limits, sendingFrom: () => ({ queue, newest }), channelOf, deliver, role, realm, ready, connected, channels, people, pictures, setPicture, active, ownBots, me, unread, unreadMissing, conversations, topics, complete, policyOf, setPolicy, isMuted, loadTopics, listen }
+  return { groups, ownEmoji, alertWords, changeAlertWords, settings, saveSetting: own.save, saveRealm: shared.save, limits, sendingFrom: () => ({ queue, newest }), channelOf, deliver, role, realm, ready, connected, channels, people, pictures, active, ownBots, me, unread, unreadMissing, conversations, topics, complete, policyOf, setPolicy, isMuted, loadTopics, listen }
 })

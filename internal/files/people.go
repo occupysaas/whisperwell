@@ -62,6 +62,11 @@ func personPicture(ctx context.Context, data []byte) (small, medium []byte, err 
 
 func (s *Service) uploadPicture(c *zulipapi.Call) (any, error) {
 	ctx := c.Request.Context()
+	// It's in memory while it waits for others, so everyone has one at a time.
+	if _, busy := s.choosing.LoadOrStore(c.User.ID, true); busy {
+		return nil, zulipapi.Fail("Another picture of yours is still being uploaded.")
+	}
+	defer s.choosing.Delete(c.User.ID)
 	var data []byte
 	err := c.ReadFile(func(_, _ string, body io.Reader) error {
 		var err error

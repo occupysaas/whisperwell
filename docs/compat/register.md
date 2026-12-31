@@ -224,7 +224,7 @@ A field comes if the program asks for its type in `fetch_event_types`, or for no
 | `upgrade_text_for_wide_organization_logo` | `realm` | Left out: only for Zulip Cloud |
 | `user_id` | `realm_user` | The value |
 | `user_settings` | `user_settings` | The value |
-| `user_status` | `user_status` | None: `{}` |
+| `user_status` | `user_status` | The value |
 | `user_topics` | `user_topic` | The value |
 | `zulip_feature_level` | always | The value |
 | `zulip_merge_base` | always | The value |

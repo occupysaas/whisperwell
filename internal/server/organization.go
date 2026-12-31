@@ -46,7 +46,6 @@ var absent = map[string]object{
 	"saved_snippets":              {"saved_snippets": []any{}},
 	"scheduled_messages":          {"scheduled_messages": []any{}},
 	"tenor":                       {"tenor_api_key": ""},
-	"user_status":                 {"user_status": object{}},
 	"video_calls":                 {"has_google_meet_token": false, "has_webex_token": false, "has_zoom_token": false},
 
 	"realm": {

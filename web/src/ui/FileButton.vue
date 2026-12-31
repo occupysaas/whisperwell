@@ -18,7 +18,7 @@ function chosen() {
 
 <template>
   <span ref="root" class="contents">
-    <AppButton v-if="text" :busy="busy" @click="input?.click()">{{ label }}</AppButton>
+    <AppButton v-if="text" :busy="busy" @click="busy || input?.click()">{{ label }}</AppButton>
     <IconButton v-else icon="clip" :label="label" @click="input?.click()" />
     <input ref="input" type="file" :accept="accept" :multiple="!accept" hidden @change="chosen">
   </span>
