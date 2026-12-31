@@ -179,7 +179,9 @@ func (i *Import) reading(ctx context.Context, tx pgx.Tx) error {
 	}
 	for _, sql := range []string{
 		"INSERT INTO accounts_off SELECT user_id, newest_number() FROM users WHERE NOT active",
-		"INSERT INTO channel_days SELECT channel_id, (sent_at AT TIME ZONE 'UTC')::date, count(*) FROM messages WHERE channel_id IS NOT NULL GROUP BY 1, 2",
+		// Where they were written, as for messages that are moved here.
+		`INSERT INTO channel_days SELECT coalesce((SELECT h.channel_id FROM message_history h WHERE h.message_id = m.message_id AND h.new_channel IS NOT NULL ORDER BY h.revision LIMIT 1), m.channel_id),
+			(m.sent_at AT TIME ZONE 'UTC')::date, count(*) FROM messages m WHERE m.channel_id IS NOT NULL GROUP BY 1, 2`,
 	} {
 		if _, err := tx.Exec(ctx, sql); err != nil {
 			return private(err)

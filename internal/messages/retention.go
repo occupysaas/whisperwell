@@ -38,7 +38,7 @@ func (s *Service) DeleteOld(ctx context.Context) error {
 		if _, err := tx.Exec(ctx, "SELECT settle_retention()"); err != nil {
 			return err
 		}
-		rows, err := tx.Query(ctx, "SELECT channel_id FROM retention WHERE CASE WHEN starts_at <= now() THEN days ELSE before END IS NOT NULL ORDER BY channel_id")
+		rows, err := tx.Query(ctx, "SELECT channel_id FROM retention WHERE CASE WHEN starts_at <= clock_timestamp() THEN days ELSE before END IS NOT NULL ORDER BY channel_id")
 		if err != nil {
 			return err
 		}

@@ -181,3 +181,26 @@ func TestDeleteOldInBatches(t *testing.T) {
 	s.deleteOld()
 	equal(t, "the next time", s.left(), "")
 }
+
+// A deletion that began before the owner took a rule back, and only then gets its turn.
+func TestDeleteOldAfterTheRuleChanged(t *testing.T) {
+	t.Parallel()
+	s, ada, mei, _, _ := newPeopleSite(t)
+	tea := s.newChannel(ada, "Tea", "message_retention_days", "30")
+	s.putIn(tea, s.mei)
+	s.wait()
+	s.age(40, mei.say(tea, "Plan", "old"))
+	tx, err := s.db.Begin(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = tx.Rollback(t.Context()) }()
+	if _, err := tx.Exec(t.Context(), "SELECT now()"); err != nil {
+		t.Fatal(err)
+	}
+	ada.zulip(200, "PATCH", "/streams/"+tea, form("message_retention_days", `"unlimited"`))
+	var deleted int
+	if err := tx.QueryRow(t.Context(), "SELECT delete_old($1, 500)", tea).Scan(&deleted); err != nil || deleted != 0 {
+		t.Errorf("deleted %d messages by the old rule: %v", deleted, err)
+	}
+}
