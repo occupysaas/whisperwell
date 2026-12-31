@@ -3,18 +3,19 @@ import { computed, onScopeDispose, ref, shallowRef, triggerRef, watch } from 'vu
 import { zulip, ZulipError } from '../api/zulip'
 import { others, viewOf, type View } from '../messages/addresses'
 import { isRead, type Message } from '../messages/message'
+import { loadGroups, type Group, type Value } from '../people/groups'
 import { useSessionStore } from '../stores/session'
 import { follow, type LiveEvent } from './queue'
 import { UnreadMessages } from './unread'
 
-export interface Channel { id: number; name: string; subscribed: boolean; muted: boolean; pinned: boolean }
+export interface Channel { id: number; name: string; subscribed: boolean; muted: boolean; pinned: boolean; archived?: boolean; send?: Value; topics?: string }
 export interface Topic { name: string; last: number }
 export interface Conversation { people: number[]; last: number }
 /** What someone wants of a topic. */
 export const policies = { usual: 0, muted: 1, unmuted: 2, followed: 3 } as const
 export type Policy = (typeof policies)[keyof typeof policies]
-interface RawChannel { stream_id: number; name: string; is_muted?: boolean; pin_to_top?: boolean }
-interface RawPerson { user_id: number; full_name?: string; is_active?: boolean }
+export interface RawChannel { stream_id: number; name: string; is_muted?: boolean; pin_to_top?: boolean; is_archived?: boolean; can_send_message_group?: Value; topics_policy?: string }
+interface RawPerson { role?: number; user_id: number; full_name?: string; is_active?: boolean }
 interface RawTopic { stream_id: number; topic_name: string; visibility_policy: Policy }
 interface RawUnread {
   pms: { other_user_id: number; unread_message_ids: number[] }[]
@@ -33,14 +34,23 @@ interface State {
   user_topics: RawTopic[]
   recent_private_conversations: { user_ids: number[]; max_message_id: number }[]
   unread_msgs: RawUnread
+  realm_user_groups: Group[]
+  user_settings: Record<string, unknown>
+  max_message_id: number
+  max_message_length: number
+  max_file_upload_size_mib: number
+  server_emoji_data_url: string
+  realm_emoji: Record<string, OwnEmoji>
 }
+/** An emoji that someone added here. */
+export interface OwnEmoji { id: string; name: string; source_url: string; deactivated: boolean }
 export interface Listener {
   event: (event: LiveEvent) => void
   /** The state began again after a break. Events of that time are missing. */
   restarted: () => void
 }
 
-const kinds = ['message', 'update_message_flags', 'subscription', 'stream', 'realm_user', 'user_topic', 'recent_private_conversations']
+const kinds = ['realm', 'realm_user_groups', 'user_group', 'message', 'update_message_flags', 'subscription', 'stream', 'realm_user', 'user_topic', 'recent_private_conversations', 'user_settings', 'reaction', 'realm_emoji']
 
 /** What the server says as it happens, for the whole app. */
 export const useLiveStore = defineStore('live', () => {
@@ -62,10 +72,35 @@ export const useLiveStore = defineStore('live', () => {
   /** The channels whose topics are all known. */
   const complete = ref(new Set<number>())
   const me = computed(() => session.user?.userId ?? 0)
+  const role = ref<number>()
+  const realm = ref<Record<string, unknown>>({})
+  const groups = shallowRef<Group[]>([])
+  /** By their number. */
+  const ownEmoji = shallowRef<Record<string, OwnEmoji>>({})
+  const settings = ref<Record<string, unknown>>({})
+  const limits = ref({ text: 10_000, file: 0, emoji: '' })
+  /** Where events come from. A message that is sent with it can be told apart. */
+  let queue: string | undefined
+  /** The newest message that this page knows of. */
+  let newest = 0
   const listeners = new Set<Listener>()
 
+  /** What the app keeps of a channel. */
+  const channelOf = (c: RawChannel, before?: Channel): Channel => ({
+    id: c.stream_id, name: c.name || before?.name || '', subscribed: before?.subscribed ?? false,
+    muted: c.is_muted ?? before?.muted ?? false, pinned: c.pin_to_top ?? before?.pinned ?? false,
+    archived: c.is_archived ?? before?.archived, send: c.can_send_message_group ?? before?.send, topics: c.topics_policy ?? before?.topics,
+  })
+
   function start(state: State) {
-    const sorted = (list: RawChannel[], subscribed: boolean) => list.map((c) => [c.stream_id, { id: c.stream_id, name: c.name, subscribed, muted: !!c.is_muted, pinned: !!c.pin_to_top }] as const)
+    role.value = state.realm_users.find(p => p.user_id === me.value)?.role
+    realm.value = Object.fromEntries(Object.entries(state).filter(([key]) => key.startsWith('realm_can_')).map(([key, value]) => [key.slice(6), value]))
+    const sorted = (list: RawChannel[], subscribed: boolean) => list.map((c) => [c.stream_id, { ...channelOf(c), subscribed }] as const)
+    groups.value = state.realm_user_groups ?? []
+    ownEmoji.value = state.realm_emoji ?? {}
+    settings.value = state.user_settings ?? {}
+    limits.value = { text: state.max_message_length, file: state.max_file_upload_size_mib, emoji: state.server_emoji_data_url }
+    newest = Math.max(newest, state.max_message_id ?? 0)
     channels.value = new Map([...sorted(state.never_subscribed, false), ...sorted(state.unsubscribed, false), ...sorted(state.subscriptions, true)])
     people.value = new Map([...state.cross_realm_bots, ...state.realm_non_active_users, ...state.realm_users].map((p) => [p.user_id, p.full_name ?? '']))
     active.value = new Set(state.realm_users.map((p) => p.user_id))
@@ -123,7 +158,7 @@ export const useLiveStore = defineStore('live', () => {
   const put = (list: RawChannel[], subscribed?: boolean) => {
     for (const c of list) {
       const before = channels.value.get(c.stream_id)
-      channels.value.set(c.stream_id, { id: c.stream_id, name: c.name || before?.name || '', subscribed: subscribed ?? before?.subscribed ?? false, muted: c.is_muted ?? before?.muted ?? false, pinned: c.pin_to_top ?? before?.pinned ?? false })
+      channels.value.set(c.stream_id, { ...channelOf(c, before), subscribed: subscribed ?? before?.subscribed ?? false })
     }
   }
   function leave(list: RawChannel[]) {
@@ -131,6 +166,7 @@ export const useLiveStore = defineStore('live', () => {
     triggerRef(unread)
   }
   function arrive(message: Message) {
+    newest = Math.max(newest, message.id)
     const view = viewOf(message, me.value)
     if (view.kind === 'direct') noteConversation(view, message.id)
     else noteTopic(view.channel, view.topic!, message.id)
@@ -155,6 +191,7 @@ export const useLiveStore = defineStore('live', () => {
   }
   function apply(event: LiveEvent) {
     const kind = `${event.type} ${event.op}`
+    if (kind === 'realm update_dict') Object.assign(realm.value, event.data)
     if (kind === 'subscription add') put(event.subscriptions as RawChannel[], true)
     else if (kind === 'subscription remove') {
       put(event.subscriptions as RawChannel[], false)
@@ -172,11 +209,12 @@ export const useLiveStore = defineStore('live', () => {
         complete.value.delete(c.stream_id)
       }
       leave(event.streams as RawChannel[])
-    } else if (kind === 'stream update' && event.property === 'name') {
+    } else if (kind === 'stream update') {
       const channel = channels.value.get(event.stream_id as number)
-      if (channel) channel.name = event.value as string
+      if (channel) Object.assign(channel, channelOf({ stream_id: channel.id, name: '', [event.property as string]: event.value }, channel))
     } else if (kind === 'realm_user add' || kind === 'realm_user update') {
       const person = event.person as RawPerson
+      if (person.user_id === me.value && person.role !== undefined) role.value = person.role
       if (person.full_name !== undefined) people.value.set(person.user_id, person.full_name)
       if (person.is_active ?? event.op === 'add') active.value.add(person.user_id)
       else if (person.is_active === false) active.value.delete(person.user_id)
@@ -186,8 +224,33 @@ export const useLiveStore = defineStore('live', () => {
       else topicPolicies.value.delete(topicKey(s.stream_id, s.topic_name))
     } else if (event.type === 'message') arrive({ ...(event.message as Message), flags: event.flags as string[] })
     else if (event.type === 'update_message_flags') flag(event)
+    else if (kind === 'realm_emoji update') ownEmoji.value = event.realm_emoji as Record<string, OwnEmoji>
+    else if (event.type === 'user_group') void refreshGroups()
+    else if (kind === 'user_settings update') settings.value[event.property as string] = event.value
     for (const listener of listeners) listener.event(event)
   }
+  let asking = false
+  let changed = false
+  /** Groups change in many ways, so they come again as they are. */
+  async function refreshGroups() {
+    changed = true
+    if (asking) return
+    asking = true
+    const person = me.value
+    try {
+      while (changed && person === me.value) {
+        changed = false
+        const all = await loadGroups()
+        if (person === me.value) groups.value = all
+      }
+    } catch {
+      // The server checks everything itself.
+    } finally {
+      asking = false
+    }
+  }
+  /** Shows a message that the server has, if no event brings it. */
+  const deliver = (message: Message) => apply({ id: 0, type: 'message', message, flags: message.flags })
 
   let stop: AbortController | undefined
   watch(() => (session.status === 'signedIn' ? me.value : 0), (person) => {
@@ -197,6 +260,11 @@ export const useLiveStore = defineStore('live', () => {
     channels.value = new Map()
     people.value = new Map()
     active.value = new Set()
+    groups.value = []
+    ownEmoji.value = {}
+    settings.value = {}
+    queue = undefined
+    newest = 0
     topicPolicies.value = new Map()
     conversations.value = new Map()
     topics.value = new Map()
@@ -207,8 +275,9 @@ export const useLiveStore = defineStore('live', () => {
     stop = new AbortController()
     void follow<State>({
       register: async (signal) => {
-        const answer = await zulip('post', '/register', { signal, values: { event_types: kinds, apply_markdown: true, client_gravatar: false, include_subscribers: 'false', client_capabilities: { empty_topic_name: true } as object as Record<string, never> } })
-        return { queue: answer.queue_id!, last: answer.last_event_id!, state: answer as unknown as State }
+        const answer = await zulip('post', '/register', { signal, values: { event_types: kinds, apply_markdown: true, client_gravatar: false, include_subscribers: 'false', client_capabilities: { empty_topic_name: true, user_settings_object: true } as object as Record<string, never> } })
+        queue = answer.queue_id!
+        return { queue, last: answer.last_event_id!, state: answer as unknown as State }
       },
       events: async (queue, last, wait, signal) => (await zulip('get', '/events', { signal, values: { queue_id: queue, last_event_id: last, dont_block: !wait } })).events as LiveEvent[],
     }, {
@@ -232,5 +301,5 @@ export const useLiveStore = defineStore('live', () => {
     onScopeDispose(() => listeners.delete(listener))
   }
 
-  return { ready, connected, channels, people, active, me, unread, unreadMissing, conversations, topics, complete, policyOf, isMuted, loadTopics, listen }
+  return { groups, ownEmoji, settings, limits, sendingFrom: () => ({ queue, newest }), channelOf, deliver, role, realm, ready, connected, channels, people, active, me, unread, unreadMissing, conversations, topics, complete, policyOf, isMuted, loadTopics, listen }
 })

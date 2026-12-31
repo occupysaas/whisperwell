@@ -21,7 +21,7 @@ func TestPersonalSettings(t *testing.T) {
 	mei.zulip(400, "PATCH", "/settings", form("color_scheme", "3", "notification_sound", "bogus"))
 	equal(t, "unchanged", state()["color_scheme"], float64(1))
 	var wg sync.WaitGroup
-	for k, v := range map[string]string{"color_scheme": "2", "enter_sends": "true"} {
+	for k, v := range map[string]string{"color_scheme": "2", "enter_sends": "false"} {
 		wg.Go(func() {
 			if status, err := mei.send("PATCH", "/json/settings", form(k, v)); err != nil || status != 200 {
 				t.Errorf("%s: status %d, %v", k, status, err)
@@ -35,7 +35,7 @@ func TestPersonalSettings(t *testing.T) {
 	ada.zulip(200, "PATCH", "/settings", form("target_users", target, "color_scheme", "3", "fluid_layout_width", "true"))
 	got := state()
 	equal(t, "edited", got["color_scheme"], float64(2))
-	equal(t, "also edited", got["enter_sends"], true)
+	equal(t, "also edited", got["enter_sends"], false)
 	equal(t, "admin", got["fluid_layout_width"], true)
 	mei.zulip(200, "PATCH", "/settings", form("color_scheme", "1"))
 	ada.zulip(200, "PATCH", "/settings", form("target_users", target, "color_scheme", "3", "fluid_layout_width", "false"))
@@ -223,7 +223,7 @@ func TestAccountDefaults(t *testing.T) {
 	equal(t, "owner", s.one("SELECT settings::text||':'||email_visibility FROM users WHERE user_id=$1", s.ada), "{}:3")
 	ada.invite(200, "kim@example.com")
 	token := ada.copyLink(s.invitation("kim@example.com"))
-	ada.zulip(200, "PATCH", "/realm/user_settings_defaults", form("enter_sends", "true", "email_address_visibility", "2"))
+	ada.zulip(200, "PATCH", "/realm/user_settings_defaults", form("enter_sends", "false", "email_address_visibility", "2"))
 	s.anonymous().want(204, "POST", joinPath, joining(token, "Kim"))
 	s.exec("UPDATE users SET can_create_users=true WHERE user_id=$1", s.ada)
 	ada.zulip(200, "POST", "/users", form("email", "new@example.com", "full_name", "New", "password", password))
@@ -231,8 +231,8 @@ func TestAccountDefaults(t *testing.T) {
 	c := s.anonymous()
 	path, _ := p.start(t, c, "new")
 	finishOIDC(t, c, path, oidcDest)
-	ada.zulip(200, "PATCH", "/realm/user_settings_defaults", form("enter_sends", "false", "email_address_visibility", "3"))
-	equal(t, "copied once", s.count(`SELECT count(*) FROM users WHERE settings='{"enter_sends":true}' AND email_visibility=2`), 3)
+	ada.zulip(200, "PATCH", "/realm/user_settings_defaults", form("enter_sends", "true", "email_address_visibility", "3"))
+	equal(t, "copied once", s.count(`SELECT count(*) FROM users WHERE settings='{"enter_sends":false}' AND email_visibility=2`), 3)
 }
 
 func TestGuestSettings(t *testing.T) {

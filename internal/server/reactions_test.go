@@ -8,6 +8,7 @@ import (
 	"mime/multipart"
 	"net/http"
 	"net/http/httptrace"
+	"strings"
 	"testing"
 
 	"github.com/occupysaas/whisperwell/internal/access"
@@ -167,8 +168,15 @@ func TestOldEmojiVotes(t *testing.T) {
 	id := add["emoji"].(map[string]any)["id"].(string)
 	name := form("emoji_name", "test_wave")
 	mei.zulip(200, "POST", path, name)
+	shown := func() string {
+		return ada.zulip(200, "POST", "/messages/render", form("content", ":test_wave:")).at("rendered").(string)
+	}
+	if html := shown(); !strings.Contains(html, `<img alt=":test_wave:" class="emoji" src="/user_avatars/1/emoji/images/`) {
+		t.Error(html)
+	}
 	noam.zulip(400, "DELETE", "/realm/emoji/test_wave", "")
 	ada.zulip(200, "DELETE", "/realm/emoji/test_wave", "")
+	equal(t, "deleted", shown(), "<p>:test_wave:</p>")
 	list, _ = ada.nextEvents(queue, last)
 	off := list[0].(map[string]any)
 	equal(t, "update", off["op"], "update_one")

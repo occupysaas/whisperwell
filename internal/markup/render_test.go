@@ -154,7 +154,7 @@ func TestMentions(t *testing.T) {
 
 func TestBatch(t *testing.T) {
 	q, e := RequestsFor(t.Context(), "@**Ada** @**|1** @*Team* #**Tea>A.B@5** `@**Hidden**`")
-	if e != nil || !reflect.DeepEqual(q, Requests{[]string{"Ada"}, []string{"Team"}, []int{1}, []ChannelLink{{"Tea", "A.B"}}}) {
+	if e != nil || !reflect.DeepEqual(q, Requests{[]string{"Ada"}, []string{"Team"}, []int{1}, []ChannelLink{{"Tea", "A.B"}}, nil}) {
 		t.Fatal(q, e)
 	}
 	for _, s := range []string{"all", "stream", "everyone", "channel"} {
@@ -293,5 +293,27 @@ func TestHighlightedLine(t *testing.T) {
 	r, e := Render(t.Context(), "```python hl_lines=\"2\"\na\nb\n```", Options{})
 	if e != nil || !strings.Contains(r.HTML, `<span class="hll"><span class="n">b</span>`+"\n</span>") {
 		t.Fatal(r, e)
+	}
+}
+
+func TestOwnEmoji(t *testing.T) {
+	const party = EmojiPrefix + "ab12.gif"
+	const picture = `<img alt=":%s:" class="emoji" src="` + party + `" title="%s">`
+	o := Options{Emoji: map[string]string{"party_hat": party, "tada": party}}
+	for in, want := range map[string]string{
+		"a :party_hat: b":  "<p>a " + fmt.Sprintf(picture, "party_hat", "party hat") + " b</p>",
+		":tada:":           "<p>" + fmt.Sprintf(picture, "tada", "tada") + "</p>",
+		"`:tada:` :other:": "<p><code>:tada:</code> :other:</p>",
+	} {
+		r, err := Render(t.Context(), in, o)
+		if err != nil || r.HTML != want {
+			t.Errorf("%s: %v\n%s\n%s", in, err, r.HTML, want)
+		}
+	}
+	if r, _ := Render(t.Context(), "a :party_hat:", o); r.Text != "a :party_hat:" {
+		t.Error(r.Text)
+	}
+	if _, err := Render(t.Context(), ":tada:", Options{Emoji: map[string]string{"tada": "https://example.com/a.png"}}); err == nil {
+		t.Error("a picture from elsewhere")
 	}
 }

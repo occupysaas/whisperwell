@@ -15,8 +15,10 @@ import EmptyState from './ui/EmptyState.vue'
 import IconButton from './ui/IconButton.vue'
 
 const AccountDialog = defineAsyncComponent(() => import('./account/AccountDialog.vue'))
+const ChannelsDialog = defineAsyncComponent(() => import('./channels/ChannelsDialog.vue'))
 const AdminDialog = defineAsyncComponent(() => import('./admin/AdminDialog.vue'))
 
+const NewMessageDialog = defineAsyncComponent(() => import('./writing/NewMessageDialog.vue'))
 const SwitchDialog = defineAsyncComponent(() => import('./navigation/SwitchDialog.vue'))
 
 const { t } = useI18n()
@@ -36,6 +38,11 @@ const themeNames = { system: 'theme.system', light: 'theme.light', dark: 'theme.
 const themeOptions = computed(() => themes.map((value) => ({ value, label: t(themeNames[value]) })))
 const menuOpen = ref(false)
 const switching = ref(false)
+const writingNew = ref(false)
+function openNew() {
+  menuOpen.value = false
+  writingNew.value = true
+}
 function openSwitch() {
   menuOpen.value = false
   switching.value = true
@@ -104,7 +111,10 @@ router.afterEach(async (to, from, failure) => {
   if (!to.meta.dialog) below = to.meta.public ? '/' : to.fullPath
   if (to.meta.dialog || from.meta.dialog || from.matched.length === 0 || to.path === from.path) return
   await nextTick()
-  requestAnimationFrame(() => document.querySelector<HTMLElement>('main h1')?.focus({ preventScroll: true }))
+  requestAnimationFrame(() => {
+    // A new message starts in its box.
+    if (!document.activeElement?.closest('[data-writing]')) document.querySelector<HTMLElement>('main h1')?.focus({ preventScroll: true })
+  })
 })
 </script>
 
@@ -124,18 +134,20 @@ router.afterEach(async (to, from, failure) => {
     <p v-if="locale.failed" role="alert" class="p-4 font-bold text-accent">{{ t('language.failed') }}</p>
     <p v-if="signOutFailed" role="alert" class="p-4 font-bold text-accent">{{ t('error.connection') }}</p>
     <div class="flex grow" :class="{ 'min-h-0': fills }">
-      <nav v-if="signedIn" :aria-label="t('nav.label')" class="hidden w-60 shrink-0 border-e-4 border-rule py-4 lg:block" :class="{ 'overflow-y-auto': fills }"><AppSidebar @switch="openSwitch" /></nav>
+      <nav v-if="signedIn" :aria-label="t('nav.label')" class="hidden w-60 shrink-0 border-e-4 border-rule py-4 lg:block" :class="{ 'overflow-y-auto': fills }"><AppSidebar @switch="openSwitch" @write="openNew" /></nav>
       <main id="main" tabindex="-1" class="min-w-0 grow outline-none" :class="fills ? 'flex flex-col' : 'px-4 py-6 sm:px-8'">
         <EmptyState v-if="session.status === 'failed' && !route.meta.public" :title="t('error.title')" :text="t('error.text')"><AppButton @click="reload">{{ t('error.retry') }}</AppButton></EmptyState>
         <RouterView v-else />
       </main>
     </div>
     <AppDialog v-model:open="menuOpen" side :title="t('nav.label')">
-      <nav :aria-label="t('nav.label')" class="-mx-4"><AppSidebar @switch="openSwitch" /></nav>
+      <nav :aria-label="t('nav.label')" class="-mx-4"><AppSidebar @switch="openSwitch" @write="openNew" /></nav>
     </AppDialog>
     <template v-if="signedIn">
       <SwitchDialog v-model:open="switching" />
+      <NewMessageDialog v-model:open="writingNew" />
       <AccountDialog v-if="route.meta.dialog === 'account'" @close="closeDialog" />
+      <ChannelsDialog v-if="route.meta.dialog === 'channels'" @close="closeDialog" />
       <AdminDialog v-if="route.meta.dialog === 'administration'" @close="closeDialog" />
     </template>
     <AppDialog v-model:open="leaving" :title="t('dialog.discardQuestion')">

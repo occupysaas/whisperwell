@@ -1,0 +1,110 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "name": "Plans",
+        "subscribers": "[{{Ada}}, {{Mei}}]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Plans",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/streams/{Plans} as Ada",
+      "values": {
+        "history_public_to_subscribers": "false",
+        "is_private": "true"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/streams/{Plans} as Mei",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "stream": {
+          "can_add_subscribers_group": "group role:nobody",
+          "can_administer_channel_group": {
+            "direct_members": [
+              "person Ada"
+            ],
+            "direct_subgroups": []
+          },
+          "can_create_topic_group": "group role:everyone",
+          "can_delete_any_message_group": "group role:nobody",
+          "can_delete_own_message_group": "group role:nobody",
+          "can_move_messages_out_of_channel_group": "group role:nobody",
+          "can_move_messages_within_channel_group": "group role:nobody",
+          "can_remove_subscribers_group": "group role:administrators",
+          "can_resolve_topics_group": "group role:nobody",
+          "can_send_message_group": "group role:everyone",
+          "can_subscribe_group": "group role:nobody",
+          "creator_id": "person Ada",
+          "date_created": "time",
+          "default_push_notifications": false,
+          "description": "",
+          "first_message_id": null,
+          "folder_id": null,
+          "history_public_to_subscribers": false,
+          "invite_only": true,
+          "is_announcement_only": false,
+          "is_archived": false,
+          "is_recently_active": true,
+          "is_web_public": false,
+          "message_retention_days": null,
+          "name": "Plans",
+          "rendered_description": "",
+          "stream_id": "channel Plans",
+          "stream_post_policy": 1,
+          "stream_weekly_traffic": null,
+          "subscriber_count": 2,
+          "topics_policy": "inherit"
+        }
+      }
+    },
+    {
+      "request": "DELETE /api/v1/users/me/subscriptions as Ada",
+      "values": {
+        "principals": "[{{Mei}}]",
+        "subscriptions": "[\"Plans\"]"
+      },
+      "status": 200,
+      "body": {
+        "messages_sent_to_removed_subscribers": true,
+        "msg": "",
+        "not_removed": [],
+        "removed": [
+          "Plans"
+        ],
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/streams/{Plans}/members as Mei",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid channel ID",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/streams/{Plans} as Mei",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid channel ID",
+        "result": "error"
+      }
+    }
+  ]
+}

@@ -5,36 +5,52 @@
       "Person",
       "Administrator",
       "Moderator",
-      "Spoiler"
+      "Spoiler",
+      "Code",
+      "Emoji",
+      "Link"
     ],
     "fr": [
       "Administration",
       "Description",
       "Invitations",
-      "Messages"
+      "Messages",
+      "Code"
     ],
     "pt-BR": [
-      "Spoiler"
+      "Spoiler",
+      "Emoji",
+      "Link"
     ],
     "he": [],
     "es": [
-      "Spoiler"
+      "Spoiler",
+      "Emoji"
     ],
-    "ca": [],
+    "ca": [
+      "Emoji"
+    ],
     "it": [
       "Email",
       "Home",
       "Password",
-      "Spoiler"
+      "Spoiler",
+      "Emoji",
+      "Link"
     ],
     "ro": [
       "Administrator",
       "Moderator",
-      "Spoiler"
+      "Spoiler",
+      "Emoji",
+      "Link"
     ],
     "nl": [
       "Moderator",
-      "Spoiler"
+      "Spoiler",
+      "Code",
+      "Emoji",
+      "Link"
     ],
     "da": [
       "Person",
@@ -43,20 +59,28 @@
       "Administration",
       "Administrator",
       "Moderator",
-      "Spoiler"
+      "Spoiler",
+      "Emoji",
+      "Link",
+      "Send"
     ],
-    "fi": [],
+    "fi": [
+      "Emoji"
+    ],
     "nb": [
       "Person",
       "Administrator",
       "Moderator",
-      "Spoiler"
+      "Spoiler",
+      "Emoji",
+      "Send"
     ],
     "sv": [
       "Person",
       "Administration",
       "Moderator",
-      "Spoiler"
+      "Spoiler",
+      "Emoji"
     ],
     "hu": [
       "Spoiler"
@@ -65,22 +89,28 @@
     "hr": [
       "API token",
       "Administrator",
-      "Moderator"
+      "Moderator",
+      "Emoji"
     ],
     "cs": [
       "Role",
-      "Spoiler"
+      "Spoiler",
+      "Emoji"
     ],
     "pl": [
       "Administrator",
       "Moderator",
-      "Spoiler"
+      "Spoiler",
+      "Emoji",
+      "Link"
     ],
     "sk": [
-      "Spoiler"
+      "Spoiler",
+      "Emoji"
     ],
     "sl": [
-      "Moderator"
+      "Moderator",
+      "Emoji"
     ],
     "uk": [],
     "zh-CN": [],
@@ -92,17 +122,20 @@
     "ko": [],
     "th": [],
     "el": [
-      "Email"
+      "Email",
+      "Emoji"
     ],
     "hi": [],
     "id": [
       "Email",
       "Administrator",
       "Moderator",
-      "Spoiler"
+      "Spoiler",
+      "Emoji"
     ],
     "tr": [
-      "Spoiler"
+      "Spoiler",
+      "Emoji"
     ]
   },
   "quotes": {
@@ -772,6 +805,42 @@
       "pl",
       "sk",
       "uk"
+    ],
+    "Join": [
+      "ca",
+      "cs",
+      "da",
+      "fi",
+      "hi",
+      "hr",
+      "id",
+      "it",
+      "nl",
+      "pl",
+      "pt-BR",
+      "ro",
+      "sl",
+      "tr",
+      "uk"
+    ],
+    "Leave": [
+      "ca",
+      "cs",
+      "da",
+      "fi",
+      "hi",
+      "hr",
+      "nb",
+      "pl",
+      "ro",
+      "sk",
+      "sl",
+      "sv",
+      "th",
+      "tr",
+      "uk",
+      "vi",
+      "zh-CN"
     ]
   }
 }

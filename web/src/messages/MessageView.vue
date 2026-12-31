@@ -4,15 +4,23 @@ import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { zulip, ZulipError } from '../api/zulip'
 import { useDates } from '../app/dates'
-import { policies, useLiveStore, type Policy } from '../live/live'
+import { policies, useLiveStore, type Policy, type RawChannel } from '../live/live'
 import { useNames } from '../navigation/names'
 import AppButton from '../ui/AppButton.vue'
 import ChoiceMenu from '../ui/ChoiceMenu.vue'
 import EmptyState from '../ui/EmptyState.vue'
 import LoadingSpinner from '../ui/LoadingSpinner.vue'
-import { addressOf, belongs, narrowOf, others, viewAt, viewOf } from './addresses'
+import ComposeBox from '../writing/ComposeBox.vue'
+import { placeOf } from '../writing/drafts'
+import { fenceFor } from '../writing/edit'
+import SendingRow from '../writing/SendingRow.vue'
+import { personText } from '../writing/suggest'
+import { useWritingStore } from '../writing/writing'
+import { addressOf, belongs, hashOf, narrowOf, others, viewAt, viewOf } from './addresses'
 import { useHistory, type Page } from './history'
-import { isRead, type Message } from './message'
+import EmojiDialog from '../writing/EmojiDialog.vue'
+import type { Emoji } from '../writing/emoji'
+import { isRead, sameEmoji, type Message, type Reaction } from './message'
 import MessageRow from './MessageRow.vue'
 import { usePlace, type Seen } from './place'
 import { useReading } from './reading'
@@ -104,7 +112,7 @@ async function start() {
       const { stream } = await zulip('get', '/streams/{stream_id}', { path: { stream_id: now.channel } })
       if (mine !== key.value || person !== live.me) return
       // An event may have brought it meanwhile, and knows more.
-      if (!live.channels.has(now.channel)) live.channels.set(now.channel, { id: now.channel, name: stream!.name!, subscribed: false, muted: false, pinned: false })
+      if (!live.channels.has(now.channel)) live.channels.set(now.channel, live.channelOf(stream as unknown as RawChannel))
     } catch (error) {
       if (mine !== key.value) return
       missing.value = error instanceof ZulipError
@@ -122,7 +130,7 @@ watch([key, () => at.value?.near, () => live.ready], ([now, near, ready], [befor
 }, { immediate: true })
 watch(key, async () => {
   await nextTick()
-  heading.value?.focus({ preventScroll: true })
+  if (!document.activeElement?.closest('[data-writing]')) heading.value?.focus({ preventScroll: true })
 })
 
 live.listen({
@@ -130,6 +138,9 @@ live.listen({
     if (event.type === 'message') {
       const message = { ...(event.message as Message), flags: event.flags as string[] }
       if (view.value && belongs(message, view.value, live.me)) history.arrive(message, !looking(), seen.value?.first)
+    } else if (event.type === 'reaction') {
+      const { user_id, emoji_name, emoji_code, reaction_type } = event as unknown as Reaction
+      history.react(event.message_id as number, { user_id, emoji_name, emoji_code, reaction_type }, event.op === 'add')
     } else if (event.type === 'update_message_flags') {
       history.flag(event.all ? 'all' : new Set(event.messages as number[]), event.flag as string, event.op === 'add')
     }
@@ -195,6 +206,86 @@ function scrolled() {
   farUp.value = e.scrollHeight - e.scrollTop - e.clientHeight > e.clientHeight
 }
 const toEnd = () => (newest.value ? go() : open('newest'))
+
+// Writing.
+const writing = useWritingStore()
+const compose = useTemplateRef('compose')
+/** What is on its way to this view. The server's own order comes with the message. */
+const onTheWay = computed(() => writing.sending.filter((one) => {
+  const now = view.value
+  if (!now) return false
+  if (now.kind === 'channel' && now.topic === undefined) return one.view.kind === 'channel' && one.view.channel === now.channel
+  return placeOf(one.view, live.me) === placeOf(now, live.me)
+}))
+const nothing = computed(() => empty.value && !onTheWay.value.length)
+watch(() => onTheWay.value.length, (now, before) => now > before && newest.value && go(), { flush: 'post' })
+const actionProblem = ref<'error.connection' | 'message.copyFailed'>()
+watch(key, () => (actionProblem.value = undefined))
+async function quote(m: Message) {
+  actionProblem.value = undefined
+  const mine = key.value
+  try {
+    const { message } = await zulip('get', '/messages/{message_id}', { path: { message_id: m.id }, values: { apply_markdown: false, allow_empty_topic_name: true } })
+    if (mine !== key.value) return
+    const source = (message as unknown as Message).content
+    const name = live.people.get(m.sender_id) || m.sender_full_name
+    const unique = [...live.people.values()].filter((n) => n.toLowerCase() === name.toLowerCase()).length === 1
+    const link = `${location.origin}/${hashOf(viewOf(m, live.me), m.id, channel.value?.name)}`
+    const fence = fenceFor(source)
+    await compose.value?.quote(`${t('message.wrote', { name: personText(name, m.sender_id, unique, true), link })}\n${fence}quote\n${source}\n${fence}\n`, m.stream_id ? m.subject : undefined)
+  } catch {
+    if (mine === key.value) actionProblem.value = 'error.connection'
+  }
+}
+async function copy(m: Message) {
+  actionProblem.value = undefined
+  try {
+    await navigator.clipboard.writeText(location.origin + addressOf(viewOf(m, live.me), { near: m.id, name: channel.value?.name }))
+  } catch {
+    actionProblem.value = 'message.copyFailed' // browsers want https for it
+  }
+}
+// Reactions. The event shows them, here and for everyone else.
+const picking = ref(false)
+let picked = 0
+function openPicker(m: Message) {
+  picked = m.id
+  picking.value = true
+}
+watch(key, () => { picking.value = false }) // its message is gone
+const underWay = new Set<string>()
+async function react(id: number, emoji: Pick<Reaction, 'emoji_name' | 'emoji_code' | 'reaction_type'>, only?: 'add') {
+  const m = messages.value.find((one) => one.id === id)
+  const mine = m?.reactions?.some((r) => r.user_id === live.me && sameEmoji(r, emoji))
+  const one = `${id} ${emoji.reaction_type} ${emoji.emoji_code}`
+  if (!m || underWay.has(one) || (only && mine)) return
+  underWay.add(one)
+  actionProblem.value = undefined
+  const { emoji_name, emoji_code, reaction_type } = emoji
+  const now = key.value
+  try {
+    await zulip(mine ? 'delete' : 'post', '/messages/{message_id}/reactions', { path: { message_id: id }, values: { emoji_name, emoji_code, reaction_type } })
+  } catch (error) {
+    // Another window was faster.
+    const done = error instanceof ZulipError && ['REACTION_ALREADY_EXISTS', 'REACTION_DOES_NOT_EXIST'].includes(error.code)
+    if (!done && now === key.value) actionProblem.value = 'error.connection'
+  } finally {
+    underWay.delete(one)
+  }
+}
+const pickReaction = (e: Emoji) => react(picked, { emoji_name: e.name, emoji_code: e.code, reaction_type: e.picture ? 'realm_emoji' : 'unicode_emoji' }, 'add')
+const dragging = ref(false)
+function drop(event: DragEvent) {
+  dragging.value = false
+  const files = [...event.dataTransfer?.files ?? []]
+  if (files.length) compose.value?.add(files)
+}
+const hasFiles = (event: DragEvent) => !!compose.value?.can && !!event.dataTransfer?.types.includes('Files')
+function dragOver(event: DragEvent) {
+  if (!hasFiles(event)) return
+  event.preventDefault()
+  dragging.value = true
+}
 const again = () => {
   history.retry()
   fill()
@@ -202,7 +293,8 @@ const again = () => {
 </script>
 
 <template>
-  <section class="flex min-h-0 grow flex-col">
+  <section class="relative flex min-h-0 grow flex-col" @dragover="dragOver" @dragleave.self="dragging = false" @drop="hasFiles($event) && ($event.preventDefault(), drop($event))">
+    <p v-if="dragging" class="pointer-events-none absolute inset-2 z-20 grid place-items-center rounded border-4 border-dashed border-accent bg-bg text-lg font-bold">{{ t('compose.drop') }}</p>
     <header class="flex items-center gap-2 border-b border-hair px-4 py-2 sm:px-6">
       <div class="min-w-0 grow">
       <RouterLink v-if="channel && !whole && !missing" :to="addressOf({ kind: 'channel', channel: channel.id }, { name: channel.name })" class="inline-flex min-h-6 text-sm text-muted hover:underline"><bdi>{{ channel.name }}</bdi></RouterLink>
@@ -214,8 +306,8 @@ const again = () => {
     <div v-if="missing && live.ready" class="p-4 sm:p-6"><EmptyState :title="t('messages.missing')" /></div>
     <LoadingSpinner v-else-if="status === 'loading'" class="px-4 sm:px-6" />
     <div v-else-if="status === 'failed'" class="p-4 sm:p-6"><EmptyState :title="t('error.title')" :text="t('error.text')"><AppButton @click="start">{{ t('error.retry') }}</AppButton></EmptyState></div>
-    <div v-else-if="empty" class="p-4 sm:p-6"><EmptyState quiet :title="t('messages.empty')" /></div>
-    <div v-show="status === 'ready' && !missing && !empty" class="relative min-h-0 grow">
+    <div v-else-if="nothing" class="grow overflow-y-auto p-4 sm:p-6"><EmptyState quiet :title="t('messages.empty')" /></div>
+    <div v-show="status === 'ready' && !missing && !nothing" class="relative min-h-0 grow">
       <div ref="box" role="region" tabindex="0" :aria-label="title" class="absolute inset-0 overflow-y-auto [overflow-anchor:none] focus-visible:-outline-offset-3" @scroll.passive="scrolled">
         <div ref="list" class="pb-4">
           <p v-if="oldest" class="px-4 pt-4 text-muted sm:px-6">{{ t('messages.start') }}</p>
@@ -223,8 +315,9 @@ const again = () => {
             <h2 v-if="row.place && whole" class="sticky top-0 z-1 mt-3 truncate border-y border-hair bg-tag px-4 text-base normal-case tracking-normal sm:px-6"><RouterLink :to="topicAddress(row.message)" class="inline-flex min-h-9 max-w-full items-center hover:underline"><bdi class="truncate">{{ topicName(row.message.subject) }}</bdi></RouterLink></h2>
             <p v-if="row.day" class="mt-3 text-center text-sm text-muted">{{ formatDate(row.message.timestamp) }}</p>
             <p v-if="row.line" class="mx-4 mt-3 border-t-2 border-accent pt-1 text-sm font-bold text-accent sm:mx-6">{{ t('messages.new') }}</p>
-            <MessageRow :row="row" :chosen="row.message.id === at?.near" />
+            <MessageRow :row="row" :chosen="row.message.id === at?.near" :quotable="compose?.can" @quote="quote(row.message)" @copy="copy(row.message)" @pick="openPicker(row.message)" @react="react(row.message.id, $event)" />
           </template>
+          <template v-if="newest"><SendingRow v-for="one in onTheWay" :key="one.local" :one="one" /></template>
         </div>
       </div>
       <div class="absolute inset-x-0 bottom-3 grid justify-items-center gap-2 px-4">
@@ -233,5 +326,8 @@ const again = () => {
       </div>
     </div>
     <p v-if="!live.connected" role="status" class="border-t border-hair px-4 py-2 text-muted sm:px-6">{{ t('messages.offline') }}</p>
+    <p v-if="actionProblem" role="alert" class="px-4 py-2 font-bold text-accent sm:px-6">{{ t(actionProblem) }}</p>
+    <ComposeBox v-if="view && live.ready && !missing && status !== 'failed'" ref="compose" :view="view" :title="title" @sent="toEnd" />
+    <EmojiDialog v-model:open="picking" @pick="pickReaction" />
   </section>
 </template>

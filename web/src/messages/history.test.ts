@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { most, useHistory, type Load, type Question } from './history'
-import type { Message } from './message'
+import { byEmoji, type Message } from './message'
 import { rowsOf } from './rows'
 
 const message = (id: number, more: Partial<Message> = {}): Message => ({
@@ -248,4 +248,24 @@ it('shows names, days and topics where they change', () => {
   ], 1, 8)
   const what = (r: (typeof rows)[number]) => (['day', 'place', 'line', 'sender'] as const).filter((k) => r[k]).join(' ')
   expect(rows.map(what)).toEqual(['day place sender', '', '', 'sender', 'sender', '', 'place sender', 'line sender', 'day sender'])
+})
+
+it('adds and removes a reaction once, also while messages load', async () => {
+  const s = server(20)
+  const h = useHistory(s.load)
+  const tada = { user_id: 2, emoji_name: 'tada', emoji_code: '1f389', reaction_type: 'unicode_emoji' }
+  let go = () => {}
+  s.state.hold = new Promise((resolve) => (go = resolve))
+  const opening = h.open('newest')
+  h.react(5, tada, true)
+  go()
+  await opening
+  const its = () => h.messages.value.find((m) => m.id === 5)!.reactions
+  expect(its()).toEqual([tada])
+  h.react(5, tada, true)
+  h.react(5, { ...tada, user_id: 3 }, true)
+  expect(byEmoji(its()!)).toEqual([{ first: tada, people: [2, 3] }])
+  h.react(5, { ...tada, emoji_name: 'party' }, false)
+  h.react(5, tada, false)
+  expect(its()!.map((r) => r.user_id)).toEqual([3])
 })

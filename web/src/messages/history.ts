@@ -1,5 +1,5 @@
 import { computed, ref, shallowRef } from 'vue'
-import { isRead, type Message } from './message'
+import { isRead, sameEmoji, type Message, type Reaction } from './message'
 
 export interface Page {
   messages: Message[]
@@ -148,15 +148,26 @@ export function useHistory(load: Load) {
     if (away && allRead && !isRead(message)) firstUnread.value = message.id
   }
 
-  function flag(ids: Set<number> | 'all', name: string, on: boolean) {
-    const change = (m: Message) => (ids === 'all' || ids.has(m.id)) && m.flags.includes(name) !== on
-      ? { ...m, flags: on ? [...m.flags, name] : m.flags.filter((f) => f !== name) } : m
+  function change(how: (m: Message) => Message) {
     for (const meanwhile of asking) {
-      meanwhile.changes.push(change)
-      meanwhile.arrived = meanwhile.arrived.map(change)
+      meanwhile.changes.push(how)
+      meanwhile.arrived = meanwhile.arrived.map(how)
     }
-    if (messages.value.some((m) => change(m) !== m)) messages.value = messages.value.map(change)
+    if (messages.value.some((m) => how(m) !== m)) messages.value = messages.value.map(how)
+  }
+  /** Adds or removes a reaction. Doing it twice changes nothing. */
+  function react(id: number, reaction: Reaction, on: boolean) {
+    const its = (r: Reaction) => r.user_id === reaction.user_id && sameEmoji(r, reaction)
+    change((m) => {
+      const now = m.reactions ?? []
+      if (m.id !== id || now.some(its) === on) return m
+      return { ...m, reactions: on ? [...now, reaction] : now.filter((r) => !its(r)) }
+    })
+  }
+  function flag(ids: Set<number> | 'all', name: string, on: boolean) {
+    change((m) => (ids === 'all' || ids.has(m.id)) && m.flags.includes(name) !== on
+      ? { ...m, flags: on ? [...m.flags, name] : m.flags.filter((f) => f !== name) } : m)
   }
 
-  return { messages, status, oldest, newest, busy, stuck, firstUnread, empty: computed(() => status.value === 'ready' && !messages.value.length), reset, open, refresh, more, retry, arrive, flag }
+  return { messages, status, oldest, newest, busy, stuck, firstUnread, empty: computed(() => status.value === 'ready' && !messages.value.length), reset, open, refresh, more, retry, arrive, flag, react }
 }

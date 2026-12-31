@@ -137,6 +137,7 @@ func New(c Config) (http.Handler, error) {
 	posts := &messages.Service{DB: c.DB, People: everyone, Files: stored}
 	registerZulip(zulip, everyone, &channels.Service{DB: c.DB, People: everyone}, posts, stored, live, c.Version)
 	stored.Routes(mux)
+	serveEmoji(mux)
 	mux.Handle("/api/", zulip)
 	mux.Handle("/json/", zulip)
 	mux.Handle("/", webApp(c.App))

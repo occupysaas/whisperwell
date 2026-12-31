@@ -41,6 +41,7 @@ type Options struct {
 	Organization string
 	Emoticons    bool
 	Linkifiers   []Linkifier
+	Emoji        map[string]string // the address of each own emoji by its name
 }
 
 type ChannelLink struct{ Name, Topic string }
@@ -49,6 +50,7 @@ type Requests struct {
 	People, Groups []string
 	IDs            []int
 	Channels       []ChannelLink
+	Emoji          []string
 }
 
 type Result struct {
@@ -174,7 +176,7 @@ func has(set, s string) bool {
 
 func allowed(parent, tag string) bool {
 	if tag == "" {
-		return parent != "br" && parent != "hr"
+		return parent != "br" && parent != "hr" && parent != "img"
 	}
 	switch parent {
 	case "":
@@ -193,7 +195,7 @@ func allowed(parent, tag string) bool {
 		return tag == "span"
 	case "span":
 		return tag == "span"
-	case "time", "br", "hr":
+	case "time", "br", "hr", "img":
 		return false
 	}
 	if parent == "p" && tag == "div" {
@@ -202,7 +204,7 @@ func allowed(parent, tag string) bool {
 	if has("root div blockquote li", parent) && has("p h1 h2 h3 h4 h5 h6 hr ul ol table blockquote div pre", tag) {
 		return true
 	}
-	return has("p h1 h2 h3 h4 h5 h6 li th td strong em del a", parent) && has("br em strong del code span time a", tag)
+	return has("p h1 h2 h3 h4 h5 h6 li th td strong em del a", parent) && has("br em strong del code span time a img", tag)
 }
 
 var tokens = func() map[string]bool {
@@ -226,6 +228,14 @@ func valid(tag, k, v string) bool {
 		return safe(v)
 	case "span/title", "span/aria-label":
 		return names[strings.ReplaceAll(v, " ", "_")] != ""
+	case "img/src":
+		return ownEmoji.MatchString(v)
+	case "img/class":
+		return v == "emoji"
+	case "img/alt":
+		return emojiName.FindString(v) == v
+	case "img/title":
+		return v != ""
 	case "a/title":
 		return v != ""
 	case "a/class":
@@ -385,6 +395,9 @@ func (p *parser) write(n *node, parent string, d int, link, quote bool, b, t *st
 				text += string(rune(v))
 			}
 		}
+		if tag == "img" {
+			text = n.attrs[1]
+		}
 		if tag == "div" && len(n.attrs) > 0 {
 			switch n.attrs[1] {
 			case "spoiler-header":
@@ -397,7 +410,7 @@ func (p *parser) write(n *node, parent string, d int, link, quote bool, b, t *st
 			}
 		}
 		t.WriteString(text)
-		if tag != "root" && tag != "br" && tag != "hr" {
+		if tag != "root" && tag != "br" && tag != "hr" && tag != "img" {
 			b.WriteString("</" + tag + ">")
 		}
 	}

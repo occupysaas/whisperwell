@@ -1,0 +1,174 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "name": "Maps",
+        "subscribers": "[{{Ada}}, {{Mei}}]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Maps",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/users/me/subscriptions as Ada",
+      "values": {
+        "subscriptions": "[\"Maps\"]"
+      },
+      "status": 200,
+      "body": {
+        "messages_sent_to_removed_subscribers": false,
+        "msg": "",
+        "not_removed": [],
+        "removed": [
+          "Maps"
+        ],
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/streams as Ada",
+      "values": {
+        "include_all": "true",
+        "include_default": "true"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "streams": [
+          {
+            "can_add_subscribers_group": "group role:nobody",
+            "can_administer_channel_group": {
+              "direct_members": [
+                "person Ada"
+              ],
+              "direct_subgroups": []
+            },
+            "can_create_topic_group": "group role:everyone",
+            "can_delete_any_message_group": "group role:nobody",
+            "can_delete_own_message_group": "group role:nobody",
+            "can_move_messages_out_of_channel_group": "group role:nobody",
+            "can_move_messages_within_channel_group": "group role:nobody",
+            "can_remove_subscribers_group": "group role:administrators",
+            "can_resolve_topics_group": "group role:nobody",
+            "can_send_message_group": "group role:everyone",
+            "can_subscribe_group": "group role:nobody",
+            "creator_id": "person Ada",
+            "date_created": "time",
+            "default_push_notifications": false,
+            "description": "",
+            "first_message_id": null,
+            "folder_id": null,
+            "history_public_to_subscribers": true,
+            "invite_only": false,
+            "is_announcement_only": false,
+            "is_archived": false,
+            "is_default": false,
+            "is_recently_active": true,
+            "is_web_public": false,
+            "message_retention_days": null,
+            "name": "Maps",
+            "rendered_description": "",
+            "stream_id": "channel Maps",
+            "stream_post_policy": 1,
+            "stream_weekly_traffic": null,
+            "subscriber_count": 1,
+            "topics_policy": "inherit"
+          },
+          {
+            "can_add_subscribers_group": "group role:nobody",
+            "can_administer_channel_group": "group role:nobody",
+            "can_create_topic_group": "group role:everyone",
+            "can_delete_any_message_group": "group role:nobody",
+            "can_delete_own_message_group": "group role:nobody",
+            "can_move_messages_out_of_channel_group": "group role:nobody",
+            "can_move_messages_within_channel_group": "group role:nobody",
+            "can_remove_subscribers_group": "group role:administrators",
+            "can_resolve_topics_group": "group role:nobody",
+            "can_send_message_group": "group role:everyone",
+            "can_subscribe_group": "group role:nobody",
+            "creator_id": null,
+            "date_created": "time",
+            "default_push_notifications": false,
+            "description": "For everyone",
+            "first_message_id": null,
+            "folder_id": null,
+            "history_public_to_subscribers": true,
+            "invite_only": false,
+            "is_announcement_only": false,
+            "is_archived": false,
+            "is_default": true,
+            "is_recently_active": true,
+            "is_web_public": false,
+            "message_retention_days": null,
+            "name": "general",
+            "rendered_description": "<p>For everyone</p>",
+            "stream_id": "channel general",
+            "stream_post_policy": 1,
+            "stream_weekly_traffic": null,
+            "subscriber_count": 5,
+            "topics_policy": "inherit"
+          }
+        ]
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/subscriptions as Ada",
+      "values": {
+        "subscriptions": "[{\"name\":\"Maps\"}]"
+      },
+      "status": 200,
+      "body": {
+        "already_subscribed": {},
+        "msg": "",
+        "new_subscription_messages_sent": true,
+        "result": "success",
+        "subscribed": {
+          "person Ada": [
+            "Maps"
+          ]
+        }
+      }
+    },
+    {
+      "request": "POST /api/v1/users/me/subscriptions as Ada",
+      "values": {
+        "principals": "[{{Mei}}, {{Noam}}]",
+        "subscriptions": "[{\"name\":\"Maps\"}]"
+      },
+      "status": 200,
+      "body": {
+        "already_subscribed": {
+          "person Mei": [
+            "Maps"
+          ]
+        },
+        "msg": "",
+        "new_subscription_messages_sent": true,
+        "result": "success",
+        "subscribed": {
+          "person Noam": [
+            "Maps"
+          ]
+        }
+      }
+    },
+    {
+      "request": "GET /api/v1/streams/{Maps}/members as Ada",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "subscribers": [
+          "person Ada",
+          "person Mei",
+          "person Noam"
+        ]
+      }
+    }
+  ]
+}

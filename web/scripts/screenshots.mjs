@@ -25,6 +25,6 @@ async function shoot(name, path, { theme = 'light', width = 1280, height = 800, 
 // The inbox first, as opening a conversation marks it as read.
 await shoot('inbox', '/', { ready: 'Friday lunch' })
 await shoot('dark', `/channel/${channels.engineering}`, { theme: 'dark', ready: 'All checks pass' })
-await shoot('conversation', `/channel/${channels.design}?topic=New+onboarding`, { ready: 'check the wording' })
+await shoot('conversation', `/channel/${channels.design}?topic=New+onboarding`, { height: 880, ready: 'check the wording' })
 await shoot('phone', `/channel/${channels.design}?topic=New+onboarding`, { width: 390, height: 780, ready: 'check the wording' })
 await browser.close()

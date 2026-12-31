@@ -81,7 +81,7 @@ var settings = map[string]preference{
 	"enable_stream_desktop_notifications":            {false, nil, false},
 	"enable_stream_email_notifications":              {false, nil, false},
 	"enable_stream_push_notifications":               {false, nil, false},
-	"enter_sends":                                    {false, nil, false},
+	"enter_sends":                                    {true, nil, false},
 	"fluid_layout_width":                             {false, nil, false},
 	"hide_ai_features":                               {false, nil, false},
 	"high_contrast_mode":                             {false, nil, false},
