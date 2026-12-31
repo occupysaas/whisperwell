@@ -387,3 +387,29 @@ func TestMoveKeepsRead(t *testing.T) {
 		equal(t, "overlapping ranges", s.one("SELECT count(*)::text FROM read_ranges a JOIN read_ranges b USING(user_id,place) WHERE a.first<b.first AND a.last>=b.first"), "0")
 	}
 }
+
+func TestMoveWhileAway(t *testing.T) {
+	s, a, _, _, _ := newPeopleSite(t)
+	from, to := s.newChannel(a, "Tea"), s.newChannel(a, "Coffee")
+	s.putIn(from, s.ada)
+	s.putIn(to, s.ada, s.mei)
+	old := a.say(from, "Plan", "older")
+	kept := a.say(to, "Plan", "unread before")
+	s.exec("UPDATE users SET active=false WHERE user_id=$1", s.mei)
+	a.say(to, "Plan", "sent meanwhile")
+	a.zulip(200, "PATCH", "/messages/"+old, form("stream_id", to, "send_notification_to_new_thread", "false"))
+	s.exec("UPDATE users SET active=true WHERE user_id=$1", s.mei)
+	equal(t, "unread", s.one("SELECT string_agg(q::text,' ') FROM unread_among($1,ARRAY(SELECT message_id FROM messages)) q", s.mei), kept)
+}
+
+func TestResolveHiddenNotice(t *testing.T) {
+	s, a, b, _, _ := newPeopleSite(t)
+	ch := s.newChannel(a, "Tea", "invite_only", "true", "history_public_to_subscribers", "false")
+	s.putIn(ch, s.ada, s.mei)
+	mine, other := b.say(ch, "Plan", "one"), a.say(ch, "Plan", "two")
+	b.zulip(200, "DELETE", "/users/me/subscriptions", form("subscriptions", `["Tea"]`))
+	a.zulip(200, "PATCH", "/messages/"+other, form("topic", "✔ Plan"))
+	s.putIn(ch, s.mei)
+	b.zulip(200, "PATCH", "/messages/"+mine, form("topic", "✔ Plan"))
+	equal(t, "notices", s.one("SELECT count(*)::text FROM messages WHERE resolution_notice"), "2")
+}

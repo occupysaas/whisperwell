@@ -58,3 +58,40 @@ CREATE FUNCTION windows(channel bigint, people bigint[]) RETURNS TABLE (user_id 
         WHERE r.channel_id = channel AND NOT EXISTS (SELECT FROM subscriptions s WHERE s.channel_id = channel AND s.user_id = p AND s.active)
     ) q GROUP BY q.user_id
 $$;
+
+-- An account that comes back missed what was sent, or moved, meanwhile. What was unread
+-- before still is.
+CREATE OR REPLACE FUNCTION keep_times_of_people() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE
+    people bigint[];
+BEGIN
+    SELECT array_agg(n.user_id) INTO people FROM now_so n JOIN so_before b USING (user_id) WHERE n.active <> b.active;
+    IF people IS NOT NULL THEN
+        PERFORM keep_times(people, ARRAY(SELECT DISTINCT channel_id FROM subscriptions WHERE user_id = ANY(people) AND active));
+        INSERT INTO accounts_off SELECT user_id, newest_number() FROM now_so WHERE user_id = ANY(people) AND NOT active
+        ON CONFLICT (user_id) DO UPDATE SET newest = excluded.newest;
+        WITH missed AS MATERIALIZED (
+            SELECT t.user_id, t.channel_id * 2 AS place, t.after AS until,
+                greatest(0, (SELECT o.newest FROM accounts_off o WHERE o.user_id = t.user_id),
+                    (SELECT max(r.last) FROM read_ranges r WHERE r.user_id = t.user_id AND r.place = t.channel_id * 2)) AS since
+            FROM channel_times t JOIN now_so n USING (user_id) WHERE t.user_id = ANY(people) AND n.active AND t.until IS NULL
+        ), longer AS ( -- if nothing unread is between them, it's one range
+            UPDATE read_ranges r SET last = m.until FROM missed m
+            WHERE m.until > m.since AND r.user_id = m.user_id AND r.place = m.place
+                AND r.first = (SELECT max(b.first) FROM read_ranges b WHERE b.user_id = m.user_id AND b.place = m.place) AND NOT any_between(m.place, r.last, m.since + 1)
+            RETURNING r.user_id, r.place
+        )
+        INSERT INTO read_ranges SELECT m.user_id, m.place, m.since + 1, m.until FROM missed m
+        WHERE m.until > m.since AND any_between(m.place, m.since, m.until + 1) AND NOT EXISTS (SELECT FROM longer l WHERE l.user_id = m.user_id AND l.place = m.place);
+        -- Older messages that were moved there meanwhile were missed too.
+        PERFORM add_to_ranges(q.user_id, q.ids) FROM (
+            SELECT o.user_id, array_agg(m.message_id) AS ids FROM accounts_off o JOIN now_so n ON n.user_id = o.user_id AND n.active
+            JOIN subscriptions s ON s.user_id = o.user_id AND s.active
+            JOIN messages m ON m.channel_id = s.channel_id AND m.arrival > m.message_id AND m.arrival > o.newest AND m.message_id <= o.newest
+            WHERE o.user_id = ANY(people) AND NOT in_a_range(o.user_id, m.channel_id * 2, m.message_id) GROUP BY o.user_id
+        ) q;
+        DELETE FROM accounts_off o USING now_so n WHERE o.user_id = n.user_id AND n.user_id = ANY(people) AND n.active;
+    END IF;
+    RETURN NULL;
+END;
+$$;
