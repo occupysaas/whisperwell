@@ -45,7 +45,6 @@ const (
 	batch     = 1000 // messages in one file, as in Zulip
 	version   = "13.5"
 	realm     = 1 // Zulip's number of the organization. We have only one
-	hidden    = 5 // the address isn't shown to anybody
 	noticesID = "notification-bot@zulip.com"
 )
 
@@ -295,7 +294,7 @@ func (e *Export) users(ctx context.Context) (list []map[string]any, defaults map
 	delete(defaults, "timezone") // Zulip has none for new people
 	rows, err := e.tx.Query(ctx, `SELECT user_id, email, display_name, active, extract(epoch FROM created_at)::float8, role, email_visibility, coalesce(language, 'en'), time_zone,
 			settings, bot_type, bot_owner_id, (SELECT channel_id FROM x_channels WHERE channel_id = sends_to), (SELECT channel_id FROM x_channels WHERE channel_id = listens_to), listens_to_all,
-			picture_version, EXISTS (SELECT FROM user_pictures p WHERE p.user_id = u.user_id), EXISTS (SELECT FROM x_agreed a WHERE a.user_id = u.user_id), `+Agreed+`
+			picture_version, EXISTS (SELECT FROM user_pictures p WHERE p.user_id = u.user_id), EXISTS (SELECT FROM x_agreed a WHERE a.user_id = u.user_id), NOT sees_address(200, email_visibility), `+Agreed+`
 		FROM users u WHERE server_bot IS NULL AND NOT `+standIn+` ORDER BY user_id`)
 	if err != nil {
 		return nil, nil, err
@@ -303,13 +302,13 @@ func (e *Export) users(ctx context.Context) (list []map[string]any, defaults map
 	list, err = pgx.CollectRows(rows, func(row pgx.CollectableRow) (map[string]any, error) {
 		var id, picture int64
 		var email, name, language, zone string
-		var active, all, uploaded, agreed, own bool
+		var active, all, uploaded, agreed, hidden, own bool
 		var created float64
 		var role, visibility int
 		var saved map[string]any
 		var kind *int
 		var owner, sends, listens *int64
-		err := row.Scan(&id, &email, &name, &active, &created, &role, &visibility, &language, &zone, &saved, &kind, &owner, &sends, &listens, &all, &picture, &uploaded, &agreed, &own)
+		err := row.Scan(&id, &email, &name, &active, &created, &role, &visibility, &language, &zone, &saved, &kind, &owner, &sends, &listens, &all, &picture, &uploaded, &agreed, &hidden, &own)
 		if err != nil {
 			return nil, err
 		}
@@ -322,7 +321,7 @@ func (e *Export) users(ctx context.Context) (list []map[string]any, defaults map
 			if l, ok := values["default_language"].(string); ok {
 				language = l
 			}
-			if visibility == hidden {
+			if hidden { // from administrators too
 				email, active = e.madeUp(id), false
 			}
 		}

@@ -178,7 +178,7 @@ func TestPrivateDataStays(t *testing.T) {
 	run(t, db, "UPDATE messages SET content = 'text' || message_id || 'end', rendered_content = '<p>text' || message_id || 'end</p>' WHERE message_id NOT IN (SELECT message_id FROM submessages)")
 	run(t, db, "UPDATE message_history SET content = 'old' || message_id || 'end', rendered_content = '<p>old' || message_id || 'end</p>'")
 	run(t, db, "UPDATE channels SET name = 'place' || channel_id || 'end', description = 'about' || channel_id || 'end'")
-	run(t, db, "UPDATE users SET email_visibility = 5 WHERE user_id = $1", noam)
+	run(t, db, "UPDATE users SET email_visibility = 1 + user_id % 5")
 	// Administrators can't agree for others.
 	run(t, db, "UPDATE user_defaults SET settings = settings || '{\"allow_private_data_export\": true}'")
 	run(t, db, "UPDATE users SET edited_settings = '{}', settings = settings || '{\"allow_private_data_export\": true}'")
@@ -202,15 +202,30 @@ func TestPrivateDataStays(t *testing.T) {
 	if len(open) == 0 || len(open) == len(every) {
 		t.Fatal("the test needs private and public messages")
 	}
-	var address string
-	if err := db.QueryRow(t.Context(), "SELECT email FROM users WHERE user_id = $1", noam).Scan(&address); err != nil {
-		t.Fatal(err)
+	hidden := texts(t, db, "SELECT email FROM users WHERE bot_type IS NULL AND NOT sees_address(200, email_visibility)")
+	shown := texts(t, db, "SELECT email FROM users WHERE server_bot IS NULL AND active AND sees_address(200, email_visibility)")
+	if len(hidden) == 0 || len(shown) == 0 {
+		t.Fatal("the test needs people who hide their address, and others")
+	}
+	addresses := func(what, all string) {
+		t.Helper()
+		for _, one := range hidden {
+			if strings.Contains(all, one) {
+				t.Errorf("%s: the hidden address %s is in it", what, one)
+			}
+		}
+		for _, one := range shown {
+			if !strings.Contains(all, one) {
+				t.Errorf("%s: the address %s isn't in it", what, one)
+			}
+		}
 	}
 	const agreed = "SELECT user_id::text FROM users WHERE " + Agreed
 	for _, kind := range []Kind{Public, Consent} { // nobody agreed yet
 		folder, all := give(t, db, kind)
 		check(string(kind), all, open)
-		for _, private := range []string{fmt.Sprintf("place%dend", secretPlans), fmt.Sprintf("about%dend", board), address, `"flags_mask"`} {
+		addresses(string(kind), all)
+		for _, private := range []string{fmt.Sprintf("place%dend", secretPlans), fmt.Sprintf("about%dend", board), `"flags_mask"`} {
 			if strings.Contains(all, private) {
 				t.Errorf("%s: %s is in it", kind, private)
 			}
@@ -230,9 +245,7 @@ func TestPrivateDataStays(t *testing.T) {
 		t.Fatalf("Ines reads %d messages of %d, %d of them public", len(allowed), len(every), len(open))
 	}
 	check("Ines agreed", all, allowed)
-	if strings.Contains(all, address) {
-		t.Error("the address that Noam hides is in it")
-	}
+	addresses("Ines agreed", all)
 	// Only her own notes, and they give her the same on the new server.
 	if got := regexp.MustCompile(`"user_profile":(\d+),"message"`).FindAllStringSubmatch(all, -1); len(got) == 0 || slices.ContainsFunc(got, func(m []string) bool { return m[1] != fmt.Sprint(ines) }) {
 		t.Errorf("notes of others are in it, or none: %d", len(got))
