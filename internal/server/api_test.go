@@ -154,11 +154,11 @@ func (c *client) zulip(status int, method, path, form string) reply {
 	if c.header.Get("Authorization") != "" {
 		base = "/api/v1"
 	}
-	old := c.header
-	defer func() { c.header = old }()
-	c.header = old.Clone()
-	c.header.Set("Content-Type", "application/x-www-form-urlencoded")
-	return c.want(status, method, base+path, form)
+	// A copy, because other goroutines may send at the same time.
+	with := *c
+	with.header = c.header.Clone()
+	with.header.Set("Content-Type", "application/x-www-form-urlencoded")
+	return with.want(status, method, base+path, form)
 }
 
 // send is want for other goroutines, which must not stop the test.
