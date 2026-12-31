@@ -40,8 +40,8 @@ is off on the new server. A new server needs an owner to begin with, so the addr
 owner has to be visible to administrators.
 
 All administrators are told when someone starts an export. The file is deleted after 7 days, and
-only administrators can download it until then. With a bucket, the file stays there for as long as
-other deleted files do. Files that someone deletes while an export is made are left out.
+only administrators can download it until then. It's in the database, also if other files are in a
+bucket. Files that someone deletes while an export is made are left out.
 
 There can be 5 exports in 7 days. If there are more than 250,000 messages, or more than 20 GiB of
 files and earlier exports, only the command can do it. For public channels, only their messages

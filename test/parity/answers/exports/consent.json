@@ -67,6 +67,11 @@
           {
             "consented": false,
             "email_address_visibility": 3,
+            "user_id": "person Gus"
+          },
+          {
+            "consented": false,
+            "email_address_visibility": 3,
             "user_id": "person Ines"
           },
           {
@@ -78,11 +83,6 @@
             "consented": false,
             "email_address_visibility": 3,
             "user_id": "person Noam"
-          },
-          {
-            "consented": false,
-            "email_address_visibility": 3,
-            "user_id": "person Gus"
           }
         ],
         "msg": "",
@@ -177,6 +177,11 @@
           {
             "consented": false,
             "email_address_visibility": 3,
+            "user_id": "person Gus"
+          },
+          {
+            "consented": false,
+            "email_address_visibility": 3,
             "user_id": "person Ines"
           },
           {
@@ -188,11 +193,6 @@
             "consented": false,
             "email_address_visibility": 3,
             "user_id": "person Noam"
-          },
-          {
-            "consented": false,
-            "email_address_visibility": 3,
-            "user_id": "person Gus"
           }
         ],
         "msg": "",

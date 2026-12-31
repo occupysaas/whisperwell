@@ -18,8 +18,10 @@ import (
 //go:embed katex/katex.min.js
 var katexSource string
 
+// For all formulas of a message. Tests of what a formula looks like give it longer.
+var mathTime = time.Second
+
 const (
-	mathTime  = time.Second     // for all formulas of a message
 	mathWait  = 3 * time.Second // for a free engine, for all formulas of a message
 	mathSize  = 128 << 10       // bytes of MathML for all formulas of a message
 	mathDepth = 100
