@@ -435,10 +435,14 @@ func keyMade(ctx context.Context, tx pgx.Tx, by, bot auth.User) error {
 	if err := audit.Record(ctx, tx, by.ID, "api"); err != nil {
 		return err
 	}
-	if _, err := tx.Exec(ctx, "SELECT audit_bot_key($1)", bot.ID); err != nil || bot.BotOwner == 0 {
+	if _, err := tx.Exec(ctx, "SELECT audit_bot_key($1)", bot.ID); err != nil {
 		return err
 	}
-	return notices.BotKey(ctx, tx, bot.BotOwner, notices.Person{ID: by.ID, Name: by.DisplayName}, notices.Person{ID: bot.ID, Name: bot.DisplayName})
+	var owner *int64 // since the bot signed in, someone else may have become it
+	if err := tx.QueryRow(ctx, "SELECT bot_owner_id FROM users WHERE user_id = $1", bot.ID).Scan(&owner); err != nil || owner == nil {
+		return err
+	}
+	return notices.BotKey(ctx, tx, *owner, notices.Person{ID: by.ID, Name: by.DisplayName}, notices.Person{ID: bot.ID, Name: bot.DisplayName})
 }
 
 func (s *Service) newKey(c *zulipapi.Call) (any, error) {

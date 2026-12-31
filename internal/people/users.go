@@ -343,6 +343,9 @@ func (s *Service) updateUser(c *zulipapi.Call, who condition) (any, error) {
 		if err != nil {
 			return err
 		}
+		if u.Role == auth.Guest && person.ID != u.ID {
+			return errGuest // a bot from before they became one, which they can only turn off
+		}
 		if in.NewEmail != nil && !u.Has(auth.ChangeEmails) {
 			return zulipapi.Fail("User not authorized to change user emails")
 		}

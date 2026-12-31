@@ -128,6 +128,7 @@ func TestBots(t *testing.T) {
 	ada.zulip(200, "PATCH", "/users/"+noamID, form("role", "600"))
 	equal(t, "lowered with its owner", s.one("SELECT role::text FROM users WHERE user_id = $1", bot), "600")
 	noam.refused("Not allowed for guest users", "POST", at+"/api_key/regenerate", "")
+	noam.refused("Not allowed for guest users", "PATCH", "/users/"+bot, form("full_name", "Mine"))
 	noam.zulip(200, "DELETE", at, "") // that much a guest can still do
 	ada.zulip(200, "PATCH", "/users/"+noamID, form("role", "400"))
 	robot.zulip(401, "GET", "/users/me", "")
@@ -185,6 +186,10 @@ func TestBotsAboveSomeone(t *testing.T) {
 	// A bot can't take another one over. It can replace its own key, but not in secret.
 	helper, boss := ada.newBot("boss")
 	ada.zulip(200, "PATCH", botsPath+"/"+helper, form("role", "200"))
+	bossQueue := fmt.Sprint(boss.zulip(200, "POST", "/register", form("event_types", `["realm_bot"]`)).at("queue_id"))
+	ada.zulip(200, "PATCH", botsPath+"/"+bot, form("default_all_public_streams", "true"))
+	heard := fmt.Sprint(boss.zulip(200, "GET", "/events?dont_block=true&queue_id="+bossQueue+"&last_event_id=-1", "").at("events"))
+	equal(t, "an administrator's bot hears about bots", strings.Contains(heard, "default_all_public_streams:true"), true)
 	mei.zulip(200, "DELETE", botsPath+"/"+bot, "")
 	boss.refused("This endpoint does not accept bot requests.", "POST", "/users/"+bot+"/reactivate", "")
 	told := len(ada.notices())

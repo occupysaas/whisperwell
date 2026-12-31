@@ -37,11 +37,11 @@ $$;
 CREATE TRIGGER limit_bots AFTER UPDATE OF role ON users
     FOR EACH ROW WHEN (NEW.role > OLD.role AND NEW.bot_type IS NULL) EXECUTE FUNCTION limit_bots();
 
--- The owner of a bot and administrators hear about it. The notes have the numbers of
+-- The owner of a bot and administrators, bots among them, hear about it. The notes have the numbers of
 -- channels as they are now. Whoever reads them gets the names of those that they know.
 CREATE FUNCTION tell_bot() RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE
-    concerned bigint[] := ARRAY(SELECT u.user_id FROM users u WHERE u.active AND u.bot_type IS NULL
+    concerned bigint[] := ARRAY(SELECT u.user_id FROM users u WHERE u.active AND u.server_bot IS NULL
         AND (u.user_id = NEW.bot_owner_id OR u.role <= 200) ORDER BY 1);
     now_is    jsonb := jsonb_build_object('default_sending_stream', NEW.sends_to,
         'default_events_register_stream', NEW.listens_to, 'default_all_public_streams', NEW.listens_to_all);
