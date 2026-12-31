@@ -7,11 +7,23 @@ import { askPermission, permission, readPermission } from './browser'
 // Asks once in each browser. Your account has the same button later.
 const { t } = useI18n()
 const key = 'whisperwell.notifications.asked'
-const asked = ref(localStorage.getItem(key) !== null)
+const asked = ref(before())
 onMounted(readPermission)
+// A browser can refuse to keep anything. Then this lasts until the page loads again.
+function before() {
+  try {
+    return localStorage.getItem(key) !== null
+  } catch {
+    return false
+  }
+}
 function done() {
-  localStorage.setItem(key, '1')
   asked.value = true
+  try {
+    localStorage.setItem(key, '1')
+  } catch {
+    // It asks again another time.
+  }
 }
 async function turnOn() {
   await askPermission()

@@ -35,15 +35,15 @@ async function save(name: string, value: unknown) {
 }
 async function choose(way: Way, kind: keyof typeof settingNames.screen, value: boolean) {
   if (way === 'sound' && value && silent.value) {
-    // Another program turned all sounds off. Only this one comes back.
-    for (const [other] of kinds) if (other !== kind && live.settings[settingNames.sound[other]] === true) await save(settingNames.sound[other], false)
+    // Another program turned all sounds off. The others come back as they were.
     await save('notification_sound', 'zulip')
+    if (failed.value) return
   }
   await save(settingNames[way][kind], value)
 }
 function test() {
   show('Whisperwell', { body: t('notifications.test'), tag: 'test', icon: '/icon.svg' }, () => {})
-  void ring()
+  if (kinds.some(([kind]) => isOn('sound', kind))) void ring()
 }
 </script>
 

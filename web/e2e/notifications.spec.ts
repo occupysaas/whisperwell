@@ -72,6 +72,24 @@ test('tells about a direct message, opens it, and takes it away once it was read
   await expect.poll(async () => (await shown(page))[1]!.closed).toBe(true)
 })
 
+test('takes away what was moved, and says nothing of someone who is muted', async ({ page }) => {
+  await pretend(page)
+  await open(page, '/')
+  await ready(page)
+  await say('Early', `First @**Noam ${id}**`)
+  const second = await say('Early', `Second @**Noam ${id}**`)
+  await expect.poll(async () => (await shown(page)).length).toBe(2)
+  await call(ada, 'patch', `/messages/${second}`, { topic: 'Late', send_notification_to_new_thread: 'false' })
+  await expect.poll(async () => (await shown(page)).map((one) => one.closed)).toEqual([true, true])
+  const writer = (await call(ada, 'get', '/users/me', {})).user_id as number
+  await call(noam, 'post', `/users/me/muted_users/${writer}`, {})
+  await write('Not told')
+  await call(noam, 'delete', `/users/me/muted_users/${writer}`, {})
+  await write('Told')
+  await expect.poll(async () => (await shown(page)).at(-1)!.body).toBe('Told')
+  expect(await shown(page)).toHaveLength(3)
+})
+
 test('two tabs tell once', async ({ page, context }) => {
   const other = await context.newPage()
   for (const one of [page, other]) {

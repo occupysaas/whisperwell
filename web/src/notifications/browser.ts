@@ -51,16 +51,18 @@ export function show(title: string, options: NotificationOptions, onClick: () =>
 
 let context: AudioContext | undefined
 let played = -Infinity
+let ringing = false
 /** Two soft tones, at most once in two seconds. Browsers allow it after a first click. */
 export async function ring() {
   const now = performance.now()
-  if (now - played < 2000 || typeof AudioContext === 'undefined') return
-  played = now
+  if (now - played < 2000 || ringing || typeof AudioContext === 'undefined') return
+  ringing = true
   try {
     context ??= new AudioContext()
     // One that isn't allowed yet would play later, all at once.
     if (context.state !== 'running') await Promise.race([context.resume(), new Promise((resolve) => setTimeout(resolve, 500))])
     if (context.state !== 'running') return
+    played = performance.now()
     for (const [after, pitch] of [[0, 660], [0.14, 880]] as const) {
       const start = context.currentTime + after
       const tone = context.createOscillator()
@@ -75,19 +77,47 @@ export async function ring() {
     }
   } catch {
     // Without sound.
+  } finally {
+    ringing = false
   }
 }
 
 const wait = (time: number) => new Promise((resolve) => setTimeout(resolve, time))
 
-/** Whether this tab is the one that tells about a message. The one in use goes first. */
+// Tabs ask each other who is in use. The person looks at that one, so it decides alone.
+const tabs = typeof BroadcastChannel === 'undefined' ? undefined : new BroadcastChannel('whisperwell.tabs')
+let inUse = -Infinity
+tabs?.addEventListener('message', ({ data }) => {
+  if (data === 'who' && document.hasFocus()) tabs.postMessage('me')
+  if (data === 'me') inUse = performance.now()
+})
+
+const toldKey = 'whisperwell.told'
+/** Notes that a message was told. It's false if another tab did that before. */
+function claim(id: number) {
+  try {
+    const told = JSON.parse(localStorage.getItem(toldKey) ?? '[]') as number[]
+    if (told.includes(id)) return false
+    localStorage.setItem(toldKey, JSON.stringify([...told, id].slice(-200)))
+  } catch {
+    // Without storage, each tab tells.
+  }
+  return true
+}
+
+/** Whether this tab is the one that tells about a message. */
 export async function chosen(id: number) {
-  if (!document.hasFocus()) await wait(300)
-  if (!navigator.locks) return true
-  return new Promise<boolean>((resolve) => {
-    navigator.locks.request(`whisperwell-told-${id}`, { ifAvailable: true }, async (lock) => {
-      resolve(!!lock)
-      if (lock) await wait(10_000) // longer than another tab can be late
-    }).catch(() => resolve(true))
-  })
+  if (!document.hasFocus()) {
+    const asked = performance.now()
+    tabs?.postMessage('who')
+    await wait(300)
+    if (inUse >= asked && !document.hasFocus()) return false
+  }
+  // The lock keeps two tabs from reading the list at the same time.
+  if (!navigator.locks) return claim(id)
+  try {
+    return await navigator.locks.request(toldKey, () => claim(id))
+  } catch {
+    return claim(id)
+  }
 }

@@ -27,7 +27,7 @@ Zulip's rules (`message_notifications.ts`, `notification_data.py`), the same for
 
 **Approaches.** Zulip decides in each open tab, so three tabs ring three times. A shared worker could decide for all, but some phones have none and it would need its own connection. We decide in each tab and let the browser's locks choose one tab for each message. Without locks (a server without HTTPS) there are no notifications on the screen either.
 
-- **The tab that has the focus** goes first. If it shows the message's conversation, nobody is told: the person is looking at it. Other tabs wait a moment before they try.
+- **The tab that has the focus** decides alone. The others ask whether there is one, and wait a moment for its answer. If it shows the message's conversation, nobody is told: the person is looking at it. Without such a tab, the first one tells and notes the message's number for the others, also for one that the browser had put to sleep.
 - **A notification** has the sender and the place as its title, and the text without formatting, up to 200 characters. Text behind a spoiler stays hidden. If `pm_content_in_desktop_notifications` is off, a direct message says only that it came. A newer one of the same conversation takes the place of the older one.
 - **A click** opens the message in the tab that showed it. A notification goes away when nothing in its conversation is unread any more, wherever it was read.
 - **The sound** is two soft tones that the page makes itself: no file, and none of Zulip's sounds. At most one in two seconds. `notification_sound` set to `none` by another program turns it off, and choosing a sound here turns it on again.
