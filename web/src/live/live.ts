@@ -8,13 +8,13 @@ import { useSessionStore } from '../stores/session'
 import { follow, type LiveEvent } from './queue'
 import { UnreadMessages } from './unread'
 
-export interface Channel { id: number; name: string; subscribed: boolean; muted: boolean; pinned: boolean; archived?: boolean; send?: Value; topics?: string }
+export interface Channel { id: number; name: string; subscribed: boolean; muted: boolean; pinned: boolean; archived?: boolean; send?: Value; topics?: string; deleteAny?: Value; deleteOwn?: Value }
 export interface Topic { name: string; last: number }
 export interface Conversation { people: number[]; last: number }
 /** What someone wants of a topic. */
 export const policies = { usual: 0, muted: 1, unmuted: 2, followed: 3 } as const
 export type Policy = (typeof policies)[keyof typeof policies]
-export interface RawChannel { stream_id: number; name: string; is_muted?: boolean; pin_to_top?: boolean; is_archived?: boolean; can_send_message_group?: Value; topics_policy?: string }
+export interface RawChannel { stream_id: number; name: string; is_muted?: boolean; pin_to_top?: boolean; is_archived?: boolean; can_send_message_group?: Value; can_delete_any_message_group?: Value; can_delete_own_message_group?: Value; topics_policy?: string }
 interface RawPerson { role?: number; user_id: number; full_name?: string; is_active?: boolean }
 interface RawTopic { stream_id: number; topic_name: string; visibility_policy: Policy }
 interface RawUnread {
@@ -50,7 +50,10 @@ export interface Listener {
   restarted: () => void
 }
 
-const kinds = ['realm', 'user_group', 'message', 'update_message_flags', 'subscription', 'stream', 'realm_user', 'user_topic', 'recent_private_conversations', 'user_settings', 'reaction', 'realm_emoji']
+/** The messages that an event says are gone. */
+export const deletedIn = (event: LiveEvent) => (event.message_ids as number[] | undefined) ?? [event.message_id as number]
+
+const kinds = ['realm', 'user_group', 'message', 'update_message_flags', 'subscription', 'stream', 'realm_user', 'user_topic', 'recent_private_conversations', 'user_settings', 'reaction', 'realm_emoji', 'update_message', 'delete_message']
 
 /** What the server says as it happens, for the whole app. */
 export const useLiveStore = defineStore('live', () => {
@@ -90,11 +93,12 @@ export const useLiveStore = defineStore('live', () => {
     id: c.stream_id, name: c.name || before?.name || '', subscribed: before?.subscribed ?? false,
     muted: c.is_muted ?? before?.muted ?? false, pinned: c.pin_to_top ?? before?.pinned ?? false,
     archived: c.is_archived ?? before?.archived, send: c.can_send_message_group ?? before?.send, topics: c.topics_policy ?? before?.topics,
+    deleteAny: c.can_delete_any_message_group ?? before?.deleteAny, deleteOwn: c.can_delete_own_message_group ?? before?.deleteOwn,
   })
 
   function start(state: State) {
     role.value = state.realm_users.find(p => p.user_id === me.value)?.role
-    realm.value = Object.fromEntries(Object.entries(state).filter(([key]) => key.startsWith('realm_can_')).map(([key, value]) => [key.slice(6), value]))
+    realm.value = Object.fromEntries(Object.entries(state).filter(([key]) => /^realm_(can_|allow_message_editing|message_content_)/.test(key)).map(([key, value]) => [key.slice(6), value]))
     const sorted = (list: RawChannel[], subscribed: boolean) => list.map((c) => [c.stream_id, { ...channelOf(c), subscribed }] as const)
     groups.value = state.realm_user_groups ?? []
     ownEmoji.value = state.realm_emoji ?? {}
@@ -153,6 +157,23 @@ export const useLiveStore = defineStore('live', () => {
     if (mine !== complete.value || !channels.value.has(channel)) return // the state began again, or the channel is gone
     for (const topic of answer.topics ?? []) noteTopic(channel, topic.name!, topic.max_id!)
     complete.value.add(channel)
+  }
+
+  /** The topics of a channel as they are now, after the newest message of one is gone. */
+  async function reloadTopics(channel: number) {
+    const all = topics.value
+    const before = newest
+    try {
+      const answer = await zulip('get', '/users/me/{stream_id}/topics', { path: { stream_id: channel }, values: { allow_empty_topic_name: true } })
+      if (all !== topics.value || !channels.value.has(channel)) return
+      const later = [...all.get(channel)?.values() ?? []].filter((one) => one.last > before)
+      all.set(channel, new Map())
+      for (const one of answer.topics ?? []) noteTopic(channel, one.name!, one.max_id!)
+      for (const one of later) noteTopic(channel, one.name, one.last)
+      complete.value.add(channel)
+    } catch {
+      // The topic stays in the list until the page loads again.
+    }
   }
 
   const put = (list: RawChannel[], subscribed?: boolean) => {
@@ -224,6 +245,13 @@ export const useLiveStore = defineStore('live', () => {
       else topicPolicies.value.delete(topicKey(s.stream_id, s.topic_name))
     } else if (event.type === 'message') arrive({ ...(event.message as Message), flags: event.flags as string[] })
     else if (event.type === 'update_message_flags') flag(event)
+    else if (event.type === 'delete_message') {
+      const ids = deletedIn(event)
+      unread.value.remove(ids)
+      triggerRef(unread)
+      const last = topics.value.get(event.stream_id as number)?.get((event.topic as string | undefined)?.toLowerCase() ?? '')?.last
+      if (last !== undefined && ids.includes(last)) void reloadTopics(event.stream_id as number)
+    }
     else if (kind === 'realm_emoji update') ownEmoji.value = event.realm_emoji as Record<string, OwnEmoji>
     else if (event.type === 'user_group') void refreshGroups()
     else if (kind === 'user_settings update') settings.value[event.property as string] = event.value
@@ -275,7 +303,7 @@ export const useLiveStore = defineStore('live', () => {
     stop = new AbortController()
     void follow<State>({
       register: async (signal) => {
-        const answer = await zulip('post', '/register', { signal, values: { event_types: kinds, apply_markdown: true, client_gravatar: false, include_subscribers: 'false', client_capabilities: { empty_topic_name: true, user_settings_object: true } as object as Record<string, never> } })
+        const answer = await zulip('post', '/register', { signal, values: { event_types: kinds, apply_markdown: true, client_gravatar: false, include_subscribers: 'false', client_capabilities: { empty_topic_name: true, user_settings_object: true, bulk_message_deletion: true } as object as Record<string, never> } })
         queue = answer.queue_id!
         return { queue, last: answer.last_event_id!, state: answer as unknown as State }
       },

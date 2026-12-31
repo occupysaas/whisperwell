@@ -38,6 +38,8 @@ export const useWritingStore = defineStore('writing', () => {
   const uploads = ref<Upload[]>([])
   /** Why the server refused the last message of a place, in its words. */
   const refusals = ref<Record<string, string>>({})
+  /** Messages that someone is changing: the text before, and as it is now. They last as long as the page. */
+  const edits = ref<Record<number, { before: string; text: string }>>({})
   /** The place whose box gets the focus when it opens. */
   const focus = ref<string>()
 
@@ -58,6 +60,7 @@ export const useWritingStore = defineStore('writing', () => {
   }
   watch(() => live.me, (now) => {
     save() // signing out on purpose deletes them afterwards
+    edits.value = {}
     for (const one of sending.value) if (one.id === undefined) giveBack(one)
     person = now
     if (now) keepDrafts(now)
@@ -276,5 +279,5 @@ export const useWritingStore = defineStore('writing', () => {
     drafts.value = readDrafts(person)
   }
 
-  return { drafts, write, save, sending, send, again, takeBack, refusals, uploads, add, open, focus, enterSends, setEnterSends }
+  return { edits, drafts, write, save, sending, send, again, takeBack, refusals, uploads, add, open, focus, enterSends, setEnterSends }
 })
