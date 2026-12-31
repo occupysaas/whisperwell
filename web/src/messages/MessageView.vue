@@ -24,6 +24,9 @@ import { mayDelete, mayEdit, moveRights } from './allowed'
 import { addressOf, belongs, hashOf, narrowOf, others, viewAt, viewOf, type View } from './addresses'
 import { useHistory, type Page } from './history'
 import PersonStatus from '../people/PersonStatus.vue'
+import PersonOnline from '../people/PersonOnline.vue'
+import { shownPerson } from '../people/profile'
+import NameButton from '../ui/NameButton.vue'
 import EmojiDialog from '../writing/EmojiDialog.vue'
 import type { Emoji } from '../writing/emoji'
 import { isRead, sameEmoji, type Message, type Reaction, type Submessage } from './message'
@@ -248,6 +251,8 @@ onBeforeUnmount(() => {
 })
 
 const { topicName, peopleName } = useNames()
+/** The one person that this conversation is with. */
+const other = computed(() => (view.value?.kind === 'direct' && view.value.people.length === 1 ? view.value.people[0] : undefined))
 const title = computed(() => {
   if (missing.value || !view.value) return t('messages.title')
   if (view.value.kind === 'direct') return peopleName(others(view.value.people, live.me))
@@ -566,8 +571,8 @@ const again = () => {
     <header class="flex items-center gap-2 border-b border-hair px-4 py-2 sm:px-6">
       <div class="min-w-0 grow">
       <RouterLink v-if="channel && !whole && !missing" :to="addressOf({ kind: 'channel', channel: channel.id }, { name: channel.name })" class="inline-flex min-h-6 text-sm text-muted hover:underline"><bdi>{{ channel.name }}</bdi></RouterLink>
-      <h1 ref="heading" tabindex="-1" class="truncate text-lg normal-case tracking-normal"><bdi>{{ title }}</bdi></h1>
-      <PersonStatus v-if="view?.kind === 'direct' && view.people.length === 1" :id="view.people[0]!" full />
+      <h1 ref="heading" tabindex="-1" class="truncate text-lg normal-case tracking-normal"><NameButton v-if="other && !live.serverBots.has(other)" class="truncate" @click="shownPerson = other"><bdi>{{ title }}</bdi></NameButton><bdi v-else>{{ title }}</bdi><PersonOnline v-if="other" :id="other" class="ms-2" /></h1>
+      <PersonStatus v-if="other" :id="other" full />
       </div>
       <IconButton v-if="rights?.resolve" icon="check" :label="t(resolved ? 'move.unresolve' : 'move.resolve')" :disabled="resolving" @click="resolve" />
       <ChoiceMenu v-if="last && rights?.move" icon="more" :label="t('move.options')" :options="[{ value: 'move', label: t('move.topic') }]" @choose="moving = { message: last, whole: true }" />

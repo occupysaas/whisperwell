@@ -9,6 +9,8 @@ import TabPanel from '../ui/TabPanel.vue'
 import ApiTokens from './ApiTokens.vue'
 import ChangePassword from './ChangePassword.vue'
 import OidcLinks from './OidcLinks.vue'
+import { shownPerson } from '../people/profile'
+import AppButton from '../ui/AppButton.vue'
 import OwnPicture from './OwnPicture.vue'
 import NotificationsPanel from '../notifications/NotificationsPanel.vue'
 import PreferencesPanel from './PreferencesPanel.vue'
@@ -47,6 +49,7 @@ onMounted(async () => {
           <p class="text-muted"><bdi>{{ session.user.emailAddress }}</bdi></p>
         </div>
         <OwnPicture v-if="session.user" :name="session.user.displayName" />
+        <div v-if="session.user"><AppButton aria-haspopup="dialog" @click="shownPerson = session.user.userId">{{ t('profile.show') }}</AppButton></div>
         <OidcLinks :passwords />
         <ChangePassword v-if="passwords" />
       </div>

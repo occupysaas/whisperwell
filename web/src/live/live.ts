@@ -8,6 +8,7 @@ import { statusAfter, type RawStatus, type Status } from './statuses'
 import { loadGroups, type Group, type Value } from '../people/groups'
 import { useSessionStore } from '../stores/session'
 import { reportPresence } from './presence'
+import type { Site } from '../people/profile'
 import { useSaving } from './saving'
 import { follow, type LiveEvent } from './queue'
 import { UnreadMessages } from './unread'
@@ -19,7 +20,7 @@ export interface Conversation { people: number[]; last: number }
 export const policies = { usual: 0, muted: 1, unmuted: 2, followed: 3 } as const
 export type Policy = (typeof policies)[keyof typeof policies]
 export interface RawChannel { stream_id: number; name: string; is_muted?: boolean; pin_to_top?: boolean; is_archived?: boolean; desktop_notifications?: boolean | null; audible_notifications?: boolean | null; email_notifications?: boolean | null; wildcard_mentions_notify?: boolean | null; can_send_message_group?: Value; can_delete_any_message_group?: Value; can_delete_own_message_group?: Value; topics_policy?: string; can_administer_channel_group?: Value; can_move_messages_out_of_channel_group?: Value; can_move_messages_within_channel_group?: Value; can_resolve_topics_group?: Value }
-interface RawPerson { bot_owner_id?: number | null; role?: number; user_id: number; full_name?: string; is_active?: boolean; avatar_url?: string | null }
+interface RawPerson { is_bot?: boolean; bot_owner_id?: number | null; role?: number; user_id: number; full_name?: string; is_active?: boolean; avatar_url?: string | null }
 interface RawTopic { stream_id: number; topic_name: string; visibility_policy: Policy }
 interface RawUnread {
   pms: { other_user_id: number; unread_message_ids: number[] }[]
@@ -29,6 +30,8 @@ interface RawUnread {
 }
 interface State {
   realm_presence_disabled: boolean
+  realm_default_external_accounts?: Record<string, Site>
+  server_presence_offline_threshold_seconds?: number
   server_presence_ping_interval_seconds: number
   subscriptions: RawChannel[]
   unsubscribed: RawChannel[]
@@ -61,7 +64,7 @@ export interface Listener {
 /** The messages that an event says are gone. */
 export const deletedIn = (event: LiveEvent) => (event.message_ids as number[] | undefined) ?? [event.message_id as number]
 
-const kinds = ['realm', 'realm_user_groups', 'user_group', 'message', 'update_message_flags', 'subscription', 'stream', 'realm_user', 'user_topic', 'recent_private_conversations', 'user_settings', 'reaction', 'submessage', 'realm_emoji', 'update_message', 'delete_message', 'default_streams', 'alert_words', 'user_status']
+const kinds = ['realm', 'realm_user_groups', 'user_group', 'message', 'update_message_flags', 'subscription', 'stream', 'realm_user', 'user_topic', 'recent_private_conversations', 'user_settings', 'reaction', 'submessage', 'realm_emoji', 'update_message', 'delete_message', 'default_streams', 'alert_words', 'user_status', 'custom_profile_fields']
 
 /** What the server says as it happens, for the whole app. */
 export const useLiveStore = defineStore('live', () => {
@@ -85,6 +88,20 @@ export const useLiveStore = defineStore('live', () => {
     if (address && !address.includes('/user-')) pictures.value.set(person, address)
     else pictures.value.delete(person)
   }
+  /** When others were last active, in seconds, and who is here now. */
+  const seen = ref(new Map<number, number>())
+  const online = ref(new Set<number>())
+  let away = 140 // seconds without a report
+  function hearPresence(heard?: Map<number, number>, now = 0) {
+    if (!heard) seen.value = new Map()
+    else for (const [id, at] of heard) if (id !== me.value && active.value.has(id)) seen.value.set(id, at)
+    online.value = new Set([...seen.value].filter(([, at]) => now - at < away).map(([id]) => id))
+  }
+  /** Sites where people have an account, for their profiles. */
+  const sites = shallowRef<Record<string, Site>>({})
+  /** All bots, and the server's own among them. */
+  const bots = ref(new Set<number>())
+  const serverBots = ref(new Set<number>())
   /** Whose accounts are on. */
   const active = ref(new Set<number>())
   /** The bots that this person owns. */
@@ -157,6 +174,12 @@ export const useLiveStore = defineStore('live', () => {
     pictures.value = new Map()
     for (const p of [...state.realm_non_active_users, ...state.realm_users]) setPicture(p.user_id, p.avatar_url)
     active.value = new Set(state.realm_users.map((p) => p.user_id))
+    seen.value = new Map([...seen.value].filter(([id]) => active.value.has(id)))
+    online.value = new Set([...online.value].filter((id) => active.value.has(id)))
+    serverBots.value = new Set(state.cross_realm_bots.map((p) => p.user_id))
+    bots.value = new Set([...state.cross_realm_bots, ...state.realm_non_active_users, ...state.realm_users].filter((p) => p.is_bot).map((p) => p.user_id))
+    sites.value = state.realm_default_external_accounts ?? {}
+    away = state.server_presence_offline_threshold_seconds ?? away
     ownBots.value = new Set(state.realm_users.filter((p) => p.bot_owner_id === me.value).map((p) => p.user_id))
     topicPolicies.value = new Map(state.user_topics.map((s) => [topicKey(s.stream_id, s.topic_name), s.visibility_policy]))
     conversations.value = new Map(state.recent_private_conversations.map((c) => {
@@ -349,12 +372,15 @@ export const useLiveStore = defineStore('live', () => {
       }
       if (person.full_name !== undefined) people.value.set(person.user_id, person.full_name)
       if (person.avatar_url !== undefined) setPicture(person.user_id, person.avatar_url)
+      if (person.is_bot) bots.value.add(person.user_id)
       if (person.bot_owner_id === me.value) ownBots.value.add(person.user_id)
       else if (person.bot_owner_id !== undefined) ownBots.value.delete(person.user_id)
       if (person.is_active ?? event.op === 'add') active.value.add(person.user_id)
       else if (person.is_active === false) {
         active.value.delete(person.user_id)
         statuses.value.delete(person.user_id)
+        seen.value.delete(person.user_id)
+        online.value.delete(person.user_id)
       }
     } else if (event.type === 'user_topic') {
       const s = event as unknown as RawTopic
@@ -401,6 +427,10 @@ export const useLiveStore = defineStore('live', () => {
     pictures.value = new Map()
     statuses.value = new Map()
     active.value = new Set()
+    bots.value = new Set()
+    serverBots.value = new Set()
+    seen.value = new Map()
+    online.value = new Set()
     ownBots.value = new Set()
     groups.value = []
     ownEmoji.value = {}
@@ -417,7 +447,7 @@ export const useLiveStore = defineStore('live', () => {
     unreadMissing.value = false
     if (!person) return
     stop = new AbortController()
-    const report = reportPresence(stop.signal)
+    const report = reportPresence(stop.signal, hearPresence)
     let allowed: boolean
     let enabled: boolean
     let interval: number
@@ -467,5 +497,5 @@ export const useLiveStore = defineStore('live', () => {
     onScopeDispose(() => listeners.delete(listener))
   }
 
-  return { groups, ownEmoji, alertWords, changeAlertWords, settings, saveSetting: own.save, saveRealm: shared.save, limits, sendingFrom: () => ({ queue, newest }), channelOf, deliver, role, realm, ready, connected, channels, people, pictures, statuses, active, ownBots, me, unread, unreadMissing, conversations, topics, complete, policyOf, setPolicy, isMuted, loadTopics, listen }
+  return { groups, ownEmoji, alertWords, changeAlertWords, settings, saveSetting: own.save, saveRealm: shared.save, limits, sendingFrom: () => ({ queue, newest }), channelOf, deliver, role, realm, ready, connected, channels, people, pictures, statuses, seen, online, sites, bots, serverBots, active, ownBots, me, unread, unreadMissing, conversations, topics, complete, policyOf, setPolicy, isMuted, loadTopics, listen }
 })

@@ -11,7 +11,8 @@
       "Emoji",
       "Link",
       "Links",
-      "Status: {text}"
+      "Status: {text}",
+      "Online"
     ],
     "fr": [
       "Question",
@@ -23,14 +24,18 @@
       "Notifications",
       "Messages",
       "Code",
-      "Images"
+      "Images",
+      "Date",
+      "Site"
     ],
     "pt-BR": [
       "Spoiler",
       "Emoji",
       "Link",
       "Links",
-      "Status: {text}"
+      "Status: {text}",
+      "Online",
+      "Site"
     ],
     "he": [],
     "es": [
@@ -46,14 +51,17 @@
       "Password",
       "Spoiler",
       "Emoji",
-      "Link"
+      "Link",
+      "Online"
     ],
     "ro": [
       "Administrator",
       "Moderator",
       "Spoiler",
       "Emoji",
-      "Link"
+      "Link",
+      "Online",
+      "Site"
     ],
     "nl": [
       "Moderator",
@@ -62,7 +70,9 @@
       "Emoji",
       "Link",
       "Links",
-      "Status: {text}"
+      "Status: {text}",
+      "Online",
+      "Site"
     ],
     "da": [
       "Person",
@@ -76,7 +86,8 @@
       "Link",
       "Send",
       "Links",
-      "Status: {text}"
+      "Status: {text}",
+      "Online"
     ],
     "fi": [
       "Emoji"
@@ -96,10 +107,12 @@
       "Moderator",
       "Spoiler",
       "Emoji",
-      "Status: {text}"
+      "Status: {text}",
+      "Online"
     ],
     "hu": [
-      "Spoiler"
+      "Spoiler",
+      "Online"
     ],
     "bg": [],
     "hr": [
@@ -112,7 +125,8 @@
     "cs": [
       "Role",
       "Spoiler",
-      "Emoji"
+      "Emoji",
+      "Online"
     ],
     "pl": [
       "Administrator",
@@ -120,11 +134,13 @@
       "Spoiler",
       "Emoji",
       "Link",
-      "Status: {text}"
+      "Status: {text}",
+      "Online"
     ],
     "sk": [
       "Spoiler",
-      "Emoji"
+      "Emoji",
+      "Online"
     ],
     "sl": [
       "Moderator",
@@ -151,11 +167,13 @@
       "Moderator",
       "Spoiler",
       "Emoji",
-      "Status: {text}"
+      "Status: {text}",
+      "Online"
     ],
     "tr": [
       "Spoiler",
-      "Emoji"
+      "Emoji",
+      "Site"
     ]
   },
   "quotes": {

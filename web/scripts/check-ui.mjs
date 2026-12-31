@@ -28,6 +28,7 @@ const inPage = {
   'writing/ComposeBox.vue': 'writes messages, below what it answers',
   'writing/EditBox.vue': 'changes a message where it stands',
   'search/SearchPage.vue': 'searches, and creates or edits nothing',
+  'people/ProfileForm.vue': 'stands in the dialog of PersonCard',
   'people/PasswordForm.vue': 'stands alone after a link, and otherwise in the dialog of ChangePassword',
 }
 
