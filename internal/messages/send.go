@@ -17,6 +17,7 @@ import (
 	"maps"
 	"slices"
 	"strings"
+	"sync"
 	"unicode"
 
 	"github.com/jackc/pgx/v5"
@@ -36,6 +37,9 @@ type Service struct {
 	People *people.Service
 	// Files ties uploaded files to a message as it is sent. Nil skips that.
 	Files *files.Service
+
+	once     sync.Once
+	searches chan struct{}
 }
 
 // Messages adds Zulip's operations for messages.

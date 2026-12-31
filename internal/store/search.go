@@ -42,7 +42,7 @@ func FillSearch(ctx context.Context, db *pgxpool.Pool, fallback func(string) str
 				return err
 			}
 			rows, err := tx.Query(ctx, `SELECT message_id,topic,content,CASE WHEN rendered_content_version > 0 AND rendered_content_version <> ALL($2) THEN rendered_content END
- FROM messages WHERE message_id>$1 ORDER BY message_id LIMIT 100 FOR UPDATE`, last, markup.Unsafe)
+ FROM messages m WHERE message_id>$1 AND NOT EXISTS (SELECT FROM message_search x WHERE x.message_id=m.message_id) ORDER BY message_id LIMIT 100 FOR UPDATE`, last, markup.Unsafe)
 			if err != nil {
 				return err
 			}
@@ -59,7 +59,16 @@ func FillSearch(ctx context.Context, db *pgxpool.Pool, fallback func(string) str
 			if err != nil {
 				return err
 			}
-			done = len(batch) == 0
+			if len(batch) == 0 {
+				// A message can appear after others with higher numbers. Look for those once more.
+				var first *int64
+				if err := tx.QueryRow(ctx, "SELECT min(message_id) FROM messages m WHERE NOT EXISTS (SELECT FROM message_search x WHERE x.message_id=m.message_id)").Scan(&first); err != nil {
+					return err
+				}
+				if done = first == nil; !done {
+					last = *first - 1
+				}
+			}
 			for _, m := range batch {
 				page := ""
 				if m.page != nil {

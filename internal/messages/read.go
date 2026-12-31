@@ -140,7 +140,7 @@ func (s *Service) list(c *zulipapi.Call) (any, error) {
 		return nil, zulipapi.Fail("The anchor can only be excluded at an end of the range")
 	}
 
-	ctx, cancel := searchContext(c.Request.Context(), in.Narrow)
+	ctx, cancel := s.searchContext(c.Request.Context(), in.Narrow)
 	defer cancel()
 	answer := map[string]any{"history_limited": false}
 	err := s.view(ctx, func(tx pgx.Tx) error {
@@ -272,8 +272,8 @@ func (n *narrow) page(ctx context.Context, tx pgx.Tx, from anchor, before, after
 	if after > 0 {
 		more = more[:min(after, len(more))]
 	}
-	p.oldest = p.oldest || len(less) < before
-	p.newest = p.newest || len(more) < after
+	p.oldest = p.oldest || !n.cut && len(less) < before
+	p.newest = p.newest || !n.cut && len(more) < after
 	p.ids = less
 	if p.hasAnchor {
 		p.ids = append(p.ids, p.anchor)

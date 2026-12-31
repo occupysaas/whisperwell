@@ -34,7 +34,7 @@ func TestSearchTimeout(t *testing.T) {
 	defer tx.Rollback(ctx)
 	limited, cancel := context.WithTimeout(ctx, 200*time.Millisecond)
 	defer cancel()
-	if err = searchTimeout(limited, tx); err != nil {
+	if err = searchTimeout(limited, tx, 0); err != nil {
 		t.Fatal(err)
 	}
 	_, err = tx.Exec(limited, "SELECT pg_sleep(1)")

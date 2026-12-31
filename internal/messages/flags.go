@@ -131,7 +131,7 @@ func (s *Service) flagNarrow(c *zulipapi.Call) (any, error) {
 	after := min(in.After, maxAtOnce-before)
 
 	answer := map[string]any{"first_processed_id": nil, "last_processed_id": nil}
-	ctx, cancel := searchContext(c.Request.Context(), in.Narrow)
+	ctx, cancel := s.searchContext(c.Request.Context(), in.Narrow)
 	defer cancel()
 	err = s.People.Auth.Begin(ctx, func(tx pgx.Tx) error {
 		n, err := s.narrow(ctx, tx, c, in.Narrow)

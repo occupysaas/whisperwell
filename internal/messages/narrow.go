@@ -136,6 +136,8 @@ type narrow struct {
 	history bool
 	// unread is whether it looks only at what is between the ranges of what they read.
 	unread bool
+	// cut is whether a search ended early, so that there may be more than it found.
+	cut bool
 	// followed is whether it looks only at the topics that they follow.
 	followed bool
 	// inChannel is whether a filter names a channel, muted or not.
@@ -494,7 +496,7 @@ func (n *narrow) find(ctx context.Context, tx pgx.Tx, down bool, from int64, lim
 	}
 	most := "$" + strconv.Itoa(len(args))
 	if len(n.search) > 0 {
-		return n.searchIDs(ctx, tx, args, bound, order, most, limit)
+		return n.searchIDs(ctx, tx, args, bound, order, most, from, limit)
 	}
 	where := bound + n.inRange()
 	for _, condition := range n.conditions() {
@@ -512,8 +514,9 @@ func (n *narrow) find(ctx context.Context, tx pgx.Tx, down bool, from int64, lim
 			" " + strings.ReplaceAll(order, "m.message_id", "message_id") + " LIMIT " + limit
 	}
 	if n.flags != "" {
-		rows, err := tx.Query(ctx, "WITH mine AS MATERIALIZED (SELECT * FROM "+n.from()+" r"+n.chosen()+") SELECT m.message_id FROM messages m JOIN message_flags f USING (message_id) WHERE f.user_id = $1 AND "+n.flags+" AND "+
-			strings.Join(append([]string{bound}, n.conditions()...), " AND ")+n.reached()+" "+order+" LIMIT "+most, args...)
+		sql, args := only("WITH mine AS MATERIALIZED (SELECT * FROM "+n.from()+" r"+n.chosen()+") SELECT m.message_id FROM messages m JOIN message_flags f USING (message_id) WHERE f.user_id = $1 AND "+n.flags+" AND "+
+			strings.Join(append([]string{bound}, n.conditions()...), " AND ")+n.reached()+" "+order+" LIMIT "+most, args)
+		rows, err := tx.Query(ctx, sql, args...)
 		if err != nil {
 			return nil, err
 		}
@@ -523,6 +526,7 @@ func (n *narrow) find(ctx context.Context, tx pgx.Tx, down bool, from int64, lim
 	sql := "WITH mine AS MATERIALIZED (SELECT * FROM " + n.from() + " r" + n.chosen() + `), nearest AS MATERIALIZED (
 			SELECT r.*, m.message_id FROM mine r CROSS JOIN LATERAL (` + pick("1") + ") m " + order + " LIMIT " + most + `
 		) SELECT m.message_id FROM nearest r CROSS JOIN LATERAL (` + pick(most) + ") m " + order + " LIMIT " + most
+	sql, args = only(sql, args)
 	rows, err := tx.Query(ctx, sql, args...)
 	if err != nil {
 		return nil, err
@@ -548,7 +552,7 @@ func (n *narrow) among(ctx context.Context, tx pgx.Tx, ids []int64) ([]int64, er
 	args := append(slices.Clone(n.args), ids)
 	where := fmt.Sprintf("m.message_id = ANY($%d)", len(args))
 	if len(n.search) > 0 {
-		if err := searchTimeout(ctx, tx); err != nil {
+		if err := searchTimeout(ctx, tx, 0); err != nil {
 			return nil, err
 		}
 		where += " AND EXISTS (SELECT FROM message_search x WHERE x.message_id=m.message_id AND " + strings.Join(n.search, " AND ") + ")"

@@ -284,7 +284,15 @@ func run(ctx context.Context, ready func(address string)) error {
 		}
 	})
 	work.Go(func() { stored.Run(working) })
-	work.Go(func() { store.FillSearch(working, db, messages.AsHTML) })
+	work.Go(func() {
+		store.FillSearch(working, db, messages.AsHTML)
+		// Once more, for what an older server saved before it stopped.
+		select {
+		case <-working.Done():
+		case <-time.After(10 * time.Minute):
+			store.FillSearch(working, db, messages.AsHTML)
+		}
+	})
 	work.Go(func() { live.Run(working) })
 	srv := &http.Server{
 		Handler:           handler,

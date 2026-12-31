@@ -64,7 +64,10 @@ func (n *narrow) addSearch(ctx context.Context, tx pgx.Tx, t term) error {
 	return nil
 }
 
-func (n *narrow) searchIDs(ctx context.Context, tx pgx.Tx, args []any, bound, order, most string, limit int) ([]int64, error) {
+// someMessages are few enough to look at each.
+const someMessages = 2000
+
+func (n *narrow) searchIDs(ctx context.Context, tx pgx.Tx, args []any, bound, order, most string, from int64, limit int) ([]int64, error) {
 	conditions := n.conditions()
 	where := ""
 	for _, c := range conditions {
@@ -75,22 +78,45 @@ func (n *narrow) searchIDs(ctx context.Context, tx pgx.Tx, args []any, bound, or
 	}
 	prefix := "WITH mine AS MATERIALIZED (SELECT * FROM " + n.from() + " r" + n.chosen() + ")"
 	query := strings.Join(n.search, " AND ")
-	if err := searchTimeout(ctx, tx); err != nil {
+	if err := searchTimeout(ctx, tx, 0); err != nil {
 		return nil, err
 	}
-	// Few places are found through the index too. More would cost more than they save.
-	if len(n.ranges) > 0 {
-		var places []string
-		sql, some := only(prefix+" SELECT array_agg(place) FROM (SELECT DISTINCT coalesce('#c' || channel_id, '#d' || conversation_id) AS place FROM mine LIMIT 51) p", n.args)
-		if err := tx.QueryRow(ctx, sql, some...).Scan(&places); err != nil {
+	// Few places are found through the index too, so that a search neither reads other
+	// places nor takes longer because of them. More would cost more than they save.
+	few := n.flags != ""
+	var places []string
+	sql, some := only(prefix+" SELECT array_agg(place) FROM (SELECT DISTINCT coalesce('#c' || channel_id, '#d' || conversation_id) AS place FROM mine LIMIT 51) p", n.args)
+	if err := tx.QueryRow(ctx, sql, some...).Scan(&places); err != nil {
+		return nil, err
+	}
+	if len(places) == 0 {
+		return nil, nil
+	}
+	if len(places) <= 50 {
+		few = true
+		args = append(args, "'"+strings.Join(places, "' | '")+"'")
+		query += " AND x.words @@ $" + strconv.Itoa(len(args)) + "::text::tsquery"
+	}
+	// In few places, first the nearest messages there. Often that is all of them, as in a
+	// topic or among starred messages.
+	if few {
+		plain := *n
+		plain.search = nil
+		ids, err := plain.find(ctx, tx, strings.HasSuffix(order, "DESC"), from, someMessages)
+		if err != nil {
 			return nil, err
 		}
-		if len(places) == 0 {
-			return nil, nil
+		if err := searchTimeout(ctx, tx, 0); err != nil {
+			return nil, err
 		}
-		if len(places) <= 50 {
-			args = append(args, "'"+strings.Join(places, "' | '")+"'")
-			query += " AND x.words @@ $" + strconv.Itoa(len(args)) + "::text::tsquery"
+		sql, some := only("SELECT x.message_id FROM message_search x WHERE x.message_id = ANY($"+strconv.Itoa(len(args)+1)+"::bigint[]) AND "+query+" "+strings.ReplaceAll(order, "m.message_id", "x.message_id")+" LIMIT "+most, append(slices.Clone(args), ids))
+		rows, err := tx.Query(ctx, sql, some...)
+		if err != nil {
+			return nil, err
+		}
+		found, err := pgx.CollectRows(rows, pgx.RowTo[int64])
+		if err != nil || len(found) >= limit || len(ids) < someMessages {
+			return found, err
 		}
 	}
 	// By a number that isn't in an index, so that PostgreSQL doesn't start there.
@@ -101,8 +127,8 @@ func (n *narrow) searchIDs(ctx context.Context, tx pgx.Tx, args []any, bound, or
 	near := prefix + " SELECT x.message_id FROM (SELECT x.message_id FROM (SELECT * FROM message_search x WHERE " + inIndex(bound+" "+order) + " LIMIT 50000) x WHERE " + query + " OFFSET 0) x" + end
 	// Then all that the index finds, in their order.
 	all := prefix + " SELECT x.message_id FROM (SELECT x.message_id + 0 AS message_id FROM message_search x WHERE " + unindexed(bound) + " AND " + query + " " + unindexed(order) + " OFFSET 0) x" + end
-	run := func(sql string) ([]int64, error) {
-		if err := searchTimeout(ctx, tx); err != nil {
+	run := func(tx pgx.Tx, sql string, spare time.Duration) ([]int64, error) {
+		if err := searchTimeout(ctx, tx, spare); err != nil {
 			return nil, err
 		}
 		rows, err := tx.Query(ctx, sql, args...)
@@ -111,11 +137,31 @@ func (n *narrow) searchIDs(ctx context.Context, tx pgx.Tx, args []any, bound, or
 		}
 		return pgx.CollectRows(rows, pgx.RowTo[int64])
 	}
-	ids, err := run(near)
+	ids, err := run(tx, near, 0)
 	if err != nil || len(ids) >= limit {
 		return ids, err
 	}
-	return run(all)
+	// With some found, there has to be time left to show them if this takes too long.
+	var spare time.Duration
+	if len(ids) > 0 {
+		spare = time.Second
+	}
+	var found []int64
+	err = pgx.BeginFunc(ctx, tx, func(tx pgx.Tx) (err error) {
+		found, err = run(tx, all, spare)
+		return err
+	})
+	if len(ids) > 0 && tooSlow(err) && ctx.Err() == nil {
+		n.cut = true
+		return ids, nil
+	}
+	return found, err
+}
+
+// tooSlow says whether a statement ended because of its time.
+func tooSlow(err error) bool {
+	var e *pgconn.PgError
+	return errors.Is(err, context.DeadlineExceeded) || errors.As(err, &e) && e.Code == "57014"
 }
 
 var parameter = regexp.MustCompile(`\$\d+`)
@@ -136,35 +182,41 @@ func only(sql string, args []any) (string, []any) {
 }
 
 // Let PostgreSQL cancel the statement before the client deadline closes the socket.
-func searchTimeout(ctx context.Context, tx pgx.Tx) error {
+func searchTimeout(ctx context.Context, tx pgx.Tx, spare time.Duration) error {
 	deadline, ok := ctx.Deadline()
 	if !ok {
 		return nil
 	}
-	ms := time.Until(deadline).Milliseconds() - 25
+	ms := (time.Until(deadline) - spare).Milliseconds() - 25
 	if ms <= 0 {
 		return context.DeadlineExceeded
 	}
-	// Compiling a query takes longer than a search.
-	_, err := tx.Exec(ctx, "SELECT set_config('statement_timeout',$1,true), set_config('jit','off',true)", strconv.FormatInt(ms, 10))
+	// Compiling a query takes longer than a search, and a plan for any words is slow.
+	_, err := tx.Exec(ctx, "SELECT set_config('statement_timeout',$1,true), set_config('jit','off',true), set_config('plan_cache_mode','force_custom_plan',true)", strconv.FormatInt(ms, 10))
 	return err
 }
 
-func searchContext(ctx context.Context, terms filters) (context.Context, context.CancelFunc) {
-	for _, t := range terms {
-		if t.operator == "search" {
-			return context.WithTimeout(ctx, 5*time.Second)
-		}
+// searchContext gives a search five seconds. Searches together use at most half of the
+// connections to the database, so that others don't have to wait for them.
+func (s *Service) searchContext(ctx context.Context, terms filters) (context.Context, context.CancelFunc) {
+	if !slices.ContainsFunc(terms, func(t term) bool { return t.operator == "search" }) {
+		return ctx, func() {}
 	}
-	return ctx, func() {}
+	s.once.Do(func() { s.searches = make(chan struct{}, max(1, s.DB.Config().MaxConns/2)) })
+	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	select {
+	case s.searches <- struct{}{}:
+		return ctx, func() { cancel(); <-s.searches }
+	case <-ctx.Done():
+		return ctx, cancel
+	}
 }
 
 func searchError(ctx context.Context, terms filters, err error) error {
 	if err == nil || !slices.ContainsFunc(terms, func(t term) bool { return t.operator == "search" }) {
 		return err
 	}
-	var e *pgconn.PgError
-	if errors.Is(err, context.DeadlineExceeded) || errors.Is(ctx.Err(), context.DeadlineExceeded) || errors.As(err, &e) && e.Code == "57014" {
+	if tooSlow(err) || errors.Is(ctx.Err(), context.DeadlineExceeded) {
 		return zulipapi.Fail("Search timed out after 5 seconds. Try a narrower search.")
 	}
 	return err
@@ -197,7 +249,7 @@ func (n *narrow) highlight(ctx context.Context, tx pgx.Tx, list []shown) error {
 	for w := range tokens {
 		all = append(all, w)
 	}
-	if err := searchTimeout(ctx, tx); err != nil {
+	if err := searchTimeout(ctx, tx, 0); err != nil {
 		return err
 	}
 	rows, err := tx.Query(ctx, `SELECT w FROM unnest($1::text[]) w WHERE search_vector(ARRAY[w]) @@ ANY(ARRAY(SELECT search_query(ARRAY[q]) FROM unnest($2::text[]) q))`, all, n.positive)
@@ -242,7 +294,7 @@ func (s *Service) matches(c *zulipapi.Call) (any, error) {
 	if len(in.IDs) > maxAtOnce {
 		return nil, zulipapi.Fail("Too many messages requested.")
 	}
-	ctx, cancel := searchContext(c.Request.Context(), in.Narrow)
+	ctx, cancel := s.searchContext(c.Request.Context(), in.Narrow)
 	defer cancel()
 	result := map[int64]*matches{}
 	err := s.view(ctx, func(tx pgx.Tx) error {

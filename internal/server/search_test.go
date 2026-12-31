@@ -61,9 +61,12 @@ func TestSearchAgainstPlain(t *testing.T) {
 	s, a, _, _, _ := newPeopleSite(t)
 	ch := s.newChannel(a, "Lists")
 	s.putIn(ch, s.ada)
-	s.exec(`WITH added AS (INSERT INTO messages(channel_id,sender_id,topic,content)
- SELECT $1,$2,'plans',CASE WHEN i IN (1,51000) THEN 'rare' ELSE 'word'||(i%103) END FROM generate_series(1,51000) i RETURNING message_id,content)
- INSERT INTO message_search SELECT message_id,array_to_tsvector(ARRAY[content,'#c'||$1]),content,'plans',false,false FROM added`, ch, s.ada)
+	// In parts, because one transaction would count the day's messages 51,000 times.
+	for part := range 51 {
+		s.exec(`WITH added AS (INSERT INTO messages(channel_id,sender_id,topic,content)
+ SELECT $1,$2,'plans',CASE WHEN i IN (1,51000) THEN 'rare' ELSE 'word'||(i%103) END FROM generate_series($3*1000+1,$3*1000+1000) i RETURNING message_id,content)
+ INSERT INTO message_search SELECT message_id,array_to_tsvector(ARRAY[content,'#c'||$1]),content,'plans',false,false FROM added`, ch, s.ada, part)
+	}
 	random := rand.New(rand.NewPCG(1, 2))
 	for i := range 10 {
 		word := fmt.Sprintf("word%d", random.IntN(103))
@@ -108,6 +111,11 @@ func TestSearchBackfill(t *testing.T) {
 	}
 	workers.Wait()
 	equal(t, "indexed", s.one("SELECT count(*)::text FROM message_search"), "205")
+	// One that appears after others with higher numbers.
+	s.exec("UPDATE search_progress SET last_id=last_id+1000")
+	s.exec("INSERT INTO messages(channel_id,sender_id,topic,content) VALUES ($1,$2,'old','late')", ch, s.ada)
+	store.FillSearch(t.Context(), s.db, messages.AsHTML)
+	equal(t, "indexed later", s.one("SELECT count(*)::text FROM message_search"), "206")
 	equal(t, "stale", a.find(`[["search","stale"]]`), "")
 	equal(t, "original", len(strings.Fields(a.find(`[["search","original"]]`))), 100)
 }

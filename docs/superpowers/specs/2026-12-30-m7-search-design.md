@@ -4,20 +4,30 @@ Item: [M7](../../paths/m7-search.md). Settled by Claude on the maintainer's stan
 
 ## The open question: PostgreSQL is enough
 
-Measured on 2026-12-30 with ten million made-up messages in 500 channels, 4 to 24 words each, in which the word of rank r has a chance of about 1/r. PostgreSQL 18 with its usual settings, on one computer with an NVMe disk and a warm cache, one search at a time. The index had 448 MB, beside 2.8 GB of messages.
+Measured on 2026-12-30 through the server, with ten million made-up messages of 4 to 24 words in 5 channels and in direct messages. The word of rank r has a chance of about 1/r. PostgreSQL 18 with its usual settings, on one computer with an NVMe disk, one search at a time, the middle of three times. The index of the words had 500 MB.
 
-| Search | One query, as PostgreSQL plans it | In two steps |
-|---|---|---|
-| A rare word | over 15 s | 63 ms |
-| A word in about 1 of 2,500 messages | 1 s | 283 ms |
-| A word in half of all messages | under 1 ms | under 1 ms |
-| Two frequent words | 0.2 to 0.8 s | 234 ms |
-| A frequent word, for someone with two small channels | 164 to 284 ms | 215 ms |
+| Search | Time |
+|---|---|
+| A rare word, a word in about 1 of 1,000 messages, a frequent word, a word in half of all messages, or no match | 34 to 138 ms |
+| Two frequent words | 180 ms |
+| A rare or common word in a channel with 10,000 messages | 37 to 69 ms |
+| In a topic, or among starred messages | 8 to 15 ms |
+| A word in half of all messages, together with a rare one | 3.6 s |
+| A phrase of two frequent words that nobody wrote | gives up after 5 s |
 
-The one query is slow because PostgreSQL expects matches soon and walks through all messages from the newest. So a search does this:
+The first search for something also reads from the disk and took up to 1.1 s. PostgreSQL's own plan for one query took over 15 s for a rare word, because it expects matches soon and walks through all messages from the newest. So a search does this:
 
-1. Look through the newest 50,000 messages before the anchor. A frequent word has enough matches there.
-2. If that gives too few, find all matches with the index, in a materialized part of the query, and take the newest of them.
+1. In at most 50 channels and conversations, or among someone's flagged messages: look through the newest 2,000 messages there. If there are no more, that's the answer.
+2. Look through the newest 50,000 messages of the server. A frequent word has enough matches there.
+3. If that gives too few, find all matches with the index and take the newest of them. The index also has the channel or conversation of each message, so that a small one is found quickly.
+
+If the third step takes too long, the answer has what the second one found and says that there may be more.
+
+The last two rows of the table read very many matches. With ten million messages we accept that. The page then asks for fewer or other words.
+
+Searches together use at most half of the connections to the database, so that others don't wait for them.
+
+For M6: a message that moves to another channel has to be indexed again in the same transaction, because the index has its channel.
 
 After an anchor it does the same in the other direction. A search ends after 5 seconds with an error that says so.
 

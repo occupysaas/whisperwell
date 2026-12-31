@@ -463,7 +463,7 @@
   "search.words": "शब्द",
   "search.where": "कहाँ",
   "search.from": "प्रेषक",
-  "search.with": "इसमें शामिल है",
+  "search.with": "सामग्री",
   "search.received": "आपको मिले संदेश",
   "search.receivedHint": "किसी चैनल के पुराने संदेश खोजने के लिए वह चैनल या सभी सार्वजनिक चैनल चुनें।",
   "search.public": "सभी सार्वजनिक चैनल",
@@ -475,5 +475,5 @@
   "search.more": "और दिखाएँ",
   "search.none": "कोई संदेश नहीं मिला",
   "search.refused": "यह खोज नहीं हो सकी",
-  "search.refusedText": "कम या दूसरे शब्दों से कोशिश करें।"
+  "search.refusedText": "कम शब्दों या दूसरे शब्दों का इस्तेमाल करके देखें।"
 }
