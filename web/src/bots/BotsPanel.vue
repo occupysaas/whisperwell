@@ -45,7 +45,9 @@ live.listen({
 })
 const bots = computed(() => found.value?.filter((b) => props.all || b.bot_owner_id === live.me)
   .sort((a, b) => Number(b.is_active) - Number(a.is_active) || a.full_name.localeCompare(b.full_name, locale.value)))
-const about = (b: Bot) => [t(kindName(b.bot_type)), props.all && b.bot_owner_id && t('bots.owner', { name: live.people.get(b.bot_owner_id) || b.bot_owner_id }), !b.is_active && t('people.inactive')].filter(Boolean).join(' · ')
+/** Only owners change a bot that is an owner itself. */
+const mine = (b: Bot) => live.role === roles.owner || b.role !== roles.owner
+const about = (b: Bot) => [t(kindName(b.bot_type)), props.all && b.bot_owner_id && t('bots.owner', { name: `\u2068${live.people.get(b.bot_owner_id) || b.bot_owner_id}\u2069` }), !b.is_active && t('people.inactive')].filter(Boolean).join(' · ')
 
 async function change(work: () => Promise<unknown>) {
   if (busy.value) return
@@ -82,14 +84,13 @@ const back = () => void catchFocus(() => root.value?.querySelector('button'))
           <p class="text-sm text-muted">{{ about(b) }}</p>
         </div>
         <div class="flex flex-wrap gap-2">
-          <template v-if="b.is_active">
-            <template v-if="live.role !== roles.guest">
-              <AppButton :disabled="busy" :aria-describedby="`bot-${b.user_id}`" @click="dialog?.begin('edit', b)">{{ t('bots.edit') }}</AppButton>
-              <AppButton :disabled="busy" :aria-describedby="`bot-${b.user_id}`" @click="dialog?.begin('key', b)">{{ t('bots.newKey') }}</AppButton>
-            </template>
+          <!-- One that is off, too: its name can be what keeps it from being turned on. -->
+          <AppButton v-if="live.role !== roles.guest && mine(b)" :disabled="busy" :aria-describedby="`bot-${b.user_id}`" @click="dialog?.begin('edit', b)">{{ t('bots.edit') }}</AppButton>
+          <template v-if="b.is_active && mine(b)">
+            <AppButton v-if="live.role !== roles.guest" :disabled="busy" :aria-describedby="`bot-${b.user_id}`" @click="dialog?.begin('key', b)">{{ t('bots.newKey') }}</AppButton>
             <AppButton :disabled="busy" :aria-describedby="`bot-${b.user_id}`" @click="problem = ''; doomed = b">{{ t('people.deactivate') }}</AppButton>
           </template>
-          <AppButton v-else-if="mayMake(live).includes(b.bot_type)" :disabled="busy" :aria-describedby="`bot-${b.user_id}`" @click="activate(b)">{{ t('people.activate') }}</AppButton>
+          <AppButton v-else-if="!b.is_active && mine(b) && mayMake(live).includes(b.bot_type)" :disabled="busy" :aria-describedby="`bot-${b.user_id}`" @click="activate(b)">{{ t('people.activate') }}</AppButton>
         </div>
       </li>
     </ul>

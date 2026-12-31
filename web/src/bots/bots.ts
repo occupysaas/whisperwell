@@ -1,6 +1,7 @@
 import type { Value } from '../people/groups'
 import { allows } from '../people/groups'
 import type { useLiveStore } from '../live/live'
+import { roles } from '../people/roles'
 
 /** A program with an account of its own. */
 export interface Bot { user_id: number; full_name: string; email: string; bot_type: number; bot_owner_id: number | null; is_active: boolean; role: number }
@@ -11,8 +12,9 @@ export const kindName = (kind: number) => (kind === kinds.webhook ? 'bots.webhoo
 /** The tools whose messages have an address of their own. */
 export const tools = [{ value: 'slack_incoming', label: 'bots.slackTool' }, { value: 'github', label: 'GitHub' }] as const
 
-/** The kinds of bots that someone may make. */
+/** The kinds of bots that someone may make. Guests can't, whatever the setting says. */
 export function mayMake(live: ReturnType<typeof useLiveStore>): number[] {
+  if (live.role === roles.guest) return []
   const can = (name: string) => live.realm[name] !== undefined && allows(live.groups, live.realm[name] as Value, live.me)
   const all = can('can_create_bots_group')
   return [...(all || can('can_create_write_only_bots_group') ? [kinds.webhook] : []), ...(all ? [kinds.general] : [])]
