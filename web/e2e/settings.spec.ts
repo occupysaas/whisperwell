@@ -36,6 +36,8 @@ test('an administrator sets the rules for messages', async ({ page }) => {
   await page.reload()
   await expect(history).toHaveValue('none')
   await history.selectOption({ label: 'All earlier versions' })
+  const saved = async () => (await call(page.request, 'post', '/register', { event_types: '["realm"]' })).realm_message_edit_history_visibility_policy
+  await expect.poll(saved).toBe('all')
   await open(page, '/administration/permissions')
   await expect(page.getByRole('tabpanel').getByText('Delete all messages that they can read')).toBeVisible()
   await expect(page.getByRole('tabpanel')).not.toContainText('_group')
@@ -53,10 +55,37 @@ test('an administrator lets only some write in a channel', async ({ page }) => {
   await expect(dialog).toBeHidden()
   await expect(page.getByRole('paragraph').filter({ hasText: /^Administrators and owners$/ })).toBeVisible()
   const usual = page.getByLabel('Add new people to this channel')
+  const saved = async () => (await call(page.request, 'get', '/streams', { include_default: 'true' }) as { streams: { stream_id: number; is_default: boolean }[] }).streams.find((c) => c.stream_id === channel)?.is_default
   await usual.check()
+  await expect.poll(saved).toBe(true)
   await expect(usual).toBeEnabled()
   await expect(usual).toBeChecked()
   await checkPage(page)
-  await usual.uncheck()
+  // A refusal puts the box back.
+  await page.route(`**/json/streams/${channel}`, (route) => route.request().method() === 'PATCH' ? route.fulfill({ status: 400, json: { result: 'error', msg: 'Refused', code: 'BAD_REQUEST' } }) : route.continue())
+  await usual.click()
+  await expect(page.getByText('Refused')).toBeVisible()
+  await expect(usual).toBeChecked()
+
+  // Another administrator changes it.
+  await call(page.request, 'patch', `/streams/${channel}`, { is_default_stream: 'false' })
   await expect(usual).not.toBeChecked()
+})
+
+test('someone who is no longer an administrator leaves the administration', async ({ browser, baseURL }) => {
+  const id = unique()
+  const admin = await request.newContext({ baseURL, storageState: 'e2e/.session.json' })
+  const kim = await invite(admin, baseURL!, `Kim ${id}`, `kim-${id}@example.com`)
+  const me = String((await call(kim, 'get', '/users/me', {})).user_id)
+  await call(admin, 'patch', `/users/${me}`, { role: '200' })
+  const context = await browser.newContext({ baseURL, storageState: await kim.storageState() })
+  const page = await context.newPage()
+  await open(page, '/administration/messages')
+  await expect(page.getByLabel('People can edit their own messages')).toBeVisible()
+  await call(admin, 'patch', `/users/${me}`, { role: '400' })
+  await expect(page).toHaveURL('/')
+  await expect(page.getByRole('link', { name: 'Administration' })).toHaveCount(0)
+  await context.close()
+  await kim.dispose()
+  await admin.dispose()
 })

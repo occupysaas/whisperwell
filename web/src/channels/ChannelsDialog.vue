@@ -122,7 +122,7 @@ live.listen({
       if (target.value && gone.includes(target.value.stream_id)) mode.value = undefined
       if (gone.includes(id.value)) void show()
     }
-    if (['stream', 'subscription', 'realm_user', 'user_group', 'realm'].includes(e.type)) {
+    if (['stream', 'subscription', 'realm_user', 'user_group', 'realm', 'default_streams'].includes(e.type)) {
       version++
       changes.value++
     }
@@ -247,7 +247,7 @@ const warning = computed(() => mode.value === 'leave' ? t('channels.leaveWarning
           </div>
           <AppButton v-if="may(current).manage" :disabled="busy" aria-describedby="channel-writers" @click="writers?.begin({ key: 'send', label: t('channels.writers'), value: current.can_send_message_group, everyone: true, nobody: true })">{{ t('groups.change') }}</AppButton>
         </div>
-        <CheckBox v-if="live.role && live.role <= roles.administrator && !current.invite_only" :key="String(current.is_default) + error" :model-value="current.is_default" :disabled="busy" :label="t('channels.default')" @update:model-value="setDefault(current, $event)" />
+        <CheckBox v-if="live.role && live.role <= roles.administrator && !current.invite_only" :model-value="current.is_default" :disabled="busy" :label="t('channels.default')" @update:model-value="setDefault(current, $event)" />
         <h2 class="mt-6 mb-3 text-lg">{{ t('groups.count', { members: members.length }) }}</h2>
         <FormRow>
           <FormField :label="t('groups.find')"><TextInput v-model="query" type="search" dir="auto" /></FormField>

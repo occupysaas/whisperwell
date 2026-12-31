@@ -6,6 +6,7 @@ import { isRead, type Message } from '../messages/message'
 import { loadGroups, type Group, type Value } from '../people/groups'
 import { useSessionStore } from '../stores/session'
 import { reportPresence } from './presence'
+import { useSaving } from './saving'
 import { follow, type LiveEvent } from './queue'
 import { UnreadMessages } from './unread'
 
@@ -56,7 +57,7 @@ export interface Listener {
 /** The messages that an event says are gone. */
 export const deletedIn = (event: LiveEvent) => (event.message_ids as number[] | undefined) ?? [event.message_id as number]
 
-const kinds = ['realm', 'realm_user_groups', 'user_group', 'message', 'update_message_flags', 'subscription', 'stream', 'realm_user', 'user_topic', 'recent_private_conversations', 'user_settings', 'reaction', 'realm_emoji', 'update_message', 'delete_message']
+const kinds = ['realm', 'realm_user_groups', 'user_group', 'message', 'update_message_flags', 'subscription', 'stream', 'realm_user', 'user_topic', 'recent_private_conversations', 'user_settings', 'reaction', 'realm_emoji', 'update_message', 'delete_message', 'default_streams']
 
 /** What the server says as it happens, for the whole app. */
 export const useLiveStore = defineStore('live', () => {
@@ -86,6 +87,9 @@ export const useLiveStore = defineStore('live', () => {
   /** By their number. */
   const ownEmoji = shallowRef<Record<string, OwnEmoji>>({})
   const settings = ref<Record<string, unknown>>({})
+  /** Changes one of the person's settings, or one of the organization's. */
+  const own = useSaving((name, value) => zulip('patch', '/settings', { values: { [name]: value } as object }))
+  const shared = useSaving((name, value) => zulip('patch', '/realm', { values: { [name]: value } as object }))
   const limits = ref({ text: 10_000, file: 0, emoji: '' })
   /** Where events come from. A message that is sent with it can be told apart. */
   let queue: string | undefined
@@ -108,6 +112,8 @@ export const useLiveStore = defineStore('live', () => {
     groups.value = state.realm_user_groups ?? []
     ownEmoji.value = state.realm_emoji ?? {}
     settings.value = state.user_settings ?? {}
+    own.start(settings.value)
+    shared.start(realm.value)
     limits.value = { text: state.max_message_length, file: state.max_file_upload_size_mib, emoji: state.server_emoji_data_url }
     newest = Math.max(newest, state.max_message_id ?? 0)
     channels.value = new Map([...sorted(state.never_subscribed, false), ...sorted(state.unsubscribed, false), ...sorted(state.subscriptions, true)])
@@ -242,8 +248,8 @@ export const useLiveStore = defineStore('live', () => {
   }
   function apply(event: LiveEvent) {
     const kind = `${event.type} ${event.op}`
-    if (kind === 'realm update_dict') Object.assign(realm.value, event.data)
-    if (kind === 'realm update') realm.value[event.property as string] = event.value
+    if (kind === 'realm update_dict') for (const [name, value] of Object.entries(event.data as object)) shared.heard(name, value)
+    if (kind === 'realm update') shared.heard(event.property as string, event.value)
     if (kind === 'subscription add') put(event.subscriptions as RawChannel[], true)
     else if (kind === 'subscription remove') {
       put(event.subscriptions as RawChannel[], false)
@@ -266,7 +272,10 @@ export const useLiveStore = defineStore('live', () => {
       if (channel) Object.assign(channel, channelOf({ stream_id: channel.id, name: '', [event.property as string]: event.value }, channel))
     } else if (kind === 'realm_user add' || kind === 'realm_user update') {
       const person = event.person as RawPerson
-      if (person.user_id === me.value && person.role !== undefined) role.value = person.role
+      if (person.user_id === me.value && person.role !== undefined) {
+        role.value = person.role
+        session.changeRole(person.role)
+      }
       if (person.full_name !== undefined) people.value.set(person.user_id, person.full_name)
       if (person.bot_owner_id === me.value) ownBots.value.add(person.user_id)
       else if (person.bot_owner_id !== undefined) ownBots.value.delete(person.user_id)
@@ -281,7 +290,7 @@ export const useLiveStore = defineStore('live', () => {
     else if (event.type === 'delete_message') remove(event)
     else if (kind === 'realm_emoji update') ownEmoji.value = event.realm_emoji as Record<string, OwnEmoji>
     else if (event.type === 'user_group') void refreshGroups()
-    else if (kind === 'user_settings update') settings.value[event.property as string] = event.value
+    else if (kind === 'user_settings update') own.heard(event.property as string, event.value)
     for (const listener of listeners) listener.event(event)
   }
   let asking = false
@@ -319,6 +328,8 @@ export const useLiveStore = defineStore('live', () => {
     groups.value = []
     ownEmoji.value = {}
     settings.value = {}
+    own.start(settings.value)
+    shared.start({})
     queue = undefined
     newest = 0
     topicPolicies.value = new Map()
@@ -379,5 +390,5 @@ export const useLiveStore = defineStore('live', () => {
     onScopeDispose(() => listeners.delete(listener))
   }
 
-  return { groups, ownEmoji, settings, limits, sendingFrom: () => ({ queue, newest }), channelOf, deliver, role, realm, ready, connected, channels, people, active, ownBots, me, unread, unreadMissing, conversations, topics, complete, policyOf, isMuted, loadTopics, listen }
+  return { groups, ownEmoji, settings, saveSetting: own.save, saveRealm: shared.save, limits, sendingFrom: () => ({ queue, newest }), channelOf, deliver, role, realm, ready, connected, channels, people, active, ownBots, me, unread, unreadMissing, conversations, topics, complete, policyOf, isMuted, loadTopics, listen }
 })

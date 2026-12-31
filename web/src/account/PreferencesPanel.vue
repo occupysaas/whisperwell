@@ -6,7 +6,6 @@ import CheckBox from '../ui/CheckBox.vue'
 import FormField from '../ui/FormField.vue'
 import LoadingSpinner from '../ui/LoadingSpinner.vue'
 import SelectInput from '../ui/SelectInput.vue'
-import { setPreference } from './preferences'
 
 // Each change is saved at once.
 const { t } = useI18n()
@@ -23,23 +22,19 @@ const switches = computed(() => [
     : { name: 'presence_enabled', label: t('preferences.online') },
   { name: 'send_read_receipts', label: t('preferences.receipts') },
 ])
-/** Counts what was refused, so that the control shows the old value again. */
-const refused = ref(0)
 async function save(name: string, value: boolean | number) {
   failed.value = ''
-  if (await setPreference(live, name, value)) return
-  failed.value = name
-  refused.value++
+  if (!await live.saveSetting(name, value)) failed.value = name
 }
 </script>
 
 <template>
   <LoadingSpinner v-if="!live.ready" />
   <div v-else class="grid max-w-xl gap-2">
-    <div v-for="s in switches" :key="s.name + refused">
+    <div v-for="s in switches" :key="s.name">
       <CheckBox :model-value="live.settings[s.name] === true && !s.disabled" :label="s.label" :hint="s.hint" :disabled="s.disabled" @update:model-value="save(s.name, $event)" />
     </div>
-    <FormField :key="refused" :label="t('preferences.email')">
+    <FormField :label="t('preferences.email')">
       <SelectInput :model-value="String(live.settings.email_address_visibility)" :options="readers" @update:model-value="save('email_address_visibility', Number($event))" />
     </FormField>
     <p role="alert" class="font-bold text-accent">{{ failed && t('error.save') }}</p>

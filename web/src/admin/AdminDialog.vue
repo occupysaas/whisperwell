@@ -2,6 +2,7 @@
 import { computed, reactive, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
+import { useSessionStore } from '../stores/session'
 import { adminTabs } from '../router'
 import AppDialog from '../ui/AppDialog.vue'
 import TabPanel from '../ui/TabPanel.vue'
@@ -25,6 +26,8 @@ const tab = computed({
   get: () => String(route.params.tab || adminTabs[0]),
   set: (key) => { if (key) void router.replace('/administration/' + key) },
 })
+const session = useSessionStore()
+watch(() => session.administrator, (is) => { if (!is) void router.replace('/') })
 // A tab loads when it is first opened, and keeps what it has.
 const seen = reactive(new Set<string>())
 watch(tab, (key) => seen.add(key), { immediate: true })
