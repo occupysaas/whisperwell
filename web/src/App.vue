@@ -5,9 +5,10 @@ import { useRoute, useRouter } from 'vue-router'
 import { announcement } from './app/announce'
 import AppSidebar from './app/AppSidebar.vue'
 import { keyOf, press, useShortcuts, useShortcutStore } from './app/shortcuts'
-import { viewAt } from './messages/addresses'
-import { keyOf as placeKey, type Unread } from './live/unread'
-import { useInbox } from './navigation/inbox'
+import { others, viewAt } from './messages/addresses'
+import { useLiveStore } from './live/live'
+import type { Unread } from './live/unread'
+import { afterOpen, byName, useInbox } from './navigation/inbox'
 import { useNames } from './navigation/names'
 import { useNotifications } from './notifications/tell'
 import { hasUnsaved } from './app/unsaved'
@@ -64,13 +65,13 @@ const openSearch = () => {
 // Keys that work on every page. A view adds its own.
 const keys = useShortcutStore()
 const inbox = useInbox()
+const live = useLiveStore()
 const { address } = useNames()
 /** Goes to what is unread after the open conversation, and at the end to the first. */
 function nextUnread(all: Unread[]) {
-  const open = route.meta.fills ? viewAt(route.params, route.query)?.view : undefined
-  const others = open ? all.filter((u) => u.key !== placeKey(open)) : all
-  const at = open ? all.findIndex((u) => u.key === placeKey(open)) : -1
-  const next = others[at < 0 || at >= others.length ? 0 : at]
+  const view = route.meta.fills ? viewAt(route.params, route.query)?.view : undefined
+  const open = view?.kind === 'direct' ? { ...view, people: others(view.people, live.me) } : view
+  const next = afterOpen(all, open, [...live.channels.values()].sort(byName).map((c) => c.id))
   void router.push(next ? address(next.view) : '/')
 }
 useShortcuts({

@@ -69,6 +69,7 @@ test('reads and answers', async ({ page }) => {
   await page.keyboard.press('e')
   await expect(page.getByRole('textbox', { name: 'Edit message' })).toBeFocused()
   await page.keyboard.press('Escape')
+  await expect(row(page, ids[3]!)).toBeFocused()
 })
 
 test('gets around', async ({ page }) => {
@@ -82,7 +83,9 @@ test('gets around', async ({ page }) => {
   await page.keyboard.press('s')
   await expect(page.getByRole('heading', { name, level: 1 })).toBeVisible()
   await expect(row(page, ids[3]!)).toBeAttached()
+  // It goes on at the message that it came from.
   await page.keyboard.press('j')
+  await expect(row(page, other)).toBeFocused()
   await page.keyboard.press('r')
   await expect(writing(page)).toBeFocused()
   await expect(page.locator('form[data-writing]').getByRole('combobox', { name: 'Topic', exact: true })).toHaveValue('Food')
@@ -102,6 +105,36 @@ test('gets around', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Search', level: 1 })).toBeVisible()
 })
 
+test('keeps its place', async ({ page }) => {
+  await call(ada, 'post', '/mark_all_as_read', {})
+  const many: number[] = []
+  for (let i = 0; i < 12; i++) many.push(await send(ada, `Row ${i}. ${'word '.repeat(120)}`, 'Place'))
+  await open(page, `/channel/${channel}?topic=Place&near=${many[5]}`)
+  await expect(row(page, many[5]!)).toBeInViewport()
+  await page.keyboard.press('j')
+  await expect(row(page, many[5]!)).toBeFocused()
+  await page.keyboard.press('s')
+  await expect(page.getByRole('heading', { name, level: 1 })).toBeVisible()
+  await expect(row(page, many[5]!)).toBeInViewport()
+  await page.keyboard.press('j')
+  await expect(row(page, many[5]!)).toBeFocused()
+  // Someone else's program deletes it.
+  await call(ada, 'delete', `/messages/${many[5]}`, {})
+  await expect(row(page, many[6]!)).toBeFocused()
+
+  // The end of a topic, without having read what is between.
+  const unread: number[] = []
+  for (let i = 0; i < 12; i++) unread.push(await send(kim, `New ${i}. ${'word '.repeat(150)}`, 'Jump'))
+  await page.keyboard.press('n')
+  await expect(page.getByRole('heading', { name: 'Jump', level: 1 })).toBeVisible()
+  await expect(row(page, unread[0]!)).toBeInViewport()
+  await page.keyboard.press('End')
+  await expect(row(page, unread[11]!)).toBeFocused()
+  const flags = async () => (await call(ada, 'get', '/messages', { anchor: 'newest', num_before: '100', num_after: '0', narrow: JSON.stringify([['channel', name], ['topic', 'Jump'], ['is', 'unread']]) })).messages as { id: number }[]
+  await expect.poll(async () => (await flags()).some((m) => m.id === unread[11])).toBe(false)
+  expect((await flags()).map((m) => m.id)).toContain(unread[6])
+})
+
 test('announces what others write', async ({ page }) => {
   await open(page, plan())
   await expect(row(page, ids[3]!)).toBeVisible()
@@ -115,6 +148,14 @@ test('announces what others write', async ({ page }) => {
   await expect(page.getByText('Two', { exact: true })).toBeVisible()
   await expect(said).toHaveText('Kim Lee: Hello Ada')
   await expect(said).toHaveText('New messages: 2', { timeout: 15_000 })
+})
+
+test('says which topic, in a whole channel', async ({ page }) => {
+  await open(page, `/channel/${channel}`)
+  await expect(page.locator('[data-message]').first()).toBeAttached()
+  await page.bringToFront()
+  await send(kim, 'Over there', 'Food')
+  await expect(page.locator('[aria-live=polite].sr-only').first()).toHaveText('Kim Lee, Food: Over there')
 })
 
 test('lists the keys, and turns them off', async ({ page }) => {

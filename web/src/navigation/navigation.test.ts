@@ -2,6 +2,7 @@ import { expect, it } from 'vitest'
 import { UnreadMessages } from '../live/unread'
 import type { View } from '../messages/addresses'
 import { find } from './find'
+import { afterOpen } from './inbox'
 import { shownTopics } from './topics'
 
 it('counts as a plain list does', () => {
@@ -64,4 +65,22 @@ it('finds by the beginnings of words', () => {
   expect(names('?')).toEqual([])
   expect(names('')).toHaveLength(all.length)
   expect(names('')[0]).toBe('Steam')
+})
+
+it('goes to what is unread after the open conversation', () => {
+  const topic = (channel: number, name: string) => ({ key: `c${channel} ${name}`, view: { kind: 'channel', channel, topic: name } as View, ids: new Set([1]), newest: 1 })
+  const all = [topic(7, 'a'), topic(3, 'b'), topic(3, 'c'), topic(5, 'd')]
+  const channels = [7, 3, 4, 5]
+  const next = (channel?: number, name?: string, list = all) => afterOpen(list, channel === undefined ? undefined : { kind: 'channel', channel, ...(name !== undefined && { topic: name }) }, channels)?.key
+  expect(next()).toBe('c7 a')
+  expect(next(3, 'B')).toBe('c3 c')
+  expect(next(5, 'd')).toBe('c7 a')
+  expect(next(3, 'read')).toBe('c3 b') // read meanwhile: first the rest of its channel
+  expect(next(4, 'read')).toBe('c5 d')
+  expect(next(3)).toBe('c3 b') // a whole channel
+  expect(next(5, 'read', all.slice(0, 3))).toBe('c7 a')
+  expect(next(7, 'a', all.slice(0, 1))).toBeUndefined()
+  const direct = (id: number) => ({ key: `d${id}`, view: { kind: 'direct', people: [id] } as View, ids: new Set([1]), newest: 1 })
+  expect(afterOpen([direct(1), direct(2)], { kind: 'direct', people: [1] }, channels)?.key).toBe('d2')
+  expect(afterOpen([direct(1)], { kind: 'channel', channel: 9 }, channels)?.key).toBe('d1')
 })

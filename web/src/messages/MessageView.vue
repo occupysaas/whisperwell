@@ -182,8 +182,10 @@ function moved(move: NonNullable<ReturnType<typeof moveOf>>) {
 
 // New messages for screen readers, not more often than every ten seconds.
 const arrived = useCollected<Message>((all) => {
-  const [one] = all
-  void announce(all.length === 1 ? `${one!.sender_full_name}: ${textOf(one!.content, t('notifications.file'))}` : t('messages.arrived', { n: all.length }))
+  if (!looking()) return // the person went elsewhere while these were collected
+  const one = all[0]!
+  const from = whole.value ? `${one.sender_full_name}, ${topicName(one.subject)}` : one.sender_full_name
+  void announce(all.length === 1 ? `${from}: ${textOf(one.content, t('notifications.file'))}` : t('messages.arrived', { n: all.length }))
 })
 watch(key, arrived.stop)
 onBeforeUnmount(arrived.stop)
@@ -207,7 +209,17 @@ live.listen({
       const ids = deletedIn(event)
       if (moving.value && ids.includes(moving.value.message.id)) moving.value = undefined
       const focused = Number(document.activeElement?.closest<HTMLElement>('[data-message]')?.dataset.message)
-      if (ids.includes(doomed.value ?? 0) || ids.includes(focused)) void nextTick(() => requestAnimationFrame(() => document.activeElement === document.body && box.value?.focus({ preventScroll: true })))
+      if (ids.includes(doomed.value ?? 0) || ids.includes(focused)) {
+        // Reading goes on at the next message, or the one before.
+        const from = messages.value.findIndex((m) => ids.includes(m.id))
+        const near = messages.value.slice(from).find((m) => !ids.includes(m.id)) ?? messages.value[from - 1]
+        void nextTick(() => requestAnimationFrame(() => {
+          if (document.activeElement !== document.body) return
+          const element = elementOf(near?.id)
+          if (element) choose(element)
+          else box.value?.focus({ preventScroll: true })
+        }))
+      }
       history.remove(new Set(ids))
       for (const id of ids) delete writing.edits[id]
       if (ids.includes(doomed.value ?? 0)) doomed.value = undefined
@@ -430,28 +442,28 @@ function choose(element: HTMLElement) {
   if (top < frame.top + room) box.value!.scrollTop += top - frame.top - room
   else if (bottom > frame.bottom - 8) box.value!.scrollTop += Math.min(bottom - frame.bottom + 8, top - frame.top - room)
 }
-/** Where reading begins: at what is new, or at the end of what is on the screen. */
+/** Where reading begins: at the message that the address names, at what is new, or at the end of what is on the screen. */
 function begin() {
   const now = seen.value
   if (!now) return
-  const unread = firstUnread.value
-  return elementOf(unread && unread >= now.first && unread <= now.last ? unread : now.last || now.first)
+  const id = [at.value?.near, firstUnread.value].find((one) => one && one >= now.first && one <= now.last)
+  return elementOf(id ?? (now.last || now.first))
 }
 function step(forward: boolean) {
   if (status.value !== 'ready' || !box.value) return false
-  const at = chosenElement()
-  if (!at) {
+  const now = chosenElement()
+  if (!now) {
     const first = begin()
     return first ? choose(first) : false
   }
   // A message that is longer than the window is read to its end first.
   const frame = box.value.getBoundingClientRect()
-  const { top, bottom } = at.getBoundingClientRect()
+  const { top, bottom } = now.getBoundingClientRect()
   const page = frame.height * 0.8
   if (forward && bottom > frame.bottom + 1) return void (box.value.scrollTop += Math.min(page, bottom - frame.bottom + 8))
   if (!forward && top < frame.top - 1) return void (box.value.scrollTop -= Math.min(page, frame.top - top + 48))
   const all = [...list.value!.querySelectorAll<HTMLElement>('[data-message]')]
-  const next = all[all.indexOf(at) + (forward ? 1 : -1)]
+  const next = all[all.indexOf(now) + (forward ? 1 : -1)]
   if (next) choose(next)
 }
 /** For keys that need a chosen message. */

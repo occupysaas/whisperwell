@@ -80,7 +80,8 @@ test('deletes a message for everyone, after a question', async ({ page }) => {
   await dialog.getByRole('button', { name: 'Delete' }).click()
   await expect(row(page, first)).toHaveCount(0)
   await expect(dialog).toBeHidden()
-  await expect(page.getByRole('region', { name: 'Delete' })).toBeFocused()
+  // Reading goes on at the message after it.
+  await expect(row(page, second)).toBeFocused()
   // Someone else's deletion arrives by itself.
   await call(ada, 'delete', `/messages/${second}`, {})
   await expect(row(page, second)).toHaveCount(0)

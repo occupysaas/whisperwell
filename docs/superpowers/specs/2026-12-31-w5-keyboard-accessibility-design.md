@@ -41,13 +41,14 @@ Someone who can't or doesn't want to use a mouse should be able to read, answer 
 
 - **Never while writing,** in a menu, or in a dialog, and never together with `Ctrl`, `Alt` or `⌘` unless the list says so. `Enter` on a link or button does what the link or button does.
 - **Other keyboards:** on one with Greek or Cyrillic letters, for example, the key in the place of `J` counts.
+- **Where it goes on:** at the message in the address, such as after `S`, then at what is new, then at the end of the screen. When the chosen message is deleted, the next one is chosen.
 - **They can be turned off** in Your account > Preferences, on each device. WCAG 2.1.4 asks for it: someone who dictates would set off many of them by speaking. `Ctrl+K` stays.
 - The list also opens from the account menu, for those who don't know `?`.
 
 ## Screen readers
 
 - A message is an article, named by its sender and time and described by its text, so that it's read when it's chosen.
-- **How often new messages are announced** (the open decision): only those of others in the open conversation, while the window is in front. The first one at once, with its sender and the beginning of its text. For ten seconds after that they are collected, and then it says how many came. It waits until the screen reader has finished speaking (`polite`). What a spoiler hides isn't read out.
+- **How often new messages are announced** (the open decision): only those of others in the open conversation, while the window is in front. The first one at once, with its sender and the beginning of its text. For ten seconds after that they are collected, and then it says how many came. In a whole channel, it also names the topic. It waits until the screen reader has finished speaking (`polite`). What a spoiler hides isn't read out.
 - Other conversations are not announced: the notifications of N1 do that, for those who want them.
 
 ## Tests
