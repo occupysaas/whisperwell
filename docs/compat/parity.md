@@ -30,6 +30,13 @@ Everywhere:
 
 | Case | State | From |
 |---|---|---|
+| Which sign-in methods a phone sees | same | `test_auth_backends.py: FetchAuthBackends` |
+| Which sign-in methods a phone sees with passwords off | same | `test_auth_backends.py: FetchAuthBackends` |
+| Sign in with a password and use the key | same | `test_auth_backends.py: FetchAPIKeyTest` |
+| A program tries to sign in where passwords are off | same | `test_auth_backends.py: FetchAPIKeyTest` |
+| What happens to a program's key when an administrator deactivates the account | differs on purpose in 1 place | `test_users.py: ActivateTest`, `test_auth_backends.py: FetchAPIKeyTest` |
+| A program tries the right and wrong passwords after the account ends | differs on purpose in 2 places | `test_users.py: ActivateTest`, `test_auth_backends.py: FetchAPIKeyTest` |
+| Only the replacement works | same | `test_auth_backends.py: FetchAPIKeyTest`, `test_decorators.py: TestValidateApiKey` |
 | What the server says about itself, with and without a key | differs on purpose in 4 places | `test_auth_backends.py: FetchAuthBackends` |
 | Requests without a key, and with one that doesn't work | differs on purpose in 1 place | `test_decorators.py: TestValidateApiKey`, `test_decorators.py: RestAPITest` |
 | A session doesn't work for programs, and a key doesn't work for pages | same | `test_decorators.py: RestAPITest` |
@@ -38,7 +45,7 @@ Everywhere:
 
 Not asked:
 
-- Rate limits. Ours only count wrong keys so far, and the real Zulip in the tests has none.
+- Rate limits. The real Zulip in the tests has none.
 - Incoming webhooks and their keys. B1 adds them.
 
 ## Events
@@ -140,6 +147,18 @@ Not asked:
 
 - Everything but one direct message. M4 adds the rest. This case shows that the tool can save events.
 
+## Files
+
+| Case | State | From |
+|---|---|---|
+| Uploading a file, who can open it, and deleting it | differs on purpose in 3 places | `test_upload.py: FileUploadTest`, `test_attachments.py: AttachmentsTests` |
+| The owner hears when a file is uploaded and deleted | same | `test_attachments.py: AttachmentsTests` |
+
+Not asked:
+
+- Previews, and pictures that are hostile. The third part of M8 adds them. Until then a preview address is the same 404 as a missing file.
+- Headers, ranges and how much may be stored. The saved answers keep only a few headers, so Go tests check those.
+
 ## Flags
 
 | Case | State | From |
@@ -149,6 +168,13 @@ Not asked:
 | Filters for unread messages and stars, and lists that begin at the first unread message | same | `test_message_fetch.py: GetOldMessagesTest.test_use_first_unread_anchor_with_some_unread_messages`, `test_message_fetch.py: GetOldMessagesTest.test_use_first_unread_anchor_with_no_unread_messages` |
 | Messages from before someone joined, and who has read a message | same | `test_message_flags.py: MarkUnreadTest`, `test_read_receipts.py: TestReadReceipts` |
 | What the other programs of a person hear | differs on purpose in 2 places | `test_events.py: NormalActionsTest` |
+
+## Messages
+
+| Case | State | From |
+|---|---|---|
+| Formatting before sending, including silent mentions and code | same | `test_message_send.py: render_message_backend` |
+| Mentions in history, events and flag operations, including direct wildcards | same | `test_message_send.py: wildcard mentions`, `test_message_flags.py: mentions` |
 
 ## Events
 
@@ -169,6 +195,13 @@ Not asked:
 |---|---|---|
 | Reports, history, one person and the whole organization | same | `test_presence.py: UserPresenceTests`, `test_presence.py: SingleUserPresenceTests`, `test_presence.py: GetRealmStatusesTest` |
 | Coming online in both event formats | same | `test_presence.py: UserPresenceTests` |
+
+## Reactions
+
+| Case | State | From |
+|---|---|---|
+| Two names for one reaction, duplicate votes and removal | same | `test_reactions.py: DefaultEmojiReactionTests` |
+| Upload, list and turn off an emoji | same | `test_realm_emoji.py: RealmEmojiTest` |
 
 ## Settings
 

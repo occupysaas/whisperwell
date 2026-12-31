@@ -97,6 +97,7 @@ var identifiers = map[string]string{
 	"user_groups[].id":         "group",
 	"group_id":                 "group",
 	"creator_id":               "person",
+	"author_id":                "person",
 	"members[]":                "person",
 	"direct_members[]":         "person",
 	"subgroups[]":              "group",
@@ -117,6 +118,7 @@ var identifiers = map[string]string{
 	"subscribed_channel_ids[]":               "channel",
 	"subscribers[]":                          "person",
 	"can_add_subscribers_group":              "group",
+	"can_add_custom_emoji_group":             "group",
 	"can_administer_channel_group":           "group",
 	"can_create_topic_group":                 "group",
 	"can_delete_any_message_group":           "group",
@@ -137,6 +139,7 @@ var identifiers = map[string]string{
 
 	"bot_owner_id":                              "person",
 	"realm_can_add_subscribers_group":           "group",
+	"realm_can_add_custom_emoji_group":          "group",
 	"realm_can_create_groups":                   "group",
 	"realm_can_create_private_channel_group":    "group",
 	"realm_can_create_public_channel_group":     "group",
@@ -162,6 +165,10 @@ var identifiers = map[string]string{
 
 	"invites[].id":       "invitation",
 	"invited_by_user_id": "person",
+
+	"attachments[].id": "attachment",
+	"attachment.id":    "attachment",
+	"message_ids[]":    "message",
 }
 
 // created says what the id at the top of an answer is.
@@ -202,6 +209,7 @@ var times = map[string]when{
 	"never_subscribed[].date_created": recent,
 	"invited":                         during,
 	"expiry_date":                     later,
+	"create_time":                     during,
 }
 
 // secrets have to have one of these forms.
@@ -246,6 +254,15 @@ func (c cleaner) step(s Step) (Step, error) {
 		return s, err
 	}
 	s.Body = body
+	// The address of a file is random, including in the request that sends it on.
+	s.Request = hideFiles(s.Request)
+	if s.Values != nil {
+		values := maps.Clone(s.Values)
+		for name, value := range values {
+			values[name] = hideFiles(value)
+		}
+		s.Values = values
+	}
 	if len(s.Headers) == 0 {
 		s.Headers = nil
 	}
@@ -260,6 +277,43 @@ func (c cleaner) value(at string, value any) (any, error) {
 		}
 		if err := c.names.nameConversation(value); err != nil {
 			return nil, fmt.Errorf("%s: %w", at, err)
+		}
+		// Emoji IDs are strings. The list uses them as keys too.
+		if at == "emoji" || at == "realm_emoji" || at == "events[].realm_emoji" {
+			named := map[string]any{}
+			for id, item := range value {
+				entry, ok := item.(map[string]any)
+				if !ok || entry["id"] != id {
+					return nil, fmt.Errorf("%s: wrong emoji ID", at)
+				}
+				name, ok := entry["name"].(string)
+				if !ok || named[name] != nil {
+					return nil, fmt.Errorf("%s: expected distinct emoji names", at)
+				}
+				named[name] = entry
+			}
+			value = named
+		}
+		if id, ok := value["id"].(string); ok && value["source_url"] != nil && value["deactivated"] != nil {
+			n, err := strconv.ParseInt(id, 10, 64)
+			if err != nil {
+				return nil, err
+			}
+			name := "emoji " + fmt.Sprint(value["name"])
+			if err := c.names.add("emoji", n, name); err != nil {
+				return nil, err
+			}
+			value = maps.Clone(value)
+			value["id"] = name
+			value["source_url"] = "emoji picture"
+		}
+		if id, ok := value["emoji_id"].(string); ok && value["type"] == "realm_emoji" {
+			name, known := c.names.byID["emoji "+id]
+			if !known {
+				return nil, fmt.Errorf("unknown emoji %s", id)
+			}
+			value = maps.Clone(value)
+			value["emoji_id"] = name
 		}
 		out := map[string]any{}
 		for _, name := range slices.Sorted(maps.Keys(value)) {
@@ -424,7 +478,10 @@ var (
 	// Links to a conversation and a message in it.
 	linkPeople  = regexp.MustCompile(`#narrow/dm/([\d,]+)`)
 	linkChannel = regexp.MustCompile(`#narrow/channel/(\d+)`)
-	linkMessage = regexp.MustCompile(`/near/(\d+)`)
+	linkMessage = regexp.MustCompile(`/(near|with)/(\d+)`)
+	// People and channels in a message's HTML.
+	htmlPerson  = regexp.MustCompile(`data-user-id="\d+"`)
+	htmlChannel = regexp.MustCompile(`data-stream-id="\d+"`)
 	// People in the text of a message.
 	mention = regexp.MustCompile(`\|\d+\*\*`)
 	digits  = regexp.MustCompile(`\d+`)
@@ -432,12 +489,24 @@ var (
 	inRefusal = regexp.MustCompile(`(User group|user group ID:|channel ID|unknown channel) \d+|Channel with ID '\d+|(User|user ID:|member) '?\d+`)
 	// Names of pictures come from the person or organization and a secret.
 	picture = regexp.MustCompile(`(/user_avatars/)\d+/[0-9a-f]{40,64}(\.png)|(gravatar\.com/avatar/)[0-9a-f]{32,64}`)
+	// A file's address. The realm is not always 1. The name after the last slash stays.
+	uploadPath = regexp.MustCompile(`/user_uploads/(download/)?\d+/[0-9a-f]{1,2}/[A-Za-z0-9_-]{20,}/`)
+	tempToken  = regexp.MustCompile(`/user_uploads/temporary/[A-Za-z0-9_-]+/`)
+	pathID     = regexp.MustCompile(`\d+/[0-9a-f]{1,2}/[A-Za-z0-9_-]{20,}/`)
 )
+
+// hideFiles replaces a random file address with a fixed one. The address rewrite
+// comes first, so the bare path doesn't rewrite it again.
+func hideFiles(value string) string {
+	value = uploadPath.ReplaceAllString(value, "/user_uploads/${1}(file)/")
+	value = tempToken.ReplaceAllString(value, "/user_uploads/temporary/(secret)/")
+	return pathID.ReplaceAllString(value, "(file)/")
+}
 
 func (c cleaner) text(at, value string) (any, error) {
 	if form, ok := rule(secrets, at); ok {
 		if !form.MatchString(value) {
-			return nil, fmt.Errorf("%s: %q has the wrong form", at, value)
+			return nil, fmt.Errorf("%s has the wrong form", at)
 		}
 		return "secret", nil
 	}
@@ -464,6 +533,7 @@ func (c cleaner) text(at, value string) (any, error) {
 	name, _, _ := strings.Cut(host, ":")
 	value = strings.ReplaceAll(value, "@"+name, "@site-name") // an address has no port
 	value = picture.ReplaceAllString(value, "$1$3(secret)$2")
+	value = hideFiles(value)
 	var err error
 	named := func(pattern *regexp.Regexp, kind string) {
 		value = pattern.ReplaceAllStringFunc(value, func(found string) string {
@@ -492,5 +562,7 @@ func (c cleaner) text(at, value string) (any, error) {
 	named(linkChannel, "channel")
 	named(linkMessage, "message")
 	named(mention, "person")
+	named(htmlPerson, "person")
+	named(htmlChannel, "channel")
 	return value, err
 }

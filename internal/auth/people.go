@@ -159,12 +159,19 @@ func (s *Service) setPassword(w http.ResponseWriter, r *http.Request, password, 
 			}
 			keep = hashSecret(cookie.Value)
 			var hash string
-			err = tx.QueryRow(ctx, "SELECT password_hash FROM users WHERE user_id = $1 AND active FOR UPDATE", id).Scan(&hash)
+			batch := &pgx.Batch{}
+			batch.Queue("SELECT password_hash FROM users WHERE user_id = $1 AND active FOR UPDATE", id).QueryRow(func(row pgx.Row) error { return row.Scan(&hash) })
+			// The session may have ended while this waited.
+			now := Still(batch, u)
+			err = tx.SendBatch(ctx, batch).Close()
 			if errors.Is(err, pgx.ErrNoRows) {
 				return errSignIn
 			}
 			if err != nil {
 				return err
+			}
+			if !now.OK {
+				return errSignIn
 			}
 			if !passwordMatches(current, hash) {
 				return errCurrent
@@ -175,6 +182,9 @@ func (s *Service) setPassword(w http.ResponseWriter, r *http.Request, password, 
 		}
 		if _, err := tx.Exec(ctx, "DELETE FROM password_requests WHERE user_id = $1", id); err != nil {
 			return err
+		}
+		if keep == nil {
+			return endSignIns(ctx, tx, id)
 		}
 		return endSessions(ctx, tx, id, keep)
 	}
@@ -192,6 +202,14 @@ func (s *Service) setPassword(w http.ResponseWriter, r *http.Request, password, 
 	}
 	w.WriteHeader(204)
 	return nil
+}
+
+func endSignIns(ctx context.Context, tx pgx.Tx, id int64) error {
+	if err := endSessions(ctx, tx, id, nil); err != nil {
+		return err
+	}
+	_, err := tx.Exec(ctx, "DELETE FROM api_tokens WHERE user_id = $1", id)
+	return err
 }
 
 func endSessions(ctx context.Context, tx pgx.Tx, id int64, keep []byte) error {

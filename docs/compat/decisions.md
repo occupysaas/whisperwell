@@ -10,12 +10,19 @@ answers differently on purpose. Each roadmap item adds its own differences.
 | `zulip_feature_level` | Promises every feature up to that level | 517, although we leave some out | Programs choose what to send by this number, and Zulip's phone app refuses servers below 277 |
 | `whisperwell_version` in the server settings | Doesn't exist | The server's real version | So that a program can tell |
 | `realm_name`, `realm_icon`, `realm_description` | The organization's | Always the same, until W4. The icon comes from our server, not from gravatar.com | There is nowhere to set them yet, and another company shouldn't learn who uses the server |
-| Making a new API key at `/json/` | A session is enough | `NOT_SUPPORTED`; it needs the current key, at `/api/v1/` | Someone who gets hold of a session must not get a key that outlives it. **Not complete yet:** `POST /whisperwell/1/tokens`, from before this API, still makes a key for a session. U2 replaces it |
+| Fetching a key | Returns the account’s key | Each sign-in makes a separate 32-character key. At `/json/` the session chooses the account and the password is still required. Wrong passwords, inactive accounts and unknown addresses get the same refusal | A lost device can be signed out alone. A refusal must not reveal who has an account |
+| Replacing a key | Changes the account’s key | Only the caller’s key changes, at `/api/v1/` | A session alone cannot get a lasting key |
+| Provider sign-in on a phone | Returns the account’s key | The provider ID is in the path so the app can replace the query. We ask the provider to sign in again and return a separate key to the app without a browser session | Someone else can send a link that starts sign-in |
+| Provider logout | No back-channel logout | A signed note ends earlier sessions and phone keys for that issuer and sign-in or subject, including replacement keys. Password sign-ins and script keys stay | Signing out of a provider does not deactivate the account |
+| Account recovery | One shared API key | A password reset by link or an administrator removing provider links ends all sessions and keys. Changing the password with the current one leaves keys alone | Someone recovering an account may have lost control of a key too |
+| Provider groups | No fixed key lifetime | A provider key ends seven days after sign-in if groups or administrator rights come from a provider, even if that setting starts later. Removing it or replacing the key never extends the week | Limit how long old group information can grant access |
+| Desktop sign-in | Can use an external browser | Sign in within the desktop app. We refuse `desktop_flow_otp` | We support the phone handoff only |
+| Key lifetime | No time limit | Program keys end after 90 days idle. We allow up to one extra minute because we save use once a minute. The least recently used makes room at 50. Keys made by hand have no such limits and need a password or a provider sign-in within ten minutes | Forgotten devices lose access. Infrequent scripts keep working |
 | `/json/` without a session | Some operations work for visitors | 401 | We have no public channels for visitors |
 | A request from another site to `/json/` | Needs a CSRF token | Refused by what the browser says about its origin, with the code `CSRF_FAILED` | The same protection as the rest of the server, without a token |
 | `method` in a form, instead of the real method | Works | Ignored, and named in `ignored_parameters_unsupported` | A second way to say the same, which hides what a request does |
-| The size of a request | 25 MB, and files of 100 MB unless it's set otherwise | 1 MB, or 25 MB with files until M8 decides | The limit of the rest of the server |
-| Rate limits | For each person | Only for wrong keys so far | Not built yet |
+| The size of a request | 25 MB, and files of 100 MB unless it's set otherwise | 1 MB, or the configured file size (100 MiB unless `WHISPERWELL_MAX_FILE_MIB` says otherwise; 0 turns uploads off) | The limit of the rest of the server. A file is read as a stream |
+| Rate limits | For each person | For wrong keys and password attempts | General API limits are still pending |
 | The key of someone who is deactivated | "Account is deactivated" | "Invalid API key" | Deactivating someone deletes their keys, so the server no longer knows whose it was |
 | `WWW-Authenticate` | `realm="zulip"` | `realm="whisperwell"` | Zulip's name isn't our brand |
 | A wrong method | JSON that is sent as HTML, or nothing | JSON, sent as JSON | A program can always read the answer |
@@ -43,9 +50,10 @@ answers differently on purpose. Each roadmap item adds its own differences.
 | Old messages of a private channel with protected history | Whoever has a row for the message in `zerver_usermessage` | Whoever was in the channel when it arrived there. Rows that come from a reaction, a star or a new account's first messages give nothing, and neither does a move while the account was turned off. | One rule, which costs nothing when a message is sent |
 | A new account's combined feed | Starts with some older messages | Starts empty | Those messages can be read in their channels |
 | A channel that someone doesn't know of | Sending says that they aren't authorized, with its name for its number, and a list of its messages is empty. For a channel that isn't there both say so | The same answer as for a channel that isn't there | Nobody finds out which channels exist |
-| Filters `has`, `search`, `mentions`, `is:mentioned` and `is:alerted` | Work | Refused, until M3, M7, M8 and W4 | Not built yet, and a wrong list would be worse |
+| Filters `has` other than `attachment` and `reaction`, `search`, `mentions` and `is:alerted` | Work | `has:attachment` and `has:reaction` work. The others are refused, until M7 and W4 | Not built yet, and a wrong list would be worse |
 | `sender` and `forged` when sending | Work for programs with a special right | Always refused | Nobody sends in someone else's name |
-| `flags` of a message | What each person has read, starred and so on | The same, without mentions until M3 | Not built yet |
+| `@**topic**` where someone can't read the older messages | Counts and notifies everyone who wrote in the topic | Counts and notifies those whose messages the sender can read | The answer would tell how many people wrote the hidden messages |
+| `@*group*` where two names differ only in capitals | Mentions one of them | Mentions neither | Nobody could tell which one |
 | Who has read a message | Everyone who marked it, also if they left the channel or never got it | Those who got it and are still in the channel | What someone has read is kept only for channels that they are in |
 | Marking everything as read | In parts, `complete` can be false, and programs hear `all` | Always done at once, and programs hear which messages | A message that comes at the same moment stays unread everywhere |
 | `POST /messages/flags` for messages that someone may not read | To mark them as unread works, and tells their channel | Refused as if there were none | Nobody should learn that a message exists |
@@ -67,8 +75,10 @@ answers differently on purpose. Each roadmap item adds its own differences.
 | Channels that come back from the archive, for programs that don't know archived channels | They hear of the channel, and not that they are in it until they register again | They also hear who is in it, and their own settings of it | Otherwise it would look as if they had left |
 | Default channels when someone becomes a guest, or isn't one any more | Programs hear nothing | `default_streams`, empty for guests | It's what they would get if they registered |
 | Joining several channels at once | One `subscription` event with all of them | One event for each channel | Programs end up with the same |
-| Filters `is:mentioned` and `is:alerted` for events | Work | Refused, until M3 and W4 | Not built yet |
-| `rendered_content` of messages | Has formatting | The text with paragraphs and lines, until M3 | Not built yet |
+| Filter `is:alerted` for events | Work | Refused, until W4 | Not built yet |
+| Messages saved before formatting | Formatted HTML | Escaped paragraphs and lines | Resolving old names could identify the wrong person |
+| Direct message wildcards | To verify against the pin | Channel wildcards mention all active participants. Topic wildcards mention nobody | Direct conversations have no topics |
+| URL embeds in previews | May include cached embeds | No embeds | The server does not fetch linked pages |
 | People in one direct message | Any number | At most 100 | More belongs in a channel |
 | Accepting an invitation whose inviter lost the right to make it | Works | Doesn't work | The inviter may not invite any more, or could no longer give the role, the groups or the channels. It works again if they get the right back. A channel that was archived meanwhile is left out |
 | `welcome_message_custom_text` | The Welcome Bot sends it, as a note from the administrators | The Notification Bot sends it, as a note from the administrator who wrote it | People see who welcomes them. There is no other welcome message |
@@ -90,23 +100,49 @@ answers differently on purpose. Each roadmap item adds its own differences.
 | Email or password in `PATCH /settings` | Changes a password or requests confirmation of a new address | Rejects the whole request | The existing sign-in flows cannot share this transaction with their limits and session checks |
 | Languages and time zones in settings | Zulip's languages, and the usual name of each time zone | The languages of our emails, and any name that Go knows. Only Montreal becomes Toronto | |
 | Several missing values | Names the first in Zulip's order | Names the first in the alphabet | It only decides which one is named first |
+| Custom emoji | Resized with libvips | PNG, JPEG and GIF input up to 5 MiB. Static pictures become 64 × 64 PNG. Animated GIFs keep their frames up to 128 KiB after resizing, with a PNG still. Names have at most 255 characters. | Go has these decoders built in. To bound memory and work, one picture is decoded at a time, with at most 512 frames and 40 million pixels counting the full canvas for each frame. |
+| Reacting in a topic | Can follow it automatically | Off until U3 adds the setting | The default is off |
+| A file that is missing, and one someone may not open, including someone signed out | 404, 403, or a redirect to sign in | The same 404 page for all of them | The answer must not say whether a file exists |
+| `GET /api/v1/user_uploads/…` for a file that isn't there | An HTML page | JSON, with "File not found" | A program can always read the answer |
+| A temporary address after the person is deactivated, or can no longer read the message | Keeps working until it expires | Stops at once. Access is asked again when it's used | A deactivated person loses access at once |
+| The name on a temporary address doesn't match | "Invalid filename" | "Invalid token", the same as a bad or expired token | The answer must not say which part was wrong |
+| PDF, HTML, SVG, and pictures other than PNG, JPEG, GIF and WebP | Some are shown, including PDF | Downloaded | Showing them would need a weaker policy |
+| A file address inside code or a quote | Not tied to the message | Tied to it, until M3 | Addresses are found in the text until the formatter says which links are real |
+| The type of plain text | May name a character set | `text/plain`, with no character set | The type comes from the content, and we don't guess a character set |
+| Who hears that a file was tied to a message | The person who sent the message | The person who uploaded the file | The list of files is theirs |
+| Five uploads at once | Its own message | "You can only upload 5 files at once." | The limit is the same. The words are ours |
 
 [parity.md](parity.md) shows the comparison with a real Zulip. `test/parity/differences.json` lists each
 place where an answer may differ.
 
 B1 decides whether a session may read or replace the API key of a bot.
 
+## M3 formatter
+
+New messages and notices keep their HTML at send time. Previews use the same formatter.
+Ambiguous names need a user number. Notices never set mention flags.
+The formatter gives the HTML of Zulip's own
+[fixture](../../internal/markup/fixture_test.go) and of 2,021 more
+[texts](../../internal/markup/testdata/zulip.json) that a real Zulip formatted, but for this:
+
+- Formulas show their source until a later part of M3.
+- Pictures, sound and videos stay links, and `:zulip:` stays text. M8 brings previews.
+- Which part of highlighted code gets which color can differ. The highlighter is another one.
+- Zulip can put the end of a quoted block into a paragraph, with an empty line after it.
+  Browsers have to repair that. Here the paragraph isn't there.
+- A message with more than 32 levels of quotes or lists, or with thousands of cells or
+  emoji, is refused.
 
 ## Personal settings
 
 The server applies `email_address_visibility` (initially administrators only),
-`default_language`, `timezone`, `presence_enabled`, `automatically_follow_topics_policy` and
+`default_language`, `timezone`, `presence_enabled`, `translate_emoticons`,
+`automatically_follow_topics_where_mentioned`, `automatically_follow_topics_policy` and
 `automatically_unmute_topics_in_muted_streams_policy`. Sending counts as participation.
 All other settings round-trip through state and events. Their effects belong to these items.
 
 | Settings | Where they take effect |
 |---|---|
-| `automatically_follow_topics_where_mentioned` | M3 mention handling |
 | `resolved_topic_notice_auto_read_policy` | M6 topic resolution |
 | `enable_drafts_synchronization` | M10 drafts |
 | `allow_private_data_export` | D1 export |

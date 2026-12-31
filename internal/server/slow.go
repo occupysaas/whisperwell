@@ -10,6 +10,9 @@ import (
 // kilobyte that has arrived.
 const grace = 30 * time.Second
 
+// pause is how long nothing may arrive.
+const pause = time.Minute
+
 // answer is how long working on a request and sending the answer may take.
 const answer = 5 * time.Minute
 
@@ -44,6 +47,9 @@ type slowBody struct {
 
 func (b *slowBody) Read(p []byte) (int, error) {
 	until := b.until.Add(b.bytes * time.Second / 1024)
+	if soon := time.Now().Add(pause); soon.Before(until) {
+		until = soon // a large file has earned hours, but may not stop for long
+	}
 	_ = b.conn.SetReadDeadline(until)
 	_ = b.conn.SetWriteDeadline(until.Add(answer))
 	n, err := b.ReadCloser.Read(p)

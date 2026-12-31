@@ -4,7 +4,8 @@
       "Name",
       "Person",
       "Administrator",
-      "Moderator"
+      "Moderator",
+      "Spoiler"
     ],
     "fr": [
       "Administration",
@@ -12,21 +13,28 @@
       "Invitations",
       "Messages"
     ],
-    "pt-BR": [],
+    "pt-BR": [
+      "Spoiler"
+    ],
     "he": [],
-    "es": [],
+    "es": [
+      "Spoiler"
+    ],
     "ca": [],
     "it": [
       "Email",
       "Home",
-      "Password"
+      "Password",
+      "Spoiler"
     ],
     "ro": [
       "Administrator",
-      "Moderator"
+      "Moderator",
+      "Spoiler"
     ],
     "nl": [
-      "Moderator"
+      "Moderator",
+      "Spoiler"
     ],
     "da": [
       "Person",
@@ -34,20 +42,25 @@
       "Send link",
       "Administration",
       "Administrator",
-      "Moderator"
+      "Moderator",
+      "Spoiler"
     ],
     "fi": [],
     "nb": [
       "Person",
       "Administrator",
-      "Moderator"
+      "Moderator",
+      "Spoiler"
     ],
     "sv": [
       "Person",
       "Administration",
-      "Moderator"
+      "Moderator",
+      "Spoiler"
     ],
-    "hu": [],
+    "hu": [
+      "Spoiler"
+    ],
     "bg": [],
     "hr": [
       "API token",
@@ -55,13 +68,17 @@
       "Moderator"
     ],
     "cs": [
-      "Role"
+      "Role",
+      "Spoiler"
     ],
     "pl": [
       "Administrator",
-      "Moderator"
+      "Moderator",
+      "Spoiler"
     ],
-    "sk": [],
+    "sk": [
+      "Spoiler"
+    ],
     "sl": [
       "Moderator"
     ],
@@ -69,7 +86,8 @@
     "zh-CN": [],
     "ja": [],
     "vi": [
-      "Email"
+      "Email",
+      "Spoiler"
     ],
     "ko": [],
     "th": [],
@@ -80,9 +98,12 @@
     "id": [
       "Email",
       "Administrator",
-      "Moderator"
+      "Moderator",
+      "Spoiler"
     ],
-    "tr": []
+    "tr": [
+      "Spoiler"
+    ]
   },
   "quotes": {
     "de": [
@@ -393,7 +414,7 @@
       "bg": "канал\\p{L}*",
       "hr": "kanal\\p{L}*",
       "cs": "kanál\\p{L}*",
-      "pl": "kanał\\p{L}*",
+      "pl": "kana[łl]\\p{L}*",
       "sk": "kanál\\p{L}*",
       "sl": "kanal\\p{L}*",
       "uk": "канал\\p{L}*",

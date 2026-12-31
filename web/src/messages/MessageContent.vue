@@ -1,25 +1,87 @@
 <script setup lang="ts">
-// The only component that puts HTML into a page. It comes from our server, which has
-// made it safe (M3).
-defineProps<{ html: string }>()
+import { ref, watchPostEffect } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
+import { useDates } from '../app/dates'
+import { fromZulip } from './addresses'
+
+const props = defineProps<{ html: string; me: number }>()
+const root = ref<HTMLElement>()
+const router = useRouter()
+const { formatTime } = useDates()
+const { t } = useI18n()
+
+// Vue replaces the server's HTML when a row is reused.
+watchPostEffect(() => {
+  if (!props.html || !root.value) return
+  for (const span of root.value.querySelectorAll<HTMLElement>('[data-user-id]')) {
+    span.classList.toggle('mine', span.dataset.userId === String(props.me))
+  }
+  for (const time of root.value.querySelectorAll('time')) time.textContent = formatTime(time.dateTime)
+  for (const emoji of root.value.querySelectorAll('.emoji')) {
+    const code = [...emoji.classList].find(c => c.startsWith('emoji-'))
+    if (code) emoji.textContent = String.fromCodePoint(...code.slice(6).split('-').map(c => parseInt(c, 16)))
+  }
+  for (const header of root.value.querySelectorAll('.spoiler-header')) {
+    const body = header.nextElementSibling
+    if (!body) continue
+    let button = header.querySelector('button')
+    if (!button) {
+      button = document.createElement('button')
+      button.type = 'button'
+      button.setAttribute('aria-expanded', 'false')
+      button.onclick = () => {
+        const open = body.getAttribute('aria-hidden') === 'true'
+        body.setAttribute('aria-hidden', String(!open))
+        button!.setAttribute('aria-expanded', String(open))
+      }
+      header.prepend(button)
+    }
+    button.textContent = t('messages.spoiler')
+  }
+})
+
+function follow(event: MouseEvent) {
+  if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+  const link = (event.target as Element).closest('a')
+  if (!link || link.origin !== location.origin) return
+  const path = fromZulip(link.hash)
+  if (path) {
+    event.preventDefault()
+    void router.push(path)
+  }
+}
 </script>
 
 <template>
-  <div class="content wrap-anywhere" dir="auto" v-html="html" />
+  <div ref="root" class="content wrap-anywhere" dir="auto" @click="follow" v-html="html" />
 </template>
 
 <style scoped>
-.content :deep(p + p) {
-  margin-block-start: 0.5rem;
+.content :deep(> * + *) { margin-block-start: 0.5rem; }
+.content :deep(a) { color: var(--accent-hover); text-decoration: underline; }
+.content :deep(:is(.stream, .stream-topic, .message-link)) { font-weight: 600; }
+.content :deep(:is(.user-mention, .user-group-mention, .topic-mention, code, time)) {
+  background: var(--tag);
+  border-radius: 0.25rem;
+  padding-inline: 0.2em;
 }
-.content :deep(a) {
-  color: var(--accent);
-  text-decoration: underline;
-}
-.content :deep(pre) {
-  overflow-x: auto;
-}
-.content :deep(img) {
-  max-width: 100%;
-}
+.content :deep(.mine) { color: light-dark(#fff, #111); background: var(--accent-hover); font-weight: bold; }
+.content :deep(blockquote) { padding-inline-start: 1rem; border-inline-start: 3px solid var(--muted); }
+.content :deep(ul) { list-style: disc; padding-inline-start: 1.5rem; }
+.content :deep(ol) { list-style: decimal; padding-inline-start: 1.5rem; }
+.content :deep(table) { display: block; overflow-x: auto; }
+/* A table scrolls before its words break. */
+.content :deep(:is(th, td)) { overflow-wrap: break-word; padding: 0.25rem 0.5rem; border: 1px solid var(--muted); }
+.content :deep(pre) { overflow-x: auto; background: var(--tag); padding: 0.75rem; }
+.content :deep(.codehilite :is(.k, .kd, .kn, .kt, .kc, .o)) { color: light-dark(#762085, #efabff); }
+.content :deep(.codehilite :is(.s, .s1, .s2, .mi, .mf)) { color: light-dark(#005934, #89e6af); }
+.content :deep(.codehilite :is(.nb, .nf, .nc, .na)) { color: light-dark(#124ca1, #9ec9ff); }
+.content :deep(.codehilite :is(.c, .c1, .cm)) { color: var(--muted); font-style: italic; }
+.content :deep(.spoiler-header) { display: grid; grid-template-columns: auto 1fr; gap: 0.5rem; }
+.content :deep(button) { cursor: pointer; text-decoration: underline; font-weight: bold; }
+.content :deep(button::before) { content: '+ '; }
+.content :deep(button[aria-expanded=true]::before) { content: '− '; }
+.content :deep(.spoiler-content[aria-hidden=true]) { display: none; }
+.content :deep(.emoji) { font-size: 1.15em; }
 </style>

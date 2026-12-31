@@ -102,7 +102,7 @@ func (s *Service) register(c *zulipapi.Call) (any, error) {
 	if in.Public && guest(c.User.Role) {
 		return nil, zulipapi.Fail("User not authorized for this query")
 	}
-	o := options{SimplePresence: in.Capabilities["simplified_presence_events"], Public: in.Public, Markdown: in.Markdown, Gravatar: in.Gravatar == nil || *in.Gravatar, EmptyTopic: in.Capabilities["empty_topic_name"], Archived: in.Capabilities["archived_channels"], Deactivated: in.Capabilities["include_deactivated_groups"], Client: c.Client()}
+	o := options{SimplePresence: in.Capabilities["simplified_presence_events"], IndividualEmoji: in.Capabilities["individual_emoji_changes"], Public: in.Public, Markdown: in.Markdown, Gravatar: in.Gravatar == nil || *in.Gravatar, EmptyTopic: in.Capabilities["empty_topic_name"], Archived: in.Capabilities["archived_channels"], Deactivated: in.Capabilities["include_deactivated_groups"], Client: c.Client()}
 	if in.Types != nil {
 		o.Types = append([]string{}, *in.Types...)
 	}
@@ -422,6 +422,7 @@ func (q *queue) message(e *event) (sent, error) {
 	if q.hasRead(e.message) {
 		one.Flags = []string{"read"} // as it was sent. What changed since has its own events
 	}
+	one.Flags = append(one.Flags, e.message.mentions[q.person]...)
 	if e.queue != nil && *e.queue == q.name && e.message.sender == q.person {
 		one.Local = e.local
 	}

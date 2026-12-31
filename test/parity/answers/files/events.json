@@ -1,0 +1,112 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/register as Mei",
+      "values": {
+        "event_types": "[\"attachment\",\"message\"]",
+        "fetch_event_types": "[]"
+      },
+      "status": 200,
+      "body": {
+        "idle_queue_timeout_secs": 600,
+        "last_event_id": "a place",
+        "msg": "",
+        "queue_id": "secret",
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_uploads as Mei",
+      "values": {
+        "files": "notes.txt"
+      },
+      "status": 200,
+      "body": {
+        "filename": "notes.txt",
+        "msg": "",
+        "result": "success",
+        "uri": "/user_uploads/(file)/notes.txt",
+        "url": "/user_uploads/(file)/notes.txt"
+      }
+    },
+    {
+      "request": "GET /api/v1/attachments as Mei",
+      "status": 200,
+      "body": {
+        "attachments": [
+          {
+            "create_time": "time",
+            "id": "attachment notes",
+            "message_ids": [],
+            "name": "notes.txt",
+            "path_id": "(file)/notes.txt",
+            "size": 12
+          }
+        ],
+        "msg": "",
+        "result": "success",
+        "upload_space_used": 12
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "attachment": {
+              "create_time": "time",
+              "id": "attachment notes",
+              "message_ids": [],
+              "name": "notes.txt",
+              "path_id": "(file)/notes.txt",
+              "size": 12
+            },
+            "id": "a place",
+            "op": "add",
+            "type": "attachment",
+            "upload_space_used": 12
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/attachments/{notes} as Mei",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "attachment": {
+              "id": "attachment notes"
+            },
+            "id": "a place",
+            "op": "remove",
+            "type": "attachment",
+            "upload_space_used": 0
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    }
+  ]
+}

@@ -32,12 +32,7 @@ echo
 
 # An account with a key, as a person gets them.
 printf '%s\n' "$password" | "$work/whisperwell" add-user -email live@example.com -name "Live Test"
-ask() {
-	curl -fsS -b "$work/cookies" -c "$work/cookies" -H "Origin: http://$address" -H 'Content-Type: application/json' -d "$2" "http://$address/whisperwell/1/$1"
-}
-ask session "{\"email\": \"live@example.com\", \"password\": \"$password\"}" >/dev/null
-KEY=$(ask tokens '{"name": "Python"}' | python3 -c 'import json, sys; print(json.load(sys.stdin)["token"])')
-export KEY
+export password
 
 "$work/venv/bin/python" - "http://$address" <<'PYTHON'
 import os
@@ -56,7 +51,9 @@ missing = client.call_endpoint(url="drafts", method="GET")
 assert (missing["result"], missing["code"]) == ("error", "NOT_SUPPORTED"), missing
 
 # One program waits for messages, and another sends one.
-live = zulip.Client(email="live@example.com", api_key=os.environ["KEY"], site=sys.argv[1])
+signed_in = client.call_endpoint(url="fetch_api_key", method="POST", request={"username": "live@example.com", "password": os.environ.pop("password")})
+assert signed_in["result"] == "success"
+live = zulip.Client(email=signed_in["email"], api_key=signed_in["api_key"], site=sys.argv[1])
 queue = live.register(event_types=["message"])
 assert queue["result"] == "success", queue
 got = []

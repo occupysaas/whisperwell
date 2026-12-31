@@ -81,7 +81,7 @@ func TestPasswordsOff(t *testing.T) {
 	noam := s.addUser("noam@example.com", "Noam Levy", auth.Administrator)
 	p := newIssuer(t, s)
 	ada := s.signIn("ada@example.com")
-	token := ada.want(201, "POST", "/whisperwell/1/tokens", `{"name":"Script"}`).at("token").(string)
+	token := ada.want(201, "POST", "/whisperwell/1/tokens", `{"name":"Script","current":"`+password+`"}`).at("token").(string)
 	link := ada.want(200, "POST", peoplePath+"/"+s.mei+"/link", "").at("token").(string)
 	const off = `{"passwords":false,"accountDomains":[]}`
 	ada.want(409, "PUT", settingsPath, off)

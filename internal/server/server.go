@@ -17,6 +17,7 @@ import (
 	"github.com/occupysaas/whisperwell/internal/auth"
 	"github.com/occupysaas/whisperwell/internal/channels"
 	"github.com/occupysaas/whisperwell/internal/events"
+	"github.com/occupysaas/whisperwell/internal/files"
 	"github.com/occupysaas/whisperwell/internal/httpapi"
 	"github.com/occupysaas/whisperwell/internal/mail"
 	"github.com/occupysaas/whisperwell/internal/messages"
@@ -43,6 +44,9 @@ type Config struct {
 	Version string
 	// S3 is the bucket that files move to. Nil keeps every file in the database.
 	S3 *s3.Client
+	// Files stores uploads. Nil means a service with this database and bucket, and
+	// the default limits.
+	Files *files.Service
 	// Live is for live events. The caller gives it the database and runs it. Without
 	// it they never arrive.
 	Live *events.Service
@@ -116,8 +120,23 @@ func New(c Config) (http.Handler, error) {
 	}
 	live.Auth, live.Domain = accounts, everyone.Domain
 	accounts.Committed = live.Saved
+	stored := c.Files
+	if stored == nil {
+		stored = &files.Service{DB: c.DB, Store: c.S3}
+	} else if stored.DB == nil {
+		stored.DB = c.DB
+	}
+	if stored.Store == nil {
+		stored.Store = c.S3
+	}
+	stored.Auth = accounts
+	stored.Saved = live.Saved
 	zulip := zulipapi.New(accounts)
-	registerZulip(zulip, everyone, &channels.Service{DB: c.DB, People: everyone}, &messages.Service{DB: c.DB, People: everyone}, live, c.Version)
+	limit := stored.MaxBytes()
+	zulip.FileLimit = &limit
+	posts := &messages.Service{DB: c.DB, People: everyone, Files: stored}
+	registerZulip(zulip, everyone, &channels.Service{DB: c.DB, People: everyone}, posts, stored, live, c.Version)
+	stored.Routes(mux)
 	mux.Handle("/api/", zulip)
 	mux.Handle("/json/", zulip)
 	mux.Handle("/", webApp(c.App))
@@ -126,8 +145,9 @@ func New(c Config) (http.Handler, error) {
 
 // registerZulip adds the operations of Zulip's API that work. api/built.txt names
 // the same ones.
-func registerZulip(a *zulipapi.API, everyone *people.Service, places *channels.Service, posts *messages.Service, live *events.Service, version string) {
+func registerZulip(a *zulipapi.API, everyone *people.Service, places *channels.Service, posts *messages.Service, stored *files.Service, live *events.Service, version string) {
 	a.ServerSettings(version)
+	a.Keys()
 	everyone.Users(a)
 	everyone.Groups(a)
 	everyone.Invitations(a)
@@ -136,7 +156,9 @@ func registerZulip(a *zulipapi.API, everyone *people.Service, places *channels.S
 	places.Live(live)
 	posts.Messages(a)
 	posts.Live(live)
-	organization(a, everyone, live)
+	stored.Handlers(a)
+	stored.Live(live)
+	organization(a, everyone, live, stored)
 	live.Events(a)
 }
 

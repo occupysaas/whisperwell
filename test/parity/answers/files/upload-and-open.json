@@ -1,0 +1,173 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/user_uploads as Mei",
+      "values": {
+        "files": "notes.txt"
+      },
+      "status": 200,
+      "body": {
+        "filename": "notes.txt",
+        "msg": "",
+        "result": "success",
+        "uri": "/user_uploads/(file)/notes.txt",
+        "url": "/user_uploads/(file)/notes.txt"
+      }
+    },
+    {
+      "request": "GET /api/v1/attachments as Mei",
+      "status": 200,
+      "body": {
+        "attachments": [
+          {
+            "create_time": "time",
+            "id": "attachment notes",
+            "message_ids": [],
+            "name": "notes.txt",
+            "path_id": "(file)/notes.txt",
+            "size": 12
+          }
+        ],
+        "msg": "",
+        "result": "success",
+        "upload_space_used": 12
+      }
+    },
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "name": "Files",
+        "subscribers": "[{{Ada}},{{Mei}}]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Files",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": "see [notes.txt](/user_uploads/(file)/notes.txt)",
+        "to": "{{Files}}",
+        "topic": "notes",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "automatic_new_visibility_policy": 3,
+        "id": "message the file",
+        "message_link": "[#Files > notes @ 💬](site/#narrow/channel/(Files)-Files/topic/notes/near/(the file))",
+        "message_url": "site/#narrow/channel/(Files)-Files/topic/notes/near/(the file)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[[\"has\",\"attachment\"]]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>see <a href=\"/user_uploads/(file)/notes.txt\">notes.txt</a></p>",
+            "content_type": "text/html",
+            "display_recipient": "Files",
+            "flags": [],
+            "id": "message the file",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Files",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Files",
+            "subject": "notes",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/user_uploads/(file)/notes.txt as Mei",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "url": "/user_uploads/temporary/(secret)/notes.txt"
+      }
+    },
+    {
+      "request": "GET /user_uploads/(file)/notes.txt with a session of Mei",
+      "status": 200,
+      "body": "a page"
+    },
+    {
+      "request": "GET /user_uploads/(file)/notes.txt without signing in",
+      "status": 302,
+      "body": null
+    },
+    {
+      "request": "GET /api/v1/user_uploads/(file)/missing.txt as Mei",
+      "status": 404,
+      "body": "a page"
+    },
+    {
+      "request": "POST /api/v1/user_uploads as Mei",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "You must specify a file to upload",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/user_uploads as Mei",
+      "values": {
+        "files": "a.txt, b.txt"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "You may only upload one file at a time",
+        "result": "error"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/attachments/{notes} as Noam",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid attachment",
+        "result": "error"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/attachments/{notes} as Mei",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    }
+  ]
+}

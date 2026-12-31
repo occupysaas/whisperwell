@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest'
 import { may, nameProblem, peopleIn, within, type Group } from './groups'
+import { held, permissionLabels } from './permissions'
 
 const group = (id: number, more: Partial<Group>): Group => ({
   id, name: `Group ${id}`, description: '', members: [], direct_subgroup_ids: [], is_system_group: false, deactivated: false,
@@ -36,4 +37,12 @@ it('checks names like the server', () => {
   expect(nameProblem(all, 'Group 2')).toBe('groups.taken')
   expect(nameProblem(all, 'Group 2', 2)).toBe('')
   expect(nameProblem(all, 'group 2')).toBe('')
+})
+
+it('shows the custom emoji permission and checks its group', () => {
+  const name = 'can_add_custom_emoji_group'
+  const permissions = [{ name, value: 2, owners: false, everyone: false, nobody: true }]
+  expect(permissionLabels[name]).toBe('permissions.addEmoji')
+  expect(held(permissions, all, 12)).toEqual([name])
+  expect(held(permissions, all, 99)).toEqual([])
 })

@@ -89,3 +89,20 @@ func TestS3KeepDays(t *testing.T) {
 		}
 	}
 }
+
+func TestWholeMiB(t *testing.T) {
+	for _, tt := range []struct {
+		text string
+		want int
+		set  bool
+		bad  bool
+	}{
+		{"", 0, false, false}, {"0", 0, true, false}, {"100", 100, true, false}, {"-1", 0, false, true}, {"x", 0, false, true},
+	} {
+		t.Setenv("WHISPERWELL_MAX_FILE_MIB", tt.text)
+		got, err := wholeMiB("WHISPERWELL_MAX_FILE_MIB")
+		if tt.bad != (err != nil) || (got != nil) != tt.set || (got != nil && *got != tt.want) {
+			t.Errorf("WHISPERWELL_MAX_FILE_MIB=%q gives %v, %v; want %d set=%v bad=%v", tt.text, got, err, tt.want, tt.set, tt.bad)
+		}
+	}
+}

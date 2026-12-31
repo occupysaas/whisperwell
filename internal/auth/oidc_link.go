@@ -139,6 +139,9 @@ func (o *openID) finishLink(w http.ResponseWriter, r *http.Request, session []by
 		return linkFailure(w, r, "expired", "another session")
 	}
 	err = pgx.BeginFunc(ctx, o.accounts.DB, func(tx pgx.Tx) error {
+		if err := person.checkLogout(ctx, tx); err != nil {
+			return err
+		}
 		var id int64
 		err := tx.QueryRow(ctx, "SELECT user_id FROM sessions WHERE token_hash = $1", session).Scan(&id)
 		if err == pgx.ErrNoRows {
@@ -256,7 +259,7 @@ func (s *Service) unlinkPerson(w http.ResponseWriter, r *http.Request, u User) e
 				return err
 			}
 		}
-		return endSessions(ctx, tx, id, nil)
+		return endSignIns(ctx, tx, id)
 	})
 	if err != nil {
 		return err

@@ -1,0 +1,30 @@
+{
+  "steps": [
+    {
+      "request": "GET /api/v1/server_settings without signing in",
+      "values": {
+        "client": "ZulipMobile"
+      },
+      "status": 200,
+      "body": {
+        "authentication_methods": {
+          "apple": false,
+          "azuread": false,
+          "dev": false,
+          "discord": false,
+          "email": true,
+          "github": false,
+          "gitlab": false,
+          "google": false,
+          "ldap": false,
+          "openid connect": false,
+          "password": true,
+          "remoteuser": false,
+          "saml": false
+        },
+        "email_auth_enabled": true,
+        "external_authentication_methods": []
+      }
+    }
+  ]
+}

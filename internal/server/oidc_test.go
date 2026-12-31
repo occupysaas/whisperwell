@@ -202,6 +202,10 @@ func (p *fakeIssuer) token(nonce, scenario string) string {
 	case "new-nameless":
 		claims["sub"], claims["email"] = "nameless", "kim@example.com"
 	}
+	return p.sign(claims, alg, scenario == "bad-signature")
+}
+
+func (p *fakeIssuer) sign(claims map[string]any, alg string, bad bool) string {
 	encode := func(v any) string { b, _ := json.Marshal(v); return base64.RawURLEncoding.EncodeToString(b) }
 	data := encode(map[string]string{"alg": alg}) + "." + encode(claims)
 	sum := sha256.Sum256([]byte(data))
@@ -217,7 +221,7 @@ func (p *fakeIssuer) token(nonce, scenario string) string {
 		mac.Write([]byte(data))
 		sig = mac.Sum(nil)
 	}
-	if scenario == "bad-signature" {
+	if bad {
 		sig[0] ^= 1
 	}
 	return data + "." + base64.RawURLEncoding.EncodeToString(sig)

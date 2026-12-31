@@ -40,8 +40,8 @@ type provider struct {
 
 // endpoints is what the provider says about itself.
 type endpoints struct {
-	client   oauth2.Config
-	verifier *oidc.IDTokenVerifier
+	client                   oauth2.Config
+	verifier, logoutVerifier *oidc.IDTokenVerifier
 	// sendsIssuer promises the parameter iss in every callback (RFC 9207).
 	sendsIssuer bool
 	// userinfo and endSession are empty if the provider has none that can be used.
@@ -139,14 +139,17 @@ func (p *provider) discover(ctx context.Context) (*endpoints, error) {
 			scopes = append(scopes, scope)
 		}
 	}
+	keys := oidc.ClientContext(context.Background(), providerHTTP)
 	p.found = &endpoints{
 		client: oauth2.Config{
 			ClientID: p.ClientID, ClientSecret: p.ClientSecret,
 			Endpoint: endpoint, RedirectURL: p.redirect,
 			Scopes: scopes,
 		},
-		verifier:    about.VerifierContext(oidc.ClientContext(context.Background(), providerHTTP), &oidc.Config{ClientID: p.ClientID, SupportedSigningAlgs: algorithms}),
-		sendsIssuer: metadata.SendsIssuer == true,
+		verifier: about.VerifierContext(keys, &oidc.Config{ClientID: p.ClientID, SupportedSigningAlgs: algorithms}),
+		// A logout token can omit exp. Check its times separately.
+		logoutVerifier: about.VerifierContext(keys, &oidc.Config{ClientID: p.ClientID, SupportedSigningAlgs: algorithms, SkipExpiryCheck: true}),
+		sendsIssuer:    metadata.SendsIssuer == true,
 	}
 	// Signing in works without these two.
 	if secureEndpoint(about.UserInfoEndpoint()) {
@@ -158,10 +161,16 @@ func (p *provider) discover(ctx context.Context) (*endpoints, error) {
 	return p.found, nil
 }
 
+type providerLogin struct {
+	issuer, subject, sid string
+	started              time.Time
+}
+
 type identity struct {
-	issuer, subject, email, name string
-	verified                     bool
-	groups                       []string // nil if the provider didn't say
+	providerLogin
+	email, name string
+	verified    bool
+	groups      []string // nil if the provider didn't say
 	// groupsProblem is why groups is nil, if it is.
 	groupsProblem api.ProviderSettingsGroupsProblem
 }
@@ -182,7 +191,11 @@ func (p *endpoints) verify(ctx context.Context, raw, issuer, nonce, groupsClaim 
 	}
 	email, _ := claims["email"].(string)
 	name, _ := claims["name"].(string)
-	person := &identity{issuer: issuer, subject: token.Subject, email: email, name: name, verified: claims["email_verified"] == true}
+	sid, ok := optionalText(claims, "sid")
+	if !ok || strings.ContainsRune(token.Subject, 0) {
+		return nil, errors.New("invalid sign-in identity")
+	}
+	person := &identity{providerLogin: providerLogin{issuer: issuer, subject: token.Subject, sid: sid}, email: email, name: name, verified: claims["email_verified"] == true}
 	person.readGroups(claims, groupsClaim)
 	return person, nil
 }

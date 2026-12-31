@@ -6,6 +6,7 @@ import time
 
 from zerver.actions.create_realm import do_create_realm
 from zerver.actions.create_user import do_create_user
+from zerver.actions.realm_settings import do_set_realm_authentication_methods
 from zerver.actions.users import do_change_can_change_user_emails, do_change_can_create_users, do_deactivate_user
 from zerver.models import Message, Recipient, Stream, Subscription, UserProfile
 from zerver.models.clients import get_client
@@ -63,6 +64,13 @@ for _ in range(COUNT):  # noqa: F821
     realm.new_stream_announcements_stream = None
     realm.zulip_update_announcements_stream = None
     realm.save()
+    # Reserve the last organization for the case without passwords.
+    if len(realms) == COUNT - 1:  # noqa: F821
+        methods = realm.authentication_methods_dict()
+        methods["Email"] = False
+        if "LDAP" in methods:
+            methods["LDAP"] = False
+        do_set_realm_authentication_methods(realm, methods, acting_user=None)
     realms.append({"realm": name, "accounts": accounts})
 
 

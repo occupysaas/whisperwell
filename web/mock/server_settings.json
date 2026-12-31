@@ -21,8 +21,8 @@
       "name": "oidc:main",
       "display_name": "Example ID",
       "display_icon": null,
-      "login_url": "/whisperwell/1/oidc/start?provider=main",
-      "signup_url": "/whisperwell/1/oidc/start?provider=main"
+      "login_url": "/whisperwell/1/oidc/start/main",
+      "signup_url": "/whisperwell/1/oidc/start/main"
     }
   ],
   "zulip_version": "13.5",

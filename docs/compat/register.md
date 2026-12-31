@@ -52,7 +52,7 @@ A field comes if the program asks for its type in `fetch_event_types`, or for no
 | `max_bulk_subscription_messages` | `realm` | Missing until W4 |
 | `max_channel_folder_description_length` | `realm` | The value |
 | `max_channel_folder_name_length` | `realm` | The value |
-| `max_file_upload_size_mib` | `realm` | Missing until M8 |
+| `max_file_upload_size_mib` | `realm` | The value |
 | `max_icon_file_size_mib` | `realm` | Missing until W4 |
 | `max_logo_file_size_mib` | `realm` | Missing until W4 |
 | `max_message_id` | `message` | The value |
@@ -82,7 +82,7 @@ A field comes if the program asks for its type in `fetch_event_types`, or for no
 | `realm_bot_domain` | `realm` | Missing until B1 |
 | `realm_bots` | `realm_bot` | None: `[]` |
 | `realm_can_access_all_users_group` | `realm` | The value |
-| `realm_can_add_custom_emoji_group` | `realm` | Missing until M8 |
+| `realm_can_add_custom_emoji_group` | `realm` | The value |
 | `realm_can_add_subscribers_group` | `realm` | The value |
 | `realm_can_create_bots_group` | `realm` | Missing until B1 |
 | `realm_can_create_groups` | `realm` | The value |
@@ -95,7 +95,7 @@ A field comes if the program asks for its type in `fetch_event_types`, or for no
 | `realm_can_invite_users_group` | `realm` | The value |
 | `realm_can_manage_all_groups` | `realm` | The value |
 | `realm_can_manage_billing_group` | `realm` | Left out: only for Zulip Cloud |
-| `realm_can_mention_many_users_group` | `realm` | Missing until M3 |
+| `realm_can_mention_many_users_group` | `realm` | The value |
 | `realm_can_move_messages_between_channels_group` | `realm` | Missing until M6 |
 | `realm_can_move_messages_between_topics_group` | `realm` | Missing until M6 |
 | `realm_can_resolve_topics_group` | `realm` | Missing until M6 |
@@ -124,7 +124,7 @@ A field comes if the program asks for its type in `fetch_event_types`, or for no
 | `realm_email_changes_disabled` | `realm` | Missing until U3 |
 | `realm_emails_restricted_to_domains` | `realm` | None: `false` |
 | `realm_embedded_bots` | `realm_embedded_bots` | None: `[]` |
-| `realm_emoji` | `realm_emoji` | None: `{}` |
+| `realm_emoji` | `realm_emoji` | The value |
 | `realm_empty_topic_display_name` | `realm` | The value |
 | `realm_enable_guest_user_dm_warning` | `realm` | Missing until W3 |
 | `realm_enable_guest_user_indicator` | `realm` | Missing until W3 |
@@ -172,7 +172,7 @@ A field comes if the program asks for its type in `fetch_event_types`, or for no
 | `realm_send_welcome_emails` | `realm` | Missing until W4 |
 | `realm_signup_announcements_stream_id` | `realm` | None: `-1` |
 | `realm_topics_policy` | `realm` | The value |
-| `realm_upload_quota_mib` | `realm` | Missing until M8 |
+| `realm_upload_quota_mib` | `realm` | The value |
 | `realm_uri` | `realm` | The value |
 | `realm_url` | `realm` | The value |
 | `realm_user_groups` | `realm_user_groups` | The value |
