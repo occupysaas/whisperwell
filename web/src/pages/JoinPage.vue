@@ -51,7 +51,8 @@ async function load() {
     invitation.value = data
     providers.value = about.data?.providers ?? []
     name.value = data?.name ?? ''
-    status.value = data ? 'ready' : states[response.status] ?? 'failed'
+    // Without the list of providers, the page can't say how to get in.
+    status.value = !data ? states[response.status] ?? 'failed' : about.data ? 'ready' : 'failed'
   } catch {
     if (mine === latest) status.value = 'failed'
   }

@@ -309,6 +309,11 @@ test('a shared link offers the sign-in providers, also without passwords', async
   const asked = page.waitForRequest('**/whisperwell/1/join/provider')
   await page.getByRole('button', { name: 'Sign in with Example Login' }).click()
   expect((await asked).postDataJSON()).toEqual({ token: 'TOKEN', provider: 'main' })
+
+  // It doesn't say that nobody can sign in when the providers are only unknown.
+  await page.route('**/whisperwell/1/oidc', (route) => route.fulfill({ status: 503, json: { message: 'x' } }))
+  await open(page, '/join#TOKEN')
+  await expect(page.getByRole('main').getByRole('button', { name: 'Try again' })).toBeVisible()
 })
 
 test('someone who is signed in sees why a provider refused another account', async ({ page }) => {
