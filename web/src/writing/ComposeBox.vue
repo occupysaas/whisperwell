@@ -265,7 +265,7 @@ const guest = computed(() => live.role === roles.guest)
       </li>
     </ul>
     <div v-if="preview !== undefined" role="region" tabindex="0" :aria-label="t('compose.preview')" class="max-h-[40dvh] min-h-11 overflow-y-auto rounded border border-hair px-3 py-2"><MessageContent :html="preview" :me="live.me" /></div>
-    <WritingArea v-show="preview === undefined" ref="area" v-model="text" :label="t('compose.to', { name: title })" :suggestions="suggestions" :count="suggestions.length ? t('compose.found', suggestions.length) : ''" @pick="pick" @dismiss="dismissed = token?.from" @cursor="cursor = $event" @key="onKey" @files="add" />
+    <WritingArea v-show="preview === undefined" ref="area" v-model="text" :label="t('compose.to', { name: title })" :suggestions="suggestions" :count="suggestions.length ? t('compose.found', { n: suggestions.length }) : ''" @pick="pick" @dismiss="dismissed = token?.from" @cursor="cursor = $event" @key="onKey" @files="add" />
     <p v-if="tooLong" role="alert" class="mt-1 text-sm font-bold text-accent">{{ t('compose.tooLong', { n: length - live.limits.text }) }}</p>
     <p v-if="previewFailed" role="alert" class="mt-1 text-sm font-bold text-accent">{{ t('error.connection') }}</p>
     <div class="mt-1 flex flex-wrap items-center gap-x-1">

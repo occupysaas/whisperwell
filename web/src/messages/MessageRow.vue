@@ -27,9 +27,11 @@ const address = computed(() => addressOf(viewOf(m.value, live.me), { near: m.val
     <span v-if="row.sender" aria-hidden="true" class="row-span-2 grid size-10 place-items-center rounded bg-tag font-bold">{{ letter }}</span>
     <p :id="`sender-${m.id}`" class="col-start-2 min-w-0 font-bold wrap-anywhere" :class="{ 'sr-only': !row.sender }"><bdi>{{ name }}</bdi></p>
     <MessageContent :me="live.me" :html="m.content" class="col-start-2" />
-    <RouterLink :id="`time-${m.id}`" :to="address" class="col-start-3 row-start-1 text-sm text-muted hover:underline"><time :datetime="when" :title="formatTime(when)">{{ formatClock(when) }}</time></RouterLink>
-    <div class="absolute end-2 -top-3 z-2 rounded border border-hair bg-bg opacity-0 group-hover:opacity-100 focus-within:opacity-100 has-[[aria-expanded=true]]:opacity-100 pointer-coarse:static pointer-coarse:col-start-3 pointer-coarse:row-start-2 pointer-coarse:-my-2 pointer-coarse:justify-self-end pointer-coarse:border-transparent pointer-coarse:bg-transparent pointer-coarse:opacity-100">
-      <ChoiceMenu icon="more" :label="t('message.menu')" :options="actions" @choose="use" />
+    <div class="relative col-start-3 row-span-2 row-start-1 text-end">
+      <RouterLink :id="`time-${m.id}`" :to="address" class="text-sm text-muted hover:underline"><time :datetime="when" :title="formatTime(when)">{{ formatClock(when) }}</time></RouterLink>
+      <div class="absolute end-full -top-2 z-2 me-2 rounded border border-hair bg-bg opacity-0 group-hover:opacity-100 focus-within:opacity-100 has-[[aria-expanded=true]]:opacity-100 pointer-coarse:static pointer-coarse:-my-2 pointer-coarse:me-0 pointer-coarse:grid pointer-coarse:justify-items-end pointer-coarse:border-transparent pointer-coarse:bg-transparent pointer-coarse:opacity-100">
+        <ChoiceMenu icon="more" :label="t('message.menu')" :options="actions" @choose="use" />
+      </div>
     </div>
   </article>
 </template>
