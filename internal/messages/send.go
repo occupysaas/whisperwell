@@ -84,7 +84,7 @@ func (s *Service) Live(live *events.Service) {
 			p := posts[i] // a copy: memory may keep this one and not the others
 			// Reactions and edits since then have events of their own.
 			p.reactions, p.history = votes{}, nil
-			p.submessages = p.submessages[:min(1, len(p.submessages))]
+			p.submessages = slices.Clone(p.submessages[:min(1, len(p.submessages))])
 			size := len(p.content) + p.htmlSize()
 			for _, one := range p.submessages {
 				size += len(one.Content) + 64

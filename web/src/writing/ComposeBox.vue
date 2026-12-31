@@ -178,19 +178,22 @@ function send() {
   void nextTick(() => area.value?.focus())
 }
 
-// A poll. What someone was writing stays.
+// A poll goes out from its dialog, so that a refused one stays there and a draft stays here.
 const polling = ref(false)
 function openPoll() {
   if (needsTopic.value) topicMissing.value = true
   else polling.value = true
 }
-function sendPoll(question: string, options: string) {
-  const poll = pollText(question, options)
-  const over = [...poll].length - live.limits.text
+async function sendPoll(question: string, options: string) {
+  const content = pollText(question, options)
+  const over = [...content].length - live.limits.text
   if (over > 0) return t('compose.tooLong', { n: over })
-  const before = text.value
-  writing.send(target(), place.value, poll)
-  text.value = before
+  const to = target()
+  try {
+    await zulip('post', '/messages', { values: { ...(to.kind === 'direct' ? { type: 'direct' as const, to: to.people } : { type: 'channel' as const, to: to.channel, topic: to.topic ?? '' }), content, read_by_sender: true } })
+  } catch (error) {
+    return error instanceof ZulipError && error.status < 500 && error.status !== 401 ? `${t('compose.refused')} ${error.message}` : t('error.connection')
+  }
   emit('sent')
 }
 

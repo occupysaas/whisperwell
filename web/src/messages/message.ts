@@ -26,7 +26,7 @@ export interface Message {
   /** In the order they were added. */
   reactions?: Reaction[]
   /** The poll and what people did with it, in order. */
-  submessages?: Submessage[]
+  submessages?: readonly Submessage[]
 }
 
 export const sameEmoji = (a: Pick<Reaction, 'emoji_code' | 'reaction_type'>, b: typeof a) => a.emoji_code === b.emoji_code && a.reaction_type === b.reaction_type

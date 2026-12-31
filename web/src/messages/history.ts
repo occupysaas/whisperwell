@@ -1,5 +1,6 @@
 import { computed, ref, shallowRef } from 'vue'
 import { isRead, sameEmoji, type Message, type Reaction, type Submessage } from './message'
+import { withChange } from './poll'
 
 export interface Page {
   messages: Message[]
@@ -182,12 +183,20 @@ export function useHistory(load: Load) {
   }
   /** Adds a change to a poll. The same one again changes nothing. */
   function submit(one: Submessage) {
-    change((m) => (m.id !== one.message_id || m.submessages?.some((s) => s.id === one.id) ? m : { ...m, submessages: [...m.submessages ?? [], one] }))
+    change((m) => {
+      const now = m.submessages ?? []
+      const then = m.id === one.message_id ? withChange(now, one) : now
+      return then === now ? m : { ...m, submessages: then }
+    })
+  }
+  /** What people did with a message, from the server. */
+  function answers(id: number, { reactions, submessages }: Pick<Message, 'reactions' | 'submessages'>) {
+    change((m) => (m.id === id ? { ...m, reactions, submessages } : m))
   }
   function flag(ids: Set<number> | 'all', name: string, on: boolean) {
     change((m) => (ids === 'all' || ids.has(m.id)) && m.flags.includes(name) !== on
       ? { ...m, flags: on ? [...m.flags, name] : m.flags.filter((f) => f !== name) } : m)
   }
 
-  return { messages, status, oldest, newest, busy, stuck, firstUnread, empty: computed(() => status.value === 'ready' && !messages.value.length), reset, open, refresh, more, retry, arrive, flag, react, submit, edit, move, remove }
+  return { messages, status, oldest, newest, busy, stuck, firstUnread, empty: computed(() => status.value === 'ready' && !messages.value.length), reset, open, refresh, more, retry, arrive, flag, react, submit, answers, edit, move, remove }
 }

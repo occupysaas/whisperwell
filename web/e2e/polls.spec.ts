@@ -30,6 +30,12 @@ test('people make a poll, vote and add options', async ({ page }) => {
   await dialog.getByLabel('Question').fill('Lunch?')
   await dialog.getByLabel('Options').fill('Soup\n\nRice <b>')
   await checkPage(page)
+  // A refused poll stays in its dialog, and what was being written stays out of it.
+  await page.route('**/messages', (route) => (route.request().method() === 'POST' ? route.fulfill({ status: 400, json: { result: 'error', code: 'BAD_REQUEST', msg: 'Not now' } }) : route.fallback()))
+  await dialog.getByRole('button', { name: 'Send' }).click()
+  await expect(dialog.getByText('Not now')).toBeVisible()
+  await expect(writing(page)).toHaveValue('Half a thought')
+  await page.unroute('**/messages')
   await dialog.getByRole('button', { name: 'Send' }).click()
   await expect(dialog).toBeHidden()
   await expect(writing(page)).toHaveValue('Half a thought')
@@ -84,4 +90,20 @@ test('someone else’s poll', async ({ page }) => {
   await poll.getByRole('button', { name: 'Lake 0' }).click()
   await expect(poll.getByRole('alert')).toBeVisible()
   await expect(poll.getByRole('button', { name: 'Lake 0' })).toHaveAttribute('aria-pressed', 'false')
+})
+
+test('someone who reads along without being in the channel votes too', async ({ page }) => {
+  const other = `Open ${unique()}`
+  await call(noam, 'post', '/users/me/subscriptions', { subscriptions: JSON.stringify([{ name: other }]) })
+  const { stream_id: to } = await call(noam, 'get', '/get_stream_id', { stream: other })
+  const { id } = await call(noam, 'post', '/messages', { type: 'channel', to: String(to), topic: 'Trip', content: '/poll Where?\nPark' })
+  await open(page, `/channel/${String(to)}?topic=Trip`)
+  const poll = page.locator(`[data-message="${String(id)}"]`)
+  await poll.getByRole('button', { name: 'Park 0' }).click()
+  await expect(poll.getByRole('button', { name: /^Park .+ 1$/ })).toHaveAttribute('aria-pressed', 'true')
+  await poll.hover()
+  await poll.getByRole('button', { name: 'Add a reaction' }).click()
+  await page.getByRole('dialog', { name: 'Emoji' }).getByRole('combobox').fill('birthday')
+  await page.keyboard.press('Enter')
+  await expect(poll.getByRole('button', { name: /^birthday: Ada/ })).toHaveAttribute('aria-pressed', 'true')
 })

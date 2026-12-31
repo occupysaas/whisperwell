@@ -2,7 +2,7 @@
 // Copyright 2012-2015 Dropbox, Inc., 2015-2021 Kandra Labs, Inc., and contributors.
 // Licensed under the Apache License, Version 2.0. Changed for Whisperwell: one function that
 // reads all changes at once and passes over what it doesn't know.
-import type { Message } from './message'
+import type { Message, Submessage } from './message'
 
 export interface Poll {
   question: string
@@ -46,6 +46,22 @@ export function pollOf(message: Pick<Message, 'sender_id' | 'submessages'>): Pol
     }
   }
   return { question, options: [...options.values()] }
+}
+
+const kindOf = (s: Submessage) => {
+  const change = read(s.content)
+  return change?.type === 'vote' ? `vote ${s.sender_id} ${String(change.key)}` : change?.type === 'question' ? `question ${s.sender_id}` : undefined
+}
+/**
+ * Adds a change that an event brought. The server only keeps the last vote of someone for
+ * an option, so an event can also be about one that was replaced since.
+ */
+export function withChange(all: readonly Submessage[], one: Submessage): readonly Submessage[] {
+  if (all.some((s) => s.id === one.id)) return all
+  const kind = kindOf(one)
+  const same = kind === undefined ? [] : all.filter((s) => kindOf(s) === kind)
+  if (same.some((s) => s.id > one.id)) return all
+  return [...all.filter((s) => !same.includes(s)), one].sort((a, b) => a.id - b.id)
 }
 
 /** The number for the next option that someone adds. */

@@ -11,6 +11,7 @@ import PollDialog from './PollDialog.vue'
 
 // A poll in a message. Everyone who reads it can vote, for several options too, and add one.
 const props = defineProps<{ message: Message; poll: Poll; open: boolean }>()
+const emit = defineEmits<{ changed: [] }>()
 const { t, locale } = useI18n()
 const live = useLiveStore()
 const all = computed(() => new Set(props.poll.options.flatMap((o) => o.voters)).size)
@@ -24,6 +25,7 @@ const options = computed(() => props.poll.options.map((o) => {
 async function change(data: Record<string, unknown>) {
   try {
     await zulip('post', '/submessage', { values: { message_id: props.message.id, msg_type: 'widget', content: JSON.stringify(data) } })
+    emit('changed')
   } catch (error) {
     return error instanceof ZulipError && error.status < 500 && error.status !== 401 ? t('poll.refused') : t('error.connection')
   }
