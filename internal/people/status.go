@@ -22,13 +22,13 @@ import (
 
 const longestStatus = 60
 
-// statuses reads what the people that the condition chooses say they are doing. Someone
-// without a status isn't in it. Away is an old name for not showing when one is online.
-func statuses(ctx context.Context, db querier, who condition) (map[string]map[string]any, error) {
+// statuses reads what people say they are doing, of whom the reader may see that they are
+// online, or of one of them. Someone without a status isn't in it. Away is an old name for not showing when one is online.
+func statuses(ctx context.Context, db querier, reader int64, only *int64) (map[string]map[string]any, error) {
 	rows, err := db.Query(ctx, `SELECT u.user_id, coalesce(u.settings->>'presence_enabled' = 'false', false), coalesce(s.text, ''),
 		coalesce(s.emoji_name, ''), coalesce(s.emoji_code, ''), coalesce(s.emoji_kind, '')
 		FROM users u LEFT JOIN user_statuses s USING (user_id) WHERE u.active AND u.bot_type IS NULL
-		AND (s.user_id IS NOT NULL OR u.settings->>'presence_enabled' = 'false') AND (`+who.sql+")", who.args...)
+		AND (s.user_id IS NOT NULL OR u.settings->>'presence_enabled' = 'false') AND ($2::bigint IS NULL OR u.user_id = $2) AND `+visiblePresence, reader, only)
 	if err != nil {
 		return nil, err
 	}
@@ -54,12 +54,19 @@ func statuses(ctx context.Context, db querier, who condition) (map[string]map[st
 }
 
 func statusesLive(live *events.Service) {
-	live.State("user_status", func(ctx context.Context, tx pgx.Tx, _ *zulipapi.Call, _ events.Wishes, state map[string]any) (err error) {
-		state["user_status"], err = statuses(ctx, tx, condition{sql: "true"})
+	live.State("user_status", func(ctx context.Context, tx pgx.Tx, c *zulipapi.Call, _ events.Wishes, state map[string]any) (err error) {
+		state["user_status"], err = statuses(ctx, tx, c.User.ID, nil)
 		return err
 	})
 	// The event has only what was asked for, so it can't be read from the table.
-	live.Kind("user_status", func(_ context.Context, _ pgx.Tx, _ *events.Reader, c events.Change) ([]map[string]any, error) {
+	live.Kind("user_status", func(ctx context.Context, tx pgx.Tx, to *events.Reader, c events.Change) ([]map[string]any, error) {
+		if to != nil { // a guest: everyone else may see it, and gets it without being asked about
+			var visible bool
+			err := tx.QueryRow(ctx, "SELECT EXISTS (SELECT FROM users u WHERE u.user_id = $2 AND "+visiblePresence+")", to.ID, c.Object).Scan(&visible)
+			if err != nil || !visible {
+				return nil, err
+			}
+		}
 		one := map[string]any{"user_id": c.Object}
 		return []map[string]any{one}, json.Unmarshal([]byte(c.Note), &one)
 	})
@@ -67,17 +74,17 @@ func statusesLive(live *events.Service) {
 
 func (s *Service) getStatus(c *zulipapi.Call) (any, error) {
 	ctx, id := c.Request.Context(), c.ID("user_id")
-	var active, bot bool
-	err := s.DB.QueryRow(ctx, "SELECT active, bot_type IS NOT NULL FROM users WHERE user_id = $1 AND server_bot IS NULL", id).Scan(&active, &bot)
+	var active, visible bool
+	err := s.DB.QueryRow(ctx, "SELECT u.active, "+visiblePresence+" FROM users u WHERE u.user_id = $2 AND u.bot_type IS NULL AND u.server_bot IS NULL", c.User.ID, id).Scan(&active, &visible)
 	switch {
-	case errors.Is(err, pgx.ErrNoRows) || err == nil && bot:
+	case errors.Is(err, pgx.ErrNoRows) || err == nil && active && !visible:
 		return nil, errNobody
 	case err != nil:
 		return nil, err
 	case !active:
 		return nil, errDeactivated
 	}
-	all, err := statuses(ctx, s.DB, condition{"u.user_id = $1", []any{id}})
+	all, err := statuses(ctx, s.DB, c.User.ID, &id)
 	one := all[fmt.Sprint(id)]
 	if one == nil {
 		one = map[string]any{}
