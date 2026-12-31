@@ -3,9 +3,12 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, wa
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { zulip, ZulipError } from '../api/zulip'
+import { announce, useCollected } from '../app/announce'
 import { useDates } from '../app/dates'
+import { useShortcuts } from '../app/shortcuts'
 import { deletedIn, policies, useLiveStore, type Policy, type RawChannel } from '../live/live'
 import { useNames } from '../navigation/names'
+import { textOf } from '../notifications/rules'
 import AppButton from '../ui/AppButton.vue'
 import AppDialog from '../ui/AppDialog.vue'
 import ChoiceMenu from '../ui/ChoiceMenu.vue'
@@ -177,11 +180,22 @@ function moved(move: NonNullable<ReturnType<typeof moveOf>>) {
   }
 }
 
+// New messages for screen readers, not more often than every ten seconds.
+const arrived = useCollected<Message>((all) => {
+  const [one] = all
+  void announce(all.length === 1 ? `${one!.sender_full_name}: ${textOf(one!.content, t('notifications.file'))}` : t('messages.arrived', { n: all.length }))
+})
+watch(key, arrived.stop)
+onBeforeUnmount(arrived.stop)
+
 live.listen({
   event(event) {
     if (event.type === 'message') {
       const message = { ...(event.message as Message), flags: event.flags as string[] }
-      if (view.value && belongs(message, view.value, live.me)) history.arrive(message, !looking(), seen.value?.first)
+      if (view.value && belongs(message, view.value, live.me)) {
+        history.arrive(message, !looking(), seen.value?.first)
+        if (looking() && message.sender_id !== live.me && !isRead(message)) arrived.add(message)
+      }
     } else if (event.type === 'reaction') {
       const { user_id, emoji_name, emoji_code, reaction_type } = event as unknown as Reaction
       history.react(event.message_id as number, { user_id, emoji_name, emoji_code, reaction_type }, event.op === 'add')
@@ -399,6 +413,96 @@ async function react(id: number, emoji: Pick<Reaction, 'emoji_name' | 'emoji_cod
   }
 }
 const pickReaction = (e: Emoji) => react(picked, { emoji_name: e.name, emoji_code: e.code, reaction_type: e.picture ? 'realm_emoji' : 'unicode_emoji' }, 'add')
+
+// With the keyboard, the chosen message is the one with the focus.
+const elementOf = (id?: number) => (id ? list.value?.querySelector<HTMLElement>(`[data-message="${id}"]`) : undefined)
+const chosenElement = () => {
+  const element = document.activeElement?.closest<HTMLElement>('[data-message]')
+  return element && list.value?.contains(element) ? element : undefined
+}
+let lastChosen = 0
+function choose(element: HTMLElement) {
+  lastChosen = Number(element.dataset.message)
+  element.focus({ preventScroll: true })
+  const frame = box.value!.getBoundingClientRect()
+  const { top, bottom } = element.getBoundingClientRect()
+  const room = whole.value ? 48 : 8 // below the topic that stays at the top
+  if (top < frame.top + room) box.value!.scrollTop += top - frame.top - room
+  else if (bottom > frame.bottom - 8) box.value!.scrollTop += Math.min(bottom - frame.bottom + 8, top - frame.top - room)
+}
+/** Where reading begins: at what is new, or at the end of what is on the screen. */
+function begin() {
+  const now = seen.value
+  if (!now) return
+  const unread = firstUnread.value
+  return elementOf(unread && unread >= now.first && unread <= now.last ? unread : now.last || now.first)
+}
+function step(forward: boolean) {
+  if (status.value !== 'ready' || !box.value) return false
+  const at = chosenElement()
+  if (!at) {
+    const first = begin()
+    return first ? choose(first) : false
+  }
+  // A message that is longer than the window is read to its end first.
+  const frame = box.value.getBoundingClientRect()
+  const { top, bottom } = at.getBoundingClientRect()
+  const page = frame.height * 0.8
+  if (forward && bottom > frame.bottom + 1) return void (box.value.scrollTop += Math.min(page, bottom - frame.bottom + 8))
+  if (!forward && top < frame.top - 1) return void (box.value.scrollTop -= Math.min(page, frame.top - top + 48))
+  const all = [...list.value!.querySelectorAll<HTMLElement>('[data-message]')]
+  const next = all[all.indexOf(at) + (forward ? 1 : -1)]
+  if (next) choose(next)
+}
+/** For keys that need a chosen message. */
+const withChosen = (use: (m: Message) => unknown) => () => {
+  const id = Number(chosenElement()?.dataset.message)
+  const m = messages.value.find((one) => one.id === id)
+  return m && !writing.edits[id] ? use(m) : false
+}
+function leaveWriting() {
+  const element = elementOf(lastChosen) ?? begin()
+  if (element) choose(element)
+  else (box.value?.checkVisibility() ? box.value : heading.value)?.focus()
+}
+watch(key, () => (lastChosen = 0))
+useShortcuts({
+  next: () => step(true),
+  previous: () => step(false),
+  async newest() {
+    await toEnd()
+    const end = elementOf(messages.value.at(-1)?.id)
+    if (end) choose(end)
+  },
+  write() {
+    if (!compose.value?.can) return false
+    const id = Number(chosenElement()?.dataset.message)
+    void compose.value.write(whole.value ? messages.value.find((m) => m.id === id)?.subject : undefined)
+  },
+  quote: withChosen((m) => (compose.value?.can ? void quote(m) : false)),
+  react: withChosen(openPicker),
+  thumb: withChosen((m) => void react(m.id, { emoji_name: '+1', emoji_code: '1f44d', reaction_type: 'unicode_emoji' })),
+  edit: withChosen((m) => (mayEdit(live, m, Date.now()) ? void edit(m) : false)),
+  move: withChosen((m) => (moveRights(live, m, Date.now()).move ? void (moving.value = { message: m, whole: false }) : false)),
+  menu: () => {
+    const button = chosenElement()?.querySelector<HTMLElement>('[aria-haspopup=menu]')
+    return button ? button.click() : false
+  },
+  place() {
+    const here = view.value
+    if (here?.kind !== 'channel') return false
+    const id = Number(chosenElement()?.dataset.message)
+    const m = messages.value.find((one) => one.id === id)
+    if (whole.value && !m) return false
+    void router.push(addressOf(whole.value ? viewOf(m!, live.me) : { kind: 'channel', channel: here.channel }, { name: channel.value?.name, near: m?.id }))
+  },
+  async mute() {
+    if (!topic.value) return
+    const muted = policy.value === policies.muted
+    await setPolicy(muted ? '0' : '1')
+    if (!policyFailed.value) void announce(t(muted ? 'keys.unmuted' : 'keys.muted'))
+  },
+})
 const dragging = ref(false)
 function drop(event: DragEvent) {
   dragging.value = false
@@ -454,7 +558,7 @@ const again = () => {
     </div>
     <p v-if="!live.connected" role="status" class="border-t border-hair px-4 py-2 text-muted sm:px-6">{{ t('messages.offline') }}</p>
     <p v-if="actionProblem" role="alert" class="px-4 py-2 font-bold text-accent sm:px-6">{{ t(actionProblem) }}</p>
-    <ComposeBox v-if="view && live.ready && !missing && status !== 'failed'" ref="compose" :view="view" :title="title" @sent="toEnd" @last="editLast" />
+    <ComposeBox v-if="view && live.ready && !missing && status !== 'failed'" ref="compose" :view="view" :title="title" @sent="toEnd" @last="editLast" @leave="leaveWriting" />
     <AppDialog :open="doomed !== undefined" :title="t('message.deleteTitle')" @update:open="doomed = undefined">
       <p>{{ t('message.deleteText') }}</p>
       <p v-if="deleteProblem" role="alert" class="mt-3 font-bold text-accent">{{ t(deleteProblem) }}</p>
