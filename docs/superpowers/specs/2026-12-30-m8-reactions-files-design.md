@@ -57,7 +57,7 @@ An upload is read as a stream and stored in pieces of 1 MiB, so its size isn't h
 | **Go's own decoders** (chosen) | PNG, JPEG, GIF and WebP. Memory-safe, nothing to install. Other formats are files to download |
 
 - One size, as in Zulip: at most 840 × 560, as JPEG, or PNG if something is see-through. `server_thumbnail_formats` says so. Animated GIFs show their first frame, and the original when opened. Go's decoder can't read animated WebP, so it stays a link.
-- The size in pixels is read before decoding. More than 40 million is a file without a preview. One picture is decoded at a time.
+- The size in pixels is read before decoding. More than 40 million is a file without a preview, and so is one that would take more than 320 MiB to read, such as a large progressive JPEG without reduced colours. One picture is decoded at a time.
 - The preview is made while uploading, before the file counts as arrived. So a picture has one from the start, or none.
 - A preview has the same rule for access as its file.
 - Location and camera data stay in the original, as in Zulip. Previews don't have them.

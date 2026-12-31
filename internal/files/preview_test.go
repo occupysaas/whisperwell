@@ -131,6 +131,32 @@ func TestThinPictures(t *testing.T) {
 	}
 }
 
+// What a picture needs is known before it's read. Few bytes can stand for a gigabyte.
+func TestReadable(t *testing.T) {
+	size := func(w, h int) image.Rectangle { return image.Rect(0, 0, w, h) }
+	for name, tt := range map[string]struct {
+		data []byte
+		ok   bool
+	}{
+		"a line in 16 bits":  {encoded(t, "png", image.NewNRGBA64(size(20_000_000, 1))), false},
+		"a square in 8 bits": {encoded(t, "png", image.NewRGBA(size(6300, 6300))), true},
+		"a large JPEG":       {encoded(t, "jpeg", image.NewYCbCr(size(6300, 6300), image.YCbCrSubsampleRatio420)), true},
+	} {
+		made, err := makePreview(t.Context(), bytes.NewReader(tt.data))
+		if err != nil || (made != nil) != tt.ok {
+			t.Errorf("%s: %v %v", name, made != nil, err)
+		}
+	}
+	// The start of a progressive JPEG with three full parts, and with one in four of the colors.
+	for sampling, ok := range map[byte]bool{0x11: false, 0x22: true} {
+		head := []byte{0xff, 0xd8, 0xff, 0xc2, 0, 17, 8, 0x18, 0x9c, 0x18, 0x9c, 3, 1, sampling, 0, 2, 0x11, 0, 3, 0x11, 0}
+		cfg := image.Config{Width: 6300, Height: 6300, ColorModel: color.YCbCrModel}
+		if _, got := readable(bytes.NewReader(head), cfg, "jpeg"); got != ok {
+			t.Errorf("sampling %x: %v", sampling, got)
+		}
+	}
+}
+
 // No pixel is left out, however regular the picture is.
 func TestShrinkAveragesAll(t *testing.T) {
 	stripes := image.NewGray(image.Rect(0, 0, 13_440, 1))
@@ -155,8 +181,9 @@ func TestNoPreview(t *testing.T) {
 		}
 	}
 	for _, exif := range []string{"", "\xff\xd8", "\xff\xd8\xff\xe1\x00\x01", "\xff\xd8\xff\xe1\x00\x10Exif\x00\x00II\x2a\x00\xff\xff\xff\xff", "\xff\xd8\xff\xe1\x00\x12Exif\x00\x00II\x2a\x00\x08\x00\x00\x00\xff\xff"} {
-		if got := orientation(strings.NewReader(exif)); got != 1 {
-			t.Errorf("%q: %d", exif, got)
+		h := jpegHead{turned: 1}
+		if h.read(strings.NewReader(exif), 1); h.turned != 1 {
+			t.Errorf("%q: %d", exif, h.turned)
 		}
 	}
 }
