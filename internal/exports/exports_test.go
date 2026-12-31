@@ -1,0 +1,284 @@
+package exports
+
+import (
+	"archive/tar"
+	"bytes"
+	"compress/gzip"
+	"errors"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"regexp"
+	"slices"
+	"strings"
+	"testing"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/occupysaas/whisperwell/internal/files"
+	"github.com/occupysaas/whisperwell/internal/imports"
+	"github.com/occupysaas/whisperwell/internal/store/storetest"
+)
+
+// The people and private places of the export from a real Zulip.
+const (
+	ada, ines, mei, noam = 14, 15, 16, 17
+	secretPlans          = 8 // private, and new people don't see what was before
+	board                = 9 // private
+)
+
+func take(t *testing.T, folder string) *pgxpool.Pool {
+	t.Helper()
+	db := storetest.New(t)
+	one := imports.Import{DB: db, Files: &files.Service{DB: db}, Folder: folder, Out: io.Discard, Password: func(string) (string, error) { return "a made-up password", nil }}
+	if err := one.Run(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	return db
+}
+
+// give exports and unpacks. all is the text of every file.
+func give(t *testing.T, db *pgxpool.Pool, kind Kind) (folder, all string) {
+	t.Helper()
+	var b bytes.Buffer
+	if err := (&Export{DB: db, Files: &files.Service{DB: db}, Kind: kind}).Write(t.Context(), &b); err != nil {
+		t.Fatal(err)
+	}
+	zip, err := gzip.NewReader(&b)
+	if err != nil {
+		t.Fatal(err)
+	}
+	to, r := t.TempDir(), tar.NewReader(zip)
+	var text strings.Builder
+	for {
+		h, err := r.Next()
+		if errors.Is(err, io.EOF) {
+			return filepath.Join(to, "whisperwell-export"), text.String()
+		}
+		if err != nil {
+			t.Fatal(err)
+		}
+		data, err := io.ReadAll(r)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !filepath.IsLocal(h.Name) {
+			t.Fatalf("%s is outside of the folder", h.Name)
+		}
+		name := filepath.Join(to, h.Name)
+		if err := os.MkdirAll(filepath.Dir(name), 0o700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(name, data, 0o600); err != nil {
+			t.Fatal(err)
+		}
+		text.WriteString(h.Name + "\n")
+		text.Write(data)
+	}
+}
+
+func run(t *testing.T, db *pgxpool.Pool, sql string, args ...any) {
+	t.Helper()
+	if _, err := db.Exec(t.Context(), sql, args...); err != nil {
+		t.Fatal(sql, err)
+	}
+}
+
+// everything is what the tables have, without what is random or the time of the import.
+func everything(t *testing.T, db *pgxpool.Pool) []string {
+	t.Helper()
+	rows, err := db.Query(t.Context(), `SELECT relname FROM pg_class WHERE relkind = 'r' AND relnamespace = 'public'::regnamespace
+		AND relname NOT IN ('imports', 'schema_migrations', 'event_log', 'events') ORDER BY 1`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	tables, err := pgx.CollectRows(rows, pgx.RowTo[string])
+	if err != nil {
+		t.Fatal(err)
+	}
+	var all []string
+	for _, name := range tables {
+		drop := "file_id,started_at,password_hash,revision,reaction_id,submessage_id,added"
+		if name == "files" {
+			drop += ",id"
+		}
+		if name == "user_pictures" {
+			drop += ",name" // random
+		}
+		rows, err := db.Query(t.Context(), fmt.Sprintf(`SELECT (to_jsonb(t) - '{%s}'::text[])::text FROM %s t ORDER BY 1`, drop, pgx.Identifier{name}.Sanitize()))
+		if err != nil {
+			t.Fatal(err)
+		}
+		lines, err := pgx.CollectRows(rows, pgx.RowTo[string])
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, line := range lines {
+			if name == "users" { // stand-ins for Zulip's own bots, and ours, are made by the import
+				line = regexp.MustCompile(`(@whisperwell\.invalid".*"created_at": ")[^"]*`).ReplaceAllString(line, "$1")
+			}
+			all = append(all, name+" "+line)
+		}
+	}
+	return all
+}
+
+func same(t *testing.T, before, after []string) {
+	t.Helper()
+	for what, pair := range map[string][2][]string{"lost": {before, after}, "new": {after, before}} {
+		for _, line := range pair[0] {
+			if !slices.Contains(pair[1], line) {
+				t.Errorf("%s: %.1500s", what, line)
+			}
+		}
+	}
+}
+
+// Whoever moves to another server with a full export has everything there.
+func TestThereAndBack(t *testing.T) {
+	t.Parallel()
+	first := take(t, "../imports/testdata/zulip-13.5")
+	// What Zulip's export doesn't have, and what happened here since.
+	run(t, first, "UPDATE message_settings SET message_retention_days = 400")
+	run(t, first, "UPDATE channels SET message_retention_days = -1 WHERE channel_id = $1", board)
+	run(t, first, "UPDATE user_defaults SET settings = settings || '{\"resolved_topic_notice_auto_read_policy\": \"always\", \"twenty_four_hour_time\": true}'")
+	run(t, first, `UPDATE users SET email_visibility = 5, settings = settings || '{"resolved_topic_notice_auto_read_policy": "never", "allow_private_data_export": true}',
+		edited_settings = ARRAY(SELECT unnest(edited_settings || '{resolved_topic_notice_auto_read_policy,allow_private_data_export,default_language}') ORDER BY 1) WHERE user_id = $1`, noam)
+	run(t, first, "UPDATE users SET language = 'pl' WHERE user_id = $1", noam)
+	folder, _ := give(t, first, Full)
+	second := take(t, folder)
+	before, after := everything(t, first), everything(t, second)
+	if len(before) < 200 {
+		t.Fatalf("only %d rows", len(before))
+	}
+	same(t, before, after)
+	// And once more, so that nothing grows on the way.
+	folder, _ = give(t, second, Full)
+	same(t, after, everything(t, take(t, folder)))
+}
+
+func texts(t *testing.T, db *pgxpool.Pool, sql string, args ...any) []string {
+	t.Helper()
+	rows, err := db.Query(t.Context(), sql, args...)
+	if err != nil {
+		t.Fatal(err)
+	}
+	list, err := pgx.CollectRows(rows, pgx.RowTo[string])
+	if err != nil {
+		t.Fatal(err)
+	}
+	return list
+}
+
+// Nothing private is anywhere in an export from the app, unless someone agreed who can read it.
+func TestPrivateDataStays(t *testing.T) {
+	t.Parallel()
+	db := take(t, "../imports/testdata/zulip-13.5")
+	run(t, db, "UPDATE messages SET content = 'text' || message_id || 'end', rendered_content = '<p>text' || message_id || 'end</p>' WHERE message_id NOT IN (SELECT message_id FROM submessages)")
+	run(t, db, "UPDATE message_history SET content = 'old' || message_id || 'end', rendered_content = '<p>old' || message_id || 'end</p>'")
+	run(t, db, "UPDATE channels SET name = 'place' || channel_id || 'end', description = 'about' || channel_id || 'end'")
+	run(t, db, "UPDATE users SET email_visibility = 5 WHERE user_id = $1", noam)
+	// Administrators can't agree for others.
+	run(t, db, "UPDATE user_defaults SET settings = settings || '{\"allow_private_data_export\": true}'")
+	run(t, db, "UPDATE users SET edited_settings = '{}', settings = settings || '{\"allow_private_data_export\": true}'")
+
+	// The answer of the app itself to who may read what.
+	mayRead := func(people ...int64) []string {
+		return texts(t, db, `SELECT DISTINCT 'text' || m.message_id || 'end' FROM unnest($1::bigint[]) p(id) CROSS JOIN LATERAL may_read(p.id, ARRAY(SELECT message_id FROM messages)) r(id) JOIN messages m ON m.message_id = r.id
+			LEFT JOIN channels c ON c.channel_id = m.channel_id LEFT JOIN subscriptions s ON s.channel_id = m.channel_id AND s.user_id = p.id AND s.active
+			WHERE (c.channel_id IS NULL OR NOT c.private OR s.user_id IS NOT NULL) AND m.message_id NOT IN (SELECT message_id FROM submessages)`, people)
+	}
+	open := texts(t, db, "SELECT 'text' || message_id || 'end' FROM messages JOIN channels USING (channel_id) WHERE NOT private AND message_id NOT IN (SELECT message_id FROM submessages)")
+	every := texts(t, db, "SELECT 'text' || message_id || 'end' FROM messages WHERE message_id NOT IN (SELECT message_id FROM submessages)")
+	check := func(what, all string, allowed []string) {
+		t.Helper()
+		for _, text := range every {
+			if in, may := strings.Contains(all, text), slices.Contains(allowed, text); in != may {
+				t.Errorf("%s: %s is in it: %t, allowed: %t", what, text, in, may)
+			}
+		}
+	}
+	if len(open) == 0 || len(open) == len(every) {
+		t.Fatal("the test needs private and public messages")
+	}
+	var address string
+	if err := db.QueryRow(t.Context(), "SELECT email FROM users WHERE user_id = $1", noam).Scan(&address); err != nil {
+		t.Fatal(err)
+	}
+	const agreed = "SELECT user_id::text FROM users WHERE " + Agreed
+	for _, kind := range []Kind{Public, Consent} { // nobody agreed yet
+		folder, all := give(t, db, kind)
+		check(string(kind), all, open)
+		for _, private := range []string{fmt.Sprintf("place%dend", secretPlans), fmt.Sprintf("about%dend", board), address, `"flags_mask"`} {
+			if strings.Contains(all, private) {
+				t.Errorf("%s: %s is in it", kind, private)
+			}
+		}
+		if who := texts(t, take(t, folder), agreed); len(who) > 0 {
+			t.Errorf("%s: after the import, %s agreed", kind, who)
+		}
+	}
+	if folder, _ := give(t, db, Full); len(texts(t, take(t, folder), agreed)) > 0 {
+		t.Error("after a full export and an import, someone agreed")
+	}
+
+	run(t, db, "UPDATE users SET edited_settings = '{allow_private_data_export}' WHERE user_id = $1", ines)
+	folder, all := give(t, db, Consent)
+	allowed := slices.Compact(slices.Sorted(slices.Values(append(mayRead(ines), open...))))
+	if len(allowed) == len(open) || len(allowed) == len(every) {
+		t.Fatalf("Ines reads %d messages of %d, %d of them public", len(allowed), len(every), len(open))
+	}
+	check("Ines agreed", all, allowed)
+	if strings.Contains(all, address) {
+		t.Error("the address that Noam hides is in it")
+	}
+	// Only her own notes, and they give her the same on the new server.
+	if got := regexp.MustCompile(`"user_profile":(\d+),"message"`).FindAllStringSubmatch(all, -1); len(got) == 0 || slices.ContainsFunc(got, func(m []string) bool { return m[1] != fmt.Sprint(ines) }) {
+		t.Errorf("notes of others are in it, or none: %d", len(got))
+	}
+	there := take(t, folder)
+	const what = "SELECT string_agg(id::text, ' ' ORDER BY id) FROM may_read($1, ARRAY(SELECT message_id FROM messages)) r(id) JOIN messages m ON m.message_id = r.id LEFT JOIN channels c USING (channel_id) WHERE c.private IS DISTINCT FROM false"
+	if a, b := texts(t, db, what, ines), texts(t, there, what, ines); !slices.Equal(a, b) {
+		t.Errorf("Ines read %s, and now %s", a, b)
+	}
+
+	// Whoever is gone reads nothing any more.
+	run(t, db, "UPDATE users SET active = false WHERE user_id = $1", ines)
+	_, all = give(t, db, Consent)
+	check("Ines is gone", all, open)
+}
+
+// Older versions stay out if the organization hides them, and always what was in a channel
+// that isn't in the export.
+func TestOlderVersions(t *testing.T) {
+	t.Parallel()
+	db := take(t, "../imports/testdata/zulip-13.5")
+	var public, message int64
+	if err := db.QueryRow(t.Context(), "SELECT channel_id, max(message_id) FROM messages JOIN channels USING (channel_id) WHERE NOT private GROUP BY 1 ORDER BY 2 DESC LIMIT 1").Scan(&public, &message); err != nil {
+		t.Fatal(err)
+	}
+	run(t, db, "DELETE FROM message_history")
+	// Written in a private channel, changed there, moved out, changed again.
+	run(t, db, `INSERT INTO message_history (message_id, editor, edited, channel_id, topic, content, rendered_content, rendered_content_version, new_channel, new_topic, changed_content) VALUES
+		($1, $2, 1, $3, 'private topic', 'first private', '', 0, NULL, NULL, true),
+		($1, $2, 2, $3, 'private topic', 'second private', '', 0, $4, 'open topic', false),
+		($1, $2, 3, $4, 'open topic', 'was open', '', 0, NULL, NULL, true),
+		($1, $2, 4, $4, 'open topic', 'was open later', '', 0, NULL, 'newest topic', false)`, message, ada, secretPlans, public)
+	for policy, want := range map[string]string{"all": "was open,open topic", "moves": "open topic", "none": ""} {
+		run(t, db, "UPDATE message_settings SET message_edit_history_visibility_policy = $1", policy)
+		_, all := give(t, db, Public)
+		var got []string
+		for _, text := range []string{"first private", "second private", "private topic", "was open", "open topic"} {
+			if strings.Contains(all, text) {
+				got = append(got, text)
+			}
+		}
+		if strings.Join(got, ",") != want {
+			t.Errorf("%s: %q are in it, not %q", policy, got, want)
+		}
+	}
+	if _, all := give(t, db, Full); !strings.Contains(all, "first private") {
+		t.Error("the full export doesn't have all versions")
+	}
+}

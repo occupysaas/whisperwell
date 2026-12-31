@@ -234,6 +234,9 @@ func (i *Import) savePeople(ctx context.Context, tx pgx.Tx, password string) err
 		for name := range in.Values {
 			edited = append(edited, name)
 		}
+		if in.Language != nil {
+			edited = append(edited, "default_language")
+		}
 		slices.Sort(edited)
 		hash := ""
 		if id == i.owner.id {
