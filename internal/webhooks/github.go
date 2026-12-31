@@ -158,7 +158,10 @@ func eventName(kind string, p value, branches *string) (string, error) {
 		"team_add", "watch":
 		return kind, nil
 	}
-	if slices.Contains(sponsorEvents, kind) {
+	if kind == "sponsorship" && slices.Contains(sponsorEvents, action) {
+		return action, nil
+	}
+	if slices.Contains(sponsorEvents, kind) { // Zulip has the action here
 		return kind, nil
 	}
 	if slices.Contains(skippedEvents, kind) {
@@ -303,7 +306,7 @@ func (g gitHubEvent) text(event string) string {
 	case "issues":
 		a := g.about("issue", action())
 		a.kind = "issue"
-		if p.has("assignee") {
+		if p.at("assignee").some() {
 			a.changed = p.at("assignee", "login").text()
 		}
 		if a.did != "assigned" && a.did != "unassigned" {
@@ -348,9 +351,11 @@ func (g gitHubEvent) text(event string) string {
 	case "push_commits":
 		return g.push()
 	case "push_tags":
-		did, tag := "removed", quiet.Replace(strings.TrimPrefix(p.at("ref").text(), "refs/tags/"))
+		did, tag := "moved", quiet.Replace(strings.TrimPrefix(p.at("ref").text(), "refs/tags/"))
 		if p.at("created").yes() {
 			did = "pushed"
+		} else if p.at("deleted").yes() {
+			did = "removed"
 		}
 		if !endsInSign(tag) {
 			tag += "."
@@ -437,7 +442,7 @@ func (g gitHubEvent) text(event string) string {
 		return g.sender() + " has locked " + pull() + why + " and limited conversation to collaborators."
 	case "pull_request_review":
 		review := p.at("review")
-		a := g.onPull("submitted", "PR review", "for", review)
+		a := g.onPull(action(), "PR review", "for", review)
 		a.message, a.emoji = review.at("body").textOr(""), g.sign(reviewEmoji, review.at("state").text())
 		return a.String()
 	case "pull_request_review_comment":
@@ -451,7 +456,7 @@ func (g gitHubEvent) text(event string) string {
 		return a.String()
 	case "pull_request_review_requested", "pull_request_review_request_removed":
 		var reviewer string
-		if p.has("requested_reviewer") {
+		if p.at("requested_reviewer").some() {
 			reviewer = p.at("requested_reviewer").link("login", "html_url")
 		} else {
 			reviewer = p.at("requested_team").link("name", "html_url")

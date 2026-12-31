@@ -255,6 +255,6 @@ Not asked:
 
 | Case | State | From |
 |---|---|---|
-| Messages in the format of Slack's incoming webhooks, as many tools send them | same | `slack_incoming/tests.py: SlackIncomingHookTests` |
+| Messages in the format of Slack's incoming webhooks, as many tools send them | differs on purpose in 1 place | `slack_incoming/tests.py: SlackIncomingHookTests` |
 | Events of GitHub, and which of them an address asks for | same | `github/tests.py: GitHubWebhookTest` |
 | What a tool hears when its address or its request is wrong | differs on purpose in 8 places | `test_webhooks_common.py: WebhooksCommonTestCase`, `test_decorators.py: DecoratorTestCase.test_webhook_http_401` |

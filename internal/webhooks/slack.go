@@ -32,6 +32,9 @@ func slack(p value) (topic, text string, err error) {
 		}
 	}
 	if attachments := p.at("attachments"); attachments.some() {
+		if len(parts) == 0 {
+			parts = append(parts, p.at("text").textOr("")) // attachments only add to it
+		}
 		for _, one := range attachments.list() {
 			parts = append(parts, slackAttachment(one))
 		}
@@ -97,7 +100,7 @@ func slackBlock(b value) string {
 				for i := 0; i < len(fields); i += 2 {
 					cells := []string{"", ""}
 					for j := range min(2, len(fields)-i) {
-						cells[j] = strings.NewReplacer("\n", " ", "|", " ").Replace(fields[i+j].at("text").text())
+						cells[j] = strings.NewReplacer("\n", " ", "|", " ").Replace(slackLinks(fields[i+j].at("text").text()))
 					}
 					table += "| " + cells[0] + " | " + cells[1] + " |\n"
 				}

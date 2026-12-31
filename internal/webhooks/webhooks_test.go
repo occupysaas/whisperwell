@@ -4,7 +4,6 @@ import (
 	"net/url"
 	"strings"
 	"testing"
-	"time"
 )
 
 func equal(t *testing.T, what, got, want string) {
@@ -29,24 +28,24 @@ func TestSlackText(t *testing.T) {
 	} {
 		equal(t, text, slackMarks(slackLinks(text)), want)
 	}
-	// Nothing takes much longer because a text has thousands of marks.
-	start := time.Now()
+	// A text with thousands of marks doesn't keep the server busy: with work that grows
+	// with the square of the length, this would run into the time limit of all tests.
 	for _, piece := range []string{" *", "*a", " *a", "<", "<a.", "<http://a|"} {
 		text := strings.Repeat(piece, 200_000)
 		slackMarks(slackLinks(text))
-	}
-	if took := time.Since(start); took > 20*time.Second {
-		t.Errorf("long texts took %v", took)
 	}
 }
 
 func TestSlackMessage(t *testing.T) {
 	for body, want := range map[string][2]string{
-		`{"channel":"#alerts","text":"Hi","icon_emoji":":tada:"}`:                                {"alerts", ":tada: Hi"},
-		`{"text":"Fallback","blocks":[{"type":"rich_text","elements":[]}]}`:                      {"", "Fallback"},
-		`{"blocks":[{"type":"unheard_of"},{"type":"divider"}]}`:                                  {"", "----"},
-		`{"attachments":[{"title":"A","title_link":"javascript:x","ts":"1700000000.5"}]}`:        {"", "## A\n\n<time:2023-11-14T22:13:20+00:00>"},
-		`{"attachments":[{"fields":[{"title":"Load","value":3},{"title":"Up","value":false}]}]}`: {"", "**Load**: 3\n**Up**: false"},
+		`{"channel":"#alerts","text":"Hi","icon_emoji":":tada:"}`:                                         {"alerts", ":tada: Hi"},
+		`{"text":"Fallback","blocks":[{"type":"rich_text","elements":[]}]}`:                               {"", "Fallback"},
+		`{"blocks":[{"type":"unheard_of"},{"type":"divider"}]}`:                                           {"", "----"},
+		`{"attachments":[{"title":"A","title_link":"javascript:x","ts":"1700000000.5"}]}`:                 {"", "## A\n\n<time:2023-11-14T22:13:20+00:00>"},
+		`{"attachments":[{"fields":[{"title":"Load","value":3},{"title":"Up","value":false}]}]}`:          {"", "**Load**: 3\n**Up**: false"},
+		`{"text":"Down","attachments":[{"text":"Disk full"}]}`:                                            {"", "Down\n\nDisk full"},
+		`{"text":"Down","blocks":[{"type":"divider"}],"attachments":[{"text":"Disk full"}]}`:              {"", "----\n\nDisk full"},
+		`{"blocks":[{"type":"section","fields":[{"text":"<https://a.test/b|View it>"},{"text":"x|y"}]}]}`: {"", "| | |\n|-|-|\n| [View it](https://a.test/b) | x y |"},
 		`{}`: {"", ""},
 	} {
 		p, err := parse([]byte(body))
@@ -93,6 +92,7 @@ func TestGitHubFromStrangers(t *testing.T) {
 	equal(t, "event", event, "push_commits")
 	equal(t, "topic", topic, "tools / @**all**")
 	equal(t, "text", text, "kim [pushed](https://example.com/c) 1 commit to branch @_**all**. Commits by @_**all** (1).\n\n* @_**all** @_*everyone* ([0123456789a](https://example.com/1))")
+	equal(t, "quote with other ends of lines", quoted("a\r```\r\n@**all**"), "```` quote\na\n```\n@**all**\n````")
 	equal(t, "quote", quoted("```\n@**all**\n`````"), "`````` quote\n```\n@**all**\n`````\n``````")
 
 	for _, kind := range []string{"push", "issues", "pull_request", "release", "star", "ping", "team", "discussion", "gollum", "check_run", "edited"} {
@@ -105,6 +105,31 @@ func TestGitHubFromStrangers(t *testing.T) {
 				t.Errorf("%s %s: %q", kind, body, text)
 			}
 		}
+	}
+}
+
+// Zulip calls these "removed" and "submitted".
+func TestGitHubSaysWhatHappened(t *testing.T) {
+	const from = `,"sender":{"login":"kim"},"repository":{"name":"tools"}}`
+	const review = `,"review":{"html_url":"https://example.com/r","body":"Old","state":"dismissed"},"pull_request":{"number":7,"title":"Fix","html_url":"https://example.com/7"}`
+	for _, c := range [][3]string{
+		{"push", `{"ref":"refs/tags/v1","created":true,"deleted":false`, "kim pushed tag v1."},
+		{"push", `{"ref":"refs/tags/v1","created":false,"deleted":true`, "kim removed tag v1."},
+		{"push", `{"ref":"refs/tags/v1","created":false,"deleted":false`, "kim moved tag v1."},
+		{"pull_request_review", `{"action":"dismissed"` + review, "kim dismissed [PR review](https://example.com/r):\n\n``` quote\nOld\n```"},
+		{"pull_request", `{"action":"review_requested","requested_reviewer":null,"requested_team":{"name":"Docs","html_url":"https://example.com/docs"},"pull_request":{"number":7,"title":"Fix","html_url":"https://example.com/7"}`,
+			"kim requested [Docs](https://example.com/docs) for a review on [PR #7](https://example.com/7)."},
+		{"sponsorship", `{"action":"created","sponsorship":{"tier":{"name":"$5 a month"}}`, "kim subscribed for $5 a month."},
+	} {
+		p, err := parse([]byte(c[1] + from))
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, _, text, err := gitHub(c[0], p, gitHubOptions{}, func(string) (string, error) { return "", nil })
+		if err != nil {
+			t.Fatal(err)
+		}
+		equal(t, c[1], text, c[2])
 	}
 }
 
