@@ -10,15 +10,14 @@ CREATE TABLE alert_words (
     word    text NOT NULL CHECK (length(word) BETWEEN 1 AND 100),
     lowered text NOT NULL GENERATED ALWAYS AS (lower(word)) STORED,
     -- The first letters in it that belong together. A text with the word has them between
-    -- other characters, so an index finds the few words to look for. Empty for languages
-    -- without spaces, and for words without letters.
-    token   text GENERATED ALWAYS AS (CASE WHEN word ~ '^[\u0e00-\u0e7f\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]|[\u0e00-\u0e7f\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]$' THEN NULL ELSE substring(lower(word) FROM '\w+') END) STORED,
+    -- other characters, so an index finds the few words to look for. In languages without
+    -- spaces, and in words without letters, it's the first two characters.
+    token   text NOT NULL GENERATED ALWAYS AS (CASE WHEN word ~ '^[\u0e00-\u0e7f\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]|[\u0e00-\u0e7f\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]$' THEN left(lower(word), 2) ELSE coalesce(substring(lower(word) FROM '\w+'), left(lower(word), 2)) END) STORED,
     added   bigint GENERATED ALWAYS AS IDENTITY,
     PRIMARY KEY (user_id, lowered)
 );
 CREATE INDEX alert_words_lowered ON alert_words (lowered);
 CREATE INDEX alert_words_token ON alert_words (token);
-CREATE INDEX alert_words_joined ON alert_words (user_id) WHERE token IS NULL;
 
 -- NOT VALID, because the longer list allows whatever the shorter one did.
 ALTER TABLE message_flags DROP CONSTRAINT message_flags_flags_check,
@@ -36,14 +35,15 @@ $$;
 -- Marks a message for those who get it and wait for a word in it.
 CREATE FUNCTION mark_alerts(mid bigint) RETURNS void LANGUAGE sql SET jit = off AS $$
     WITH m AS MATERIALIZED (SELECT *, lower(content) AS lowered_content FROM messages WHERE message_id = mid),
-    tokens AS MATERIALIZED (SELECT DISTINCT token FROM m, regexp_split_to_table(m.lowered_content, '\W+') AS token WHERE length(token) BETWEEN 1 AND 100),
-    -- Without a token, only the words of those who get the message are looked at.
-    people AS MATERIALIZED (SELECT s.user_id FROM subscriptions s JOIN m USING (channel_id) WHERE s.active
-        UNION SELECT p.user_id FROM conversation_people p JOIN m USING (conversation_id)),
-    near AS MATERIALIZED (SELECT DISTINCT w.lowered FROM m, (SELECT lowered FROM alert_words WHERE token IN (SELECT token FROM tokens)
-            UNION ALL SELECT w.lowered FROM people JOIN alert_words w USING (user_id) WHERE w.token IS NULL) w
-        WHERE strpos(m.lowered_content, w.lowered) > 0),
+    letters AS (SELECT letter, lead(letter) OVER (ORDER BY place) AS following FROM m, string_to_table(m.lowered_content, NULL) WITH ORDINALITY AS l(letter, place)),
+    tokens AS MATERIALIZED (SELECT token FROM m, regexp_split_to_table(m.lowered_content, '\W+') AS token WHERE length(token) BETWEEN 1 AND 100
+        UNION SELECT letter FROM letters UNION SELECT letter || following FROM letters WHERE following IS NOT NULL),
+    -- In a step of its own, or the message is searched for every word that there is.
+    maybe AS MATERIALIZED (SELECT DISTINCT w.lowered FROM tokens JOIN alert_words w USING (token)),
+    near AS MATERIALIZED (SELECT maybe.lowered FROM maybe, m WHERE strpos(m.lowered_content, maybe.lowered) > 0),
     found AS MATERIALIZED (SELECT near.lowered FROM near, m WHERE m.lowered_content ~ alert_pattern(near.lowered)),
+    people AS (SELECT s.user_id FROM subscriptions s JOIN m USING (channel_id) WHERE s.active
+        UNION SELECT p.user_id FROM conversation_people p JOIN m USING (conversation_id)),
     waiting AS (SELECT DISTINCT w.user_id FROM found JOIN alert_words w USING (lowered) JOIN users u USING (user_id) WHERE u.active)
     INSERT INTO message_flags AS f (user_id, message_id, flags)
         SELECT w.user_id, mid, '{has_alert_word}' FROM waiting w JOIN people USING (user_id)
