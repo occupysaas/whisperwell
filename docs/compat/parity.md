@@ -220,6 +220,13 @@ Not asked:
 | Settings, defaults, and changes for another person | differs on purpose in 2 places | `test_settings.py: ChangeSettingsTest`, `test_realm.py: RealmAPITest` |
 | Only the person muting hears about it | same | `test_muted_users.py: MutedUsersTests` |
 
+## People
+
+| Case | State | From |
+|---|---|---|
+| Saying what one is doing, for oneself and as an administrator, and who hears it | same | `test_user_status.py: UserStatusTest` |
+| Choosing and removing a picture of oneself, and who hears it | same | `test_upload.py: AvatarTest` |
+
 ## Topics
 
 | Case | State | From |

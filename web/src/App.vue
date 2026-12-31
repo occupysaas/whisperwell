@@ -30,6 +30,7 @@ const AdminDialog = defineAsyncComponent(() => import('./admin/AdminDialog.vue')
 const NewMessageDialog = defineAsyncComponent(() => import('./writing/NewMessageDialog.vue'))
 const PictureDialog = defineAsyncComponent(() => import('./messages/PictureDialog.vue'))
 const ShortcutsDialog = defineAsyncComponent(() => import('./app/ShortcutsDialog.vue'))
+const StatusDialog = defineAsyncComponent(() => import('./account/StatusDialog.vue'))
 const SwitchDialog = defineAsyncComponent(() => import('./navigation/SwitchDialog.vue'))
 
 const { t } = useI18n()
@@ -106,13 +107,16 @@ watch(() => session.status, (status) => {
 
 const accountOptions = computed(() => [
   { value: 'account', label: t('account.title') },
+  { value: 'status', label: t('status.set') },
   { value: 'keys', label: t('keys.title') },
   ...(session.administrator ? [{ value: 'administration', label: t('admin.title') }] : []),
   { value: 'signOut', label: t('account.signOut') },
 ])
 const signOutFailed = ref(false)
+const saying = ref(false)
 async function useAccount(choice: string) {
   signOutFailed.value = false
+  if (choice === 'status') return void (saying.value = true)
   if (choice === 'keys') return void (helping.value = true)
   if (choice !== 'signOut') return router.push('/' + choice)
   const { done, url } = await session.signOut()
@@ -192,6 +196,7 @@ router.afterEach(async (to, from, failure) => {
     <template v-if="signedIn">
       <SwitchDialog v-model:open="switching" />
       <ShortcutsDialog v-model:open="helping" />
+      <StatusDialog v-model:open="saying" />
       <PictureDialog v-if="pictured" />
       <NewMessageDialog v-model:open="writingNew" />
       <AccountDialog v-if="route.meta.dialog === 'account'" @close="closeDialog" />

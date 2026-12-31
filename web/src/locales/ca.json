@@ -580,5 +580,12 @@
   "search.more": "Mostra’n més",
   "search.none": "No s’ha trobat cap missatge",
   "search.refused": "Aquesta cerca no ha funcionat",
-  "search.refusedText": "Proveu amb menys paraules o amb unes altres."
+  "search.refusedText": "Proveu amb menys paraules o amb unes altres.",
+  "status.choose": "Tria un emoji",
+  "status.clear": "Esborra l’estat",
+  "status.hint": "Els altres el veuen al costat del vostre nom fins que el canvieu.",
+  "status.noEmoji": "Sense emoji",
+  "status.of": "Estat: {text}",
+  "status.set": "Defineix un estat",
+  "status.text": "Què feu?"
 }

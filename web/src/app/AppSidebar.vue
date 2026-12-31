@@ -10,6 +10,7 @@ import { useNames } from '../navigation/names'
 import { shownTopics } from '../navigation/topics'
 import UnreadCount from '../navigation/UnreadCount.vue'
 import { useSessionStore } from '../stores/session'
+import PersonStatus from '../people/PersonStatus.vue'
 import AppButton from '../ui/AppButton.vue'
 
 const emit = defineEmits<{ switch: []; write: [] }>()
@@ -59,7 +60,7 @@ const look = (open: boolean) => [entry, open ? 'border-selected-rule bg-selected
     <h2 class="mt-4 px-4 text-sm text-muted">{{ t('nav.direct') }}</h2>
     <ul class="py-1">
       <li v-for="c in shownDirect" :key="c.key">
-        <RouterLink :to="address(c.view)" :aria-current="here(c.view) ? 'page' : undefined" :class="look(here(c.view))"><bdi class="min-w-0 wrap-anywhere">{{ c.view.kind === 'direct' ? peopleName(c.view.people) : '' }}</bdi><UnreadCount :count="unreadAt(c.view)" /></RouterLink>
+        <RouterLink :to="address(c.view)" :aria-current="here(c.view) ? 'page' : undefined" :class="look(here(c.view))"><bdi class="min-w-0 wrap-anywhere">{{ c.view.kind === 'direct' ? peopleName(c.view.people) : '' }}</bdi><PersonStatus v-if="c.view.kind === 'direct' && c.view.people.length === 1" :id="c.view.people[0]!" class="shrink-0" /><UnreadCount :count="unreadAt(c.view)" /></RouterLink>
       </li>
     </ul>
     <AppButton v-if="allDirect || shownDirect.length < conversations.length" variant="tab" class="w-full text-sm" @click="allDirect = !allDirect">{{ allDirect ? t('nav.fewer') : t('nav.all') }}</AppButton>

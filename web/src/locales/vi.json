@@ -580,5 +580,12 @@
   "search.more": "Hiện thêm",
   "search.none": "Không tìm thấy tin nhắn nào",
   "search.refused": "Tìm kiếm không thành công",
-  "search.refusedText": "Hãy thử ít từ hơn hoặc dùng từ khác."
+  "search.refusedText": "Hãy thử ít từ hơn hoặc dùng từ khác.",
+  "status.choose": "Chọn biểu tượng cảm xúc",
+  "status.clear": "Xóa trạng thái",
+  "status.hint": "Người khác thấy trạng thái này bên cạnh tên bạn cho đến khi bạn thay đổi.",
+  "status.noEmoji": "Không có biểu tượng cảm xúc",
+  "status.of": "Trạng thái: {text}",
+  "status.set": "Đặt trạng thái",
+  "status.text": "Bạn đang làm gì?"
 }

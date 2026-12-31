@@ -580,5 +580,12 @@
   "search.more": "Εμφάνιση περισσότερων",
   "search.none": "Δεν βρέθηκαν μηνύματα",
   "search.refused": "Η αναζήτηση απέτυχε",
-  "search.refusedText": "Δοκιμάστε με λιγότερες ή άλλες λέξεις."
+  "search.refusedText": "Δοκιμάστε με λιγότερες ή άλλες λέξεις.",
+  "status.choose": "Επιλογή emoji",
+  "status.clear": "Εκκαθάριση κατάστασης",
+  "status.hint": "Οι άλλοι τη βλέπουν δίπλα στο όνομά σας μέχρι να την αλλάξετε.",
+  "status.noEmoji": "Χωρίς emoji",
+  "status.of": "Κατάσταση: {text}",
+  "status.set": "Ορισμός κατάστασης",
+  "status.text": "Τι κάνετε;"
 }

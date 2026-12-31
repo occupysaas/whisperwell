@@ -580,5 +580,12 @@
   "search.more": "Továbbiak megjelenítése",
   "search.none": "Nem található üzenet",
   "search.refused": "A keresés nem sikerült",
-  "search.refusedText": "Próbálkozzon kevesebb vagy más szavakkal."
+  "search.refusedText": "Próbálkozzon kevesebb vagy más szavakkal.",
+  "status.choose": "Emoji kiválasztása",
+  "status.clear": "Állapot törlése",
+  "status.hint": "Mások a neve mellett látják, amíg meg nem változtatja.",
+  "status.noEmoji": "Emoji nélkül",
+  "status.of": "Állapot: {text}",
+  "status.set": "Állapot megadása",
+  "status.text": "Mit csinál?"
 }

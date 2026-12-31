@@ -39,7 +39,7 @@ export function useEmoji() {
 }
 
 /** What a reaction looks like, also with one that is turned off by now. */
-export function shown(r: Reaction, own: Record<string, { source_url: string }>): { character?: string; picture?: string } {
+export function shown(r: Omit<Reaction, 'user_id'>, own: Record<string, { source_url: string }>): { character?: string; picture?: string } {
   if (r.reaction_type === 'unicode_emoji') return { character: emojiAt(r.emoji_code) }
   return r.reaction_type === 'realm_emoji' && own[r.emoji_code] ? { picture: own[r.emoji_code]!.source_url } : {}
 }

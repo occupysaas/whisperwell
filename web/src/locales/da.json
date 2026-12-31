@@ -580,5 +580,12 @@
   "search.more": "Vis flere",
   "search.none": "Ingen beskeder fundet",
   "search.refused": "Søgningen mislykkedes",
-  "search.refusedText": "Prøv med færre eller andre ord."
+  "search.refusedText": "Prøv med færre eller andre ord.",
+  "status.choose": "Vælg en emoji",
+  "status.clear": "Ryd status",
+  "status.hint": "Andre ser den ved siden af dit navn, indtil du ændrer den.",
+  "status.noEmoji": "Uden emoji",
+  "status.of": "Status: {text}",
+  "status.set": "Angiv en status",
+  "status.text": "Hvad laver du?"
 }

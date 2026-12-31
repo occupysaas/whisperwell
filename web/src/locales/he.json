@@ -580,5 +580,12 @@
   "search.more": "הצגת עוד",
   "search.none": "לא נמצאו הודעות",
   "search.refused": "החיפוש לא הצליח",
-  "search.refusedText": "נסו פחות מילים או מילים אחרות."
+  "search.refusedText": "נסו פחות מילים או מילים אחרות.",
+  "status.choose": "בחירת אמוג׳י",
+  "status.clear": "ניקוי הסטטוס",
+  "status.hint": "אחרים רואים אותו ליד השם שלכם עד שתשנו אותו.",
+  "status.noEmoji": "בלי אמוג׳י",
+  "status.of": "סטטוס: {text}",
+  "status.set": "הגדרת סטטוס",
+  "status.text": "מה אתם עושים?"
 }

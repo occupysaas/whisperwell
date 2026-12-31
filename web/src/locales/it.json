@@ -580,5 +580,12 @@
   "search.more": "Mostra altro",
   "search.none": "Nessun messaggio trovato",
   "search.refused": "Questa ricerca non è riuscita",
-  "search.refusedText": "Provare con meno parole o con altre parole."
+  "search.refusedText": "Provare con meno parole o con altre parole.",
+  "status.choose": "Scegli un’emoji",
+  "status.clear": "Cancella lo stato",
+  "status.hint": "Gli altri lo vedono accanto al suo nome finché non lo cambia.",
+  "status.noEmoji": "Senza emoji",
+  "status.of": "Stato: {text}",
+  "status.set": "Imposta uno stato",
+  "status.text": "Cosa sta facendo?"
 }

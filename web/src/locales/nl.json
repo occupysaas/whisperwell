@@ -580,5 +580,12 @@
   "search.more": "Meer tonen",
   "search.none": "Geen berichten gevonden",
   "search.refused": "Deze zoekopdracht is mislukt",
-  "search.refusedText": "Probeer het met minder of andere woorden."
+  "search.refusedText": "Probeer het met minder of andere woorden.",
+  "status.choose": "Emoji kiezen",
+  "status.clear": "Status wissen",
+  "status.hint": "Anderen zien deze naast uw naam totdat u deze wijzigt.",
+  "status.noEmoji": "Zonder emoji",
+  "status.of": "Status: {text}",
+  "status.set": "Status instellen",
+  "status.text": "Wat bent u aan het doen?"
 }

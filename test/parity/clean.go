@@ -370,7 +370,7 @@ func (c cleaner) value(at string, value any) (any, error) {
 					return nil, err
 				}
 				name = address.(string)
-			} else if at == "presences" || at == "events[].presences" || at == "subscribed" || at == "already_subscribed" {
+			} else if at == "presences" || at == "user_status" || at == "events[].presences" || at == "subscribed" || at == "already_subscribed" {
 				// The keys are people.
 				who, ok := c.names.byID["person "+name]
 				if !ok {

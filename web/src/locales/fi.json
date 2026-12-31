@@ -580,5 +580,12 @@
   "search.more": "Näytä lisää",
   "search.none": "Viestejä ei löytynyt",
   "search.refused": "Haku ei onnistunut",
-  "search.refusedText": "Kokeile pienempää määrää sanoja tai muita sanoja."
+  "search.refusedText": "Kokeile pienempää määrää sanoja tai muita sanoja.",
+  "status.choose": "Valitse emoji",
+  "status.clear": "Tyhjennä tila",
+  "status.hint": "Muut näkevät sen nimesi vieressä, kunnes muutat sitä.",
+  "status.noEmoji": "Ilman emojia",
+  "status.of": "Tila: {text}",
+  "status.set": "Aseta tila",
+  "status.text": "Mitä teet?"
 }

@@ -17,6 +17,7 @@ import (
 	"image/png"
 	"io"
 	"net/http"
+	"slices"
 	"strconv"
 	"time"
 
@@ -31,7 +32,10 @@ const PersonMiB = 5
 
 const personSize, personMedium = 100, 500
 
-var errPicture = &zulipapi.Error{Code: "BAD_IMAGE", Message: "Invalid image format"}
+var (
+	errPicture = &zulipapi.Error{Code: "BAD_IMAGE", Message: "Could not decode image; did you upload an image file?"}
+	errFormat  = &zulipapi.Error{Code: "BAD_IMAGE", Message: "Invalid image format"}
+)
 
 // personPicture makes the two sizes, from the middle of a picture.
 func personPicture(ctx context.Context, data []byte) (small, medium []byte, err error) {
@@ -68,7 +72,9 @@ func (s *Service) uploadPicture(c *zulipapi.Call) (any, error) {
 	}
 	defer s.choosing.Delete(c.User.ID)
 	var data []byte
-	err := c.ReadFile(func(_, _ string, body io.Reader) error {
+	var kind string
+	err := c.ReadFile(func(_, declared string, body io.Reader) error {
+		kind = declared
 		var err error
 		if data, err = io.ReadAll(io.LimitReader(body, PersonMiB<<20+1)); err != nil {
 			return errPicture
@@ -83,6 +89,9 @@ func (s *Service) uploadPicture(c *zulipapi.Call) (any, error) {
 	}
 	if err != nil {
 		return nil, err
+	}
+	if !slices.Contains(images, kind) {
+		return nil, errFormat
 	}
 	small, medium, err := personPicture(ctx, data)
 	if err != nil {

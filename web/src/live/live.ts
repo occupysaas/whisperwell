@@ -4,6 +4,7 @@ import { computed, onScopeDispose, ref, shallowRef, triggerRef, watch } from 'vu
 import { zulip, ZulipError } from '../api/zulip'
 import { narrowOf, others, viewOf, type View } from '../messages/addresses'
 import { isRead, type Message } from '../messages/message'
+import { statusAfter, type RawStatus, type Status } from './statuses'
 import { loadGroups, type Group, type Value } from '../people/groups'
 import { useSessionStore } from '../stores/session'
 import { reportPresence } from './presence'
@@ -42,6 +43,7 @@ interface State {
   realm_user_groups: Group[]
   user_settings: Record<string, unknown>
   alert_words: string[]
+  user_status: Record<string, RawStatus>
   max_message_id: number
   max_message_length: number
   max_file_upload_size_mib: number
@@ -59,7 +61,7 @@ export interface Listener {
 /** The messages that an event says are gone. */
 export const deletedIn = (event: LiveEvent) => (event.message_ids as number[] | undefined) ?? [event.message_id as number]
 
-const kinds = ['realm', 'realm_user_groups', 'user_group', 'message', 'update_message_flags', 'subscription', 'stream', 'realm_user', 'user_topic', 'recent_private_conversations', 'user_settings', 'reaction', 'submessage', 'realm_emoji', 'update_message', 'delete_message', 'default_streams', 'alert_words']
+const kinds = ['realm', 'realm_user_groups', 'user_group', 'message', 'update_message_flags', 'subscription', 'stream', 'realm_user', 'user_topic', 'recent_private_conversations', 'user_settings', 'reaction', 'submessage', 'realm_emoji', 'update_message', 'delete_message', 'default_streams', 'alert_words', 'user_status']
 
 /** What the server says as it happens, for the whole app. */
 export const useLiveStore = defineStore('live', () => {
@@ -69,6 +71,13 @@ export const useLiveStore = defineStore('live', () => {
   const connected = ref(true)
   const channels = ref(new Map<number, Channel>())
   const people = ref(new Map<number, string>())
+  /** What people say that they are doing. */
+  const statuses = ref(new Map<number, Status>())
+  function changeStatus(person: number, change: RawStatus) {
+    const now = statusAfter(statuses.value.get(person), change)
+    if (now) statuses.value.set(person, now)
+    else statuses.value.delete(person)
+  }
   /** Addresses of the pictures that people chose. */
   const pictures = ref(new Map<number, string>())
   function setPicture(person: number, address?: string | null) {
@@ -136,6 +145,8 @@ export const useLiveStore = defineStore('live', () => {
     groups.value = state.realm_user_groups ?? []
     ownEmoji.value = state.realm_emoji ?? {}
     alertWords.value = state.alert_words ?? []
+    statuses.value = new Map()
+    for (const [id, status] of Object.entries(state.user_status ?? {})) changeStatus(Number(id), status)
     settings.value = state.user_settings ?? {}
     own.start(settings.value)
     shared.start(realm.value)
@@ -303,6 +314,7 @@ export const useLiveStore = defineStore('live', () => {
   function apply(event: LiveEvent) {
     const kind = `${event.type} ${event.op}`
     if (kind === 'realm update_dict') for (const [name, value] of Object.entries(event.data as object)) shared.heard(name, value)
+    if (event.type === 'user_status') changeStatus(event.user_id as number, event as RawStatus)
     if (event.type === 'alert_words') alertWords.value = event.alert_words as string[]
     if (kind === 'realm update') shared.heard(event.property as string, event.value)
     if (kind === 'subscription add') put(event.subscriptions as RawChannel[], true)
@@ -384,6 +396,7 @@ export const useLiveStore = defineStore('live', () => {
     channels.value = new Map()
     people.value = new Map()
     pictures.value = new Map()
+    statuses.value = new Map()
     active.value = new Set()
     ownBots.value = new Set()
     groups.value = []
@@ -451,5 +464,5 @@ export const useLiveStore = defineStore('live', () => {
     onScopeDispose(() => listeners.delete(listener))
   }
 
-  return { groups, ownEmoji, alertWords, changeAlertWords, settings, saveSetting: own.save, saveRealm: shared.save, limits, sendingFrom: () => ({ queue, newest }), channelOf, deliver, role, realm, ready, connected, channels, people, pictures, active, ownBots, me, unread, unreadMissing, conversations, topics, complete, policyOf, setPolicy, isMuted, loadTopics, listen }
+  return { groups, ownEmoji, alertWords, changeAlertWords, settings, saveSetting: own.save, saveRealm: shared.save, limits, sendingFrom: () => ({ queue, newest }), channelOf, deliver, role, realm, ready, connected, channels, people, pictures, statuses, active, ownBots, me, unread, unreadMissing, conversations, topics, complete, policyOf, setPolicy, isMuted, loadTopics, listen }
 })

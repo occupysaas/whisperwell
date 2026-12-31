@@ -326,5 +326,12 @@
   "preferences.onlineOff": "Stands below preferences.online when it can’t be changed.",
   "preferences.receipts": "Checkbox.",
   "preferences.title": "Name of a tab with someone’s own settings.",
-  "search.more": "Button below the messages that a search found: show older ones too."
+  "search.more": "Button below the messages that a search found: show older ones too.",
+  "status.choose": "A button that opens the list of emoji, for the status.",
+  "status.clear": "A button that removes the text and the emoji of one’s status at once.",
+  "status.hint": "Below that field. “It” is the status.",
+  "status.noEmoji": "A button that takes the emoji out of the status. The text stays.",
+  "status.of": "Read out by screen readers beside a name. {text} is what the person wrote.",
+  "status.set": "In the menu of the account, and the title of its dialog. A status says what someone is doing, such as “at lunch”.",
+  "status.text": "The label of a text field: what one is doing at the moment."
 }

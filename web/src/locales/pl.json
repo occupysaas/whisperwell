@@ -580,5 +580,12 @@
   "search.more": "Pokaż więcej",
   "search.none": "Nie znaleziono wiadomości",
   "search.refused": "Wyszukiwanie nie powiodło się",
-  "search.refusedText": "Spróbuj użyć mniejszej liczby słów lub innych słów."
+  "search.refusedText": "Spróbuj użyć mniejszej liczby słów lub innych słów.",
+  "status.choose": "Wybierz emoji",
+  "status.clear": "Wyczyść status",
+  "status.hint": "Inni widzą go obok Twojej nazwy, dopóki go nie zmienisz.",
+  "status.noEmoji": "Bez emoji",
+  "status.of": "Status: {text}",
+  "status.set": "Ustaw status",
+  "status.text": "Co robisz?"
 }

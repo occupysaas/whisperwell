@@ -89,6 +89,7 @@ func TestPicturesOfPeople(t *testing.T) {
 		"You must upload exactly one avatar.":                     {{name: "a.png", body: b.Bytes()}, {name: "b.png", body: b.Bytes()}},
 		"Invalid image format":                                    {{name: "a.svg", kind: "image/svg+xml", body: []byte("<svg xmlns='http://www.w3.org/2000/svg'/>")}},
 		"Uploaded file is larger than the allowed limit of 5 MiB": {{name: "a.png", body: make([]byte, 5<<20+1)}},
+		"Could not decode image; did you upload an image file?":   {{name: "a.png", kind: "image/png", body: b.Bytes()[:99]}},
 	} {
 		equal(t, want, put(400, parts...).at("msg"), want)
 	}

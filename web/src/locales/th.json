@@ -580,5 +580,12 @@
   "search.more": "แสดงเพิ่มเติม",
   "search.none": "ไม่พบข้อความ",
   "search.refused": "ค้นหาไม่สำเร็จ",
-  "search.refusedText": "ลองใช้คำให้น้อยลงหรือใช้คำอื่น"
+  "search.refusedText": "ลองใช้คำให้น้อยลงหรือใช้คำอื่น",
+  "status.choose": "เลือกอีโมจิ",
+  "status.clear": "ล้างสถานะ",
+  "status.hint": "คนอื่นจะเห็นสถานะนี้ข้างชื่อของคุณจนกว่าคุณจะเปลี่ยน",
+  "status.noEmoji": "ไม่ใช้อีโมจิ",
+  "status.of": "สถานะ: {text}",
+  "status.set": "ตั้งสถานะ",
+  "status.text": "คุณกำลังทำอะไรอยู่"
 }

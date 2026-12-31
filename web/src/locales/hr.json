@@ -580,5 +580,12 @@
   "search.more": "Prikaži više",
   "search.none": "Nema pronađenih poruka",
   "search.refused": "Pretraživanje nije uspjelo",
-  "search.refusedText": "Pokušajte s manje riječi ili s drugim riječima."
+  "search.refusedText": "Pokušajte s manje riječi ili s drugim riječima.",
+  "status.choose": "Odaberi emoji",
+  "status.clear": "Očisti status",
+  "status.hint": "Drugi ga vide pokraj vašeg imena dok ga ne promijenite.",
+  "status.noEmoji": "Bez emojija",
+  "status.of": "Status: {text}",
+  "status.set": "Postavi status",
+  "status.text": "Što radite?"
 }

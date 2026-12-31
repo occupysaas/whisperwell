@@ -17,7 +17,7 @@ func init() {
 	Cases = append(Cases,
 		Case{Area: "people", Name: "status", Shows: "Saying what one is doing, for oneself and as an administrator, and who hears it",
 			From:  []string{"test_user_status.py: UserStatusTest"},
-			Waits: []string{"update-status", "update-status-for-user", "get-user-status", "register-queue", "get-events"},
+			Waits: []string{"update-status", "update-status-for-user", "get-user-status", "register-queue", "get-events", "send-message"},
 			Run: func(r *Run) {
 				q := r.Queue("Ada", "user_status")
 				look := func() {
@@ -62,7 +62,7 @@ func init() {
 			}},
 		Case{Area: "people", Name: "picture", Shows: "Choosing and removing a picture of oneself, and who hears it",
 			From:  []string{"test_upload.py: AvatarTest"},
-			Waits: []string{"upload-avatar", "delete-avatar", "register-queue", "get-events"},
+			Waits: []string{"upload-avatar", "delete-avatar", "register-queue", "get-events", "send-message"},
 			Run: func(r *Run) {
 				q := r.Queue("Ada", "realm_user")
 				var b bytes.Buffer

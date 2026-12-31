@@ -580,5 +580,12 @@
   "search.more": "Zobraziť viac",
   "search.none": "Nenašli sa žiadne správy",
   "search.refused": "Toto hľadanie sa nepodarilo",
-  "search.refusedText": "Skúste menej slov alebo iné slová."
+  "search.refusedText": "Skúste menej slov alebo iné slová.",
+  "status.choose": "Vybrať emoji",
+  "status.clear": "Vymazať stav",
+  "status.hint": "Ostatní ho vidia vedľa vášho mena, kým ho nezmeníte.",
+  "status.noEmoji": "Bez emoji",
+  "status.of": "Stav: {text}",
+  "status.set": "Nastaviť stav",
+  "status.text": "Čo robíte?"
 }

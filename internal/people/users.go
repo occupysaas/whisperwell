@@ -133,6 +133,7 @@ type profile struct {
 	AvatarURL     string    `json:"avatar_url"`
 	AvatarVersion int       `json:"avatar_version"`
 	avatarMedium  string
+	avatarSource  string // U for one that they chose, and J for ours
 	// Imports aren't built yet.
 	IsImportedStub bool `json:"is_imported_stub"`
 
@@ -168,7 +169,10 @@ func profiles(ctx context.Context, db querier, reader int64, domain string, who 
 			UserID: u.ID, Email: Address(domain, u.ID, u.Email, everyone || system), FullName: u.DisplayName, Role: u.Role,
 			IsOwner: u.Role == auth.Owner, IsAdmin: u.Administrator(), IsGuest: u.Role == auth.Guest,
 			IsActive: &u.Active, SystemBot: system, IsBot: u.BotType != 0, DateJoined: u.Created.UTC().Format("2006-01-02T15:04+00:00"), Timezone: u.TimeZone,
-			AvatarURL: Picture(u.ID, picture, false), AvatarVersion: version, avatarMedium: Picture(u.ID, picture, true),
+			AvatarURL: Picture(u.ID, picture, false), AvatarVersion: version, avatarMedium: Picture(u.ID, picture, true), avatarSource: "J",
+		}
+		if picture != nil {
+			p.avatarSource = "U"
 		}
 		if u.ID == reader || visible || system {
 			p.DeliveryEmail = &u.Email
