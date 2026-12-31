@@ -99,6 +99,7 @@ func (n *narrow) searchIDs(ctx context.Context, tx pgx.Tx, args []any, bound, or
 	}
 	// In few places, first the nearest messages there. Often that is all of them, as in a
 	// topic or among starred messages.
+	var nearest []int64
 	if few {
 		plain := *n
 		plain.search = nil
@@ -118,6 +119,7 @@ func (n *narrow) searchIDs(ctx context.Context, tx pgx.Tx, args []any, bound, or
 		if err != nil || len(found) >= limit || len(ids) < someMessages {
 			return found, err
 		}
+		nearest = found
 	}
 	// By a number that isn't in an index, so that PostgreSQL doesn't start there.
 	inIndex := strings.NewReplacer("m.message_id", "x.message_id").Replace
@@ -140,6 +142,10 @@ func (n *narrow) searchIDs(ctx context.Context, tx pgx.Tx, args []any, bound, or
 	ids, err := run(tx, near, 0)
 	if err != nil || len(ids) >= limit {
 		return ids, err
+	}
+	// Both have the nearest matches without a gap, so the longer list has the other in it.
+	if len(nearest) > len(ids) {
+		ids = nearest
 	}
 	// With some found, there has to be time left to show them if this takes too long.
 	var spare time.Duration

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { call, checkPage, open, unique } from './helpers'
+import { call, checkPage, invite, open, unique } from './helpers'
 
 test('someone finds a message and goes to it', async ({ page }) => {
   const id = unique()
@@ -52,6 +52,14 @@ test('more follow, and a search says when it finds nothing or fails', async ({ p
   await page.getByRole('button', { name: 'Show more' }).click()
   await expect(found).toHaveCount(31)
   await expect(found.last().getByRole('link')).toBeFocused()
+
+  // The same search again finds what is new, and what is deleted goes.
+  const { id: newest } = await call(page.request, 'post', '/messages', { type: 'direct', to: JSON.stringify([me]), content: `${id} number 32` }) as { id: number }
+  await page.getByLabel('Words').press('Enter')
+  await expect(found.first()).toContainText('number 32')
+  await call(page.request, 'delete', `/messages/${newest}`, {})
+  await expect(found.first()).toContainText('number 31')
+  await page.getByRole('button', { name: 'Show more' }).click()
   await expect(page.getByRole('button', { name: 'Show more' })).toBeHidden()
 
   const words = page.getByLabel('Words')
@@ -66,4 +74,32 @@ test('more follow, and a search says when it finds nothing or fails', async ({ p
   await page.unroute('**/json/messages?*')
   await page.getByRole('button', { name: 'Try again' }).click()
   await expect(found).toHaveCount(30)
+})
+
+test('what someone can no longer read disappears', async ({ browser, page, baseURL }) => {
+  const id = unique()
+  await open(page, '/')
+  const mei = await invite(page.request, baseURL!, `Mei ${id}`, `mei-${id}@example.com`)
+  const { user_id } = await call(mei, 'get', '/users/me', {}) as { user_id: number }
+  const { user_id: me } = await call(page.request, 'get', '/users/me', {}) as { user_id: number }
+  const { id: channel } = await call(page.request, 'post', '/channels/create', { name: `Secret ${id}`, subscribers: JSON.stringify([me, user_id]), invite_only: 'true' }) as { id: number }
+  await call(page.request, 'post', '/messages', { type: 'channel', to: String(channel), topic: `Plans ${id}`, content: 'Nothing here' })
+  const context = await browser.newContext({ baseURL, storageState: await mei.storageState() })
+  const other = await context.newPage()
+  await open(other, `/search?q=${id}`)
+  const found = other.getByRole('main').getByRole('article')
+  await expect(found).toHaveCount(1)
+  await expect(found.getByRole('link')).toContainText(`Plans ${id}`)
+  await call(page.request, 'delete', '/users/me/subscriptions', { subscriptions: JSON.stringify([`Secret ${id}`]), principals: JSON.stringify([user_id]) })
+  // Only the notice that they were removed is left.
+  await expect(found).toContainText('removed you')
+  await expect(other.getByRole('main').getByText('Nothing here')).toHaveCount(0)
+
+  // The key works on the page itself too.
+  await other.goto('/search')
+  await other.getByRole('button', { name: 'Search' }).first().focus()
+  await other.keyboard.press('/')
+  await expect(other.getByLabel('Words')).toBeFocused()
+  await context.close()
+  await mei.dispose()
 })

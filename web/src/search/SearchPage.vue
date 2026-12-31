@@ -21,9 +21,9 @@ import SearchInput from '../ui/SearchInput.vue'
 import SelectInput from '../ui/SelectInput.vue'
 import { people } from '../ui/sources'
 import TextInput from '../ui/TextInput.vue'
-import { addressFor, filtersOf, isEmpty, queryAt, type Query } from './query'
+import { addressFor, filtersOf, isEmpty, partsOf, queryAt, type Query } from './query'
 
-type Found = Message & { match_content?: string }
+type Found = Message & { match_content?: string; match_subject?: string }
 const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
@@ -32,11 +32,15 @@ const { topicName, peopleName } = useNames()
 const { formatTime } = useDates()
 const atOnce = 30
 
-// The address holds the search. The words are apart until someone sends them.
+// The address holds the search. The words are apart until someone sends them or chooses
+// something else, so that the fields always say what was found.
 const query = computed(() => queryAt(route.query))
 const words = ref('')
-watch(() => query.value.words, (now) => (words.value = now), { immediate: true })
+watch(() => route.fullPath, () => (words.value = query.value.words), { immediate: true })
 const go = (change: Partial<Query>) => router.push(addressFor({ ...query.value, words: words.value, ...change }))
+
+/** The same search again finds what is new. */
+const submit = () => (words.value.trim() === query.value.words ? look() : go({}))
 
 const places = computed(() => [
   { value: '', label: t('search.received') },
@@ -50,41 +54,54 @@ const person = computed(() => (query.value.from ? [{ value: query.value.from, la
 const found = shallowRef<Found[]>([])
 const status = ref<'idle' | 'loading' | 'ready' | 'refused' | 'failed'>('idle')
 const oldest = ref(true)
+/** The last message that came, also if it was deleted since. */
+let last: number | undefined
+/** A deletion can arrive before an answer that still has the message. */
+const deleted = new Set<number>()
+const focusOn = async (id: string) => {
+  await nextTick()
+  document.getElementById(id)?.focus()
+}
 let latest: AbortController | undefined
 
 async function look(more = false) {
   latest?.abort()
   const mine = (latest = new AbortController())
-  if (!more) found.value = []
+  if (!more) {
+    found.value = []
+    last = undefined
+  }
   if (isEmpty(query.value)) return void (status.value = 'idle')
   status.value = 'loading'
-  const last = found.value.at(-1)?.id
   try {
     const answer = await zulip('get', '/messages', { signal: mine.signal, values: {
       narrow: filtersOf(query.value) as never, anchor: last === undefined ? 'newest' : String(last), include_anchor: last === undefined, num_before: atOnce, num_after: 0,
       client_gravatar: false, apply_markdown: true, allow_empty_topic_name: true,
     } })
     if (mine !== latest) return
-    const next = (answer.messages as unknown as Found[]).reverse()
+    const came = (answer.messages as unknown as Found[]).reverse()
+    last = came.at(-1)?.id ?? last
+    const next = came.filter((m) => !deleted.has(m.id))
     found.value = [...found.value, ...next]
     oldest.value = answer.found_oldest === true
     status.value = 'ready'
     // The button is gone or further down, so the first new message takes the focus.
-    if (more && next[0]) {
-      await nextTick()
-      document.getElementById(`found-${next[0].id}`)?.focus()
-    }
+    if (more) await focusOn(`found-${(next[0] ?? found.value.at(-1))?.id}`)
   } catch (e) {
-    if (mine === latest) status.value = e instanceof ZulipError && e.status === 400 ? 'refused' : 'failed'
+    if (mine !== latest) return
+    status.value = e instanceof ZulipError && e.status === 400 ? 'refused' : 'failed'
+    if (more) await focusOn('search-again')
   }
 }
 watch([() => JSON.stringify(query.value), () => live.ready], () => { if (live.ready) void look() }, { immediate: true })
 live.listen({
-  restarted: () => {},
+  restarted: () => void look(),
   event(e) {
+    // Perhaps they can't read some of it any more.
+    if ((e.type === 'subscription' && e.op === 'remove') || (e.type === 'stream' && e.op === 'delete')) return void look()
     if (e.type !== 'delete_message') return
-    const gone = deletedIn(e)
-    found.value = found.value.filter((m) => !gone.includes(m.id))
+    for (const id of deletedIn(e)) deleted.add(id)
+    found.value = found.value.filter((m) => !deleted.has(m.id))
   },
 })
 
@@ -104,7 +121,7 @@ const when = (m: Found) => new Date(m.timestamp * 1000).toISOString()
 <template>
   <div class="mx-auto max-w-3xl">
     <h1 tabindex="-1" class="mb-4 text-2xl">{{ t('search.title') }}</h1>
-    <form ref="form" role="search" novalidate data-writing @submit.prevent="go({})">
+    <form ref="form" role="search" novalidate data-writing @submit.prevent="submit">
       <FormRow>
         <FormField :label="t('search.words')"><TextInput v-model="words" type="search" dir="auto" /></FormField>
         <FormActions><AppButton type="submit" variant="primary">{{ t('search.title') }}</AppButton></FormActions>
@@ -120,7 +137,7 @@ const when = (m: Found) => new Date(m.timestamp * 1000).toISOString()
       <li v-for="m in found" :key="m.id" class="border-t border-hair py-3">
         <article :aria-labelledby="`found-${m.id}`">
           <RouterLink :id="`found-${m.id}`" :to="addressIn(m)" class="inline-flex min-h-6 max-w-full flex-wrap items-center gap-x-2 font-bold hover:underline">
-            <template v-if="m.stream_id !== undefined"><bdi class="wrap-anywhere">{{ live.channels.get(m.stream_id)?.name ?? m.display_recipient }}</bdi><span aria-hidden="true">›</span><bdi class="wrap-anywhere">{{ topicName(m.subject) }}</bdi></template>
+            <template v-if="m.stream_id !== undefined"><bdi class="wrap-anywhere">{{ live.channels.get(m.stream_id)?.name ?? m.display_recipient }}</bdi><span aria-hidden="true">›</span><bdi class="wrap-anywhere"><template v-if="m.subject && m.match_subject"><span v-for="(part, i) in partsOf(m.match_subject)" :key="i" :class="{ 'rounded-xs bg-selected text-selected-ink': part.hit }">{{ part.text }}</span></template><template v-else>{{ topicName(m.subject) }}</template></bdi></template>
             <bdi v-else class="wrap-anywhere">{{ peopleName((viewIn(m) as { people: number[] }).people) }}</bdi>
           </RouterLink>
           <p class="text-sm text-muted"><bdi>{{ live.people.get(m.sender_id) || m.sender_full_name }}</bdi> · <time :datetime="when(m)">{{ formatTime(when(m)) }}</time></p>
@@ -130,8 +147,8 @@ const when = (m: Found) => new Date(m.timestamp * 1000).toISOString()
     </ol>
     <LoadingSpinner v-if="status === 'loading' || !live.ready" />
     <EmptyState v-else-if="status === 'refused'" :title="t('search.refused')" :text="t('search.refusedText')" />
-    <EmptyState v-else-if="status === 'failed'" :title="t('error.title')" :text="t('error.text')"><AppButton @click="look(found.length > 0)">{{ t('error.retry') }}</AppButton></EmptyState>
-    <EmptyState v-else-if="status === 'ready' && !found.length" quiet :title="t('search.none')" />
+    <EmptyState v-else-if="status === 'failed'" :title="t('error.title')" :text="t('error.text')"><AppButton id="search-again" @click="look(last !== undefined)">{{ t('error.retry') }}</AppButton></EmptyState>
+    <EmptyState v-else-if="status === 'ready' && !found.length && oldest" quiet :title="t('search.none')" />
     <AppButton v-else-if="status === 'ready' && !oldest" class="mt-3" @click="look(true)">{{ t('search.more') }}</AppButton>
   </div>
 </template>

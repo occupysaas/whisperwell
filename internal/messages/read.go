@@ -230,6 +230,8 @@ func (n *narrow) page(ctx context.Context, tx pgx.Tx, from anchor, before, after
 	older, newer := !first && before > 0, !last && after > 0
 	var down, up []int64
 	var err error
+	var cutOlder bool
+	n.cut = false
 	if older {
 		start, limit := p.anchor-1, before
 		if !newer && with && !last {
@@ -239,6 +241,7 @@ func (n *narrow) page(ctx context.Context, tx pgx.Tx, from anchor, before, after
 			return p, err
 		}
 		slices.Reverse(down)
+		cutOlder, n.cut = n.cut, false
 	}
 	if newer {
 		start, limit := p.anchor, after+1
@@ -272,7 +275,7 @@ func (n *narrow) page(ctx context.Context, tx pgx.Tx, from anchor, before, after
 	if after > 0 {
 		more = more[:min(after, len(more))]
 	}
-	p.oldest = p.oldest || !n.cut && len(less) < before
+	p.oldest = p.oldest || !cutOlder && len(less) < before
 	p.newest = p.newest || !n.cut && len(more) < after
 	p.ids = less
 	if p.hasAnchor {

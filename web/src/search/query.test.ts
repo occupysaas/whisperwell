@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { addressFor, filtersOf, isEmpty, queryAt } from './query'
+import { addressFor, filtersOf, isEmpty, partsOf, queryAt } from './query'
 
 it('keeps a search in its address', () => {
   const query = { words: 'plan b', where: 'c12', from: '5', has: 'link' }
@@ -17,4 +17,8 @@ it('asks the server with its filters', () => {
     { operator: 'channels', operand: 'public' }, { operator: 'sender', operand: 5 }, { operator: 'has', operand: 'image' }, { operator: 'search', operand: 'plan' },
   ])
   expect(filtersOf({ words: '', where: 'c12', from: '', has: '' })).toEqual([{ operator: 'channel', operand: 12 }])
+})
+
+it('reads what is marked in a topic as text', () => {
+  expect(partsOf('A <span class="highlight">spring</span> &lt;b&gt;')).toEqual([{ text: 'A ', hit: false }, { text: 'spring', hit: true }, { text: ' <b>', hit: false }])
 })

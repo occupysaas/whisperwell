@@ -25,6 +25,10 @@ export const addressFor = ({ words, where, from, has }: Query) => ({
 /** Where alone would list everything, which isn't a search. */
 export const isEmpty = (q: Query) => !q.words && !q.from && !q.has
 
+/** The parts of a topic that the server marked. It sends text with <span class="highlight">. */
+export const partsOf = (html: string) =>
+  [...new DOMParser().parseFromString(html, 'text/html').body.childNodes].map((n) => ({ text: n.textContent ?? '', hit: n instanceof Element }))
+
 export function filtersOf({ words, where, from, has }: Query) {
   const filters: { operator: string; operand: string | number }[] = []
   if (where === 'public') filters.push({ operator: 'channels', operand: 'public' })
