@@ -413,3 +413,21 @@ func TestResolveHiddenNotice(t *testing.T) {
 	b.zulip(200, "PATCH", "/messages/"+mine, form("topic", "✔ Plan"))
 	equal(t, "notices", s.one("SELECT count(*)::text FROM messages WHERE resolution_notice"), "2")
 }
+
+// Someone who came later can't find out from their own settings that a topic had older messages.
+func TestMoveTellsNothingOfOlderMessages(t *testing.T) {
+	s, a, _, noam, noamID := newPeopleSite(t)
+	ch := s.newChannel(a, "Tea", "invite_only", "true", "history_public_to_subscribers", "false")
+	s.putIn(ch, s.ada)
+	a.say(ch, "Old", "before")
+	a.say(ch, "Older", "before too")
+	s.putIn(ch, noamID)
+	for from, to := range map[string]string{"Old": "New", "Fresh": "Older"} {
+		m := noam.say(ch, from, "mine")
+		s.exec("DELETE FROM user_topics WHERE user_id=$1::bigint", noamID)
+		s.exec("SELECT set_topic($1::bigint,$2::bigint,$3,1::smallint)", noamID, ch, from)
+		noam.zulip(200, "PATCH", "/messages/"+m, form("topic", to, "propagate_mode", "change_all"))
+		// As if all of the topic had moved to one that is new.
+		equal(t, "settings of "+from, s.one("SELECT coalesce(string_agg(topic||' '||policy, ',' ORDER BY topic),'') FROM user_topics WHERE user_id=$1::bigint", noamID), to+" 1")
+	}
+}

@@ -181,12 +181,14 @@ type found struct {
 	canAdd    bool
 	canRemove bool
 	isNew     bool
+	known     bool // whether whoever asks may know that it exists
 }
 
 // findByName returns the channels with these names, by their names in small
 // letters. Archived ones are there too, because their names are taken.
 func findByName(ctx context.Context, tx pgx.Tx, u auth.User, names []string) (map[string]*found, error) {
-	rows, err := tx.Query(ctx, `SELECT lower(n), c.channel_id, c.name, coalesce(f.can_open, false), can_add_to_channel($1, c.channel_id), can_remove_from_channel($1, c.channel_id)
+	rows, err := tx.Query(ctx, `SELECT lower(n), c.channel_id, c.name, coalesce(f.can_open, false), can_add_to_channel($1, c.channel_id), can_remove_from_channel($1, c.channel_id),
+			f.channel_id IS NOT NULL OR EXISTS (SELECT FROM subscriptions s JOIN users b USING (user_id) WHERE s.channel_id = c.channel_id AND s.active AND b.bot_owner_id = $1)
 		FROM unnest($2::text[]) AS n JOIN channels c ON lower(c.name) = lower(n) LEFT JOIN channels_for($1) f USING (channel_id)`, u.ID, names)
 	if err != nil {
 		return nil, err
@@ -194,7 +196,7 @@ func findByName(ctx context.Context, tx pgx.Tx, u auth.User, names []string) (ma
 	all := map[string]*found{}
 	var key string
 	var one found
-	_, err = pgx.ForEachRow(rows, []any{&key, &one.id, &one.name, &one.canOpen, &one.canAdd, &one.canRemove}, func() error {
+	_, err = pgx.ForEachRow(rows, []any{&key, &one.id, &one.name, &one.canOpen, &one.canAdd, &one.canRemove, &one.known}, func() error {
 		channel := one
 		all[key] = &channel
 		return nil
@@ -362,10 +364,13 @@ func (s *Service) subscribe(c *zulipapi.Call) (any, error) {
 				return err
 			}
 			one := there[small]
-			if one == nil {
+			// Someone who can't make channels hears the same about a name that they may not know.
+			if one == nil || !one.known {
 				if err := in.check(ctx, tx, u); err != nil {
 					return err
 				}
+			}
+			if one == nil {
 				description := ""
 				if in.Channels[i].Description != nil {
 					description = *in.Channels[i].Description
@@ -533,7 +538,7 @@ func (s *Service) unsubscribe(c *zulipapi.Call) (any, error) {
 				return err
 			}
 			switch one := there[small]; {
-			case one == nil:
+			case one == nil || !one.known:
 				missing = append(missing, name)
 			case !slices.Contains(channels, one):
 				channels = append(channels, one)

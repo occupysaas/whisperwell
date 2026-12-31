@@ -102,6 +102,11 @@ func (s *Service) take(w http.ResponseWriter, r *http.Request, counters []counte
 			if err != nil {
 				return err
 			}
+			if failures == 1 { // a new one, so that they don't pile up
+				if err := forgetAttempts(ctx, tx); err != nil {
+					return err
+				}
+			}
 			if failures <= c.max {
 				continue
 			}

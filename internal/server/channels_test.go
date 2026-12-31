@@ -257,6 +257,9 @@ func TestJoinAndLeave(t *testing.T) {
 	s.newChannel(ada, "Secret", "invite_only", "true", "can_remove_subscribers_group", s.systemGroup("everyone"))
 	s.putIn(s.one("SELECT channel_id::text FROM channels WHERE name = 'Secret'"), s.mei)
 	noam.zulip(400, "DELETE", mySubscriptions, form("subscriptions", quoted("Secret"), "principals", "["+s.mei+"]"))
+	for _, c := range []*client{noam, guest} {
+		equal(t, "a name to guess", c.zulip(400, "DELETE", mySubscriptions, form("subscriptions", `["secret","Nowhere"]`)).at("msg"), "Channel(s) (secret, Nowhere) do not exist")
+	}
 	r = noam.zulip(400, "POST", mySubscriptions, form("subscriptions", `[{"name":"Secret"},{"name":"New"}]`))
 	equal(t, "a private channel", r.at("msg"), "Unable to access channel (Secret).")
 	equal(t, "nothing was made", s.count("SELECT count(*) FROM channels WHERE name = 'New'"), 0)

@@ -45,6 +45,8 @@ Not released yet. What is new since the preview:
   groups, channels, permissions and settings, and that messages were deleted, without their text.
 - Guests no longer get the organization's permissions to delete any message and to move messages to
   other channels when they are in a group that has them. A channel can still give them these.
+- A [security review](docs/security/review-0.1.0.md) by AI found four problems, which are fixed. No
+  person has reviewed the code yet.
 
 ## 0.1.0-rc.1
 

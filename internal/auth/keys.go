@@ -19,6 +19,12 @@ func (s *Service) checkPassword(w http.ResponseWriter, r *http.Request, email, p
 	if err := passwordsAllowed(ctx, s.DB); err != nil {
 		return User{}, "", err
 	}
+	done, err := hashing.enter(ctx)
+	if err != nil {
+		w.Header().Set("Retry-After", "10")
+		return User{}, "", err
+	}
+	defer done()
 	attempt, err := s.try(w, r, email, false)
 	if err != nil {
 		return User{}, "", err
