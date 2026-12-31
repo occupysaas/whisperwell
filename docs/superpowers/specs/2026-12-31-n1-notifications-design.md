@@ -43,7 +43,7 @@ Zulip's rules (`message_notifications.ts`, `notification_data.py`), the same for
 
 **A channel's page**, for those in it: all messages on the screen, all messages with a sound. They show what applies now. A choice there is the channel's own from then on.
 
-**Not in this part:** a mention that is added when a message is edited. Zulip tells about it, but the event for an edit says less here. It comes with the alert words, which have to look at edits as well. Chrome on Android shows notifications only through a service worker, so there the page says that the browser can't.
+**Not in this part:** a mention that is added when a message is edited. Zulip tells about it, but the event for an edit says less here. The email part looks at edits, the browser doesn't. Chrome on Android shows notifications only through a service worker, so there the page says that the browser can't.
 
 ## Part 2: By email
 
@@ -59,6 +59,17 @@ Zulip's rules (`message_notifications.ts`, `notification_data.py`), the same for
 - Each email has a link that turns them off without signing in, which mail programs also offer as a button. Opening it only shows a page with a button, because programs that check links open them too.
 - **If the mail server fails**, it's tried again for a day. An email that may have been sent already isn't sent twice.
 - Not for bots, accounts that are off, or a server without email.
+
+## Part 4: Alert words
+
+Words that someone waits for. A message with one is told like a mention, on the screen and with a sound, but not by email, as in Zulip.
+
+**Approaches.** The browser could look for the words itself, but then other programs, searching (`is:alerted`) and messages from before wouldn't know. So the server marks messages when they are sent or edited, with the flag that Zulip has. It splits the text into words once and finds the watched ones by an index. Only those get the rule for borders. So a message costs about the same however many words people watch.
+
+- **Borders** are spaces and punctuation, as in Zulip, so a word inside a web address doesn't count. For Chinese, Japanese, Korean and Thai, which write without spaces, a word counts anywhere.
+- **At most 100 words** for each person, of 100 characters.
+- The words are highlighted in messages with the flag.
+- **A mention that an edit adds** sends an email to those who weren't mentioned before.
 
 ## Tests
 

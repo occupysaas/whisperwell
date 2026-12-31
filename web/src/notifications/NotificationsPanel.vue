@@ -9,6 +9,7 @@ import CheckBox from '../ui/CheckBox.vue'
 import FormField from '../ui/FormField.vue'
 import LoadingSpinner from '../ui/LoadingSpinner.vue'
 import SelectInput from '../ui/SelectInput.vue'
+import AlertWords from './AlertWords.vue'
 import { askPermission, permission, readPermission, ring, show } from './browser'
 import { settingNames } from './rules'
 
@@ -88,5 +89,6 @@ function test() {
       <SelectInput :model-value="String(live.settings[period])" :options="periods" @update:model-value="save(period, Number($event))" />
     </FormField>
     <p role="alert" class="font-bold text-accent">{{ failed ? t('error.save') : '' }}</p>
+    <AlertWords />
   </div>
 </template>

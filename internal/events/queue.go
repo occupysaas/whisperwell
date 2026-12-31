@@ -197,7 +197,9 @@ func (q *queue) matches(operator, operand string, m *Message) bool {
 	case "dm", "private":
 		return m.channel == nil
 	case "mentioned":
-		return len(m.mentions[q.person]) > 0
+		return slices.ContainsFunc(m.mentions[q.person], func(flag string) bool { return strings.HasSuffix(flag, "mentioned") })
+	case "alerted":
+		return slices.Contains(m.mentions[q.person], "has_alert_word")
 	case "unread":
 		return !q.hasRead(m)
 	case "resolved":
@@ -223,7 +225,7 @@ func checkNarrow(narrow [][2]string) error {
 		case "is":
 			// Zulip takes any other text and then finds nothing. For starred it
 			// always does, because no message has a star when it's sent.
-			if !slices.Contains([]string{"dm", "private", "resolved", "unread", "mentioned", "starred"}, term[1]) {
+			if !slices.Contains([]string{"dm", "private", "resolved", "unread", "mentioned", "alerted", "starred"}, term[1]) {
 				return zulipapi.Fail(fmt.Sprintf("Operand %s not supported.", term[1]))
 			}
 		default:

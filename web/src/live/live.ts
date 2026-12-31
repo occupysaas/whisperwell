@@ -41,6 +41,7 @@ interface State {
   unread_msgs: RawUnread
   realm_user_groups: Group[]
   user_settings: Record<string, unknown>
+  alert_words: string[]
   max_message_id: number
   max_message_length: number
   max_file_upload_size_mib: number
@@ -58,7 +59,7 @@ export interface Listener {
 /** The messages that an event says are gone. */
 export const deletedIn = (event: LiveEvent) => (event.message_ids as number[] | undefined) ?? [event.message_id as number]
 
-const kinds = ['realm', 'realm_user_groups', 'user_group', 'message', 'update_message_flags', 'subscription', 'stream', 'realm_user', 'user_topic', 'recent_private_conversations', 'user_settings', 'reaction', 'realm_emoji', 'update_message', 'delete_message', 'default_streams']
+const kinds = ['realm', 'realm_user_groups', 'user_group', 'message', 'update_message_flags', 'subscription', 'stream', 'realm_user', 'user_topic', 'recent_private_conversations', 'user_settings', 'reaction', 'realm_emoji', 'update_message', 'delete_message', 'default_streams', 'alert_words']
 
 /** What the server says as it happens, for the whole app. */
 export const useLiveStore = defineStore('live', () => {
@@ -91,6 +92,18 @@ export const useLiveStore = defineStore('live', () => {
   /** Changes one of the person's settings, or one of the organization's. */
   const own = useSaving((name, value) => zulip('patch', '/settings', { values: { [name]: value } as object }))
   const shared = useSaving((name, value) => zulip('patch', '/realm', { values: { [name]: value } as object }))
+  const alertWords = shallowRef<string[]>([])
+  /** Adds or removes a word to watch for. Says whether the server took it. */
+  async function changeAlertWords(way: 'post' | 'delete', word: string) {
+    try {
+      const person = me.value
+      const answer = await zulip(way, '/users/me/alert_words', { values: { alert_words: [word] } })
+      if (me.value === person) alertWords.value = answer.alert_words ?? []
+      return true
+    } catch {
+      return false
+    }
+  }
   const limits = ref({ text: 10_000, file: 0, emoji: '' })
   /** Where events come from. A message that is sent with it can be told apart. */
   let queue: string | undefined
@@ -115,6 +128,7 @@ export const useLiveStore = defineStore('live', () => {
     const sorted = (list: RawChannel[], subscribed: boolean) => list.map((c) => [c.stream_id, { ...channelOf(c), subscribed }] as const)
     groups.value = state.realm_user_groups ?? []
     ownEmoji.value = state.realm_emoji ?? {}
+    alertWords.value = state.alert_words ?? []
     settings.value = state.user_settings ?? {}
     own.start(settings.value)
     shared.start(realm.value)
@@ -275,6 +289,7 @@ export const useLiveStore = defineStore('live', () => {
   function apply(event: LiveEvent) {
     const kind = `${event.type} ${event.op}`
     if (kind === 'realm update_dict') for (const [name, value] of Object.entries(event.data as object)) shared.heard(name, value)
+    if (event.type === 'alert_words') alertWords.value = event.alert_words as string[]
     if (kind === 'realm update') shared.heard(event.property as string, event.value)
     if (kind === 'subscription add') put(event.subscriptions as RawChannel[], true)
     else if (kind === 'subscription remove') {
@@ -421,5 +436,5 @@ export const useLiveStore = defineStore('live', () => {
     onScopeDispose(() => listeners.delete(listener))
   }
 
-  return { groups, ownEmoji, settings, saveSetting: own.save, saveRealm: shared.save, limits, sendingFrom: () => ({ queue, newest }), channelOf, deliver, role, realm, ready, connected, channels, people, active, ownBots, me, unread, unreadMissing, conversations, topics, complete, policyOf, isMuted, loadTopics, listen }
+  return { groups, ownEmoji, alertWords, changeAlertWords, settings, saveSetting: own.save, saveRealm: shared.save, limits, sendingFrom: () => ({ queue, newest }), channelOf, deliver, role, realm, ready, connected, channels, people, active, ownBots, me, unread, unreadMissing, conversations, topics, complete, policyOf, isMuted, loadTopics, listen }
 })

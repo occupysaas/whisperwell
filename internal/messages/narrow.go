@@ -311,10 +311,13 @@ func (s *Service) narrow(ctx context.Context, tx pgx.Tx, c *zulipapi.Call, terms
 					n.unread = true
 					marked = true // it can be from before they came
 				}
-			case "starred", "mentioned":
+			case "starred", "mentioned", "alerted":
 				condition := "'starred' = ANY(f.flags)"
 				if t.text() == "mentioned" {
 					condition = hasMention
+				}
+				if t.text() == "alerted" {
+					condition = hasAlert
 				}
 				if !t.negated && n.flags == "" {
 					marked = true
@@ -330,8 +333,6 @@ func (s *Service) narrow(ctx context.Context, tx pgx.Tx, c *zulipapi.Call, terms
 				}
 			case "muted":
 				silent(!t.negated)
-			case "alerted":
-				messageIs("false")
 			default:
 				return nil, badNarrow("unknown 'is' operand " + t.text())
 			}

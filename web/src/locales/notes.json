@@ -1,6 +1,11 @@
 {
   "action.close": "Dismiss a dialog.",
   "admin.title": "Name of the dialog with the server’s settings.",
+  "alerts.add": "Button beside that field.",
+  "alerts.full": "Below the field, when the list is full. {most} is 100.",
+  "alerts.text": "Below that heading.",
+  "alerts.title": "Heading in the notification settings, above a list of words.",
+  "alerts.word": "Label of a text field for a new one.",
   "channels.add": "Button and heading: put people into this channel.",
   "channels.archive": "Button: close the channel. Its messages can still be read.",
   "channels.archiveWarning": "Above the buttons Cancel and Archive.",

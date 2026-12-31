@@ -67,6 +67,8 @@ func (s *Service) Messages(a *zulipapi.API) {
 
 const hasMention = "f.flags && '{mentioned,group_mentioned,stream_wildcard_mentioned,topic_wildcard_mentioned}'"
 
+const hasAlert = "'has_alert_word' = ANY(f.flags)"
+
 // Live gives live events the messages that they are about, and what a program reads
 // before them.
 func (s *Service) Live(live *events.Service) {
@@ -89,7 +91,7 @@ func (s *Service) Live(live *events.Service) {
 			all[i].MutedBy = p.mutedBy
 			byID[p.id] = all[i]
 		}
-		rows, err := tx.Query(ctx, `SELECT message_id, user_id, flags FROM message_flags f WHERE message_id = ANY($1) AND `+hasMention, ids)
+		rows, err := tx.Query(ctx, `SELECT message_id, user_id, flags FROM message_flags f WHERE message_id = ANY($1) AND (`+hasMention+` OR `+hasAlert+`)`, ids)
 		if err != nil {
 			return nil, err
 		}
@@ -97,7 +99,7 @@ func (s *Service) Live(live *events.Service) {
 		var flags []string
 		_, err = pgx.ForEachRow(rows, []any{&id, &person, &flags}, func() error {
 			var sent []string
-			for _, f := range mentionFlags {
+			for _, f := range textFlags {
 				if slices.Contains(flags, f) {
 					sent = append(sent, f)
 				}
@@ -217,10 +219,13 @@ func (m *message) save(ctx context.Context, tx pgx.Tx) error {
 	if err == nil {
 		err = store.IndexMessage(ctx, tx, m.id, m.topic, m.html)
 	}
-	if err != nil || len(r.People)+len(r.Groups) == 0 && !r.StreamWildcard && !r.TopicWildcard {
-		return err
+	if err == nil && (len(r.People)+len(r.Groups) > 0 || r.StreamWildcard || r.TopicWildcard) {
+		err = m.mentions(ctx, tx, r, false)
 	}
-	return m.mentions(ctx, tx, r, false)
+	if err == nil {
+		_, err = tx.Exec(ctx, "SELECT mark_alerts($1)", m.id)
+	}
+	return err
 }
 
 func (m *message) mentions(ctx context.Context, tx pgx.Tx, r markup.Result, editing bool) error {

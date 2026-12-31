@@ -46,7 +46,7 @@ const address = computed(() => addressOf(viewOf(m.value, live.me), { near: m.val
     <span v-if="row.sender" aria-hidden="true" class="row-span-2 grid size-10 place-items-center rounded bg-tag font-bold">{{ letter }}</span>
     <p :id="`sender-${m.id}`" class="col-start-2 min-w-0 font-bold wrap-anywhere" :class="{ 'sr-only': !row.sender }"><bdi>{{ name }}</bdi></p>
     <EditBox v-if="writing.edits[m.id]" :message="m" class="col-start-2" />
-    <MessageContent v-else :me="live.me" :html="m.content" class="col-start-2" />
+    <MessageContent v-else :me="live.me" :html="m.content" :words="m.flags.includes('has_alert_word') ? live.alertWords : undefined" class="col-start-2" />
     <p v-if="edited && !writing.edits[m.id]" class="col-start-2 text-sm text-muted"><time :datetime="edited" :title="formatTime(edited)">{{ t(m.last_edit_timestamp ? 'message.edited' : 'message.moved') }}</time></p>
     <ReactionList v-if="m.reactions?.length" :reactions="m.reactions" class="col-start-2 mt-2" @react="emit('react', $event)" />
     <div class="relative col-start-3 row-span-4 row-start-1 text-end">

@@ -37,6 +37,20 @@ CREATE INDEX missed_messages_due ON missed_messages (due) WHERE taken IS NULL;
 CREATE INDEX missed_messages_taken ON missed_messages (taken) WHERE taken IS NOT NULL;
 CREATE INDEX missed_messages_message ON missed_messages (message_id);
 
+-- Notes pairs of a person and a message, for an email later.
+CREATE FUNCTION note_missed_by(people bigint[], ids bigint[]) RETURNS void LANGUAGE plpgsql SET jit = off AS $$
+BEGIN
+    INSERT INTO email_people SELECT DISTINCT id, replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '')
+        FROM unnest(people) AS id ORDER BY 1 ON CONFLICT (user_id) DO NOTHING;
+    -- What comes later goes with what waits already.
+    INSERT INTO missed_messages (user_id, message_id, due)
+        SELECT f.user_id, f.message_id, coalesce((SELECT min(w.due) FROM missed_messages w WHERE w.user_id = f.user_id AND w.taken IS NULL AND w.tries = 0),
+            now() + make_interval(secs => coalesce((u.settings->>'email_notifications_batching_period_seconds')::float, 120)))
+        FROM unnest(people, ids) AS f(user_id, message_id) JOIN users u USING (user_id) ORDER BY 1, 2
+        ON CONFLICT DO NOTHING;
+END;
+$$;
+
 -- Finds who a few new messages could concern, and says how many it looked at. What is
 -- older than an hour comes from an import, or from a time without this job.
 CREATE FUNCTION note_missed(most integer) RETURNS integer LANGUAGE plpgsql SET jit = off AS $$
@@ -66,14 +80,7 @@ BEGIN
     FROM found f JOIN m USING (message_id) JOIN users u USING (user_id)
     WHERE u.active AND u.bot_type IS NULL AND u.server_bot IS NULL AND f.user_id <> m.sender_id;
 
-    INSERT INTO email_people SELECT DISTINCT id, replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '')
-        FROM unnest(people) AS id ORDER BY 1 ON CONFLICT (user_id) DO NOTHING;
-    -- What comes later goes with what waits already.
-    INSERT INTO missed_messages (user_id, message_id, due)
-        SELECT f.user_id, f.message_id, coalesce((SELECT min(w.due) FROM missed_messages w WHERE w.user_id = f.user_id AND w.taken IS NULL AND w.tries = 0),
-            now() + make_interval(secs => coalesce((u.settings->>'email_notifications_batching_period_seconds')::float, 120)))
-        FROM unnest(people, ids) AS f(user_id, message_id) JOIN users u USING (user_id) ORDER BY 1, 2
-        ON CONFLICT DO NOTHING;
+    PERFORM note_missed_by(people, ids);
     RETURN cardinality(looked);
 END;
 $$;
