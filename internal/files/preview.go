@@ -11,7 +11,9 @@ import (
 	"context"
 	"encoding/binary"
 	"errors"
+	"fmt"
 	"image"
+	"image/color"
 	"image/draw"
 	"image/jpeg"
 	"image/png"
@@ -24,7 +26,6 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/occupysaas/whisperwell/internal/markup"
 	"github.com/occupysaas/whisperwell/internal/zulipapi"
-	xdraw "golang.org/x/image/draw"
 	_ "golang.org/x/image/webp" // image.Decode reads it
 )
 
@@ -47,70 +48,131 @@ type preview struct {
 	data          []byte
 }
 
-// makePreview reads a picture. It returns nil if that isn't possible: then the file is
-// only a file. An error means that ctx ended.
-func makePreview(ctx context.Context, src io.ReadSeeker) (made *preview, err error) {
+// picture is one that was read. Turned says how its camera was held.
+type picture struct {
+	image  image.Image
+	kind   string
+	turned int
+}
+
+var errUnreadable = errors.New("the picture can't be read")
+
+// withPicture reads a picture and uses it. Only one is in memory at a time. The error is
+// errUnreadable if it isn't a picture, or too large.
+func withPicture(ctx context.Context, src io.ReadSeeker, use func(*picture) error) (err error) {
 	select {
 	case decoding <- struct{}{}:
 		defer func() { <-decoding }()
 	case <-ctx.Done():
-		return nil, ctx.Err()
+		return ctx.Err()
 	}
 	defer func() {
-		// A decoder that fails on a hostile picture must not stop the upload.
+		// A decoder that fails on a hostile picture must not end the request.
 		if recover() != nil {
-			made, err = nil, nil
+			err = errUnreadable
+		}
+		if errors.Is(err, errUnreadable) && ctx.Err() != nil {
+			err = ctx.Err()
 		}
 	}()
 	cfg, kind, err := image.DecodeConfig(src)
 	if err != nil || cfg.Width <= 0 || cfg.Height <= 0 || cfg.Width > maxPixels/cfg.Height {
-		return nil, ctx.Err()
+		return errUnreadable
 	}
-	turned := 1
+	p := &picture{kind: kind, turned: 1}
 	if kind == "jpeg" {
 		if _, err := src.Seek(0, io.SeekStart); err != nil {
-			return nil, ctx.Err()
+			return errUnreadable
 		}
-		turned = orientation(src)
+		p.turned = orientation(src)
 	}
 	if _, err := src.Seek(0, io.SeekStart); err != nil {
-		return nil, ctx.Err()
+		return errUnreadable
 	}
-	picture, _, err := image.Decode(src)
-	if err != nil {
-		return nil, ctx.Err()
+	if p.image, _, err = image.Decode(src); err != nil {
+		return errUnreadable
 	}
 	if kind == "gif" {
 		// The first frame can be smaller than the picture.
 		whole := image.NewRGBA(image.Rect(0, 0, cfg.Width, cfg.Height))
-		draw.Draw(whole, picture.Bounds(), picture, picture.Bounds().Min, draw.Src)
-		picture = whole
+		draw.Draw(whole, p.image.Bounds(), p.image, p.image.Bounds().Min, draw.Src)
+		p.image = whole
 	}
-	made = &preview{width: cfg.Width, height: cfg.Height}
-	most := image.Pt(previewWidth, previewHeight)
-	if turned >= 5 {
-		made.width, made.height = cfg.Height, cfg.Width
-		most = image.Pt(previewHeight, previewWidth)
-	}
-	small := image.NewRGBA(image.Rectangle{Max: fit(cfg.Width, cfg.Height, most)})
-	xdraw.BiLinear.Scale(small, small.Bounds(), picture, picture.Bounds(), xdraw.Src, nil)
-	small = turn(small, turned)
-	var b bytes.Buffer
-	if kind != "jpeg" {
-		if err := png.Encode(&b, small); err != nil {
-			return nil, err
+	return use(p)
+}
+
+// makePreview reads a picture. It returns nil if that isn't possible: then the file is
+// only a file. An error means that ctx ended.
+func makePreview(ctx context.Context, src io.ReadSeeker) (*preview, error) {
+	made := &preview{}
+	err := withPicture(ctx, src, func(p *picture) error {
+		size := p.image.Bounds().Size()
+		made.width, made.height = size.X, size.Y
+		most := image.Pt(previewWidth, previewHeight)
+		if p.turned >= 5 {
+			made.width, made.height = size.Y, size.X
+			most = image.Pt(previewHeight, previewWidth)
 		}
-		if b.Len() <= mostPNG || !small.Opaque() {
-			made.kind, made.data = "image/png", b.Bytes()
-			return made, nil
+		small := turn(shrink(p.image, p.image.Bounds(), fit(size.X, size.Y, most)), p.turned)
+		var b bytes.Buffer
+		if p.kind != "jpeg" {
+			if err := png.Encode(&b, small); err != nil {
+				return err
+			}
+			if b.Len() <= mostPNG || !small.Opaque() {
+				made.kind, made.data = "image/png", b.Bytes()
+				return nil
+			}
+			b.Reset()
 		}
-		b.Reset()
+		if err := jpeg.Encode(&b, small, &jpeg.Options{Quality: 85}); err != nil {
+			return err
+		}
+		made.kind, made.data = "image/jpeg", b.Bytes()
+		return nil
+	})
+	if errors.Is(err, errUnreadable) {
+		return nil, nil
 	}
-	if err := jpeg.Encode(&b, small, &jpeg.Options{Quality: 85}); err != nil {
+	if err != nil {
 		return nil, err
 	}
-	made.kind, made.data = "image/jpeg", b.Bytes()
 	return made, nil
+}
+
+// shrink makes a part of a picture smaller. Each pixel is the average of at most 8 by 8 of
+// those that it stands for. It needs no memory besides the result, whatever the proportions.
+func shrink(src image.Image, from image.Rectangle, size image.Point) *image.RGBA {
+	const most = 8
+	dst := image.NewRGBA(image.Rectangle{Max: size})
+	at, fast := src.(image.RGBA64Image)
+	if !fast {
+		at = plain{src}
+	}
+	w, h := from.Dx(), from.Dy()
+	nx, ny := min(most, (w+size.X-1)/size.X), min(most, (h+size.Y-1)/size.Y)
+	n := uint32(nx * ny)
+	for y := range size.Y {
+		for x := range size.X {
+			var r, g, b, a uint32
+			for j := range ny {
+				for i := range nx {
+					c := at.RGBA64At(from.Min.X+(x*nx+i)*w/(size.X*nx), from.Min.Y+(y*ny+j)*h/(size.Y*ny))
+					r, g, b, a = r+uint32(c.R), g+uint32(c.G), b+uint32(c.B), a+uint32(c.A)
+				}
+			}
+			dst.SetRGBA(x, y, color.RGBA{R: uint8(r / n >> 8), G: uint8(g / n >> 8), B: uint8(b / n >> 8), A: uint8(a / n >> 8)})
+		}
+	}
+	return dst
+}
+
+// plain is a picture without a quick way to its colors, such as CMYK.
+type plain struct{ image.Image }
+
+func (p plain) RGBA64At(x, y int) color.RGBA64 {
+	r, g, b, a := p.At(x, y).RGBA()
+	return color.RGBA64{R: uint16(r), G: uint16(g), B: uint16(b), A: uint16(a)}
 }
 
 // fit is the largest size of these proportions in most, and never more than it was.
@@ -226,6 +288,7 @@ func (s *Service) writePreview(w http.ResponseWriter, r *http.Request, id int64)
 	fileHeaders(w)
 	w.Header().Set("Content-Type", kind)
 	w.Header().Set("Content-Disposition", "inline")
+	w.Header().Set("ETag", fmt.Sprintf(`"p%d"`, id))
 	http.ServeContent(w, r, "", time.Time{}, bytes.NewReader(data))
 }
 

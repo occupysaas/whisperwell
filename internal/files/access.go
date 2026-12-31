@@ -364,9 +364,9 @@ func (s *Service) Claim(ctx context.Context, tx pgx.Tx, sender, message int64, p
 	return nil
 }
 
-var href = regexp.MustCompile(`href="([^"]*)"`)
+var href = regexp.MustCompile(` (?:href|data-original-src)="([^"]*)"`)
 
-// hrefs lists the addresses that page links to, one on each line.
+// hrefs lists the addresses of links and pictures in page, one on each line.
 func hrefs(page string) string {
 	var b strings.Builder
 	for _, m := range href.FindAllStringSubmatch(page, -1) {

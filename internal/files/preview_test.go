@@ -9,6 +9,7 @@ import (
 	"image/jpeg"
 	"image/png"
 	"math/rand/v2"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -108,6 +109,24 @@ func TestOrientation(t *testing.T) {
 			if red := at.X < 40 && at.Y < 20; red != (r > b) {
 				t.Errorf("held %d: %v is wrong", how, at)
 			}
+		}
+	}
+}
+
+// The smallest files with the most pixels need little memory besides the picture.
+func TestThinPictures(t *testing.T) {
+	for _, size := range []image.Point{{1, 40_000_000}, {40_000_000, 1}, {6300, 6300}} {
+		data := encoded(t, "png", image.NewGray(image.Rectangle{Max: size}))
+		runtime.GC()
+		var before, after runtime.MemStats
+		runtime.ReadMemStats(&before)
+		made, err := makePreview(t.Context(), bytes.NewReader(data))
+		runtime.ReadMemStats(&after)
+		if err != nil || made == nil || made.width != size.X {
+			t.Errorf("%v: %v %v", size, made, err)
+		}
+		if used := (after.TotalAlloc - before.TotalAlloc) >> 20; used > 200 {
+			t.Errorf("%v: %d MiB", size, used)
 		}
 	}
 }
