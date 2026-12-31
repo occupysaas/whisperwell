@@ -13,9 +13,9 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
 # The tool itself runs here, whatever the platform. Same version as in licences.sh,
-# which also says why chroma is left out here. Its text is added below.
+# which also says why chroma and a part of goja are left out here. Their texts are added below.
 GOOS='' GOARCH='' GOBIN=$work go install github.com/google/go-licenses/v2@v2.0.1
-"$work/go-licenses" save ./cmd/whisperwell --save_path "$work/go" --ignore github.com/occupysaas/whisperwell --ignore github.com/alecthomas/chroma/v2 2>"$work/log" ||
+"$work/go-licenses" save ./cmd/whisperwell --save_path "$work/go" --ignore github.com/occupysaas/whisperwell --ignore github.com/alecthomas/chroma/v2 --ignore github.com/dop251/goja/ftoa 2>"$work/log" ||
 	{ cat "$work/log" >&2; exit 1; }
 
 # Linux distributions may keep Go's own licence elsewhere.
@@ -38,5 +38,9 @@ cp LICENSE NOTICE "$to/"
 		section "${file#./}" "$work/go/$file"
 	done <"$work/files"
 	section "github.com/alecthomas/chroma/v2/COPYING" "$(go list -m -f '{{.Dir}}' github.com/alecthomas/chroma/v2)/COPYING"
+	goja=$(go list -m -f '{{.Dir}}' github.com/dop251/goja)/ftoa
+	section "github.com/dop251/goja/ftoa/LICENSE_LUCENE" "$goja/LICENSE_LUCENE"
+	section "github.com/dop251/goja/ftoa/internal/fast/LICENSE_V8" "$goja/internal/fast/LICENSE_V8"
+	section "KaTeX" internal/markup/katex/LICENSE
 	cat web/dist/licenses.txt
 } >"$to/THIRD-PARTY-LICENSES.txt"

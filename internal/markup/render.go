@@ -61,12 +61,14 @@ type Result struct {
 
 type node struct {
 	indented, entity    bool
-	line                int // First source line of the containing block.
+	quotes              bool // are escaped too
+	line                int  // First source line of the containing block.
 	tag, value          string
 	attrs               []string
 	children            []*node
 	notify, math, media bool
 	channel             int
+	formula             *mathNode // of a math node, with the source in value
 }
 
 type parser struct {
@@ -79,6 +81,8 @@ type parser struct {
 	count, work, quoted int
 	matchCount          int
 	rules               Rules
+	math                mathLimit
+	mathBytes           int
 }
 
 var ErrLimit = errors.New("markup limit exceeded")
@@ -138,7 +142,7 @@ func render(ctx context.Context, s string, o Options, q *Requests) (out Result, 
 	if len(s) > 40000 || utf8.RuneCountInString(s) > MaxContent || len(o.Linkifiers) > 32 {
 		return Result{}, ErrLimit
 	}
-	p := parser{ctx: ctx, Options: o, requests: q, result: Result{People: map[int]bool{}, Groups: map[int]bool{}, Channels: map[int]bool{}}}
+	p := parser{ctx: ctx, math: mathLimit{mathTime, mathWait}, Options: o, requests: q, result: Result{People: map[int]bool{}, Groups: map[int]bool{}, Channels: map[int]bool{}}}
 	p.check(0)
 	p.rules, err = CompileRules(o.Linkifiers)
 	if err != nil {
@@ -185,7 +189,7 @@ func allowed(parent, tag string) bool {
 	case "code":
 		return tag == "span"
 	case "span":
-		return tag == "span"
+		return tag == "span" || tag == "math"
 	case "time", "br", "hr", "img":
 		return false
 	}
@@ -232,7 +236,7 @@ func valid(tag, k, v string) bool {
 	case "a/class":
 		return v == "stream" || v == "stream-topic" || v == "message-link"
 	case "span/class":
-		return tokens[v] || canonical[strings.TrimPrefix(v, "emoji emoji-")] != "" && strings.HasPrefix(v, "emoji emoji-") || hasMentionClass(v)
+		return tokens[v] || v == "katex-display" || v == "katex" || v == "katex-mathml" || v == "tex-error" || canonical[strings.TrimPrefix(v, "emoji emoji-")] != "" && strings.HasPrefix(v, "emoji emoji-") || hasMentionClass(v)
 	case "span/role":
 		return v == "img"
 	case "span/data-user-id":
@@ -263,11 +267,22 @@ func hasMentionClass(s string) bool {
 func (p *parser) write(n *node, parent string, d int, link, quote bool, b, t *strings.Builder) {
 	p.check(d)
 	tag := n.tag
-	if tag == "span" && parent == "span" && (len(n.attrs) != 2 || !tokens[n.attrs[1]]) {
+	if tag == "span" && parent == "span" && (len(n.attrs) != 2 || !tokens[n.attrs[1]] && n.attrs[1] != "katex" && n.attrs[1] != "katex-mathml") {
 		panic(ErrInvalid)
 	}
 	if len(n.attrs)%2 != 0 || !allowed(parent, tag) || link && tag == "a" {
 		panic(ErrInvalid)
+	}
+	if tag == "math" {
+		if n.formula == nil || parent != "span" {
+			panic(ErrInvalid)
+		}
+		n.formula.write(b)
+		t.WriteString("$$" + n.value + "$$")
+		if b.Len() > 524288 {
+			panic(ErrLimit)
+		}
+		return
 	}
 	if tag == "" {
 		if len(n.value) > 524288 {
@@ -275,6 +290,8 @@ func (p *parser) write(n *node, parent string, d int, link, quote bool, b, t *st
 		}
 		if n.entity && entity.FindString(n.value) == n.value {
 			b.WriteString(n.value)
+		} else if n.quotes {
+			b.WriteString(escapeAll.Replace(n.value))
 		} else {
 			b.WriteString(escape.Replace(n.value))
 		}

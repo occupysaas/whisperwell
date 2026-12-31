@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/occupysaas/whisperwell/internal/auth"
+	"github.com/occupysaas/whisperwell/internal/markup"
 )
 
 // notices returns what the server's bot wrote to someone, the oldest first.
@@ -47,7 +48,7 @@ func TestNoticesAboutChannels(t *testing.T) {
 	equal(t, "guest", strings.Join(s.signIn("guest@example.com").notices(), "\n"), "@_**Ada Bello|"+adaID+"** added you to "+link+".")
 	equal(t, "whoever did it", len(ada.notices()), 0)
 	equal(t, "messages", s.count("SELECT count(*) FROM messages"), 3)
-	equal(t, "formatted notices", s.count("SELECT count(*) FROM messages WHERE rendered_content IS NOT NULL AND rendered_content_version=1"), 3)
+	equal(t, "formatted notices", s.count(fmt.Sprintf("SELECT count(*) FROM messages WHERE rendered_content IS NOT NULL AND rendered_content_version=%d", markup.Version)), 3)
 	equal(t, "silent notices", s.count("SELECT count(*) FROM message_flags"), 0)
 
 	// Leaving.

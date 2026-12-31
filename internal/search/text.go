@@ -27,6 +27,7 @@ func parse(page string) (Document, []piece) {
 	var b strings.Builder
 	var d Document
 	var parts []piece
+	math, source := false, false // in a formula, and in its source
 	for {
 		k := z.Next()
 		if k == h.ErrorToken {
@@ -35,7 +36,19 @@ func parse(page string) (Document, []piece) {
 		raw := string(z.Raw())
 		t := z.Token()
 		p := piece{raw: raw}
-		if k == h.TextToken {
+		if t.DataAtom == atom.Math {
+			math = k == h.StartTagToken
+		}
+		if math {
+			// Only the source counts, and nothing in it is marked.
+			if t.Data == "annotation" && k != h.TextToken {
+				source = k == h.StartTagToken
+			}
+			if source && k == h.TextToken {
+				b.WriteString(t.Data)
+				p.start, p.end = b.Len(), b.Len()
+			}
+		} else if k == h.TextToken {
 			p.start = b.Len()
 			b.WriteString(t.Data)
 			p.end = b.Len()

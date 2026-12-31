@@ -304,6 +304,17 @@ func (p *parser) pattern(n *node, all string, pos, d int, link bool, pass int, c
 	}
 	switch pass {
 	case 0:
+		// Together with code, so that nothing in a formula is read as something else.
+		if s[0] == '$' && !word(prev) && prev != '$' {
+			if v := formula.FindString(s); v != "" && (len(v) == len(s) || !word(s[len(v)]) && s[len(v)] != '$') {
+				if p.requests != nil {
+					p.text(n, v)
+				} else {
+					p.formula(n, v[2:len(v)-2], false)
+				}
+				return len(v)
+			}
+		}
 		if s[0] != '`' || prev == '`' || prev == '\\' {
 			return 0
 		}
@@ -360,13 +371,6 @@ func (p *parser) pattern(n *node, all string, pos, d int, link bool, pass int, c
 			p.mention(n, m, link)
 			if len(n.children) > 0 {
 				return len(m[0])
-			}
-		}
-	case 3:
-		if s[0] == '$' && !word(prev) && prev != '$' {
-			if v := formula.FindString(s); v != "" && (len(v) == len(s) || !word(s[len(v)]) && s[len(v)] != '$') {
-				p.text(n, v)
-				return len(v)
 			}
 		}
 	case 4:

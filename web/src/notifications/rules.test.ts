@@ -54,6 +54,7 @@ it('has switches of its own for the sound', () => {
 it('puts a message in one line', () => {
   expect(textOf('<p>Hi <span class="user-mention">@Ada</span> <span class="emoji emoji-1f44d" title="thumbs up">:thumbs_up:</span></p>\n<p>Lunch &lt;now&gt;?</p>', 'File')).toBe('Hi @Ada 👍 Lunch <now>?')
   expect(textOf('<div class="spoiler-block"><div class="spoiler-header"><p>The end</p></div><div class="spoiler-content" aria-hidden="true"><p>They win</p></div></div>', 'File')).toBe('The end …')
+  expect(textOf('<p>Is <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>lunch</mi><mo>&lt;</mo></mrow><annotation encoding="application/x-tex">lunch &lt;</annotation></semantics></math> so?</p>', 'File')).toBe('Is lunch < so?')
   expect(textOf('<blockquote><p>Old</p></blockquote><p>New</p>', 'File')).toBe('New')
   expect(textOf('<blockquote><p>Old</p></blockquote>', 'File')).toBe('Old')
   expect(textOf('<div class="message_inline_image"><img src="/x"></div>', 'File')).toBe('File')

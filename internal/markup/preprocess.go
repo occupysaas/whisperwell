@@ -100,10 +100,9 @@ func (p *parser) fences(lines *[]string, open []string, d int) []string {
 					box := p.add(&root, "div", "class", "spoiler-block")
 					p.wrap(p.add(box, "div", "class", "spoiler-header"), []string{strings.TrimSpace(m[3])}, d)
 					p.wrap(p.add(box, "div", "class", "spoiler-content", "aria-hidden", "true"), body, d)
-				case "math", "tex", "latex":
+				case "math":
 					a := p.add(&root, "p")
-					a.math = true
-					p.text(a, strings.Join(body, "\n"))
+					p.formula(a, strings.Join(body, "\n"), true)
 				default:
 					p.code(&root, m[2], m[3], body)
 				}

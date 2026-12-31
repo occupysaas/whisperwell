@@ -15,6 +15,7 @@ it.each([
   ['<p>https://example.com/lunch &lt;b&gt;</p>', ['lunch', '<b>'], '<p>https://example.com/lunch [&lt;b&gt;]</p>'],
   ['<p>lunch break</p>', ['lunch', 'lunch break'], '<p>[lunch break]</p>'],
   ['<p>今日の昼食は</p>', ['昼食'], '<p>今日の[昼食]は</p>'],
+  ['<p><math><mi>lunch</mi></math> lunch</p>', ['lunch'], '<p><math><mi>lunch</mi></math> [lunch]</p>'],
   ['<p>lunch</p>', [], '<p>lunch</p>'],
 ])('marks %s', (html, words, want) => {
   expect(marked(html, ...words)).toBe(want)

@@ -98,6 +98,8 @@ answers differently on purpose. Each roadmap item adds its own differences.
 | The channels of a new server | `general` and two about Zulip | Only `general`. Everyone starts in it | The other two are about Zulip |
 | `message_retention_days` of a channel | Deletes messages after that many days | Refused, except `"realm_default"` | Nothing deletes messages yet, and an owner would think that it was done |
 | Public channels on the web | Can be turned on | Always off | We have no visitors |
+| Formulas | KaTeX's MathML, and a second copy as HTML for looking at | The same MathML, without the second copy | That copy needs styles inside the message, which our policy for content refuses. Browsers lay out MathML themselves, with the computer's own font for mathematics, and screen readers use it in both |
+| Formulas that take long | Up to the limits of KaTeX | One second and 128 KiB for all formulas of a message. The others stay as their source, in `tex-error`, also if the server is too busy with formulas for three seconds | One message can't keep the server busy |
 | `rendered_description` | Has formatting | The text without it, until M3 | Not built yet |
 | `announce`, and the messages in a channel about a new channel or person | Sent, if the organization chose a channel or turned them on | `announce` is named in `ignored_parameters_unsupported`, until W4 | The settings for them come with W4 |
 | `include_owner_subscribed` for a bot | Also the owner's channels | Named in `ignored_parameters_unsupported`, until B1 | Someone who gave a bot away could use it to see the new owner's channels |

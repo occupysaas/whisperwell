@@ -3,6 +3,7 @@ package notifications
 import (
 	"strings"
 
+	"github.com/occupysaas/whisperwell/internal/markup"
 	"golang.org/x/net/html"
 	"golang.org/x/net/html/atom"
 )
@@ -21,7 +22,7 @@ func plain(page string) string {
 }
 
 func textOnly(page string) string {
-	root, err := html.Parse(strings.NewReader(page))
+	root, err := html.Parse(strings.NewReader(markup.WithoutMath(page)))
 	if err != nil {
 		return ""
 	}

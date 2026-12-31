@@ -26,6 +26,16 @@ func TestWords(t *testing.T) {
 	}
 }
 
+func TestFormula(t *testing.T) {
+	page := "<p>Is " + "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>lunch</mi><mo>&lt;</mo></mrow><annotation encoding=\"application/x-tex\">lunch &lt;</annotation></semantics></math>" + " lunch?</p>"
+	if d := Read(page); strings.TrimSpace(d.Text) != "Is lunch < lunch?" {
+		t.Errorf("%q", d.Text)
+	}
+	if got, want := Mark(page, func(w string) bool { return w == "lunch" }), strings.Replace(page, " lunch?", ` <span class="highlight">lunch</span>?`, 1); got != want {
+		t.Error(got)
+	}
+}
+
 func TestMark(t *testing.T) {
 	page := `<a href="deploy.png">de<code>ploy</code></a> &amp; <span class="user-mention">@Ada</span>`
 	want := `<a href="deploy.png"><span class="highlight">de</span><code><span class="highlight">ploy</span></code></a> &amp; <span class="user-mention">@<span class="highlight">Ada</span></span>`

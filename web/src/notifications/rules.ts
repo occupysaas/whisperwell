@@ -45,6 +45,7 @@ export const messageText = (m: Pick<Message, 'content' | 'submessages'>, file: s
 export function textOf(html: string, file: string) {
   const body = new DOMParser().parseFromString(html, 'text/html').body
   for (const hidden of body.querySelectorAll('.spoiler-content')) hidden.textContent = '…'
+  for (const math of body.querySelectorAll('math')) math.replaceWith(math.querySelector('annotation')?.textContent ?? '')
   for (const emoji of body.querySelectorAll('.emoji')) {
     const code = [...emoji.classList].find((name) => name.startsWith('emoji-'))
     emoji.replaceWith(code ? emojiAt(code.slice(6)) : emoji.getAttribute('alt') ?? emoji.textContent)
