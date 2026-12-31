@@ -173,6 +173,8 @@
   "history.turnedOn": "Aktivoitu uudelleen",
   "history.what": "Mitä muutettiin",
   "history.who": "Kuka teki muutoksen",
+  "history.asOrganization": "Kuten organisaatiossa",
+  "history.limited": "Kirjautuminen keskeytetty liian monen yrityksen jälkeen",
   "home.text": "Valitse kanava, jonka viestejä haluat lukea.",
   "inbox.empty": "Olet lukenut kaiken",
   "inbox.read": "Merkitse luetuksi",

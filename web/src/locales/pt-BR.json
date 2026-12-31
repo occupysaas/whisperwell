@@ -214,6 +214,8 @@
   "history.turnedOn": "Reativação",
   "history.what": "O que foi alterado",
   "history.who": "Quem alterou",
+  "history.asOrganization": "Como na organização",
+  "history.limited": "Acesso temporariamente suspenso após muitas tentativas",
   "home.text": "Escolha um canal para ler as mensagens dele.",
   "inbox.empty": "Você leu tudo",
   "inbox.read": "Marcar como lida",

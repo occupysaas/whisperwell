@@ -173,6 +173,8 @@
   "history.turnedOn": "Újraaktiválás",
   "history.what": "Mi változott",
   "history.who": "Ki módosította",
+  "history.asOrganization": "Mint a szervezetben",
+  "history.limited": "A bejelentkezés túl sok próbálkozás után szünetel",
   "home.text": "Válasszon egy csatornát, hogy elolvashassa az ottani üzeneteket.",
   "inbox.empty": "Mindent elolvasott",
   "inbox.read": "Megjelölés olvasottként",

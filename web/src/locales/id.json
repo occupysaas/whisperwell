@@ -173,6 +173,8 @@
   "history.turnedOn": "Diaktifkan kembali",
   "history.what": "Apa yang diubah",
   "history.who": "Siapa yang mengubahnya",
+  "history.asOrganization": "Seperti di organisasi",
+  "history.limited": "Proses masuk dijeda setelah terlalu banyak percobaan",
   "home.text": "Pilih saluran untuk membaca pesannya.",
   "inbox.empty": "Anda telah membaca semuanya",
   "inbox.read": "Tandai sebagai sudah dibaca",

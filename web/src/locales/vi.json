@@ -173,6 +173,8 @@
   "history.turnedOn": "Đã kích hoạt lại",
   "history.what": "Nội dung thay đổi",
   "history.who": "Người thay đổi",
+  "history.asOrganization": "Như trong tổ chức",
+  "history.limited": "Tạm dừng đăng nhập sau quá nhiều lần thử",
   "home.text": "Hãy chọn một kênh để đọc tin nhắn trong đó.",
   "inbox.empty": "Bạn đã đọc hết",
   "inbox.read": "Đánh dấu là đã đọc",

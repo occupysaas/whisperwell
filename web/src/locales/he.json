@@ -214,6 +214,8 @@
   "history.turnedOn": "הפעלה מחדש",
   "history.what": "מה השתנה",
   "history.who": "מי שינה",
+  "history.asOrganization": "כמו בארגון",
+  "history.limited": "ההתחברות הושהתה אחרי יותר מדי ניסיונות",
   "home.text": "בחרו ערוץ כדי לקרוא את ההודעות שבו.",
   "inbox.empty": "קראתם הכול",
   "inbox.read": "סימון כנקרא",

@@ -173,6 +173,8 @@
   "history.turnedOn": "重新启用",
   "history.what": "更改内容",
   "history.who": "更改者",
+  "history.asOrganization": "与组织相同",
+  "history.limited": "尝试次数过多，登录已暂停",
   "home.text": "选择一个频道来阅读其中的消息。",
   "inbox.empty": "您已全部读完",
   "inbox.read": "标为已读",

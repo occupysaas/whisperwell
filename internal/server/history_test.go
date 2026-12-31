@@ -103,4 +103,18 @@ func TestHistory(t *testing.T) {
 	equal(t, "a page", fmt.Sprint(len(many), more, many[0].ActorID == nil, many[0].Kind, many[0].ObjectName), "50 true trueothern60")
 	rest, _, _ := read(ada, fmt.Sprintf("before=%d", many[49].ID))
 	equal(t, "the next page", len(rest), 10+len(all))
+
+	// Names with an address in them aren't kept, also if they get one later.
+	s.exec("UPDATE channels SET name = 'tea@example.com' WHERE channel_id = $1", tea)
+	ada.want(204, "PUT", "/whisperwell/1/presence", `{"disabled":true}`)
+	s.exec("INSERT INTO audit_entries (actor, actor_name, origin, category, action, object_type, object_id, object_name, changes) VALUES ('', '', 'api', 'signIn', 'limited', 'users', '1', 'Mei', '[]')")
+	s.exec(`INSERT INTO audit_entries (actor, actor_name, origin, category, action, object_type, object_id, object_name, changes)
+		VALUES ('', '', 'api', 'people', 'changed', 'user_settings', $1::bigint::text, '', '[{"fieldName":"color_scheme","changedFrom":"1","changedTo":"2"}]')`, s.mei)
+	late, _, raw := read(ada, "kind=messages")
+	equal(t, "the channel now", strings.Contains(raw, "tea@"), false)
+	equal(t, "its number", (*late[1].Changes[0].From).Channels[0], tea)
+	signIn, _, _ := read(ada, "kind=signIn")
+	equal(t, "too many attempts", short(signIn), " limited users Mei")
+	settings, _, _ := read(ada, "kind=people")
+	equal(t, "someone's settings", short(settings[:1]), " changed user_settings Mei Tanaka, color_scheme: 1 > 2")
 }

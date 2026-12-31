@@ -173,6 +173,8 @@
   "history.turnedOn": "Opětovná aktivace",
   "history.what": "Co se změnilo",
   "history.who": "Kdo to změnil",
+  "history.asOrganization": "Jako v organizaci",
+  "history.limited": "Přihlašování pozastaveno po příliš mnoha pokusech",
   "home.text": "Vyberte kanál a přečtěte si jeho zprávy.",
   "inbox.empty": "Máte všechno přečteno",
   "inbox.read": "Označit jako přečtené",

@@ -176,6 +176,8 @@
   "history.turnedOn": "In a list of changes, such as “People · Reactivated · Mei”: an account, a channel or a group was activated again. Stands alone, so it must not need to agree with a gender. A noun is fine.",
   "history.what": "Label of a choice that narrows the list of changes: People, Channels, Groups and so on.",
   "history.who": "Label of a field for a person, which narrows the list of changes to theirs.",
+  "history.asOrganization": "In a list of changes, as a value: the channel keeps messages as long as the organization says. As in “Before: 30 days”, “After: As in the organization”.",
+  "history.limited": "In a list of changes, with a person’s name or without: for some minutes nobody can sign in to this account, or from this network, after many wrong passwords. Nobody turned it off.",
   "home.text": "Shown on the first page, beside the list of channels.",
   "inbox.empty": "Shown in the inbox when nothing is unread.",
   "inbox.read": "Button beside a topic or conversation in the inbox.",

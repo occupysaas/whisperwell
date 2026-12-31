@@ -261,6 +261,8 @@
   "history.turnedOn": "Reactivated",
   "history.what": "What was changed",
   "history.who": "Who changed it",
+  "history.asOrganization": "As in the organization",
+  "history.limited": "Signing in paused after too many attempts",
   "home.text": "Choose a channel to read its messages.",
   "inbox.empty": "You have read everything",
   "inbox.read": "Mark as read",

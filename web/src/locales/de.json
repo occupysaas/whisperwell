@@ -214,6 +214,8 @@
   "history.turnedOn": "Wieder aktiviert",
   "history.what": "Was geändert wurde",
   "history.who": "Wer es geändert hat",
+  "history.asOrganization": "Wie in der Organisation",
+  "history.limited": "Anmeldung nach zu vielen Versuchen vorübergehend gesperrt",
   "home.text": "Wählen Sie einen Kanal, um seine Nachrichten zu lesen.",
   "inbox.empty": "Sie haben alles gelesen",
   "inbox.read": "Als gelesen markieren",

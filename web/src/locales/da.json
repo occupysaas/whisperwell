@@ -173,6 +173,8 @@
   "history.turnedOn": "Genaktiveret",
   "history.what": "Hvad der er ændret",
   "history.who": "Hvem der ændrede det",
+  "history.asOrganization": "Som i organisationen",
+  "history.limited": "Login sat på pause efter for mange forsøg",
   "home.text": "Vælg en kanal for at læse dens beskeder.",
   "inbox.empty": "Du har læst alt",
   "inbox.read": "Markér som læst",

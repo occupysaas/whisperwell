@@ -173,6 +173,8 @@
   "history.turnedOn": "Återaktiverades",
   "history.what": "Vad som ändrades",
   "history.who": "Vem som ändrade det",
+  "history.asOrganization": "Som i organisationen",
+  "history.limited": "Inloggning pausad efter för många försök",
   "home.text": "Välj en kanal för att läsa dess meddelanden.",
   "inbox.empty": "Du har läst allt",
   "inbox.read": "Markera som läst",

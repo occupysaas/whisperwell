@@ -173,6 +173,8 @@
   "history.turnedOn": "Aktivert igjen",
   "history.what": "Hva som er endret",
   "history.who": "Hvem som endret det",
+  "history.asOrganization": "Som i organisasjonen",
+  "history.limited": "Innlogging satt på pause etter for mange forsøk",
   "home.text": "Velg en kanal for å lese meldingene i den.",
   "inbox.empty": "Du har lest alt",
   "inbox.read": "Merk som lest",

@@ -173,6 +173,8 @@
   "history.turnedOn": "Reactivación",
   "history.what": "Qué se ha cambiado",
   "history.who": "Quién lo ha cambiado",
+  "history.asOrganization": "Como en la organización",
+  "history.limited": "Inicio de sesión en pausa tras demasiados intentos",
   "home.text": "Elija un canal para leer sus mensajes.",
   "inbox.empty": "Ha leído todo",
   "inbox.read": "Marcar como leído",

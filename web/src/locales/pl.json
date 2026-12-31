@@ -173,6 +173,8 @@
   "history.turnedOn": "Ponowna aktywacja",
   "history.what": "Co zmieniono",
   "history.who": "Kto to zmienił",
+  "history.asOrganization": "Jak w organizacji",
+  "history.limited": "Logowanie wstrzymane po zbyt wielu próbach",
   "home.text": "Wybierz kanał, aby przeczytać jego wiadomości.",
   "inbox.empty": "Wszystko przeczytane",
   "inbox.read": "Oznacz jako przeczytane",

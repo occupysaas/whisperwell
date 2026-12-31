@@ -173,6 +173,8 @@
   "history.turnedOn": "再有効化",
   "history.what": "変更されたもの",
   "history.who": "変更した人",
+  "history.asOrganization": "組織の設定に従う",
+  "history.limited": "試行回数が多すぎたためログインを一時停止",
   "home.text": "チャンネルを選んでメッセージを読みましょう。",
   "inbox.empty": "すべて既読です",
   "inbox.read": "既読にする",

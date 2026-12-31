@@ -173,6 +173,8 @@
   "history.turnedOn": "Reactivare",
   "history.what": "Ce s-a modificat",
   "history.who": "Cine a modificat",
+  "history.asOrganization": "Ca în organizație",
+  "history.limited": "Conectare suspendată după prea multe încercări",
   "home.text": "Alegeți un canal pentru a-i citi mesajele.",
   "inbox.empty": "Ați citit tot",
   "inbox.read": "Marchează ca citit",

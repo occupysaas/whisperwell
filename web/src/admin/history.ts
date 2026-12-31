@@ -15,13 +15,16 @@ export const kinds = {
 
 const actions: Record<string, string> = {
   created: 'history.created', deleted: 'history.deleted', added: 'history.added', removed: 'history.removed',
-  enabled: 'history.turnedOn', disabled: 'history.turnedOff',
+  enabled: 'history.turnedOn', disabled: 'history.turnedOff', limited: 'history.limited',
 }
 export const actionName = (action: string) => actions[action] ?? 'history.changed'
+/** What a kind is mostly about. For anything else, the name in the log says what it is. */
+const usual = ['users', 'invitations', 'groups', 'group_members', 'group_groups', 'channels', 'subscriptions', 'permissions', 'presence_settings', 'messages', 'message_settings', 'sign_in_settings']
+export const unusual = (type: string) => (usual.includes(type) ? undefined : type)
 
 const fields: Record<string, string> = {
   name: 'field.name', description: 'field.description', email: 'signIn.email', password: 'signIn.password', apiKey: 'bots.key', role: 'people.role',
-  user_id: 'field.person', sender_id: 'field.person', inside: 'groups.group', groups: 'groups.title', channel_id: 'switch.channel',
+  user_id: 'field.person', invited_by: 'field.person', sender_id: 'field.person', inside: 'groups.group', groups: 'groups.title', channels: 'nav.channels', channel_id: 'switch.channel',
   private: 'channels.private', shared_history: 'channels.history', is_default: 'channels.default', message_retention_days: 'retention.label',
   can_send_message_group: 'channels.writers', can_move_messages_out_of_channel_group: 'channels.moveOut', can_move_messages_within_channel_group: 'channels.moveWithin',
   can_manage_group: 'groups.canManage', can_add_members_group: 'groups.canAdd', can_remove_members_group: 'groups.canRemove', can_join_group: 'groups.canJoin', can_leave_group: 'groups.canLeave',
@@ -32,6 +35,8 @@ const fields: Record<string, string> = {
 }
 /** Those that a channel has too, with the same meaning. */
 const inChannels = ['can_resolve_topics_group', 'can_delete_any_message_group', 'can_delete_own_message_group']
+/** Texts that people chose, which can also be the word "true". */
+const chosen = ['name', 'description', 'provider_group', 'groups_provider', 'administrator_groups', 'provider', 'url', 'pattern']
 function labelOf(type: string, field: string) {
   if (type === 'presence_settings') return 'permissions.presence'
   if (type === 'permissions' || inChannels.includes(field)) return permissionLabels[field] ?? 'history.other'
@@ -42,14 +47,13 @@ const versions: Record<string, string> = { all: 'messageSettings.versionsAll', m
 /** A value in words, or undefined for one that has none here. */
 function valueName(type: string, field: string, value: Value, t: (key: string) => string, locale: string) {
   const forever = field === 'message_retention_days' ? 'retention.forever' : field.endsWith('_limit_seconds') ? 'messageSettings.noLimit' : undefined
-  // A channel without its own time follows the organization.
-  if (!value) return forever && type !== 'channels' ? t(forever) : undefined
+  if (!value) return forever && t(type === 'channels' ? 'history.asOrganization' : forever)
   const { text } = value
   if (text === undefined) {
     const list = [...value.people ?? [], ...(value.groups ?? []).map((name) => systemGroupName(name, t)), ...value.channels ?? []]
     return list.length ? new Intl.ListFormat(locale, { type: 'unit' }).format(list) : t('groups.nobody')
   }
-  if (text === 'true' || text === 'false') return t(text === 'true' ? 'history.on' : 'history.off')
+  if ((text === 'true' || text === 'false') && !chosen.includes(field)) return t(text === 'true' ? 'history.on' : 'history.off')
   if (field === 'role') return t(roleName(Number(text)))
   if (field === 'message_retention_days') return Number(text) < 0 ? t(forever!) : daysName(Number(text), locale)
   if (forever) return limitName(Number(text), locale)
@@ -57,7 +61,8 @@ function valueName(type: string, field: string, value: Value, t: (key: string) =
   return text
 }
 
-export interface Line { label: string; before?: string; after?: string }
+/** `code` is the name of a setting that has none in words, as programs know it. */
+export interface Line { label: string; code?: string; before?: string; after?: string }
 
 /** What an entry changed. A new channel has all its settings in the log, which nobody asks for: of what was made or deleted, only whom and what it was about. */
 export function linesOf(entry: Entry, t: (key: string) => string, locale: string): Line[] {
@@ -68,20 +73,16 @@ export function linesOf(entry: Entry, t: (key: string) => string, locale: string
     const about = [from, to].some((v) => v && v.text === undefined) && !field.startsWith('can_')
     if (!all && !about && field !== 'role') continue
     const label = labelOf(entry.type, field)
-    // Without a name for the setting, its values say nothing.
-    if (label === 'history.other') {
-      if (!lines.some((l) => l.label === t(label))) lines.push({ label: t(label) })
-      continue
-    }
+    const code = label === 'history.other' ? field : undefined
     if (!from && !to) {
-      lines.push({ label: t(label) })
+      lines.push({ label: t(label), code })
       continue
     }
     let [before, after] = [from, to]
     if (entry.type === 'presence_settings') [before, after] = [to, from] // it says that it's off
     const changed = entry.action !== 'added' && entry.action !== 'removed' && all
     const only = valueName(entry.type, field, from ?? to, t, locale)
-    lines.push(changed ? { label: t(label), before: valueName(entry.type, field, before, t, locale), after: valueName(entry.type, field, after, t, locale) } : { label: t(label), after: only })
+    lines.push(changed ? { label: t(label), code, before: valueName(entry.type, field, before, t, locale), after: valueName(entry.type, field, after, t, locale) } : { label: t(label), code, after: only })
   }
   return lines
 }

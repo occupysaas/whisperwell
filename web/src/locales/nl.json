@@ -173,6 +173,8 @@
   "history.turnedOn": "Opnieuw geactiveerd",
   "history.what": "Wat er is gewijzigd",
   "history.who": "Wie het heeft gewijzigd",
+  "history.asOrganization": "Zoals in de organisatie",
+  "history.limited": "Inloggen gepauzeerd na te veel pogingen",
   "home.text": "Kies een kanaal om de berichten te lezen.",
   "inbox.empty": "U hebt alles gelezen",
   "inbox.read": "Markeren als gelezen",

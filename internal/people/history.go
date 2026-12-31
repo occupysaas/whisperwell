@@ -16,7 +16,7 @@ import (
 
 // historyKinds are what the log can be narrowed to, with the tables that belong to each.
 var historyKinds = map[string][]string{
-	"people":      {"users", "oidc_links"},
+	"people":      {"users", "user_settings", "user_defaults", "oidc_links"},
 	"invitations": {"invitations"},
 	"groups":      {"groups", "group_members", "group_groups"},
 	"channels":    {"channels", "channel_folders", "subscriptions"},
@@ -25,7 +25,13 @@ var historyKinds = map[string][]string{
 	"signIn":      {"sign_in_settings", "account_domains", "provider_groups"},
 }
 
-func historyKind(table string) string {
+// limited is the action when someone can't sign in for a while, after too many attempts.
+const limited = "limited"
+
+func historyKind(table, action string) string {
+	if action == limited {
+		return "signIn"
+	}
 	for kind, tables := range historyKinds {
 		if slices.Contains(tables, table) {
 			return kind
@@ -65,7 +71,7 @@ func refers(field, value string) (r referred, ok bool) {
 		r.people = numbersIn(value)
 	case "inside", "groups":
 		r.groups = numbersIn(value)
-	case "channel_id":
+	case "channel_id", "channels":
 		r.channels = numbersIn(value)
 	default:
 		// A setting that says who may do something. Other texts can be anything.
@@ -107,9 +113,9 @@ func (s *Service) history(w http.ResponseWriter, r *http.Request, u auth.User) e
 	ctx, out := r.Context(), api.HistoryPage{Entries: []api.HistoryEntry{}}
 	return pgx.BeginTxFunc(ctx, s.DB, pgx.TxOptions{IsoLevel: pgx.RepeatableRead, AccessMode: pgx.ReadOnly}, func(tx pgx.Tx) error {
 		rows, err := tx.Query(ctx, `SELECT id, created, actor, actor_name, object_type, action, object_id, object_name, changes FROM audit_entries
-			WHERE ($1::bigint IS NULL OR id < $1) AND ($2::text[] IS NULL OR object_type = ANY ($2)) AND ($3::bigint IS NULL OR actor = $3::text)
+			WHERE ($1::bigint IS NULL OR id < $1) AND ($2::text[] IS NULL OR object_type = ANY ($2) AND action <> $6 OR action = $6 AND 'sign_in_settings' = ANY ($2)) AND ($3::bigint IS NULL OR actor = $3::text)
 				AND EXISTS (SELECT FROM users WHERE user_id = $4 AND administrator AND active)
-			ORDER BY id DESC LIMIT $5`, before, tables, person, u.ID, most+1)
+			ORDER BY id DESC LIMIT $5`, before, tables, person, u.ID, most+1, limited)
 		if err != nil {
 			return err
 		}
@@ -130,7 +136,13 @@ func (s *Service) history(w http.ResponseWriter, r *http.Request, u auth.User) e
 			all = all[:most]
 		}
 		var ids referred
-		for _, one := range all {
+		for i, one := range all {
+			if one.table == "user_settings" { // the log has only the number
+				ids.people = append(ids.people, numbersIn(one.about)...)
+			}
+			if one.table == "invitations" && one.was == "" {
+				all[i].was = "#" + one.about
+			}
 			for _, c := range one.changes {
 				for _, value := range []*string{c.From, c.To} {
 					if value != nil {
@@ -145,9 +157,9 @@ func (s *Service) history(w http.ResponseWriter, r *http.Request, u auth.User) e
 			sql string
 			ids []int64
 		}{
-			{"SELECT user_id, display_name FROM users WHERE user_id = ANY ($1)", ids.people},
-			{"SELECT group_id, name FROM groups WHERE name IS NOT NULL AND group_id = ANY ($1)", ids.groups},
-			{"SELECT channel_id, name FROM channels WHERE channel_id = ANY ($1)", ids.channels},
+			{"SELECT user_id, audit_label(display_name) FROM users WHERE user_id = ANY ($1)", ids.people},
+			{"SELECT group_id, audit_label(name) FROM groups WHERE name IS NOT NULL AND group_id = ANY ($1)", ids.groups},
+			{"SELECT channel_id, audit_label(name) FROM channels WHERE channel_id = ANY ($1)", ids.channels},
 		} {
 			names[i] = map[int64]string{}
 			rows, err := tx.Query(ctx, question.sql, question.ids)
@@ -166,9 +178,9 @@ func (s *Service) history(w http.ResponseWriter, r *http.Request, u auth.User) e
 			}
 			list := []string{}
 			for _, id := range ids {
-				// What is gone has only its number.
-				name, there := names[kind][id]
-				if !there {
+				// What is gone has only its number, as has a name with an address in it.
+				name := names[kind][id]
+				if name == "" {
 					name = strconv.FormatInt(id, 10)
 				}
 				list = append(list, name)
@@ -186,7 +198,12 @@ func (s *Service) history(w http.ResponseWriter, r *http.Request, u auth.User) e
 			return &api.HistoryValue{Text: text}
 		}
 		for _, one := range all {
-			entry := api.HistoryEntry{Id: one.id, Created: one.created, ActorName: one.name, Kind: api.HistoryEntryKind(historyKind(one.table)), Type: one.table,
+			if one.table == "user_settings" {
+				if person := named(0, numbersIn(one.about)); person != nil {
+					one.was = (*person)[0]
+				}
+			}
+			entry := api.HistoryEntry{Id: one.id, Created: one.created, ActorName: one.name, Kind: api.HistoryEntryKind(historyKind(one.table, one.action)), Type: one.table,
 				Action: one.action, ObjectId: one.about, ObjectName: one.was, Changes: []api.HistoryChange{}}
 			if id, err := strconv.ParseInt(one.actor, 10, 64); err == nil {
 				entry.ActorId = &id

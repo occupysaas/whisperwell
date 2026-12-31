@@ -173,6 +173,8 @@
   "history.turnedOn": "Reactivació",
   "history.what": "Què s’ha canviat",
   "history.who": "Qui ho ha canviat",
+  "history.asOrganization": "Com a l’organització",
+  "history.limited": "Inici de sessió aturat després de massa intents",
   "home.text": "Trieu un canal per llegir-ne els missatges.",
   "inbox.empty": "Ho heu llegit tot",
   "inbox.read": "Marca com a llegit",

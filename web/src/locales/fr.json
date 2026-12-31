@@ -214,6 +214,8 @@
   "history.turnedOn": "Réactivation",
   "history.what": "Ce qui a été modifié",
   "history.who": "Qui l’a modifié",
+  "history.asOrganization": "Comme dans l’organisation",
+  "history.limited": "Connexion suspendue après un trop grand nombre de tentatives",
   "home.text": "Choisissez un canal pour lire ses messages.",
   "inbox.empty": "Vous avez tout lu",
   "inbox.read": "Marquer comme lu",

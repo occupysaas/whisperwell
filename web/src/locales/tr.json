@@ -173,6 +173,8 @@
   "history.turnedOn": "Yeniden etkinleştirildi",
   "history.what": "Değiştirilen",
   "history.who": "Değiştiren",
+  "history.asOrganization": "Kuruluştaki gibi",
+  "history.limited": "Çok fazla denemeden sonra oturum açma duraklatıldı",
   "home.text": "Mesajlarını okumak için bir kanal seçin.",
   "inbox.empty": "Her şeyi okudunuz",
   "inbox.read": "Okundu olarak işaretle",

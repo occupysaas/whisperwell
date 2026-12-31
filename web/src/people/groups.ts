@@ -19,7 +19,7 @@ const names: Record<string, string> = {
 /** A group's name, translated if the group follows from a role. */
 export const groupName = (group: Group, t: (key: string) => string) => (group.is_system_group ? systemGroupName(group.name, t) : group.name)
 /** The same by the name alone. Other groups can't have one that begins like these. */
-export const systemGroupName = (name: string, t: (key: string) => string) => (names[name] ? t(names[name]!) : name)
+export const systemGroupName = (name: string, t: (key: string) => string) => (Object.hasOwn(names, name) ? t(names[name]!) : name)
 
 /** Who has a setting with this value, one name each. */
 export function allowedNames(all: readonly Group[], value: Value, names: Record<number, string>, t: (key: string) => string) {

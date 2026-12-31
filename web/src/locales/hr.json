@@ -173,6 +173,8 @@
   "history.turnedOn": "Ponovna aktivacija",
   "history.what": "Što je promijenjeno",
   "history.who": "Tko je to promijenio",
+  "history.asOrganization": "Kao u organizaciji",
+  "history.limited": "Prijava pauzirana nakon previše pokušaja",
   "home.text": "Odaberite kanal da biste pročitali njegove poruke.",
   "inbox.empty": "Sve ste pročitali",
   "inbox.read": "Označi kao pročitano",
