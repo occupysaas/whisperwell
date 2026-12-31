@@ -190,8 +190,9 @@ All other settings round-trip through state and events. Their effects belong to 
   topic.
 - Answers arrive through a mailbox that the server reads (`WHISPERWELL_REPLY_ADDRESS`), if
   there is one. They have to come from the account's own address, their files are left out,
-  and an address works for 60 days. A mention that an edit adds
-  sends one, but no notification in the browser. As in Zulip, alert words send none.
+  and an address works for 60 days.
+- A mention that an edit adds sends an email, but no notification in the browser. As in
+  Zulip, alert words send no email.
 - The link to turn them off works without signing in. It turns off the three general
   settings and those of single channels.
 
