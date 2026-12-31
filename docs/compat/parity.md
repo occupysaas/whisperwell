@@ -139,6 +139,7 @@ Not asked:
 | Case | State | From |
 |---|---|---|
 | Who hears of a new channel, and of people who come and go | differs on purpose in 6 places | `test_events.py: SubscribeActionTest` |
+| For how many days messages are kept: who changes it, and what programs hear | same | `test_retention.py`, `test_subs.py: StreamAdminTest`, `test_realm.py: RealmTest` |
 | What programs hear when a channel changes | same | `test_events.py: SubscribeActionTest`, `test_events.py: NormalActionsTest` |
 | Archived channels, for programs that know them and for older ones | same | `test_events.py: SubscribeActionTest` |
 | Becoming a guest, and a member again | same | `test_events.py: NormalActionsTest` |

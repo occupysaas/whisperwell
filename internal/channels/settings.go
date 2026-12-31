@@ -163,6 +163,8 @@ func (s *Service) update(c *zulipapi.Call) (any, error) {
 			return zulipapi.Fail("An archived channel can't be a default channel.")
 		case in.Retention != nil && u.Role != auth.Owner:
 			return people.ErrOwnerOnly
+		case in.Retention != nil && in.Retention.Wrong != nil:
+			return in.Retention.Wrong
 		case in.DefaultPush != nil && !u.Administrator():
 			return people.ErrNotAllowed
 		}

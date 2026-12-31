@@ -83,7 +83,7 @@ var absent = map[string]object{
 
 // organization adds the state about the organization and the server.
 func organization(a *zulipapi.API, everyone *people.Service, live *events.Service, stored *files.Service) {
-	a.Handle("update-realm", func(c *zulipapi.Call) (any, error) { return nil, changeMessageSettings(a.Auth, c) })
+	a.Handle("update-realm", func(c *zulipapi.Call) (any, error) { return changeMessageSettings(a.Auth, c) })
 	for kind, fields := range absent {
 		live.State(kind, func(ctx context.Context, tx pgx.Tx, c *zulipapi.Call, _ events.Wishes, state map[string]any) error {
 			for name, value := range fields {
@@ -264,7 +264,7 @@ func messageSettings(ctx context.Context, tx pgx.Tx) (object, error) {
 	return settings, err
 }
 
-func changeMessageSettings(accounts *auth.Service, c *zulipapi.Call) error {
+func changeMessageSettings(accounts *auth.Service, c *zulipapi.Call) (any, error) {
 	var in struct {
 		MoveTopics   *people.Change      `json:"can_move_messages_between_topics_group"`
 		MoveChannels *people.Change      `json:"can_move_messages_between_channels_group"`
@@ -281,13 +281,14 @@ func changeMessageSettings(accounts *auth.Service, c *zulipapi.Call) error {
 		Retention    *channels.Retention `json:"message_retention_days"`
 	}
 	if err := people.Read(c, &in); err != nil {
-		return err
+		return nil, err
 	}
 	ctx := c.Request.Context()
 	if !c.User.Administrator() {
-		return &zulipapi.Error{Code: "UNAUTHORIZED_PRINCIPAL", Message: "Must be an organization administrator"}
+		return nil, &zulipapi.Error{Code: "UNAUTHORIZED_PRINCIPAL", Message: "Must be an organization administrator"}
 	}
-	return accounts.Administer(ctx, c.User, func(tx pgx.Tx, u auth.User) error {
+	out := object{}
+	err := accounts.Administer(ctx, c.User, func(tx pgx.Tx, u auth.User) error {
 		for setting, change := range map[people.Setting]*people.Change{people.MoveTopics: in.MoveTopics, people.MoveChannels: in.MoveChannels, people.Resolve: in.Resolve, people.DeleteAnyMessage: in.Any, people.CanDeleteOwnMessage: in.Own} {
 			if err := change.Check(setting); err != nil {
 				return err
@@ -320,6 +321,8 @@ func changeMessageSettings(accounts *auth.Service, c *zulipapi.Call) error {
 			switch days := in.Retention.Days; {
 			case u.Role != auth.Owner:
 				return people.ErrOwnerOnly
+			case in.Retention.Wrong != nil:
+				return in.Retention.Wrong
 			case days == nil:
 				return channels.WrongDays("realm_default")
 			case *days < 0:
@@ -334,6 +337,11 @@ func changeMessageSettings(accounts *auth.Service, c *zulipapi.Call) error {
 				return err
 			}
 			if tag.RowsAffected() > 0 {
+				if name == "message_retention_days" {
+					if out[name] = value; value == nil {
+						out[name] = -1
+					}
+				}
 				if _, err := tx.Exec(ctx, "SELECT tell_everyone('realm','update_dict',NULL,$1)", name); err != nil {
 					return err
 				}
@@ -345,4 +353,5 @@ func changeMessageSettings(accounts *auth.Service, c *zulipapi.Call) error {
 		}
 		return nil
 	})
+	return out, err
 }

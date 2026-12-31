@@ -10,6 +10,7 @@
 package channels
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -358,8 +359,11 @@ var (
 )
 
 // Retention is message_retention_days: how many days, or -1 for ever. Nil is what the
-// organization has.
-type Retention struct{ Days *int32 }
+// organization has. Wrong says why a value is none, as who may set it comes first.
+type Retention struct {
+	Days  *int32
+	Wrong error
+}
 
 // WrongDays refuses a value of message_retention_days.
 func WrongDays(value any) error {
@@ -377,13 +381,14 @@ func (r *Retention) UnmarshalJSON(data []byte) error {
 	switch {
 	case json.Unmarshal(data, &text) == nil:
 		if text != "realm_default" && text != "unlimited" {
-			return WrongDays(text)
+			r.Wrong = WrongDays(text)
+			return nil
 		}
 		if days = -1; text == "unlimited" {
 			r.Days = &days
 		}
 	case json.Unmarshal(data, &days) != nil || days <= 0:
-		return WrongDays(json.RawMessage(data))
+		r.Wrong = WrongDays(json.RawMessage(bytes.Clone(data)))
 	default:
 		r.Days = &days
 	}

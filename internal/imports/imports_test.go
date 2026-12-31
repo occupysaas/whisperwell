@@ -509,3 +509,30 @@ func TestFilesOfOtherMessages(t *testing.T) {
 		t.Errorf("files are tied to %s: %v", tied, err)
 	}
 }
+
+// Rules for old messages come along, and nothing is deleted at first.
+func TestRulesForOldMessages(t *testing.T) {
+	t.Parallel()
+	db := storetest.New(t)
+	from := changed(t, "realm.json", func(all map[string]any) {
+		rowsOf(all, "zerver_realm")[0]["message_retention_days"] = 30
+		for i, days := range []any{7, -1, nil} {
+			rowsOf(all, "zerver_stream")[i]["message_retention_days"] = days
+		}
+	})
+	if err := newImport(db, from).Run(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec(t.Context(), "SELECT settle_retention()"); err != nil {
+		t.Fatal(err)
+	}
+	var rules, waiting string
+	err := db.QueryRow(t.Context(), `SELECT (SELECT string_agg(coalesce(message_retention_days::text, '-'), ' ' ORDER BY message_retention_days) FROM (SELECT DISTINCT message_retention_days FROM channels) c),
+		(SELECT string_agg(DISTINCT days || ' ' || (starts_at > now() + interval '23 hours'), ', ') FROM retention)`).Scan(&rules, &waiting)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rules != "-1 7 -" || waiting != "30 true, 7 true" {
+		t.Errorf("rules %q, and what waits %q", rules, waiting)
+	}
+}

@@ -11,6 +11,7 @@ export interface Stream {
   history_public_to_subscribers: boolean
   is_default: boolean
   is_archived: boolean
+  message_retention_days: number | null
   can_administer_channel_group: Value
   can_add_subscribers_group: Value
   can_remove_subscribers_group: Value

@@ -221,6 +221,9 @@ func (s *Service) create(c *zulipapi.Call) (any, error) {
 	if err := people.Read(c, &in); err != nil {
 		return nil, err
 	}
+	if in.Retention.Wrong != nil {
+		return nil, in.Retention.Wrong
+	}
 	name := strings.TrimSpace(in.Name)
 	if name == "" {
 		return nil, zulipapi.Fail("name cannot be blank")
@@ -304,6 +307,9 @@ func (s *Service) subscribe(c *zulipapi.Call) (any, error) {
 	}{Fatal: true}
 	if err := people.Read(c, &in); err != nil {
 		return nil, err
+	}
+	if in.Retention.Wrong != nil {
+		return nil, in.Retention.Wrong
 	}
 	names := []string{}
 	for i, one := range in.Channels {
