@@ -42,7 +42,7 @@ export async function join(page: Page, name: string, email: string) {
 }
 
 /** Calls Zulip's API with a session. */
-export async function call(who: APIRequestContext, method: 'get' | 'post' | 'delete', path: string, values: Record<string, string>) {
+export async function call(who: APIRequestContext, method: 'get' | 'post' | 'patch' | 'delete', path: string, values: Record<string, string>) {
   const answer = await (await who[method](`/json${path}`, method === 'get' ? { params: values } : { form: values })).json() as Record<string, unknown>
   expect(answer, path).toMatchObject({ result: 'success' })
   return answer

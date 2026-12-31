@@ -15,6 +15,7 @@ test.beforeAll(async ({ baseURL }) => {
   noam = await invite(ada, baseURL!, person, `noam-${id}@example.com`)
   for (const who of [ada, noam]) await call(who, 'post', '/users/me/subscriptions', { subscriptions: JSON.stringify([{ name }]) })
   channel = (await call(ada, 'get', '/get_stream_id', { stream: name })).stream_id as number
+  await call(ada, 'post', '/user_groups/create', { name: `Cooks ${id}`, description: '', members: JSON.stringify([(await call(ada, 'get', '/users/me', {})).user_id]) })
   noamId = (await call(noam, 'get', '/users/me', {})).user_id as number
 })
 test.afterAll(async () => {
@@ -42,6 +43,10 @@ test('writes with keys, buttons and suggestions', async ({ page }) => {
   await checkPage(page)
   await page.keyboard.press('Enter')
   await expect(field(page)).toHaveValue(`@**${person}** `)
+  await page.keyboard.type('@cooks')
+  await expect(page.getByRole('option', { name: `Cooks ${id}` })).toBeVisible()
+  await page.keyboard.press('Escape')
+  for (let i = 0; i < 6; i++) await page.keyboard.press('Backspace')
   await page.keyboard.type(`see #${name.toLowerCase()}`)
   await page.getByRole('option', { name }).click()
   await page.keyboard.type(':tada')

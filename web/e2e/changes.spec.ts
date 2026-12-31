@@ -25,7 +25,7 @@ const row = (page: Page, id: number) => page.locator(`[data-message="${id}"]`)
 async function choose(page: Page, id: number, action: string) {
   await row(page, id).hover()
   await row(page, id).getByRole('button', { name: 'Message options' }).click()
-  await page.getByRole('option', { name: action }).or(page.getByRole('menuitem', { name: action })).or(page.getByRole('menuitemradio', { name: action })).click()
+  await page.getByRole('menuitem', { name: action, exact: true }).click()
 }
 
 test('changes a message in its place', async ({ page }) => {
@@ -87,7 +87,7 @@ test('offers only what someone may do', async ({ page }) => {
   await open(page, topic('Allowed'))
   await row(page, sent).hover()
   await row(page, sent).getByRole('button', { name: 'Message options' }).click()
-  await expect(page.getByText('Copy link')).toBeVisible()
-  await expect(page.getByText('Delete', { exact: true })).toBeVisible()
-  await expect(page.getByText('Edit', { exact: true })).toHaveCount(0)
+  await expect(page.getByRole('menuitem', { name: 'Copy link' })).toBeVisible()
+  await expect(page.getByRole('menuitem', { name: 'Delete' })).toBeVisible()
+  await expect(page.getByRole('menuitem', { name: 'Edit' })).toHaveCount(0)
 })
