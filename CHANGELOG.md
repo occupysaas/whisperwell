@@ -5,7 +5,7 @@ release's text.
 
 ## 0.1.0-rc.2
 
-The second preview. What the first one says about made-up conversations is still so.
+The second preview. **It is not ready for production.** Use made-up conversations, as with the first one.
 
 - Search messages by words, place, person, and whether they have links, images or files.
   Choose the magnifying glass at the top, or press `/`.
