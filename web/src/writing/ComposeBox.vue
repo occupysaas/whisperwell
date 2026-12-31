@@ -5,6 +5,8 @@ import { zulip, ZulipError } from '../api/zulip'
 import { useLiveStore } from '../live/live'
 import { others, type View } from '../messages/addresses'
 import MessageContent from '../messages/MessageContent.vue'
+import { pollText } from '../messages/poll'
+import PollDialog from '../messages/PollDialog.vue'
 import { useNames } from '../navigation/names'
 import { allows } from '../people/groups'
 import { roles } from '../people/roles'
@@ -165,15 +167,31 @@ watch(place, () => {
 const length = computed(() => [...text.value.trim()].length)
 const tooLong = computed(() => length.value > live.limits.text)
 const ready = computed(() => length.value > 0 && !tooLong.value && !waiting.value)
+const target = (): View => (props.view.kind === 'direct' ? { kind: 'direct', people: others(props.view.people, live.me) } : { kind: 'channel', channel: props.view.channel, topic: props.view.topic ?? topicMeant(topic.value) })
 function send() {
   if (!ready.value) return
   if (needsTopic.value) return void (topicMissing.value = true)
-  const to: View = props.view.kind === 'direct' ? { kind: 'direct', people: others(props.view.people, live.me) } : { kind: 'channel', channel: props.view.channel, topic: props.view.topic ?? topicMeant(topic.value) }
   for (const upload of uploads.value) upload.stop() // only those that failed are left
-  writing.send(to, place.value, text.value)
+  writing.send(target(), place.value, text.value)
   cursor.value = -1
   emit('sent')
   void nextTick(() => area.value?.focus())
+}
+
+// A poll. What someone was writing stays.
+const polling = ref(false)
+function openPoll() {
+  if (needsTopic.value) topicMissing.value = true
+  else polling.value = true
+}
+function sendPoll(question: string, options: string) {
+  const poll = pollText(question, options)
+  const over = [...poll].length - live.limits.text
+  if (over > 0) return t('compose.tooLong', { n: over })
+  const before = text.value
+  writing.send(target(), place.value, poll)
+  text.value = before
+  emit('sent')
 }
 
 watch([() => writing.focus, place, area], ([wanted]) => {
@@ -235,6 +253,7 @@ const guest = computed(() => live.role === roles.guest)
       </div>
       <IconButton icon="smile" :label="t('compose.emoji')" :disabled="preview !== undefined" @click="openEmoji" />
       <FileButton :label="t('compose.files')" @files="add" />
+      <IconButton icon="poll" :label="t('poll.new')" @click="openPoll" />
       <IconButton icon="eye" :label="t('compose.preview')" :aria-pressed="preview !== undefined" :disabled="!length" @click="togglePreview" />
       <div class="ms-auto flex items-center gap-3">
         <div class="pointer-coarse:hidden max-sm:hidden"><CheckBox :model-value="writing.enterSends" :label="t('compose.enterSends')" @update:model-value="writing.setEnterSends" /></div>
@@ -243,4 +262,5 @@ const guest = computed(() => live.role === roles.guest)
     </div>
     <EmojiDialog v-model:open="choosing" @pick="pickEmoji" />
   </form>
+  <PollDialog v-model:open="polling" kind="new" :save="sendPoll" />
 </template>

@@ -8,7 +8,7 @@ import { useDates } from '../app/dates'
 import { useShortcuts } from '../app/shortcuts'
 import { deletedIn, policies, useLiveStore, type Policy, type RawChannel } from '../live/live'
 import { useNames } from '../navigation/names'
-import { textOf } from '../notifications/rules'
+import { messageText } from '../notifications/rules'
 import AppButton from '../ui/AppButton.vue'
 import AppDialog from '../ui/AppDialog.vue'
 import ChoiceMenu from '../ui/ChoiceMenu.vue'
@@ -25,7 +25,7 @@ import { addressOf, belongs, hashOf, narrowOf, others, viewAt, viewOf, type View
 import { useHistory, type Page } from './history'
 import EmojiDialog from '../writing/EmojiDialog.vue'
 import type { Emoji } from '../writing/emoji'
-import { isRead, sameEmoji, type Message, type Reaction } from './message'
+import { isRead, sameEmoji, type Message, type Reaction, type Submessage } from './message'
 import IconButton from '../ui/IconButton.vue'
 import MoveDialog from './MoveDialog.vue'
 import { moveOf } from './move'
@@ -185,7 +185,7 @@ const arrived = useCollected<Message>((all) => {
   if (!looking()) return // the person went elsewhere while these were collected
   const one = all[0]!
   const from = whole.value ? `${one.sender_full_name}, ${topicName(one.subject)}` : one.sender_full_name
-  void announce(all.length === 1 ? `${from}: ${textOf(one.content, t('notifications.file'))}` : t('messages.arrived', { n: all.length }))
+  void announce(all.length === 1 ? `${from}: ${messageText(one, t('notifications.file'))}` : t('messages.arrived', { n: all.length }))
 })
 watch(key, arrived.stop)
 onBeforeUnmount(arrived.stop)
@@ -201,6 +201,9 @@ live.listen({
     } else if (event.type === 'reaction') {
       const { user_id, emoji_name, emoji_code, reaction_type } = event as unknown as Reaction
       history.react(event.message_id as number, { user_id, emoji_name, emoji_code, reaction_type }, event.op === 'add')
+    } else if (event.type === 'submessage') {
+      const { submessage_id: id, message_id, sender_id, msg_type, content } = event as unknown as Submessage & { submessage_id: number }
+      history.submit({ id, message_id, sender_id, msg_type, content })
     } else if (event.type === 'update_message' && !event.rendering_only) {
       const move = moveOf(event)
       if (move) moved(move)

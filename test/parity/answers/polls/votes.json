@@ -1,0 +1,636 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "name": "Polls",
+        "subscribers": "[{{Ada}},{{Mei}}]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Polls",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Mei",
+      "values": {
+        "event_types": "[\"message\",\"submessage\"]",
+        "fetch_event_types": "[]"
+      },
+      "status": 200,
+      "body": {
+        "idle_queue_timeout_secs": 600,
+        "last_event_id": "a place",
+        "msg": "",
+        "queue_id": "secret",
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": "/poll  Lunch \"now\"?\n* Soup\n-Rice\n\n- - Dash\nSoup",
+        "to": "{{Polls}}",
+        "topic": "food",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "automatic_new_visibility_policy": 3,
+        "id": "message poll",
+        "message_link": "[#Polls > food @ 💬](site/#narrow/channel/(Polls)-Polls/topic/food/near/(poll))",
+        "message_url": "site/#narrow/channel/(Polls)-Polls/topic/food/near/(poll)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": "/poll\nOnly options",
+        "to": "{{Polls}}",
+        "topic": "food",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "id": "message bare",
+        "message_link": "[#Polls > food @ 💬](site/#narrow/channel/(Polls)-Polls/topic/food/near/(bare))",
+        "message_url": "site/#narrow/channel/(Polls)-Polls/topic/food/near/(bare)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": "/polls no",
+        "to": "{{Polls}}",
+        "topic": "food",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "id": "message plain",
+        "message_link": "[#Polls > food @ 💬](site/#narrow/channel/(Polls)-Polls/topic/food/near/(plain))",
+        "message_url": "site/#narrow/channel/(Polls)-Polls/topic/food/near/(plain)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/submessage as Ada",
+      "values": {
+        "content": "{\"type\":\"vote\",\"key\":\"canned,0\",\"vote\":1}",
+        "message_id": "{{poll}}",
+        "msg_type": "widget"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/submessage as Mei",
+      "values": {
+        "content": "{\"type\":\"vote\",\"key\":\"canned,1\",\"vote\":1}",
+        "message_id": "{{poll}}",
+        "msg_type": "widget"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/submessage as Ada",
+      "values": {
+        "content": "{\"type\":\"new_option\",\"option\":\"Bread\",\"idx\":1}",
+        "message_id": "{{poll}}",
+        "msg_type": "widget"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/submessage as Mei",
+      "values": {
+        "content": "{\"type\":\"question\",\"question\":\"Lunch?\"}",
+        "message_id": "{{poll}}",
+        "msg_type": "widget"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/submessage as Ada",
+      "values": {
+        "content": "{\"type\":\"question\",\"question\":\"Mine?\"}",
+        "message_id": "{{poll}}",
+        "msg_type": "widget"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "You can't edit a question unless you are the author.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/submessage as Ada",
+      "values": {
+        "content": "{",
+        "message_id": "{{poll}}",
+        "msg_type": "widget"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid json for submessage",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/submessage as Ada",
+      "values": {
+        "content": "[]",
+        "message_id": "{{poll}}",
+        "msg_type": "widget"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "poll data is not a dict",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/submessage as Ada",
+      "values": {
+        "content": "{}",
+        "message_id": "{{poll}}",
+        "msg_type": "widget"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "type key is missing from poll data",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/submessage as Ada",
+      "values": {
+        "content": "{\"type\":1}",
+        "message_id": "{{poll}}",
+        "msg_type": "widget"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "poll data[\"type\"] is not a string",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/submessage as Ada",
+      "values": {
+        "content": "{\"type\":\"dance\"}",
+        "message_id": "{{poll}}",
+        "msg_type": "widget"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Unknown type for poll data: dance",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/submessage as Ada",
+      "values": {
+        "content": "{\"type\":\"vote\",\"key\":\"canned,0\"}",
+        "message_id": "{{poll}}",
+        "msg_type": "widget"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "vote key is missing from poll data",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/submessage as Ada",
+      "values": {
+        "content": "{\"type\":\"vote\",\"key\":\"canned,0\",\"vote\":2}",
+        "message_id": "{{poll}}",
+        "msg_type": "widget"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid poll data[\"vote\"]",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/submessage as Ada",
+      "values": {
+        "content": "{\"type\":\"vote\",\"key\":\"canned,0\",\"vote\":1,\"more\":1}",
+        "message_id": "{{poll}}",
+        "msg_type": "widget"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Unexpected arguments: more",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/submessage as Ada",
+      "values": {
+        "content": "{\"type\":\"new_option\",\"option\":\"Tea\",\"idx\":-1}",
+        "message_id": "{{poll}}",
+        "msg_type": "widget"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "poll data[\"idx\"] is too small",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/submessage as Ada",
+      "values": {
+        "content": "{\"type\":\"new_option\",\"option\":\"Tea\",\"idx\":1001}",
+        "message_id": "{{poll}}",
+        "msg_type": "widget"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "poll data[\"idx\"] is too large",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/submessage as Ada",
+      "values": {
+        "content": "{\"type\":\"new_option\",\"option\":\"Tea\",\"idx\":\"1\"}",
+        "message_id": "{{poll}}",
+        "msg_type": "widget"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "poll data[\"idx\"] is not an integer",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/submessage as Ada",
+      "values": {
+        "content": "{\"type\":\"vote\",\"key\":\"canned,0\",\"vote\":1}",
+        "message_id": "{{plain}}",
+        "msg_type": "widget"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "You cannot attach a submessage to this message.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/submessage as Noam",
+      "values": {
+        "content": "{\"type\":\"vote\",\"key\":\"canned,0\",\"vote\":1}",
+        "message_id": "{{poll}}",
+        "msg_type": "widget"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/messages/{poll} as Mei",
+      "values": {
+        "content": "/poll Else?"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Widgets cannot be edited.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "narrow": "[[\"channel\",\"Polls\"],[\"topic\",\"food\"]]",
+        "num_after": "0",
+        "num_before": "20"
+      },
+      "status": 200,
+      "body": {
+        "anchor": 10000000000000000,
+        "found_anchor": false,
+        "found_newest": true,
+        "found_oldest": true,
+        "history_limited": false,
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>/poll  Lunch \"now\"?</p>\n<ul>\n<li>\n<p>Soup<br>\n-Rice</p>\n</li>\n<li>\n<ul>\n<li>Dash<br>\nSoup</li>\n</ul>\n</li>\n</ul>",
+            "content_type": "text/html",
+            "display_recipient": "Polls",
+            "flags": [],
+            "id": "message poll",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Polls",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Polls",
+            "subject": "food",
+            "submessages": [
+              {
+                "content": "{\"widget_type\": \"poll\", \"extra_data\": {\"question\": \"Lunch \\\"now\\\"?\", \"options\": [\"Soup\", \"Rice\", \"- Dash\", \"Soup\"]}}",
+                "id": "submessage Mei on poll: {\"widget_type\": \"poll\", \"extra_data\": {\"question\": \"Lunch \\\"now\\\"?\", \"options\": [\"Soup\", \"Rice\", \"- Dash\", \"Soup\"]}}",
+                "message_id": "message poll",
+                "msg_type": "widget",
+                "sender_id": "person Mei"
+              },
+              {
+                "content": "{\"type\":\"vote\",\"key\":\"canned,0\",\"vote\":1}",
+                "id": "submessage Ada on poll: {\"type\":\"vote\",\"key\":\"canned,0\",\"vote\":1}",
+                "message_id": "message poll",
+                "msg_type": "widget",
+                "sender_id": "person Ada"
+              },
+              {
+                "content": "{\"type\":\"vote\",\"key\":\"canned,1\",\"vote\":1}",
+                "id": "submessage Mei on poll: {\"type\":\"vote\",\"key\":\"canned,1\",\"vote\":1}",
+                "message_id": "message poll",
+                "msg_type": "widget",
+                "sender_id": "person Mei"
+              },
+              {
+                "content": "{\"type\":\"new_option\",\"option\":\"Bread\",\"idx\":1}",
+                "id": "submessage Ada on poll: {\"type\":\"new_option\",\"option\":\"Bread\",\"idx\":1}",
+                "message_id": "message poll",
+                "msg_type": "widget",
+                "sender_id": "person Ada"
+              },
+              {
+                "content": "{\"type\":\"question\",\"question\":\"Lunch?\"}",
+                "id": "submessage Mei on poll: {\"type\":\"question\",\"question\":\"Lunch?\"}",
+                "message_id": "message poll",
+                "msg_type": "widget",
+                "sender_id": "person Mei"
+              },
+              {
+                "content": "{\"type\":\"vote\",\"key\":\"canned,0\",\"vote\":1}",
+                "id": "submessage Noam on poll: {\"type\":\"vote\",\"key\":\"canned,0\",\"vote\":1}",
+                "message_id": "message poll",
+                "msg_type": "widget",
+                "sender_id": "person Noam"
+              }
+            ],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>/poll<br>\nOnly options</p>",
+            "content_type": "text/html",
+            "display_recipient": "Polls",
+            "flags": [],
+            "id": "message bare",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Polls",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Polls",
+            "subject": "food",
+            "submessages": [
+              {
+                "content": "{\"widget_type\": \"poll\", \"extra_data\": {\"question\": \"\", \"options\": [\"Only options\"]}}",
+                "id": "submessage Mei on bare: {\"widget_type\": \"poll\", \"extra_data\": {\"question\": \"\", \"options\": [\"Only options\"]}}",
+                "message_id": "message bare",
+                "msg_type": "widget",
+                "sender_id": "person Mei"
+              }
+            ],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipParity",
+            "content": "<p>/polls no</p>",
+            "content_type": "text/html",
+            "display_recipient": "Polls",
+            "flags": [],
+            "id": "message plain",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Polls",
+            "sender_email": "user(Mei)@site-name",
+            "sender_full_name": "Mei Tanaka",
+            "sender_id": "person Mei",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Polls",
+            "subject": "food",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "flags": [],
+            "id": "a place",
+            "message": {
+              "avatar_url": "/user_avatars/(secret).png",
+              "client": "ZulipParity",
+              "content": "/poll  Lunch \"now\"?\n* Soup\n-Rice\n\n- - Dash\nSoup",
+              "content_type": "text/x-markdown",
+              "display_recipient": "Polls",
+              "id": "message poll",
+              "is_me_message": false,
+              "reactions": [],
+              "recipient_id": "conversation in Polls",
+              "sender_email": "user(Mei)@site-name",
+              "sender_full_name": "Mei Tanaka",
+              "sender_id": "person Mei",
+              "sender_realm_str": "realm",
+              "stream_id": "channel Polls",
+              "subject": "food",
+              "submessages": [
+                {
+                  "content": "{\"widget_type\": \"poll\", \"extra_data\": {\"question\": \"Lunch \\\"now\\\"?\", \"options\": [\"Soup\", \"Rice\", \"- Dash\", \"Soup\"]}}",
+                  "id": "submessage Mei on poll: {\"widget_type\": \"poll\", \"extra_data\": {\"question\": \"Lunch \\\"now\\\"?\", \"options\": [\"Soup\", \"Rice\", \"- Dash\", \"Soup\"]}}",
+                  "message_id": "message poll",
+                  "msg_type": "widget",
+                  "sender_id": "person Mei"
+                }
+              ],
+              "timestamp": "time",
+              "topic_links": [],
+              "type": "stream"
+            },
+            "type": "message"
+          },
+          {
+            "flags": [],
+            "id": "a place",
+            "message": {
+              "avatar_url": "/user_avatars/(secret).png",
+              "client": "ZulipParity",
+              "content": "/poll\nOnly options",
+              "content_type": "text/x-markdown",
+              "display_recipient": "Polls",
+              "id": "message bare",
+              "is_me_message": false,
+              "reactions": [],
+              "recipient_id": "conversation in Polls",
+              "sender_email": "user(Mei)@site-name",
+              "sender_full_name": "Mei Tanaka",
+              "sender_id": "person Mei",
+              "sender_realm_str": "realm",
+              "stream_id": "channel Polls",
+              "subject": "food",
+              "submessages": [
+                {
+                  "content": "{\"widget_type\": \"poll\", \"extra_data\": {\"question\": \"\", \"options\": [\"Only options\"]}}",
+                  "id": "submessage Mei on bare: {\"widget_type\": \"poll\", \"extra_data\": {\"question\": \"\", \"options\": [\"Only options\"]}}",
+                  "message_id": "message bare",
+                  "msg_type": "widget",
+                  "sender_id": "person Mei"
+                }
+              ],
+              "timestamp": "time",
+              "topic_links": [],
+              "type": "stream"
+            },
+            "type": "message"
+          },
+          {
+            "flags": [],
+            "id": "a place",
+            "message": {
+              "avatar_url": "/user_avatars/(secret).png",
+              "client": "ZulipParity",
+              "content": "/polls no",
+              "content_type": "text/x-markdown",
+              "display_recipient": "Polls",
+              "id": "message plain",
+              "is_me_message": false,
+              "reactions": [],
+              "recipient_id": "conversation in Polls",
+              "sender_email": "user(Mei)@site-name",
+              "sender_full_name": "Mei Tanaka",
+              "sender_id": "person Mei",
+              "sender_realm_str": "realm",
+              "stream_id": "channel Polls",
+              "subject": "food",
+              "submessages": [],
+              "timestamp": "time",
+              "topic_links": [],
+              "type": "stream"
+            },
+            "type": "message"
+          },
+          {
+            "content": "{\"type\":\"vote\",\"key\":\"canned,0\",\"vote\":1}",
+            "id": "a place",
+            "message_id": "message poll",
+            "msg_type": "widget",
+            "sender_id": "person Ada",
+            "submessage_id": "submessage Ada on poll: {\"type\":\"vote\",\"key\":\"canned,0\",\"vote\":1}",
+            "type": "submessage"
+          },
+          {
+            "content": "{\"type\":\"vote\",\"key\":\"canned,1\",\"vote\":1}",
+            "id": "a place",
+            "message_id": "message poll",
+            "msg_type": "widget",
+            "sender_id": "person Mei",
+            "submessage_id": "submessage Mei on poll: {\"type\":\"vote\",\"key\":\"canned,1\",\"vote\":1}",
+            "type": "submessage"
+          },
+          {
+            "content": "{\"type\":\"new_option\",\"option\":\"Bread\",\"idx\":1}",
+            "id": "a place",
+            "message_id": "message poll",
+            "msg_type": "widget",
+            "sender_id": "person Ada",
+            "submessage_id": "submessage Ada on poll: {\"type\":\"new_option\",\"option\":\"Bread\",\"idx\":1}",
+            "type": "submessage"
+          },
+          {
+            "content": "{\"type\":\"question\",\"question\":\"Lunch?\"}",
+            "id": "a place",
+            "message_id": "message poll",
+            "msg_type": "widget",
+            "sender_id": "person Mei",
+            "submessage_id": "submessage Mei on poll: {\"type\":\"question\",\"question\":\"Lunch?\"}",
+            "type": "submessage"
+          },
+          {
+            "content": "{\"type\":\"vote\",\"key\":\"canned,0\",\"vote\":1}",
+            "id": "a place",
+            "message_id": "message poll",
+            "msg_type": "widget",
+            "sender_id": "person Noam",
+            "submessage_id": "submessage Noam on poll: {\"type\":\"vote\",\"key\":\"canned,0\",\"vote\":1}",
+            "type": "submessage"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    }
+  ]
+}

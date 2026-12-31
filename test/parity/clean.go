@@ -75,6 +75,22 @@ func (n *names) nameConversation(message map[string]any) error {
 	return nil
 }
 
+// nameSubmessage calls a poll, or a change to it, by its sender, message and content.
+func (n *names) nameSubmessage(value map[string]any) error {
+	if value["msg_type"] == nil {
+		return nil
+	}
+	number := value["submessage_id"]
+	if number == nil {
+		number = value["id"]
+	}
+	id, err := strconv.ParseInt(fmt.Sprint(number), 10, 64)
+	if err != nil {
+		return err
+	}
+	return n.add("submessage", id, fmt.Sprintf("%s on %s: %v", n.byID[fmt.Sprint("person ", value["sender_id"])], n.byID[fmt.Sprint("message ", value["message_id"])], value["content"]))
+}
+
 func (n *names) id(name string) (string, bool) {
 	id, ok := n.byName[name]
 	return id, ok
@@ -88,6 +104,8 @@ var identifiers = map[string]string{
 	"display_recipient[].id": "person",
 	"muted_users[].id":       "person",
 	"message.id":             "message",
+	"submessages[].id":       "submessage",
+	"submessage_id":          "submessage",
 	"message_id":             "message",
 	"messages[].id":          "message",
 	"recipient_id":           "conversation",
@@ -315,6 +333,9 @@ func (c cleaner) value(at string, value any) (any, error) {
 			value = maps.Clone(value)
 			value["id"] = name
 			value["source_url"] = "emoji picture"
+		}
+		if err := c.names.nameSubmessage(value); err != nil {
+			return nil, fmt.Errorf("%s: %w", at, err)
 		}
 		if id, ok := value["emoji_id"].(string); ok && value["type"] == "realm_emoji" {
 			name, known := c.names.byID["emoji "+id]

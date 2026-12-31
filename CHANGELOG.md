@@ -17,6 +17,8 @@ Not released yet. What is new since the preview:
   that: see `WHISPERWELL_REPLY_ADDRESS` in `whisperwell help`.
 - Read, answer and get around with the keyboard, with Zulip's main keys. `?` shows them all,
   and they can be turned off. Screen readers hear what others write in the open conversation.
+- Polls: ask a question, and everyone in the conversation can vote and add options. Choose the
+  bars below the text field, or write `/poll`.
 - Words to watch for: be notified when someone writes one of them.
 
 ## 0.1.0-rc.1

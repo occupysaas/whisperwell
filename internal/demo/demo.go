@@ -43,7 +43,7 @@ type message struct {
 }
 
 var messages = []message{
-	{"omar", "kitchen", "Friday lunch", "Noodles or dumplings on Friday?", nil},
+	{"omar", "kitchen", "Friday lunch", "/poll Noodles or dumplings on Friday?\n- Noodles\n- Dumplings", nil},
 	{"rosa", "kitchen", "Friday lunch", "Dumplings :heart:", nil},
 	{"ines", "support", "Export takes too long", "A customer with 40,000 rows waits about a minute. Is that expected?", nil},
 	{"noam", "support", "Export takes too long", "No. I can look at it this afternoon.", nil},

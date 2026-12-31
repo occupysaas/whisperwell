@@ -199,6 +199,12 @@ Not asked:
 
 - Everything but one direct message. M4 adds the rest. This case shows that the tool can save events.
 
+## Polls
+
+| Case | State | From |
+|---|---|---|
+| Making a poll, voting, adding an option and changing the question | same | `test_widgets.py: WidgetContentTestCase`, `test_submessage.py: TestBasics` |
+
 ## Presence
 
 | Case | State | From |

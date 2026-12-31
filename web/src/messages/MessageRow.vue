@@ -8,6 +8,8 @@ import ChoiceMenu from '../ui/ChoiceMenu.vue'
 import IconButton from '../ui/IconButton.vue'
 import ReactionList from './ReactionList.vue'
 import type { Reaction } from './message'
+import { pollOf } from './poll'
+import PollCard from './PollCard.vue'
 import MessageContent from './MessageContent.vue'
 import type { Row } from './rows'
 import EditBox from '../writing/EditBox.vue'
@@ -31,6 +33,7 @@ function use(action: 'react' | 'quote' | 'copy' | 'edit' | 'move' | 'remove') {
 }
 const { formatClock, formatTime } = useDates()
 const m = computed(() => props.row.message)
+const poll = computed(() => pollOf(m.value))
 const name = computed(() => live.people.get(m.value.sender_id) || m.value.sender_full_name)
 const letter = computed(() => [...name.value.trim()][0]?.toLocaleUpperCase())
 const when = computed(() => new Date(m.value.timestamp * 1000).toISOString())
@@ -46,6 +49,7 @@ const address = computed(() => addressOf(viewOf(m.value, live.me), { near: m.val
     <span v-if="row.sender" aria-hidden="true" class="row-span-2 grid size-10 place-items-center rounded bg-tag font-bold">{{ letter }}</span>
     <p :id="`sender-${m.id}`" class="col-start-2 min-w-0 font-bold wrap-anywhere" :class="{ 'sr-only': !row.sender }"><bdi>{{ name }}</bdi></p>
     <EditBox v-if="writing.edits[m.id]" :message="m" class="col-start-2" />
+    <PollCard v-else-if="poll" :id="`text-${m.id}`" :message="m" :poll="poll" :open="!live.channels.get(m.stream_id ?? 0)?.archived" class="col-start-2" />
     <MessageContent v-else :id="`text-${m.id}`" :me="live.me" :html="m.content" :words="m.flags.includes('has_alert_word') ? live.alertWords : undefined" class="col-start-2" />
     <p v-if="edited && !writing.edits[m.id]" class="col-start-2 text-sm text-muted"><time :datetime="edited" :title="formatTime(edited)">{{ t(m.last_edit_timestamp ? 'message.edited' : 'message.moved') }}</time></p>
     <ReactionList v-if="m.reactions?.length" :reactions="m.reactions" class="col-start-2 mt-2" @react="emit('react', $event)" />

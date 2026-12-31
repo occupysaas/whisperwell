@@ -1,5 +1,5 @@
 import { computed, ref, shallowRef } from 'vue'
-import { isRead, sameEmoji, type Message, type Reaction } from './message'
+import { isRead, sameEmoji, type Message, type Reaction, type Submessage } from './message'
 
 export interface Page {
   messages: Message[]
@@ -180,10 +180,14 @@ export function useHistory(load: Load) {
       return { ...m, reactions: on ? [...now, reaction] : now.filter((r) => !its(r)) }
     })
   }
+  /** Adds a change to a poll. The same one again changes nothing. */
+  function submit(one: Submessage) {
+    change((m) => (m.id !== one.message_id || m.submessages?.some((s) => s.id === one.id) ? m : { ...m, submessages: [...m.submessages ?? [], one] }))
+  }
   function flag(ids: Set<number> | 'all', name: string, on: boolean) {
     change((m) => (ids === 'all' || ids.has(m.id)) && m.flags.includes(name) !== on
       ? { ...m, flags: on ? [...m.flags, name] : m.flags.filter((f) => f !== name) } : m)
   }
 
-  return { messages, status, oldest, newest, busy, stuck, firstUnread, empty: computed(() => status.value === 'ready' && !messages.value.length), reset, open, refresh, more, retry, arrive, flag, react, edit, move, remove }
+  return { messages, status, oldest, newest, busy, stuck, firstUnread, empty: computed(() => status.value === 'ready' && !messages.value.length), reset, open, refresh, more, retry, arrive, flag, react, submit, edit, move, remove }
 }

@@ -1,6 +1,7 @@
 {
   "sharedWords": {
     "de": [
+      "Option",
       "Name",
       "Person",
       "Administrator",
@@ -12,6 +13,9 @@
       "Links"
     ],
     "fr": [
+      "Question",
+      "Option",
+      "Options",
       "Administration",
       "Description",
       "Invitations",
