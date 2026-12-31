@@ -185,8 +185,9 @@ function moved(move: NonNullable<ReturnType<typeof moveOf>>) {
 }
 
 // New messages for screen readers, not more often than every ten seconds.
-const arrived = useCollected<Message>((all) => {
-  if (!looking()) return // the person went elsewhere while these were collected
+const arrived = useCollected<Message>((collected) => {
+  const all = collected.filter((m) => !live.isHidden(m))
+  if (!looking() || !all.length) return // the person went elsewhere while these were collected
   const one = all[0]!
   const from = whole.value ? `${one.sender_full_name}, ${topicName(one.subject)}` : one.sender_full_name
   void announce(all.length === 1 ? `${from}: ${messageText(one, t('notifications.file'))}` : t('messages.arrived', { n: all.length }))
@@ -523,7 +524,7 @@ useShortcuts({
     const id = Number(chosenElement()?.dataset.message)
     void compose.value.write(whole.value ? messages.value.find((m) => m.id === id)?.subject : undefined)
   },
-  quote: withChosen((m) => (compose.value?.can ? void quote(m) : false)),
+  quote: withChosen((m) => (compose.value?.can && !live.isHidden(m) ? void quote(m) : false)),
   react: withChosen(openPicker),
   thumb: withChosen((m) => void react(m.id, { emoji_name: '+1', emoji_code: '1f44d', reaction_type: 'unicode_emoji' })),
   edit: withChosen((m) => (mayEdit(live, m, Date.now()) ? void edit(m) : false)),

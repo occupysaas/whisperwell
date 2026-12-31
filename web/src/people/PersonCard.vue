@@ -38,6 +38,8 @@ const found = shallowRef<{ user: Person; fields: ProfileField[] }>()
 const failed = ref(false)
 const editing = ref(false)
 const busy = ref(false)
+const muting = ref(false)
+const muteFailed = ref(false)
 let latest = 0
 let visit = 0 // counts the cards that were opened
 async function load() {
@@ -56,6 +58,7 @@ async function load() {
 }
 watch(id, (now, before) => {
   visit++
+  muteFailed.value = false
   found.value = undefined
   editing.value = busy.value = false
   void load()
@@ -93,6 +96,18 @@ async function done(saved: boolean) {
   await nextTick()
   document.getElementById(change)?.focus()
 }
+async function mute() {
+  if (muting.value) return
+  const mine = visit
+  muting.value = true
+  muteFailed.value = false
+  try {
+    await live.mute(id.value, !live.muted.has(id.value))
+  } catch {
+    if (mine === visit) muteFailed.value = true
+  }
+  muting.value = false
+}
 async function write() {
   const to = addressOf({ kind: 'direct', people: [id.value] })
   open.value = false
@@ -116,8 +131,10 @@ async function write() {
             <p v-else-if="seen" class="text-muted">{{ t('presence.seen', { when: formatTime(new Date(seen * 1000).toISOString()) }) }}</p>
             <p v-if="found.user.delivery_email"><a :href="`mailto:${found.user.delivery_email}`" class="underline"><bdi>{{ found.user.delivery_email }}</bdi></a></p>
             <PersonStatus :id="id" full />
+            <p v-if="live.muted.has(id)" class="text-muted">{{ t('profile.muted') }}</p>
           </div>
         </div>
+        <div role="alert"><p v-if="muteFailed" class="mt-3 font-bold text-accent">{{ t('error.save') }}</p></div>
         <dl v-if="rows.length" class="mt-4 grid gap-3 border-t border-hair pt-4">
           <div v-for="r in rows" :key="r.field.id" class="min-w-0 wrap-anywhere">
             <dt class="text-sm text-muted"><bdi>{{ r.field.name }}</bdi></dt>
@@ -139,6 +156,7 @@ async function write() {
         <AppButton variant="primary" type="submit" :form="form" :busy="busy">{{ t('action.save') }}</AppButton>
       </template>
       <template v-else>
+        <AppButton v-if="found && id !== live.me" :busy="muting" @click="mute">{{ t(live.muted.has(id) ? 'profile.unmute' : 'profile.mute') }}</AppButton>
         <AppButton v-if="mayChange" :id="change" @click="edit">{{ t('profile.change') }}</AppButton>
         <AppButton v-if="found?.user.is_active && id !== live.me" variant="primary" @click="write">{{ t('profile.write') }}</AppButton>
         <AppButton v-else @click="close">{{ t('action.close') }}</AppButton>

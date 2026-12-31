@@ -32,7 +32,9 @@ const few = 8
 const allDirect = ref(false)
 // The order and the settings are apart from the counts, which change often.
 const conversations = computed(() => [...live.conversations.values()].sort((a, b) => b.last - a.last).map((c) => ({ key: c.people.join(), view: { kind: 'direct', people: c.people } as View })))
-const shownDirect = computed(() => (allDirect.value ? conversations.value : conversations.value.filter((c, i) => i < few || unreadAt(c.view) || here(c.view))))
+const hidden = (its: View) => its.kind === 'direct' && its.people.length === 1 && live.muted.has(its.people[0]!)
+const wanted = computed(() => conversations.value.filter((c) => !hidden(c.view) || here(c.view)))
+const shownDirect = computed(() => (allDirect.value ? wanted.value : wanted.value.filter((c, i) => i < few || unreadAt(c.view) || here(c.view))))
 
 const channels = computed(() => [...live.channels.values()].filter((c) => c.subscribed).sort(byName))
 const openChannel = computed(() => (view.value?.kind === 'channel' ? view.value.channel : undefined))
@@ -57,14 +59,14 @@ const look = (open: boolean) => [entry, open ? 'border-selected-rule bg-selected
 <template>
   <div class="grid gap-2 px-4 pb-3"><AppButton variant="primary" @click="emit('write')">{{ t('compose.new') }}</AppButton><AppButton class="w-full" aria-keyshortcuts="Control+K Meta+K" @click="emit('switch')">{{ t('switch.title') }}</AppButton></div>
   <RouterLink to="/" :aria-current="route.path === '/' ? 'page' : undefined" :class="look(route.path === '/')" class="font-bold">{{ t('nav.inbox') }}<UnreadCount :count="total" :more="live.unreadMissing" /></RouterLink>
-  <template v-if="conversations.length">
+  <template v-if="wanted.length">
     <h2 class="mt-4 px-4 text-sm text-muted">{{ t('nav.direct') }}</h2>
     <ul class="py-1">
       <li v-for="c in shownDirect" :key="c.key">
         <RouterLink :to="address(c.view)" :aria-current="here(c.view) ? 'page' : undefined" :class="look(here(c.view))"><bdi class="min-w-0 wrap-anywhere">{{ c.view.kind === 'direct' ? peopleName(c.view.people) : '' }}</bdi><PersonOnline v-if="c.view.kind === 'direct' && c.view.people.length === 1" :id="c.view.people[0]!" /><PersonStatus v-if="c.view.kind === 'direct' && c.view.people.length === 1" :id="c.view.people[0]!" class="shrink-0" /><UnreadCount :count="unreadAt(c.view)" /></RouterLink>
       </li>
     </ul>
-    <AppButton v-if="allDirect || shownDirect.length < conversations.length" variant="tab" class="w-full text-sm" @click="allDirect = !allDirect">{{ allDirect ? t('nav.fewer') : t('nav.all') }}</AppButton>
+    <AppButton v-if="allDirect || shownDirect.length < wanted.length" variant="tab" class="w-full text-sm" @click="allDirect = !allDirect">{{ allDirect ? t('nav.fewer') : t('nav.all') }}</AppButton>
   </template>
   <h2 class="mt-4 px-4 text-sm text-muted"><RouterLink to="/channels" class="inline-flex min-h-11 items-center underline">{{ t('nav.channels') }}</RouterLink></h2>
   <ul v-if="channels.length" class="py-1">
