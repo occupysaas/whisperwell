@@ -428,6 +428,7 @@ async function react(id: number, emoji: Pick<Reaction, 'emoji_name' | 'emoji_cod
   const now = key.value
   try {
     await zulip(mine ? 'delete' : 'post', '/messages/{message_id}/reactions', { path: { message_id: id }, values: { emoji_name, emoji_code, reaction_type } })
+    void askAgain(id)
   } catch (error) {
     // Another window was faster.
     const done = error instanceof ZulipError && ['REACTION_ALREADY_EXISTS', 'REACTION_DOES_NOT_EXIST'].includes(error.code)
@@ -435,6 +436,19 @@ async function react(id: number, emoji: Pick<Reaction, 'emoji_name' | 'emoji_cod
   } finally {
     underWay.delete(one)
   }
+}
+/** Someone who reads a channel without being in it gets no events of it. If this fails, the next change or visit shows it. */
+let asked = 0
+const lastAsked = new Map<number, number>()
+async function askAgain(id: number) {
+  if (!channel.value || channel.value.subscribed) return
+  const mine = ++asked
+  lastAsked.set(id, mine)
+  try {
+    const { message } = await zulip('get', '/messages/{message_id}', { path: { message_id: id } })
+    // Of two answers the one that was asked for last counts, whichever comes first.
+    if (lastAsked.get(id) === mine) history.answers(id, message as unknown as Message)
+  } catch { /* the change itself was saved */ }
 }
 const pickReaction = (e: Emoji) => react(picked, { emoji_name: e.name, emoji_code: e.code, reaction_type: e.picture ? 'realm_emoji' : 'unicode_emoji' }, 'add')
 
@@ -570,7 +584,7 @@ const again = () => {
             <h2 v-if="row.place && whole" class="sticky top-0 z-1 mt-3 truncate border-y border-hair bg-tag px-4 text-base normal-case tracking-normal sm:px-6"><RouterLink :to="topicAddress(row.message)" class="inline-flex min-h-9 max-w-full items-center hover:underline"><bdi class="truncate">{{ topicName(row.message.subject) }}</bdi></RouterLink></h2>
             <p v-if="row.day" class="mt-3 text-center text-sm text-muted">{{ formatDate(row.message.timestamp) }}</p>
             <p v-if="row.line" class="mx-4 mt-3 border-t-2 border-accent pt-1 text-sm font-bold text-accent sm:mx-6">{{ t('messages.new') }}</p>
-            <MessageRow :row="row" :chosen="row.message.id === at?.near" :quotable="compose?.can" :movable="moveRights(live, row.message, now).move" @move="moving = { message: row.message, whole: false }" :editable="mayEdit(live, row.message, now)" :deletable="mayDelete(live, row.message, now)" @edit="edit(row.message)" @remove="askToDelete(row.message)" @quote="quote(row.message)" @copy="copy(row.message)" @pick="openPicker(row.message)" @react="react(row.message.id, $event)" />
+            <MessageRow :row="row" :chosen="row.message.id === at?.near" :quotable="compose?.can" :movable="moveRights(live, row.message, now).move" @move="moving = { message: row.message, whole: false }" :editable="mayEdit(live, row.message, now)" :deletable="mayDelete(live, row.message, now)" @edit="edit(row.message)" @remove="askToDelete(row.message)" @quote="quote(row.message)" @copy="copy(row.message)" @pick="openPicker(row.message)" @changed="askAgain(row.message.id)" @react="react(row.message.id, $event)" />
           </template>
           <template v-if="newest"><SendingRow v-for="one in onTheWay" :key="one.local" :one="one" /></template>
         </div>

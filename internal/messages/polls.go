@@ -14,7 +14,6 @@ import (
 	"errors"
 	"fmt"
 	"regexp"
-	"strconv"
 	"strings"
 	"unicode"
 	"unicode/utf8"
@@ -75,15 +74,17 @@ func readPoll(text string) *poll {
 	return p
 }
 
+// quote writes text as JSON, with < and > as they are.
+func quote(text string) (string, error) {
+	var b bytes.Buffer
+	e := json.NewEncoder(&b)
+	e.SetEscapeHTML(false)
+	err := e.Encode(text)
+	return strings.TrimSuffix(b.String(), "\n"), err
+}
+
 // start is the first submessage of a poll, with the spaces that Python writes.
 func (p *poll) start() (string, error) {
-	quote := func(text string) (string, error) {
-		var b bytes.Buffer
-		e := json.NewEncoder(&b)
-		e.SetEscapeHTML(false)
-		err := e.Encode(text)
-		return strings.TrimSuffix(b.String(), "\n"), err
-	}
 	question, err := quote(p.Question)
 	if err != nil {
 		return "", err
@@ -102,6 +103,9 @@ func (m *message) savePoll(ctx context.Context, tx pgx.Tx) error {
 	p := readPoll(m.content)
 	if p == nil {
 		return nil
+	}
+	if len(p.Options) > maxOptionNumber+1 {
+		return zulipapi.Fail(fmt.Sprintf("A poll can have %d options.", maxOptionNumber+1))
 	}
 	content, err := p.start()
 	if err != nil {
@@ -205,6 +209,22 @@ func readPollChange(content string) (c pollChange, err error) {
 	return c, nil
 }
 
+// json is what is saved and sent: what was checked, and nothing else that was in the request.
+func (c pollChange) json() (string, error) {
+	text := c.text
+	if c.kind == "vote" {
+		text = c.key
+	}
+	text, err := quote(text)
+	switch c.kind {
+	case "vote":
+		return fmt.Sprintf(`{"type":"vote","key":%s,"vote":%d}`, text, c.vote), err
+	case "new_option":
+		return fmt.Sprintf(`{"type":"new_option","option":%s,"idx":%d}`, text, c.number), err
+	}
+	return `{"type":"question","question":` + text + `}`, err
+}
+
 func (s *Service) changePoll(c *zulipapi.Call) (any, error) {
 	var in struct {
 		Message int64  `json:"message_id"`
@@ -232,36 +252,44 @@ func (s *Service) changePoll(c *zulipapi.Call) (any, error) {
 		if err != nil {
 			return err
 		}
-		switch change.kind {
-		case "question":
-			if author != user {
-				return zulipapi.Fail("You can't edit a question unless you are the author.")
-			}
-		case "vote":
-			if err := hasOption(ctx, tx, in.Message, start, change.key); err != nil {
+		if change.kind == "question" && author != user {
+			return zulipapi.Fail("You can't edit a question unless you are the author.")
+		}
+		if change.kind != "question" {
+			options, added, err := pollOptions(ctx, tx, in.Message, start)
+			if err != nil {
 				return err
 			}
-		case "new_option":
-			change.key = fmt.Sprintf("%d,%d", user, change.number)
-			var there bool
-			var added int
-			if err := tx.QueryRow(ctx, "SELECT coalesce(bool_or(key = $2), false), count(*) FROM submessages WHERE message_id = $1 AND kind = 'new_option'", in.Message, change.key).Scan(&there, &added); err != nil {
-				return err
+			if change.kind == "vote" {
+				if _, ok := options[change.key]; !ok {
+					return zulipapi.Fail("This poll doesn't have that option.")
+				}
+			} else {
+				change.key = fmt.Sprintf("%d,%d", user, change.number)
+				if _, ok := options[change.key]; ok {
+					return zulipapi.Fail("You already added an option with this number.")
+				}
+				for _, text := range options {
+					if text == change.text {
+						return zulipapi.Fail("This poll already has that option.")
+					}
+				}
+				if added >= maxAdded {
+					return zulipapi.Fail("This poll has too many options.")
+				}
 			}
-			if there {
-				return zulipapi.Fail("You already added an option with this number.")
-			}
-			if added >= maxAdded {
-				return zulipapi.Fail("This poll has too many options.")
-			}
+		}
+		content, err := change.json()
+		if err != nil {
+			return err
 		}
 		// Only the last vote counts, so the ones before needn't stay.
 		if _, err := tx.Exec(ctx, "DELETE FROM submessages WHERE message_id = $1 AND kind = $2 AND key = $3 AND sender_id = $4", in.Message, change.kind, change.key, user); err != nil {
 			return err
 		}
-		one := submessage{Message: in.Message, Sender: user, Kind: "widget", Content: in.Content}
+		one := submessage{Message: in.Message, Sender: user, Kind: "widget", Content: content}
 		if err := tx.QueryRow(ctx, "INSERT INTO submessages(message_id, sender_id, kind, key, content) VALUES ($1, $2, $3, $4, $5) RETURNING submessage_id",
-			in.Message, user, change.kind, change.key, in.Content).Scan(&one.ID); err != nil {
+			in.Message, user, change.kind, change.key, content).Scan(&one.ID); err != nil {
 			return err
 		}
 		note, err := json.Marshal(one)
@@ -273,25 +301,38 @@ func (s *Service) changePoll(c *zulipapi.Call) (any, error) {
 	})
 }
 
-// hasOption checks that a poll has the option that a vote is for.
-func hasOption(ctx context.Context, tx pgx.Tx, id int64, start, key string) error {
-	var ok bool
-	if number, canned := strings.CutPrefix(key, "canned,"); canned {
-		var first struct {
-			Data poll `json:"extra_data"`
+// pollOptions are the texts of a poll's options by key, and how many people added. Of
+// several with the same text only the first counts, as programs show no other.
+func pollOptions(ctx context.Context, tx pgx.Tx, id int64, start string) (options map[string]string, added int, err error) {
+	var first struct {
+		Data poll `json:"extra_data"`
+	}
+	if err := json.Unmarshal([]byte(start), &first); err != nil {
+		return nil, 0, err
+	}
+	options = map[string]string{}
+	known := map[string]bool{}
+	for i, text := range first.Data.Options {
+		if !known[text] {
+			known[text] = true
+			options[fmt.Sprintf("canned,%d", i)] = text
 		}
-		if err := json.Unmarshal([]byte(start), &first); err != nil {
-			return err
+	}
+	rows, err := tx.Query(ctx, "SELECT key, content FROM submessages WHERE message_id = $1 AND kind = 'new_option'", id)
+	if err != nil {
+		return nil, 0, err
+	}
+	var key, content string
+	_, err = pgx.ForEachRow(rows, []any{&key, &content}, func() error {
+		var one struct {
+			Option string `json:"option"`
 		}
-		n, err := strconv.Atoi(number)
-		ok = err == nil && strconv.Itoa(n) == number && n >= 0 && n < len(first.Data.Options) && n <= maxOptionNumber
-	} else if err := tx.QueryRow(ctx, "SELECT EXISTS (SELECT FROM submessages WHERE message_id = $1 AND kind = 'new_option' AND key = $2)", id, key).Scan(&ok); err != nil {
+		added++
+		err := json.Unmarshal([]byte(content), &one)
+		options[key] = one.Option
 		return err
-	}
-	if !ok {
-		return zulipapi.Fail("This poll doesn't have that option.")
-	}
-	return nil
+	})
+	return options, added, err
 }
 
 func readPollEvent(ctx context.Context, tx pgx.Tx, to *events.Reader, c events.Change) ([]map[string]any, error) {

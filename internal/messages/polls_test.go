@@ -30,6 +30,22 @@ func TestReadPoll(t *testing.T) {
 	}
 }
 
+func TestPollChangeIsWrittenAgain(t *testing.T) {
+	for in, want := range map[string]string{
+		"{\"vote\": 1,\n\n  \"key\": \"canned,0\", \"type\": \"vote\"}": `{"type":"vote","key":"canned,0","vote":1}`,
+		`{"type":"question","question":"\ud800<b>\u0041"}`:              `{"type":"question","question":"�<b>A"}`,
+		`{"idx":3,"type":"new_option","option":"Tea \"now\""}`:          `{"type":"new_option","option":"Tea \"now\"","idx":3}`,
+	} {
+		c, err := readPollChange(in)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got, err := c.json(); got != want || err != nil {
+			t.Errorf("%s: %s (%v), want %s", in, got, err, want)
+		}
+	}
+}
+
 func TestReadPollChange(t *testing.T) {
 	for content, want := range map[string]string{
 		`{`:                                   "Invalid json for submessage",
