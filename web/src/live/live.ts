@@ -11,13 +11,13 @@ import { useSaving } from './saving'
 import { follow, type LiveEvent } from './queue'
 import { UnreadMessages } from './unread'
 
-export interface Channel { id: number; name: string; subscribed: boolean; muted: boolean; pinned: boolean; archived?: boolean; screen?: boolean | null; sound?: boolean | null; wildcards?: boolean | null; send?: Value; topics?: string; deleteAny?: Value; deleteOwn?: Value; administer?: Value; moveOut?: Value; moveWithin?: Value; resolve?: Value }
+export interface Channel { id: number; name: string; subscribed: boolean; muted: boolean; pinned: boolean; archived?: boolean; screen?: boolean | null; sound?: boolean | null; email?: boolean | null; wildcards?: boolean | null; send?: Value; topics?: string; deleteAny?: Value; deleteOwn?: Value; administer?: Value; moveOut?: Value; moveWithin?: Value; resolve?: Value }
 export interface Topic { name: string; last: number }
 export interface Conversation { people: number[]; last: number }
 /** What someone wants of a topic. */
 export const policies = { usual: 0, muted: 1, unmuted: 2, followed: 3 } as const
 export type Policy = (typeof policies)[keyof typeof policies]
-export interface RawChannel { stream_id: number; name: string; is_muted?: boolean; pin_to_top?: boolean; is_archived?: boolean; desktop_notifications?: boolean | null; audible_notifications?: boolean | null; wildcard_mentions_notify?: boolean | null; can_send_message_group?: Value; can_delete_any_message_group?: Value; can_delete_own_message_group?: Value; topics_policy?: string; can_administer_channel_group?: Value; can_move_messages_out_of_channel_group?: Value; can_move_messages_within_channel_group?: Value; can_resolve_topics_group?: Value }
+export interface RawChannel { stream_id: number; name: string; is_muted?: boolean; pin_to_top?: boolean; is_archived?: boolean; desktop_notifications?: boolean | null; audible_notifications?: boolean | null; email_notifications?: boolean | null; wildcard_mentions_notify?: boolean | null; can_send_message_group?: Value; can_delete_any_message_group?: Value; can_delete_own_message_group?: Value; topics_policy?: string; can_administer_channel_group?: Value; can_move_messages_out_of_channel_group?: Value; can_move_messages_within_channel_group?: Value; can_resolve_topics_group?: Value }
 interface RawPerson { bot_owner_id?: number | null; role?: number; user_id: number; full_name?: string; is_active?: boolean }
 interface RawTopic { stream_id: number; topic_name: string; visibility_policy: Policy }
 interface RawUnread {
@@ -102,7 +102,7 @@ export const useLiveStore = defineStore('live', () => {
   const channelOf = (c: RawChannel, before?: Channel): Channel => ({
     id: c.stream_id, name: c.name || before?.name || '', subscribed: before?.subscribed ?? false,
     muted: c.is_muted ?? before?.muted ?? false, pinned: c.pin_to_top ?? before?.pinned ?? false,
-    screen: c.desktop_notifications ?? before?.screen, sound: c.audible_notifications ?? before?.sound, wildcards: c.wildcard_mentions_notify ?? before?.wildcards,
+    screen: c.desktop_notifications ?? before?.screen, sound: c.audible_notifications ?? before?.sound, email: c.email_notifications ?? before?.email, wildcards: c.wildcard_mentions_notify ?? before?.wildcards,
     archived: c.is_archived ?? before?.archived, send: c.can_send_message_group ?? before?.send, topics: c.topics_policy ?? before?.topics,
     administer: c.can_administer_channel_group ?? before?.administer, resolve: c.can_resolve_topics_group ?? before?.resolve,
     moveOut: c.can_move_messages_out_of_channel_group ?? before?.moveOut, moveWithin: c.can_move_messages_within_channel_group ?? before?.moveWithin,
@@ -286,6 +286,7 @@ export const useLiveStore = defineStore('live', () => {
       if (channel && event.property === 'pin_to_top') channel.pinned = event.value as boolean
       if (channel && event.property === 'desktop_notifications') channel.screen = event.value as boolean | null
       if (channel && event.property === 'audible_notifications') channel.sound = event.value as boolean | null
+      if (channel && event.property === 'email_notifications') channel.email = event.value as boolean | null
       if (channel && event.property === 'wildcard_mentions_notify') channel.wildcards = event.value as boolean | null
     }
     else if (kind === 'stream create') put(event.streams as RawChannel[])

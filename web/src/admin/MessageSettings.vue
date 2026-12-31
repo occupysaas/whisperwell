@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useLiveStore } from '../live/live'
+import { useSessionStore } from '../stores/session'
 import CheckBox from '../ui/CheckBox.vue'
 import FormField from '../ui/FormField.vue'
 import LoadingSpinner from '../ui/LoadingSpinner.vue'
@@ -11,6 +12,7 @@ import { limitName, limitsWith } from './limits'
 // The rules for changing and deleting messages. Each change is saved at once.
 const { t, locale } = useI18n()
 const live = useLiveStore()
+const session = useSessionStore()
 const failed = ref(false)
 const edit = 'message_content_edit_limit_seconds'
 const within = 'move_messages_within_stream_limit_seconds'
@@ -47,6 +49,7 @@ const saveLimit = (name: string, value: string) => save(name, value ? Number(val
     <FormField :label="t('messageSettings.versions')">
       <SelectInput :model-value="chosen(history)" :options="versions" @update:model-value="save(history, $event)" />
     </FormField>
+    <CheckBox v-if="session.email" :model-value="live.realm.message_content_allowed_in_email_notifications === true" :label="t('messageSettings.emailText')" @update:model-value="save('message_content_allowed_in_email_notifications', $event)" />
     <p role="alert" class="font-bold text-accent">{{ failed ? t('error.save') : '' }}</p>
   </div>
 </template>

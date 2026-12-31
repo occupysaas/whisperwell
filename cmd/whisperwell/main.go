@@ -28,6 +28,7 @@ import (
 	"github.com/occupysaas/whisperwell/internal/files"
 	"github.com/occupysaas/whisperwell/internal/mail"
 	"github.com/occupysaas/whisperwell/internal/messages"
+	"github.com/occupysaas/whisperwell/internal/notifications"
 	"github.com/occupysaas/whisperwell/internal/outbound"
 	"github.com/occupysaas/whisperwell/internal/s3"
 	"github.com/occupysaas/whisperwell/internal/server"
@@ -294,6 +295,7 @@ func run(ctx context.Context, ready func(address string)) error {
 		}
 	})
 	work.Go(func() { live.Run(working) })
+	work.Go(func() { (&notifications.Service{DB: db, Mail: sender, Site: site}).Run(working) })
 	srv := &http.Server{
 		Handler:           handler,
 		ReadHeaderTimeout: 10 * time.Second,

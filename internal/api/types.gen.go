@@ -10174,17 +10174,18 @@ type SetTypingStatusForMessageEditFormdataBodyOp string
 
 // UpdateRealmFormdataBody defines body for UpdateRealm for application/x-www-form-urlencoded ContentType.
 type UpdateRealmFormdataBody struct {
-	AllowMessageEditing                    *bool                                                      `form:"allow_message_editing,omitempty" json:"allow_message_editing,omitempty"`
-	CanDeleteAnyMessageGroup               *map[string]any                                            `form:"can_delete_any_message_group,omitempty" json:"can_delete_any_message_group,omitempty"`
-	CanDeleteOwnMessageGroup               *map[string]any                                            `form:"can_delete_own_message_group,omitempty" json:"can_delete_own_message_group,omitempty"`
-	CanMoveMessagesBetweenChannelsGroup    *map[string]any                                            `form:"can_move_messages_between_channels_group,omitempty" json:"can_move_messages_between_channels_group,omitempty"`
-	CanMoveMessagesBetweenTopicsGroup      *map[string]any                                            `form:"can_move_messages_between_topics_group,omitempty" json:"can_move_messages_between_topics_group,omitempty"`
-	CanResolveTopicsGroup                  *map[string]any                                            `form:"can_resolve_topics_group,omitempty" json:"can_resolve_topics_group,omitempty"`
-	MessageContentDeleteLimitSeconds       *int                                                       `form:"message_content_delete_limit_seconds" json:"message_content_delete_limit_seconds"`
-	MessageContentEditLimitSeconds         *int                                                       `form:"message_content_edit_limit_seconds" json:"message_content_edit_limit_seconds"`
-	MessageEditHistoryVisibilityPolicy     *UpdateRealmFormdataBodyMessageEditHistoryVisibilityPolicy `form:"message_edit_history_visibility_policy,omitempty" json:"message_edit_history_visibility_policy,omitempty"`
-	MoveMessagesBetweenStreamsLimitSeconds *int                                                       `form:"move_messages_between_streams_limit_seconds" json:"move_messages_between_streams_limit_seconds"`
-	MoveMessagesWithinStreamLimitSeconds   *int                                                       `form:"move_messages_within_stream_limit_seconds" json:"move_messages_within_stream_limit_seconds"`
+	AllowMessageEditing                       *bool                                                      `form:"allow_message_editing,omitempty" json:"allow_message_editing,omitempty"`
+	CanDeleteAnyMessageGroup                  *map[string]any                                            `form:"can_delete_any_message_group,omitempty" json:"can_delete_any_message_group,omitempty"`
+	CanDeleteOwnMessageGroup                  *map[string]any                                            `form:"can_delete_own_message_group,omitempty" json:"can_delete_own_message_group,omitempty"`
+	CanMoveMessagesBetweenChannelsGroup       *map[string]any                                            `form:"can_move_messages_between_channels_group,omitempty" json:"can_move_messages_between_channels_group,omitempty"`
+	CanMoveMessagesBetweenTopicsGroup         *map[string]any                                            `form:"can_move_messages_between_topics_group,omitempty" json:"can_move_messages_between_topics_group,omitempty"`
+	CanResolveTopicsGroup                     *map[string]any                                            `form:"can_resolve_topics_group,omitempty" json:"can_resolve_topics_group,omitempty"`
+	MessageContentAllowedInEmailNotifications *bool                                                      `form:"message_content_allowed_in_email_notifications,omitempty" json:"message_content_allowed_in_email_notifications,omitempty"`
+	MessageContentDeleteLimitSeconds          *int                                                       `form:"message_content_delete_limit_seconds" json:"message_content_delete_limit_seconds"`
+	MessageContentEditLimitSeconds            *int                                                       `form:"message_content_edit_limit_seconds" json:"message_content_edit_limit_seconds"`
+	MessageEditHistoryVisibilityPolicy        *UpdateRealmFormdataBodyMessageEditHistoryVisibilityPolicy `form:"message_edit_history_visibility_policy,omitempty" json:"message_edit_history_visibility_policy,omitempty"`
+	MoveMessagesBetweenStreamsLimitSeconds    *int                                                       `form:"move_messages_between_streams_limit_seconds" json:"move_messages_between_streams_limit_seconds"`
+	MoveMessagesWithinStreamLimitSeconds      *int                                                       `form:"move_messages_within_stream_limit_seconds" json:"move_messages_within_stream_limit_seconds"`
 }
 
 // UpdateRealmFormdataBodyMessageEditHistoryVisibilityPolicy defines model for UpdateRealmFormdataBody.MessageEditHistoryVisibilityPolicy.

@@ -1918,6 +1918,12 @@
         ],
         "json": true
       },
+      "message_content_allowed_in_email_notifications": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ]
+      },
       "message_edit_history_visibility_policy": {
         "in": "form",
         "types": [

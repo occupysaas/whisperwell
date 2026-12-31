@@ -102,7 +102,7 @@ func organization(a *zulipapi.API, everyone *people.Service, live *events.Servic
 	live.Kind("realm", func(ctx context.Context, tx pgx.Tx, _ *events.Reader, c events.Change) ([]map[string]any, error) {
 		var value any
 		switch c.Property {
-		case "message_content_delete_limit_seconds", "message_edit_history_visibility_policy":
+		case "message_content_delete_limit_seconds", "message_edit_history_visibility_policy", "message_content_allowed_in_email_notifications":
 			settings, err := messageSettings(ctx, tx)
 			return []object{{"op": "update", "property": c.Property, "value": settings[c.Property]}}, err
 		case "move_messages_within_stream_limit_seconds", "move_messages_between_streams_limit_seconds", "allow_message_editing", "message_content_edit_limit_seconds":
@@ -270,6 +270,7 @@ func changeMessageSettings(accounts *auth.Service, c *zulipapi.Call) error {
 		Any          *people.Change  `json:"can_delete_any_message_group"`
 		Own          *people.Change  `json:"can_delete_own_message_group"`
 		Allow        *bool           `json:"allow_message_editing"`
+		InEmails     *bool           `json:"message_content_allowed_in_email_notifications"`
 		Policy       *string         `json:"message_edit_history_visibility_policy"`
 		Edit         json.RawMessage `json:"message_content_edit_limit_seconds"`
 		Delete       json.RawMessage `json:"message_content_delete_limit_seconds"`
@@ -293,6 +294,9 @@ func changeMessageSettings(accounts *auth.Service, c *zulipapi.Call) error {
 		values := object{}
 		if in.Allow != nil {
 			values["allow_message_editing"] = *in.Allow
+		}
+		if in.InEmails != nil {
+			values["message_content_allowed_in_email_notifications"] = *in.InEmails
 		}
 		if in.Policy != nil {
 			values["message_edit_history_visibility_policy"] = *in.Policy

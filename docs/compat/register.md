@@ -144,7 +144,7 @@ A field comes if the program asks for its type in `fetch_event_types`, or for no
 | `realm_logo_url` | `realm` | Missing until W4 |
 | `realm_mandatory_topics` | `realm` | None: `false` |
 | `realm_media_preview_size` | `realm` | Missing until M3 |
-| `realm_message_content_allowed_in_email_notifications` | `realm` | Missing until N1 |
+| `realm_message_content_allowed_in_email_notifications` | `realm` | The value |
 | `realm_message_content_delete_limit_seconds` | `realm` | The value |
 | `realm_message_content_edit_limit_seconds` | `realm` | The value |
 | `realm_message_edit_history_visibility_policy` | `realm` | The value |
