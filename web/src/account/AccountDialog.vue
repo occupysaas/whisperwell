@@ -9,6 +9,7 @@ import TabPanel from '../ui/TabPanel.vue'
 import ApiTokens from './ApiTokens.vue'
 import ChangePassword from './ChangePassword.vue'
 import OidcLinks from './OidcLinks.vue'
+import NotificationsPanel from '../notifications/NotificationsPanel.vue'
 import PreferencesPanel from './PreferencesPanel.vue'
 
 const emit = defineEmits<{ close: [] }>()
@@ -17,7 +18,7 @@ const session = useSessionStore()
 const route = useRoute()
 const router = useRouter()
 const tab = ref('')
-const tabs = computed(() => [{ key: 'signIn', label: t('signIn.title') }, { key: 'preferences', label: t('preferences.title') }, { key: 'tokens', label: t('tokens.title') }])
+const tabs = computed(() => [{ key: 'signIn', label: t('signIn.title') }, { key: 'preferences', label: t('preferences.title') }, { key: 'notifications', label: t('notifications.title') }, { key: 'tokens', label: t('tokens.title') }])
 const linkProblem = ref('')
 const passwords = ref<boolean>()
 onMounted(async () => {
@@ -49,6 +50,7 @@ onMounted(async () => {
       </div>
     </TabPanel>
     <TabPanel tab="preferences"><PreferencesPanel /></TabPanel>
+    <TabPanel tab="notifications"><NotificationsPanel /></TabPanel>
     <TabPanel tab="tokens"><ApiTokens :passwords class="max-w-3xl" /></TabPanel>
   </AppDialog>
 </template>

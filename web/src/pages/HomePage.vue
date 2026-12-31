@@ -8,6 +8,7 @@ import type { View } from '../messages/addresses'
 import { useInbox } from '../navigation/inbox'
 import { useNames } from '../navigation/names'
 import UnreadCount from '../navigation/UnreadCount.vue'
+import NotificationOffer from '../notifications/NotificationOffer.vue'
 import EmptyState from '../ui/EmptyState.vue'
 import IconButton from '../ui/IconButton.vue'
 import LoadingSpinner from '../ui/LoadingSpinner.vue'
@@ -40,6 +41,7 @@ const link = 'flex min-h-11 min-w-0 grow items-center gap-2 px-2 hover:bg-tag fo
   <div class="mx-auto max-w-3xl">
     <h1 tabindex="-1" class="mb-4 text-2xl">{{ t('nav.inbox') }}</h1>
     <p v-if="failed" role="alert" class="mb-4 font-bold text-accent">{{ t('error.connection') }}</p>
+    <NotificationOffer />
     <LoadingSpinner v-if="!live.ready" />
     <EmptyState v-else-if="!direct.length && !channels.length" quiet :title="t('inbox.empty')" :text="t('home.text')" />
     <section v-if="direct.length" class="mb-6">

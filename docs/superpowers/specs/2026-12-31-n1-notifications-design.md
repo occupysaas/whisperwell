@@ -1,0 +1,66 @@
+# N1: Notifications in the browser and by email
+
+Item: [N1](../../paths/n1-email-notifications.md). Settled by Claude on the maintainer's standing instruction, not read by them yet.
+
+Someone who isn't looking at Whisperwell should learn of what is meant for them, once, in the way they chose, and of nothing else.
+
+## In four parts
+
+1. **In the browser**: a notification on the screen and a sound. Only the web app changes, because the settings and the flags of messages are there. First, since people who try the preview meet it first.
+2. **By email**: what someone missed while they were away.
+3. **A reply address**: answering such an email writes in the conversation. It needs a way for mail to come in, so it gets its own design.
+4. **Alert words**: the three operations, the flag on messages, and both ways of telling.
+
+Not here: digests, push notifications for phones (P3), and notifications while no page is open. Those need a service worker and a push service.
+
+## Who is told
+
+Zulip's rules (`message_notifications.ts`, `notification_data.py`), the same for the screen, the sound and email. Each of the three has its own switches.
+
+- Never about one's own messages, those of someone they muted, or what is read already.
+- **Direct messages and mentions**, of the person or of a group with them: `enable_desktop_notifications`, `enable_sounds`, `enable_offline_email_notifications`. A mention counts in muted channels and topics too.
+- **`@all` and `@topic`** count as mentions if `wildcard_mentions_notify` says so, or the channel's own setting. In a followed topic, `enable_followed_topic_wildcard_mentions_notify` can say so too.
+- **Followed topics**: `enable_followed_topic_…`. Following beats a muted channel.
+- **Everything in a channel**: `enable_stream_…`, or the channel's own setting, which wins. Not in muted topics, nor in muted channels except in topics that are unmuted.
+
+## Part 1: In the browser
+
+**Approaches.** Zulip decides in each open tab, so three tabs ring three times. A shared worker could decide for all, but some phones have none and it would need its own connection. We decide in each tab and let the browser's locks choose one tab for each message. Without locks (a server without HTTPS) there are no notifications on the screen either.
+
+- **The tab that has the focus** goes first. If it shows the message's conversation, nobody is told: the person is looking at it. Other tabs wait a moment before they try.
+- **A notification** has the sender and the place as its title, and the text without formatting, up to 200 characters. Text behind a spoiler stays hidden. If `pm_content_in_desktop_notifications` is off, a direct message says only that it came. A newer one of the same conversation takes the place of the older one.
+- **A click** opens the message in the tab that showed it. A notification goes away when nothing in its conversation is unread any more, wherever it was read.
+- **The sound** is two soft tones that the page makes itself: no file, and none of Zulip's sounds. At most one in two seconds. `notification_sound` set to `none` by another program turns it off, and choosing a sound here turns it on again.
+- **After a break**, what the queue still brings is told like anything else. What came with a new start is not: it is in the inbox.
+
+**Asking for permission.** Browsers show their question only after a click, and block sites that ask at once. The inbox shows a line, *Get a notification when someone writes to you*, with **Turn on** and **Not now**. Either makes it go away in this browser for good.
+
+**Your account > Notifications**, a new tab:
+
+- What this browser allows: a button to turn it on, or how to undo a block, or that it can't. With permission, a button to try it.
+- A table: direct messages and mentions, followed topics, all channel messages. For each: on the screen, sound, and later email.
+- `@all` and `@topic` count as mentions, also only in followed topics. Show the text of direct messages.
+
+**A channel's page**, for those in it: all messages on the screen, all messages with a sound. They show what applies now. A choice there is the channel's own from then on.
+
+**Not in this part:** a mention that is added when a message is edited. Zulip tells about it, but the event for an edit says less here. It comes with the email part, which has to look at edits as well. Chrome on Android shows notifications only through a service worker, so there the page says that the browser can't.
+
+## Part 2: By email
+
+**How long to wait** (the item's open decision): two minutes, as in Zulip, and everyone can choose (`email_notifications_batching_period_seconds`). What someone reads or loses meanwhile isn't sent.
+
+**Approaches.** Deciding while a message is being sent makes each message to a large channel slower. Looking through all unread messages from time to time gets slower as they pile up. So: a trigger notes the number of each new message in a small table, in the same transaction. A job takes them every few seconds, decides for all people with one query, and keeps who is to be told what, and when. A second step sends what is due and still unread. Both survive a restart, and with several servers a row is taken by one of them only.
+
+- **Away** means no active report for 140 seconds when the job looks. Someone whose presence is off counts as away: then only reading keeps the email from being sent.
+- **One email for each conversation**, with up to 20 messages, their senders and times, and a button that opens it. Emails of one conversation form a thread.
+- **The text** is left out if the person or the organization wants so (`message_content_in_email_notifications`, `realm_message_content_allowed_in_email_notifications`). Then the email doesn't name people or places either.
+- What someone may no longer read when it is sent isn't sent. The check is the one that reading has.
+- Each email has a link that turns them off without signing in, which mail programs also offer as a button.
+- **If the mail server fails**, it's tried again for a day. An email that may have been sent already isn't sent twice.
+- Not for bots, accounts that are off, or a server without email.
+
+## Tests
+
+- The rules: a table of cases, each setting on and off, with muted, unmuted and followed.
+- Browser tests: a direct message in another conversation is told and opens on a click, nothing is told in the open one, two tabs tell once, reading elsewhere takes it away.
+- Email: the parity cases of Zulip's rules, permissions lost while waiting, a restart between both steps, two servers, a mail server that fails.

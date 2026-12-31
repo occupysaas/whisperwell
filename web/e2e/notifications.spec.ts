@@ -1,0 +1,137 @@
+import { expect, request, test, type APIRequestContext, type Page } from '@playwright/test'
+import { call, checkPage, invite, open, unique } from './helpers'
+
+// Noam reads in the browser. Ada, an administrator, writes.
+let ada: APIRequestContext
+let noam: APIRequestContext
+let channel: number
+let reader: number
+const id = unique()
+const name = `Notices ${id}`
+
+test.beforeAll(async ({ baseURL }) => {
+  ada = await request.newContext({ baseURL, storageState: 'e2e/.session.json' })
+  noam = await invite(ada, baseURL!, `Noam ${id}`, `noam-${id}@example.com`)
+  for (const who of [ada, noam]) await call(who, 'post', '/users/me/subscriptions', { subscriptions: JSON.stringify([{ name }]) })
+  channel = (await call(ada, 'get', '/get_stream_id', { stream: name })).stream_id as number
+  reader = (await call(noam, 'get', '/users/me', {})).user_id as number
+})
+test.afterAll(async () => {
+  await ada.dispose()
+  await noam.dispose()
+})
+test.beforeEach(async ({ context }) => {
+  await context.clearCookies()
+  await context.addCookies((await noam.storageState()).cookies)
+})
+
+interface Shown { title: string; body: string; closed: boolean }
+/** Keeps what the page shows, since a test can't see the system's notifications. */
+async function pretend(page: Page, permission = 'granted') {
+  await page.addInitScript((start) => {
+    const all: (EventTarget & Shown)[] = []
+    class Fake extends EventTarget {
+      static permission = start
+      static async requestPermission() { return (Fake.permission = 'granted') }
+      closed = false
+      title: string
+      body: string
+      constructor(title: string, options: NotificationOptions = {}) {
+        super()
+        this.title = title
+        this.body = options.body ?? ''
+        if (Fake.permission === 'granted') all.push(this)
+      }
+      close() { this.closed = true }
+    }
+    Object.assign(window, { Notification: Fake, shown: all })
+  }, permission)
+}
+const shown = (page: Page) => page.evaluate(() => (window as unknown as { shown: Shown[] }).shown.map(({ title, body, closed }) => ({ title, body, closed })))
+const say = async (topic: string, content: string) => (await call(ada, 'post', '/messages', { type: 'channel', to: String(channel), topic, content })).id as number
+const write = async (content: string) => (await call(ada, 'post', '/messages', { type: 'direct', to: JSON.stringify([reader]), content })).id as number
+const ready = (page: Page) => expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name })).toBeVisible()
+
+test('tells about a direct message, opens it, and takes it away once it was read', async ({ page }) => {
+  await pretend(page)
+  await open(page, '/')
+  await ready(page)
+  await say('Plan', 'Not for anyone')
+  const sent = await write('Lunch at **noon**?')
+  await expect.poll(() => shown(page)).toEqual([expect.objectContaining({ body: 'Lunch at noon?', closed: false })])
+  await page.evaluate(() => (window as unknown as { shown: EventTarget[] }).shown[0]!.dispatchEvent(new Event('click')))
+  await expect(page.locator(`[data-message="${sent}"]`)).toBeVisible()
+  await expect(page).toHaveURL(new RegExp(`near=${sent}$`))
+  // The conversation is open now, so the next one needs no notice. The mention after it does.
+  const next = await write('Or at one?')
+  await expect(page.locator(`[data-message="${next}"]`)).toBeVisible()
+  await say('Plan', `Ask @**Noam ${id}**`)
+  await expect.poll(async () => (await shown(page)).map((one) => one.body)).toEqual(['Lunch at noon?', `Ask @Noam ${id}`])
+  expect((await shown(page))[1]!.title).toMatch(new RegExp(` · ${name}, Plan$`))
+  await call(noam, 'post', '/mark_all_as_read', {})
+  await expect.poll(async () => (await shown(page))[1]!.closed).toBe(true)
+})
+
+test('two tabs tell once', async ({ page, context }) => {
+  const other = await context.newPage()
+  for (const one of [page, other]) {
+    await pretend(one)
+    await open(one, '/')
+    await ready(one)
+  }
+  await write('Once')
+  await expect.poll(async () => [...await shown(page), ...await shown(other)].length).toBe(1)
+  await write('Twice')
+  await expect.poll(async () => [...await shown(page), ...await shown(other)].filter((one) => one.body === 'Twice').length).toBe(1)
+  expect([...await shown(page), ...await shown(other)]).toHaveLength(2)
+})
+
+test('asks once, and follows the settings', async ({ page }) => {
+  await pretend(page, 'default')
+  await open(page, '/')
+  await checkPage(page)
+  await page.getByRole('button', { name: 'Turn on' }).click()
+  await expect(page.getByRole('button', { name: 'Not now' })).toBeHidden()
+  await page.reload()
+  await ready(page)
+  await expect(page.getByRole('button', { name: 'Turn on' })).toHaveCount(0)
+
+  await page.goto('/account')
+  await page.getByRole('tab', { name: 'Notifications' }).click()
+  await page.getByRole('button', { name: 'Turn on' }).click()
+  await checkPage(page)
+  await page.getByRole('button', { name: 'Send a test' }).click()
+  await expect.poll(async () => (await shown(page)).length).toBe(1)
+  const direct = page.getByRole('checkbox', { name: 'Direct messages and mentions Screen' })
+  await expect(direct).toBeChecked()
+  const saved = page.waitForResponse((answer) => answer.url().endsWith('/json/settings'))
+  await page.getByRole('checkbox', { name: 'Show the text of direct messages' }).uncheck()
+  await saved
+  await write('A secret')
+  await expect.poll(async () => (await shown(page)).at(-1)!.body).toBe('New direct message')
+  await call(noam, 'patch', '/settings', { pm_content_in_desktop_notifications: 'true' })
+})
+
+test('a channel can tell about every message', async ({ page }) => {
+  await pretend(page)
+  await open(page, `/channels/${channel}`)
+  const every = page.getByRole('checkbox', { name: 'Notify me about every message here' })
+  await expect(every).not.toBeChecked()
+  await every.click()
+  await expect(every).toBeChecked()
+  await expect(every).toBeEnabled()
+  await checkPage(page)
+  await say('Plan', 'For everyone')
+  await expect.poll(async () => (await shown(page)).map((one) => one.body)).toEqual(['For everyone'])
+})
+
+for (const [locale, width] of [['he', 320], ['de', 390]] as const) {
+  test(`the settings fit in ${locale}, ${width} wide`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 })
+    await pretend(page)
+    await open(page, '/account', locale, 'dark')
+    await page.getByRole('tab').nth(2).click()
+    await expect(page.getByRole('table')).toBeVisible()
+    await checkPage(page)
+  })
+}
