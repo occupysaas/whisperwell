@@ -581,11 +581,11 @@
   "search.none": "Aucun message trouvé",
   "search.refused": "Cette recherche n’a pas fonctionné",
   "search.refusedText": "Essayez avec moins de mots ou d’autres mots.",
-  "status.choose": "Choisir un emoji",
+  "status.choose": "Choisir un émoji",
   "status.clear": "Effacer le statut",
   "status.hint": "Les autres le voient à côté de votre nom jusqu’à ce que vous le changiez.",
-  "status.noEmoji": "Sans emoji",
-  "status.of": "Statut : {text}",
+  "status.noEmoji": "Sans émoji",
+  "status.of": "Statut : {text}",
   "status.set": "Définir un statut",
-  "status.text": "Que faites-vous ?"
+  "status.text": "Que faites-vous ?"
 }

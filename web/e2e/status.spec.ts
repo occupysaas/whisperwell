@@ -37,7 +37,7 @@ test('says what someone is doing, and others see it', async ({ page, browser, ba
 
   // Others see it at once.
   await expect(message.getByText('🍕')).toBeVisible()
-  await expect(message.getByText('Status: at lunch')).toBeAttached()
+  await expect(message.getByText('Status: pizza, at lunch')).toBeAttached()
   await expect(page.getByRole('main').getByText('at lunch', { exact: true })).toBeVisible()
   await checkPage(page)
   await page.screenshot({ path: test.info().outputPath('message.png') })

@@ -584,7 +584,7 @@
   "status.choose": "इमोजी चुनें",
   "status.clear": "स्थिति साफ़ करें",
   "status.hint": "जब तक आप इसे नहीं बदलते, दूसरे इसे आपके नाम के पास देखते हैं।",
-  "status.noEmoji": "बिना इमोजी",
+  "status.noEmoji": "बिना इमोजी के",
   "status.of": "स्थिति: {text}",
   "status.set": "स्थिति सेट करें",
   "status.text": "आप क्या कर रहे हैं?"

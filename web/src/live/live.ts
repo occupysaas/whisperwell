@@ -352,7 +352,10 @@ export const useLiveStore = defineStore('live', () => {
       if (person.bot_owner_id === me.value) ownBots.value.add(person.user_id)
       else if (person.bot_owner_id !== undefined) ownBots.value.delete(person.user_id)
       if (person.is_active ?? event.op === 'add') active.value.add(person.user_id)
-      else if (person.is_active === false) active.value.delete(person.user_id)
+      else if (person.is_active === false) {
+        active.value.delete(person.user_id)
+        statuses.value.delete(person.user_id)
+      }
     } else if (event.type === 'user_topic') {
       const s = event as unknown as RawTopic
       setPolicy(s.stream_id, s.topic_name, s.visibility_policy)

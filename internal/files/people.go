@@ -22,6 +22,7 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/occupysaas/whisperwell/internal/auth"
 	"github.com/occupysaas/whisperwell/internal/people"
 	"github.com/occupysaas/whisperwell/internal/zulipapi"
 	xdraw "golang.org/x/image/draw"
@@ -102,7 +103,7 @@ func (s *Service) uploadPicture(c *zulipapi.Call) (any, error) {
 		return nil, err
 	}
 	name := hex.EncodeToString(random)
-	err = s.changePicture(ctx, c.User.ID, func(tx pgx.Tx) (bool, error) {
+	err = s.changePicture(ctx, c.User, func(tx pgx.Tx) (bool, error) {
 		_, err := tx.Exec(ctx, `INSERT INTO user_pictures (user_id, name, small, medium) VALUES ($1, $2, $3, $4)
 			ON CONFLICT (user_id) DO UPDATE SET name = excluded.name, small = excluded.small, medium = excluded.medium`, c.User.ID, name, small, medium)
 		return true, err
@@ -112,34 +113,27 @@ func (s *Service) uploadPicture(c *zulipapi.Call) (any, error) {
 
 func (s *Service) removePicture(c *zulipapi.Call) (any, error) {
 	ctx := c.Request.Context()
-	err := s.changePicture(ctx, c.User.ID, func(tx pgx.Tx) (bool, error) {
+	err := s.changePicture(ctx, c.User, func(tx pgx.Tx) (bool, error) {
 		done, err := tx.Exec(ctx, "DELETE FROM user_pictures WHERE user_id = $1", c.User.ID)
 		return done.RowsAffected() > 0, err
 	})
 	return map[string]any{"avatar_url": people.Picture(c.User.ID, nil, false)}, err
 }
 
-// changePicture tells programs about a change, if there was one.
-func (s *Service) changePicture(ctx context.Context, user int64, change func(pgx.Tx) (bool, error)) error {
-	err := s.tx(ctx, func(tx pgx.Tx) error {
-		// One change at a time, so that the last picture is also the last event.
-		if _, err := tx.Exec(ctx, "SELECT FROM users WHERE user_id = $1 FOR NO KEY UPDATE", user); err != nil {
-			return err
-		}
+// changePicture tells programs about a change, if there was one. Reading a picture takes a
+// while, so it asks again whether the person may still sign in.
+func (s *Service) changePicture(ctx context.Context, u auth.User, change func(pgx.Tx) (bool, error)) error {
+	return s.Auth.Change(ctx, u, func(tx pgx.Tx, u auth.User) error {
 		changed, err := change(tx)
 		if err != nil || !changed {
 			return err
 		}
-		if _, err := tx.Exec(ctx, "UPDATE users SET picture_version = picture_version + 1 WHERE user_id = $1", user); err != nil {
+		if _, err := tx.Exec(ctx, "UPDATE users SET picture_version = picture_version + 1 WHERE user_id = $1", u.ID); err != nil {
 			return err
 		}
-		_, err = tx.Exec(ctx, "SELECT tell_everyone('realm_user', 'update', $1, 'avatar')", user)
+		_, err = tx.Exec(ctx, "SELECT tell_everyone('realm_user', 'update', $1, 'avatar')", u.ID)
 		return err
 	})
-	if err == nil && s.Saved != nil {
-		s.Saved()
-	}
-	return err
 }
 
 // personPictureAt answers for whoever has the address, as apps and emails show pictures

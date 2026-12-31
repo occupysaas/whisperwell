@@ -583,7 +583,7 @@
   "search.refusedText": "请尝试减少关键词或换用其他关键词。",
   "status.choose": "选择表情符号",
   "status.clear": "清除状态",
-  "status.hint": "在您更改之前，其他人会在您的名字旁边看到它。",
+  "status.hint": "在您更改之前，其他人会在您的姓名旁边看到它。",
   "status.noEmoji": "不使用表情符号",
   "status.of": "状态：{text}",
   "status.set": "设置状态",

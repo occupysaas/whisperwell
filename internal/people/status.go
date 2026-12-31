@@ -60,12 +60,10 @@ func statusesLive(live *events.Service) {
 	})
 	// The event has only what was asked for, so it can't be read from the table.
 	live.Kind("user_status", func(ctx context.Context, tx pgx.Tx, to *events.Reader, c events.Change) ([]map[string]any, error) {
-		if to.Guest { // everyone else may see it
-			var visible bool
-			err := tx.QueryRow(ctx, "SELECT EXISTS (SELECT FROM users u WHERE u.user_id = $2 AND "+visiblePresence+")", to.ID, c.Object).Scan(&visible)
-			if err != nil || !visible {
-				return nil, err
-			}
+		var visible bool
+		err := tx.QueryRow(ctx, "SELECT EXISTS (SELECT FROM users u WHERE u.user_id = $2 AND "+visiblePresence+")", to.ID, c.Object).Scan(&visible)
+		if err != nil || !visible {
+			return nil, err
 		}
 		one := map[string]any{"user_id": c.Object}
 		return []map[string]any{one}, json.Unmarshal([]byte(c.Note), &one)
@@ -104,6 +102,9 @@ func (s *Service) setStatus(c *zulipapi.Call, other bool) (any, error) {
 	if err := c.Read(&in); err != nil {
 		return nil, err
 	}
+	if !other && c.User.BotType != 0 {
+		return nil, zulipapi.Fail("This endpoint does not accept bot requests.")
+	}
 	if in.Text != nil {
 		text := strings.TrimSpace(*in.Text)
 		if utf8.RuneCountInString(text) > longestStatus {
@@ -119,7 +120,7 @@ func (s *Service) setStatus(c *zulipapi.Call, other bool) (any, error) {
 		id := u.ID
 		if other {
 			id = c.ID("user_id")
-			if id != u.ID {
+			if id != u.ID || u.BotType != 0 {
 				if _, err := find(ctx, tx, u, byID(c), false, false); err != nil {
 					return err
 				}

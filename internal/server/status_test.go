@@ -43,6 +43,12 @@ func TestStatus(t *testing.T) {
 	equal(t, "for others", now(ada), "map[emoji_code:1f697 emoji_name:car reaction_type:unicode_emoji status_text:back on Monday]")
 	mei.refused("Insufficient permission", "POST", "/users/"+s.ada+"/status", form("status_text", "no"))
 
+	// Bots have none.
+	s.exec("UPDATE users SET bot_type=1 WHERE user_id=$1", s.ada)
+	ada.refused("This endpoint does not accept bot requests.", "POST", mine, form("status_text", "working"))
+	ada.refused("No such user", "POST", "/users/"+s.ada+"/status", form("status_text", "working"))
+	s.exec("UPDATE users SET bot_type=NULL WHERE user_id=$1", s.ada)
+
 	// Guests see it of the people that they share something with.
 	hidden := fmt.Sprint(guest.zulip(200, "POST", "/register", form("event_types", `["user_status","realm"]`)).at("queue_id"))
 	mei.zulip(200, "POST", mine, form("emoji_name", "car"))
