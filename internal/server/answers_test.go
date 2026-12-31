@@ -1,18 +1,24 @@
 package server
 
 import (
+	"context"
+	"errors"
 	"fmt"
 	"net"
 	"net/http"
 	"regexp"
+	"slices"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
 	"github.com/emersion/go-imap"
+	"github.com/emersion/go-imap/backend"
 	"github.com/emersion/go-imap/backend/memory"
 	imapclient "github.com/emersion/go-imap/client"
 	imapserver "github.com/emersion/go-imap/server"
+	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/occupysaas/whisperwell/internal/auth"
 	"github.com/occupysaas/whisperwell/internal/mail/mailtest"
 	"github.com/occupysaas/whisperwell/internal/messages"
@@ -25,6 +31,41 @@ type answering struct {
 	*missing
 	addr    string
 	service *notifications.Service
+	broken  *broken
+}
+
+// broken is a mailbox server that can't show one email.
+type broken struct {
+	backend.Backend
+	uid atomic.Uint32
+}
+
+type brokenUser struct {
+	backend.User
+	of *broken
+}
+
+type brokenBox struct {
+	backend.Mailbox
+	of *broken
+}
+
+func (b *broken) Login(c *imap.ConnInfo, name, password string) (backend.User, error) {
+	u, err := b.Backend.Login(c, name, password)
+	return brokenUser{u, b}, err
+}
+
+func (u brokenUser) GetMailbox(name string) (backend.Mailbox, error) {
+	m, err := u.User.GetMailbox(name)
+	return brokenBox{m, u.of}, err
+}
+
+func (m brokenBox) ListMessages(uid bool, set *imap.SeqSet, items []imap.FetchItem, ch chan<- *imap.Message) error {
+	if bad := m.of.uid.Load(); bad != 0 && uid && set.Contains(bad) {
+		close(ch)
+		return errors.New("this email is damaged")
+	}
+	return m.Mailbox.ListMessages(uid, set, items, ch)
 }
 
 func newAnswering(t *testing.T) *answering {
@@ -33,7 +74,8 @@ func newAnswering(t *testing.T) *answering {
 	if err != nil {
 		t.Fatal(err)
 	}
-	srv := imapserver.New(memory.New())
+	mailboxes := &broken{Backend: memory.New()}
+	srv := imapserver.New(mailboxes)
 	srv.AllowInsecureAuth = true
 	go func() { _ = srv.Serve(ln) }()
 	t.Cleanup(func() { _ = srv.Close() })
@@ -42,7 +84,7 @@ func newAnswering(t *testing.T) *answering {
 		t.Fatal(err)
 	}
 	accounts := &auth.Service{DB: m.db, Origin: func(*http.Request) string { return mailSite }}
-	return &answering{missing: m, addr: ln.Addr().String(), service: &notifications.Service{DB: m.db, Mail: m.sender, Site: mailSite, Mailbox: box,
+	return &answering{missing: m, addr: ln.Addr().String(), broken: mailboxes, service: &notifications.Service{DB: m.db, Mail: m.sender, Site: mailSite, Mailbox: box,
 		Messages: &messages.Service{DB: m.db, People: &people.Service{DB: m.db, Auth: accounts}}}}
 }
 
@@ -93,8 +135,51 @@ func (a *answering) mailbox(do func(c *imapclient.Client)) {
 func (a *answering) arrive(from, to, more, body string) {
 	a.t.Helper()
 	raw := fmt.Sprintf("From: %s\r\nTo: <%s>\r\nMessage-ID: <%d@example.com>\r\n%s\r\n%s", from, to, time.Now().UnixNano(), more, strings.ReplaceAll(body, "\n", "\r\n"))
+	a.put(raw)
+	a.read()
+}
+
+func (a *answering) put(raw string) {
+	a.t.Helper()
 	a.mailbox(func(c *imapclient.Client) {
 		if err := c.Append("INBOX", nil, time.Now(), strings.NewReader(raw)); err != nil {
+			a.t.Fatal(err)
+		}
+	})
+}
+
+// flags are those of each email after the one that is there from the start.
+func (a *answering) flags() (all []string) {
+	a.t.Helper()
+	a.mailbox(func(c *imapclient.Client) {
+		if _, err := c.Select("INBOX", true); err != nil {
+			a.t.Fatal(err)
+		}
+		set := new(imap.SeqSet)
+		set.AddRange(1, 0)
+		got := make(chan *imap.Message, 50)
+		if err := c.Fetch(set, []imap.FetchItem{imap.FetchFlags}, got); err != nil {
+			a.t.Fatal(err)
+		}
+		for m := range got {
+			if m.SeqNum > 1 {
+				all = append(all, strings.Join(slices.DeleteFunc(m.Flags, func(f string) bool { return f == imap.RecentFlag }), " "))
+			}
+		}
+	})
+	return all
+}
+
+// again takes the marks away, as if the server had stopped before it made them.
+func (a *answering) again() {
+	a.t.Helper()
+	a.mailbox(func(c *imapclient.Client) {
+		if _, err := c.Select("INBOX", false); err != nil {
+			a.t.Fatal(err)
+		}
+		all := new(imap.SeqSet)
+		all.AddRange(1, 0)
+		if err := c.Store(all, imap.FormatFlagsOp(imap.RemoveFlags, true), []any{imap.SeenFlag, imap.DeletedFlag}, nil); err != nil {
 			a.t.Fatal(err)
 		}
 	})
@@ -183,17 +268,7 @@ func TestAnswerByEmailOnce(t *testing.T) {
 	note := "Your answer by email was sent, but without its files. Open the conversation to add them."
 	equal(t, "sent", count("See this")+count(note), "11")
 	// The server stopped before it marked the email.
-	a.mailbox(func(c *imapclient.Client) {
-		if _, err := c.Select("INBOX", false); err != nil {
-			t.Fatal(err)
-		}
-		all := new(imap.SeqSet)
-		all.AddRange(1, 0)
-		if err := c.Store(all, imap.FormatFlagsOp(imap.RemoveFlags, true), []any{imap.SeenFlag, imap.DeletedFlag}, nil); err != nil {
-			t.Fatal(err)
-		}
-	})
-	a.read()
+	a.again()
 	equal(t, "not again", count("See this")+count(note), "11")
 }
 
@@ -217,4 +292,129 @@ func TestMailboxSettings(t *testing.T) {
 			t.Errorf("accepted %+v", bad)
 		}
 	}
+}
+
+func TestAnswerByEmailAddressed(t *testing.T) {
+	t.Parallel()
+	a := newAnswering(t)
+	a.write("Lunch?")
+	_, to := a.email()
+	count := func(text string) string { return a.one("SELECT count(*)::text FROM messages WHERE content = $1", text) }
+	for i, header := range []string{"Cc", "Delivered-To"} {
+		text := fmt.Sprint("By header ", i)
+		a.put(fmt.Sprintf("From: %s\r\nTo: Ada <ada@example.com>\r\n%s: <%s>\r\n\r\n%s\r\n", fromMei, header, to, text))
+		a.read()
+		equal(t, header, count(text), "1")
+	}
+	// Two short answers without a Message-ID are two answers.
+	for range 2 {
+		a.put(fmt.Sprintf("From: %s\r\nTo: <%s>\r\n\r\nYes\r\n", fromMei, to))
+	}
+	a.read()
+	equal(t, "both", count("Yes"), "2")
+	a.again()
+	equal(t, "and no more", count("Yes"), "2")
+
+	// Someone else's email in the same mailbox isn't touched.
+	a.put("From: news@example.com\r\nTo: <whisperwell+news@example.com>\r\n\r\nNews\r\n")
+	a.read()
+	all := a.flags()
+	equal(t, "news", all[len(all)-1], "")
+
+	// A program quotes the secret address without a mark of ours after it.
+	a.arrive(fromMei, to, "", "Fine\nReply-To: "+to+"\n")
+	equal(t, "no address", a.last(), "Mei Tanaka|direct|Email|Fine")
+
+	a.exec("UPDATE reply_addresses SET made = now() - interval '61 days'")
+	a.arrive(fromMei, to, "", "Too late\n")
+	equal(t, "expired", count("Too late"), "0")
+}
+
+func TestAnswerByEmailRefusedOnce(t *testing.T) {
+	t.Parallel()
+	a := newAnswering(t)
+	a.say("Plan", "@**Mei Tanaka**")
+	_, to := a.email()
+	a.exec("UPDATE channels SET archived = true WHERE name = 'Lobby'")
+	count := func() string { return a.one("SELECT count(*)::text FROM messages") }
+	before := count()
+	a.arrive(fromMei, to, "Content-Type: multipart/mixed; boundary=x\r\n", "--x\nContent-Type: text/plain\n\nSee this\n--x\nContent-Disposition: attachment; filename=a.txt\n\nabc\n--x--\n")
+	after := count()
+	if before == after {
+		t.Error("nobody was told")
+	}
+	a.again()
+	equal(t, "told once", count(), after)
+	equal(t, "the email stays", fmt.Sprint(a.flags()), `[\Seen]`)
+}
+
+// TestAnswerByEmailDamaged has an email that the mailbox can't show.
+func TestAnswerByEmailDamaged(t *testing.T) {
+	t.Parallel()
+	a := newAnswering(t)
+	a.write("Lunch?")
+	_, to := a.email()
+	put := func(text string) { a.put(fmt.Sprintf("From: %s\r\nTo: <%s>\r\n\r\n%s\r\n", fromMei, to, text)) }
+	put("First")
+	put("Second")
+	a.mailbox(func(c *imapclient.Client) {
+		if _, err := c.Select("INBOX", true); err != nil {
+			t.Fatal(err)
+		}
+		search := imap.NewSearchCriteria()
+		search.Text = []string{"First"}
+		found, err := c.UidSearch(search)
+		if err != nil || len(found) != 1 {
+			t.Fatal(found, err)
+		}
+		a.broken.uid.Store(found[0])
+	})
+	a.read()
+	equal(t, "the other", a.last(), "Mei Tanaka|direct|Email|Second")
+	a.broken.uid.Store(0)
+	a.read()
+	equal(t, "later", a.last(), "Mei Tanaka|direct|Email|First")
+}
+
+// TestAnswerByEmailMoving moves the conversation after the server looked where it is.
+func TestAnswerByEmailMoving(t *testing.T) {
+	t.Parallel()
+	a := newAnswering(t)
+	id := a.say("Plan", "@**Mei Tanaka**")
+	_, to := a.email()
+	a.exec(fmt.Sprintf(`CREATE FUNCTION move_now() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN
+		UPDATE messages SET topic = 'Secret' WHERE message_id = %s; RETURN NULL; END $$`, id))
+	a.exec("CREATE TRIGGER move_now AFTER INSERT ON messages FOR EACH ROW EXECUTE FUNCTION move_now()")
+	a.arrive(fromMei, to, "", "Fine\n")
+	equal(t, "not in the old one", a.one("SELECT count(*)::text FROM messages WHERE content = 'Fine'"), "0")
+	a.exec("DROP TRIGGER move_now ON messages")
+	a.exec("UPDATE messages SET topic = 'Secret' WHERE message_id = $1", id)
+	a.read()
+	equal(t, "in the new one", a.last(), "Mei Tanaka|Lobby>Secret|Email|Fine")
+}
+
+// TestAnswerByEmailOneConnection reads the mailbox while the database has one connection.
+func TestAnswerByEmailOneConnection(t *testing.T) {
+	t.Parallel()
+	a := newAnswering(t)
+	a.write("Lunch?")
+	_, to := a.email()
+	config := a.db.Config()
+	config.MaxConns, config.MinConns = 1, 0
+	small, err := pgxpool.NewWithConfig(t.Context(), config)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer small.Close()
+	a.service.DB = small
+	a.service.Messages.DB = small
+	a.service.Messages.People.DB = small
+	a.service.Messages.People.Auth.DB = small
+	a.put(fmt.Sprintf("From: %s\r\nTo: <%s>\r\n\r\nYes\r\n", fromMei, to))
+	short, cancel := context.WithTimeout(t.Context(), 20*time.Second)
+	defer cancel()
+	if err := a.service.ReadMailboxOnce(short); err != nil {
+		t.Fatal(err)
+	}
+	equal(t, "sent", a.last(), "Mei Tanaka|direct|Email|Yes")
 }

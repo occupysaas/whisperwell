@@ -31,6 +31,19 @@ type Mailbox struct {
 	TLS string
 
 	before, after string // what stands around the token
+	state         *reading
+}
+
+// reading is what one server remembers about the mailbox while it runs.
+type reading struct {
+	validity uint32 // the numbers of emails mean something else after it changes
+	ignored  map[uint32]bool
+	failed   map[uint32]failure
+}
+
+type failure struct {
+	until time.Time
+	wait  time.Duration
 }
 
 // ReadMailbox checks the settings. It's nil if there are none.
@@ -55,6 +68,7 @@ func ReadMailbox(m Mailbox) (*Mailbox, error) {
 	if a, err := mail.ParseAddress(m.with("abc")); err != nil || a.Address != m.with("abc") || strings.Contains(m.after, "*") || strings.Contains(m.before, "@") {
 		return nil, errors.New("WHISPERWELL_REPLY_ADDRESS must be an email address, such as whisperwell@example.com or *@answers.example.com")
 	}
+	m.state = &reading{}
 	return &m, nil
 }
 
@@ -95,11 +109,19 @@ func (s *Service) RunMailbox(ctx context.Context) {
 
 // ReadMailboxOnce handles the answers that nobody has seen.
 func (s *Service) ReadMailboxOnce(ctx context.Context) error {
-	lock, err := s.DB.Acquire(ctx)
+	ctx, cancel := context.WithTimeout(ctx, 10*time.Minute)
+	defer cancel()
+	held, err := s.DB.Acquire(ctx)
 	if err != nil {
 		return err
 	}
-	defer lock.Release()
+	// The mailbox can be slow, so this takes no connection from others.
+	lock := held.Hijack()
+	defer func() {
+		ending, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		_ = lock.Close(ending)
+	}()
 	var mine bool
 	if err := lock.QueryRow(ctx, "SELECT pg_try_advisory_lock(hashtext('answers by email'))").Scan(&mine); err != nil || !mine {
 		return err
@@ -107,9 +129,7 @@ func (s *Service) ReadMailboxOnce(ctx context.Context) error {
 	defer func() {
 		ending, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()
-		if _, err := lock.Exec(ending, "SELECT pg_advisory_unlock(hashtext('answers by email'))"); err != nil {
-			_ = lock.Conn().Close(ending) // that ends the lock too
-		}
+		_, _ = lock.Exec(ending, "SELECT pg_advisory_unlock(hashtext('answers by email'))") // or closing does it
 	}()
 
 	box := s.Mailbox
@@ -132,50 +152,76 @@ func (s *Service) ReadMailboxOnce(ctx context.Context) error {
 	if err := c.Login(box.Username, box.Password); err != nil {
 		return fmt.Errorf("sign in to the mailbox: %w", err)
 	}
-	if _, err := c.Select("INBOX", false); err != nil {
+	inbox, err := c.Select("INBOX", false)
+	if err != nil {
 		return fmt.Errorf("open the mailbox: %w", err)
 	}
+	state := box.state
+	if state.ignored == nil || state.validity != inbox.UidValidity {
+		*state = reading{validity: inbox.UidValidity, ignored: map[uint32]bool{}, failed: map[uint32]failure{}}
+	}
 	// Other emails in it stay as they are.
-	search := imap.NewSearchCriteria()
-	search.WithoutFlags = []string{imap.SeenFlag, imap.DeletedFlag}
 	fixed := box.before
 	if fixed == "" {
 		fixed = box.after
 	}
-	search.Header.Add("To", fixed)
+	var search *imap.SearchCriteria
+	for _, name := range addressed {
+		one := imap.NewSearchCriteria()
+		one.Header.Add(name, fixed)
+		if search != nil {
+			either := imap.NewSearchCriteria()
+			either.Or = [][2]*imap.SearchCriteria{{search, one}}
+			one = either
+		}
+		search = one
+	}
+	search.WithoutFlags = []string{imap.SeenFlag, imap.DeletedFlag}
 	found, err := c.UidSearch(search)
 	if err != nil {
 		return fmt.Errorf("search the mailbox: %w", err)
 	}
-	var problems []error
 	for _, uid := range found {
-		if err := s.readOne(ctx, c, uid); err != nil {
-			problems = append(problems, err)
-			if ctx.Err() != nil || len(problems) == 5 {
-				break
-			}
+		before := state.failed[uid]
+		if state.ignored[uid] || time.Now().Before(before.until) {
+			continue
 		}
+		err := s.readOne(ctx, c, uid)
+		if err == nil {
+			delete(state.failed, uid)
+			continue
+		}
+		select {
+		case <-c.LoggedOut():
+			return err // it isn't about this email
+		default:
+		}
+		if ctx.Err() != nil {
+			return err
+		}
+		// The others don't wait for this one.
+		slog.Error("read an answer by email", "error", err)
+		state.failed[uid] = failure{until: time.Now().Add(before.wait), wait: min(before.wait*2+time.Minute, time.Hour)}
 	}
-	return errors.Join(problems...)
+	return nil
 }
 
 func (s *Service) readOne(ctx context.Context, c *client.Client, uid uint32) error {
-	one := new(imap.SeqSet)
-	one.AddNum(uid)
-	section := &imap.BodySectionName{Peek: true, Partial: []int{0, largest}}
-	got := make(chan *imap.Message, 1)
-	if err := c.UidFetch(one, []imap.FetchItem{section.FetchItem()}, got); err != nil {
-		return fmt.Errorf("fetch an answer: %w", err)
+	// The search finds any address that looks a bit like ours.
+	header := &imap.BodySectionName{BodyPartName: imap.BodyPartName{Specifier: imap.HeaderSpecifier}, Peek: true}
+	top, err := fetch(c, uid, header)
+	if err != nil || top == nil {
+		return err
 	}
-	m := <-got
-	if m == nil {
-		return nil // somebody deleted it
+	if m, err := mail.ReadMessage(top); err != nil || s.Mailbox.tokenIn(m.Header) == "" {
+		s.Mailbox.state.ignored[uid] = true
+		return nil
 	}
-	body := m.GetBody(section)
-	if body == nil {
-		return errors.New("the mailbox gave an email without its text")
+	body, err := fetch(c, uid, &imap.BodySectionName{Peek: true, Partial: []int{0, largest}})
+	if err != nil || body == nil {
+		return err
 	}
-	done, err := s.answer(ctx, io.LimitReader(body, largest))
+	done, err := s.answer(ctx, &whole{from: body}, fmt.Sprint(s.Mailbox.state.validity, " ", uid))
 	if err != nil {
 		return err // it stays as it is, for the next time
 	}
@@ -183,10 +229,44 @@ func (s *Service) readOne(ctx context.Context, c *client.Client, uid uint32) err
 	if done {
 		flags = append(flags, imap.DeletedFlag)
 	}
+	one := new(imap.SeqSet)
+	one.AddNum(uid)
 	if err := c.UidStore(one, imap.FormatFlagsOp(imap.AddFlags, true), flags, nil); err != nil {
 		return fmt.Errorf("mark an answer as read: %w", err)
 	}
 	return nil
+}
+
+// fetch gets a part of an email, or nil if somebody deleted it.
+func fetch(c *client.Client, uid uint32, section *imap.BodySectionName) (io.Reader, error) {
+	one := new(imap.SeqSet)
+	one.AddNum(uid)
+	got := make(chan *imap.Message, 1)
+	if err := c.UidFetch(one, []imap.FetchItem{section.FetchItem()}, got); err != nil {
+		return nil, fmt.Errorf("fetch an answer: %w", err)
+	}
+	m := <-got
+	if m == nil {
+		return nil, nil
+	}
+	if body := m.GetBody(section); body != nil {
+		return body, nil
+	}
+	return nil, errors.New("the mailbox gave an email without its text")
+}
+
+// whole reads an email, and fails at the end if there was more than we fetched.
+type whole struct {
+	from io.Reader
+	size int
+}
+
+func (w *whole) Read(p []byte) (int, error) {
+	n, err := w.from.Read(p)
+	if w.size += n; err == io.EOF && w.size >= largest {
+		err = io.ErrUnexpectedEOF
+	}
+	return n, err
 }
 
 // quiet drops what the library would log, as it can quote emails.

@@ -15,6 +15,8 @@ func TestReadAnswer(t *testing.T) {
 		"quoted below":      {"\nYes.\n\nSee you: 12\n\nOn Fri, 1 Jan 2027 at 10:00, Whisperwell <\nw+1@example.com> wrote:\n\n" + quoted, "Yes.\n\nSee you: 12"},
 		"another language":  {"\nJa.\n\nAm Fr., 1. Jan. 2027 um 10:00 Uhr schrieb Whisperwell <w@example.com>:\n" + quoted, "Ja."},
 		"headers below":     {"\nYes.\n\n________________________________\nVon: Whisperwell <w@example.com>\nGesendet: Freitag\nAn: Mei\nBetreff: Neu\n\n" + ours, "Yes."},
+		"own list":          {"\nHi.\n\nDecision: proceed\nOwner: Mei\nDeadline: Friday\n", "Hi.\n\nDecision: proceed\nOwner: Mei\nDeadline: Friday"},
+		"own list, quoted":  {"\nDecision: proceed\nOwner: Mei\nDeadline: Friday\n\n" + quoted, "Decision: proceed\nOwner: Mei\nDeadline: Friday"},
 		"own colon":         {"\nPlease bring:\n\n" + quoted, "Please bring:"},
 		"own colon, a time": {"\nYes.\n\nThen see you at 12:\n\n" + quoted, "Yes.\n\nThen see you at 12:"},
 		"own quote kept":    {"\n> Lunch?\nYes.\n", "> Lunch?\nYes."},
@@ -43,5 +45,46 @@ func TestReadAnswer(t *testing.T) {
 	m, _ = mail.ReadMessage(strings.NewReader(deep))
 	if _, err := readAnswer(m, marks); err == nil {
 		t.Error("too many parts")
+	}
+}
+
+func TestReadAnswerFiles(t *testing.T) {
+	read := func(raw string) (answer, error) {
+		m, err := mail.ReadMessage(&whole{from: strings.NewReader(strings.ReplaceAll(raw, "\n", "\r\n"))})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return readAnswer(m, nil)
+	}
+	inside := "Content-Type: multipart/mixed; boundary=x\n\n--x\nContent-Type: multipart/alternative; boundary=y\nContent-Disposition: attachment\n\n--y\nContent-Type: text/plain\n\nsecret\n--y--\n--x\nContent-Type: text/plain\n\nSee this\n--x--\n"
+	if got, err := read(inside); err != nil || got.text != "See this" || !got.files {
+		t.Error("parts in a file", got, err)
+	}
+	if got, err := read("\nYes" + strings.Repeat("\n", longestPart) + "No"); err == nil {
+		t.Error("too long", got)
+	}
+	// More than we fetch: a file after the text is left out, but the text is whole.
+	long := "Content-Type: multipart/mixed; boundary=x\n\n--x\nContent-Type: text/plain\n\nSee this\n--x\nContent-Disposition: attachment; filename=a\n\n" + strings.Repeat("a", largest)
+	if got, err := read(long); err != nil || got.text != "See this" || !got.files {
+		t.Error("large file", got, err)
+	}
+	if got, err := read("Content-Transfer-Encoding: base64\n\nWWVz\n" + strings.Repeat("\n", largest/2)); err == nil {
+		t.Error("cut off", got)
+	}
+}
+
+func TestWithoutToken(t *testing.T) {
+	token := strings.Repeat("abcdefgh2", 3)[:26]
+	for text, want := range map[string]string{
+		"Yes.\nReply-To: w+" + token + "@example.com\n":  "Yes.",
+		"Yes, w+" + strings.ToUpper(token) + "@x.org ok": "Yes, w+…@x.org ok",
+		"Yes": "Yes",
+	} {
+		if got, safe := withoutToken(text, token); got != want || !safe {
+			t.Errorf("%q: %q %v", text, got, safe)
+		}
+	}
+	if _, safe := withoutToken("Yes\n> w+"+token[:9]+"=\n> "+token[9:]+"@x.org", token); safe {
+		t.Error("a wrapped token is safe")
 	}
 }

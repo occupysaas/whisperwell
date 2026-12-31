@@ -18,6 +18,7 @@ CREATE INDEX reply_addresses_made ON reply_addresses (made);
 -- Answers that are done, in case the mailbox shows one again.
 CREATE TABLE answered_emails (
     email_hash bytea PRIMARY KEY,
+    sent       boolean NOT NULL,
     done       timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX answered_emails_done ON answered_emails (done);

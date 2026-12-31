@@ -71,7 +71,7 @@ An answer to such an email is written in the conversation, as if the person had 
 - **Who may answer:** the sender has to be the person's own address too, so a forwarded email isn't enough. An address can be forged, which is why the token is what counts. The usual permissions apply, at the time of the answer.
 - **What is written:** the text above the line "Write your answer above this line", without the programs' "On Friday … wrote" and an obvious signature. Files are left out.
 - **When it isn't sent,** a message from the server's bot says so. Holiday notices and other automatic emails are ignored, as are addresses that don't work any more.
-- **Nothing is written twice,** also if the server stops in the middle. Of several servers, one reads the mailbox. Answers that were sent are marked as deleted; other emails stay as they are.
+- **Nothing is written twice,** also if the server stops in the middle. Of several servers, one reads the mailbox. Answers that were sent are marked as deleted; other emails stay as they are. An email that can't be read is tried again later, and the others don't wait for it.
 
 ## Part 4: Alert words
 
@@ -79,7 +79,7 @@ Words that someone waits for. A message with one is told like a mention, on the 
 
 **Approaches.** The browser could look for the words itself, but then other programs, searching (`is:alerted`) and messages from before wouldn't know. So the server marks messages when they are sent or edited, with the flag that Zulip has. It splits the text into words once and finds the watched ones by an index. Only those get the rule for borders. So a message costs about the same however many words people watch.
 
-- **Borders** are spaces and punctuation, as in Zulip, so a word inside a web address doesn't count. For Chinese, Japanese, Korean and Thai, which write without spaces, a word counts anywhere.
+- **Borders** are spaces and punctuation, as in Zulip, so `lunch` isn't found in `example.com/lunch`, but `example` is in `www.example.com`. For Chinese, Japanese, Korean and Thai, which write without spaces, a word counts anywhere.
 - **At most 100 words** for each person, of 100 characters.
 - The words are highlighted in messages with the flag.
 - **A mention that an edit adds** sends an email to those who weren't mentioned before.

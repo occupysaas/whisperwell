@@ -17,9 +17,43 @@ function pattern(words: readonly string[]) {
   return new RegExp(all.join('|'), 'giu')
 }
 
+/** Where a selection's end is, counted in letters from the beginning of an element. */
+function letters(root: HTMLElement, node: Node | null, offset: number) {
+  if (!node || !root.contains(node)) return
+  const range = document.createRange()
+  range.setStart(root, 0)
+  range.setEnd(node, offset)
+  return range.toString().length
+}
+
+function place(root: HTMLElement, count: number): [Node, number] {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+  let last: Text | undefined
+  while (walker.nextNode()) {
+    last = walker.currentNode as Text
+    if (count <= last.length) return [last, count]
+    count -= last.length
+  }
+  return last ? [last, last.length] : [root, 0]
+}
+
 /** Marks these words below an element, and takes away the marks of before. */
 export function markWords(root: HTMLElement, words: readonly string[]) {
   const before = root.querySelectorAll('.alert-word')
+  if (!before.length && !words.length) return
+  // What someone selected stays selected.
+  const selected = getSelection()
+  const { anchorNode = null, anchorOffset = 0, focusNode = null, focusOffset = 0 } = selected && !selected.isCollapsed ? selected : {}
+  const anchor = letters(root, anchorNode, anchorOffset)
+  const focus = letters(root, focusNode, focusOffset)
+  change(root, before, words)
+  if (anchor === undefined && focus === undefined) return
+  const [from, start] = anchor === undefined ? [anchorNode!, anchorOffset] : place(root, anchor)
+  const [to, end] = focus === undefined ? [focusNode!, focusOffset] : place(root, focus)
+  selected!.setBaseAndExtent(from, start, to, end)
+}
+
+function change(root: HTMLElement, before: NodeListOf<Element>, words: readonly string[]) {
   for (const mark of before) mark.replaceWith(...mark.childNodes)
   if (before.length) root.normalize()
   if (!words.length) return

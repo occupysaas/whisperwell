@@ -192,7 +192,8 @@ All other settings round-trip through state and events. Their effects belong to 
   there is one. They have to come from the account's own address, their files are left out,
   and an address works for 60 days.
 - A mention that an edit adds sends an email, but no notification in the browser. As in
-  Zulip, alert words send no email.
+  Zulip, alert words send no email, and a message that moves keeps its alerts: nobody gets
+  new ones in the other channel.
 - The link to turn them off works without signing in. It turns off the three general
   settings and those of single channels.
 

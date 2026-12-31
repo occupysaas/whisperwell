@@ -24,8 +24,9 @@ import (
 
 // mostParts and deepest keep a strange email from costing much.
 const (
-	mostParts = 100
-	deepest   = 10
+	mostParts   = 100
+	deepest     = 10
+	longestPart = 2 << 20 // bytes of one part
 )
 
 // answer is what an email says, without what it answers to.
@@ -63,11 +64,20 @@ func (p *parts) read(header textproto.MIMEHeader, body io.Reader, depth int) err
 	if err != nil {
 		kind, params = "text/plain", nil
 	}
+	place, more, _ := mime.ParseMediaType(header.Get("Content-Disposition"))
+	if place == "attachment" || more["filename"] != "" {
+		p.files = true
+		return nil
+	}
 	if strings.HasPrefix(kind, "multipart/") {
 		inside := multipart.NewReader(body, params["boundary"])
 		for {
 			part, err := inside.NextRawPart()
 			if err == io.EOF {
+				return nil
+			}
+			if err != nil && p.plain+p.html != "" {
+				p.files = true // it's cut off in a large file, after the text
 				return nil
 			}
 			if err != nil {
@@ -78,8 +88,7 @@ func (p *parts) read(header textproto.MIMEHeader, body io.Reader, depth int) err
 			}
 		}
 	}
-	place, more, _ := mime.ParseMediaType(header.Get("Content-Disposition"))
-	if place == "attachment" || more["filename"] != "" || kind != "text/plain" && kind != "text/html" {
+	if kind != "text/plain" && kind != "text/html" {
 		p.files = true
 		return nil
 	}
@@ -97,9 +106,12 @@ func (p *parts) read(header textproto.MIMEHeader, body io.Reader, depth int) err
 			body = known
 		}
 	}
-	data, err := io.ReadAll(body)
+	data, err := io.ReadAll(io.LimitReader(body, longestPart+1))
 	if err != nil {
 		return err
+	}
+	if len(data) > longestPart {
+		return errors.New("the email is too long")
 	}
 	text := strings.ReplaceAll(strings.ToValidUTF8(strings.ReplaceAll(string(data), "\r\n", "\n"), "�"), "\x00", "")
 	if kind == "text/plain" {
@@ -122,12 +134,12 @@ var (
 // writes above it and a signature below the answer.
 func withoutQuotes(text string, marks []string) string {
 	lines := strings.Split(text, "\n")
-	all := len(lines)
+	cut := false // whether there was something of ours
 	for i, line := range lines {
 		// A program can have wrapped the line, so its beginning is enough.
 		for _, mark := range marks {
 			if strings.Contains(line, mark) {
-				lines = lines[:i]
+				lines, cut = lines[:i], true
 				break
 			}
 		}
@@ -141,11 +153,12 @@ func withoutQuotes(text string, marks []string) string {
 			if last != "" && !strings.HasPrefix(last, ">") && !ruler.MatchString(last) {
 				return
 			}
+			cut = cut || last != ""
 			lines = lines[:len(lines)-1]
 		}
 	}
 	trim()
-	if len(lines) < all && len(lines) > 0 {
+	if cut && len(lines) > 0 {
 		start := len(lines)
 		for start > 0 && strings.TrimSpace(lines[start-1]) != "" && !ruler.MatchString(lines[start-1]) {
 			start--
@@ -164,7 +177,7 @@ func withoutQuotes(text string, marks []string) string {
 			return len(lines) <= 4 && (strings.Contains(text, "@") || len(number.FindAllString(text, 3)) == 3)
 		}
 		switch {
-		case headers >= 3 && headers == len(block): // From, Sent, To and Subject
+		case headers >= 3 && headers == len(block) && strings.Contains(strings.Join(block, " "), "@"): // From, Sent, To and Subject
 			lines = lines[:start]
 		case !strings.HasSuffix(last, ":") && !strings.HasSuffix(last, "："):
 		case start > 0 && says(block):

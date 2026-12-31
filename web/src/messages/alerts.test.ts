@@ -29,3 +29,19 @@ it('follows a list that changes', () => {
   markWords(root, [])
   expect(root.innerHTML).toBe('<p>tea and cake</p>')
 })
+
+it('keeps what someone selected', () => {
+  const root = document.createElement('div')
+  root.innerHTML = '<p>tea <b>and</b> cake</p>'
+  document.body.append(root)
+  markWords(root, ['tea', 'cake'])
+  const [tea, cake] = root.querySelectorAll('mark')
+  // From the end to the beginning, as when dragging backwards.
+  getSelection()!.setBaseAndExtent(cake!.firstChild!, 2, tea!.firstChild!, 1)
+  for (const words of [['tea'], ['and'], []]) {
+    markWords(root, words)
+    expect(getSelection()!.toString()).toBe('ea and ca')
+    expect(getSelection()!.anchorNode!.textContent).toContain('ca')
+  }
+  root.remove()
+})

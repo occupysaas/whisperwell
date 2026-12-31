@@ -3,6 +3,7 @@ package messages
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/url"
 
@@ -46,5 +47,16 @@ func (s *Service) Answer(ctx context.Context, tx pgx.Tx, person, about int64, si
 	} else {
 		_, err = s.toPeople(c, tx, &m, raw, text)
 	}
-	return err
+	if err != nil || channel == nil {
+		return err
+	}
+	// If the conversation moved in the meantime, all this is undone and tried again.
+	var same bool
+	if err := tx.QueryRow(ctx, "SELECT channel_id = $2 AND topic = $3 FROM messages WHERE message_id = $1", about, channel, topic).Scan(&same); err != nil {
+		return err
+	}
+	if !same {
+		return errors.New("the conversation moved while an answer was written")
+	}
+	return nil
 }

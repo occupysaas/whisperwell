@@ -18,14 +18,15 @@ CREATE TABLE alert_words (
 );
 CREATE INDEX alert_words_lowered ON alert_words (lowered);
 CREATE INDEX alert_words_token ON alert_words (token);
+CREATE INDEX alert_words_joined ON alert_words (user_id) WHERE token IS NULL;
 
 -- NOT VALID, because the longer list allows whatever the shorter one did.
 ALTER TABLE message_flags DROP CONSTRAINT message_flags_flags_check,
     ADD CONSTRAINT message_flags_flags_check CHECK (flags <> '{}' AND flags <@ '{starred,collapsed,mentioned,stream_wildcard_mentioned,topic_wildcard_mentioned,group_mentioned,has_alert_word}') NOT VALID;
 CREATE INDEX message_flags_alerts ON message_flags (user_id, message_id) WHERE 'has_alert_word' = ANY(flags);
 
--- A word as a pattern. It stands between spaces or punctuation, but not in the middle of a
--- web address. Chinese, Japanese, Korean and Thai have no such borders.
+-- A word as a pattern. It stands between spaces or punctuation, as in Zulip: a period in a
+-- web address is one too, a slash isn't. Chinese, Japanese, Korean and Thai have no such borders.
 CREATE FUNCTION alert_pattern(word text) RETURNS text LANGUAGE sql IMMUTABLE AS $$
     SELECT CASE WHEN word ~ '^[\u0e00-\u0e7f\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]' THEN '' ELSE '(?:^|(?<=[\s(".,'';\[*`>\u3000-\u303f\uff00-\uff20]))' END
         || regexp_replace(word, '([^\w\s])', '\\\1', 'g')
@@ -36,14 +37,16 @@ $$;
 CREATE FUNCTION mark_alerts(mid bigint) RETURNS void LANGUAGE sql SET jit = off AS $$
     WITH m AS MATERIALIZED (SELECT *, lower(content) AS lowered_content FROM messages WHERE message_id = mid),
     tokens AS MATERIALIZED (SELECT DISTINCT token FROM m, regexp_split_to_table(m.lowered_content, '\W+') AS token WHERE length(token) BETWEEN 1 AND 100),
-    near AS MATERIALIZED (SELECT DISTINCT w.lowered FROM alert_words w, m
-        WHERE (w.token IS NULL OR w.token IN (SELECT token FROM tokens)) AND strpos(m.lowered_content, w.lowered) > 0),
+    -- Without a token, only the words of those who get the message are looked at.
+    people AS MATERIALIZED (SELECT s.user_id FROM subscriptions s JOIN m USING (channel_id) WHERE s.active
+        UNION SELECT p.user_id FROM conversation_people p JOIN m USING (conversation_id)),
+    near AS MATERIALIZED (SELECT DISTINCT w.lowered FROM m, (SELECT lowered FROM alert_words WHERE token IN (SELECT token FROM tokens)
+            UNION ALL SELECT w.lowered FROM people JOIN alert_words w USING (user_id) WHERE w.token IS NULL) w
+        WHERE strpos(m.lowered_content, w.lowered) > 0),
     found AS MATERIALIZED (SELECT near.lowered FROM near, m WHERE m.lowered_content ~ alert_pattern(near.lowered)),
     waiting AS (SELECT DISTINCT w.user_id FROM found JOIN alert_words w USING (lowered) JOIN users u USING (user_id) WHERE u.active)
     INSERT INTO message_flags AS f (user_id, message_id, flags)
-        SELECT w.user_id, mid, '{has_alert_word}' FROM waiting w, m
-        WHERE EXISTS (SELECT FROM subscriptions s WHERE s.channel_id = m.channel_id AND s.user_id = w.user_id AND s.active)
-            OR EXISTS (SELECT FROM conversation_people p WHERE p.conversation_id = m.conversation_id AND p.user_id = w.user_id)
+        SELECT w.user_id, mid, '{has_alert_word}' FROM waiting w JOIN people USING (user_id)
         ORDER BY 1
         ON CONFLICT (user_id, message_id) DO UPDATE SET flags = array_append(array_remove(f.flags, 'has_alert_word'), 'has_alert_word')
 $$;
