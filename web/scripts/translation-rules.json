@@ -11,7 +11,8 @@
       "Emoji",
       "Link",
       "Links",
-      "Status: {text}"
+      "Status: {text}",
+      "Online"
     ],
     "fr": [
       "Question",
@@ -30,7 +31,8 @@
       "Emoji",
       "Link",
       "Links",
-      "Status: {text}"
+      "Status: {text}",
+      "Online"
     ],
     "he": [],
     "es": [
@@ -46,14 +48,16 @@
       "Password",
       "Spoiler",
       "Emoji",
-      "Link"
+      "Link",
+      "Online"
     ],
     "ro": [
       "Administrator",
       "Moderator",
       "Spoiler",
       "Emoji",
-      "Link"
+      "Link",
+      "Online"
     ],
     "nl": [
       "Moderator",
@@ -62,7 +66,8 @@
       "Emoji",
       "Link",
       "Links",
-      "Status: {text}"
+      "Status: {text}",
+      "Online"
     ],
     "da": [
       "Person",
@@ -76,7 +81,8 @@
       "Link",
       "Send",
       "Links",
-      "Status: {text}"
+      "Status: {text}",
+      "Online"
     ],
     "fi": [
       "Emoji"
@@ -96,7 +102,8 @@
       "Moderator",
       "Spoiler",
       "Emoji",
-      "Status: {text}"
+      "Status: {text}",
+      "Online"
     ],
     "hu": [
       "Spoiler"
@@ -112,7 +119,8 @@
     "cs": [
       "Role",
       "Spoiler",
-      "Emoji"
+      "Emoji",
+      "Online"
     ],
     "pl": [
       "Administrator",
@@ -120,11 +128,13 @@
       "Spoiler",
       "Emoji",
       "Link",
-      "Status: {text}"
+      "Status: {text}",
+      "Online"
     ],
     "sk": [
       "Spoiler",
-      "Emoji"
+      "Emoji",
+      "Online"
     ],
     "sl": [
       "Moderator",

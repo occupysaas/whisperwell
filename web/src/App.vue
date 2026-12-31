@@ -8,6 +8,7 @@ import { keyOf, press, useShortcuts, useShortcutStore } from './app/shortcuts'
 import { others, viewAt } from './messages/addresses'
 import { useLiveStore } from './live/live'
 import type { Unread } from './live/unread'
+import { shownPerson } from './people/profile'
 import { picture } from './messages/pictures'
 import { afterOpen, byName, useInbox } from './navigation/inbox'
 import { useNames } from './navigation/names'
@@ -28,6 +29,7 @@ const ChannelsDialog = defineAsyncComponent(() => import('./channels/ChannelsDia
 const AdminDialog = defineAsyncComponent(() => import('./admin/AdminDialog.vue'))
 
 const NewMessageDialog = defineAsyncComponent(() => import('./writing/NewMessageDialog.vue'))
+const PersonCard = defineAsyncComponent(() => import('./people/PersonCard.vue'))
 const PictureDialog = defineAsyncComponent(() => import('./messages/PictureDialog.vue'))
 const ShortcutsDialog = defineAsyncComponent(() => import('./app/ShortcutsDialog.vue'))
 const StatusDialog = defineAsyncComponent(() => import('./account/StatusDialog.vue'))
@@ -129,6 +131,8 @@ async function useAccount(choice: string) {
 let below = '/'
 // It stays afterwards, so that it can give the focus back.
 const pictured = ref(false)
+const asked = ref(false) // about a person
+watch(shownPerson, (one) => (asked.value ||= !!one))
 watch(picture, (one) => (pictured.value ||= !!one))
 watch(() => route.fullPath, () => (picture.value = undefined))
 const closeDialog = () => route.meta.dialog && router.push(below)
@@ -199,6 +203,7 @@ router.afterEach(async (to, from, failure) => {
       <ShortcutsDialog v-model:open="helping" />
       <StatusDialog v-if="said" v-model:open="saying" />
       <PictureDialog v-if="pictured" />
+      <PersonCard v-if="asked" />
       <NewMessageDialog v-model:open="writingNew" />
       <AccountDialog v-if="route.meta.dialog === 'account'" @close="closeDialog" />
       <ChannelsDialog v-if="route.meta.dialog === 'channels'" @close="closeDialog" />

@@ -1,0 +1,77 @@
+import { expect, request, test } from '@playwright/test'
+import { call, checkPage, invite, open, unique } from './helpers'
+
+test('shows a profile, and changes it as oneself and as an administrator', async ({ page, browser, baseURL }) => {
+  const ada = await request.newContext({ baseURL, storageState: 'e2e/.session.json' })
+  const name = `Noam ${unique()}`
+  const noam = await invite(ada, baseURL!, name, `noam-${unique()}@example.com`)
+  const { user_id: id } = await call(noam, 'get', '/users/me', {})
+  const { user_id: adaId } = await call(ada, 'get', '/users/me', {})
+  const tag = unique()
+  const fields: number[] = []
+  const add = async (values: Record<string, string>) => fields.push(Number((await call(ada, 'post', '/realm/profile_fields', values)).id))
+  await add({ name: `Phone ${tag}`, field_type: '1', hint: 'With the country', required: 'true' })
+  await add({ name: `Team ${tag}`, field_type: '3', field_data: '{"a":{"text":"Amber","order":"2"},"b":{"text":"Blue","order":"1"}}', editable_by_user: 'false' })
+  await add({ name: `Birthday ${tag}`, field_type: '4' })
+  await add({ name: `Site ${tag}`, field_type: '5' })
+  await add({ name: `Mentor ${tag}`, field_type: '6' })
+  await add({ name: `Wiki ${tag}`, field_type: '7', field_data: '{"subtype":"custom","url_pattern":"https://wiki.example.com/%(username)s"}' })
+  await call(noam, 'post', '/messages', { type: 'direct', to: JSON.stringify([adaId]), content: 'It is me' })
+
+  const context = await browser.newContext({ baseURL, storageState: await noam.storageState() })
+  const own = await context.newPage()
+  await open(own, '/account')
+  await own.getByRole('button', { name: 'Show my profile' }).click()
+  const mine = own.getByRole('dialog', { name })
+  await mine.getByRole('button', { name: 'Change profile' }).click()
+  await expect(mine.getByLabel(`Phone ${tag}`)).toBeFocused()
+  await expect(mine.getByText('With the country · Please don’t leave this empty.')).toBeVisible()
+  await expect(mine.getByLabel(`Team ${tag}`)).toBeDisabled()
+  await mine.getByLabel(`Phone ${tag}`).fill('+31 **20**')
+  await mine.getByLabel(`Birthday ${tag}`).fill('1990-02-28')
+  await mine.getByLabel(`Site ${tag}`).fill('example.com')
+  await mine.getByLabel(`Wiki ${tag}`).fill('no am')
+  await mine.getByLabel(`Mentor ${tag}`).fill('Ada')
+  await own.getByRole('option', { name: /^Ada Bello/ }).first().click()
+  await mine.getByRole('button', { name: 'Save' }).click()
+  await expect(mine.getByText('Enter a whole address, such as https://example.com.')).toBeVisible()
+  await expect(mine.getByLabel(`Site ${tag}`)).toBeFocused()
+  await checkPage(own)
+  await own.screenshot({ path: test.info().outputPath('form.png') })
+  await mine.getByLabel(`Site ${tag}`).fill('https://example.com/noam')
+  await mine.getByRole('button', { name: 'Save' }).click()
+  await expect(mine.getByRole('button', { name: 'Change profile' })).toBeFocused()
+  await expect(mine.getByRole('link', { name: 'https://example.com/noam' })).toHaveAttribute('rel', 'noopener noreferrer')
+
+  // Others open it from a name. Whoever is here now has a dot.
+  await open(page, `/direct/${String(id)}`)
+  await page.getByRole('article').filter({ hasText: 'It is me' }).getByRole('button', { name }).click()
+  const card = page.getByRole('dialog', { name })
+  await expect(card.getByText('+31 20')).toBeVisible()
+  await expect(card.getByText('Feb 28, 1990')).toBeVisible()
+  await expect(card.getByRole('link', { name: 'no am' })).toHaveAttribute('href', 'https://wiki.example.com/no%20am')
+  await expect(card.getByText('Online').first()).toBeAttached()
+  await expect(page.getByRole('navigation', { name: 'Main menu' }).getByRole('link', { name: new RegExp(`${name}.*Online`) })).toBeVisible()
+  await checkPage(page)
+  await page.screenshot({ path: test.info().outputPath('card.png') })
+
+  // An administrator changes what people can't, and the open card of the person follows.
+  await card.getByRole('button', { name: 'Change profile' }).click()
+  await card.getByLabel(`Team ${tag}`).selectOption('Blue')
+  await card.getByLabel(`Phone ${tag}`).fill('')
+  await card.getByRole('button', { name: 'Save' }).click()
+  await expect(card.getByText('Blue')).toBeVisible()
+  await expect(card.getByText('+31 20')).toHaveCount(0)
+  await expect(mine.getByText('Blue')).toBeVisible()
+
+  // Someone who is named leads to their own card, and from there to a conversation.
+  await mine.getByRole('button', { name: 'Ada Bello' }).click()
+  await own.getByRole('dialog', { name: 'Ada Bello' }).getByRole('button', { name: 'Write a message' }).click()
+  await expect(own).toHaveURL(new RegExp(`/direct/${String(adaId)}`))
+
+  await page.setViewportSize({ width: 390, height: 800 })
+  await page.screenshot({ path: test.info().outputPath('phone.png') })
+  await checkPage(page)
+  await context.close()
+  for (const field of fields) await call(ada, 'delete', `/realm/profile_fields/${field}`, {})
+})
