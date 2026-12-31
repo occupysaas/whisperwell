@@ -53,31 +53,42 @@ func samples() []sample {
 type difference struct{ html, reason, text string }
 
 var exceptions = map[string]difference{
-	"fenced_quotes_inside_mathblock":       {"<p>````js\nvar x;\n````</p>", "math source until PR 5", ""},
-	"inline_image":                         {"<p>Google logo today: <a href=\"https://www.google.com/images/srpr/logo4w.png\">https://www.google.com/images/srpr/logo4w.png</a><br>\nKinda boring</p>", "no embedded media or previews", ""},
-	"two_inline_images":                    {"<p>Google logo today: <a href=\"https://www.google.com/images/srpr/logo4w.png\">https://www.google.com/images/srpr/logo4w.png</a><br>\nKinda boring<br>\nZulip logo: <a href=\"https://zulip.com/static/images/logo/zulip-icon-128x128.png\">https://zulip.com/static/images/logo/zulip-icon-128x128.png</a></p>", "no embedded media or previews", ""},
-	"deduplicate_inline_previews":          {"<p>Google logo today: <a href=\"https://www.google.com/images/srpr/logo4w.png\">https://www.google.com/images/srpr/logo4w.png</a><br>\nKinda boringGoogle logo today: <a href=\"https://www.google.com/images/srpr/logo4w.png\">https://www.google.com/images/srpr/logo4w.png</a><br>\nKinda boring</p>", "no embedded media or previews", ""},
-	"bulleted_list_inlining":               {"<ul>\n<li>Google?</li>\n<li>Google. <a href=\"https://www.google.com/images/srpr/logo4w.png\">https://www.google.com/images/srpr/logo4w.png</a></li>\n<li>Google!</li>\n</ul>", "no embedded media or previews", ""},
-	"only_inline_image":                    {"<p><a href=\"https://www.google.com/images/srpr/logo4w.png\">https://www.google.com/images/srpr/logo4w.png</a></p>", "no embedded media or previews", ""},
-	"only_named_inline_image":              {"<p><a href=\"https://www.google.com/images/srpr/logo4w.png\">Google link</a></p>", "no embedded media or previews", ""},
-	"only_inline_video":                    {"<p><a href=\"https://file-examples-com.github.io/uploads/2017/04/file_example_MP4_480_1_5MG.mp4\">https://file-examples-com.github.io/uploads/2017/04/file_example_MP4_480_1_5MG.mp4</a></p>", "no embedded media or previews", ""},
-	"only_named_inline_video":              {"<p><a href=\"https://file-examples-com.github.io/uploads/2017/04/file_example_MP4_480_1_5MG.mp4\">Google link</a></p>", "no embedded media or previews", ""},
-	"only_inline_audio_camo":               {"<p>![Audio link](<a href=\"http://example.com/audio.mp3\">http://example.com/audio.mp3</a>)</p>", "no embedded media or previews", ""},
-	"zulip_emoji":                          {"<p>:zulip:</p>", "no embedded media or previews", ""},
-	"tex_inline":                           {"<p>$$1 \\oplus 0 = 1$$</p>", "math source until PR 5", ""},
-	"tex_complex":                          {"<p>$$\\Phi_E = \\oint E \\cdot dA$$</p>", "math source until PR 5", ""},
-	"tex_fenced_math":                      {"<p>a^2 = b^2 + c^2</p>", "math source until PR 5", ""},
-	"tex_fenced_tex":                       {"<p>\n\\pi \\textbf{ is not } 3.14</p>", "math source until PR 5", ""},
-	"tex_fenced_latex":                     {"<p>\n\\pi \\textbf{ is not } 3.14</p>", "math source until PR 5", ""},
-	"tex_money":                            {"<p>Tickets are $5 to $20 for youth, $10-$30 for adults, so we are hoping to bring in $500 from the event ($$x \\approx 500\\$$$)</p>", "math source until PR 5", ""},
-	"tex_inline_permissive_spacing":        {"<p>$$    x =  7   $$</p>", "math source until PR 5", ""},
-	"tex_safe_script_tag":                  {"<p>$$&lt;script type='text/javascript'&gt;alert('xss');&lt;/script&gt;$$</p>\n<p>&lt;script type='text/javascript'&gt;alert('xss');&lt;/script&gt;</p>", "math source until PR 5", ""},
-	"tex_error_safe_script_tag":            {"<p>$$\\&lt;script type='text/javascript'&gt;alert('xss');&lt;/script&gt;$$</p>\n<p>\\&lt;script type='text/javascript'&gt;alert('xss');&lt;/script&gt;</p>", "math source until PR 5", ""},
-	"tex_inline_no_markdown_inside":        {"<p>$$\\text{**a**}$$</p>", "math source until PR 5", ""},
-	"tex_display_no_markdown_inside":       {"<p>\\text{**a**}</p>", "math source until PR 5", ""},
-	"tex_inline_error_no_markdown_inside":  {"<p>$$\\error{**a**}$$</p>", "math source until PR 5", ""},
-	"tex_display_error_no_markdown_inside": {"<p>\\error{**a**}</p>", "math source until PR 5", ""},
-	"spoiler_with_inline_image":            {"<div class=\"spoiler-block\"><div class=\"spoiler-header\">\n<p>header</p>\n</div><div class=\"spoiler-content\" aria-hidden=\"true\">\n<p>Content <a href=\"http://example.com/image.png\">http://example.com/image.png</a></p>\n</div></div>", "no embedded media or previews", ""},
+	"inline_image":                {"<p>Google logo today: <a href=\"https://www.google.com/images/srpr/logo4w.png\">https://www.google.com/images/srpr/logo4w.png</a><br>\nKinda boring</p>", "no embedded media or previews", ""},
+	"two_inline_images":           {"<p>Google logo today: <a href=\"https://www.google.com/images/srpr/logo4w.png\">https://www.google.com/images/srpr/logo4w.png</a><br>\nKinda boring<br>\nZulip logo: <a href=\"https://zulip.com/static/images/logo/zulip-icon-128x128.png\">https://zulip.com/static/images/logo/zulip-icon-128x128.png</a></p>", "no embedded media or previews", ""},
+	"deduplicate_inline_previews": {"<p>Google logo today: <a href=\"https://www.google.com/images/srpr/logo4w.png\">https://www.google.com/images/srpr/logo4w.png</a><br>\nKinda boringGoogle logo today: <a href=\"https://www.google.com/images/srpr/logo4w.png\">https://www.google.com/images/srpr/logo4w.png</a><br>\nKinda boring</p>", "no embedded media or previews", ""},
+	"bulleted_list_inlining":      {"<ul>\n<li>Google?</li>\n<li>Google. <a href=\"https://www.google.com/images/srpr/logo4w.png\">https://www.google.com/images/srpr/logo4w.png</a></li>\n<li>Google!</li>\n</ul>", "no embedded media or previews", ""},
+	"only_inline_image":           {"<p><a href=\"https://www.google.com/images/srpr/logo4w.png\">https://www.google.com/images/srpr/logo4w.png</a></p>", "no embedded media or previews", ""},
+	"only_named_inline_image":     {"<p><a href=\"https://www.google.com/images/srpr/logo4w.png\">Google link</a></p>", "no embedded media or previews", ""},
+	"only_inline_video":           {"<p><a href=\"https://file-examples-com.github.io/uploads/2017/04/file_example_MP4_480_1_5MG.mp4\">https://file-examples-com.github.io/uploads/2017/04/file_example_MP4_480_1_5MG.mp4</a></p>", "no embedded media or previews", ""},
+	"only_named_inline_video":     {"<p><a href=\"https://file-examples-com.github.io/uploads/2017/04/file_example_MP4_480_1_5MG.mp4\">Google link</a></p>", "no embedded media or previews", ""},
+	"only_inline_audio_camo":      {"<p>![Audio link](<a href=\"http://example.com/audio.mp3\">http://example.com/audio.mp3</a>)</p>", "no embedded media or previews", ""},
+	"zulip_emoji":                 {"<p>:zulip:</p>", "no embedded media or previews", ""},
+	"spoiler_with_inline_image":   {"<div class=\"spoiler-block\"><div class=\"spoiler-header\">\n<p>header</p>\n</div><div class=\"spoiler-content\" aria-hidden=\"true\">\n<p>Content <a href=\"http://example.com/image.png\">http://example.com/image.png</a></p>\n</div></div>", "no embedded media or previews", ""},
+}
+
+// layout is Zulip's second copy of a formula, for looking at. It needs styles that our
+// policy for content refuses, so browsers lay out the first one.
+const layout = `<span class="katex-html" aria-hidden="true">`
+
+func withoutLayout(page string) string {
+	for {
+		start := strings.Index(page, layout)
+		if start < 0 {
+			return page
+		}
+		end, open := start+len(layout), 1
+		for open > 0 {
+			next := strings.IndexByte(page[end:], '<')
+			end += next + 1
+			switch {
+			case strings.HasPrefix(page[end:], "span"):
+				open++
+			case strings.HasPrefix(page[end:], "/span>"):
+				open--
+			}
+		}
+		page = page[:start] + page[end+len("/span>"):]
+	}
 }
 
 func TestFixture(t *testing.T) {
@@ -89,7 +100,7 @@ func TestFixture(t *testing.T) {
 			t.Errorf("error %d %v", i, e)
 			continue
 		}
-		if r.HTML != x.Expected {
+		if r.HTML != withoutLayout(x.Expected) {
 			diff, ok := exceptions[x.Name]
 			used[x.Name] = true
 			if !ok || diff.html != r.HTML || diff.reason == "" {
@@ -220,7 +231,7 @@ func FuzzRender(f *testing.F) {
 	for _, x := range likeZulip().Cases {
 		f.Add(x[0])
 	}
-	for _, s := range []string{"```js\n</code>", "[x](JaVaScRiPt&#58;alert(1))", `<span class="emoji" onload="x">`, strings.Repeat(">", 40), "@**Ada** #123 #**Tea**", "```python hl_lines=\"1\"\nx=1\n```"} {
+	for _, s := range []string{"```js\n</code>", "[x](JaVaScRiPt&#58;alert(1))", `<span class="emoji" onload="x">`, strings.Repeat(">", 40), "@**Ada** #123 #**Tea**", "```python hl_lines=\"1\"\nx=1\n```", `$$\href{x}{\text{</math><b>}}$$`, `$$\color{#f00}\cancel{\boxed{x}}$$`} {
 		f.Add(s)
 	}
 	f.Fuzz(func(t *testing.T, s string) {
@@ -248,6 +259,10 @@ func checkDOM(t *testing.T, n *html.Node, parent string, link bool) {
 	if n.Type == html.TextNode {
 		return
 	}
+	if n.Data == "math" && n.Namespace == "math" && parent == "span" {
+		checkMath(t, n)
+		return
+	}
 	if n.Type != html.ElementNode || n.Namespace != "" || !allowed(parent, n.Data) || link && n.Data == "a" {
 		t.Fatalf("unexpected element %q", n.Data)
 	}
@@ -264,6 +279,26 @@ func checkDOM(t *testing.T, n *html.Node, parent string, link bool) {
 	}
 	for c := n.FirstChild; c != nil; c = c.NextSibling {
 		checkDOM(t, c, n.Data, link || n.Data == "a")
+	}
+}
+
+func checkMath(t *testing.T, n *html.Node) {
+	if n.Type == html.TextNode {
+		return
+	}
+	if n.Type != html.ElementNode || n.Namespace != "math" || !mathTags[n.Data] {
+		t.Fatalf("unexpected element %q in a formula", n.Data)
+	}
+	for _, a := range n.Attr {
+		if a.Key == "xmlns" && n.Data == "math" && a.Val == mathSpace || a.Key == "encoding" && a.Val == "application/x-tex" {
+			continue
+		}
+		if a.Namespace != "" || !mathAttributes[a.Key] || !mathValue.MatchString(a.Val) {
+			t.Fatalf("unexpected attribute %+v in a formula", a)
+		}
+	}
+	for c := n.FirstChild; c != nil; c = c.NextSibling {
+		checkMath(t, c)
 	}
 }
 

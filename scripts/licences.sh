@@ -19,5 +19,16 @@ if grep -q "^$chroma/formatters" <<<"$built"; then
 	exit 1
 fi
 
+# goja writes numbers with code from Lucent, whose licence asks for the same as MIT: keep
+# the notice. The tool doesn't know it. Below it is code of V8 (BSD-3-Clause), which is
+# left out along with it. notices.sh ships both texts.
+goja=github.com/dop251/goja
+read_before=76fdf7d9766bf1332e631e43f2e8087beea41fb2f2b74bac2ac74445a0945042
+from=$(go list -m -f '{{.Dir}}' $goja)/ftoa
+if [ "$(cat "$from/LICENSE_LUCENE" "$from/internal/fast/LICENSE_V8" | sha256sum)" != "$read_before  -" ]; then
+	echo "A licence in $goja/ftoa changed. Read it, then update this script." >&2
+	exit 1
+fi
+
 go run github.com/google/go-licenses/v2@v2.0.1 check ./cmd/whisperwell \
-	--allowed_licenses=Apache-2.0,BSD-2-Clause,BSD-3-Clause,ISC,MIT --ignore $chroma
+	--allowed_licenses=Apache-2.0,BSD-2-Clause,BSD-3-Clause,ISC,MIT --ignore $chroma --ignore $goja/ftoa

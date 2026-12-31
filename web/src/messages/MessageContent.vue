@@ -87,6 +87,10 @@ function follow(event: MouseEvent) {
 .content :deep(button::before) { content: '+ '; }
 .content :deep(button[aria-expanded=true]::before) { content: '− '; }
 .content :deep(.spoiler-content[aria-hidden=true]) { display: none; }
+.content :deep(.katex-display) { display: block; overflow-x: auto; overflow-y: hidden; padding-block: 0.25rem; }
+.content :deep(math) { font-size: 1.1em; }
+.content :deep(menclose[notation='box']) { border: 1px solid; padding: 0.2em; }
+.content :deep(.tex-error) { color: var(--accent); font-family: monospace; white-space: pre-wrap; }
 .content :deep(.emoji) { font-size: 1.15em; }
 .content :deep(img.emoji) { display: inline; height: 1.5em; vertical-align: text-bottom; }
 </style>

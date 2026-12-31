@@ -365,7 +365,11 @@ func (p *parser) pattern(n *node, all string, pos, d int, link bool, pass int, c
 	case 3:
 		if s[0] == '$' && !word(prev) && prev != '$' {
 			if v := formula.FindString(s); v != "" && (len(v) == len(s) || !word(s[len(v)]) && s[len(v)] != '$') {
-				p.text(n, v)
+				if p.requests != nil {
+					p.text(n, v)
+				} else {
+					p.formula(n, v[2:len(v)-2], false)
+				}
 				return len(v)
 			}
 		}

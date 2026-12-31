@@ -60,7 +60,8 @@ function change(root: HTMLElement, before: NodeListOf<Element>, words: readonly 
   const find = pattern(words)
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
   const texts: Text[] = []
-  while (walker.nextNode()) texts.push(walker.currentNode as Text)
+  // A mark can't stand in a formula.
+  while (walker.nextNode()) if (!walker.currentNode.parentElement?.closest('math')) texts.push(walker.currentNode as Text)
   for (const text of texts) {
     // From the end, so that the places before stay right.
     for (const { 0: word, index } of [...text.data.matchAll(find)].reverse()) {

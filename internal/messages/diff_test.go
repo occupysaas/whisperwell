@@ -8,3 +8,12 @@ func TestHTMLDiff(t *testing.T) {
 		t.Fatal(got)
 	}
 }
+
+func TestFormulaDiff(t *testing.T) {
+	math := func(source string) string {
+		return `<p>So <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">` + source + `</annotation></semantics></math></p>`
+	}
+	if got := htmlDiff(math("x"), math("y")); got != `<div><p>So <span class="highlight_text_deleted">x</span> <span class="highlight_text_inserted">y</span></p></div>` {
+		t.Error(got)
+	}
+}

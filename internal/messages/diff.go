@@ -4,13 +4,14 @@ import (
 	"html"
 	"strings"
 
+	"github.com/occupysaas/whisperwell/internal/markup"
 	nethtml "golang.org/x/net/html"
 	"golang.org/x/net/html/atom"
 )
 
 // Compare the words the reader sees. Leave tags out so a change never splits one.
 func words(page string) []string {
-	z := nethtml.NewTokenizer(strings.NewReader(page))
+	z := nethtml.NewTokenizer(strings.NewReader(markup.WithoutMath(page)))
 	var text strings.Builder
 	for {
 		switch z.Next() {
