@@ -60,7 +60,7 @@ func statusesLive(live *events.Service) {
 	})
 	// The event has only what was asked for, so it can't be read from the table.
 	live.Kind("user_status", func(ctx context.Context, tx pgx.Tx, to *events.Reader, c events.Change) ([]map[string]any, error) {
-		if to != nil { // a guest: everyone else may see it, and gets it without being asked about
+		if to.Guest { // everyone else may see it
 			var visible bool
 			err := tx.QueryRow(ctx, "SELECT EXISTS (SELECT FROM users u WHERE u.user_id = $2 AND "+visiblePresence+")", to.ID, c.Object).Scan(&visible)
 			if err != nil || !visible {
