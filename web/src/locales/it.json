@@ -200,7 +200,7 @@
   "notFound.title": "Pagina non trovata",
   "notice.added": "{actor} la aggiunge a {channel}.",
   "notice.addedSeveral": "{actor} la aggiunge a questi canali:",
-  "notice.answerAddress": "Una risposta via email non è stata inviata perché non proveniva dall’indirizzo email del proprio account.",
+  "notice.answerAddress": "Una risposta via email non è stata inviata perché non proveniva dall’indirizzo email del suo account.",
   "notice.answerFailed": "La risposta via email non è stata inviata. Aprire la conversazione e scriverla lì.",
   "notice.answerFiles": "La risposta via email è stata inviata, ma senza i file. Aprire la conversazione per aggiungerli.",
   "notice.joined": "{actor} ha accettato il suo invito su Whisperwell.",

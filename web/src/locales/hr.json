@@ -202,7 +202,7 @@
   "notice.addedSeveral": "Osoba {actor} dodala vas je u ove kanale:",
   "notice.answerAddress": "Odgovor e-poštom nije poslan jer nije došao s adrese e-pošte vašeg računa.",
   "notice.answerFailed": "Vaš odgovor e-poštom nije poslan. Otvorite razgovor i napišite ga ondje.",
-  "notice.answerFiles": "Vaš odgovor e-poštom je poslan, ali bez datoteka. Otvorite razgovor da ih dodate.",
+  "notice.answerFiles": "Vaš je odgovor e-poštom poslan, ali bez datoteka. Otvorite razgovor da ih dodate.",
   "notice.joined": "Osoba {actor} prihvatila je vašu pozivnicu u aplikaciju Whisperwell.",
   "notice.removed": "Osoba {actor} uklonila vas je iz kanala {channel}.",
   "notice.removedSeveral": "Osoba {actor} uklonila vas je iz ovih kanala:",

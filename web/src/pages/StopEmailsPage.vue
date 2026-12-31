@@ -18,7 +18,7 @@ async function stop() {
   problem.value = ''
   try {
     // Mail programs send the same request, so it isn't in the API's description.
-    const answer = await fetch(`/email/stop/${encodeURIComponent(String(route.params.token))}`, { method: 'POST' })
+    const answer = await fetch(`/email/stop/${encodeURIComponent(String(route.params.token))}`, { method: 'POST', body: new URLSearchParams({ 'List-Unsubscribe': 'One-Click' }) })
     if (answer.ok) state.value = 'done'
     else problem.value = answer.status === 404 ? 'email.stopWrong' : 'error.connection'
   } catch {

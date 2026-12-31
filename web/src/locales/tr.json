@@ -202,7 +202,7 @@
   "notice.addedSeveral": "{actor} sizi şu kanallara ekledi:",
   "notice.answerAddress": "E-postayla gelen bir yanıt, hesabınızın e-posta adresinden gelmediği için gönderilmedi.",
   "notice.answerFailed": "E-postayla verdiğiniz yanıt gönderilmedi. Konuşmayı açın ve yanıtınızı orada yazın.",
-  "notice.answerFiles": "E-postayla verdiğiniz yanıt gönderildi, ancak dosyaları olmadan. Eklemek için konuşmayı açın.",
+  "notice.answerFiles": "E-postayla verdiğiniz yanıt gönderildi, ancak dosyalar eklenmedi. Dosyaları eklemek için konuşmayı açın.",
   "notice.joined": "{actor}, Whisperwell davetinizi kabul etti.",
   "notice.removed": "{actor} sizi {channel} kanalından çıkardı.",
   "notice.removedSeveral": "{actor} sizi şu kanallardan çıkardı:",
