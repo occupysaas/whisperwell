@@ -114,9 +114,10 @@ const accountOptions = computed(() => [
 ])
 const signOutFailed = ref(false)
 const saying = ref(false)
+const said = ref(false) // the dialog, with all emoji, is only made once it's wanted
 async function useAccount(choice: string) {
   signOutFailed.value = false
-  if (choice === 'status') return void (saying.value = true)
+  if (choice === 'status') return void (said.value = saying.value = true)
   if (choice === 'keys') return void (helping.value = true)
   if (choice !== 'signOut') return router.push('/' + choice)
   const { done, url } = await session.signOut()
@@ -196,7 +197,7 @@ router.afterEach(async (to, from, failure) => {
     <template v-if="signedIn">
       <SwitchDialog v-model:open="switching" />
       <ShortcutsDialog v-model:open="helping" />
-      <StatusDialog v-model:open="saying" />
+      <StatusDialog v-if="said" v-model:open="saying" />
       <PictureDialog v-if="pictured" />
       <NewMessageDialog v-model:open="writingNew" />
       <AccountDialog v-if="route.meta.dialog === 'account'" @close="closeDialog" />
