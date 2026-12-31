@@ -3,6 +3,28 @@
 Each release has a part here, headed with its version. It becomes the start of the
 release's text.
 
-## Not released yet
+## 0.1.0-rc.1
 
-There is no release yet. [L3](docs/paths/l3-release-0-1-0.md) makes the first.
+A preview, to try the app and tell us what you think of it. Use made-up conversations:
+its security review is still to come, and we have not tried to upgrade a server from it yet.
+
+**What you can do**
+
+- Read and write in channels, topics and direct messages, with mentions, emoji, files and
+  reactions, and edit or delete what you wrote.
+- Make channels, join them, choose who is in them and who can write there.
+- Invite people, by email or with a link, and let them sign in with a password or your
+  sign-in service.
+- Manage people, groups and permissions.
+- Use the app in 31 languages, light or dark, on a computer or in a phone's browser. AI
+  translated the texts, and no person has checked them yet.
+- Connect programs that were written for Zulip 13.5, as far as
+  [these pages](docs/compat/coverage.md) say.
+
+**What is missing**
+
+- Search, notifications, and moving messages to another topic.
+- Profile pictures, and showing in the app who is online.
+- Imports from Zulip and Slack, and bots.
+
+[Tell us](https://github.com/occupysaas/whisperwell/issues/new?template=suggestion.yml) what is hard to find, what surprised you, and what you missed.

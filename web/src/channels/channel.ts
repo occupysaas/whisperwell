@@ -15,6 +15,7 @@ export interface Stream {
   can_add_subscribers_group: Value
   can_remove_subscribers_group: Value
   can_subscribe_group: Value
+  can_send_message_group: Value
 }
 
 export function rights(groups: Group[], me: number, role: number | undefined, realm: Record<string, unknown>) {

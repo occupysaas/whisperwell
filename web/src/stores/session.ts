@@ -48,6 +48,12 @@ export const useSessionStore = defineStore('session', () => {
     if (session.language === '') void saveLanguage()
   }
 
+  /** While the page is open. */
+  function changeRole(role: number) {
+    administrator.value = role <= roles.administrator
+    owner.value = role === roles.owner
+  }
+
   // Emails use the language that someone chose last, or else the first browser's.
   async function saveLanguage() {
     if (status.value !== 'signedIn') return
@@ -100,5 +106,5 @@ export const useSessionStore = defineStore('session', () => {
     }
   }
 
-  return { status, user, administrator, owner, email, load, signIn, signOut }
+  return { status, user, administrator, owner, email, changeRole, load, signIn, signOut }
 })
