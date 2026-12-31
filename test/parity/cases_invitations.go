@@ -8,6 +8,9 @@ package parity
 
 import (
 	"fmt"
+	"maps"
+	"slices"
+	"strconv"
 	"strings"
 )
 
@@ -30,19 +33,31 @@ func getInvites(r *Run, who string) {
 }
 
 // nameInvites calls each invitation by what comes before the @, and links by
-// their order: nothing that makes one says its number.
+// when they were made: Zulip lists them in no order, and nothing that makes one
+// says its number.
 func nameInvites(r *Run) {
 	_, answer := r.ask(Request{Who: Key("Ada"), Method: "GET", Path: invites, Waits: "get-invites"})
+	links := map[int64]string{}
 	for i := range 100 {
 		at := fmt.Sprintf("invites[%d]", i)
-		if _, ok := lookup(answer.body, at+".id"); !ok {
+		value, ok := lookup(answer.body, at+".id")
+		if !ok {
+			// Links come after the invitations by email, and count on from them.
+			for n, id := range slices.Sorted(maps.Keys(links)) {
+				answer.Name("invitation", links[id], fmt.Sprint("link ", i-len(links)+n))
+			}
 			return
 		}
-		name := fmt.Sprint("link ", i)
 		if email, ok := lookup(answer.body, at+".email"); ok {
-			name, _, _ = strings.Cut(fmt.Sprint(email), "@")
+			name, _, _ := strings.Cut(fmt.Sprint(email), "@")
+			answer.Name("invitation", at+".id", name)
+			continue
 		}
-		answer.Name("invitation", at+".id", name)
+		id, err := strconv.ParseInt(fmt.Sprint(value), 10, 64)
+		if err != nil {
+			r.fail("%s.id is %v, not an identifier", at, value)
+		}
+		links[id] = at + ".id"
 	}
 }
 
