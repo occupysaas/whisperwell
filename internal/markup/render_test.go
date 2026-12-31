@@ -290,7 +290,7 @@ func checkMath(t *testing.T, n *html.Node) {
 		t.Fatalf("unexpected element %q in a formula", n.Data)
 	}
 	for _, a := range n.Attr {
-		if a.Key == "xmlns" && n.Data == "math" && a.Val == mathSpace || a.Key == "encoding" && a.Val == "application/x-tex" {
+		if a.Key == "xmlns" && n.Data == "math" && a.Val == mathSpace || a.Key == "encoding" && a.Val == "application/x-tex" || a.Key == "class" && a.Val == numbered {
 			continue
 		}
 		if a.Namespace != "" || !mathAttributes[a.Key] || !mathValue.MatchString(a.Val) {

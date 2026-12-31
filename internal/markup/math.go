@@ -85,6 +85,8 @@ func typeset(ctx context.Context, left *mathLimit, source string, display bool) 
 	}
 	left.wait -= time.Since(began)
 	defer func() { engines <- e }()
+	began = time.Now()
+	defer func() { left.run -= time.Since(began) }()
 	if e == nil {
 		var err error
 		if e, err = newEngine(); err != nil {
@@ -92,9 +94,7 @@ func typeset(ctx context.Context, left *mathLimit, source string, display bool) 
 			return "", false
 		}
 	}
-	began = time.Now()
-	defer func() { left.run -= time.Since(began) }()
-	ctx, cancel := context.WithTimeout(ctx, left.run)
+	ctx, cancel := context.WithTimeout(ctx, left.run-time.Since(began))
 	defer cancel()
 	vm := e.vm
 	stopped := make(chan struct{})
@@ -162,6 +162,9 @@ var mathAttributes = set("accent accentunder columnalign columnlines columnspaci
 // Sizes, colors and words. An address, a style or a script needs other characters.
 var mathValue = regexp.MustCompile(`^[a-zA-Z0-9#.%+\- ]{1,1000}$`)
 
+// numbered is the class of a cell in which the web app counts equations.
+const numbered = "mml-eqn-num"
+
 const mathSpace = "http://www.w3.org/1998/Math/MathML"
 
 func set(words string) map[string]bool {
@@ -207,6 +210,8 @@ func readMath(page string) (*mathNode, bool) {
 			one := &mathNode{tag: t.Data}
 			for _, a := range t.Attr {
 				switch {
+				case a.Key == "class" && a.Val == numbered:
+					one.attrs = append(one.attrs, a)
 				case a.Key == "xmlns" || a.Key == "class":
 				case a.Key == "encoding" && t.Data == "annotation" && a.Val == "application/x-tex", mathAttributes[a.Key] && a.Key != "encoding" && mathValue.MatchString(a.Val):
 					one.attrs = append(one.attrs, a)
@@ -255,7 +260,7 @@ func (m *mathNode) write(b *strings.Builder) {
 		b.WriteString(` xmlns="` + mathSpace + `"`)
 	}
 	for _, a := range m.attrs {
-		if a.Key != "encoding" && (!mathAttributes[a.Key] || !mathValue.MatchString(a.Val)) {
+		if a.Key != "encoding" && (a.Key != "class" || a.Val != numbered) && (!mathAttributes[a.Key] || !mathValue.MatchString(a.Val)) {
 			panic(ErrInvalid)
 		}
 		b.WriteString(" " + a.Key + `="` + strings.ReplaceAll(escape.Replace(a.Val), `"`, "&quot;") + `"`)

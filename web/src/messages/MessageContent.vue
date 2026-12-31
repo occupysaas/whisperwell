@@ -15,12 +15,26 @@ const { t } = useI18n()
 
 // What is wider than its place can be scrolled with the keyboard. Safari needs this.
 const scrolls = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver((all) => {
+  if (all.some((one) => one.target === root.value)) fitFormulas(root.value!)
   for (const { target } of all) {
+    if (target === root.value) continue
     if (target.scrollWidth > target.clientWidth) target.setAttribute('tabindex', '0')
     else target.removeAttribute('tabindex')
   }
 })
 onBeforeUnmount(() => scrolls?.disconnect())
+
+/** A formula in a line gets a line of its own if it doesn't fit. */
+function fitFormulas(place: HTMLElement) {
+  const all = [...place.querySelectorAll('.katex')].filter((one) => !one.closest('.katex-display'))
+  for (const one of all) one.classList.remove('wide')
+  const wide = new Set(all.filter((one) => one.getBoundingClientRect().width > place.clientWidth))
+  for (const one of all) {
+    one.classList.toggle('wide', wide.has(one))
+    if (wide.has(one)) one.setAttribute('tabindex', '0')
+    else one.removeAttribute('tabindex')
+  }
+}
 
 // Vue replaces the server's HTML when a row is reused.
 watchPostEffect(() => {
@@ -52,6 +66,7 @@ watchPostEffect(() => {
   }
   scrolls?.disconnect()
   for (const one of root.value.querySelectorAll('pre, table, .katex-display')) scrolls?.observe(one)
+  if (root.value.querySelector('math')) scrolls?.observe(root.value)
   markWords(root.value, props.words ?? [])
 })
 
@@ -98,7 +113,9 @@ function follow(event: MouseEvent) {
 .content :deep(button::before) { content: '+ '; }
 .content :deep(button[aria-expanded=true]::before) { content: '− '; }
 .content :deep(.spoiler-content[aria-hidden=true]) { display: none; }
-.content :deep(.katex-display) { display: block; overflow-x: auto; overflow-y: hidden; padding-block: 0.25rem; }
+.content { counter-reset: equation; }
+.content :deep(:is(.katex-display, .katex.wide)) { display: block; overflow-x: auto; overflow-y: hidden; padding-block: 0.25rem; }
+.content :deep(.mml-eqn-num)::before { counter-increment: equation; content: '(' counter(equation) ')'; }
 .content :deep(math) { font-family: math, 'STIX Two Math', 'Cambria Math', 'Latin Modern Math', 'Noto Sans Math', serif; font-size: 1.15em; }
 /* The browser's own spacing, which our reset takes away. */
 .content :deep(mtd) { padding: 0.5ex 0.4em; }

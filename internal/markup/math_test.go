@@ -21,6 +21,8 @@ func TestMath(t *testing.T) {
 		`$$\includegraphics{https://example.com/x.png}$$`:        `<mtext>\includegraphics</mtext>`,
 		`$$\htmlStyle{color:red}{x}$$`:                           `<mtext>\htmlStyle</mtext>`,
 		`$$\text{</math><img src=x onerror=alert(1)>}$$`:         `<mtext>&lt;/math&gt;&lt;img src=x onerror=alert(1)&gt;</mtext>`,
+		"$$\\text{`x` ***y*** @**Ada**}$$ `$$z$$`":               "<annotation encoding=\"application/x-tex\">\\text{`x` ***y*** @**Ada**}</annotation></semantics></math></span></span> <code>$$z$$</code>",
+		"```math\n\\begin{align}x&=1\\\\y&=2\\end{align}\n```":   `<mtd class="mml-eqn-num"></mtd>`,
 		`$$\color{red}x$$`:                                       `<mstyle mathcolor="red"><mi>x</mi></mstyle>`,
 		`$$\boxed{x}$$`:                                          `<menclose notation="box">`,
 		`$$\frac{\sqrt[3]{x}}{\hat y}$$`:                         `<mfrac><mroot><mi>x</mi><mn>3</mn></mroot><mover accent="true">`,
