@@ -1,4 +1,4 @@
-<script setup lang="ts" generic="T extends { key: string; name: string; about?: string }">
+<script setup lang="ts" generic="T extends { key: string; name: string; about?: string; picture?: string }">
 import { computed, ref, useId, useTemplateRef, watch } from 'vue'
 import { controlClass } from './field'
 
@@ -31,7 +31,7 @@ function onKey(event: KeyboardEvent) {
   <input :id="`${id}-field`" v-model="text" type="text" role="combobox" autocomplete="off" spellcheck="false" aria-expanded="true" aria-autocomplete="list" :aria-controls="`${id}-list`" :aria-activedescendant="options[at] ? `${id}-${at}` : undefined" :class="controlClass" @keydown="onKey" />
   <div :id="`${id}-list`" ref="list" role="listbox" :aria-label="label" class="mt-2 max-h-[50dvh] overflow-y-auto">
     <div v-for="(o, i) in options" :id="`${id}-${i}`" :key="o.key" role="option" :aria-selected="i === at" class="flex min-h-11 cursor-pointer items-center gap-3 rounded px-3 hover:bg-tag aria-selected:bg-selected aria-selected:text-selected-ink" @click="emit('pick', o)">
-      <bdi class="min-w-0 wrap-anywhere">{{ o.name }}</bdi><bdi v-if="o.about" class="ms-auto max-w-1/2 shrink-0 truncate text-sm">{{ o.about }}</bdi>
+      <img v-if="o.picture" :src="o.picture" alt="" class="size-6 object-contain" /><bdi class="min-w-0 wrap-anywhere">{{ o.name }}</bdi><bdi v-if="o.about" class="ms-auto max-w-1/2 shrink-0 truncate text-sm">{{ o.about }}</bdi>
     </div>
   </div>
   <p role="status" class="px-3 text-muted">{{ options.length ? '' : none }}</p>

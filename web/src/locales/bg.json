@@ -423,5 +423,6 @@
   "message.copyLink": "Копиране на връзката",
   "message.menu": "Опции за съобщението",
   "message.quote": "Цитиране и отговор",
-  "message.wrote": "{name} [написа]({link}):"
+  "message.wrote": "{name} [написа]({link}):",
+  "message.react": "Добавяне на реакция"
 }

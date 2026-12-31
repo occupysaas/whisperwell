@@ -423,5 +423,6 @@
   "message.copyLink": "Sao chép liên kết",
   "message.menu": "Tùy chọn tin nhắn",
   "message.quote": "Trích dẫn và trả lời",
-  "message.wrote": "{name} [đã viết]({link}):"
+  "message.wrote": "{name} [đã viết]({link}):",
+  "message.react": "Thêm cảm xúc"
 }

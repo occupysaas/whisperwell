@@ -423,5 +423,6 @@
   "message.copyLink": "Hivatkozás másolása",
   "message.menu": "Üzenet műveletei",
   "message.quote": "Idézés és válasz",
-  "message.wrote": "{name} [ezt írta]({link}):"
+  "message.wrote": "{name} [ezt írta]({link}):",
+  "message.react": "Reakció hozzáadása"
 }

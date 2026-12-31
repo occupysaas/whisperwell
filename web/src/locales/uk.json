@@ -423,5 +423,6 @@
   "message.copyLink": "Копіювати посилання",
   "message.menu": "Дії з повідомленням",
   "message.quote": "Цитувати й відповісти",
-  "message.wrote": "{name} [пише]({link}):"
+  "message.wrote": "{name} [пише]({link}):",
+  "message.react": "Додати реакцію"
 }

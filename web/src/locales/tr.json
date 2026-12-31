@@ -423,5 +423,6 @@
   "message.copyLink": "Bağlantıyı kopyala",
   "message.menu": "Mesaj seçenekleri",
   "message.quote": "Alıntılayıp yanıtla",
-  "message.wrote": "{name} [yazdı]({link}):"
+  "message.wrote": "{name} [yazdı]({link}):",
+  "message.react": "Tepki ekle"
 }

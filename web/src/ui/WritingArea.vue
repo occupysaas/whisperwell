@@ -1,4 +1,4 @@
-<script setup lang="ts" generic="T extends { key: string; name: string; sign?: string; about?: string }">
+<script setup lang="ts" generic="T extends { key: string; name: string; sign?: string; picture?: string; about?: string }">
 import { nextTick, ref, useId, useTemplateRef, watch } from 'vue'
 import type { Edit } from '../writing/edit'
 
@@ -69,7 +69,7 @@ defineExpose({ apply, selection, focus: () => area.value?.focus(), grow })
   <div class="relative min-w-0">
     <ul v-if="suggestions.length" :id="`${id}-list`" ref="list" role="listbox" :aria-label="label" class="absolute inset-x-0 bottom-full z-10 mb-1 max-h-64 max-w-md overflow-y-auto rounded border border-rule bg-bg p-1 text-ink shadow-lg" @mousedown.prevent>
       <li v-for="(s, i) in suggestions" :id="`${id}-${i}`" :key="s.key" role="option" :aria-selected="i === at" class="flex min-h-11 cursor-pointer items-center gap-2 rounded px-3 hover:bg-tag aria-selected:bg-selected aria-selected:text-selected-ink" @click="emit('pick', s)">
-        <span v-if="s.sign" aria-hidden="true">{{ s.sign }}</span><bdi class="min-w-0 wrap-anywhere">{{ s.name }}</bdi><bdi v-if="s.about" class="ms-auto max-w-1/2 shrink-0 truncate text-sm">{{ s.about }}</bdi>
+        <span v-if="s.sign" aria-hidden="true">{{ s.sign }}</span><img v-if="s.picture" :src="s.picture" alt="" class="size-6 object-contain" /><bdi class="min-w-0 wrap-anywhere">{{ s.name }}</bdi><bdi v-if="s.about" class="ms-auto max-w-1/2 shrink-0 truncate text-sm">{{ s.about }}</bdi>
       </li>
     </ul>
     <textarea

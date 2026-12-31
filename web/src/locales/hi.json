@@ -423,5 +423,6 @@
   "message.copyLink": "लिंक कॉपी करें",
   "message.menu": "संदेश के विकल्प",
   "message.quote": "उद्धृत करके जवाब दें",
-  "message.wrote": "{name} [ने लिखा]({link}):"
+  "message.wrote": "{name} [ने लिखा]({link}):",
+  "message.react": "प्रतिक्रिया जोड़ें"
 }

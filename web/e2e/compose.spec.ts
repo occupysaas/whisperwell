@@ -138,3 +138,20 @@ test('fits a phone from right to left, and says why someone can’t write', asyn
   await call(ada, 'post', '/users/me/subscriptions', { subscriptions: JSON.stringify([{ name }]) })
   await expect(page.locator('[data-writing]')).toBeVisible()
 })
+
+test('reacts, and sees others react', async ({ page }) => {
+  const sent = (await call(noam, 'post', '/messages', { type: 'channel', to: String(channel), topic: 'React', content: 'Cake?' })).id as number
+  await open(page, topic('React'))
+  const message = page.locator(`[data-message="${sent}"]`)
+  await message.hover()
+  await message.getByRole('button', { name: 'Add a reaction' }).click()
+  await page.getByRole('dialog', { name: 'Emoji' }).getByRole('combobox').fill('birthday')
+  await page.keyboard.press('Enter')
+  const mine = message.getByRole('button', { name: /^birthday: Ada/ })
+  await expect(mine).toHaveAttribute('aria-pressed', 'true')
+  await call(noam, 'post', `/messages/${sent}/reactions`, { emoji_name: 'birthday' })
+  await expect(message.getByRole('button', { name: new RegExp(`^birthday: Ada.* and ${person}$`) })).toBeVisible()
+  await checkPage(page)
+  await message.getByRole('button', { name: /^birthday/ }).click()
+  await expect(message.getByRole('button', { name: `birthday: ${person}` })).toHaveAttribute('aria-pressed', 'false')
+})

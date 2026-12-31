@@ -18,7 +18,9 @@ import { personText } from '../writing/suggest'
 import { useWritingStore } from '../writing/writing'
 import { addressOf, belongs, hashOf, narrowOf, others, viewAt, viewOf } from './addresses'
 import { useHistory, type Page } from './history'
-import { isRead, type Message } from './message'
+import EmojiDialog from '../writing/EmojiDialog.vue'
+import type { Emoji } from '../writing/emoji'
+import { isRead, sameEmoji, type Message, type Reaction } from './message'
 import MessageRow from './MessageRow.vue'
 import { usePlace, type Seen } from './place'
 import { useReading } from './reading'
@@ -136,6 +138,9 @@ live.listen({
     if (event.type === 'message') {
       const message = { ...(event.message as Message), flags: event.flags as string[] }
       if (view.value && belongs(message, view.value, live.me)) history.arrive(message, !looking(), seen.value?.first)
+    } else if (event.type === 'reaction') {
+      const { user_id, emoji_name, emoji_code, reaction_type } = event as unknown as Reaction
+      history.react(event.message_id as number, { user_id, emoji_name, emoji_code, reaction_type }, event.op === 'add')
     } else if (event.type === 'update_message_flags') {
       history.flag(event.all ? 'all' : new Set(event.messages as number[]), event.flag as string, event.op === 'add')
     }
@@ -240,6 +245,34 @@ async function copy(m: Message) {
     actionProblem.value = 'message.copyFailed' // browsers want https for it
   }
 }
+// Reactions. The event shows them, here and for everyone else.
+const picking = ref(false)
+let picked = 0
+function openPicker(m: Message) {
+  picked = m.id
+  picking.value = true
+}
+const underWay = new Set<string>()
+async function react(id: number, emoji: Pick<Reaction, 'emoji_name' | 'emoji_code' | 'reaction_type'>, only?: 'add') {
+  const m = messages.value.find((one) => one.id === id)
+  const mine = m?.reactions?.some((r) => r.user_id === live.me && sameEmoji(r, emoji))
+  const one = `${id} ${emoji.reaction_type} ${emoji.emoji_code}`
+  if (!m || underWay.has(one) || (only && mine)) return
+  underWay.add(one)
+  actionProblem.value = undefined
+  const { emoji_name, emoji_code, reaction_type } = emoji
+  const now = key.value
+  try {
+    await zulip(mine ? 'delete' : 'post', '/messages/{message_id}/reactions', { path: { message_id: id }, values: { emoji_name, emoji_code, reaction_type } })
+  } catch (error) {
+    // Another window was faster.
+    const done = error instanceof ZulipError && ['REACTION_ALREADY_EXISTS', 'REACTION_DOES_NOT_EXIST'].includes(error.code)
+    if (!done && now === key.value) actionProblem.value = 'error.connection'
+  } finally {
+    underWay.delete(one)
+  }
+}
+const pickReaction = (e: Emoji) => react(picked, { emoji_name: e.name, emoji_code: e.code, reaction_type: e.picture ? 'realm_emoji' : 'unicode_emoji' }, 'add')
 const dragging = ref(false)
 function drop(event: DragEvent) {
   dragging.value = false
@@ -281,7 +314,7 @@ const again = () => {
             <h2 v-if="row.place && whole" class="sticky top-0 z-1 mt-3 truncate border-y border-hair bg-tag px-4 text-base normal-case tracking-normal sm:px-6"><RouterLink :to="topicAddress(row.message)" class="inline-flex min-h-9 max-w-full items-center hover:underline"><bdi class="truncate">{{ topicName(row.message.subject) }}</bdi></RouterLink></h2>
             <p v-if="row.day" class="mt-3 text-center text-sm text-muted">{{ formatDate(row.message.timestamp) }}</p>
             <p v-if="row.line" class="mx-4 mt-3 border-t-2 border-accent pt-1 text-sm font-bold text-accent sm:mx-6">{{ t('messages.new') }}</p>
-            <MessageRow :row="row" :chosen="row.message.id === at?.near" :quotable="compose?.can" @quote="quote(row.message)" @copy="copy(row.message)" />
+            <MessageRow :row="row" :chosen="row.message.id === at?.near" :quotable="compose?.can" @quote="quote(row.message)" @copy="copy(row.message)" @pick="openPicker(row.message)" @react="react(row.message.id, $event)" />
           </template>
           <template v-if="newest"><SendingRow v-for="one in onTheWay" :key="one.local" :one="one" /></template>
         </div>
@@ -294,5 +327,6 @@ const again = () => {
     <p v-if="!live.connected" role="status" class="border-t border-hair px-4 py-2 text-muted sm:px-6">{{ t('messages.offline') }}</p>
     <p v-if="actionProblem" role="alert" class="px-4 py-2 font-bold text-accent sm:px-6">{{ t(actionProblem) }}</p>
     <ComposeBox v-if="view && live.ready && !missing && status !== 'failed'" ref="compose" :view="view" :title="title" @sent="toEnd" />
+    <EmojiDialog v-model:open="picking" @pick="pickReaction" />
   </section>
 </template>

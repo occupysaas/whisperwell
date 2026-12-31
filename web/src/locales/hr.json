@@ -423,5 +423,6 @@
   "message.copyLink": "Kopiraj poveznicu",
   "message.menu": "Mogućnosti poruke",
   "message.quote": "Citiraj i odgovori",
-  "message.wrote": "{name} [piše]({link}):"
+  "message.wrote": "{name} [piše]({link}):",
+  "message.react": "Dodaj reakciju"
 }

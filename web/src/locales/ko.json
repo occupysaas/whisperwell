@@ -423,5 +423,6 @@
   "message.copyLink": "링크 복사",
   "message.menu": "메시지 옵션",
   "message.quote": "인용하여 답장",
-  "message.wrote": "{name} [님의 글]({link}):"
+  "message.wrote": "{name} [님의 글]({link}):",
+  "message.react": "반응 추가"
 }

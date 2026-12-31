@@ -85,4 +85,5 @@ function follow(event: MouseEvent) {
 .content :deep(button[aria-expanded=true]::before) { content: '− '; }
 .content :deep(.spoiler-content[aria-hidden=true]) { display: none; }
 .content :deep(.emoji) { font-size: 1.15em; }
+.content :deep(img.emoji) { display: inline; height: 1.5em; vertical-align: text-bottom; }
 </style>

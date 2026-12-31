@@ -221,6 +221,7 @@
   "message.copyLink": "Copy link",
   "message.menu": "Message options",
   "message.quote": "Quote and reply",
+  "message.react": "Add a reaction",
   "message.wrote": "{name} [wrote]({link}):",
   "messages.below": "New messages below: {n}",
   "messages.empty": "No messages here yet",

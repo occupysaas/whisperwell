@@ -423,5 +423,6 @@
   "message.copyLink": "Kopírovat odkaz",
   "message.menu": "Možnosti zprávy",
   "message.quote": "Citovat a odpovědět",
-  "message.wrote": "{name} [píše]({link}):"
+  "message.wrote": "{name} [píše]({link}):",
+  "message.react": "Přidat reakci"
 }

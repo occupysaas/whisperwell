@@ -18,7 +18,7 @@ import IconButton from '../ui/IconButton.vue'
 import WritingArea from '../ui/WritingArea.vue'
 import { placeOf } from './drafts'
 import { code, inFence, lines, link, paragraph, wrap, type Edit } from './edit'
-import { findEmoji, rememberEmoji, useEmoji } from './emoji'
+import { findEmoji, rememberEmoji, useEmoji, type Emoji } from './emoji'
 import EmojiDialog from './EmojiDialog.vue'
 import { personText, placeText, tokenAt } from './suggest'
 import { useWritingStore } from './writing'
@@ -79,7 +79,7 @@ watch(() => token.value?.from, () => (dismissed.value = undefined))
 watch(() => live.limits.emoji, (address) => void emoji.load(address), { immediate: true })
 const channelNamed = (name: string) => [...live.channels.values()].find((c) => c.name === name) ?? [...live.channels.values()].find((c) => lower(c.name) === lower(name))
 watch(() => (token.value?.kind === 'topic' ? channelNamed(token.value.channel)?.id : undefined), (id) => id && live.loadTopics(id).catch(() => {}))
-interface Option { key: string; name: string; sign?: string; about?: string; put: string }
+interface Option { key: string; name: string; sign?: string; picture?: string; about?: string; put: string }
 /** Names that begin with the text come first, then words in them, then the rest. */
 function best<T>(list: T[], name: (one: T) => string, query: string) {
   const wanted = lower(query.trim())
@@ -97,7 +97,7 @@ const counts = computed(() => {
 const suggestions = computed((): Option[] => {
   const now = token.value
   if (!now || now.from === dismissed.value) return []
-  if (now.kind === 'emoji') return findEmoji(emoji.all.value, now.query, 8).map((e) => ({ key: e.name, name: e.name.replaceAll('_', ' '), sign: e.character, put: `:${e.name}: ` }))
+  if (now.kind === 'emoji') return findEmoji(emoji.all.value, now.query, 8).map((e) => ({ key: e.name, name: e.name.replaceAll('_', ' '), sign: e.character, picture: e.picture, put: `:${e.name}: ` }))
   if (now.kind === 'channel') {
     const list = [...live.channels.values()].filter((c) => !c.archived).sort((a, b) => Number(b.subscribed) - Number(a.subscribed) || byName(a, b))
     return best(list, (c) => c.name, now.query).slice(0, 8).map((c) => ({ key: String(c.id), name: c.name, sign: '#', put: `${placeText(c.id, c.name)} ` }))
@@ -152,7 +152,7 @@ function openEmoji() {
   before = area.value?.selection()
   choosing.value = true
 }
-async function pickEmoji(name: string) {
+async function pickEmoji({ name }: Emoji) {
   await nextTick() // the dialog gives the focus back first
   const { start, end } = before ?? { start: text.value.length, end: text.value.length }
   const put = `:${name}: `

@@ -117,6 +117,7 @@
   "message.copyLink": "In the menu of a message",
   "message.menu": "Name of a button with the menu of a message",
   "message.quote": "In the menu of a message",
+  "message.react": "Button on a message: answers it with an emoji",
   "message.wrote": "Starts a quotation. {name} is a mention. Keep the signs [ ] ( ) and put the words that link to the message in [ ]",
   "messages.below": "Button that goes to new messages further down in the list. {n} is how many.",
   "messages.more": "Button to load more messages, after it failed once.",

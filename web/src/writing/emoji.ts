@@ -1,4 +1,6 @@
-import { shallowRef } from 'vue'
+import { computed, shallowRef } from 'vue'
+import { useLiveStore } from '../live/live'
+import type { Reaction } from '../messages/message'
 
 /** An emoji by its code. Some signs are only in colour with a mark after them. */
 export function emojiAt(code: string) {
@@ -6,13 +8,21 @@ export function emojiAt(code: string) {
   return !code.includes('-') && !/\p{Emoji_Presentation}/u.test(text) ? `${text}\uFE0F` : text
 }
 
-export interface Emoji { name: string; character: string; others: string[] }
+/** With a `picture`, someone here added it. */
+export interface Emoji { name: string; code: string; character: string; others: string[]; picture?: string }
 
-const all = shallowRef<Emoji[]>([])
+const usualOnes = shallowRef<Emoji[]>([])
 let asked: string | undefined
 
 /** The emoji that everyone has. The browser keeps the file. */
 export function useEmoji() {
+  const live = useLiveStore()
+  const all = computed(() => {
+    const own = Object.values(live.ownEmoji).filter((e) => !e.deactivated).map((e): Emoji => ({ name: e.name, code: e.id, character: '', others: [], picture: e.source_url }))
+    // One with the same name takes its place.
+    const names = new Set(own.map((e) => e.name))
+    return [...own, ...usualOnes.value.filter((e) => !names.has(e.name))]
+  })
   async function load(address: string | undefined) {
     if (!address || asked === address) return
     asked = address
@@ -20,12 +30,18 @@ export function useEmoji() {
       // The server names its public address, and this page may have another one.
       const response = await fetch(new URL(address).pathname)
       const { code_to_names: names } = await response.json() as { code_to_names: Record<string, string[]> }
-      all.value = Object.entries(names).map(([code, [name, ...others]]) => ({ name: name!, others, character: emojiAt(code) }))
+      usualOnes.value = Object.entries(names).map(([code, [name, ...others]]) => ({ name: name!, code, others, character: emojiAt(code) }))
     } catch {
       asked = undefined // the next time tries again
     }
   }
   return { all, load }
+}
+
+/** What a reaction looks like, also with one that is turned off by now. */
+export function shown(r: Reaction, own: Record<string, { source_url: string }>): { character?: string; picture?: string } {
+  if (r.reaction_type === 'unicode_emoji') return { character: emojiAt(r.emoji_code) }
+  return r.reaction_type === 'realm_emoji' && own[r.emoji_code] ? { picture: own[r.emoji_code]!.source_url } : {}
 }
 
 const usual = ['+1', 'heart', 'joy', 'tada', 'smile', 'check', 'eyes', 'pray']

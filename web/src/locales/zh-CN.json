@@ -423,5 +423,6 @@
   "message.copyLink": "复制链接",
   "message.menu": "消息选项",
   "message.quote": "引用并回复",
-  "message.wrote": "{name} [写道]({link})："
+  "message.wrote": "{name} [写道]({link})：",
+  "message.react": "添加回应"
 }

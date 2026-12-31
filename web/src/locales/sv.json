@@ -423,5 +423,6 @@
   "message.copyLink": "Kopiera länk",
   "message.menu": "Meddelandealternativ",
   "message.quote": "Citera och svara",
-  "message.wrote": "{name} [skrev]({link}):"
+  "message.wrote": "{name} [skrev]({link}):",
+  "message.react": "Lägg till en reaktion"
 }

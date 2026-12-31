@@ -423,5 +423,6 @@
   "message.copyLink": "คัดลอกลิงก์",
   "message.menu": "ตัวเลือกข้อความ",
   "message.quote": "อ้างอิงและตอบกลับ",
-  "message.wrote": "{name} [เขียนว่า]({link}):"
+  "message.wrote": "{name} [เขียนว่า]({link}):",
+  "message.react": "เพิ่มความรู้สึก"
 }

@@ -423,5 +423,6 @@
   "message.copyLink": "Kopiuj link",
   "message.menu": "Opcje wiadomości",
   "message.quote": "Cytuj i odpowiedz",
-  "message.wrote": "{name} [pisze]({link}):"
+  "message.wrote": "{name} [pisze]({link}):",
+  "message.react": "Dodaj reakcję"
 }

@@ -423,5 +423,6 @@
   "message.copyLink": "Kopiér link",
   "message.menu": "Beskedindstillinger",
   "message.quote": "Citér og svar",
-  "message.wrote": "{name} [skrev]({link}):"
+  "message.wrote": "{name} [skrev]({link}):",
+  "message.react": "Tilføj en reaktion"
 }

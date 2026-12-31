@@ -51,7 +51,7 @@ it('writes names that the server understands', () => {
   expect(placeText(3, 'a*b', 'c.d')).toBe('[#a\\*b > c.d](#narrow/channel/3-a.2Ab/topic/c.2Ed)')
 })
 it('finds emoji by any of their names', () => {
-  const list = [{ name: '+1', others: ['thumbs_up'], character: '👍' }, { name: 'tada', others: ['party'], character: '🎉' }]
+  const list = [{ name: '+1', code: '1f44d', others: ['thumbs_up'], character: '👍' }, { name: 'tada', code: '1f389', others: ['party'], character: '🎉' }]
   expect(findEmoji(list, 'thumbs up').map((e) => e.name)).toEqual(['+1'])
   expect(findEmoji(list, '').map((e) => e.name)).toEqual(['+1', 'tada'])
 })

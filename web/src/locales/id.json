@@ -423,5 +423,6 @@
   "message.copyLink": "Salin tautan",
   "message.menu": "Opsi pesan",
   "message.quote": "Kutip dan balas",
-  "message.wrote": "{name} [menulis]({link}):"
+  "message.wrote": "{name} [menulis]({link}):",
+  "message.react": "Tambahkan reaksi"
 }

@@ -40,14 +40,17 @@ interface State {
   max_message_length: number
   max_file_upload_size_mib: number
   server_emoji_data_url: string
+  realm_emoji: Record<string, OwnEmoji>
 }
+/** An emoji that someone added here. */
+export interface OwnEmoji { id: string; name: string; source_url: string; deactivated: boolean }
 export interface Listener {
   event: (event: LiveEvent) => void
   /** The state began again after a break. Events of that time are missing. */
   restarted: () => void
 }
 
-const kinds = ['realm', 'user_group', 'message', 'update_message_flags', 'subscription', 'stream', 'realm_user', 'user_topic', 'recent_private_conversations', 'user_settings']
+const kinds = ['realm', 'user_group', 'message', 'update_message_flags', 'subscription', 'stream', 'realm_user', 'user_topic', 'recent_private_conversations', 'user_settings', 'reaction', 'realm_emoji']
 
 /** What the server says as it happens, for the whole app. */
 export const useLiveStore = defineStore('live', () => {
@@ -72,6 +75,8 @@ export const useLiveStore = defineStore('live', () => {
   const role = ref<number>()
   const realm = ref<Record<string, unknown>>({})
   const groups = shallowRef<Group[]>([])
+  /** By their number. */
+  const ownEmoji = shallowRef<Record<string, OwnEmoji>>({})
   const settings = ref<Record<string, unknown>>({})
   const limits = ref({ text: 10_000, file: 0, emoji: '' })
   /** Where events come from. A message that is sent with it can be told apart. */
@@ -92,6 +97,7 @@ export const useLiveStore = defineStore('live', () => {
     realm.value = Object.fromEntries(Object.entries(state).filter(([key]) => key.startsWith('realm_can_')).map(([key, value]) => [key.slice(6), value]))
     const sorted = (list: RawChannel[], subscribed: boolean) => list.map((c) => [c.stream_id, { ...channelOf(c), subscribed }] as const)
     groups.value = state.realm_user_groups ?? []
+    ownEmoji.value = state.realm_emoji ?? {}
     settings.value = state.user_settings ?? {}
     limits.value = { text: state.max_message_length, file: state.max_file_upload_size_mib, emoji: state.server_emoji_data_url }
     newest = Math.max(newest, state.max_message_id ?? 0)
@@ -218,6 +224,7 @@ export const useLiveStore = defineStore('live', () => {
       else topicPolicies.value.delete(topicKey(s.stream_id, s.topic_name))
     } else if (event.type === 'message') arrive({ ...(event.message as Message), flags: event.flags as string[] })
     else if (event.type === 'update_message_flags') flag(event)
+    else if (kind === 'realm_emoji update') ownEmoji.value = event.realm_emoji as Record<string, OwnEmoji>
     else if (event.type === 'user_group') void refreshGroups()
     else if (kind === 'user_settings update') settings.value[event.property as string] = event.value
     for (const listener of listeners) listener.event(event)
@@ -254,6 +261,7 @@ export const useLiveStore = defineStore('live', () => {
     people.value = new Map()
     active.value = new Set()
     groups.value = []
+    ownEmoji.value = {}
     settings.value = {}
     queue = undefined
     newest = 0
@@ -293,5 +301,5 @@ export const useLiveStore = defineStore('live', () => {
     onScopeDispose(() => listeners.delete(listener))
   }
 
-  return { groups, settings, limits, sendingFrom: () => ({ queue, newest }), channelOf, deliver, role, realm, ready, connected, channels, people, active, me, unread, unreadMissing, conversations, topics, complete, policyOf, isMuted, loadTopics, listen }
+  return { groups, ownEmoji, settings, limits, sendingFrom: () => ({ queue, newest }), channelOf, deliver, role, realm, ready, connected, channels, people, active, me, unread, unreadMissing, conversations, topics, complete, policyOf, isMuted, loadTopics, listen }
 })

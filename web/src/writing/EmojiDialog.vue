@@ -4,10 +4,10 @@ import { useI18n } from 'vue-i18n'
 import { useLiveStore } from '../live/live'
 import AppDialog from '../ui/AppDialog.vue'
 import PickList from '../ui/PickList.vue'
-import { findEmoji, rememberEmoji, useEmoji } from './emoji'
+import { findEmoji, rememberEmoji, useEmoji, type Emoji } from './emoji'
 
 const open = defineModel<boolean>('open', { required: true })
-const emit = defineEmits<{ pick: [name: string] }>()
+const emit = defineEmits<{ pick: [emoji: Emoji] }>()
 const { t } = useI18n()
 const live = useLiveStore()
 const { all, load } = useEmoji()
@@ -16,11 +16,11 @@ watch(open, (now) => {
   text.value = ''
   if (now) void load(live.limits.emoji)
 }, { immediate: true })
-const found = computed(() => findEmoji(all.value, text.value, 40).map((e) => ({ key: e.name, name: `${e.character} ${e.name.replaceAll('_', ' ')}` })))
+const found = computed(() => findEmoji(all.value, text.value, 40).map((e) => ({ key: e.name, name: `${e.character} ${e.name.replaceAll('_', ' ')}`.trim(), picture: e.picture })))
 function pick({ key }: { key: string }) {
   rememberEmoji(key)
   open.value = false
-  emit('pick', key)
+  emit('pick', all.value.find((e) => e.name === key)!)
 }
 </script>
 

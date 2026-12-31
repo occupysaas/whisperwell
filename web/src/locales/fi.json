@@ -423,5 +423,6 @@
   "message.copyLink": "Kopioi linkki",
   "message.menu": "Viestin toiminnot",
   "message.quote": "Lainaa ja vastaa",
-  "message.wrote": "{name} [kirjoitti]({link}):"
+  "message.wrote": "{name} [kirjoitti]({link}):",
+  "message.react": "Lisää reaktio"
 }

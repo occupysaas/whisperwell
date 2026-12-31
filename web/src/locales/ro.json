@@ -423,5 +423,6 @@
   "message.copyLink": "Copiați linkul",
   "message.menu": "Opțiuni pentru mesaj",
   "message.quote": "Citați și răspundeți",
-  "message.wrote": "{name} [a scris]({link}):"
+  "message.wrote": "{name} [a scris]({link}):",
+  "message.react": "Adăugați o reacție"
 }

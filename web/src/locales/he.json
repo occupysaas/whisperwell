@@ -423,5 +423,6 @@
   "message.copyLink": "העתקת קישור",
   "message.menu": "אפשרויות להודעה",
   "message.quote": "ציטוט ותגובה",
-  "message.wrote": "{name} [כתב/ה]({link}):"
+  "message.wrote": "{name} [כתב/ה]({link}):",
+  "message.react": "הוספת תגובה באמוג׳י"
 }
