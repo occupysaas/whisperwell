@@ -16,11 +16,12 @@ const busy = ref(false)
 const problem = ref('')
 const done = ref('')
 
-async function change(work: () => Promise<{ avatar_url?: string }>, said: string) {
+// The picture itself comes with the event, which knows about later changes too.
+async function change(work: () => Promise<unknown>, said: string) {
   busy.value = true
   problem.value = done.value = ''
   try {
-    live.setPicture(live.me, (await work()).avatar_url)
+    await work()
     done.value = said
   } catch (error) {
     problem.value = t(error instanceof ZulipError && error.code === 'BAD_IMAGE' ? 'picture.unreadable' : 'error.save')
@@ -38,8 +39,8 @@ async function chosen([file]: File[]) {
 }
 async function remove() {
   await change(() => zulip('delete', '/users/me/avatar', {}), t('picture.removed'))
-  // The button is gone, and with it the focus.
-  if (!live.pictures.has(live.me)) choose.value?.focus()
+  // The button goes away, and with it the focus.
+  if (!problem.value) choose.value?.focus()
 }
 </script>
 
