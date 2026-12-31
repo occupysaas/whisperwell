@@ -21,6 +21,8 @@ export interface Sending {
   /** The newest message before it. */
   after: number
   id?: number
+  /** Its text is in the box again. */
+  back?: boolean
 }
 /** A file on its way, or what went wrong with it. */
 export interface Upload { key: number; person: number; place: string; name: string; percent: number; problem?: 'tooLarge' | 'full' | 'failed'; stop: () => void }
@@ -56,6 +58,7 @@ export const useWritingStore = defineStore('writing', () => {
   }
   watch(() => live.me, (now) => {
     save() // signing out on purpose deletes them afterwards
+    for (const one of sending.value) if (one.id === undefined) giveBack(one)
     person = now
     if (now) keepDrafts(now)
     for (const upload of uploads.value) upload.stop()
@@ -63,13 +66,14 @@ export const useWritingStore = defineStore('writing', () => {
     sending.value = []
     uploads.value = []
     refusals.value = {}
-  }, { immediate: true, flush: 'sync' })
+  }, { flush: 'sync' })
   // Another tab wrote something. What was typed here after that counts.
   addEventListener('storage', (event) => {
     if (!person || event.key !== storageKey(person)) return
     const theirs = readDrafts(person)
     for (const place of new Set([...Object.keys(theirs), ...Object.keys(drafts.value)])) {
-      if (unsaved.has(place)) continue
+      if (unsaved.has(place) && !(theirs[place] && theirs[place].at > drafts.value[place]!.at)) continue
+      unsaved.delete(place)
       if (theirs[place]) drafts.value[place] = theirs[place]
       else delete drafts.value[place]
     }
@@ -82,6 +86,8 @@ export const useWritingStore = defineStore('writing', () => {
   const drop = (one: Sending) => (sending.value = sending.value.filter((s) => s.local !== one.local))
   /** Puts the text of a message back into its box, before what is there now. */
   function giveBack(one: Sending) {
+    if (one.back) return
+    one.back = true
     if (one.person !== live.me) {
       // The session ended meanwhile. They find it when they sign in again.
       const before = readDrafts(one.person)[one.place]
@@ -100,17 +106,21 @@ export const useWritingStore = defineStore('writing', () => {
     delete refusals.value[place]
     write(place, { text: '' })
     save()
-    const at = placeOf(view, live.me)
-    lines.set(at, (lines.get(at) ?? Promise.resolve()).then(() => attempt(one)))
+    queue(one)
     return one
+  }
+  function queue(one: Sending) {
+    const at = placeOf(one.view, one.person)
+    lines.set(at, (lines.get(at) ?? Promise.resolve()).then(() => attempt(one)))
   }
   async function attempt(one: Sending) {
     if (one.person !== live.me) return giveBack(one)
     try {
-      const { queue } = live.sendingFrom()
+      const { queue: from } = live.sendingFrom()
       const to = one.view.kind === 'direct' ? { type: 'direct' as const, to: one.view.people } : { type: 'channel' as const, to: one.view.channel, topic: one.view.topic ?? '' }
-      const answer = await zulip('post', '/messages', { values: { ...to, content: one.text, ...(queue && { queue_id: queue, local_id: one.local }), read_by_sender: true } })
+      const answer = await zulip('post', '/messages', { values: { ...to, content: one.text, ...(from && { queue_id: from, local_id: one.local }), read_by_sender: true } })
       one.id = answer.id!
+      known.add(one.id)
       setTimeout(() => void bring(one), 2000)
     } catch (error) {
       if (error instanceof ZulipError && error.status < 500) {
@@ -142,6 +152,8 @@ export const useWritingStore = defineStore('writing', () => {
     for (let n = 1; ; n++) {
       await wait(n === 1 ? 2000 : pause(n))
       if (!here(one) || one.id !== undefined) return
+      // The same text can be on its way once more, and what arrived could be that one.
+      if (sending.value.some((s) => s !== one && s.state === 'sending' && s.id === undefined && s.text === one.text && s.place === one.place)) continue
       try {
         const narrow = [...narrowOf(one.view, live.me), { operator: 'sender', operand: live.me }]
         const page = await zulip('get', '/messages', { values: { narrow, anchor: String(one.after), include_anchor: false, num_before: 0, num_after: 100, apply_markdown: false, client_gravatar: false, allow_empty_topic_name: true } })
@@ -151,6 +163,7 @@ export const useWritingStore = defineStore('writing', () => {
         if (!found) one.state = 'unsure'
         else {
           one.id = found.id
+          known.add(one.id)
           await bring(one)
         }
         return
@@ -161,7 +174,7 @@ export const useWritingStore = defineStore('writing', () => {
   }
   function again(one: Sending) {
     one.state = 'sending'
-    void attempt(one)
+    queue(one)
   }
   function takeBack(one: Sending) {
     drop(one)
@@ -255,6 +268,12 @@ export const useWritingStore = defineStore('writing', () => {
     } catch {
       live.settings.enter_sends = before
     }
+  }
+
+  if (live.me) {
+    person = live.me
+    keepDrafts(person)
+    drafts.value = readDrafts(person)
   }
 
   return { drafts, write, save, sending, send, again, takeBack, refusals, uploads, add, open, focus, enterSends, setEnterSends }

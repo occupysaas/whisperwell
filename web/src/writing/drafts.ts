@@ -26,11 +26,12 @@ const gone = new Set<number>()
 /** From now on this person's drafts are kept, until they sign out. */
 export const keepDrafts = (person: number) => gone.delete(person)
 
-/** Changes only this place, as another tab may write in the others. */
+/** Changes only this place, as another tab may write in the others. The newest text counts. */
 export function saveDraft(person: number, place: string, draft: Draft | undefined) {
   if (gone.has(person)) return
   const all = readDrafts(person)
-  if (draft?.text) all[place] = draft
+  if (draft && (all[place]?.at ?? 0) > draft.at) return
+  if (draft?.text || draft?.topic) all[place] = draft
   else delete all[place]
   try {
     localStorage.setItem(storageKey(person), JSON.stringify(all))

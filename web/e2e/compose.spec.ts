@@ -119,8 +119,12 @@ test('starts a conversation and a topic from the sidebar', async ({ page }) => {
   await expect(page.locator('[data-message]').getByText('Hi')).toBeVisible()
 
   await page.goto(`/channel/${channel}`)
-  await page.locator('[data-writing]').getByLabel('Topic', { exact: true }).fill('New one')
+  const about = page.locator('[data-writing]').getByLabel('Topic', { exact: true })
   await field(page).fill('First here')
+  await about.fill('New one')
+  await about.press('Enter')
+  await expect(field(page)).toBeFocused()
+  await expect(field(page)).toHaveValue('First here')
   await field(page).press('Enter')
   await expect(page.getByRole('heading', { name: 'New one' })).toBeVisible()
   await page.getByRole('navigation').getByRole('link', { name: 'New one' }).click()
