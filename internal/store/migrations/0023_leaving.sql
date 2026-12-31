@@ -5,6 +5,9 @@ ALTER TABLE sessions ADD COLUMN subject text, ADD COLUMN sid text,
 ALTER TABLE api_tokens ADD COLUMN issuer text, ADD COLUMN subject text,
     ADD COLUMN sid text, ADD COLUMN started_at timestamptz;
 
+-- A note from the provider can't find these. Their people sign in once more.
+DELETE FROM sessions WHERE issuer IS NOT NULL;
+
 CREATE INDEX sessions_provider ON sessions (issuer, subject) WHERE issuer IS NOT NULL;
 CREATE INDEX api_tokens_provider ON api_tokens (issuer, subject) WHERE issuer IS NOT NULL;
 

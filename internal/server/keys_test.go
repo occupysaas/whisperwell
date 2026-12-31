@@ -117,6 +117,24 @@ func TestKeyLimits(t *testing.T) {
 	mei.want(429, "POST", "/whisperwell/1/tokens", `{"name":"demo","current":"wrong"}`)
 }
 
+func TestEndedKeysTakeNoPlace(t *testing.T) {
+	t.Parallel()
+	s := newSite(t)
+	const email = "mei@example.com"
+	app := s.anonymous()
+	app.header.Set("Content-Type", "application/x-www-form-urlencoded")
+	fetch := func() string {
+		return app.want(200, "POST", "/api/v1/fetch_api_key", "username="+email+"&password="+url.QueryEscape(password)).at("api_key").(string)
+	}
+	script := s.withToken(email, fetch())
+	s.exec("UPDATE api_tokens SET created_at = now() - interval '40 days', last_used_at = now() - interval '30 days' WHERE program")
+	s.exec(`INSERT INTO api_tokens (user_id, name, token_hash, program, created_at, last_used_at, provider_signed_in_at, group_limited)
+        SELECT $1, 'phone', sha256(i::text::bytea), true, now() - interval '8 days', now() - interval '1 day', now() - interval '8 days', true FROM generate_series(1, 49) i`, s.mei)
+	fetch()
+	script.zulip(200, "GET", "/users/me", "")
+	equal(t, "ended", s.count("SELECT count(*) FROM api_tokens WHERE name = 'phone'"), 0)
+}
+
 // Hold the account until every request has checked its password or key.
 func TestKeysInFlight(t *testing.T) {
 	t.Parallel()

@@ -103,7 +103,12 @@ func (s *Service) FetchKey(w http.ResponseWriter, r *http.Request, email, passwo
 
 // The caller holds the account lock.
 func saveProgram(ctx context.Context, tx pgx.Tx, id int64, name, key string, login providerLogin, limited bool) error {
-	_, err := tx.Exec(ctx, `DELETE FROM api_tokens WHERE id IN (
+	// Keys that ended don't take the place of one that works.
+	_, err := tx.Exec(ctx, `DELETE FROM api_tokens t WHERE user_id = $1 AND program AND key_end(t) <= clock_timestamp()`, id)
+	if err != nil {
+		return err
+	}
+	_, err = tx.Exec(ctx, `DELETE FROM api_tokens WHERE id IN (
 			SELECT id FROM api_tokens WHERE user_id = $1 AND program
 			ORDER BY coalesce(last_used_at, created_at) DESC, id DESC OFFSET 49)`, id)
 	if err != nil {
