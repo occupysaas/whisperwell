@@ -22,6 +22,7 @@ var historyKinds = map[string][]string{
 	"channels":    {"channels", "channel_folders", "subscriptions"},
 	"permissions": {"permissions", "presence_settings"},
 	"messages":    {"messages", "message_settings"},
+	"exports":     {"exports"},
 	"signIn":      {"sign_in_settings", "account_domains", "provider_groups"},
 }
 

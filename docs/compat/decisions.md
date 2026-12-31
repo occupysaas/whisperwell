@@ -106,6 +106,8 @@ answers differently on purpose. Each roadmap item adds its own differences.
 | `welcome_message_custom_text` | The Welcome Bot sends it, as a note from the administrators | The Notification Bot sends it, as a note from the administrator who wrote it | People see who welcomes them. There is no other welcome message |
 | The channels of a new server | `general` and two about Zulip | Only `general`. Everyone starts in it | The other two are about Zulip |
 | `message_retention_days` | Older messages go to an archive, where whoever runs the server can bring them back for 30 days | They are deleted for good. A rule that deletes more than the one before starts a day after it was set | A second place with everyone's deleted messages is what people don't expect. The day is for a wrong number |
+| Exports by administrators | The file stays until someone deletes it. Only who asked is told that it's ready. Everything can be exported if the organization allows it | The file goes after 7 days, and only administrators can download it. All administrators are told when one starts. Everything is exported only with a command on the server | An export has much of what people wrote in one file |
+| Who agreed to an export of what they can read | Whoever has the setting on, also if administrators turned it on for new people | Only who turned it on | Nobody else can agree for someone |
 | Public channels on the web | Can be turned on | Always off | We have no visitors |
 | Formulas | KaTeX's MathML, and a second copy as HTML for looking at | The same MathML, without the second copy | That copy needs styles inside the message, which our policy for content refuses. Browsers lay out MathML themselves, with the computer's own font for mathematics, and screen readers use it in both |
 | Formulas that take long | Up to the limits of KaTeX | One second and 128 KiB for all formulas of a message. The others stay as their source, in `tex-error`, also if the server is too busy with formulas for three seconds | One message can't keep the server busy |
@@ -217,7 +219,7 @@ The formatter gives the HTML of Zulip's own
 
 ## Personal settings
 
-The server applies `email_address_visibility` (initially administrators only),
+The server applies `email_address_visibility` (initially administrators only), `allow_private_data_export`,
 `default_language`, `timezone`, `presence_enabled`, `translate_emoticons`,
 `automatically_follow_topics_where_mentioned`, `automatically_follow_topics_policy` and
 `automatically_unmute_topics_in_muted_streams_policy`. Sending counts as participation.
@@ -227,7 +229,6 @@ All other settings round-trip through state and events. Their effects belong to 
 |---|---|
 | `resolved_topic_notice_auto_read_policy` | M6 topic resolution |
 | `enable_drafts_synchronization` | M10 drafts |
-| `allow_private_data_export` | D1 export |
 | Desktop, stream, followed topic, wildcard mention, sound and email notification preferences, including batching | The web app tells on the screen and with a sound, the server by email (see below) |
 | Push notifications and the count on the icon | P1 phone support |
 | Typing, read receipts, emoji, layout, navigation, appearance, time format, compose and sidebar choices | W1–W4 clients. Typing and read receipts still need server support |

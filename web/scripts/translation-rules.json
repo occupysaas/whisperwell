@@ -14,7 +14,8 @@
       "Status: {text}",
       "Online",
       "Bots",
-      "Bot"
+      "Bot",
+      "Export"
     ],
     "fr": [
       "Question",
@@ -30,7 +31,8 @@
       "Date",
       "Site",
       "Bot",
-      "Bots"
+      "Bots",
+      "Export"
     ],
     "pt-BR": [
       "Spoiler",
@@ -73,7 +75,8 @@
       "Link",
       "Online",
       "Site",
-      "Bot"
+      "Bot",
+      "Export"
     ],
     "nl": [
       "Moderator",
@@ -86,7 +89,8 @@
       "Online",
       "Site",
       "Bot",
-      "Bots"
+      "Bots",
+      "Export"
     ],
     "da": [
       "Person",
@@ -126,7 +130,8 @@
       "Emoji",
       "Status: {text}",
       "Online",
-      "Bot"
+      "Bot",
+      "Export"
     ],
     "hu": [
       "Spoiler",
@@ -147,7 +152,8 @@
       "Spoiler",
       "Emoji",
       "Online",
-      "Bot"
+      "Bot",
+      "Export"
     ],
     "pl": [
       "Administrator",
@@ -163,7 +169,8 @@
       "Spoiler",
       "Emoji",
       "Online",
-      "Bot"
+      "Bot",
+      "Export"
     ],
     "sl": [
       "Moderator",

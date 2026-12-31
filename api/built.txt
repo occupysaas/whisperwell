@@ -25,6 +25,8 @@ delete-avatar
 delete-custom-profile-field
 delete-message
 delete-queue
+delete-realm-export
+export-realm
 fetch-api-key
 get-alert-words
 get-attachments
@@ -44,6 +46,8 @@ get-messages
 get-own-user
 get-presence
 get-read-receipts
+get-realm-export-consents
+get-realm-exports
 get-server-settings
 get-stream-by-id
 get-stream-id

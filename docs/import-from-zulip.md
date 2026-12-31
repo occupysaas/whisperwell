@@ -1,5 +1,7 @@
 # Moving from Zulip
 
+To move from one Whisperwell to another, read [Moving to another Whisperwell](moving.md) first.
+
 Whisperwell takes over a whole organization from a Zulip server: people, groups, channels,
 messages, files, reactions and polls, and what each person has read, starred, followed and
 muted. Everyone can read what they could read before, and nothing else.

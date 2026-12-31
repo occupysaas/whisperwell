@@ -69,7 +69,12 @@ func (e *Export) Write(ctx context.Context, to io.Writer) error {
 	e.stats, e.now, e.hidden = map[string]any{}, time.Now(), map[int64]string{}
 	zip := gzip.NewWriter(to)
 	e.out = tar.NewWriter(zip)
-	tx, err := e.DB.BeginTx(ctx, pgx.TxOptions{IsoLevel: pgx.RepeatableRead})
+	conn, end, err := own(ctx, e.DB)
+	if err != nil {
+		return err
+	}
+	defer end()
+	tx, err := conn.BeginTx(ctx, pgx.TxOptions{IsoLevel: pgx.RepeatableRead})
 	if err != nil {
 		return err
 	}
@@ -91,6 +96,17 @@ func (e *Export) Write(ctx context.Context, to io.Writer) error {
 		return err
 	}
 	return errors.Join(e.out.Close(), zip.Close())
+}
+
+// own takes a connection out of the pool. An export can take long, and the pool of a small
+// server has only four, which others wait for.
+func own(ctx context.Context, db *pgxpool.Pool) (*pgx.Conn, func(), error) {
+	pooled, err := db.Acquire(ctx)
+	if err != nil {
+		return nil, nil, err
+	}
+	conn := pooled.Hijack()
+	return conn, func() { _ = conn.Close(context.WithoutCancel(ctx)) }, nil
 }
 
 // choose makes tables of what belongs to the export. Everything else asks only them.
@@ -140,7 +156,7 @@ func (e *Export) choose(ctx context.Context) error {
 }
 
 // Agreed is a condition for a row of users: they let administrators export what they can read.
-const Agreed = "coalesce((settings->>'allow_private_data_export')::boolean, false) AND 'allow_private_data_export' = ANY (edited_settings)"
+const Agreed = "agreed_to_export(settings, edited_settings)"
 
 // file adds one of a known size.
 func (e *Export) file(name string, size int64) error {
