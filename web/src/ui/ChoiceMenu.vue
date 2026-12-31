@@ -9,11 +9,14 @@ import IconButton from './IconButton.vue'
 const props = defineProps<{ icon: IconName; label: string; text?: string; options: readonly { value: T; label: string; lang?: string }[]; modelValue?: T }>()
 const emit = defineEmits<{ 'update:modelValue': [value: T]; choose: [value: T] }>()
 const open = ref(false)
+/** Opens above the button, if there is more room. */
+const up = ref(false)
 const root = useTemplateRef<HTMLElement>('root')
 const button = useTemplateRef('button')
 
 const items = () => [...(root.value?.querySelectorAll<HTMLElement>('[role^=menuitem]') ?? [])]
 async function show() {
+  up.value = root.value!.getBoundingClientRect().bottom > innerHeight * 0.65
   open.value = true
   await nextTick()
   items()[Math.max(0, props.options.findIndex((o) => o.value === props.modelValue))]?.focus()
@@ -59,7 +62,8 @@ function onFocusOut(event: FocusEvent) {
       v-if="open"
       role="menu"
       :aria-label="label"
-      class="absolute end-0 top-full z-10 mt-1 grid max-h-[70dvh] overflow-y-auto w-max max-w-[calc(100vw-2rem)] min-w-48 rounded border border-rule bg-bg p-1 text-ink shadow-lg"
+      :class="up ? 'bottom-full mb-1' : 'top-full mt-1'"
+      class="absolute end-0 z-10 grid max-h-[70dvh] overflow-y-auto w-max max-w-[calc(100vw-2rem)] min-w-48 rounded border border-rule bg-bg p-1 text-ink shadow-lg"
       @keydown="move"
     >
       <button

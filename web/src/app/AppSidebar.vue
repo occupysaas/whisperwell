@@ -12,7 +12,7 @@ import UnreadCount from '../navigation/UnreadCount.vue'
 import { useSessionStore } from '../stores/session'
 import AppButton from '../ui/AppButton.vue'
 
-const emit = defineEmits<{ switch: [] }>()
+const emit = defineEmits<{ switch: []; write: [] }>()
 const { t } = useI18n()
 const session = useSessionStore()
 const live = useLiveStore()
@@ -53,7 +53,7 @@ const look = (open: boolean) => [entry, open ? 'border-selected-rule bg-selected
 </script>
 
 <template>
-  <div class="px-4 pb-3"><AppButton class="w-full" aria-keyshortcuts="Control+K Meta+K" @click="emit('switch')">{{ t('switch.title') }}</AppButton></div>
+  <div class="grid gap-2 px-4 pb-3"><AppButton variant="primary" @click="emit('write')">{{ t('compose.new') }}</AppButton><AppButton class="w-full" aria-keyshortcuts="Control+K Meta+K" @click="emit('switch')">{{ t('switch.title') }}</AppButton></div>
   <RouterLink to="/" :aria-current="route.path === '/' ? 'page' : undefined" :class="look(route.path === '/')" class="font-bold">{{ t('nav.inbox') }}<UnreadCount :count="total" :more="live.unreadMissing" /></RouterLink>
   <template v-if="conversations.length">
     <h2 class="mt-4 px-4 text-sm text-muted">{{ t('nav.direct') }}</h2>

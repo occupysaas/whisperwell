@@ -3,6 +3,7 @@ import { ref, watchPostEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { useDates } from '../app/dates'
+import { emojiAt } from '../writing/emoji'
 import { fromZulip } from './addresses'
 
 const props = defineProps<{ html: string; me: number }>()
@@ -20,7 +21,7 @@ watchPostEffect(() => {
   for (const time of root.value.querySelectorAll('time')) time.textContent = formatTime(time.dateTime)
   for (const emoji of root.value.querySelectorAll('.emoji')) {
     const code = [...emoji.classList].find(c => c.startsWith('emoji-'))
-    if (code) emoji.textContent = String.fromCodePoint(...code.slice(6).split('-').map(c => parseInt(c, 16)))
+    if (code) emoji.textContent = emojiAt(code.slice(6))
   }
   for (const header of root.value.querySelectorAll('.spoiler-header')) {
     const body = header.nextElementSibling
