@@ -7,7 +7,9 @@ package markup
 
 import (
 	"fmt"
+	"maps"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -404,3 +406,17 @@ func EmojiCode(name string) string { return names[name] }
 
 // KnownEmojiCode says whether a Unicode sequence has a name.
 func KnownEmojiCode(code string) bool { return canonical[code] != "" }
+
+// EmojiNames are the names of every Unicode emoji by its code, the usual one first.
+func EmojiNames() map[string][]string {
+	all := make(map[string][]string, len(canonical))
+	for code, name := range canonical {
+		all[code] = []string{name}
+	}
+	for _, name := range slices.Sorted(maps.Keys(names)) {
+		if code := names[name]; canonical[code] != name {
+			all[code] = append(all[code], name)
+		}
+	}
+	return all
+}

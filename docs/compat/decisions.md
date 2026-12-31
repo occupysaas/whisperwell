@@ -92,6 +92,7 @@ answers differently on purpose. Each roadmap item adds its own differences.
 | Messages about channels and invitations | In Zulip's words | In our words, in the reader's language. A link to a channel with `*` and the like in its name works | |
 | How long an invitation works | Any number of minutes | From one minute to ten years, or without an end | A number outside that is a mistake |
 | Email or password in `PATCH /settings` | Changes a password or requests confirmation of a new address | Rejects the whole request | The existing sign-in flows cannot share this transaction with their limits and session checks |
+| `enter_sends` of new accounts | Off | On | Most chat apps send with Enter. The box to write in has a switch for it, and an owner can change it for new accounts |
 | Languages and time zones in settings | Zulip's languages, and the usual name of each time zone | The languages of our emails, and any name that Go knows. Only Montreal becomes Toronto | |
 | Several missing values | Names the first in Zulip's order | Names the first in the alphabet | It only decides which one is named first |
 | Custom emoji | Resized with libvips | PNG, JPEG and GIF input up to 5 MiB. Static pictures become 64 × 64 PNG. Animated GIFs keep their frames up to 128 KiB after resizing, with a PNG still. Names have at most 255 characters. | Go has these decoders built in. To bound memory and work, one picture is decoded at a time, with at most 512 frames and 40 million pixels counting the full canvas for each frame. |

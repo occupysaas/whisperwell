@@ -195,7 +195,7 @@ Not asked:
 
 | Case | State | From |
 |---|---|---|
-| Settings, defaults, and changes for another person | same | `test_settings.py: ChangeSettingsTest`, `test_realm.py: RealmAPITest` |
+| Settings, defaults, and changes for another person | differs on purpose in 2 places | `test_settings.py: ChangeSettingsTest`, `test_realm.py: RealmAPITest` |
 | Only the person muting hears about it | same | `test_muted_users.py: MutedUsersTests` |
 
 ## Topics

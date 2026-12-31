@@ -193,7 +193,7 @@ A field comes if the program asks for its type in `fetch_event_types`, or for no
 | `scheduled_messages` | `scheduled_messages` | None: `[]` |
 | `server_avatar_changes_disabled` | `realm` | Missing until U3 |
 | `server_can_summarize_topics` | `realm` | None: `false` |
-| `server_emoji_data_url` | `realm` | Missing until M3 |
+| `server_emoji_data_url` | `realm` | The value |
 | `server_generation` | `realm` | The value |
 | `server_google_meet_app_internal` | `realm` | None: `false` |
 | `server_inline_image_preview` | `realm` | Missing until M3 |

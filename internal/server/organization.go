@@ -204,6 +204,8 @@ func realm(ctx context.Context, tx pgx.Tx, accounts *auth.Service, c *zulipapi.C
 	// W4 lets administrators choose these.
 	state["realm_name"], state["realm_icon_url"], state["realm_icon_source"] = siteName, site+"/icon.svg", "U"
 	state["realm_topics_policy"], state["realm_empty_topic_display_name"] = "allow_empty_topic", messages.EmptyTopic
+	path, _ := emojiData()
+	state["server_emoji_data_url"] = site + path
 	state["max_message_length"], state["max_topic_length"] = markup.MaxContent, messages.MaxTopic
 	state["max_stream_name_length"], state["max_channel_folder_name_length"] = channels.MaxName, channels.MaxName
 	state["max_stream_description_length"], state["max_channel_folder_description_length"] = channels.MaxDescription, channels.MaxDescription
