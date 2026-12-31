@@ -350,10 +350,10 @@ func (e *Export) users(ctx context.Context) (list []map[string]any, defaults map
 			if l, ok := values["default_language"].(string); ok {
 				language = l
 			}
-			active = active && !hidden
 		}
 		if hidden && e.Kind != Full { // from administrators too
-			email = e.madeUp(id)
+			// Nobody could reach them there, so the account is off until someone gives it an address.
+			email, active = e.madeUp(id), false
 		}
 		if agreed {
 			e.edited[strconv.FormatInt(id, 10)] = edited

@@ -259,6 +259,8 @@ func TestPrivateDataStays(t *testing.T) {
 	run(t, db, "UPDATE users SET email_visibility = 4 WHERE user_id = $1", ines)
 	if _, hides := give(t, db, Consent); strings.Contains(hides, texts(t, db, "SELECT email FROM users WHERE user_id = $1", ines)[0]) {
 		t.Error("the address that Ines hides is in it")
+	} else if !regexp.MustCompile(`"id":` + fmt.Sprint(ines) + `,[^{}]*"is_active":false`).MatchString(hides) {
+		t.Error("Ines is active with an address that nobody knows")
 	}
 	run(t, db, "UPDATE users SET email_visibility = 3 WHERE user_id = $1", ines)
 	folder, all = give(t, db, Consent)
