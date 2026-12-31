@@ -178,3 +178,5 @@ jobs:
           persist-credentials: false
       - name: Build the image and try compose.yaml as README.md describes it
         run: ./scripts/smoke-compose.sh
+      - name: Upgrade the last release
+        run: ./scripts/smoke-upgrade.sh 0.1.0-rc.1
