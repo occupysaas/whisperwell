@@ -1,0 +1,22 @@
+[
+  {
+    "realm_id": 3,
+    "user_profile_id": 16,
+    "avatar_version": 2,
+    "s3_path": "3/43884d7090d738cd6ae713cb998ea52479cadfd9.original",
+    "path": "3/43884d7090d738cd6ae713cb998ea52479cadfd9.original",
+    "size": 106,
+    "last_modified": 1798746025.9851563,
+    "content_type": null
+  },
+  {
+    "realm_id": 3,
+    "user_profile_id": 16,
+    "avatar_version": 2,
+    "s3_path": "3/43884d7090d738cd6ae713cb998ea52479cadfd9.png",
+    "path": "3/43884d7090d738cd6ae713cb998ea52479cadfd9.png",
+    "size": 451,
+    "last_modified": 1798746025.9962041,
+    "content_type": null
+  }
+]

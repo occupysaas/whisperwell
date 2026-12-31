@@ -1,0 +1,71 @@
+# Moving from Zulip
+
+Whisperwell takes over a whole organization from a Zulip server: people, groups, channels,
+messages, files, reactions and polls, and what each person has read, starred, followed and
+muted. Everyone can read what they could read before, and nothing else.
+
+Links to messages, channels and files keep working, because their numbers stay the same. If
+Whisperwell gets the old server's address, links in other places work too.
+
+**Whisperwell isn't ready for production yet.** Keep your Zulip server until you are sure
+that you have everything.
+
+## What you need
+
+- A Zulip server with version 13. Upgrade an older one first.
+- An empty Whisperwell. An import into a server that is in use isn't possible.
+- Space in the database for all messages and files. With `WHISPERWELL_S3_URL`, the files
+  move to the bucket once the server runs.
+- A way for people to sign in, as passwords aren't in an export: either
+  [email](../README.md), so that they can ask for a new password, or a sign-in service.
+
+## How to do it
+
+1. On the Zulip server, as the user `zulip`:
+
+   ```bash
+   /home/zulip/deployments/current/manage.py export --deactivate -r ''
+   ```
+
+   `--deactivate` closes the organization, so nobody writes something that the export
+   misses. To try it first, leave that out. If the organization has a subdomain, write it
+   between the quotes.
+
+2. Unpack the `.tar.gz` that this makes on the computer with Whisperwell. It has everybody's
+   private messages, so put it where only you can read it, and delete it afterwards.
+
+3. Stop Whisperwell, but not its database, and import the folder:
+
+   ```bash
+   docker compose up -d --wait db
+   docker compose stop whisperwell
+   docker compose run --rm -v /path/to/the/folder:/export:ro whisperwell import-zulip /export
+   ```
+
+   If the program can't read the folder, add `--user "$(id -u)"` after `--rm`. The command asks
+   for a password for the first owner. To choose another owner, put
+   `-owner them@example.com` before the folder.
+
+4. Read what it says in the end: what is in the database now, and what didn't come along.
+
+5. Start Whisperwell with `docker compose up -d`, and sign in as that owner. Everyone else
+   chooses "Forgot your password?" or your sign-in service.
+
+If the import stops, run the same command again. It goes on after the last step that is done.
+Whisperwell doesn't start on half of an import. To begin again from nothing, use a new, empty
+database.
+
+## What is different afterwards
+
+- **Bots need new keys:** Administration > Bots. Bots that Zulip sends messages to, and those
+  that run inside it, come along turned off.
+- **Not built here yet, so left out:** scheduled messages, saved snippets, playgrounds for code,
+  and deleting old messages by themselves. To-do lists are shown as text.
+- **Channels that anyone on the internet could read** need an account now.
+- **Invitations** that wait for an answer have to be sent again.
+- **Texts are formatted again** by Whisperwell. A mention still means the person that it meant
+  when it was written.
+- Pictures from Gravatar aren't in an export. Those people get a pattern, and can choose a
+  picture.
+- An export with only some people's consent has only their messages. The others' accounts are
+  off.

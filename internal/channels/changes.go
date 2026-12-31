@@ -283,6 +283,9 @@ func collectPairs(rows pgx.Rows) (map[pair]bool, error) {
 
 var colorForm = regexp.MustCompile(`^#[a-fA-F0-9]{3,6}$`)
 
+// ValidColor says whether a channel can have this color.
+func ValidColor(text string) bool { return colorForm.MatchString(text) }
+
 func (s *Service) subscribe(c *zulipapi.Call) (any, error) {
 	if c.User.Role == auth.Guest {
 		return nil, people.ErrGuest

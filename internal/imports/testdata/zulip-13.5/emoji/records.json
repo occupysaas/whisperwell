@@ -1,0 +1,20 @@
+[
+  {
+    "realm_id": 3,
+    "author": 14,
+    "path": "3/emoji/images/2b8eeb40.png",
+    "s3_path": "3/emoji/images/2b8eeb40.png",
+    "file_name": "2b8eeb40.png",
+    "name": "team_cat",
+    "deactivated": false
+  },
+  {
+    "realm_id": 3,
+    "author": 14,
+    "path": "3/emoji/images/2b8eeb40.png.original",
+    "s3_path": "3/emoji/images/2b8eeb40.png.original",
+    "file_name": "2b8eeb40.png",
+    "name": "team_cat",
+    "deactivated": false
+  }
+]

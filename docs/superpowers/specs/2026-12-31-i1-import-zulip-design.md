@@ -6,7 +6,7 @@ An organization that has a Zulip server moves to Whisperwell with everything tha
 
 ## How someone does it
 
-1. On the Zulip server: `./manage.py export --deactivate`, which makes a `.tar.gz`. Unpack it.
+1. On the Zulip server: `./manage.py export --deactivate`, which makes a `.tar.gz`. Unpack it. The command takes only a folder, so it never has to guard against paths inside an archive.
 2. On the new server, with Whisperwell stopped: `whisperwell import-zulip FOLDER`. It asks for a password for the first owner, because an export has no passwords.
 3. It says what it does, and in the end compares the counts of the export with those in the database, and lists what it left out.
 4. Start Whisperwell. The others sign in through a provider, or with a link for a new password.
@@ -17,7 +17,7 @@ An organization that has a Zulip server moves to Whisperwell with everything tha
 
 **Only into an empty server.** So all numbers stay the same: of people, channels, messages and conversations. That keeps every link in every message, and in other places on the internet, once the old address leads to the new server. Merging into a server that is in use would change them, and nobody has asked for it. Groups are the exception, because our system groups have numbers of their own and nothing links to a group by its number.
 
-**With the server stopped.** The command takes a lock in the database that a running server has too. A server refuses to start while an import isn't finished.
+**With the server stopped.** The command stops if something else is connected to the database, as a running server always is. A server refuses to start while an import isn't finished.
 
 **Approaches to writing.**
 
@@ -43,11 +43,13 @@ This matters most. A mistake shows private messages.
 ## Unread messages and flags
 
 - Unread is what has a row without the flag `read`, in a place where the person still is. Everything else is read. From that come our ranges.
-- Starred, collapsed and the mentions are copied. `has_alert_word` is worked out again when it's needed, as here always.
+- Starred, collapsed and the mentions are copied. `has_alert_word` is copied too, because it says what the words were when the message came.
 
 ## Texts
 
-Texts are formatted again with our own code. Zulip's HTML isn't copied: it names addresses that don't exist here, and a changed export could bring in anything. One thing is taken from it: whom a mention meant, because a name can belong to someone else by now.
+Texts are formatted again with our own code. Zulip's HTML isn't copied: it names addresses that don't exist here, and a changed export could bring in anything. One thing is taken from it: whom or what a mention or a link to a channel meant, because a name can belong to someone else by now. A name that Zulip didn't link stays text. To-do lists, which we don't have, are shown as text.
+
+What a browser would follow or draw, such as links in profiles and colors, is checked as if someone had typed it.
 
 Earlier versions of messages come along, with who changed them and when.
 
