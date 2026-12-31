@@ -459,7 +459,7 @@
   "move.all": "整个话题",
   "move.denied": "您不能将消息移动到那里。",
   "move.late": "已超过可以移动这些消息的时限。",
-  "move.later": "此消息及话题中之后的所有消息",
+  "move.later": "此消息及同一话题中在此之后的所有消息",
   "move.message": "移动消息",
   "move.newNote": "在新话题中留下提示",
   "move.oldNote": "在原话题中留下提示",

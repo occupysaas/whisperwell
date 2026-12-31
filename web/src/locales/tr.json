@@ -454,7 +454,7 @@
   "messageSettings.versionsAll": "Önceki tüm sürümleri",
   "messageSettings.versionsMoves": "Yalnızca taşınmadan önce nerede olduğunu",
   "messageSettings.versionsNone": "Hiçbir şeyi",
-  "messageSettings.within": "Kişiler bir kanal içindeki mesajları ne kadar süre taşıyabilir",
+  "messageSettings.within": "Kişiler mesajları bir kanal içinde ne kadar süre taşıyabilir",
   "move.action": "Taşı",
   "move.all": "Konunun tamamı",
   "move.denied": "Mesajları oraya taşıyamazsınız.",

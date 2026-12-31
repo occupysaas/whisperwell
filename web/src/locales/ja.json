@@ -465,7 +465,7 @@
   "move.oldNote": "元のトピックにお知らせを残す",
   "move.one": "このメッセージのみ",
   "move.options": "トピックのオプション",
-  "move.recent": "このトピックで今も移動できるのは最新のメッセージのみです: {count}",
+  "move.recent": "このトピックでまだ移動できるのは最新のメッセージのみです：{count}",
   "move.resolve": "解決済みにする",
   "move.topic": "トピックを移動",
   "move.unresolve": "未解決に戻す",

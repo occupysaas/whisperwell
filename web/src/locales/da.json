@@ -474,7 +474,7 @@
   "permissions.deleteOwn": "Slette deres egne beskeder",
   "permissions.moveChannels": "Flytte beskeder mellem kanaler",
   "permissions.moveTopics": "Flytte beskeder mellem emner",
-  "permissions.resolve": "Markere emner som løst",
+  "permissions.resolve": "Markere emner som løste",
   "preferences.clock": "Brug altid 24-timersur",
   "preferences.clockHint": "Ellers afhænger tidsformatet af det sprog, du har valgt.",
   "preferences.email": "Hvem der kan se din e-mailadresse",
