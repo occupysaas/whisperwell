@@ -290,7 +290,7 @@ func TestNewAddress(t *testing.T) {
 	}
 }
 
-// Bots come with B1. What happens to them when a person changes is settled here.
+// What happens to them when a person changes is settled here.
 func TestBotsOfAPerson(t *testing.T) {
 	t.Parallel()
 	s, ada, mei, _, noamID := newPeopleSite(t)

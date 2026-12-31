@@ -1302,6 +1302,44 @@
       }
     ]
   },
+  "get-bots": {
+    "result": "success",
+    "msg": "",
+    "bots": [
+      {
+        "user_id": 21,
+        "username": "build-bot@example.com",
+        "full_name": "Build",
+        "avatar_url": "/user_avatars/1/user-21.png",
+        "default_sending_stream": null,
+        "default_events_register_stream": null,
+        "default_all_public_streams": false
+      }
+    ]
+  },
+  "create-bot": {
+    "result": "success",
+    "msg": "",
+    "user_id": 21,
+    "api_key": "example",
+    "avatar_url": "/user_avatars/1/user-21.png",
+    "default_sending_stream": null,
+    "default_events_register_stream": null,
+    "default_all_public_streams": false
+  },
+  "update-bot": {
+    "result": "success",
+    "msg": "",
+    "full_name": "Build",
+    "avatar_url": "/user_avatars/1/user-21.png",
+    "service_interface": 1,
+    "service_payload_url": null,
+    "config_data": null,
+    "bot_owner": "mei@example.com",
+    "default_sending_stream": null,
+    "default_events_register_stream": null,
+    "default_all_public_streams": false
+  },
   "get-bot-api-key": {
     "msg": "",
     "result": "success",

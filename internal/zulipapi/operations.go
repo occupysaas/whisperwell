@@ -9,6 +9,7 @@
 package zulipapi
 
 import (
+	"context"
 	_ "embed"
 	"encoding/json"
 	"errors"
@@ -18,6 +19,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/occupysaas/whisperwell/internal/auth"
 )
 
@@ -141,6 +143,8 @@ type API struct {
 	// FileLimit is the largest upload, in bytes. Nil means the limit in this
 	// package. A pointer to 0 turns uploads off.
 	FileLimit *int64
+	// BotKey is called when by gave a bot a new key, before that is saved.
+	BotKey func(ctx context.Context, tx pgx.Tx, by, bot auth.User) error
 
 	operations []operation
 	handlers   map[string]Handler
@@ -253,6 +257,9 @@ func (a *API) call(c *Call, isJSON bool) error {
 		if c.User, err = a.user(c, isJSON); err != nil {
 			return err
 		}
+	}
+	if c.User.BotType == auth.WebhookBot && o.ID != "send-message" {
+		return unauthorized("Basic", "This API is not available to incoming webhook bots.")
 	}
 	h := a.handlers[o.ID]
 	if h == nil {

@@ -150,7 +150,8 @@ func (c *Call) parse() error {
 
 // uploadCap is how many bytes a request with a file may have.
 func (c *Call) uploadCap() int64 {
-	if c.operation.ID == "upload-custom-emoji" || c.operation.ID == "upload-avatar" {
+	switch c.operation.ID {
+	case "upload-custom-emoji", "upload-avatar", "create-bot", "update-bot":
 		return 6 << 20
 	}
 	if c.fileLimit == nil {
@@ -385,6 +386,13 @@ func typeError(wrong *json.UnmarshalTypeError) error {
 
 // Ignore names a value that the contract has but this server does nothing with yet.
 func (c *Call) Ignore(name string) { c.ignored = append(c.ignored, name) }
+
+// Default sets a value that the request leaves out.
+func (c *Call) Default(name, value string) {
+	if _, ok := c.values[name]; !ok {
+		c.values[name] = value
+	}
+}
 
 // Undocumented returns a value that the contract doesn't have, for those that a request
 // must not have either.

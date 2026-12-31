@@ -65,8 +65,12 @@ func personPicture(ctx context.Context, data []byte) (small, medium []byte, err 
 	return small, medium, err
 }
 
-func (s *Service) uploadPicture(c *zulipapi.Call) (any, error) {
-	ctx := c.Request.Context()
+// PersonPicture is a picture of a person or bot in its two sizes.
+type PersonPicture struct{ small, medium []byte }
+
+// ReadPicture makes a picture from the one file of a request. Without a file the error is
+// zulipapi.ErrNoFile, and with more zulipapi.ErrTwoFiles.
+func (s *Service) ReadPicture(c *zulipapi.Call) (*PersonPicture, error) {
 	// It's in memory while it waits for others, so everyone has one at a time.
 	if _, busy := s.choosing.LoadOrStore(c.User.ID, true); busy {
 		return nil, zulipapi.Fail("Another picture of yours is still being uploaded.")
@@ -85,55 +89,73 @@ func (s *Service) uploadPicture(c *zulipapi.Call) (any, error) {
 		}
 		return nil
 	})
-	if errors.Is(err, zulipapi.ErrNoFile) || errors.Is(err, zulipapi.ErrTwoFiles) {
-		return nil, zulipapi.Fail("You must upload exactly one avatar.")
-	}
 	if err != nil {
 		return nil, err
 	}
 	if !slices.Contains(images, kind) {
 		return nil, errFormat
 	}
-	small, medium, err := personPicture(ctx, data)
+	small, medium, err := personPicture(c.Request.Context(), data)
 	if err != nil {
 		return nil, err
 	}
+	return &PersonPicture{small, medium}, nil
+}
+
+// SavePicture gives someone a picture, and returns its name. Programs hear of it, unless
+// the account is new: then they hear of that.
+func SavePicture(ctx context.Context, tx pgx.Tx, person int64, p *PersonPicture, isNew bool) (*string, error) {
 	random := make([]byte, 20)
 	if _, err := rand.Read(random); err != nil {
 		return nil, err
 	}
 	name := hex.EncodeToString(random)
-	err = s.changePicture(ctx, c.User, func(tx pgx.Tx) (bool, error) {
-		_, err := tx.Exec(ctx, `INSERT INTO user_pictures (user_id, name, small, medium) VALUES ($1, $2, $3, $4)
-			ON CONFLICT (user_id) DO UPDATE SET name = excluded.name, small = excluded.small, medium = excluded.medium`, c.User.ID, name, small, medium)
-		return true, err
+	_, err := tx.Exec(ctx, `INSERT INTO user_pictures (user_id, name, small, medium) VALUES ($1, $2, $3, $4)
+		ON CONFLICT (user_id) DO UPDATE SET name = excluded.name, small = excluded.small, medium = excluded.medium`, person, name, p.small, p.medium)
+	if err == nil && !isNew {
+		err = pictureChanged(ctx, tx, person)
+	}
+	return &name, err
+}
+
+func (s *Service) uploadPicture(c *zulipapi.Call) (any, error) {
+	p, err := s.ReadPicture(c)
+	if errors.Is(err, zulipapi.ErrNoFile) || errors.Is(err, zulipapi.ErrTwoFiles) {
+		return nil, zulipapi.Fail("You must upload exactly one avatar.")
+	}
+	if err != nil {
+		return nil, err
+	}
+	ctx := c.Request.Context()
+	var name *string
+	// Reading a picture takes a while, so this asks again whether the person may still sign in.
+	err = s.Auth.Change(ctx, c.User, func(tx pgx.Tx, u auth.User) error {
+		var err error
+		name, err = SavePicture(ctx, tx, u.ID, p, false)
+		return err
 	})
-	return map[string]any{"avatar_url": people.Picture(c.User.ID, &name, false)}, err
+	return map[string]any{"avatar_url": people.Picture(c.User.ID, name, false)}, err
 }
 
 func (s *Service) removePicture(c *zulipapi.Call) (any, error) {
 	ctx := c.Request.Context()
-	err := s.changePicture(ctx, c.User, func(tx pgx.Tx) (bool, error) {
-		done, err := tx.Exec(ctx, "DELETE FROM user_pictures WHERE user_id = $1", c.User.ID)
-		return done.RowsAffected() > 0, err
+	err := s.Auth.Change(ctx, c.User, func(tx pgx.Tx, u auth.User) error {
+		done, err := tx.Exec(ctx, "DELETE FROM user_pictures WHERE user_id = $1", u.ID)
+		if err != nil || done.RowsAffected() == 0 {
+			return err
+		}
+		return pictureChanged(ctx, tx, u.ID)
 	})
 	return map[string]any{"avatar_url": people.Picture(c.User.ID, nil, false)}, err
 }
 
-// changePicture tells programs about a change, if there was one. Reading a picture takes a
-// while, so it asks again whether the person may still sign in.
-func (s *Service) changePicture(ctx context.Context, u auth.User, change func(pgx.Tx) (bool, error)) error {
-	return s.Auth.Change(ctx, u, func(tx pgx.Tx, u auth.User) error {
-		changed, err := change(tx)
-		if err != nil || !changed {
-			return err
-		}
-		if _, err := tx.Exec(ctx, "UPDATE users SET picture_version = picture_version + 1 WHERE user_id = $1", u.ID); err != nil {
-			return err
-		}
-		_, err = tx.Exec(ctx, "SELECT tell_everyone('realm_user', 'update', $1, 'avatar')", u.ID)
+// pictureChanged tells programs that someone has another picture, or none.
+func pictureChanged(ctx context.Context, tx pgx.Tx, person int64) error {
+	if _, err := tx.Exec(ctx, "UPDATE users SET picture_version = picture_version + 1 WHERE user_id = $1", person); err != nil {
 		return err
-	})
+	}
+	_, err := tx.Exec(ctx, "SELECT tell_everyone('realm_user', 'update', $1, 'avatar')", person)
+	return err
 }
 
 // personPictureAt answers for whoever has the address, as apps and emails show pictures

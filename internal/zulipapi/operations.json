@@ -4708,6 +4708,151 @@
     }
   },
   {
+    "id": "get-bots",
+    "method": "GET",
+    "path": "/bots",
+    "who": "both",
+    "items": [
+      "B1"
+    ]
+  },
+  {
+    "id": "create-bot",
+    "method": "POST",
+    "path": "/bots",
+    "who": "both",
+    "items": [
+      "B1"
+    ],
+    "fields": {
+      "full_name": {
+        "in": "multipart",
+        "types": [
+          "string"
+        ],
+        "required": true
+      },
+      "short_name": {
+        "in": "multipart",
+        "types": [
+          "string"
+        ],
+        "required": true
+      },
+      "bot_type": {
+        "in": "multipart",
+        "types": [
+          "integer"
+        ],
+        "json": true
+      },
+      "default_sending_stream": {
+        "in": "multipart",
+        "types": [
+          "string"
+        ]
+      },
+      "default_events_register_stream": {
+        "in": "multipart",
+        "types": [
+          "string"
+        ]
+      },
+      "default_all_public_streams": {
+        "in": "multipart",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "file": {
+        "in": "multipart",
+        "types": [
+          "string"
+        ],
+        "file": true
+      }
+    }
+  },
+  {
+    "id": "update-bot",
+    "method": "PATCH",
+    "path": "/bots/{bot_id}",
+    "who": "both",
+    "items": [
+      "B1"
+    ],
+    "numbers": [
+      "bot_id"
+    ],
+    "fields": {
+      "full_name": {
+        "in": "multipart",
+        "types": [
+          "string"
+        ]
+      },
+      "short_name": {
+        "in": "multipart",
+        "types": [
+          "string"
+        ]
+      },
+      "role": {
+        "in": "multipart",
+        "types": [
+          "integer"
+        ],
+        "json": true
+      },
+      "bot_owner_id": {
+        "in": "multipart",
+        "types": [
+          "integer"
+        ],
+        "json": true
+      },
+      "default_sending_stream": {
+        "in": "multipart",
+        "types": [
+          "string"
+        ]
+      },
+      "default_events_register_stream": {
+        "in": "multipart",
+        "types": [
+          "string"
+        ]
+      },
+      "default_all_public_streams": {
+        "in": "multipart",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      },
+      "file": {
+        "in": "multipart",
+        "types": [
+          "string"
+        ],
+        "file": true
+      }
+    }
+  },
+  {
+    "id": "deactivate-bot",
+    "method": "DELETE",
+    "path": "/bots/{bot_id}",
+    "who": "both",
+    "items": [
+      "B1"
+    ],
+    "numbers": [
+      "bot_id"
+    ]
+  },
+  {
     "id": "get-bot-api-key",
     "method": "GET",
     "path": "/bots/{bot_id}/api_key",

@@ -16,6 +16,7 @@ import (
 	"fmt"
 	"maps"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"unicode"
@@ -151,6 +152,16 @@ func (s *Service) send(c *zulipapi.Call) (any, error) {
 		Queue   *string         `json:"queue_id"`
 		Local   *string         `json:"local_id"`
 		Read    *bool           `json:"read_by_sender"`
+	}
+	if _, ok := c.Undocumented("to"); !ok && c.User.BotType != 0 {
+		// Bots can have a channel for what they send without saying where.
+		var id *int64
+		if err := s.DB.QueryRow(c.Request.Context(), "SELECT sends_to FROM users WHERE user_id = $1", c.User.ID).Scan(&id); err != nil {
+			return nil, err
+		}
+		if kind, _ := c.Undocumented("type"); id != nil && (kind == "channel" || kind == "stream") {
+			c.Default("to", strconv.FormatInt(*id, 10))
+		}
 	}
 	if err := c.Read(&in); err != nil {
 		return nil, err

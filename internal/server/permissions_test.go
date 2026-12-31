@@ -54,6 +54,9 @@ func TestPermissions(t *testing.T) {
 			c.zulip(status, "POST", "/channels/create", form("name", fmt.Sprint("private ", n), "subscribers", "[]", "invite_only", "true"))
 		}},
 		{access.AddCustomEmoji, func(c *client, status int) { c.emoji(status, fmt.Sprint("emoji", n)) }},
+		{access.CreateBots, func(c *client, status int) {
+			c.zulip(status, "POST", "/bots", form("short_name", fmt.Sprint("b", n), "full_name", fmt.Sprint("b", n)))
+		}},
 		{access.AddToChannels, func(c *client, status int) {
 			c.zulip(status, "POST", "/users/me/subscriptions", form("subscriptions", `[{"name":"Open"}]`, "principals", "["+s.ada+"]"))
 		}},

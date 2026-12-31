@@ -35,7 +35,6 @@ var absent = map[string]object{
 	"klipy":                       {"klipy_api_key": ""},
 	"navigation_views":            {"navigation_views": []any{}},
 	"onboarding_steps":            {"onboarding_steps": []any{}, "navigation_tour_video_url": nil},
-	"realm_bot":                   {"realm_bots": []any{}},
 	"realm_domains":               {"realm_domains": []any{}},
 	"realm_embedded_bots":         {"realm_embedded_bots": []any{}},
 	"realm_filters":               {"realm_filters": []any{}},
@@ -92,6 +91,7 @@ func organization(a *zulipapi.API, everyone *people.Service, live *events.Servic
 				state[name] = value
 			}
 			if kind == "realm" {
+				state["realm_bot_domain"] = everyone.Domain(c)
 				return realm(ctx, tx, a.Auth, c, state, stored)
 			}
 			return nil

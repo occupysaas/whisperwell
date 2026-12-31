@@ -167,6 +167,8 @@ var identifiers = map[string]string{
 	"bot_owner_id":                              "person",
 	"realm_can_add_subscribers_group":           "group",
 	"realm_can_add_custom_emoji_group":          "group",
+	"realm_can_create_bots_group":               "group",
+	"realm_can_create_write_only_bots_group":    "group",
 	"realm_can_create_groups":                   "group",
 	"realm_can_create_private_channel_group":    "group",
 	"realm_can_create_public_channel_group":     "group",

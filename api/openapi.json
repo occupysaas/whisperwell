@@ -142,6 +142,264 @@
         ]
       }
     },
+    "/api/v1/bots": {
+      "get": {
+        "operationId": "get-bots",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetBotsResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotSupportedError"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "basicAuth": []
+          }
+        ],
+        "x-whisperwell-session": true,
+        "x-source": "zerver/views/users.py",
+        "x-whisperwell-items": [
+          "B1"
+        ]
+      },
+      "post": {
+        "operationId": "create-bot",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "full_name": {
+                    "type": "string"
+                  },
+                  "short_name": {
+                    "type": "string"
+                  },
+                  "bot_type": {
+                    "type": "integer"
+                  },
+                  "default_sending_stream": {
+                    "type": "string"
+                  },
+                  "default_events_register_stream": {
+                    "type": "string"
+                  },
+                  "default_all_public_streams": {
+                    "type": "boolean"
+                  },
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "required": [
+                  "full_name",
+                  "short_name"
+                ]
+              },
+              "encoding": {
+                "bot_type": {
+                  "contentType": "application/json"
+                },
+                "default_all_public_streams": {
+                  "contentType": "application/json"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateBotResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotSupportedError"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "basicAuth": []
+          }
+        ],
+        "x-whisperwell-session": true,
+        "x-source": "zerver/views/users.py",
+        "x-whisperwell-items": [
+          "B1"
+        ]
+      }
+    },
+    "/api/v1/bots/{bot_id}": {
+      "patch": {
+        "operationId": "update-bot",
+        "parameters": [
+          {
+            "name": "bot_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "full_name": {
+                    "type": "string"
+                  },
+                  "short_name": {
+                    "type": "string"
+                  },
+                  "role": {
+                    "type": "integer"
+                  },
+                  "bot_owner_id": {
+                    "type": "integer"
+                  },
+                  "default_sending_stream": {
+                    "type": "string"
+                  },
+                  "default_events_register_stream": {
+                    "type": "string"
+                  },
+                  "default_all_public_streams": {
+                    "type": "boolean"
+                  },
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              },
+              "encoding": {
+                "role": {
+                  "contentType": "application/json"
+                },
+                "bot_owner_id": {
+                  "contentType": "application/json"
+                },
+                "default_all_public_streams": {
+                  "contentType": "application/json"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateBotResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotSupportedError"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "basicAuth": []
+          }
+        ],
+        "x-whisperwell-session": true,
+        "x-source": "zerver/views/users.py",
+        "x-whisperwell-items": [
+          "B1"
+        ]
+      },
+      "delete": {
+        "operationId": "deactivate-bot",
+        "parameters": [
+          {
+            "name": "bot_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeactivateBotResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotSupportedError"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "basicAuth": []
+          }
+        ],
+        "x-whisperwell-session": true,
+        "x-source": "zerver/views/users.py",
+        "x-whisperwell-items": [
+          "B1"
+        ]
+      }
+    },
     "/api/v1/bots/{bot_id}/api_key": {
       "get": {
         "operationId": "get-bot-api-key",
@@ -12695,6 +12953,56 @@
           }
         ]
       },
+      "CreateBotResponse": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "type": "string",
+            "enum": [
+              "success"
+            ]
+          },
+          "msg": {
+            "type": "string"
+          },
+          "ignored_parameters_unsupported": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "user_id": {
+            "type": "integer"
+          },
+          "api_key": {
+            "type": "string"
+          },
+          "avatar_url": {
+            "type": "string"
+          },
+          "default_sending_stream": {
+            "type": "string",
+            "nullable": true
+          },
+          "default_events_register_stream": {
+            "type": "string",
+            "nullable": true
+          },
+          "default_all_public_streams": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "result",
+          "msg",
+          "user_id",
+          "api_key",
+          "avatar_url",
+          "default_sending_stream",
+          "default_events_register_stream",
+          "default_all_public_streams"
+        ]
+      },
       "CreateChannelFolderResponse": {
         "type": "object",
         "additionalProperties": false,
@@ -12925,6 +13233,30 @@
       },
       "CustomProfileFieldUseForUserMatchingSchema": {
         "type": "boolean"
+      },
+      "DeactivateBotResponse": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "type": "string",
+            "enum": [
+              "success"
+            ]
+          },
+          "msg": {
+            "type": "string"
+          },
+          "ignored_parameters_unsupported": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "result",
+          "msg"
+        ]
       },
       "DeactivateCustomEmojiResponse": {
         "type": "object",
@@ -13480,6 +13812,71 @@
             "type": "string"
           }
         }
+      },
+      "GetBotsResponse": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "type": "string",
+            "enum": [
+              "success"
+            ]
+          },
+          "msg": {
+            "type": "string"
+          },
+          "ignored_parameters_unsupported": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "bots": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "user_id": {
+                  "type": "integer"
+                },
+                "username": {
+                  "type": "string"
+                },
+                "full_name": {
+                  "type": "string"
+                },
+                "avatar_url": {
+                  "type": "string"
+                },
+                "default_sending_stream": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "default_events_register_stream": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "default_all_public_streams": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "user_id",
+                "username",
+                "full_name",
+                "avatar_url",
+                "default_sending_stream",
+                "default_events_register_stream",
+                "default_all_public_streams"
+              ]
+            }
+          }
+        },
+        "required": [
+          "result",
+          "msg",
+          "bots"
+        ]
       },
       "GetChannelFoldersResponse": {
         "type": "object",
@@ -23002,6 +23399,67 @@
             "type": "boolean"
           }
         }
+      },
+      "UpdateBotResponse": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "type": "string",
+            "enum": [
+              "success"
+            ]
+          },
+          "msg": {
+            "type": "string"
+          },
+          "ignored_parameters_unsupported": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "full_name": {
+            "type": "string"
+          },
+          "avatar_url": {
+            "type": "string"
+          },
+          "service_interface": {
+            "type": "integer"
+          },
+          "service_payload_url": {
+            "type": "string",
+            "nullable": true
+          },
+          "config_data": {
+            "type": "object",
+            "nullable": true,
+            "additionalProperties": true
+          },
+          "bot_owner": {
+            "type": "string"
+          },
+          "default_sending_stream": {
+            "type": "string",
+            "nullable": true
+          },
+          "default_events_register_stream": {
+            "type": "string",
+            "nullable": true
+          },
+          "default_all_public_streams": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "result",
+          "msg",
+          "full_name",
+          "avatar_url",
+          "default_sending_stream",
+          "default_events_register_stream",
+          "default_all_public_streams"
+        ]
       },
       "UpdateChannelFolderResponse": {
         "type": "object",

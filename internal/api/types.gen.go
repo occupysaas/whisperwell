@@ -12,6 +12,36 @@ import (
 	openapi_types "github.com/oapi-codegen/runtime/types"
 )
 
+// Defines values for CreateBotResponseResult.
+const (
+	CreateBotResponseResultSuccess CreateBotResponseResult = "success"
+)
+
+// Valid indicates whether the value is a known member of the CreateBotResponseResult enum.
+func (e CreateBotResponseResult) Valid() bool {
+	switch e {
+	case CreateBotResponseResultSuccess:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for DeactivateBotResponseResult.
+const (
+	DeactivateBotResponseResultSuccess DeactivateBotResponseResult = "success"
+)
+
+// Valid indicates whether the value is a known member of the DeactivateBotResponseResult enum.
+func (e DeactivateBotResponseResult) Valid() bool {
+	switch e {
+	case DeactivateBotResponseResultSuccess:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for DraftType.
 const (
 	DraftTypeEmpty   DraftType = ""
@@ -90,6 +120,21 @@ func (e EmojiReactionEventReactionType) Valid() bool {
 	case EmojiReactionEventReactionTypeUnicodeEmoji:
 		return true
 	case EmojiReactionEventReactionTypeZulipExtraEmoji:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetBotsResponseResult.
+const (
+	GetBotsResponseResultSuccess GetBotsResponseResult = "success"
+)
+
+// Valid indicates whether the value is a known member of the GetBotsResponseResult enum.
+func (e GetBotsResponseResult) Valid() bool {
+	switch e {
+	case GetBotsResponseResultSuccess:
 		return true
 	default:
 		return false
@@ -3093,6 +3138,21 @@ func (e TopicsPolicy) Valid() bool {
 	}
 }
 
+// Defines values for UpdateBotResponseResult.
+const (
+	UpdateBotResponseResultSuccess UpdateBotResponseResult = "success"
+)
+
+// Valid indicates whether the value is a known member of the UpdateBotResponseResult enum.
+func (e UpdateBotResponseResult) Valid() bool {
+	switch e {
+	case UpdateBotResponseResultSuccess:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for UserBaseRole.
 const (
 	UserBaseRoleN100 UserBaseRole = 100
@@ -4427,6 +4487,22 @@ type CodedErrorBase struct {
 	Result any    `json:"result"`
 }
 
+// CreateBotResponse defines model for CreateBotResponse.
+type CreateBotResponse struct {
+	ApiKey                       string                  `json:"api_key"`
+	AvatarUrl                    string                  `json:"avatar_url"`
+	DefaultAllPublicStreams      bool                    `json:"default_all_public_streams"`
+	DefaultEventsRegisterStream  *string                 `json:"default_events_register_stream"`
+	DefaultSendingStream         *string                 `json:"default_sending_stream"`
+	IgnoredParametersUnsupported *[]string               `json:"ignored_parameters_unsupported,omitempty"`
+	Msg                          string                  `json:"msg"`
+	Result                       CreateBotResponseResult `json:"result"`
+	UserId                       int                     `json:"user_id"`
+}
+
+// CreateBotResponseResult defines model for CreateBotResponse.Result.
+type CreateBotResponseResult string
+
 // CreateChannelFolderResponse defines model for CreateChannelFolderResponse.
 type CreateChannelFolderResponse struct {
 	ChannelFolderId              int                           `json:"channel_folder_id"`
@@ -4513,6 +4589,16 @@ type CustomProfileFieldRequiredSchema = bool
 
 // CustomProfileFieldUseForUserMatchingSchema defines model for CustomProfileFieldUseForUserMatchingSchema.
 type CustomProfileFieldUseForUserMatchingSchema = bool
+
+// DeactivateBotResponse defines model for DeactivateBotResponse.
+type DeactivateBotResponse struct {
+	IgnoredParametersUnsupported *[]string                   `json:"ignored_parameters_unsupported,omitempty"`
+	Msg                          string                      `json:"msg"`
+	Result                       DeactivateBotResponseResult `json:"result"`
+}
+
+// DeactivateBotResponseResult defines model for DeactivateBotResponse.Result.
+type DeactivateBotResponseResult string
 
 // DeactivateCustomEmojiResponse defines model for DeactivateCustomEmojiResponse.
 type DeactivateCustomEmojiResponse struct {
@@ -4727,6 +4813,25 @@ type GetBotApiKeyResponse struct {
 	Msg                          string                        `json:"msg"`
 	Result                       any                           `json:"result"`
 }
+
+// GetBotsResponse defines model for GetBotsResponse.
+type GetBotsResponse struct {
+	Bots []struct {
+		AvatarUrl                   string  `json:"avatar_url"`
+		DefaultAllPublicStreams     bool    `json:"default_all_public_streams"`
+		DefaultEventsRegisterStream *string `json:"default_events_register_stream"`
+		DefaultSendingStream        *string `json:"default_sending_stream"`
+		FullName                    string  `json:"full_name"`
+		UserId                      int     `json:"user_id"`
+		Username                    string  `json:"username"`
+	} `json:"bots"`
+	IgnoredParametersUnsupported *[]string             `json:"ignored_parameters_unsupported,omitempty"`
+	Msg                          string                `json:"msg"`
+	Result                       GetBotsResponseResult `json:"result"`
+}
+
+// GetBotsResponseResult defines model for GetBotsResponse.Result.
+type GetBotsResponseResult string
 
 // GetChannelFoldersResponse defines model for GetChannelFoldersResponse.
 type GetChannelFoldersResponse struct {
@@ -9214,6 +9319,25 @@ type UnsubscribeResponse struct {
 	Result                           any                           `json:"result"`
 }
 
+// UpdateBotResponse defines model for UpdateBotResponse.
+type UpdateBotResponse struct {
+	AvatarUrl                    string                  `json:"avatar_url"`
+	BotOwner                     *string                 `json:"bot_owner,omitempty"`
+	ConfigData                   *map[string]any         `json:"config_data"`
+	DefaultAllPublicStreams      bool                    `json:"default_all_public_streams"`
+	DefaultEventsRegisterStream  *string                 `json:"default_events_register_stream"`
+	DefaultSendingStream         *string                 `json:"default_sending_stream"`
+	FullName                     string                  `json:"full_name"`
+	IgnoredParametersUnsupported *[]string               `json:"ignored_parameters_unsupported,omitempty"`
+	Msg                          string                  `json:"msg"`
+	Result                       UpdateBotResponseResult `json:"result"`
+	ServiceInterface             *int                    `json:"service_interface,omitempty"`
+	ServicePayloadUrl            *string                 `json:"service_payload_url"`
+}
+
+// UpdateBotResponseResult defines model for UpdateBotResponse.Result.
+type UpdateBotResponseResult string
+
 // UpdateChannelFolderResponse defines model for UpdateChannelFolderResponse.
 type UpdateChannelFolderResponse struct {
 	IgnoredParametersUnsupported *IgnoredParametersUnsupported `json:"ignored_parameters_unsupported,omitempty"`
@@ -9610,6 +9734,29 @@ type RemoveAttachment400JSONResponseBody0 struct {
 // RemoveAttachment400JSONResponseBody defines the 400 response body for RemoveAttachment for application/json ContentType.
 type RemoveAttachment400JSONResponseBody struct {
 	union json.RawMessage
+}
+
+// CreateBotMultipartBody defines body for CreateBot for multipart/form-data ContentType.
+type CreateBotMultipartBody struct {
+	BotType                     *int                `json:"bot_type,omitempty"`
+	DefaultAllPublicStreams     *bool               `json:"default_all_public_streams,omitempty"`
+	DefaultEventsRegisterStream *string             `json:"default_events_register_stream,omitempty"`
+	DefaultSendingStream        *string             `json:"default_sending_stream,omitempty"`
+	File                        *openapi_types.File `json:"file,omitempty"`
+	FullName                    string              `json:"full_name"`
+	ShortName                   string              `json:"short_name"`
+}
+
+// UpdateBotMultipartBody defines body for UpdateBot for multipart/form-data ContentType.
+type UpdateBotMultipartBody struct {
+	BotOwnerId                  *int                `json:"bot_owner_id,omitempty"`
+	DefaultAllPublicStreams     *bool               `json:"default_all_public_streams,omitempty"`
+	DefaultEventsRegisterStream *string             `json:"default_events_register_stream,omitempty"`
+	DefaultSendingStream        *string             `json:"default_sending_stream,omitempty"`
+	File                        *openapi_types.File `json:"file,omitempty"`
+	FullName                    *string             `json:"full_name,omitempty"`
+	Role                        *int                `json:"role,omitempty"`
+	ShortName                   *string             `json:"short_name,omitempty"`
 }
 
 // GetChannelFoldersFormdataBody defines body for GetChannelFolders for application/x-www-form-urlencoded ContentType.
@@ -11799,6 +11946,12 @@ type ListPeopleParams struct {
 type ChangePresenceJSONBody struct {
 	Disabled bool `json:"disabled"`
 }
+
+// CreateBotMultipartRequestBody defines body for CreateBot for multipart/form-data ContentType.
+type CreateBotMultipartRequestBody CreateBotMultipartBody
+
+// UpdateBotMultipartRequestBody defines body for UpdateBot for multipart/form-data ContentType.
+type UpdateBotMultipartRequestBody UpdateBotMultipartBody
 
 // GetChannelFoldersFormdataRequestBody defines body for GetChannelFolders for application/x-www-form-urlencoded ContentType.
 type GetChannelFoldersFormdataRequestBody GetChannelFoldersFormdataBody

@@ -79,17 +79,17 @@ A field comes if the program asks for its type in `fetch_event_types`, or for no
 | `realm_available_video_chat_providers` | `realm` | None: `{"disabled": {"id": 0, "name": "None"}}` |
 | `realm_avatar_changes_disabled` | `realm` | The value |
 | `realm_billing` | `realm_billing` | Left out: only for Zulip Cloud |
-| `realm_bot_domain` | `realm` | Missing until B1 |
-| `realm_bots` | `realm_bot` | None: `[]` |
+| `realm_bot_domain` | `realm` | The value |
+| `realm_bots` | `realm_bot` | The value |
 | `realm_can_access_all_users_group` | `realm` | The value |
 | `realm_can_add_custom_emoji_group` | `realm` | The value |
 | `realm_can_add_subscribers_group` | `realm` | The value |
-| `realm_can_create_bots_group` | `realm` | Missing until B1 |
+| `realm_can_create_bots_group` | `realm` | The value |
 | `realm_can_create_groups` | `realm` | The value |
 | `realm_can_create_private_channel_group` | `realm` | The value |
 | `realm_can_create_public_channel_group` | `realm` | The value |
 | `realm_can_create_web_public_channel_group` | `realm` | The value |
-| `realm_can_create_write_only_bots_group` | `realm` | Missing until B1 |
+| `realm_can_create_write_only_bots_group` | `realm` | The value |
 | `realm_can_delete_any_message_group` | `realm` | The value |
 | `realm_can_delete_own_message_group` | `realm` | The value |
 | `realm_can_invite_users_group` | `realm` | The value |

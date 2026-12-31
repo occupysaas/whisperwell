@@ -489,6 +489,19 @@ func (a Answer) Name(kind, at, name string) {
 	}
 }
 
+// Account lets the bot that this answer is about send requests. Its address is in another
+// answer.
+func (a Answer) Account(name string, other Answer, at string) {
+	key, ok := lookup(a.body, "api_key")
+	email, found := lookup(other.body, at)
+	if !ok || !found {
+		a.run.fail("there is no key or address of %s", name)
+	}
+	all := maps.Clone(a.run.org.Accounts) // other cases may have the same map
+	all[name] = Account{Email: fmt.Sprint(email), Key: fmt.Sprint(key)}
+	a.run.org.Accounts = all
+}
+
 // lookup finds a place such as events[0].message.id.
 func lookup(value any, at string) (any, bool) {
 	for part := range strings.SplitSeq(strings.ReplaceAll(at, "[", ".["), ".") {

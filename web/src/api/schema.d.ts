@@ -36,6 +36,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/bots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get-bots"];
+        put?: never;
+        post: operations["create-bot"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bots/{bot_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["deactivate-bot"];
+        options?: never;
+        head?: never;
+        patch: operations["update-bot"];
+        trace?: never;
+    };
     "/api/v1/bots/{bot_id}/api_key": {
         parameters: {
             query?: never;
@@ -1999,6 +2031,18 @@ export interface components {
             msg: string;
             code: string;
         };
+        CreateBotResponse: {
+            /** @enum {string} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: string[];
+            user_id: number;
+            api_key: string;
+            avatar_url: string;
+            default_sending_stream: string | null;
+            default_events_register_stream: string | null;
+            default_all_public_streams: boolean;
+        };
         CreateChannelFolderResponse: {
             /** @enum {unknown} */
             result: "success";
@@ -2067,6 +2111,12 @@ export interface components {
         CustomProfileFieldHintSchema: string;
         CustomProfileFieldRequiredSchema: boolean;
         CustomProfileFieldUseForUserMatchingSchema: boolean;
+        DeactivateBotResponse: {
+            /** @enum {string} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: string[];
+        };
         DeactivateCustomEmojiResponse: {
             /** @enum {unknown} */
             result: "success";
@@ -2226,6 +2276,21 @@ export interface components {
             msg: string;
             ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
             api_key?: string;
+        };
+        GetBotsResponse: {
+            /** @enum {string} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: string[];
+            bots: {
+                user_id: number;
+                username: string;
+                full_name: string;
+                avatar_url: string;
+                default_sending_stream: string | null;
+                default_events_register_stream: string | null;
+                default_all_public_streams: boolean;
+            }[];
         };
         GetChannelFoldersResponse: {
             /** @enum {unknown} */
@@ -4651,6 +4716,23 @@ export interface components {
             removed?: string[];
             messages_sent_to_removed_subscribers?: boolean;
         };
+        UpdateBotResponse: {
+            /** @enum {string} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: string[];
+            full_name: string;
+            avatar_url: string;
+            service_interface?: number;
+            service_payload_url?: string | null;
+            config_data?: {
+                [key: string]: unknown;
+            } | null;
+            bot_owner?: string;
+            default_sending_stream: string | null;
+            default_events_register_stream: string | null;
+            default_all_public_streams: boolean;
+        };
         UpdateChannelFolderResponse: {
             /** @enum {unknown} */
             result: "success";
@@ -4989,6 +5071,153 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CodedError"] & unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "get-bots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetBotsResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "create-bot": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    full_name: string;
+                    short_name: string;
+                    bot_type?: number;
+                    default_sending_stream?: string;
+                    default_events_register_stream?: string;
+                    default_all_public_streams?: boolean;
+                    /** Format: binary */
+                    file?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreateBotResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "deactivate-bot": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bot_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeactivateBotResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "update-bot": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bot_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    full_name?: string;
+                    short_name?: string;
+                    role?: number;
+                    bot_owner_id?: number;
+                    default_sending_stream?: string;
+                    default_events_register_stream?: string;
+                    default_all_public_streams?: boolean;
+                    /** Format: binary */
+                    file?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UpdateBotResponse"];
                 };
             };
             /** @description Not Found */

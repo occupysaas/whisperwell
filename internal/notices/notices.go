@@ -13,6 +13,7 @@ import (
 	"context"
 	"errors"
 	h "html"
+	"maps"
 	"slices"
 	"strings"
 
@@ -104,6 +105,48 @@ func Profile(ctx context.Context, tx pgx.Tx, to int64, by Person, fields []strin
 		}
 		return text
 	})
+}
+
+// BotMade tells someone that there is a bot of theirs. If they didn't make it, somebody
+// else is in their account.
+func BotMade(ctx context.Context, tx pgx.Tx, to int64, bot Person) error {
+	return tell(ctx, tx, to, to, func(language string) string {
+		return mail.Phrase{Key: "notice.botMade", Values: bot.as("bot")}.In(language)
+	})
+}
+
+// BotKey tells the owner of a bot that by gave it a new key.
+func BotKey(ctx context.Context, tx pgx.Tx, to int64, by, bot Person) error {
+	return tell(ctx, tx, to, to, func(language string) string {
+		return mail.Phrase{Key: "notice.botKey", Values: both(by.values(), bot.as("bot"))}.In(language)
+	})
+}
+
+// BotOwner tells someone that a bot is theirs now, and that whoever had it before may
+// still know its key.
+func BotOwner(ctx context.Context, tx pgx.Tx, to int64, by Person, before *Person, bot Person) error {
+	if to == by.ID && before == nil {
+		return nil // they know
+	}
+	return tell(ctx, tx, to, to, func(language string) string {
+		text := ""
+		if to != by.ID {
+			text = mail.Phrase{Key: "notice.botOwner", Values: both(by.values(), bot.as("bot"))}.In(language) + "\n\n"
+		}
+		if before != nil {
+			text += mail.Phrase{Key: "notice.botOldKey", Values: both(before.as("person"), bot.as("bot"))}.In(language)
+		}
+		return text
+	})
+}
+
+func (p Person) as(name string) map[string]string {
+	return map[string]string{name: markup.Person(p.ID, p.Name)}
+}
+
+func both(a, b map[string]string) map[string]string {
+	maps.Copy(a, b)
+	return a
 }
 
 // Answer tells someone what became of an answer that they sent by email. key is the text.

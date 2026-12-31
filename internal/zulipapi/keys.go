@@ -10,6 +10,7 @@ import (
 	"net/mail"
 	"strings"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/occupysaas/whisperwell/internal/api"
 	"github.com/occupysaas/whisperwell/internal/auth"
 	"github.com/occupysaas/whisperwell/internal/httpapi"
@@ -47,7 +48,12 @@ func (a *API) Keys() {
 		return map[string]any{"api_key": key, "email": u.Email, "user_id": u.ID}, nil
 	})
 	a.Handle("regenerate-api-key", func(c *Call) (any, error) {
-		key, err := a.Auth.ReplaceKey(c.Request.Context(), c.User)
+		key, err := a.Auth.ReplaceKey(c.Request.Context(), c.User, func(tx pgx.Tx) error {
+			if c.User.BotType == 0 || a.BotKey == nil {
+				return nil
+			}
+			return a.BotKey(c.Request.Context(), tx, c.User, c.User)
+		})
 		if e, ok := err.(*httpapi.Error); ok && e.Status == 401 {
 			return nil, c.SignedOut()
 		}

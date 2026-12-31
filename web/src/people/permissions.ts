@@ -9,6 +9,8 @@ export const permissionLabels: Record<string, string> = {
   can_create_private_channel_group: 'permissions.createPrivate',
   can_add_subscribers_group: 'permissions.addToChannels',
   can_add_custom_emoji_group: 'permissions.addEmoji',
+  can_create_bots_group: 'permissions.createBots',
+  can_create_write_only_bots_group: 'permissions.createWebhooks',
   can_set_topics_policy_group: 'permissions.setTopics',
   can_set_delete_message_policy_group: 'permissions.setDeleting',
   direct_message_initiator_group: 'permissions.startDirect',

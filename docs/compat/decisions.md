@@ -111,7 +111,7 @@ answers differently on purpose. Each roadmap item adds its own differences.
 | Formulas that take long | Up to the limits of KaTeX | One second and 128 KiB for all formulas of a message. The others stay as their source, in `tex-error`, also if the server is too busy with formulas for three seconds | One message can't keep the server busy |
 | `rendered_description` | Has formatting | The text without it, until M3 | Not built yet |
 | `announce`, and the messages in a channel about a new channel or person | Sent, if the organization chose a channel or turned them on | `announce` is named in `ignored_parameters_unsupported`, until W4 | The settings for them come with W4 |
-| `include_owner_subscribed` for a bot | Also the owner's channels | Named in `ignored_parameters_unsupported`, until B1 | Someone who gave a bot away could use it to see the new owner's channels |
+| `include_owner_subscribed` for a bot | Also the owner's channels | Named in `ignored_parameters_unsupported` | Someone who gave a bot away could use it to see the new owner's channels |
 | Why a group can't be deactivated | Names every channel that uses it | Leaves out channels that the person doesn't know of | It would tell them about private channels |
 | Taking others out of several channels at once | Refused if someone administers one and may only remove people from another | Works if each alone would | The same two requests one after the other work in Zulip too |
 | A change of a channel or folder with a mistake in it | Saves what comes before the mistake | Saves nothing | Half a change is hard to notice |
@@ -146,7 +146,20 @@ answers differently on purpose. Each roadmap item adds its own differences.
 [parity.md](parity.md) shows the comparison with a real Zulip. `test/parity/differences.json` lists each
 place where an answer may differ.
 
-B1 decides whether a session may read or replace the API key of a bot.
+### Bots
+
+| What | Zulip | Whisperwell | Why |
+|---|---|---|---|
+| The key of a bot | Can be read at any time, and lists of bots have it | Only the answer that makes it has it. `GET /bots/{bot_id}/api_key` says so with an error, and `GET /bots` leaves `api_key` out and has `user_id` | The database has only hashes of keys. A stolen session could read the keys of all bots |
+| Guests who have bots from before | Can't do anything with them | Can see them and turn them off | Their keys would go on working, and only an administrator could stop them |
+| Who hears of a new bot or key | Nobody | The owner of the bot gets a message | A session may make both, so its person should notice if it wasn't them |
+| The role of a bot | Any role that an administrator gives it | Never higher than its owner's. It's lowered together with theirs | Someone who loses their rights would keep them through a bot |
+| Bots of a higher role than one's own | An administrator can make a new key for them | Only an owner can | Whoever has the key can do what the bot can |
+| Private channels as defaults | Their names go to whoever has the bot in a list | Only to people who know the channel | An administrator can choose one that the owner isn't in |
+| How many bots | As many as wanted | 100 active ones for each person | One session can't fill the server |
+| Outgoing webhooks and embedded bots | Can be made | "Invalid bot type". Outgoing ones come with B2 | They call other servers, or run Zulip's own Python programs |
+| Turning a bot on again | Its old key works | It needs a new key | A key that was turned off stays off |
+| A webhook's key at our own addresses | There are none | 403 | It can only send messages |
 
 ## M3 formatter
 

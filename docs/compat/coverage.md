@@ -3,7 +3,7 @@
 Written by `api/extract.mjs`. Don't edit it: `api/built.txt` says what is built.
 
 Whisperwell follows the API of the Zulip version in [upstream.md](../upstream.md).
-107 of the 116 operations planned for 0.1.0 work. The others, and those left out,
+113 of the 120 operations planned for 0.1.0 work. The others, and those left out,
 answer 404 with the code `NOT_SUPPORTED`.
 
 ## Planned for 0.1.0
@@ -124,8 +124,12 @@ answer 404 with the code `NOT_SUPPORTED`.
 | `GET /channel_folders` | yes | M1 | `/api/v1` and `/json` |
 | `PATCH /channel_folders` | yes | M1 | `/api/v1` and `/json` |
 | `PATCH /channel_folders/{channel_folder_id}` | yes | M1 | `/api/v1` and `/json` |
-| `GET /bots/{bot_id}/api_key` | not yet | B1 | `/api/v1` and `/json` |
-| `POST /bots/{bot_id}/api_key/regenerate` | not yet | B1 | `/api/v1` and `/json` |
+| `GET /bots` | yes | B1 | `/api/v1` and `/json` |
+| `POST /bots` | yes | B1 | `/api/v1` and `/json` |
+| `PATCH /bots/{bot_id}` | yes | B1 | `/api/v1` and `/json` |
+| `DELETE /bots/{bot_id}` | yes | B1 | `/api/v1` and `/json` |
+| `GET /bots/{bot_id}/api_key` | yes | B1 | `/api/v1` and `/json` |
+| `POST /bots/{bot_id}/api_key/regenerate` | yes | B1 | `/api/v1` and `/json` |
 
 ## Left out
 

@@ -508,6 +508,11 @@ func (s *Service) reactivateUser(c *zulipapi.Call) (any, error) {
 		if person.Role == auth.Owner && u.Role != auth.Owner && !person.Active {
 			return errOwnerOnly
 		}
+		if person.BotType != 0 && !person.Active {
+			if err := botReturns(ctx, tx, u, person); err != nil {
+				return err
+			}
+		}
 		// A bot whose owner is gone belongs to whoever brings it back.
 		_, err = tx.Exec(ctx, `UPDATE users SET active = true, bot_owner_id = CASE
 				WHEN bot_type IS NULL OR EXISTS (SELECT FROM users o WHERE o.user_id = users.bot_owner_id AND o.active) THEN bot_owner_id

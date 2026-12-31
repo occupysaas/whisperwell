@@ -26,6 +26,8 @@ Not released yet. What is new since the preview:
 - Choose a name to see someone's profile, and a green dot shows who is online.
 - Administrators can set up fields for people's profiles, such as a phone number or a team, in
   Administration > Profile fields.
+- Bots for programs, with their own keys, through Zulip's API. Pages for them in the web app
+  are still to come. Administration > Permissions says who can create them.
 - Formulas: write LaTeX between `$$` and `$$`, or below a line with ```` ```math ````.
 - Words to watch for: be notified when someone writes one of them.
 
