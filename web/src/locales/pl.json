@@ -415,7 +415,7 @@
   "compose.stop": "Zatrzymaj przesyłanie: {name}",
   "compose.to": "Wiadomość do: {name}",
   "compose.tooLarge": "Za duży plik. Pliki mogą mieć do {size} MiB.",
-  "compose.tooLong": "Za długie. Znaki ponad limit: {n}",
+  "compose.tooLong": "Wiadomość jest za długa. Liczba znaków ponad limit: {n}",
   "compose.topic": "Temat",
   "compose.unsure": "Ta wiadomość mogła nie dotrzeć. Jeśli wyślesz ją ponownie, może pojawić się dwa razy.",
   "compose.uploadFailed": "Przesyłanie nie powiodło się. Spróbuj ponownie.",

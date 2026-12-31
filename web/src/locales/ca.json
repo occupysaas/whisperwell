@@ -391,7 +391,7 @@
   "compose.drop": "Deixeu anar els fitxers aquí",
   "compose.edit": "Torna al camp de text",
   "compose.emoji": "Emoji",
-  "compose.enterSends": "Retorn envia",
+  "compose.enterSends": "Envia amb la tecla de retorn",
   "compose.files": "Adjunta fitxers",
   "compose.format": "Format",
   "compose.found": "Suggeriments: {n}",

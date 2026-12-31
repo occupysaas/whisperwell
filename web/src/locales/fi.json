@@ -413,7 +413,7 @@
   "compose.sending": "Lähetetään…",
   "compose.start": "Kirjoita",
   "compose.stop": "Keskeytä lataus: {name}",
-  "compose.to": "Viesti: {name}",
+  "compose.to": "Viestin vastaanottaja: {name}",
   "compose.tooLarge": "Liian suuri. Tiedoston koko voi olla enintään {size} MiB.",
   "compose.tooLong": "Liian pitkä. Merkkejä yli rajan: {n}",
   "compose.topic": "Aihe",

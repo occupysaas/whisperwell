@@ -415,7 +415,7 @@
   "compose.stop": "Hochladen von {name} abbrechen",
   "compose.to": "Nachricht an {name}",
   "compose.tooLarge": "Zu groß. Dateien dürfen bis zu {size} MiB haben.",
-  "compose.tooLong": "Zu lang. Zeichen über der Grenze: {n}",
+  "compose.tooLong": "Zu lang. Überzählige Zeichen: {n}",
   "compose.topic": "Thema",
   "compose.unsure": "Diese Nachricht ist vielleicht nicht angekommen. Wenn Sie sie erneut senden, könnte sie doppelt erscheinen.",
   "compose.uploadFailed": "Das Hochladen ist fehlgeschlagen. Versuchen Sie es erneut.",

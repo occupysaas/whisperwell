@@ -414,7 +414,7 @@
   "compose.start": "Napiši",
   "compose.stop": "Ustavi nalaganje: {name}",
   "compose.to": "Sporočilo za: {name}",
-  "compose.tooLarge": "Preveliko. Datoteke imajo lahko največ {size} MiB.",
+  "compose.tooLarge": "Datoteka je prevelika. Datoteke imajo lahko največ {size} MiB.",
   "compose.tooLong": "Predolgo. Znakov nad omejitvijo: {n}",
   "compose.topic": "Tema",
   "compose.unsure": "To sporočilo morda ni prispelo. Če ga pošljete znova, se lahko prikaže dvakrat.",

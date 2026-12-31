@@ -391,7 +391,7 @@
   "compose.drop": "Déposez les fichiers ici",
   "compose.edit": "Revenir au champ de texte",
   "compose.emoji": "Émoji",
-  "compose.enterSends": "Entrée envoie",
+  "compose.enterSends": "Envoyer avec la touche Entrée",
   "compose.files": "Joindre des fichiers",
   "compose.format": "Mise en forme",
   "compose.found": "Suggestions : {n}",

@@ -423,6 +423,6 @@
   "message.copyLink": "リンクをコピー",
   "message.menu": "メッセージの操作",
   "message.quote": "引用して返信",
-  "message.wrote": "{name} [さんの発言]({link}):",
+  "message.wrote": "{name}さん[の発言]({link}):",
   "message.react": "リアクションを追加"
 }
