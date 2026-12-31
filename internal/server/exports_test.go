@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/occupysaas/whisperwell/internal/auth"
 	"github.com/occupysaas/whisperwell/internal/exports"
@@ -150,11 +151,51 @@ func TestExportsThatEnd(t *testing.T) {
 
 	// One that is told to stop leaves it for the next one.
 	next := ask()
-	stopping, stop := context.WithCancel(t.Context())
-	stop()
-	_ = (&exports.Service{Auth: &auth.Service{DB: s.db}, Files: &files.Service{DB: s.db}}).Work(stopping)
-	equal(t, "still waits", s.one("SELECT (failed_at IS NULL AND started_at IS NULL)::text FROM exports WHERE export_id = $1::bigint", next), "true")
+	during := func(what func(stop context.CancelFunc)) error {
+		hold, err := s.db.Begin(t.Context())
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer func() { _ = hold.Rollback(context.WithoutCancel(t.Context())) }()
+		if _, err := hold.Exec(t.Context(), "LOCK TABLE linkifiers, message_history, file_links IN ACCESS EXCLUSIVE MODE"); err != nil {
+			t.Fatal(err)
+		}
+		working, stop := context.WithCancel(t.Context())
+		defer stop()
+		ended := make(chan error, 1)
+		go func() {
+			ended <- (&exports.Service{Auth: &auth.Service{DB: s.db}, Files: &files.Service{DB: s.db}}).Work(working)
+		}()
+		for s.count("SELECT count(*) FROM exports WHERE started_at IS NOT NULL AND finished_at IS NULL AND failed_at IS NULL AND file_id IS NOT NULL") == 0 {
+			select {
+			case err := <-ended:
+				t.Fatal("it ended before it began: ", err)
+			case <-time.After(20 * time.Millisecond):
+			}
+		}
+		what(stop)
+		_ = hold.Rollback(t.Context())
+		return <-ended
+	}
+	if err := during(func(stop context.CancelFunc) { stop() }); err != nil {
+		t.Error(err)
+	}
+	equal(t, "still waits", s.one("SELECT (failed_at IS NULL AND started_at IS NULL AND file_id IS NULL)::text FROM exports WHERE export_id = $1::bigint", next), "true")
+	equal(t, "files of the one that stopped", s.count("SELECT count(*) FROM files"), 0)
+	// If another server took over meanwhile, this one changes nothing and says nothing.
+	heard := len(ada.notices())
+	taken := during(func(context.CancelFunc) {
+		s.exec("UPDATE exports SET started_at = started_at + interval '1 second' WHERE export_id = $1::bigint", next)
+	})
+	if taken == nil {
+		t.Error("a server that lost its turn went on")
+	}
+	equal(t, "still the other's", s.one("SELECT (failed_at IS NULL AND finished_at IS NULL)::text FROM exports WHERE export_id = $1::bigint", next), "true")
+	equal(t, "said meanwhile", len(ada.notices()), heard)
+	s.exec("DELETE FROM files") // as the other server does when it ends
+	s.exec("UPDATE exports SET started_at = NULL WHERE export_id = $1::bigint", next)
 	s.makeExports()
+	equal(t, "made in the end", s.one("SELECT (finished_at IS NOT NULL AND file_id IS NOT NULL)::text FROM exports WHERE export_id = $1::bigint", next), "true")
 
 	// The file goes after a week, and then there can be more.
 	s.exec("UPDATE exports SET finished_at = finished_at - interval '8 days' WHERE export_id = $1::bigint", next)
@@ -165,6 +206,10 @@ func TestExportsThatEnd(t *testing.T) {
 		ask()
 	}
 	ada.refused("Exceeded rate limit.", "POST", path, "")
+	s.exec("UPDATE exports SET requested_at = requested_at - interval '8 days'")
+	s.exec("UPDATE file_space SET used = 21::bigint << 30")
+	ada.refused("The export you requested is too large for automatic processing. Whoever runs this server can make it with the command: whisperwell export", "POST", path, "")
+	s.exec("UPDATE file_space SET used = 0")
 	s.exec("UPDATE exports SET requested_at = requested_at - interval '8 days'")
 	ask()
 }

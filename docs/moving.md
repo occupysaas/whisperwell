@@ -31,13 +31,17 @@ If the command ends with an error, the file isn't complete. Delete it.
 Administrators choose in Administration > Export:
 
 - **Only public channels.**
-- **Also what people who agreed can read**, such as their direct messages. People agree in Your
-  account > Preferences. It has every message that they could read, also from people who didn't
-  agree. An export for a move needs one of the owners among those who agreed.
+- **Also what people who agreed can read**: their direct messages, and the private channels that they
+  are in. People agree in Your account > Preferences. Messages from people who didn't agree are in
+  it too. What is written to their bots isn't, unless they can read it themselves.
+
+Whoever hides their address from administrators has a made-up one in these files. A new server needs
+an owner to begin with, so the address of at least one owner has to be visible to administrators.
 
 All administrators are told when someone starts an export. The file is deleted after 7 days, and
-only administrators can download it until then. There can be 5 exports in 7 days. A server with
-more than 250,000 messages or 20 GiB of files can be exported only with the command. With a bucket,
+only administrators can download it until then. There can be 5 exports in 7 days. If there are more
+than 250,000 messages to export, or more than 20 GiB of files and earlier exports, only the command
+can do it. Files that someone deletes while an export is made are left out. With a bucket,
 the file stays there for as long as other deleted files do.
 
 ## Into the new server

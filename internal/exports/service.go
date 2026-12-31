@@ -12,7 +12,6 @@ import (
 	"errors"
 	"io"
 	"log/slog"
-	"math"
 	"net/http"
 	"strconv"
 	"time"
@@ -37,9 +36,6 @@ type Service struct {
 	Auth  *auth.Service
 	Files *files.Service
 	URL   string // of the site, without a slash at the end
-
-	// for tests
-	messages int64
 }
 
 var errAdministrator = &zulipapi.Error{Code: "UNAUTHORIZED_PRINCIPAL", Message: "Must be an organization administrator"}
@@ -142,21 +138,16 @@ func (s *Service) request(c *zulipapi.Call) (any, error) {
 			return errAdministrator
 		}
 		var lately int
-		var large bool
-		most := int64(mostMessages)
-		if s.messages > 0 {
-			most = s.messages
-		}
-		err := tx.QueryRow(ctx, `SELECT (SELECT count(*) FROM exports WHERE requested_at > now() - interval '7 days'),
-			(SELECT count(*) FROM (SELECT FROM messages LEFT JOIN channels USING (channel_id) WHERE $1 OR NOT private LIMIT $2 + 1) m) > $2 OR (SELECT used FROM file_space) > $3`,
-			in.Kind == Consent, most, int64(mostBytes)).Scan(&lately, &large)
+		err := tx.QueryRow(ctx, "SELECT count(*) FROM exports WHERE requested_at > now() - interval '7 days'").Scan(&lately)
 		if err != nil {
 			return err
 		}
 		if lately >= mostInAWeek {
 			return zulipapi.Fail("Exceeded rate limit.")
 		}
-		if large {
+		if large, err := tooLarge(ctx, tx, in.Kind); err != nil {
+			return err
+		} else if large {
 			return zulipapi.Fail("The export you requested is too large for automatic processing. Whoever runs this server can make it with the command: whisperwell export")
 		}
 		if err := tx.QueryRow(ctx, "INSERT INTO exports (kind, requested_by) VALUES ($1, $2) RETURNING export_id", in.Kind, u.ID).Scan(&id); err != nil {
@@ -284,42 +275,68 @@ func (s *Service) Work(ctx context.Context) error {
 		return err
 	}
 	for {
+		if err := conn.Ping(ctx); err != nil { // the lock is gone with it
+			return err
+		}
 		var id, by int64
 		var kind Kind
-		var began bool
-		err := s.Auth.DB.QueryRow(ctx, "SELECT export_id, requested_by, kind, started_at IS NOT NULL FROM exports WHERE finished_at IS NULL AND failed_at IS NULL ORDER BY export_id LIMIT 1").Scan(&id, &by, &kind, &began)
+		var began *time.Time
+		err := s.Auth.DB.QueryRow(ctx, "SELECT export_id, requested_by, kind, started_at FROM exports WHERE finished_at IS NULL AND failed_at IS NULL ORDER BY export_id LIMIT 1").Scan(&id, &by, &kind, &began)
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil
 		}
 		if err != nil {
 			return err
 		}
-		var file *int64
-		if !began {
-			if _, err := s.Auth.DB.Exec(ctx, "UPDATE exports SET started_at = clock_timestamp() WHERE export_id = $1", id); err != nil {
+		if began != nil {
+			if err := s.finish(ctx, id, by, *began, false); err != nil {
 				return err
 			}
-			made, err := s.make(ctx, by, kind)
-			if err == nil {
-				file = &made
-			} else {
-				if ctx.Err() != nil { // the server ends as it should, so the next one begins again
-					_, err := s.Auth.DB.Exec(context.WithoutCancel(ctx), "UPDATE exports SET started_at = NULL WHERE export_id = $1", id)
-					return err
-				}
-				slog.Error("an export failed", "export", id, "error", err)
-			}
+			continue
 		}
-		if err := s.finish(ctx, id, by, file); err != nil {
-			if file != nil {
-				_ = s.Files.Delete(context.WithoutCancel(ctx), *file)
-			}
+		// This time says whose turn it is. If the connection with the lock breaks, another server
+		// can take over, and then nothing here changes the export any more.
+		var mine time.Time
+		if err := s.Auth.DB.QueryRow(ctx, "UPDATE exports SET started_at = clock_timestamp() WHERE export_id = $1 AND started_at IS NULL RETURNING started_at", id).Scan(&mine); err != nil {
+			return err
+		}
+		failed := s.make(ctx, id, by, kind, mine)
+		ending := context.WithoutCancel(ctx)
+		if failed != nil && ctx.Err() != nil { // the server ends as it should, so the next one begins again
+			return s.Auth.Begin(ending, func(tx pgx.Tx) error {
+				_, err := tx.Exec(ending, `WITH mine AS (SELECT export_id, file_id FROM exports WHERE export_id = $1 AND started_at = $2 AND failed_at IS NULL FOR UPDATE),
+					gone AS (DELETE FROM files WHERE id IN (SELECT file_id FROM mine))
+					UPDATE exports SET started_at = NULL WHERE export_id IN (SELECT export_id FROM mine)`, id, mine)
+				return err
+			})
+		}
+		if failed != nil {
+			slog.Error("an export failed", "export", id, "error", failed)
+		}
+		if err := s.finish(ending, id, by, mine, failed == nil); err != nil {
 			return err
 		}
 	}
 }
 
-func (s *Service) make(ctx context.Context, by int64, kind Kind) (int64, error) {
+func (s *Service) make(ctx context.Context, id, by int64, kind Kind, mine time.Time) error {
+	if large, err := tooLarge(ctx, s.Auth.DB, kind); err != nil {
+		return err
+	} else if large {
+		return errors.New("there is more than an export in the app may have")
+	}
+	// The export knows its file before anything is in it, so that none is left behind.
+	file, err := s.Files.Begin(ctx, by, "whisperwell-export-"+time.Now().UTC().Format("2006-01-02")+".tar.gz")
+	if err != nil {
+		return err
+	}
+	known, err := s.Auth.DB.Exec(ctx, "UPDATE exports SET file_id = $3 WHERE export_id = $1 AND started_at = $2 AND failed_at IS NULL", id, mine, file)
+	if err != nil {
+		return err
+	}
+	if known.RowsAffected() == 0 {
+		return errors.Join(errTaken, s.Files.Delete(ctx, file))
+	}
 	r, w := io.Pipe()
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
@@ -328,30 +345,50 @@ func (s *Service) make(ctx context.Context, by int64, kind Kind) (int64, error) 
 		defer close(ended)
 		_ = w.CloseWithError((&Export{DB: s.Auth.DB, Files: s.Files, Kind: kind}).Write(ctx, w))
 	}()
-	id, err := s.Files.Add(ctx, by, "whisperwell-export-"+time.Now().UTC().Format("2006-01-02")+".tar.gz", "application/gzip", r, math.MaxInt64-1)
+	err = s.Files.Fill(ctx, file, "application/gzip", r, mostBytes+mostBytes/4)
 	_ = r.CloseWithError(err)
 	cancel()
 	<-ended
-	return id, err
+	return err
 }
 
-func (s *Service) finish(ctx context.Context, id, by int64, file *int64) error {
+// errTaken ends the work of a server that lost its turn. The next look asks for the lock again.
+var errTaken = errors.New("another server took over the export")
+
+// finish says that the export which began at mine is ready or failed. It returns errTaken if another server
+// has its turn now.
+func (s *Service) finish(ctx context.Context, id, by int64, mine time.Time, ready bool) error {
 	return s.Auth.Begin(ctx, func(tx pgx.Tx) error {
 		// The bot's messages need it, and it comes before other locks.
 		if _, err := tx.Exec(ctx, "SELECT pg_advisory_xact_lock(hashtext('account administration'))"); err != nil {
 			return err
 		}
-		sql := "UPDATE exports SET finished_at = clock_timestamp(), file_id = $2 WHERE export_id = $1"
-		if file == nil {
-			sql = "UPDATE exports SET failed_at = clock_timestamp(), file_id = $2 WHERE export_id = $1"
+		sql := "UPDATE exports SET finished_at = clock_timestamp()"
+		if !ready {
+			sql = `WITH gone AS (DELETE FROM files WHERE id = (SELECT file_id FROM exports WHERE export_id = $1 AND started_at = $2 AND finished_at IS NULL))
+				UPDATE exports SET failed_at = clock_timestamp()`
 		}
-		if _, err := tx.Exec(ctx, sql, id, file); err != nil {
+		done, err := tx.Exec(ctx, sql+" WHERE export_id = $1 AND started_at = $2 AND finished_at IS NULL AND failed_at IS NULL", id, mine)
+		if err != nil {
 			return err
+		}
+		if done.RowsAffected() == 0 {
+			return errTaken
 		}
 		var there bool
 		if err := tx.QueryRow(ctx, "SELECT active FROM users WHERE user_id = $1", by).Scan(&there); err != nil || !there {
 			return err
 		}
-		return notices.ExportEnded(ctx, tx, by, file != nil, s.URL+"/administration/export")
+		return notices.ExportEnded(ctx, tx, by, ready, s.URL+"/administration/export")
 	})
+}
+
+// tooLarge says whether the messages, or the files together with earlier exports, are too much
+// for the app.
+func tooLarge(ctx context.Context, db interface {
+	QueryRow(ctx context.Context, sql string, args ...any) pgx.Row
+}, kind Kind) (large bool, err error) {
+	err = db.QueryRow(ctx, `SELECT (SELECT count(*) FROM (SELECT FROM messages LEFT JOIN channels USING (channel_id) WHERE $1 OR NOT private LIMIT $2 + 1) m) > $2
+		OR (SELECT used FROM file_space) + (SELECT coalesce(sum(size), 0) FROM files WHERE id IN (SELECT file_id FROM exports)) > $3`, kind == Consent, int64(mostMessages), int64(mostBytes)).Scan(&large)
+	return large, err
 }

@@ -240,3 +240,23 @@ func moment(seconds float64) time.Time {
 func (x *export) file(folder, name string) (io.ReadCloser, error) {
 	return x.root.Open(path.Join(folder, name))
 }
+
+// chosen returns the settings that people chose themselves, by their ID. Only exports from
+// Whisperwell say that. For others it's nil.
+func (x *export) chosen() (map[string][]string, error) {
+	f, err := x.root.Open("whisperwell.json")
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = f.Close() }()
+	ours := struct {
+		Edited map[string][]string `json:"edited_settings"`
+	}{map[string][]string{}}
+	if err := json.NewDecoder(f).Decode(&ours); err != nil {
+		return nil, fmt.Errorf("read whisperwell.json: %w", err)
+	}
+	return ours.Edited, nil
+}

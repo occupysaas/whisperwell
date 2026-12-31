@@ -29,33 +29,44 @@ const shown = computed(() => all.value?.map((e) => ({
   // The path alone, as the server can know itself by another name.
   link: e.export_url ? new URL(e.export_url, location.href).pathname : undefined, state: e.pending ? t('export.pending') : e.failed_timestamp ? t('export.failed') : t('export.gone'),
 })).reverse())
-let heard = 0
+/** Goes up with each load, and with each event that makes an older answer wrong. */
+let latest = 0
+/** The newest load. */
+let loading = 0
 
 async function load() {
   failed.value = false
-  const before = heard
+  const mine = loading = ++latest
   try {
     const [list, consents] = await Promise.all([zulip('get', '/export/realm', {}), zulip('get', '/export/realm/consents', {})])
-    if (before !== heard) return load() // something changed in between
+    if (mine !== latest) return again(mine)
     all.value = list.exports as Export[]
     agreed.value = new Set(consents.export_consents!.filter((c) => c.consented).map((c) => c.user_id!))
   } catch {
-    failed.value = true
+    if (mine === latest) failed.value = true
+    else again(mine)
   }
+}
+/** Asks once more if only events came in between, and not another load. */
+function again(mine: number) {
+  if (mine === loading) void load()
 }
 void load()
 live.listen({
   event: (event) => {
     if (event.type === 'realm_export') {
-      heard++
+      latest++
       all.value = event.exports as Export[]
     } else if (event.type === 'realm_export_consent') {
-      heard++
+      latest++
       if (event.consented) agreed.value.add(event.user_id as number)
       else agreed.value.delete(event.user_id as number)
     } else if (event.type === 'realm_user' && event.op === 'update') {
       const person = event.person as { user_id: number; is_active?: boolean }
-      if (person.is_active === false) agreed.value.delete(person.user_id)
+      if (person.is_active === false) {
+        latest++
+        agreed.value.delete(person.user_id)
+      }
     }
   },
   restarted: () => void load(),

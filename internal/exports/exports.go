@@ -22,6 +22,8 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"path/filepath"
+	"strconv"
 	"strings"
 	"time"
 
@@ -58,7 +60,8 @@ type Export struct {
 	out    *tar.Writer
 	stats  map[string]any
 	now    time.Time
-	hidden map[int64]string // made-up addresses
+	hidden map[int64]string    // made-up addresses
+	edited map[string][]string // the settings that people chose, by their ID
 }
 
 // Write writes the .tar.gz file. All of it is from the same moment.
@@ -66,7 +69,7 @@ func (e *Export) Write(ctx context.Context, to io.Writer) error {
 	if e.Kind != Public && e.Kind != Consent && e.Kind != Full {
 		return fmt.Errorf("there is no export of the kind %q", e.Kind)
 	}
-	e.stats, e.now, e.hidden = map[string]any{}, time.Now(), map[int64]string{}
+	e.stats, e.now, e.hidden, e.edited = map[string]any{}, time.Now(), map[int64]string{}, map[string][]string{}
 	zip := gzip.NewWriter(to)
 	e.out = tar.NewWriter(zip)
 	conn, end, err := own(ctx, e.DB)
@@ -87,6 +90,10 @@ func (e *Export) Write(ctx context.Context, to io.Writer) error {
 		}
 	}
 	if err := e.json("realm_icons/records.json", []any{}); err != nil {
+		return err
+	}
+	// What Zulip's format has no place for: which settings people chose themselves.
+	if err := e.json("whisperwell.json", map[string]any{"edited_settings": e.edited}); err != nil {
 		return err
 	}
 	if err := e.json("stats.json", e.stats); err != nil {
@@ -116,8 +123,9 @@ func (e *Export) choose(ctx context.Context) error {
 	case Public:
 		agreed += " AND false"
 	case Consent:
-		// Only their own choice counts, not what administrators set for new people. A bot
-		// belongs to its owner, who can read everything it gets. Whoever is gone reads nothing.
+		// Only their own choice counts, not what administrators set for new people. Their bots
+		// stay on, but don't count as readers: nobody agreed to what is written to a bot. Whoever is
+		// gone reads nothing.
 		agreed = `WITH yes AS (SELECT user_id FROM users WHERE active AND bot_type IS NULL AND server_bot IS NULL AND ` + Agreed + `)
 			SELECT user_id FROM yes UNION SELECT user_id FROM users WHERE active AND bot_owner_id IN (SELECT user_id FROM yes)`
 	}
@@ -126,12 +134,13 @@ func (e *Export) choose(ctx context.Context) error {
 		// What those who agreed read in private channels that they are in.
 		`CREATE TEMPORARY TABLE x_reads ON COMMIT DROP AS SELECT DISTINCT r.channel_id, r.after, r.until
 			FROM x_agreed a CROSS JOIN LATERAL readable(a.user_id) r
+			JOIN users u ON u.user_id = a.user_id AND u.bot_type IS NULL
 			JOIN subscriptions s ON s.user_id = a.user_id AND s.channel_id = r.channel_id AND s.active
 			JOIN channels c ON c.channel_id = r.channel_id AND c.private WHERE $1::text = 'full_with_consent'`,
 		`CREATE TEMPORARY TABLE x_channels ON COMMIT DROP AS SELECT channel_id FROM channels
 			WHERE $1::text = 'full_without_consent' OR NOT private OR channel_id IN (SELECT channel_id FROM x_reads)`,
 		`CREATE TEMPORARY TABLE x_conversations ON COMMIT DROP AS SELECT conversation_id FROM conversations
-			WHERE $1::text = 'full_without_consent' OR conversation_id IN (SELECT conversation_id FROM conversation_people JOIN x_agreed USING (user_id))`,
+			WHERE $1::text = 'full_without_consent' OR conversation_id IN (SELECT conversation_id FROM conversation_people JOIN x_agreed USING (user_id) JOIN users USING (user_id) WHERE bot_type IS NULL)`,
 		`CREATE TEMPORARY TABLE x_messages ON COMMIT DROP AS
 			SELECT message_id FROM messages JOIN x_conversations USING (conversation_id)
 			UNION SELECT message_id FROM messages JOIN channels USING (channel_id) WHERE $1::text = 'full_without_consent' OR NOT private
@@ -160,6 +169,9 @@ const Agreed = "agreed_to_export(settings, edited_settings)"
 
 // file adds one of a known size.
 func (e *Export) file(name string, size int64) error {
+	if !filepath.IsLocal(name) {
+		return fmt.Errorf("%q can't be a file in an export", name)
+	}
 	return e.out.WriteHeader(&tar.Header{Name: folder + name, Mode: 0o600, Size: size, ModTime: e.now.Truncate(time.Second)})
 }
 
@@ -310,7 +322,7 @@ func (e *Export) users(ctx context.Context) (list []map[string]any, defaults map
 	delete(defaults, "timezone") // Zulip has none for new people
 	rows, err := e.tx.Query(ctx, `SELECT user_id, email, display_name, active, extract(epoch FROM created_at)::float8, role, email_visibility, coalesce(language, 'en'), time_zone,
 			settings, bot_type, bot_owner_id, (SELECT channel_id FROM x_channels WHERE channel_id = sends_to), (SELECT channel_id FROM x_channels WHERE channel_id = listens_to), listens_to_all,
-			picture_version, EXISTS (SELECT FROM user_pictures p WHERE p.user_id = u.user_id), EXISTS (SELECT FROM x_agreed a WHERE a.user_id = u.user_id), NOT sees_address(200, email_visibility), `+Agreed+`
+			picture_version, EXISTS (SELECT FROM user_pictures p WHERE p.user_id = u.user_id), EXISTS (SELECT FROM x_agreed a WHERE a.user_id = u.user_id), NOT sees_address(200, email_visibility), `+Agreed+`, edited_settings
 		FROM users u WHERE server_bot IS NULL AND NOT `+standIn+` ORDER BY user_id`)
 	if err != nil {
 		return nil, nil, err
@@ -322,9 +334,10 @@ func (e *Export) users(ctx context.Context) (list []map[string]any, defaults map
 		var created float64
 		var role, visibility int
 		var saved map[string]any
+		var edited []string
 		var kind *int
 		var owner, sends, listens *int64
-		err := row.Scan(&id, &email, &name, &active, &created, &role, &visibility, &language, &zone, &saved, &kind, &owner, &sends, &listens, &all, &picture, &uploaded, &agreed, &hidden, &own)
+		err := row.Scan(&id, &email, &name, &active, &created, &role, &visibility, &language, &zone, &saved, &kind, &owner, &sends, &listens, &all, &picture, &uploaded, &agreed, &hidden, &own, &edited)
 		if err != nil {
 			return nil, err
 		}
@@ -337,9 +350,13 @@ func (e *Export) users(ctx context.Context) (list []map[string]any, defaults map
 			if l, ok := values["default_language"].(string); ok {
 				language = l
 			}
-			if hidden { // from administrators too
-				email, active = e.madeUp(id), false
-			}
+			active = active && !hidden
+		}
+		if hidden && e.Kind != Full { // from administrators too
+			email = e.madeUp(id)
+		}
+		if agreed {
+			e.edited[strconv.FormatInt(id, 10)] = edited
 		}
 		saved["email_address_visibility"], saved["default_language"], saved["timezone"] = visibility, language, zone
 		if zone == "" {

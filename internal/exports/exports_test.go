@@ -144,7 +144,7 @@ func TestThereAndBack(t *testing.T) {
 	run(t, first, "UPDATE channels SET message_retention_days = -1 WHERE channel_id = $1", board)
 	run(t, first, "UPDATE user_defaults SET settings = settings || '{\"resolved_topic_notice_auto_read_policy\": \"always\", \"twenty_four_hour_time\": true}'")
 	run(t, first, `UPDATE users SET email_visibility = 5, settings = settings || '{"resolved_topic_notice_auto_read_policy": "never", "allow_private_data_export": true}',
-		edited_settings = ARRAY(SELECT unnest(edited_settings || '{resolved_topic_notice_auto_read_policy,allow_private_data_export,default_language}') ORDER BY 1) WHERE user_id = $1`, noam)
+		edited_settings = ARRAY(SELECT unnest(edited_settings || '{resolved_topic_notice_auto_read_policy,allow_private_data_export,default_language,starred_message_counts}') ORDER BY 1) WHERE user_id = $1`, noam)
 	run(t, first, "UPDATE users SET language = 'pl' WHERE user_id = $1", noam)
 	folder, _ := give(t, first, Full)
 	second := take(t, folder)
@@ -245,6 +245,23 @@ func TestPrivateDataStays(t *testing.T) {
 		t.Fatalf("Ines reads %d messages of %d, %d of them public", len(allowed), len(every), len(open))
 	}
 	check("Ines agreed", all, allowed)
+	// Her bot stays on. What others write to it, or in its channels, isn't hers to give away.
+	var note, bot int64
+	if err := db.QueryRow(t.Context(), `SELECT m.message_id, p.user_id FROM messages m JOIN conversation_people p USING (conversation_id) JOIN users u USING (user_id)
+		WHERE u.active AND NOT u.administrator AND u.bot_type IS NULL AND u.server_bot IS NULL AND 'text' || m.message_id || 'end' <> ALL ($1) AND m.message_id NOT IN (SELECT message_id FROM submessages) ORDER BY 1, 2 LIMIT 1`, allowed).Scan(&note, &bot); err != nil {
+		t.Fatal(err)
+	}
+	run(t, db, "UPDATE users SET bot_type = 1, bot_owner_id = $2 WHERE user_id = $1", bot, ines)
+	_, all = give(t, db, Consent)
+	check(fmt.Sprintf("Ines has a bot that got message %d", note), all, allowed)
+	run(t, db, "UPDATE users SET bot_type = NULL, bot_owner_id = NULL WHERE user_id = $1", bot)
+	// Her address stays hidden if it is from administrators.
+	run(t, db, "UPDATE users SET email_visibility = 4 WHERE user_id = $1", ines)
+	if _, hides := give(t, db, Consent); strings.Contains(hides, texts(t, db, "SELECT email FROM users WHERE user_id = $1", ines)[0]) {
+		t.Error("the address that Ines hides is in it")
+	}
+	run(t, db, "UPDATE users SET email_visibility = 3 WHERE user_id = $1", ines)
+	folder, all = give(t, db, Consent)
 	addresses("Ines agreed", all)
 	// Only her own notes, and they give her the same on the new server.
 	if got := regexp.MustCompile(`"user_profile":(\d+),"message"`).FindAllStringSubmatch(all, -1); len(got) == 0 || slices.ContainsFunc(got, func(m []string) bool { return m[1] != fmt.Sprint(ines) }) {

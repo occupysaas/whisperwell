@@ -69,6 +69,8 @@ database.
   with the import. Until then an owner can change them, in Administration > Messages and in each
   channel's settings. Messages in Zulip's archive aren't in an export.
 - **Channels that anyone on the internet could read** need an account now.
+- **Whether administrators may export what someone can read** is off for everyone, also for those who
+  agreed to it in Zulip. Whoever still wants it turns it on in Your account > Preferences.
 - **Invitations** that wait for an answer have to be sent again.
 - **Texts are formatted again** by Whisperwell. A mention still means the person that it meant
   when it was written.
