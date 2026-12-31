@@ -55,6 +55,17 @@ test('moves just one message and keeps its text', async ({ page, context }) => {
   await expect(destination.locator('[data-message]').first()).toHaveAttribute('data-message', String(first))
 })
 
+test('the dialog closes when someone else moves its message first', async ({ page }) => {
+  const sent = await say(noam, 'Early', 'Which one?')
+  await say(ada, 'Early', 'Stays')
+  await open(page, topic('Early'))
+  await choose(page, sent, 'Move')
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await call(noam, 'patch', `/messages/${sent}`, { topic: 'Late' })
+  await expect(page.getByRole('dialog')).toBeHidden()
+  await expect(row(page, sent)).toHaveCount(0)
+})
+
 test('the other reader follows a whole topic with their draft', async ({ page, browser, baseURL }) => {
   const sent = await say(ada, 'Planning', 'Saturday')
   const other = await browser.newPage({ baseURL, storageState: await noam.storageState() })

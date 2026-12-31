@@ -204,11 +204,15 @@ export const useLiveStore = defineStore('live', () => {
   function move(event: LiveEvent) {
     const moved = moveOf(event)
     if (!moved) return
-    const { ids, channel, topic, from, old } = moved
+    const { ids, channel, topic, from, old, all } = moved
     unread.value.move(ids, channels.value.get(channel)?.subscribed ? { kind: 'channel', channel, topic } : undefined)
     triggerRef(unread)
     const last = topics.value.get(from)?.get(old.toLowerCase())?.last
-    if (last !== undefined && ids.includes(last)) topics.value.get(from)?.delete(old.toLowerCase())
+    // With only some of its messages gone, the topic stays until the server says what is left.
+    if (last !== undefined && ids.includes(last)) {
+      if (all) topics.value.get(from)?.delete(old.toLowerCase())
+      else topics.value.get(from)!.get(old.toLowerCase())!.last = Math.min(...ids) - 1
+    }
     noteTopic(channel, topic, ids.reduce((a, b) => Math.max(a, b), 0))
     // A move can merge topics or overtake an answer with larger message numbers.
     for (const id of new Set([channel, from])) {

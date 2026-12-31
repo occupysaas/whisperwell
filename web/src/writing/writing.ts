@@ -23,6 +23,8 @@ export interface Sending {
   id?: number
   /** Its text is in the box again. */
   back?: boolean
+  /** Its topic moved meanwhile, so it can be in either place. */
+  moved?: boolean
 }
 /** A file on its way, or what went wrong with it. */
 export interface Upload { key: number; person: number; place: string; name: string; percent: number; problem?: 'tooLarge' | 'full' | 'failed'; stop: () => void }
@@ -58,8 +60,16 @@ export const useWritingStore = defineStore('writing', () => {
     unsaved.add(place)
     timer ??= setTimeout(save, 300)
   }
-  function moveDraft(from: string, to: string) {
+  /** Takes what someone writes, and what is on its way, along with a topic. */
+  function follow(old: View, now: View) {
+    const [from, to] = [placeOf(old, live.me), placeOf(now, live.me)]
     if (from === to) return
+    for (const one of sending.value) {
+      if (placeOf(one.view, one.person) !== from) continue
+      one.view = now
+      one.moved = true
+      if (one.place === from) one.place = to
+    }
     for (const file of uploads.value) if (file.place === from) file.place = to
     const text = drafts.value[from]?.text
     if (!text) return
@@ -167,7 +177,7 @@ export const useWritingStore = defineStore('writing', () => {
       // The same text can be on its way once more, and what arrived could be that one.
       if (sending.value.some((s) => s !== one && s.state === 'sending' && s.id === undefined && s.text === one.text && s.place === one.place)) continue
       try {
-        const narrow = [...narrowOf(one.view, live.me), { operator: 'sender', operand: live.me }]
+        const narrow = [...(one.moved ? [] : narrowOf(one.view, live.me)), { operator: 'sender', operand: live.me }]
         const page = await zulip('get', '/messages', { values: { narrow, anchor: String(one.after), include_anchor: false, num_before: 0, num_after: 100, apply_markdown: false, client_gravatar: false, allow_empty_topic_name: true } })
         if (!here(one) || one.id !== undefined) return
         const taken = new Set([...known, ...sending.value.map((s) => s.id)])
@@ -280,5 +290,5 @@ export const useWritingStore = defineStore('writing', () => {
     drafts.value = readDrafts(person)
   }
 
-  return { edits, drafts, moveDraft, write, save, sending, send, again, takeBack, refusals, uploads, add, open, focus, enterSends, setEnterSends }
+  return { edits, drafts, follow, write, save, sending, send, again, takeBack, refusals, uploads, add, open, focus, enterSends, setEnterSends }
 })

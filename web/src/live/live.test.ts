@@ -127,6 +127,7 @@ it('moves only existing unreads and renews the old topic when its last message l
   await happen(move)
   expect(counts()).toMatchObject({ 'c1 plan': 1, 'c2 ': 1 })
   expect(live.topics.get(2)?.get('')?.last).toBe(10)
+  expect(live.topics.get(1)?.has('plan')).toBe(true)
   topics([{ name: 'Plan', max_id: 7 }])
   await vi.waitFor(() => expect(live.topics.get(1)?.get('plan')?.last).toBe(7))
   await happen({ ...move, stream_id: 2, orig_subject: '', new_stream_id: 3 })

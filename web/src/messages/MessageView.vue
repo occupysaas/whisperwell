@@ -153,6 +153,8 @@ function moved(move: NonNullable<ReturnType<typeof moveOf>>) {
   const here = following ?? view.value
   if (here?.kind !== 'channel') return
   const { from, old, channel, topic, ids, all, time } = move
+  // What the dialog says about it is no longer so.
+  if (moving.value && ids.includes(moving.value.message.id)) moving.value = undefined
   const name = live.channels.get(channel)?.name ?? ''
   const follow = all && here.channel === from && here.topic?.toLowerCase() === old.toLowerCase()
   const inside = here.channel === channel && (here.topic === undefined || here.topic.toLowerCase() === topic.toLowerCase())
@@ -166,7 +168,7 @@ function moved(move: NonNullable<ReturnType<typeof moveOf>>) {
   history.move(new Set(ids), channel, name, topic, time)
   if (follow) {
     const to = { kind: 'channel' as const, channel, topic }
-    writing.moveDraft(placeOf(here, live.me), placeOf(to, live.me))
+    writing.follow(here, to)
     following = to
     void router.replace(addressOf(to, { name, near: at.value?.near }))
   } else {
