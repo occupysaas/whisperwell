@@ -29,11 +29,12 @@ const options = computed(() => [
 const saved = computed(() => props.value === null ? 'realm_default' : props.value < 0 ? 'unlimited' : String(props.value))
 const chosen = ref(saved.value)
 const starts = ref<string | null>()
-const count = ref<number>()
-const asking = ref(false)
+/** What the owner is asked about: this choice, and how many messages it would delete now. */
+const question = ref<{ value: string; count: number }>()
 const busy = ref(false)
 const failed = ref(false)
 let asked = 0
+let latest = 0
 const daysOf = (value: string) => value === 'realm_default' ? all.value : value === 'unlimited' ? -1 : Number(value)
 
 async function ask(days?: number) {
@@ -43,7 +44,8 @@ async function ask(days?: number) {
 }
 watch([saved, all, owner, () => props.channel], async () => {
   chosen.value = saved.value
-  asking.value = false
+  question.value = undefined
+  latest++
   starts.value = null
   const now = ++asked
   const answer = owner.value ? await ask().then(a => a.startsAt, () => null) : null
@@ -53,28 +55,29 @@ watch([saved, all, owner, () => props.channel], async () => {
 async function choose(value: string) {
   chosen.value = value
   failed.value = false
-  if (!deletesMore(daysOf(value), daysOf(saved.value))) return save()
-  count.value = undefined
+  const mine = ++latest
+  if (!deletesMore(daysOf(value), daysOf(saved.value))) return save(value)
   try {
-    count.value = (await ask(daysOf(value))).messages
-    asking.value = true
+    const { messages } = await ask(daysOf(value))
+    // Another choice can have been made since.
+    if (mine === latest) question.value = { value, count: messages }
   } catch {
-    stop(true)
+    if (mine === latest) stop(true)
   }
 }
 function stop(error = false) {
-  asking.value = false
+  question.value = undefined
   failed.value = error
   chosen.value = saved.value
 }
-async function save() {
-  const value = /^\d/.test(chosen.value) ? Number(chosen.value) : chosen.value
+async function save(choice: string) {
+  const value = /^\d/.test(choice) ? Number(choice) : choice
   busy.value = true
   try {
     const values = { message_retention_days: value } as object
     if (props.channel) await zulip('patch', '/streams/{stream_id}', { path: { stream_id: props.channel }, values })
     else await zulip('patch', '/realm', { values })
-    asking.value = false
+    question.value = undefined
   } catch {
     stop(true)
   } finally {
@@ -95,12 +98,12 @@ async function save() {
     </template>
     <p v-if="starts" class="mt-1">{{ t('retention.starts', { date: formatTime(starts) }) }}</p>
     <p role="alert" class="font-bold text-accent">{{ failed ? t('error.save') : '' }}</p>
-    <AppDialog v-if="asking" :open="true" :title="t('retention.title')" @update:open="stop()">
-      <p>{{ t('retention.count', { time: inWords(daysOf(chosen)), count: count?.toLocaleString(locale) }) }}</p>
+    <AppDialog v-if="question" :open="true" :title="t('retention.title')" @update:open="stop()">
+      <p>{{ t('retention.count', { time: inWords(daysOf(question.value)), count: question.count.toLocaleString(locale) }) }}</p>
       <p class="mt-3">{{ t('retention.warning') }}</p>
       <template #footer="{ close }">
         <AppButton @click="close">{{ t('action.cancel') }}</AppButton>
-        <AppButton variant="danger" :busy="busy" :disabled="busy" @click="save">{{ t('action.save') }}</AppButton>
+        <AppButton variant="danger" :busy="busy" :disabled="busy" @click="save(question.value)">{{ t('action.save') }}</AppButton>
       </template>
     </AppDialog>
   </div>

@@ -16,14 +16,15 @@ CREATE TABLE retention (
 );
 
 -- settle_retention follows the settings. Until the transaction ends, nothing else changes
--- the rules or deletes by them.
+-- the rules or deletes by them. The time is that of the clock here and in delete_old, because
+-- the transaction can have waited for that since it began.
 CREATE FUNCTION settle_retention() RETURNS void LANGUAGE plpgsql AS $$
 BEGIN
     PERFORM pg_advisory_xact_lock(hashtextextended('retention', 0));
     INSERT INTO retention (channel_id, days, before, starts_at)
-    SELECT channel_id, days, counts, CASE WHEN days < coalesce(counts, 2147483647) THEN now() + interval '1 day' ELSE now() END
+    SELECT channel_id, days, counts, clock_timestamp() + CASE WHEN days < coalesce(counts, 2147483647) THEN interval '24 hours' ELSE interval '0' END
     FROM (
-        SELECT p.channel_id, p.days, r.days AS was, CASE WHEN r.starts_at <= now() THEN r.days ELSE r.before END AS counts
+        SELECT p.channel_id, p.days, r.days AS was, CASE WHEN r.starts_at <= clock_timestamp() THEN r.days ELSE r.before END AS counts
         FROM (
             SELECT NULL::bigint AS channel_id, message_retention_days AS days FROM message_settings
             UNION ALL
@@ -35,13 +36,14 @@ BEGIN
 END;
 $$;
 
--- expired_before is up to when messages are too old for a rule.
+-- expired_before is up to when messages are too old for a rule, and NULL for one that keeps
+-- them forever. There are no dates before that limit.
 CREATE FUNCTION expired_before(days integer) RETURNS timestamptz LANGUAGE sql STABLE AS $$
-    SELECT now() - make_interval(days => least(days, 100000))
+    SELECT CASE WHEN days IS NOT NULL THEN now() - make_interval(days => least(days, 2000000)) END
 $$;
 
 -- delete_old deletes the oldest messages in a channel, or the oldest direct ones, if they
--- are too old. It returns how many. Programs hear of it as if someone had deleted them.
+-- are too old by a rule that is settled. It returns how many. Programs hear of it as if someone had deleted them.
 CREATE FUNCTION delete_old(place bigint, most integer) RETURNS integer LANGUAGE plpgsql AS $$
 DECLARE
     until timestamptz;
@@ -49,10 +51,9 @@ DECLARE
     gone bigint[];
     held bigint[];
     readers bigint[];
-    alike boolean; -- everyone who reads one of them reads all
 BEGIN
-    PERFORM settle_retention();
-    SELECT expired_before(CASE WHEN r.starts_at <= now() THEN r.days ELSE r.before END) INTO until
+    PERFORM pg_advisory_xact_lock(hashtextextended('retention', 0));
+    SELECT expired_before(CASE WHEN r.starts_at <= clock_timestamp() THEN r.days ELSE r.before END) INTO until
         FROM retention r WHERE r.channel_id IS NOT DISTINCT FROM place;
     -- Numbers follow the time, so this keeps the search below short.
     SELECT m.message_id INTO newest FROM messages m WHERE m.sent_at < until ORDER BY m.sent_at DESC, m.message_id DESC LIMIT 1;
@@ -70,10 +71,11 @@ BEGIN
     IF gone = '{}' THEN
         RETURN 0;
     END IF;
-    alike := place IS NULL OR (SELECT NOT c.private OR c.shared_history FROM channels c WHERE c.channel_id = place);
 
+    -- Mostly, everyone who reads one of them reads all.
     WITH old AS MATERIALIZED (
-        SELECT m.message_id, m.topic, m.conversation_id, CASE WHEN alike THEN coalesce(m.conversation_id, 0) ELSE m.message_id END AS part
+        SELECT m.message_id, m.topic, m.conversation_id, CASE WHEN place IS NULL THEN m.conversation_id
+            WHEN (SELECT NOT c.private OR c.shared_history FROM channels c WHERE c.channel_id = place) THEN 0 ELSE m.message_id END AS part
         FROM messages m WHERE m.message_id = ANY (gone)
     ), heard AS MATERIALIZED (
         SELECT p.part, ARRAY(SELECT a FROM audience(p.one) a ORDER BY a) AS people FROM (SELECT part, min(message_id) AS one FROM old GROUP BY part) p
