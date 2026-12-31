@@ -5,7 +5,8 @@ import { useRoute, useRouter } from 'vue-router'
 import { unchosen } from '../ui/search'
 import { zulip, ZulipError } from '../api/zulip'
 import { useLiveStore } from '../live/live'
-import { loadGroups, matches, type Group } from '../people/groups'
+import PermissionDialog from '../admin/PermissionDialog.vue'
+import { allowedNames, loadGroups, matches, type Group, type Value } from '../people/groups'
 import { roles } from '../people/roles'
 import AppDialog from '../ui/AppDialog.vue'
 import AppButton from '../ui/AppButton.vue'
@@ -55,6 +56,8 @@ const description = ref('')
 const privateChannel = ref(false)
 const history = ref(false)
 const picker = useTemplateRef('picker')
+const writers = useTemplateRef<InstanceType<typeof PermissionDialog>>('writers')
+const names = computed(() => Object.fromEntries(live.people))
 const show = (channel?: number) => router.replace(channel ? '/channels/' + channel : '/channels')
 let version = 0
 
@@ -169,6 +172,11 @@ function setting(c: Stream, property: 'pin_to_top' | 'is_muted', value: boolean)
   void run(() => zulip('patch', '/users/me/subscriptions/{stream_id}', { path: { stream_id: c.stream_id }, values: { property, value } }))
 }
 
+async function setWriters(_: string, now: Value, old: Value) {
+  await zulip('patch', '/streams/{stream_id}', { path: { stream_id: id.value }, values: { can_send_message_group: { new: now, old } } as object })
+}
+const setDefault = (c: Stream, value: boolean) => run(() => zulip('patch', '/streams/{stream_id}', { path: { stream_id: c.stream_id }, values: { is_default_stream: value } }))
+
 function submit() {
   if (unchosen('#channel-picker')) return
   const c = target.value
@@ -232,6 +240,14 @@ const warning = computed(() => mode.value === 'leave' ? t('channels.leaveWarning
             <AppButton :disabled="busy" variant="danger" @click="begin('archive', current)">{{ t('channels.archive') }}</AppButton>
           </template>
         </div>
+        <div class="flex flex-wrap items-center gap-2 border-t border-hair py-3 wrap-anywhere">
+          <div class="min-w-0 grow basis-64">
+            <p id="channel-writers" class="font-bold">{{ t('channels.writers') }}</p>
+            <p v-for="(who, i) in allowedNames(live.groups, current.can_send_message_group, names, t)" :key="i"><bdi>{{ who }}</bdi></p>
+          </div>
+          <AppButton v-if="may(current).manage" :disabled="busy" aria-describedby="channel-writers" @click="writers?.begin({ key: 'send', label: t('channels.writers'), value: current.can_send_message_group, everyone: true, nobody: true })">{{ t('groups.change') }}</AppButton>
+        </div>
+        <CheckBox v-if="live.role && live.role <= roles.administrator && !current.invite_only" :key="String(current.is_default) + error" :model-value="current.is_default" :disabled="busy" :label="t('channels.default')" @update:model-value="setDefault(current, $event)" />
         <h2 class="mt-6 mb-3 text-lg">{{ t('groups.count', { members: members.length }) }}</h2>
         <FormRow>
           <FormField :label="t('groups.find')"><TextInput v-model="query" type="search" dir="auto" /></FormField>
@@ -268,6 +284,7 @@ const warning = computed(() => mode.value === 'leave' ? t('channels.leaveWarning
         </TabPanel>
       </template>
     </template>
+    <PermissionDialog ref="writers" :all="groups" :names="names" :save="setWriters" @changed="load" />
     <AppDialog v-if="mode" :open="true" :title="title" :dirty="editing && (name !== (target?.name ?? '') || description !== (target?.description ?? ''))" @update:open="mode = undefined">
       <p v-if="target"><bdi>{{ target.name }}</bdi></p>
       <template v-if="editing">

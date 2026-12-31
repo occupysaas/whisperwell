@@ -103,7 +103,7 @@ export const useLiveStore = defineStore('live', () => {
 
   function start(state: State) {
     role.value = state.realm_users.find(p => p.user_id === me.value)?.role
-    realm.value = Object.fromEntries(Object.entries(state).filter(([key]) => /^realm_(can_|allow_message_editing|message_content_)/.test(key)).map(([key, value]) => [key.slice(6), value]))
+    realm.value = Object.fromEntries(Object.entries(state).filter(([key]) => /^realm_(can_|allow_message_editing|message_content_|message_edit_history_|presence_disabled)/.test(key)).map(([key, value]) => [key.slice(6), value]))
     const sorted = (list: RawChannel[], subscribed: boolean) => list.map((c) => [c.stream_id, { ...channelOf(c), subscribed }] as const)
     groups.value = state.realm_user_groups ?? []
     ownEmoji.value = state.realm_emoji ?? {}

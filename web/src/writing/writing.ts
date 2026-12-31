@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { computed, reactive, ref, watch } from 'vue'
+import { setPreference } from '../account/preferences'
 import { zulip, ZulipError } from '../api/zulip'
 import { pause } from '../live/queue'
 import { useLiveStore } from '../live/live'
@@ -263,15 +264,7 @@ export const useWritingStore = defineStore('writing', () => {
   }
 
   const enterSends = computed(() => live.settings.enter_sends !== false)
-  async function setEnterSends(value: boolean) {
-    const before = live.settings.enter_sends
-    live.settings.enter_sends = value
-    try {
-      await zulip('patch', '/settings', { values: { enter_sends: value } })
-    } catch {
-      live.settings.enter_sends = before
-    }
-  }
+  const setEnterSends = (value: boolean) => setPreference(live, 'enter_sends', value)
 
   if (live.me) {
     person = live.me

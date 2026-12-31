@@ -1,3 +1,4 @@
+import { createPinia } from 'pinia'
 import { createApp, h } from 'vue'
 import { expect, it, vi } from 'vitest'
 import { i18n } from '../i18n'
@@ -13,7 +14,7 @@ it('enhances server HTML and opens a message in the app', () => {
     <a href="/#narrow/channel/1/topic/Tea/near/2">Tea</a>`
   const root = document.createElement('div')
   const app = createApp(() => h(MessageContent, { html, me: 7 }))
-  app.use(i18n).mount(root)
+  app.use(createPinia()).use(i18n).mount(root)
   expect(root.querySelector('.mine')?.textContent).toBe('Me')
   expect(root.querySelector('.emoji')?.textContent).toBe('😄')
   expect(root.querySelector('time')?.textContent).toBeTruthy()
