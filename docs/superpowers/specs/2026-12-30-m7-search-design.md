@@ -13,7 +13,7 @@ Measured on 2026-12-30 through the server, with ten million made-up messages of 
 | A rare or common word in a channel with 10,000 messages | 37 to 69 ms |
 | In a topic, or among starred messages | 8 to 15 ms |
 | A word in half of all messages, together with a rare one | 3.6 s |
-| A phrase of two frequent words that nobody wrote | gives up after 5 s |
+| A phrase of two frequent words that hardly anybody wrote | 4 s, with only the first matches |
 
 The first search for something also reads from the disk and took up to 1.1 s. PostgreSQL's own plan for one query took over 15 s for a rare word, because it expects matches soon and walks through all messages from the newest. So a search does this:
 

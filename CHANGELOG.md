@@ -3,6 +3,13 @@
 Each release has a part here, headed with its version. It becomes the start of the
 release's text.
 
+## 0.1.0-rc.2
+
+The second preview. What the first one says about made-up conversations is still so.
+
+- Search messages by words, place, person, and whether they have links, images or files.
+  Choose the magnifying glass at the top, or press `/`.
+
 ## 0.1.0-rc.1
 
 A preview, to try the app and tell us what you think of it. Use made-up conversations:
@@ -12,7 +19,6 @@ its security review is still to come, and we have not tried to upgrade a server 
 
 - Read and write in channels, topics and direct messages, with mentions, emoji, files and
   reactions, and edit or delete what you wrote.
-- Search messages by words, place, person, and whether they have links, images or files.
 - Make channels, join them, choose who is in them and who can write there.
 - Invite people, by email or with a link, and let them sign in with a password or your
   sign-in service.
@@ -24,7 +30,7 @@ its security review is still to come, and we have not tried to upgrade a server 
 
 **What is missing**
 
-- Notifications, and moving messages to another topic.
+- Search, notifications, and moving messages to another topic.
 - Profile pictures, and showing in the app who is online.
 - Imports from Zulip and Slack, and bots.
 
