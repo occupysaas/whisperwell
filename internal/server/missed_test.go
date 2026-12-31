@@ -3,11 +3,13 @@ package server
 import (
 	"context"
 	"fmt"
+	"net/http"
 	"regexp"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/occupysaas/whisperwell/internal/auth"
 	"github.com/occupysaas/whisperwell/internal/mail"
 	"github.com/occupysaas/whisperwell/internal/mail/mailtest"
 	"github.com/occupysaas/whisperwell/internal/notifications"
@@ -79,7 +81,7 @@ func TestMissedDirect(t *testing.T) {
 	m.write("Or <later>?")
 	m.work()
 	equal(t, "before two minutes", len(m.smtp.Messages()), 0)
-	equal(t, "wait", m.one("SELECT (max(due) - min(noted) BETWEEN interval '119 seconds' AND interval '121 seconds' AND min(due) = max(due))::text FROM missed_messages"), "true")
+	equal(t, "wait", m.one("SELECT (max(due) - now() BETWEEN interval '110 seconds' AND interval '121 seconds' AND min(due) = max(due))::text FROM missed_messages"), "true")
 	m.later()
 	equal(t, "one for both", len(m.smtp.Messages()), 1)
 	got := m.body(0)
@@ -192,7 +194,7 @@ func TestMissedWhileThere(t *testing.T) {
 	m.exec("UPDATE presence SET last_active = now()")
 	m.write("Again")
 	m.work()
-	m.exec("UPDATE missed_messages SET noted = now() - interval '61 minutes'")
+	m.exec("UPDATE missed_messages SET since = now() - interval '61 minutes'")
 	m.later()
 	equal(t, "after an hour", m.waiting(), "0")
 	equal(t, "nothing more", len(m.smtp.Messages()), 1)
@@ -235,13 +237,25 @@ func TestMissedStop(t *testing.T) {
 		t.Fatalf("no link in %s", m.smtp.Messages()[0].Data)
 	}
 	nobody := m.anonymous()
-	nobody.want(404, "POST", "/email/stop/"+strings.Repeat("0", 64), "")
-	nobody.want(204, "POST", link, "")
+	press := func(status int, path, body string) {
+		t.Helper()
+		answer, err := http.Post(nobody.site.url+path, "application/x-www-form-urlencoded", strings.NewReader(body))
+		if err != nil {
+			t.Fatal(err)
+		}
+		_ = answer.Body.Close()
+		equal(t, path+" "+body, answer.StatusCode, status)
+	}
+	const click = "List-Unsubscribe=One-Click"
+	press(404, "/email/stop/"+strings.Repeat("0", 64), click)
+	press(400, link, "")
+	equal(t, "still on", m.one("SELECT count(*)::text FROM users WHERE settings ? 'enable_offline_email_notifications'"), "0")
+	press(204, link, click)
 	m.write("More")
 	m.say("Plan", "@**Mei Tanaka**")
 	m.later()
 	equal(t, "stopped", len(m.smtp.Messages()), 1)
-	nobody.want(204, "POST", link, "")
+	press(204, link, click)
 }
 
 func TestMissedMailFails(t *testing.T) {
@@ -261,7 +275,7 @@ func TestMissedMailFails(t *testing.T) {
 	m.smtp.Answer("RCPT", "451 try later")
 	m.write("Too long")
 	m.work()
-	m.exec("UPDATE missed_messages SET noted = now() - interval '25 hours'")
+	m.exec("UPDATE missed_messages SET since = now() - interval '25 hours'")
 	m.later()
 	equal(t, "gives up after a day", m.waiting(), "0")
 }
@@ -343,4 +357,127 @@ func TestEmailTextSettingIsLive(t *testing.T) {
 	told, _ := mei.nextEvents(queue, "-1")
 	event := told[0].(object)
 	equal(t, "event", fmt.Sprintln(len(told), event["op"], event["property"], event["value"]), "1 update message_content_allowed_in_email_notifications false\n")
+}
+
+// TestMissedOwnTime has a message that waits while another one is due.
+func TestMissedOwnTime(t *testing.T) {
+	t.Parallel()
+	m := newMissing(t)
+	m.write("First")
+	m.work()
+	m.exec("UPDATE missed_messages SET due = now(), tries = 1")
+	m.write("Second")
+	m.exec("SELECT note_missed(10)")
+	m.work()
+	equal(t, "one email", len(m.smtp.Messages()), 1)
+	if strings.Contains(m.body(0), "Second") {
+		t.Error("sent before its time")
+	}
+	equal(t, "waits", m.waiting(), "1")
+}
+
+// TestMissedLongWait fails to send after a wait of a day, and later the person is there.
+func TestMissedLongWait(t *testing.T) {
+	t.Parallel()
+	m := newMissing(t)
+	m.set("email_notifications_batching_period_seconds", "86400")
+	m.write("Hello")
+	m.work()
+	equal(t, "wait", m.one("SELECT (due > now() + interval '23 hours')::text FROM missed_messages"), "true")
+	m.exec("UPDATE missed_messages SET due = now(), since = now()")
+	m.smtp.Answer("RCPT", "451 try later")
+	m.work()
+	equal(t, "another try", m.waiting(), "1")
+	m.smtp.Answer("RCPT", "ok")
+	m.later()
+	equal(t, "arrives", len(m.smtp.Messages()), 1)
+}
+
+// TestMissedReadWhileSending reads a second conversation while the first email is sent.
+func TestMissedReadWhileSending(t *testing.T) {
+	t.Parallel()
+	m := newMissing(t)
+	m.say("One", "@**Mei Tanaka**")
+	m.say("Two", "@**Mei Tanaka**")
+	m.work()
+	m.exec("UPDATE missed_messages SET due = now()")
+	// As if she read everything as soon as the server had decided.
+	m.exec(`CREATE FUNCTION read_all() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN
+		UPDATE users SET settings = '{"enable_offline_email_notifications": false, "enable_followed_topic_email_notifications": false}' WHERE user_id = OLD.user_id; RETURN NULL; END $$`)
+	m.exec("CREATE TRIGGER read_all AFTER DELETE ON missed_messages FOR EACH ROW EXECUTE FUNCTION read_all()")
+	m.work()
+	equal(t, "only the first", len(m.smtp.Messages()), 1)
+	equal(t, "left", m.waiting(), "0")
+}
+
+// TestMissedBehindSomeone has a person with much to send, whom another server works on.
+func TestMissedBehindSomeone(t *testing.T) {
+	t.Parallel()
+	m := newMissing(t)
+	kim := m.addUser("kim@example.com", "Kim Lee", auth.Member)
+	for i := range 3 {
+		m.say(fmt.Sprint("Topic ", i), "@**Mei Tanaka**")
+	}
+	m.exec("SELECT note_missed(10)")
+	m.exec(`INSERT INTO missed_messages SELECT $1, message_id, now() - interval '1 hour', now() - interval '1 hour' FROM messages ON CONFLICT DO NOTHING`, m.site.mei)
+	m.ada.zulip(200, "POST", "/messages", strings.Join([]string{"type=direct", form("to", "["+kim+"]"), form("content", "Hi Kim")}, "&"))
+	m.exec("SELECT note_missed(10)")
+	m.exec("UPDATE missed_messages SET due = now() WHERE user_id = $1", kim)
+	hold, err := m.db.Begin(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer hold.Rollback(context.Background())
+	if _, err := hold.Exec(t.Context(), "SELECT FROM email_people WHERE user_id = $1 FOR NO KEY UPDATE", m.site.mei); err != nil {
+		t.Fatal(err)
+	}
+	m.work()
+	equal(t, "Kim's arrives", len(m.smtp.Messages()), 1)
+}
+
+// TestMissedWithoutMail has a second server that can't send email.
+func TestMissedWithoutMail(t *testing.T) {
+	t.Parallel()
+	m := newMissing(t)
+	m.write("Waits")
+	m.work()
+	m.write("New")
+	old := m.write("Old")
+	m.exec("UPDATE messages SET sent_at = now() - interval '2 hours' WHERE message_id = $1", old)
+	if err := (&notifications.Service{DB: m.db}).Once(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	equal(t, "waiting", m.waiting(), "1")
+	equal(t, "new", m.one("SELECT count(*)::text FROM new_messages"), "1")
+}
+
+// TestMissedAndDeleting deletes messages while the job looks at them.
+func TestMissedAndDeleting(t *testing.T) {
+	t.Parallel()
+	m := newMissing(t)
+	id := m.write("Gone soon")
+	hold, err := m.db.Begin(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer hold.Rollback(context.Background())
+	if _, err := hold.Exec(t.Context(), "SELECT FROM messages WHERE message_id = $1 FOR UPDATE", id); err != nil {
+		t.Fatal(err)
+	}
+	// The job passes over it instead of waiting with a lock of its own.
+	short, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
+	var looked int
+	if err := m.db.QueryRow(short, "SELECT note_missed(10)").Scan(&looked); err != nil {
+		t.Fatal(err)
+	}
+	equal(t, "looked", looked, 0)
+	if _, err := hold.Exec(t.Context(), "DELETE FROM messages WHERE message_id = $1", id); err != nil {
+		t.Fatal(err)
+	}
+	if err := hold.Commit(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	m.later()
+	equal(t, "nothing", len(m.smtp.Messages()), 0)
 }

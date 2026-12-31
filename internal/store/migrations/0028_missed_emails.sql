@@ -27,15 +27,29 @@ CREATE TABLE email_people (
 CREATE TABLE missed_messages (
     user_id    bigint NOT NULL REFERENCES email_people ON DELETE CASCADE,
     message_id bigint NOT NULL REFERENCES messages ON DELETE CASCADE,
-    noted      timestamptz NOT NULL DEFAULT clock_timestamp(),
+    since      timestamptz NOT NULL, -- when it was due first
     due        timestamptz NOT NULL,
     tries      smallint NOT NULL DEFAULT 0,
     taken      timestamptz, -- a server is sending it
     PRIMARY KEY (user_id, message_id)
 );
-CREATE INDEX missed_messages_due ON missed_messages (due) WHERE taken IS NULL;
+CREATE INDEX missed_messages_due ON missed_messages (user_id, due) WHERE taken IS NULL;
 CREATE INDEX missed_messages_taken ON missed_messages (taken) WHERE taken IS NOT NULL;
 CREATE INDEX missed_messages_message ON missed_messages (message_id);
+
+-- Notes pairs of a person and a message, for an email later.
+CREATE FUNCTION note_missed_by(people bigint[], ids bigint[]) RETURNS void LANGUAGE plpgsql SET jit = off AS $$
+BEGIN
+    INSERT INTO email_people SELECT DISTINCT id, replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '')
+        FROM unnest(people) AS id ORDER BY 1 ON CONFLICT (user_id) DO NOTHING;
+    -- What comes later goes with what waits already.
+    INSERT INTO missed_messages (user_id, message_id, since, due)
+        SELECT user_id, message_id, due, due FROM (SELECT f.user_id, f.message_id, coalesce((SELECT min(w.due) FROM missed_messages w WHERE w.user_id = f.user_id AND w.taken IS NULL AND w.tries = 0),
+            now() + make_interval(secs => coalesce((u.settings->>'email_notifications_batching_period_seconds')::float, 120))) AS due
+        FROM unnest(people, ids) AS f(user_id, message_id) JOIN users u USING (user_id)) w ORDER BY 1, 2
+        ON CONFLICT DO NOTHING;
+END;
+$$;
 
 -- Finds who a few new messages could concern, and says how many it looked at. What is
 -- older than an hour comes from an import, or from a time without this job.
@@ -45,7 +59,9 @@ DECLARE
     people bigint[];
     ids bigint[];
 BEGIN
-    WITH next AS (SELECT message_id FROM new_messages ORDER BY message_id LIMIT most FOR UPDATE SKIP LOCKED),
+    -- The messages first, as when one is deleted, so that both can't wait for each other.
+    ids := ARRAY(SELECT m.message_id FROM new_messages JOIN messages m USING (message_id) ORDER BY 1 LIMIT most FOR KEY SHARE OF m SKIP LOCKED);
+    WITH next AS (SELECT message_id FROM new_messages WHERE message_id = ANY(ids) ORDER BY 1 FOR UPDATE SKIP LOCKED),
     gone AS (DELETE FROM new_messages n USING next WHERE n.message_id = next.message_id RETURNING n.message_id)
     SELECT coalesce(array_agg(message_id), '{}') INTO looked FROM gone;
 
@@ -66,14 +82,7 @@ BEGIN
     FROM found f JOIN m USING (message_id) JOIN users u USING (user_id)
     WHERE u.active AND u.bot_type IS NULL AND u.server_bot IS NULL AND f.user_id <> m.sender_id;
 
-    INSERT INTO email_people SELECT DISTINCT id, replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '')
-        FROM unnest(people) AS id ORDER BY 1 ON CONFLICT (user_id) DO NOTHING;
-    -- What comes later goes with what waits already.
-    INSERT INTO missed_messages (user_id, message_id, due)
-        SELECT f.user_id, f.message_id, coalesce((SELECT min(w.due) FROM missed_messages w WHERE w.user_id = f.user_id AND w.taken IS NULL AND w.tries = 0),
-            now() + make_interval(secs => coalesce((u.settings->>'email_notifications_batching_period_seconds')::float, 120)))
-        FROM unnest(people, ids) AS f(user_id, message_id) JOIN users u USING (user_id) ORDER BY 1, 2
-        ON CONFLICT DO NOTHING;
+    PERFORM note_missed_by(people, ids);
     RETURN cardinality(looked);
 END;
 $$;
@@ -107,25 +116,24 @@ CREATE FUNCTION emails_wanted(person bigint, wanted bigint[]) RETURNS SETOF bigi
         AND m.message_id IN (SELECT unread_among(person, wanted)) AND m.message_id IN (SELECT may_read(person, wanted))
 $$;
 
--- Takes what is due for one person: every message that waits for them and that they still
--- want. Someone who is there now isn't disturbed, for an hour at most. NULL means that
--- nobody has anything due.
+-- Takes what is due for one person and that they still want. Someone who is there now isn't
+-- disturbed, for an hour at most. NULL means that nobody has anything due.
 CREATE FUNCTION take_missed(OUT person bigint, OUT ids bigint[]) LANGUAGE plpgsql SET jit = off AS $$
 DECLARE
     waiting bigint[];
 BEGIN
     SELECT p.user_id INTO person FROM email_people p
-        WHERE p.user_id IN (SELECT w.user_id FROM missed_messages w WHERE w.taken IS NULL AND w.due <= clock_timestamp() ORDER BY w.due LIMIT 100)
+        WHERE EXISTS (SELECT FROM missed_messages w WHERE w.user_id = p.user_id AND w.taken IS NULL AND w.due <= clock_timestamp())
         LIMIT 1 FOR NO KEY UPDATE SKIP LOCKED;
     IF person IS NULL THEN RETURN; END IF;
+    -- Another server can add messages between these steps. They wait for the next time.
+    waiting := ARRAY(SELECT message_id FROM missed_messages WHERE user_id = person AND taken IS NULL AND due <= clock_timestamp());
     IF EXISTS (SELECT FROM presence WHERE user_id = person AND last_active > clock_timestamp() - interval '140 seconds') THEN
-        DELETE FROM missed_messages WHERE user_id = person AND taken IS NULL AND noted < clock_timestamp() - interval '1 hour';
-        UPDATE missed_messages SET due = clock_timestamp() + interval '1 minute' WHERE user_id = person AND taken IS NULL;
+        DELETE FROM missed_messages WHERE user_id = person AND message_id = ANY(waiting) AND since < clock_timestamp() - interval '1 hour';
+        UPDATE missed_messages SET due = clock_timestamp() + interval '1 minute' WHERE user_id = person AND message_id = ANY(waiting);
         ids := '{}';
         RETURN;
     END IF;
-    -- Another server can add messages between these steps. They wait for the next time.
-    waiting := ARRAY(SELECT message_id FROM missed_messages WHERE user_id = person AND taken IS NULL);
     SELECT coalesce(array_agg(id ORDER BY id), '{}') INTO ids FROM emails_wanted(person, waiting) AS id;
     DELETE FROM missed_messages WHERE user_id = person AND message_id = ANY(waiting) AND NOT message_id = ANY(ids);
     UPDATE missed_messages SET taken = clock_timestamp() WHERE user_id = person AND message_id = ANY(ids);

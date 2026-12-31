@@ -61,10 +61,10 @@ func (s *Service) Run(ctx context.Context) {
 // Once looks at the new messages and sends what is due.
 func (s *Service) Once(ctx context.Context) error {
 	if s.Mail == nil {
-		_, err := s.DB.Exec(ctx, "DELETE FROM new_messages")
-		if err == nil {
-			_, err = s.DB.Exec(ctx, "DELETE FROM missed_messages")
-		}
+		// Another server may send emails, so only what is too old for them goes.
+		_, err := s.DB.Exec(ctx, `WITH old AS (DELETE FROM missed_messages WHERE since < now() - interval '2 days')
+			DELETE FROM new_messages WHERE message_id IN (SELECT message_id FROM new_messages JOIN messages USING (message_id)
+				WHERE sent_at < now() - interval '1 hour' ORDER BY message_id LIMIT 1000)`)
 		return err
 	}
 	for {
@@ -109,21 +109,41 @@ func (s *Service) next(ctx context.Context) (bool, error) {
 	if person == nil || len(ids) == 0 {
 		return person != nil, nil
 	}
-	emails, err := s.write(ctx, *person, ids)
+	places, err := s.places(ctx, ids)
 	if err != nil {
 		s.settle(*person, ids, true)
-		return false, fmt.Errorf("write an email about missed messages: %w", err)
+		return false, fmt.Errorf("sort missed messages: %w", err)
 	}
-	for _, one := range emails {
-		err := s.Mail.Send(ctx, one.Message)
+	for i, some := range places {
+		// Sending the ones before took a while, and the person may have read this.
+		one, err := s.write(ctx, *person, some)
+		if err != nil {
+			s.settle(*person, slices.Concat(places[i:]...), true)
+			return false, fmt.Errorf("write an email about missed messages: %w", err)
+		}
+		if one == nil {
+			s.settle(*person, some, false)
+			continue
+		}
+		err = s.Mail.Send(ctx, *one)
 		// Whatever may have arrived isn't sent again.
 		again := err != nil && !errors.Is(err, mail.ErrRefused) && !errors.Is(err, mail.ErrUnsure)
 		if err != nil {
 			slog.Warn("an email about missed messages was not sent", "again", again, "error", err)
 		}
-		s.settle(*person, one.ids, again)
+		s.settle(*person, some, again)
 	}
 	return true, nil
+}
+
+// places are the messages of each conversation, the one with the oldest message first.
+func (s *Service) places(ctx context.Context, ids []int64) ([][]int64, error) {
+	rows, err := s.DB.Query(ctx, `SELECT array_agg(message_id ORDER BY message_id) FROM messages WHERE message_id = ANY($1)
+		GROUP BY channel_id, lower(topic), conversation_id ORDER BY min(message_id)`, ids)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, pgx.RowTo[[]int64])
 }
 
 // settle forgets messages, or lets them wait for another try. That happens even while
@@ -133,18 +153,13 @@ func (s *Service) settle(person int64, ids []int64, again bool) {
 	defer cancel()
 	sql := "DELETE FROM missed_messages WHERE user_id = $1 AND message_id = ANY($2)"
 	if again {
-		sql = `WITH old AS (DELETE FROM missed_messages WHERE user_id = $1 AND message_id = ANY($2) AND noted < clock_timestamp() - interval '1 day')
+		sql = `WITH old AS (DELETE FROM missed_messages WHERE user_id = $1 AND message_id = ANY($2) AND since < clock_timestamp() - interval '1 day')
 			UPDATE missed_messages SET taken = NULL, tries = least(tries + 1, 10), due = clock_timestamp() + least(interval '1 minute' * power(3, tries), interval '1 hour')
-			WHERE user_id = $1 AND message_id = ANY($2) AND noted >= clock_timestamp() - interval '1 day'`
+			WHERE user_id = $1 AND message_id = ANY($2) AND since >= clock_timestamp() - interval '1 day'`
 	}
 	if _, err := s.DB.Exec(ctx, sql, person, ids); err != nil {
 		slog.Error("settle missed messages", "error", err)
 	}
-}
-
-type email struct {
-	mail.Message
-	ids []int64
 }
 
 // message is one that someone missed.
@@ -159,8 +174,9 @@ type message struct {
 	Name, Topic  *string
 }
 
-// write makes one email for each conversation, the least recent first.
-func (s *Service) write(ctx context.Context, person int64, ids []int64) ([]email, error) {
+// write makes the email about messages of one conversation, or nil if the person doesn't
+// want any of them now.
+func (s *Service) write(ctx context.Context, person int64, ids []int64) (*mail.Message, error) {
 	var to, language, token string
 	var shows bool
 	err := s.DB.QueryRow(ctx, `SELECT u.email::text, coalesce(u.language, ''), p.token,
@@ -171,61 +187,37 @@ func (s *Service) write(ctx context.Context, person int64, ids []int64) ([]email
 	}
 	rows, err := s.DB.Query(ctx, `SELECT m.message_id, u.display_name, m.content, m.rendered_content, m.rendered_content_version, m.channel_id, m.conversation_id, c.name, m.topic
 		FROM messages m JOIN users u ON u.user_id = m.sender_id LEFT JOIN channels c USING (channel_id)
-		WHERE m.message_id = ANY($1) AND m.message_id IN (SELECT may_read($2, $1)) ORDER BY m.message_id`, ids, person)
+		WHERE m.message_id IN (SELECT emails_wanted($2, $1)) ORDER BY m.message_id`, ids, person)
 	if err != nil {
 		return nil, err
 	}
-	all, err := pgx.CollectRows(rows, pgx.RowToStructByPos[message])
+	some, err := pgx.CollectRows(rows, pgx.RowToStructByPos[message])
+	if err != nil || len(some) == 0 {
+		return nil, err
+	}
+	newest := some[len(some)-1]
+	link, title, err := s.about(ctx, person, some, shows)
 	if err != nil {
 		return nil, err
 	}
-	// What is gone since it was taken needs no email.
-	if len(all) < len(ids) {
-		s.settle(person, slices.DeleteFunc(slices.Clone(ids), func(id int64) bool {
-			return slices.ContainsFunc(all, func(m message) bool { return m.ID == id })
-		}), false)
+	out := &mail.Message{To: to, Language: language, Link: s.Site + link, Button: mail.Phrase{Key: "email.open"}, Stop: s.Site + "/email/stop/" + token,
+		ID: fmt.Sprintf("missed-%d-%d", person, newest.ID), Thread: "conversation-" + short(fmt.Sprint(person, " ", newest.place()))}
+	if !shows {
+		out.Text = mail.Phrase{Key: "email.missed"}
+		return out, nil
 	}
-	places := map[string][]message{}
-	order := []string{}
-	for i := len(all) - 1; i >= 0; i-- {
-		key := all[i].place()
-		if places[key] == nil {
-			order = append(order, key)
-		}
-		places[key] = append(places[key], all[i])
+	out.Text = title
+	if len(some) > mostQuoted {
+		some = some[len(some)-mostQuoted:]
+		out.Note = mail.Phrase{Key: "email.more"}
 	}
-	slices.Reverse(order)
-	var out []email
-	for _, key := range order {
-		some := places[key] // the newest first
-		slices.Reverse(some)
-		one := email{Message: mail.Message{To: to, Language: language, Button: mail.Phrase{Key: "email.open"}, Stop: s.Site + "/email/stop/" + token,
-			ID: fmt.Sprintf("missed-%d-%d", person, some[len(some)-1].ID), Thread: "conversation-" + short(fmt.Sprint(person, " ", key))}}
-		for _, m := range some {
-			one.ids = append(one.ids, m.ID)
-		}
-		link, title, err := s.about(ctx, person, some, shows)
-		if err != nil {
-			return nil, err
-		}
-		one.Link = s.Site + link
-		if shows {
-			one.Text = title
-			if len(some) > mostQuoted {
-				some = some[len(some)-mostQuoted:]
-				one.Note = mail.Phrase{Key: "email.more"}
-			}
-			for _, m := range some {
-				one.Quotes = append(one.Quotes, mail.Quote{Name: m.Sender, Text: plain(m.page())})
-			}
-		} else {
-			one.Text = mail.Phrase{Key: "email.missed"}
-		}
-		out = append(out, one)
+	for _, m := range some {
+		out.Quotes = append(out.Quotes, mail.Quote{Name: m.Sender, Text: plain(m.page())})
 	}
 	return out, nil
 }
 
+// place is the same for all messages of a conversation.
 func (m message) place() string {
 	if m.Channel != nil {
 		return fmt.Sprint("c", *m.Channel, " ", strings.ToLower(*m.Topic))

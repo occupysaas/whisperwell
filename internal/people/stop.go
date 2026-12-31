@@ -13,6 +13,10 @@ import (
 // because programs that check links open them too.
 func (s *Service) StopRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /email/stop/{token}", httpapi.Handle(func(w http.ResponseWriter, r *http.Request) error {
+		// What mail programs send for one click. A program that only tries addresses doesn't.
+		if r.PostFormValue("List-Unsubscribe") != "One-Click" {
+			return httpapi.Fail(http.StatusBadRequest, "Send List-Unsubscribe=One-Click.")
+		}
 		ctx := r.Context()
 		err := s.Auth.Begin(ctx, func(tx pgx.Tx) error {
 			var id int64
