@@ -357,7 +357,7 @@ func (c cleaner) value(at string, value any) (any, error) {
 					slices.SortFunc(list, func(a, b any) int { return strings.Compare(text(a), text(b)) })
 				}
 			}
-			if strings.HasSuffix(at, "message_details") {
+			if at == "messages" || strings.HasSuffix(at, "message_details") {
 				// The keys are messages.
 				message, ok := c.names.byID["message "+name]
 				if !ok {

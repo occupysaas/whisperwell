@@ -26,6 +26,7 @@ import (
 	"github.com/occupysaas/whisperwell/internal/files"
 	"github.com/occupysaas/whisperwell/internal/markup"
 	"github.com/occupysaas/whisperwell/internal/people"
+	"github.com/occupysaas/whisperwell/internal/store"
 	"github.com/occupysaas/whisperwell/internal/zulipapi"
 )
 
@@ -47,6 +48,7 @@ func (s *Service) Messages(a *zulipapi.API) {
 	a.Handle("render-message", s.preview)
 	a.Handle("send-message", s.send)
 	a.Handle("get-messages", s.list)
+	a.Handle("check-messages-match-narrow", s.matches)
 	a.Handle("get-message", s.get)
 	a.Handle("get-stream-topics", s.topics)
 	a.Handle("update-message-flags", s.flag)
@@ -206,6 +208,9 @@ func (m *message) save(ctx context.Context, tx pgx.Tx) error {
 	m.html = r.HTML
 	err = tx.QueryRow(ctx, `INSERT INTO messages (channel_id, conversation_id, sender_id, topic, content, client, read_by_sender, rendered_content, rendered_content_version)
 		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING message_id`, m.channel, m.conversation, m.sender, m.topic, m.content, m.client, m.read, r.HTML, markup.Version).Scan(&m.id)
+	if err == nil {
+		err = store.IndexMessage(ctx, tx, m.id, m.topic, m.html)
+	}
 	if err != nil || len(r.People)+len(r.Groups) == 0 && !r.StreamWildcard && !r.TopicWildcard {
 		return err
 	}

@@ -5,6 +5,7 @@ add-default-stream
 add-linkifier
 add-reaction
 archive-stream
+check-messages-match-narrow
 create-channel
 create-channel-folder
 create-invite-link

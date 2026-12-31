@@ -18,6 +18,7 @@ import (
 	"github.com/occupysaas/whisperwell/internal/audit"
 	"github.com/occupysaas/whisperwell/internal/events"
 	"github.com/occupysaas/whisperwell/internal/markup"
+	"github.com/occupysaas/whisperwell/internal/store"
 	"github.com/occupysaas/whisperwell/internal/zulipapi"
 )
 
@@ -114,7 +115,7 @@ func (s *Service) edit(c *zulipapi.Call) (any, error) {
 		}
 		m.html = r.HTML
 		if version == 0 || slices.Contains(markup.Unsafe, version) {
-			html = asHTML(old)
+			html = AsHTML(old)
 			version = markup.Version
 		}
 		var rev, stamp int64
@@ -124,6 +125,9 @@ func (s *Service) edit(c *zulipapi.Call) (any, error) {
 			return err
 		}
 		_, err = tx.Exec(ctx, "UPDATE messages SET content = $2, rendered_content = $3, rendered_content_version = $4, last_edit_timestamp = $5 WHERE message_id = $1", id, m.content, m.html, markup.Version, stamp)
+		if err == nil {
+			err = store.IndexMessage(ctx, tx, id, m.topic, m.html)
+		}
 		if err != nil {
 			return err
 		}
@@ -206,11 +210,11 @@ func readEdit(ctx context.Context, tx pgx.Tx, to *events.Reader, c events.Change
 	if err != nil {
 		return nil, err
 	}
-	if slices.Contains(markup.Unsafe, beforeVersion) {
-		before = asHTML(old)
+	if beforeVersion == 0 || slices.Contains(markup.Unsafe, beforeVersion) {
+		before = AsHTML(old)
 	}
-	if slices.Contains(markup.Unsafe, version) {
-		page = asHTML(text)
+	if version == 0 || slices.Contains(markup.Unsafe, version) {
+		page = AsHTML(text)
 	}
 	body := map[string]any{"user_id": editor, "edit_timestamp": stamp, "message_id": c.Object, "message_ids": ids, "content": text, "rendered_content": page, "is_me_message": strings.HasPrefix(text, "/me "), "flags": mine[c.Object], "rendering_only": false}
 	if shown {

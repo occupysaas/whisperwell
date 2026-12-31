@@ -538,9 +538,6 @@ func TestFileNarrow(t *testing.T) {
 	if !slices.Contains(strings.Fields(ada.find(`[{"operator":"has","operand":"attachment","negated":true}]`)), without) {
 		t.Fatal("a negated has:attachment missed a message without a file")
 	}
-	ada.refused("Invalid narrow operator: Whisperwell doesn't support has:image yet", "GET", "/messages?"+form("anchor", "newest", "num_before", "1", "narrow", `[["has","image"]]`), "")
-	ada.refused("Invalid narrow operator: Whisperwell doesn't support search yet", "GET", "/messages?"+form("anchor", "newest", "num_before", "1", "narrow", `[["search","notes"]]`), "")
-	ada.refused("Invalid narrow operator: Whisperwell doesn't support mentions yet", "GET", "/messages?"+form("anchor", "newest", "num_before", "1", "narrow", `[["mentions","ada"]]`), "")
 }
 
 func TestFileEvents(t *testing.T) {

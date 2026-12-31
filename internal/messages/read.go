@@ -140,7 +140,8 @@ func (s *Service) list(c *zulipapi.Call) (any, error) {
 		return nil, zulipapi.Fail("The anchor can only be excluded at an end of the range")
 	}
 
-	ctx := c.Request.Context()
+	ctx, cancel := searchContext(c.Request.Context(), in.Narrow)
+	defer cancel()
 	answer := map[string]any{"history_limited": false}
 	err := s.view(ctx, func(tx pgx.Tx) error {
 		n, err := s.narrow(ctx, tx, c, in.Narrow)
@@ -164,10 +165,14 @@ func (s *Service) list(c *zulipapi.Call) (any, error) {
 			answer["anchor"] = found.anchor
 		}
 		answer["found_anchor"], answer["found_oldest"], answer["found_newest"] = found.hasAnchor, found.oldest, found.newest
-		answer["messages"], err = s.read(ctx, tx, c, found.ids, format{Markdown: in.Markdown, Gravatar: in.Gravatar, EmptyTopic: in.EmptyTopic})
+		list, err := s.read(ctx, tx, c, found.ids, format{Markdown: in.Markdown, Gravatar: in.Gravatar, EmptyTopic: in.EmptyTopic})
+		answer["messages"] = list
+		if err == nil && len(n.search) > 0 {
+			err = n.highlight(ctx, tx, list)
+		}
 		return err
 	})
-	return answer, err
+	return answer, searchError(ctx, in.Narrow, err)
 }
 
 // page is a part of a list.
@@ -282,6 +287,8 @@ type format = events.Format
 
 // shown is a message in Zulip's format.
 type shown struct {
+	*matches
+	page        string
 	History     *[]revision        `json:"edit_history,omitempty"`
 	LastEdit    *int64             `json:"last_edit_timestamp,omitempty"`
 	ID          int64              `json:"id"`
@@ -357,13 +364,13 @@ func fetch(ctx context.Context, tx pgx.Tx, ids []int64) ([]post, error) {
 		return nil, nil
 	}
 	rows, err := tx.Query(ctx, `SELECT m.message_id, m.sender_id, u.display_name, u.email, u.email_visibility = 1, u.server_bot IS NOT NULL,
-			m.channel_id, c.name, m.conversation_id, coalesce(m.topic, ''), m.content, CASE WHEN m.rendered_content_version <> ALL ($2) THEN m.rendered_content END, floor(extract(epoch FROM m.sent_at))::bigint, m.client, m.read_by_sender, m.muted_by, m.last_edit_timestamp,
+			m.channel_id, c.name, m.conversation_id, coalesce(m.topic, ''), m.content, CASE WHEN m.rendered_content_version > 0 AND m.rendered_content_version <> ALL ($2) THEN m.rendered_content END, floor(extract(epoch FROM m.sent_at))::bigint, m.client, m.read_by_sender, m.muted_by, m.last_edit_timestamp,
 			CASE WHEN m.last_edit_timestamp IS NOT NULL THEN
 				CASE s.message_edit_history_visibility_policy
 					WHEN 'moves' THEN '[]'::jsonb
 					WHEN 'all' THEN (SELECT jsonb_agg(jsonb_build_object(
 						'user_id', editor, 'timestamp', edited, 'prev_content', content,
-						'prev_rendered_content', CASE WHEN rendered_content_version <> ALL ($2) THEN rendered_content END)
+						'prev_rendered_content', CASE WHEN rendered_content_version > 0 AND rendered_content_version <> ALL ($2) THEN rendered_content END)
 						ORDER BY revision DESC) FROM message_history h WHERE h.message_id = m.message_id)
 				END
 			END
@@ -378,7 +385,7 @@ func fetch(ctx context.Context, tx pgx.Tx, ids []int64) ([]post, error) {
 		if p.history != nil {
 			for i, h := range *p.history {
 				if h.HTML == "" {
-					(*p.history)[i].HTML = asHTML(h.Content)
+					(*p.history)[i].HTML = AsHTML(h.Content)
 				}
 			}
 		}
@@ -439,13 +446,14 @@ func (p *post) show(f format) shown {
 		}
 		m.To = to
 	}
+	if p.html != nil {
+		m.page = *p.html
+	} else {
+		m.page = AsHTML(p.content)
+	}
 	if f.Markdown {
 		m.ContentType = "text/html"
-		if p.html != nil {
-			m.Content = *p.html
-		} else {
-			m.Content = asHTML(p.content)
-		}
+		m.Content = m.page
 	}
 	return m
 }
@@ -471,8 +479,8 @@ func (s *Service) read(ctx context.Context, tx pgx.Tx, c *zulipapi.Call, ids []i
 
 var gaps = regexp.MustCompile(`\n[ \t]*\n\s*`)
 
-// asHTML escapes messages saved before formatting.
-func asHTML(text string) string {
+// AsHTML escapes messages saved before formatting.
+func AsHTML(text string) string {
 	parts := gaps.Split(strings.TrimSpace(strings.ReplaceAll(text, "\r\n", "\n")), -1)
 	for i, part := range parts {
 		parts[i] = "<p>" + strings.ReplaceAll(html.EscapeString(part), "\n", "<br>\n") + "</p>"

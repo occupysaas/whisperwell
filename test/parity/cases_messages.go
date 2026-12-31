@@ -201,6 +201,25 @@ var messageCases = []Case{
 		},
 	},
 	{
+		Area: "messages", Name: "search", Shows: "Words in topics and messages, links, mentions and matching by number",
+		From:  []string{"test_message_fetch.py: GetOldMessagesTest"},
+		Waits: []string{"create-channel", "send-message", "get-messages", "check-messages-match-narrow"},
+		Run: func(r *Run) {
+			makeChannel(r, "Mei", "Public", Values{"subscribers": "[{{Mei}},{{Noam}}]"})
+			post(r, "Mei", "Public", "Plans & dates", "deploy today")
+			post(r, "Mei", "Public", "News", "[photo](https://example.com/photo.png) @**|{{Noam}}**")
+			for _, term := range []string{
+				`["search","deploy"]`, `["search","plans"]`, `["search","deployed"]`, `["search","\"deploy today\""]`,
+				`{"operator":"search","operand":"deploy","negated":true}`, `["has","link"]`, `["has","image"]`, `["is","alerted"]`, `{"operator":"mentions","operand":{{Noam}}}`,
+			} {
+				getMessages(r, "Mei", "["+in("Public")+","+term+"]", nil)
+			}
+			for _, narrow := range []string{`[["search","deploy"]]`, `[["topic","Plans & dates"]]`} {
+				r.Send(Request{Who: Key("Mei"), Method: "GET", Path: messages + "/matches_narrow", Values: Values{"msg_ids": "[{{deploy today}},999999999]", "narrow": narrow}, Waits: "check-messages-match-narrow"})
+			}
+		},
+	},
+	{
 		Area: "messages", Name: "ranges", Shows: "Parts of a list before, after and around a message, by number and by date",
 		From:  []string{"test_message_fetch.py: GetOldMessagesTest", "test_message_fetch.py: PostProcessTest"},
 		Waits: []string{"create-channel", "send-message", "get-messages"},

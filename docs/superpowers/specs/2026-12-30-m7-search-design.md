@@ -26,7 +26,7 @@ After an anchor it does the same in the other direction. A search ends after 5 s
 - The words that a reader sees: the text without HTML, and the topic. Not the addresses behind links.
 - Capitals and accents make no difference. All words have to be there, in any order.
 - **A word matches where it begins**, so `deploy` finds `deployment`. For English, a word also matches its other forms, as in Zulip: `deployed` finds `deploy`.
-- Chinese, Japanese and Thai have no spaces, so each two neighbouring characters count as a word. One character alone finds the pairs that begin with it. Zulip doesn't find these without an extension of PostgreSQL.
+- Chinese, Japanese and Thai have no spaces, so each two neighbouring characters count as a word. One character alone is found too. Zulip doesn't find these without an extension of PostgreSQL.
 - Text in quotation marks has to be there as it is, apart from capitals and accents.
 - Signs alone, such as `!!!`, find nothing.
 
@@ -34,7 +34,7 @@ Go splits the text, for messages and for searches alike, and PostgreSQL adds the
 
 ## What someone finds
 
-Only what they may read, by the same function as everywhere else. Search never says how many matches there are elsewhere, and an error never depends on a message that someone can't read. Without `channels:public`, a search looks at what they received, as in Zulip.
+Only what they may read, by the same function as everywhere else. Search never says how many matches there are elsewhere, and an error never depends on a message that someone can't read. A search in a channel looks at everything there that they may read. Without a channel or `channels:public` it looks at what they received, as in Zulip.
 
 ## The rest of Zulip's filters
 
