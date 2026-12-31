@@ -105,6 +105,22 @@ test('gets around', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Search', level: 1 })).toBeVisible()
 })
 
+test('mutes and unmutes also when events are late', async ({ page }) => {
+  await send(kim, 'Quiet', 'Late')
+  await page.route(/\/events\?/, async (route) => {
+    const answer = await route.fetch().catch(() => undefined)
+    await new Promise((done) => setTimeout(done, 3000))
+    await (answer ? route.fulfill({ response: answer }) : route.abort()).catch(() => {}) // the page may be gone
+  })
+  await open(page, `/channel/${channel}?topic=Late`)
+  const said = page.locator('[aria-live=polite].sr-only').first()
+  await page.keyboard.press('Shift+M')
+  await expect(said).toHaveText('This topic is muted now.')
+  await page.keyboard.press('Shift+M')
+  await expect(said).toHaveText('This topic isn’t muted any more.', { timeout: 2000 })
+  await page.unrouteAll({ behavior: 'ignoreErrors' })
+})
+
 test('keeps its place', async ({ page }) => {
   await call(ada, 'post', '/mark_all_as_read', {})
   const many: number[] = []

@@ -212,13 +212,8 @@ live.listen({
       if (ids.includes(doomed.value ?? 0) || ids.includes(focused)) {
         // Reading goes on at the next message, or the one before.
         const from = messages.value.findIndex((m) => ids.includes(m.id))
-        const near = messages.value.slice(from).find((m) => !ids.includes(m.id)) ?? messages.value[from - 1]
-        void nextTick(() => requestAnimationFrame(() => {
-          if (document.activeElement !== document.body) return
-          const element = elementOf(near?.id)
-          if (element) choose(element)
-          else box.value?.focus({ preventScroll: true })
-        }))
+        goOnAt = from < 0 ? undefined : (messages.value.slice(from).find((m) => !ids.includes(m.id)) ?? messages.value[from - 1])?.id
+        void goOn()
       }
       history.remove(new Set(ids))
       for (const id of ids) delete writing.edits[id]
@@ -273,8 +268,10 @@ const policyFailed = ref(false)
 watch(key, () => (policyFailed.value = false))
 async function setPolicy(value: string) {
   policyFailed.value = false
+  const { channel, name } = topic.value!
   try {
-    await zulip('post', '/user_topics', { values: { stream_id: topic.value!.channel, topic: topic.value!.name, visibility_policy: Number(value) as Policy } })
+    await zulip('post', '/user_topics', { values: { stream_id: channel, topic: name, visibility_policy: Number(value) as Policy } })
+    live.setPolicy(channel, name, Number(value) as Policy)
   } catch {
     policyFailed.value = true
   }
@@ -372,6 +369,18 @@ function editLast() {
 }
 /** The message that someone is asked about before it goes. */
 const doomed = ref<number>()
+/** Where reading goes on after a deletion. */
+let goOnAt: number | undefined
+/** The answer and the event both ask for this, in any order. */
+async function goOn() {
+  await nextTick()
+  requestAnimationFrame(() => {
+    if (document.activeElement !== document.body) return
+    const element = elementOf(goOnAt)
+    if (element) choose(element)
+    else box.value?.focus({ preventScroll: true })
+  })
+}
 const deleting = ref(false)
 const deleteProblem = ref<'error.connection' | 'message.notDeleted'>()
 function askToDelete(m: Message) {
@@ -383,12 +392,12 @@ async function remove() {
   const id = doomed.value
   if (!id || deleting.value) return
   deleting.value = true
+  goOnAt = undefined
   deleteProblem.value = undefined
   try {
     await zulip('delete', '/messages/{message_id}', { path: { message_id: id } })
     if (doomed.value === id) doomed.value = undefined
-    await nextTick()
-    requestAnimationFrame(() => document.activeElement === document.body && box.value?.focus({ preventScroll: true }))
+    await goOn()
   } catch (error) {
     if (doomed.value === id) deleteProblem.value = error instanceof ZulipError && error.status < 500 && error.status !== 429 ? 'message.notDeleted' : 'error.connection'
   } finally {
