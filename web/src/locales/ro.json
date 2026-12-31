@@ -204,6 +204,7 @@
   "notice.answerFailed": "Răspunsul dumneavoastră prin e-mail nu a fost trimis. Deschideți conversația și scrieți-l acolo.",
   "notice.answerFiles": "Răspunsul dumneavoastră prin e-mail a fost trimis, dar fără fișiere. Deschideți conversația ca să le adăugați.",
   "notice.joined": "{actor} a acceptat invitația dumneavoastră în Whisperwell.",
+  "notice.profile": "{actor} v-a modificat aceste părți ale profilului:",
   "notice.removed": "{actor} v-a eliminat din {channel}.",
   "notice.removedSeveral": "{actor} v-a eliminat din aceste canale:",
   "notice.welcome": "Un mesaj de la {actor}:",

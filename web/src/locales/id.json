@@ -204,6 +204,7 @@
   "notice.answerFailed": "Balasan Anda melalui email tidak terkirim. Buka percakapan dan tulis balasan Anda di sana.",
   "notice.answerFiles": "Balasan Anda melalui email terkirim, tetapi tanpa file lampiran. Buka percakapan untuk menambahkannya.",
   "notice.joined": "{actor} menerima undangan Anda ke Whisperwell.",
+  "notice.profile": "{actor} mengubah bagian profil Anda berikut:",
   "notice.removed": "{actor} mengeluarkan Anda dari {channel}.",
   "notice.removedSeveral": "{actor} mengeluarkan Anda dari saluran berikut:",
   "notice.welcome": "Catatan dari {actor}:",

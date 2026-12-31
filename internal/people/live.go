@@ -29,6 +29,7 @@ func (s *Service) Live(live *events.Service) {
 	mutesLive(live)
 	alertsLive(live)
 	statusesLive(live)
+	fieldsLive(live)
 	live.Kind("realm_user", readPerson)
 	live.Kind("user_group", readGroup)
 	live.Kind("invites_changed", func(context.Context, pgx.Tx, *events.Reader, events.Change) ([]map[string]any, error) {
@@ -96,6 +97,16 @@ func readPerson(ctx context.Context, tx pgx.Tx, to *events.Reader, c events.Chan
 	var domain string
 	if to != nil {
 		reader, domain = to.ID, to.Domain
+	}
+	if c.Property == "custom_profile_field" {
+		var visible bool
+		if to != nil {
+			err := tx.QueryRow(ctx, "SELECT EXISTS (SELECT FROM users u WHERE u.user_id = $2 AND "+knownTo+")", reader, c.Object).Scan(&visible)
+			if err != nil || !visible {
+				return nil, err
+			}
+		}
+		return []map[string]any{{"op": "update", "person": map[string]any{"user_id": c.Object, c.Property: json.RawMessage(c.Note)}}}, nil
 	}
 	ids := c.About // one event can be about the addresses of many
 	if ids == nil {

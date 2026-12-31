@@ -51,7 +51,11 @@ func (p presence) legacy(single bool) map[string]any {
 	return map[string]any{"website": website, "aggregated": aggregate}
 }
 
-const visiblePresence = `u.active AND EXISTS (
+const visiblePresence = "u.active AND " + knownTo
+
+// knownTo says that $1 sees what u says about themselves. A guest does only if they share
+// a channel or a conversation.
+const knownTo = `EXISTS (
     SELECT FROM users v WHERE v.user_id = $1 AND v.active AND
         (v.role <> 600 OR v.user_id = u.user_id OR EXISTS (
             SELECT FROM subscriptions a JOIN subscriptions b USING(channel_id) JOIN channels c USING(channel_id)

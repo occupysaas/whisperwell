@@ -112,24 +112,28 @@ var identifiers = map[string]string{
 	"max_id":                 "message",
 	"anchor":                 "message",
 
-	"linkifiers[].id":          "linkifier",
-	"realm_linkifiers[].id":    "linkifier",
-	"user_groups[].id":         "group",
-	"group_id":                 "group",
-	"creator_id":               "person",
-	"author_id":                "person",
-	"members[]":                "person",
-	"direct_members[]":         "person",
-	"subgroups[]":              "group",
-	"direct_subgroups[]":       "group",
-	"direct_subgroup_ids[]":    "group",
-	"supergroup_ids[]":         "group",
-	"can_add_members_group":    "group",
-	"can_join_group":           "group",
-	"can_leave_group":          "group",
-	"can_manage_group":         "group",
-	"can_mention_group":        "group",
-	"can_remove_members_group": "group",
+	"linkifiers[].id":            "linkifier",
+	"realm_linkifiers[].id":      "linkifier",
+	"custom_fields[].id":         "field",
+	"custom_profile_fields[].id": "field",
+	"fields[].id":                "field",
+	"custom_profile_field.id":    "field",
+	"user_groups[].id":           "group",
+	"group_id":                   "group",
+	"creator_id":                 "person",
+	"author_id":                  "person",
+	"members[]":                  "person",
+	"direct_members[]":           "person",
+	"subgroups[]":                "group",
+	"direct_subgroups[]":         "group",
+	"direct_subgroup_ids[]":      "group",
+	"supergroup_ids[]":           "group",
+	"can_add_members_group":      "group",
+	"can_join_group":             "group",
+	"can_leave_group":            "group",
+	"can_manage_group":           "group",
+	"can_mention_group":          "group",
+	"can_remove_members_group":   "group",
 
 	"stream_id":                              "channel",
 	"prev_stream":                            "channel",
@@ -196,9 +200,10 @@ var identifiers = map[string]string{
 
 // created says what the id at the top of an answer is.
 var created = map[string]string{
-	"POST /api/v1/realm/filters":   "linkifier",
-	"POST /api/v1/messages":        "message",
-	"POST /api/v1/channels/create": "channel",
+	"POST /api/v1/realm/filters":        "linkifier",
+	"POST /api/v1/realm/profile_fields": "field",
+	"POST /api/v1/messages":             "message",
+	"POST /api/v1/channels/create":      "channel",
 }
 
 // counters only say what comes before what. Zulip counts within a queue, and we within
@@ -337,6 +342,10 @@ func (c cleaner) value(at string, value any) (any, error) {
 		if err := c.names.nameSubmessage(value); err != nil {
 			return nil, fmt.Errorf("%s: %w", at, err)
 		}
+		if value["field_data"] != nil && fmt.Sprint(value["id"]) == fmt.Sprint(value["order"]) {
+			value = maps.Clone(value)
+			value["order"] = "as it was made"
+		}
 		if id, ok := value["emoji_id"].(string); ok && value["type"] == "realm_emoji" {
 			name, known := c.names.byID["emoji "+id]
 			if !known {
@@ -381,6 +390,14 @@ func (c cleaner) value(at string, value any) (any, error) {
 					// Zulip keeps the channels in a set, so their order is by chance.
 					slices.SortFunc(list, func(a, b any) int { return strings.Compare(text(a), text(b)) })
 				}
+			}
+			if at == "profile_data" || strings.HasSuffix(at, ".profile_data") {
+				// The keys are fields.
+				field, ok := c.names.byID["field "+name]
+				if !ok {
+					return nil, fmt.Errorf("%s: field %s has no name in this case", at, name)
+				}
+				name = "field " + field
 			}
 			if at == "messages" || strings.HasSuffix(at, "message_details") {
 				// The keys are messages.
@@ -464,6 +481,9 @@ func (c cleaner) number(at string, value json.Number) (any, error) {
 	if value == "999999999" {
 		return value, nil // belongs to nothing
 	}
+	if strings.HasPrefix(at, "custom_profile_field_types.") {
+		return value, nil // a kind of field has the same number everywhere
+	}
 	if slices.Contains(counters, at) {
 		return "a place", nil
 	}
@@ -504,6 +524,8 @@ func (c cleaner) number(at string, value json.Number) (any, error) {
 }
 
 var (
+	// People that someone names in their profile.
+	listed      = regexp.MustCompile(`^\[\d+(,\d+)*\]$`)
 	hiddenEmail = regexp.MustCompile(`user(\d+)@site-name`)
 	// Links to a conversation and a message in it.
 	linkPeople  = regexp.MustCompile(`#narrow/dm/([\d,]+)`)
@@ -589,6 +611,9 @@ func (c cleaner) text(at, value string) (any, error) {
 			}
 			named(regexp.MustCompile(regexp.QuoteMeta(found)), kind)
 		}
+	}
+	if strings.Contains(at, "profile_data.") || strings.HasSuffix(at, "custom_profile_field.value") {
+		named(listed, "person")
 	}
 	named(hiddenEmail, "person")
 	named(linkPeople, "person")

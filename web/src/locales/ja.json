@@ -204,6 +204,7 @@
   "notice.answerFailed": "メールでの返信は送信されませんでした。会話を開いて、そこで書いてください。",
   "notice.answerFiles": "メールでの返信は送信されましたが、ファイルは含まれていません。会話を開いて追加してください。",
   "notice.joined": "{actor}さんがWhisperwellへの招待を承諾しました。",
+  "notice.profile": "{actor}さんがプロフィールの次の項目を変更しました：",
   "notice.removed": "{actor}さんによって{channel}から削除されました。",
   "notice.removedSeveral": "{actor}さんによって次のチャンネルから削除されました：",
   "notice.welcome": "{actor}さんからのメッセージ：",

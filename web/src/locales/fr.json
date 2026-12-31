@@ -222,6 +222,7 @@
   "notice.answerFailed": "Votre réponse par e-mail n’a pas été envoyée. Ouvrez la conversation pour l’y écrire.",
   "notice.answerFiles": "Votre réponse par e-mail a été envoyée, mais sans ses fichiers. Ouvrez la conversation pour les ajouter.",
   "notice.joined": "{actor} a accepté votre invitation sur Whisperwell.",
+  "notice.profile": "{actor} vient de modifier ces parties de votre profil :",
   "notice.removed": "{actor} vient de vous retirer du canal {channel}.",
   "notice.removedSeveral": "{actor} vient de vous retirer de ces canaux :",
   "notice.welcome": "Un mot de {actor} :",

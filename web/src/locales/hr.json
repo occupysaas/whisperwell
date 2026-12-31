@@ -204,6 +204,7 @@
   "notice.answerFailed": "Vaš odgovor e-poštom nije poslan. Otvorite razgovor i napišite ga ondje.",
   "notice.answerFiles": "Vaš je odgovor e-poštom poslan, ali bez datoteka. Otvorite razgovor da ih dodate.",
   "notice.joined": "Osoba {actor} prihvatila je vašu pozivnicu u aplikaciju Whisperwell.",
+  "notice.profile": "Osoba {actor} promijenila je ove dijelove vašeg profila:",
   "notice.removed": "Osoba {actor} uklonila vas je iz kanala {channel}.",
   "notice.removedSeveral": "Osoba {actor} uklonila vas je iz ovih kanala:",
   "notice.welcome": "Poruka koju šalje {actor}:",

@@ -222,6 +222,7 @@
   "notice.answerFailed": "התשובה שלכם בדוא״ל לא נשלחה. פתחו את השיחה וכתבו אותה שם.",
   "notice.answerFiles": "התשובה שלכם בדוא״ל נשלחה, אבל בלי הקבצים. פתחו את השיחה כדי להוסיף אותם.",
   "notice.joined": "ההזמנה שלכם ל־Whisperwell התקבלה על ידי {actor}.",
+  "notice.profile": "החלקים האלה בפרופיל שלכם שונו על ידי {actor}:",
   "notice.removed": "הוסרתם מהערוץ {channel} על ידי {actor}.",
   "notice.removedSeveral": "הוסרתם מהערוצים האלה על ידי {actor}:",
   "notice.welcome": "הודעה מאת {actor}:",

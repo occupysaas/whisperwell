@@ -330,6 +330,7 @@
   "notice.answerFailed": "Your answer by email was not sent. Open the conversation and write it there.",
   "notice.answerFiles": "Your answer by email was sent, but without its files. Open the conversation to add them.",
   "notice.joined": "{actor} accepted your invitation to Whisperwell.",
+  "notice.profile": "{actor} changed these parts of your profile:",
   "notice.removed": "{actor} removed you from {channel}.",
   "notice.removedSeveral": "{actor} removed you from these channels:",
   "notice.welcome": "A note from {actor}:",

@@ -204,6 +204,7 @@
   "notice.answerFailed": "Отговорът ви по имейл не беше изпратен. Отворете разговора и го напишете там.",
   "notice.answerFiles": "Отговорът ви по имейл беше изпратен, но без файловете. Отворете разговора, за да ги добавите.",
   "notice.joined": "{actor} прие поканата ви за Whisperwell.",
+  "notice.profile": "{actor} промени тези части от профила ви:",
   "notice.removed": "{actor} ви премахна от {channel}.",
   "notice.removedSeveral": "{actor} ви премахна от следните канали:",
   "notice.welcome": "Бележка от {actor}:",

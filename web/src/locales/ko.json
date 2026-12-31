@@ -204,6 +204,7 @@
   "notice.answerFailed": "이메일로 보낸 답장이 전송되지 않았습니다. 대화를 열어 거기에 쓰세요.",
   "notice.answerFiles": "이메일로 보낸 답장이 전송되었지만 파일은 빠졌습니다. 추가하려면 대화를 여세요.",
   "notice.joined": "{actor} 님이 Whisperwell 초대를 수락했습니다.",
+  "notice.profile": "{actor} 님이 회원님 프로필의 다음 항목을 변경했습니다:",
   "notice.removed": "{actor} 님이 {channel} 채널에서 회원님을 제외했습니다.",
   "notice.removedSeveral": "{actor} 님이 다음 채널에서 회원님을 제외했습니다:",
   "notice.welcome": "{actor} 님의 메시지:",

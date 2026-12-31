@@ -64,6 +64,7 @@ func (s *Service) Users(a *zulipapi.API) {
 	a.Handle("deactivate-user", s.deactivateUser)
 	a.Handle("deactivate-own-user", s.deactivateOwnUser)
 	a.Handle("reactivate-user", s.reactivateUser)
+	s.fieldRoutes(a)
 }
 
 // condition chooses people with SQL about users as u. Its arguments start at $1.
@@ -140,7 +141,7 @@ type profile struct {
 	SystemBot    bool            `json:"is_system_bot,omitempty"`
 	BotType      *int64          `json:"bot_type,omitempty"`
 	BotOwnerID   json.RawMessage `json:"bot_owner_id,omitempty"`
-	ProfileData  *struct{}       `json:"profile_data,omitempty"`
+	ProfileData  *map[int64]said `json:"profile_data,omitempty"`
 	MaxMessageID *int64          `json:"max_message_id,omitempty"`
 }
 
@@ -157,7 +158,7 @@ func profiles(ctx context.Context, db querier, reader int64, domain string, who 
 	if err != nil {
 		return nil, err
 	}
-	return pgx.CollectRows(rows, func(row pgx.CollectableRow) (profile, error) {
+	found, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (profile, error) {
 		var u auth.User
 		var system, everyone, visible bool
 		var picture *string
@@ -183,10 +184,24 @@ func profiles(ctx context.Context, db querier, reader int64, domain string, who 
 				p.BotOwnerID = json.RawMessage(strconv.FormatInt(u.BotOwner, 10))
 			}
 		} else if fields {
-			p.ProfileData = &struct{}{} // U3 brings the fields
+			p.ProfileData = &map[int64]said{}
 		}
 		return p, nil
 	})
+	if err != nil || !fields {
+		return found, err
+	}
+	ids := make([]int64, len(found))
+	for i, p := range found {
+		ids[i] = p.UserID
+	}
+	all, err := answers(ctx, db, reader, ids)
+	for i, p := range found {
+		if own := all[p.UserID]; own != nil && p.ProfileData != nil {
+			found[i].ProfileData = &own
+		}
+	}
+	return found, err
 }
 
 func (s *Service) getUsers(c *zulipapi.Call) (any, error) {
@@ -312,10 +327,7 @@ func (s *Service) updateUser(c *zulipapi.Call, who condition) (any, error) {
 		FullName *string    `json:"full_name"`
 		Role     *auth.Role `json:"role"`
 		NewEmail *string    `json:"new_email"`
-		Fields   []struct {
-			ID    int64           `json:"id"`
-			Value json.RawMessage `json:"value"`
-		} `json:"profile_data"`
+		Fields   []answer   `json:"profile_data"`
 	}
 	if err := c.Read(&in); err != nil {
 		return nil, err
@@ -357,9 +369,8 @@ func (s *Service) updateUser(c *zulipapi.Call, who condition) (any, error) {
 				return err
 			}
 		}
-		if len(in.Fields) > 0 {
-			// U3 brings the fields. Until then there are none.
-			return zulipapi.Fail(fmt.Sprintf("Field id %d not found.", in.Fields[0].ID))
+		if err := setProfile(ctx, tx, u, person, in.Fields); err != nil {
+			return err
 		}
 		if in.NewEmail != nil && !strings.EqualFold(*in.NewEmail, person.Email) {
 			moved, err = s.changeEmail(ctx, tx, u, person, *in.NewEmail)

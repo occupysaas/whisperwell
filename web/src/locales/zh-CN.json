@@ -204,6 +204,7 @@
   "notice.answerFailed": "您通过邮件发送的回复未能发出。请打开对话，在对话中直接回复。",
   "notice.answerFiles": "您的邮件回复已发出，但未附带文件。请打开对话添加文件。",
   "notice.joined": "{actor} 接受了您的 Whisperwell 邀请。",
+  "notice.profile": "{actor} 更改了您个人资料的以下部分：",
   "notice.removed": "{actor} 已将您从 {channel} 移除。",
   "notice.removedSeveral": "{actor} 已将您从以下频道移除：",
   "notice.welcome": "来自 {actor} 的留言：",

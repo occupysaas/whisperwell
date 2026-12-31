@@ -204,6 +204,7 @@
   "notice.answerFailed": "Ditt svar via e-post skickades inte. Öppna konversationen och skriv det där.",
   "notice.answerFiles": "Ditt svar via e-post skickades, men utan filerna. Öppna konversationen för att lägga till dem.",
   "notice.joined": "{actor} har tackat ja till din inbjudan till Whisperwell.",
+  "notice.profile": "{actor} har ändrat de här delarna av din profil:",
   "notice.removed": "{actor} har tagit bort dig från {channel}.",
   "notice.removedSeveral": "{actor} har tagit bort dig från de här kanalerna:",
   "notice.welcome": "Ett meddelande från {actor}:",

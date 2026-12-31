@@ -204,6 +204,7 @@
   "notice.answerFailed": "Sähköpostivastaustasi ei lähetetty. Avaa keskustelu ja kirjoita vastaus siellä.",
   "notice.answerFiles": "Sähköpostivastauksesi lähetettiin, mutta ilman tiedostoja. Avaa keskustelu lisätäksesi ne.",
   "notice.joined": "{actor} hyväksyi kutsusi Whisperwelliin.",
+  "notice.profile": "{actor} muutti näitä profiilisi osia:",
   "notice.removed": "{actor} poisti sinut kanavasta {channel}.",
   "notice.removedSeveral": "{actor} poisti sinut näistä kanavista:",
   "notice.welcome": "Viesti käyttäjältä {actor}:",

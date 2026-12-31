@@ -28,7 +28,6 @@ type object = map[string]any
 // absent is what programs get for things that nobody can have here yet. The item that
 // brings one of them takes it out of this list. docs/compat/register.md has all fields.
 var absent = map[string]object{
-	"custom_profile_fields":       {"custom_profile_fields": []any{}, "custom_profile_field_types": object{}},
 	"default_stream_groups":       {"realm_default_stream_groups": []any{}},
 	"device":                      {"devices": object{}},
 	"drafts":                      {"drafts": []any{}},
@@ -52,6 +51,7 @@ var absent = map[string]object{
 		"development_environment":                        false,
 		"jitsi_server_url":                               nil,
 		"realm_available_video_chat_providers":           object{"disabled": object{"name": "None", "id": 0}},
+		"realm_default_external_accounts":                people.Accounts,
 		"realm_description":                              "",
 		"realm_digest_emails_enabled":                    false,
 		"realm_disallow_disposable_email_addresses":      false,

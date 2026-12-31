@@ -204,6 +204,7 @@
   "notice.answerFailed": "E-postayla verdiğiniz yanıt gönderilmedi. Konuşmayı açın ve yanıtınızı orada yazın.",
   "notice.answerFiles": "E-postayla verdiğiniz yanıt gönderildi, ancak dosyalar eklenmedi. Dosyaları eklemek için konuşmayı açın.",
   "notice.joined": "{actor}, Whisperwell davetinizi kabul etti.",
+  "notice.profile": "{actor} profilinizin şu bölümlerini değiştirdi:",
   "notice.removed": "{actor} sizi {channel} kanalından çıkardı.",
   "notice.removedSeveral": "{actor} sizi şu kanallardan çıkardı:",
   "notice.welcome": "{actor} şöyle yazdı:",

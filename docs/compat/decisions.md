@@ -37,6 +37,14 @@ answers differently on purpose. Each roadmap item adds its own differences.
 | An owner's email address, and bringing an owner back | An administrator can change it with the permission, and bring them back | Only an owner can | Whoever has the address can get into the account |
 | Changing the address of an administrator who has a permission from the server | Everyone with the permission can | Only someone with the same permissions, and the permission ends sessions, keys and password links from before. The password and the links to providers stay, and the command says so | They could get into the account, and use a permission that the server didn't give them |
 | Statuses and guests | Everyone's, unless the organization limits what guests see | Those of people with whom they share a channel or a conversation. What a program has already heard stays there until it registers again | The rule for who is online |
+| Profile fields and guests | Everyone's, unless the organization limits what guests see | Those of people with whom they share a channel or a conversation | The rule for who is online |
+| Links in profile fields, and the address of an account elsewhere | HTTP, HTTPS, FTP and FTPS, also with a name and password | HTTP and HTTPS, without them | Browsers no longer open the others. In `https://bank.example@other.example` the name looks like the site |
+| An account elsewhere whose name is the site, or a part of it | Any text | A whole HTTP or HTTPS address, or one part of a name, or `… is not a URL` | It could lead to another site, or be a script |
+| Data of a field, and answers in one request | Any number | 20,000 bytes with 50 characters for the key of a choice, and 100 answers | Every program gets all of them |
+| Links to channels in formatted profile fields | For public channels | None. The name stays as text | A profile is the same for all readers, and some can't open the channel |
+| People named in one answer | Any number | Up to 100, or `User IDs is too long (limit: 100 people)` | Every program gets all profiles |
+| An administrator changes someone's profile | A message with the old and new values, and one for each answer that is taken away | One message with the names of the fields | The profile shows the new values |
+| Answers for a bot | Saved, but shown to nobody | The same, and nobody is told | |
 | Pictures of people | Gravatar, or a pattern that is drawn for each person. Random addresses that work without signing in | The same without Gravatar. `client_gravatar` changes nothing: programs always get our address. The organization can't forbid pictures | Gravatar would learn who uses the server |
 | Email addresses with capitals | Kept as they were typed | Saved in small letters | One address belongs to one account |
 | "The password is too weak." | A guess of how hard it is to find, from 6 characters | Fewer than 12 or more than 128 characters | The rule of the rest of the server |

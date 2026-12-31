@@ -204,6 +204,7 @@
   "notice.answerFailed": "Uw antwoord per e-mail is niet verzonden. Open het gesprek en schrijf het daar.",
   "notice.answerFiles": "Uw antwoord per e-mail is verzonden, maar zonder de bestanden. Open het gesprek om ze toe te voegen.",
   "notice.joined": "{actor} heeft uw uitnodiging voor Whisperwell geaccepteerd.",
+  "notice.profile": "{actor} heeft deze delen van uw profiel gewijzigd:",
   "notice.removed": "{actor} heeft u verwijderd uit {channel}.",
   "notice.removedSeveral": "{actor} heeft u verwijderd uit deze kanalen:",
   "notice.welcome": "Een bericht van {actor}:",
