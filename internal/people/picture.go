@@ -44,7 +44,8 @@ func Drawn(id int64, medium bool) image.Image {
 	}
 	const cells = 5
 	m := image.NewPaletted(image.Rect(0, 0, size, size), color.Palette{color.RGBA{0xee, 0xee, 0xee, 255}, colors[int(seed[31])%len(colors)]})
-	cell := size / (cells + 1) // half a cell is left at each side
+	cell := size / (cells + 1)
+	edge := (size - cells*cell) / 2
 	for y := range cells {
 		for x := range cells {
 			if seed[y*3+min(x, cells-1-x)]&1 == 0 {
@@ -52,7 +53,7 @@ func Drawn(id int64, medium bool) image.Image {
 			}
 			for j := range cell {
 				for i := range cell {
-					m.SetColorIndex(cell/2+x*cell+i, cell/2+y*cell+j, 1)
+					m.SetColorIndex(edge+x*cell+i, edge+y*cell+j, 1)
 				}
 			}
 		}

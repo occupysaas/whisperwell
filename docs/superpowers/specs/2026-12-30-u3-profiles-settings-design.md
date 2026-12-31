@@ -43,7 +43,7 @@ All eight kinds: short and long text, choice, date, link, people, account elsewh
 
 - JPEG, PNG, GIF or WebP up to 5 MiB, made square, 100 and 500 pixels, by M8's code for pictures. Location data isn't kept.
 - Its address is random and changes with the picture. It works without signing in, as in Zulip, for apps and emails.
-- **No Gravatar.** It would tell another company the hash of everyone's address. Whoever has no picture gets one that the server makes: a colour and the first letters. Apps that offer to compute Gravatar themselves get the address of ours.
+- **No Gravatar.** It would tell another company the hash of everyone's address. Whoever has no picture gets one that the server draws: a pattern in a colour. Letters would need a font for every script, and would tell part of a name to whoever guesses the address. The web app shows the first letter itself. Apps that offer to compute Gravatar themselves get the address of ours.
 
 ## Muting someone
 

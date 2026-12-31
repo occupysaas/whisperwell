@@ -14,7 +14,7 @@ func (c *client) notices() (all []string) {
 	bot := c.site.one("SELECT user_id::text FROM users WHERE server_bot = 'notices'")
 	got := c.zulip(200, "GET", "/messages?"+form("anchor", "newest", "num_before", "100", "num_after", "0", "apply_markdown", "false", "narrow", `[{"operator":"sender","operand":`+bot+`},{"operator":"is","operand":"dm"}]`), "")
 	for i := range got.at("messages").([]any) {
-		equal(c.site.t, "picture", got.at("messages", i, "avatar_url"), "/avatar.png")
+		equal(c.site.t, "picture", got.at("messages", i, "avatar_url"), fmt.Sprintf("/user_avatars/1/user-%d.png", int64(got.at("messages", i, "sender_id").(float64))))
 		all = append(all, got.at("messages", i, "content").(string))
 	}
 	return all

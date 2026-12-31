@@ -39,11 +39,14 @@ func personPicture(ctx context.Context, data []byte) (small, medium []byte, err 
 		size := p.image.Bounds().Size()
 		side := min(size.X, size.Y)
 		from := image.Rect(0, 0, side, side).Add(p.image.Bounds().Min).Add(image.Pt((size.X-side)/2, (size.Y-side)/2))
-		large := image.NewRGBA(image.Rect(0, 0, personMedium, personMedium))
-		xdraw.BiLinear.Scale(large, large.Bounds(), p.image, from, xdraw.Src, nil)
-		large = turn(large, p.turned)
-		little := image.NewRGBA(image.Rect(0, 0, personSize, personSize))
-		xdraw.BiLinear.Scale(little, little.Bounds(), large, large.Bounds(), xdraw.Src, nil)
+		most := min(side, personMedium)
+		large := turn(shrink(p.image, from, image.Pt(most, most)), p.turned)
+		if most < personMedium {
+			larger := image.NewRGBA(image.Rect(0, 0, personMedium, personMedium))
+			xdraw.BiLinear.Scale(larger, larger.Bounds(), large, large.Bounds(), xdraw.Src, nil)
+			large = larger
+		}
+		little := shrink(large, large.Bounds(), image.Pt(personSize, personSize))
 		var a, b bytes.Buffer
 		if err := errors.Join(png.Encode(&a, little), png.Encode(&b, large)); err != nil {
 			return err
