@@ -77,6 +77,7 @@ func (x *move) preferences(ctx context.Context, tx pgx.Tx) error {
  FROM prefs WHERE $7 OR user_id IN (
  SELECT sender_id FROM messages WHERE message_id=ANY($5)
  UNION SELECT user_id FROM reactions WHERE message_id=ANY($5)
+ UNION SELECT sender_id FROM submessages WHERE message_id=ANY($5)
  UNION SELECT user_id FROM message_flags WHERE message_id=ANY($5) AND 'mentioned'=ANY(flags))
  ORDER BY user_id`, x.from, x.oldTopic, x.to, x.topic, x.ids, x.filled, x.emptied)
 	if err != nil || x.emptied {

@@ -3897,6 +3897,21 @@ func (e UpdateSettingsFormdataBodyWebStreamUnreadsCountDisplayPolicy) Valid() bo
 	}
 }
 
+// Defines values for ChangePollFormdataBodyMsgType.
+const (
+	ChangePollFormdataBodyMsgTypeWidget ChangePollFormdataBodyMsgType = "widget"
+)
+
+// Valid indicates whether the value is a known member of the ChangePollFormdataBodyMsgType enum.
+func (e ChangePollFormdataBodyMsgType) Valid() bool {
+	switch e {
+	case ChangePollFormdataBodyMsgTypeWidget:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for SetTypingStatusFormdataBodyOp.
 const (
 	SetTypingStatusFormdataBodyOpStart SetTypingStatusFormdataBodyOp = "start"
@@ -4349,6 +4364,9 @@ type CanSubscribeGroup1 struct {
 	DirectMembers   *[]int `json:"direct_members,omitempty"`
 	DirectSubgroups *[]int `json:"direct_subgroups,omitempty"`
 }
+
+// ChangePollResponse defines model for ChangePollResponse.
+type ChangePollResponse = map[string]any
 
 // ChannelCanAddSubscribersGroup defines model for ChannelCanAddSubscribersGroup.
 type ChannelCanAddSubscribersGroup struct {
@@ -10938,6 +10956,16 @@ type DeleteTopicFormdataBody struct {
 	TopicName string `form:"topic_name" json:"topic_name"`
 }
 
+// ChangePollFormdataBody defines body for ChangePoll for application/x-www-form-urlencoded ContentType.
+type ChangePollFormdataBody struct {
+	Content   string                        `form:"content" json:"content"`
+	MessageId int                           `form:"message_id" json:"message_id"`
+	MsgType   ChangePollFormdataBodyMsgType `form:"msg_type" json:"msg_type"`
+}
+
+// ChangePollFormdataBodyMsgType defines model for ChangePollFormdataBody.MsgType.
+type ChangePollFormdataBodyMsgType string
+
 // SetTypingStatusFormdataBody defines body for SetTypingStatus for application/x-www-form-urlencoded ContentType.
 type SetTypingStatusFormdataBody struct {
 	Op       SetTypingStatusFormdataBodyOp    `form:"op" json:"op"`
@@ -11876,6 +11904,9 @@ type UpdateStreamFormdataRequestBody UpdateStreamFormdataBody
 
 // DeleteTopicFormdataRequestBody defines body for DeleteTopic for application/x-www-form-urlencoded ContentType.
 type DeleteTopicFormdataRequestBody DeleteTopicFormdataBody
+
+// ChangePollFormdataRequestBody defines body for ChangePoll for application/x-www-form-urlencoded ContentType.
+type ChangePollFormdataRequestBody ChangePollFormdataBody
 
 // SetTypingStatusFormdataRequestBody defines body for SetTypingStatus for application/x-www-form-urlencoded ContentType.
 type SetTypingStatusFormdataRequestBody SetTypingStatusFormdataBody

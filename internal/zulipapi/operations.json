@@ -1903,6 +1903,42 @@
     ]
   },
   {
+    "id": "change-poll",
+    "method": "POST",
+    "path": "/submessage",
+    "who": "both",
+    "items": [
+      "M3"
+    ],
+    "fields": {
+      "message_id": {
+        "in": "form",
+        "types": [
+          "integer"
+        ],
+        "json": true,
+        "required": true
+      },
+      "msg_type": {
+        "in": "form",
+        "types": [
+          "string"
+        ],
+        "enum": [
+          "widget"
+        ],
+        "required": true
+      },
+      "content": {
+        "in": "form",
+        "types": [
+          "string"
+        ],
+        "required": true
+      }
+    }
+  },
+  {
     "id": "update-realm",
     "method": "PATCH",
     "path": "/realm",

@@ -6253,6 +6253,77 @@
         ]
       }
     },
+    "/api/v1/submessage": {
+      "post": {
+        "operationId": "change-poll",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "message_id",
+                  "msg_type",
+                  "content"
+                ],
+                "properties": {
+                  "message_id": {
+                    "type": "integer"
+                  },
+                  "msg_type": {
+                    "type": "string",
+                    "enum": [
+                      "widget"
+                    ]
+                  },
+                  "content": {
+                    "type": "string"
+                  }
+                }
+              },
+              "encoding": {
+                "message_id": {
+                  "contentType": "application/json"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangePollResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotSupportedError"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "basicAuth": []
+          }
+        ],
+        "x-whisperwell-session": true,
+        "x-source": "zerver/views/submessage.py",
+        "x-whisperwell-items": [
+          "M3"
+        ]
+      }
+    },
     "/api/v1/thumbnail/status/{realm_id_str}/{filename}": {
       "get": {
         "operationId": "check-thumbnail-status",
@@ -12476,6 +12547,10 @@
           },
           {}
         ]
+      },
+      "ChangePollResponse": {
+        "type": "object",
+        "properties": {}
       },
       "ChannelCanAddSubscribersGroup": {
         "allOf": [

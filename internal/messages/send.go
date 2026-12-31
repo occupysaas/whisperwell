@@ -49,6 +49,7 @@ func (s *Service) Messages(a *zulipapi.API) {
 	a.Handle("get-message-history", s.history)
 	a.Handle("add-reaction", s.react)
 	a.Handle("remove-reaction", s.react)
+	a.Handle("change-poll", s.changePoll)
 	a.Handle("render-message", s.preview)
 	a.Handle("send-message", s.send)
 	a.Handle("get-messages", s.list)
@@ -83,7 +84,11 @@ func (s *Service) Live(live *events.Service) {
 			p := posts[i] // a copy: memory may keep this one and not the others
 			// Reactions and edits since then have events of their own.
 			p.reactions, p.history = votes{}, nil
+			p.submessages = p.submessages[:min(1, len(p.submessages))]
 			size := len(p.content) + p.htmlSize()
+			for _, one := range p.submessages {
+				size += len(one.Content) + 64
+			}
 			for _, link := range p.links {
 				size += len(link.Text) + len(link.URL) + 32
 			}
@@ -111,6 +116,7 @@ func (s *Service) Live(live *events.Service) {
 	}
 	s.liveFlags(live)
 	live.Kind("reaction", readReaction)
+	live.Kind("submessage", readPollEvent)
 	live.Kind("update_message", readEdit)
 	live.Kind("delete_message", readDeletion)
 	s.liveTopics(live)
@@ -224,6 +230,9 @@ func (m *message) save(ctx context.Context, tx pgx.Tx) error {
 	}
 	if err == nil {
 		_, err = tx.Exec(ctx, "SELECT mark_alerts($1)", m.id)
+	}
+	if err == nil {
+		err = m.savePoll(ctx, tx)
 	}
 	return err
 }
