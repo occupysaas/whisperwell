@@ -30,8 +30,9 @@ Not released yet. What is new since the preview:
   Administration > Profile fields.
 - Messages from other tools: GitHub, and everything that can send to Slack's incoming webhooks.
   Addresses made for Zulip need only another host and key.
-- Bots for programs, with their own keys, through Zulip's API. Pages for them in the web app
-  are still to come. Administration > Permissions says who can create them.
+- Bots for programs, with their own keys: in Your account > Bots, and for administrators in
+  Administration > Bots. Administration > Permissions says who can create them. A mark beside
+  the name says that a message is from a bot.
 - An invitation link for several people also works with a sign-in service, without passwords
   or email.
 - Formulas: write LaTeX between `$$` and `$$`, or below a line with ```` ```math ````.

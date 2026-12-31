@@ -15,6 +15,7 @@ import MessageContent from './MessageContent.vue'
 import type { Row } from './rows'
 import { shownPerson } from '../people/profile'
 import NameButton from '../ui/NameButton.vue'
+import BotMark from '../bots/BotMark.vue'
 import PersonPicture from '../people/PersonPicture.vue'
 import PersonStatus from '../people/PersonStatus.vue'
 import EditBox from '../writing/EditBox.vue'
@@ -59,7 +60,7 @@ const address = computed(() => addressOf(viewOf(m.value, live.me), { near: m.val
 <template>
   <article :data-message="m.id" tabindex="-1" :aria-labelledby="`sender-${m.id} time-${m.id}`" :aria-describedby="`text-${m.id}`" class="group focus-visible:-outline-offset-3 relative grid grid-cols-[2.5rem_minmax(0,1fr)_auto] gap-x-3 px-4 sm:px-6" :class="[row.sender ? 'pt-3' : 'pt-1', { 'bg-selected': chosen }]">
     <PersonPicture v-if="row.sender" :id="m.sender_id" :name="name" :class="{ 'cursor-pointer': profiled }" class="row-span-2 size-10" @click="profiled && (shownPerson = m.sender_id)" />
-    <p class="col-start-2 min-w-0 font-bold wrap-anywhere" :class="{ 'sr-only': !row.sender }"><NameButton v-if="row.sender && profiled" @click="shownPerson = m.sender_id"><bdi :id="`sender-${m.id}`">{{ name }}</bdi></NameButton><bdi v-else :id="`sender-${m.id}`">{{ name }}</bdi><PersonStatus v-if="row.sender && !hidden" :id="m.sender_id" class="ms-1.5" /></p>
+    <p class="col-start-2 min-w-0 font-bold wrap-anywhere" :class="{ 'sr-only': !row.sender }"><NameButton v-if="row.sender && profiled" @click="shownPerson = m.sender_id"><bdi :id="`sender-${m.id}`">{{ name }}</bdi></NameButton><bdi v-else :id="`sender-${m.id}`">{{ name }}</bdi><BotMark :id="m.sender_id" class="ms-1.5" /><PersonStatus v-if="row.sender && !hidden" :id="m.sender_id" class="ms-1.5" /></p>
     <EditBox v-if="writing.edits[m.id]" :message="m" class="col-start-2" />
     <HiddenMessage v-else-if="hidden" :id="`text-${m.id}`" class="col-start-2" @show="show" />
     <PollCard v-else-if="poll" :id="`text-${m.id}`" :message="m" :poll="poll" :open="!live.channels.get(m.stream_id ?? 0)?.archived" class="col-start-2" @changed="emit('changed')" />

@@ -13,13 +13,13 @@ import { useSaving } from './saving'
 import { follow, type LiveEvent } from './queue'
 import { UnreadMessages } from './unread'
 
-export interface Channel { id: number; name: string; subscribed: boolean; muted: boolean; pinned: boolean; archived?: boolean; screen?: boolean | null; sound?: boolean | null; email?: boolean | null; wildcards?: boolean | null; send?: Value; topics?: string; deleteAny?: Value; deleteOwn?: Value; administer?: Value; moveOut?: Value; moveWithin?: Value; resolve?: Value }
+export interface Channel { id: number; name: string; subscribed: boolean; muted: boolean; pinned: boolean; archived?: boolean; private?: boolean; screen?: boolean | null; sound?: boolean | null; email?: boolean | null; wildcards?: boolean | null; send?: Value; topics?: string; deleteAny?: Value; deleteOwn?: Value; administer?: Value; moveOut?: Value; moveWithin?: Value; resolve?: Value }
 export interface Topic { name: string; last: number }
 export interface Conversation { people: number[]; last: number }
 /** What someone wants of a topic. */
 export const policies = { usual: 0, muted: 1, unmuted: 2, followed: 3 } as const
 export type Policy = (typeof policies)[keyof typeof policies]
-export interface RawChannel { stream_id: number; name: string; is_muted?: boolean; pin_to_top?: boolean; is_archived?: boolean; desktop_notifications?: boolean | null; audible_notifications?: boolean | null; email_notifications?: boolean | null; wildcard_mentions_notify?: boolean | null; can_send_message_group?: Value; can_delete_any_message_group?: Value; can_delete_own_message_group?: Value; topics_policy?: string; can_administer_channel_group?: Value; can_move_messages_out_of_channel_group?: Value; can_move_messages_within_channel_group?: Value; can_resolve_topics_group?: Value }
+export interface RawChannel { stream_id: number; name: string; is_muted?: boolean; pin_to_top?: boolean; is_archived?: boolean; invite_only?: boolean; desktop_notifications?: boolean | null; audible_notifications?: boolean | null; email_notifications?: boolean | null; wildcard_mentions_notify?: boolean | null; can_send_message_group?: Value; can_delete_any_message_group?: Value; can_delete_own_message_group?: Value; topics_policy?: string; can_administer_channel_group?: Value; can_move_messages_out_of_channel_group?: Value; can_move_messages_within_channel_group?: Value; can_resolve_topics_group?: Value }
 interface RawPerson { is_bot?: boolean; bot_owner_id?: number | null; role?: number; user_id: number; full_name?: string; is_active?: boolean; avatar_url?: string | null }
 interface RawTopic { stream_id: number; topic_name: string; visibility_policy: Policy }
 interface RawUnread {
@@ -161,7 +161,7 @@ export const useLiveStore = defineStore('live', () => {
     id: c.stream_id, name: c.name || before?.name || '', subscribed: before?.subscribed ?? false,
     muted: c.is_muted ?? before?.muted ?? false, pinned: c.pin_to_top ?? before?.pinned ?? false,
     screen: c.desktop_notifications ?? before?.screen, sound: c.audible_notifications ?? before?.sound, email: c.email_notifications ?? before?.email, wildcards: c.wildcard_mentions_notify ?? before?.wildcards,
-    archived: c.is_archived ?? before?.archived, send: c.can_send_message_group ?? before?.send, topics: c.topics_policy ?? before?.topics,
+    archived: c.is_archived ?? before?.archived, private: c.invite_only ?? before?.private, send: c.can_send_message_group ?? before?.send, topics: c.topics_policy ?? before?.topics,
     administer: c.can_administer_channel_group ?? before?.administer, resolve: c.can_resolve_topics_group ?? before?.resolve,
     moveOut: c.can_move_messages_out_of_channel_group ?? before?.moveOut, moveWithin: c.can_move_messages_within_channel_group ?? before?.moveWithin,
     deleteAny: c.can_delete_any_message_group ?? before?.deleteAny, deleteOwn: c.can_delete_own_message_group ?? before?.deleteOwn,
@@ -169,7 +169,7 @@ export const useLiveStore = defineStore('live', () => {
 
   function start(state: State) {
     role.value = state.realm_users.find(p => p.user_id === me.value)?.role
-    realm.value = Object.fromEntries(Object.entries(state).filter(([key]) => /^realm_(can_|move_messages_|allow_message_editing|message_content_|message_edit_history_|presence_disabled)/.test(key)).map(([key, value]) => [key.slice(6), value]))
+    realm.value = Object.fromEntries(Object.entries(state).filter(([key]) => /^realm_(can_|move_messages_|allow_message_editing|message_content_|message_edit_history_|presence_disabled|url$)/.test(key)).map(([key, value]) => [key.slice(6), value]))
     const sorted = (list: RawChannel[], subscribed: boolean) => list.map((c) => [c.stream_id, { ...channelOf(c), subscribed }] as const)
     groups.value = state.realm_user_groups ?? []
     ownEmoji.value = state.realm_emoji ?? {}

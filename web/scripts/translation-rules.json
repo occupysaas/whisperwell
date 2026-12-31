@@ -12,7 +12,9 @@
       "Link",
       "Links",
       "Status: {text}",
-      "Online"
+      "Online",
+      "Bots",
+      "Bot"
     ],
     "fr": [
       "Question",
@@ -26,7 +28,9 @@
       "Code",
       "Images",
       "Date",
-      "Site"
+      "Site",
+      "Bot",
+      "Bots"
     ],
     "pt-BR": [
       "Spoiler",
@@ -35,15 +39,21 @@
       "Links",
       "Status: {text}",
       "Online",
-      "Site"
+      "Site",
+      "Bot",
+      "Bots"
     ],
     "he": [],
     "es": [
       "Spoiler",
-      "Emoji"
+      "Emoji",
+      "Bot",
+      "Bots"
     ],
     "ca": [
-      "Emoji"
+      "Emoji",
+      "Bot",
+      "Bots"
     ],
     "it": [
       "Email",
@@ -52,7 +62,8 @@
       "Spoiler",
       "Emoji",
       "Link",
-      "Online"
+      "Online",
+      "Bot"
     ],
     "ro": [
       "Administrator",
@@ -61,7 +72,8 @@
       "Emoji",
       "Link",
       "Online",
-      "Site"
+      "Site",
+      "Bot"
     ],
     "nl": [
       "Moderator",
@@ -72,7 +84,9 @@
       "Links",
       "Status: {text}",
       "Online",
-      "Site"
+      "Site",
+      "Bot",
+      "Bots"
     ],
     "da": [
       "Person",
@@ -87,7 +101,9 @@
       "Send",
       "Links",
       "Status: {text}",
-      "Online"
+      "Online",
+      "Bot",
+      "Bots"
     ],
     "fi": [
       "Emoji"
@@ -99,7 +115,8 @@
       "Spoiler",
       "Emoji",
       "Send",
-      "Status: {text}"
+      "Status: {text}",
+      "Bot"
     ],
     "sv": [
       "Person",
@@ -108,11 +125,13 @@
       "Spoiler",
       "Emoji",
       "Status: {text}",
-      "Online"
+      "Online",
+      "Bot"
     ],
     "hu": [
       "Spoiler",
-      "Online"
+      "Online",
+      "Bot"
     ],
     "bg": [],
     "hr": [
@@ -120,13 +139,15 @@
       "Administrator",
       "Moderator",
       "Emoji",
-      "Status: {text}"
+      "Status: {text}",
+      "Bot"
     ],
     "cs": [
       "Role",
       "Spoiler",
       "Emoji",
-      "Online"
+      "Online",
+      "Bot"
     ],
     "pl": [
       "Administrator",
@@ -135,29 +156,34 @@
       "Emoji",
       "Link",
       "Status: {text}",
-      "Online"
+      "Online",
+      "Bot"
     ],
     "sk": [
       "Spoiler",
       "Emoji",
-      "Online"
+      "Online",
+      "Bot"
     ],
     "sl": [
       "Moderator",
-      "Emoji"
+      "Emoji",
+      "Bot"
     ],
     "uk": [],
     "zh-CN": [],
     "ja": [],
     "vi": [
       "Email",
-      "Spoiler"
+      "Spoiler",
+      "Bot"
     ],
     "ko": [],
     "th": [],
     "el": [
       "Email",
-      "Emoji"
+      "Emoji",
+      "Bot"
     ],
     "hi": [],
     "id": [
@@ -168,12 +194,15 @@
       "Spoiler",
       "Emoji",
       "Status: {text}",
-      "Online"
+      "Online",
+      "Bot",
+      "Edit bot"
     ],
     "tr": [
       "Spoiler",
       "Emoji",
-      "Site"
+      "Site",
+      "Bot"
     ]
   },
   "quotes": {

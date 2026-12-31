@@ -27,9 +27,9 @@ Kandra Labs or Slack.
 The people in the pictures are made up.
 
 **[The first preview](https://github.com/occupysaas/whisperwell/releases/tag/v0.1.0-rc.1), 0.1.0-rc.1, is out.** You can sign in, manage people, groups and channels, and read,
-write, edit and delete messages with mentions, emoji, files and reactions, in 31 languages. Search is
-done since, and so are moving messages and notifications in the browser and by email. They come with 0.1.0. **Still missing:** profile pictures, imports
-from Zulip and Slack, and bots. The [roadmap](docs/paths/README.md) lists what is planned and
+write, edit and delete messages with mentions, emoji, files and reactions, in 31 languages. Done
+since, and coming with 0.1.0: search, moving messages, notifications in the browser and by
+email, profiles with pictures, and bots. **Still missing:** imports from Zulip and Slack. The [roadmap](docs/paths/README.md) lists what is planned and
 what you can build, and the [design](docs/superpowers/specs/2026-12-29-whisperwell-roadmap-design.md)
 says why.
 
