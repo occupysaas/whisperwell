@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, ref, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { zulip } from '../api/zulip'
+import { zulip, ZulipError } from '../api/zulip'
 import { catchFocus } from '../app/focus'
 import { useLiveStore } from '../live/live'
+import { roles } from '../people/roles'
 import PersonPicture from '../people/PersonPicture.vue'
 import AppButton from '../ui/AppButton.vue'
 import AppDialog from '../ui/AppDialog.vue'
@@ -18,7 +19,7 @@ const { t, locale } = useI18n()
 const live = useLiveStore()
 const found = ref<Bot[]>()
 const failed = ref(false)
-const problem = ref(false)
+const problem = ref('')
 const busy = ref(false)
 const doomed = ref<Bot>()
 const dialog = useTemplateRef('dialog')
@@ -49,13 +50,13 @@ const about = (b: Bot) => [t(kindName(b.bot_type)), props.all && b.bot_owner_id 
 async function change(work: () => Promise<unknown>) {
   if (busy.value) return
   busy.value = true
-  problem.value = false
+  problem.value = ''
   try {
     await work()
     await load()
     doomed.value = undefined
-  } catch {
-    problem.value = true
+  } catch (error) {
+    problem.value = t(error instanceof ZulipError && error.message.startsWith('There is already an active bot named') ? 'bots.nameTaken' : 'error.save')
   }
   busy.value = false
 }
@@ -69,7 +70,7 @@ const back = () => void catchFocus(() => root.value?.querySelector('button'))
   <div ref="root" class="max-w-3xl">
     <p>{{ t('bots.about') }}</p>
     <div v-if="mayMake(live).length" class="my-4"><AppButton variant="primary" @click="dialog?.begin('create')">{{ t('bots.create') }}</AppButton></div>
-    <div role="alert"><p v-if="problem && !doomed" class="my-3 font-bold text-accent">{{ t('error.save') }}</p></div>
+    <div role="alert"><p v-if="problem && !doomed" class="my-3 font-bold text-accent">{{ problem }}</p></div>
     <EmptyState v-if="failed && !found" :title="t('error.title')" :text="t('error.text')"><AppButton @click="load">{{ t('error.retry') }}</AppButton></EmptyState>
     <LoadingSpinner v-else-if="!bots" />
     <EmptyState v-else-if="!bots.length" :title="t('bots.empty')" />
@@ -82,19 +83,21 @@ const back = () => void catchFocus(() => root.value?.querySelector('button'))
         </div>
         <div class="flex flex-wrap gap-2">
           <template v-if="b.is_active">
-            <AppButton :disabled="busy" :aria-describedby="`bot-${b.user_id}`" @click="dialog?.begin('edit', b)">{{ t('bots.edit') }}</AppButton>
-            <AppButton :disabled="busy" :aria-describedby="`bot-${b.user_id}`" @click="dialog?.begin('key', b)">{{ t('bots.newKey') }}</AppButton>
-            <AppButton :disabled="busy" :aria-describedby="`bot-${b.user_id}`" @click="problem = false; doomed = b">{{ t('people.deactivate') }}</AppButton>
+            <template v-if="live.role !== roles.guest">
+              <AppButton :disabled="busy" :aria-describedby="`bot-${b.user_id}`" @click="dialog?.begin('edit', b)">{{ t('bots.edit') }}</AppButton>
+              <AppButton :disabled="busy" :aria-describedby="`bot-${b.user_id}`" @click="dialog?.begin('key', b)">{{ t('bots.newKey') }}</AppButton>
+            </template>
+            <AppButton :disabled="busy" :aria-describedby="`bot-${b.user_id}`" @click="problem = ''; doomed = b">{{ t('people.deactivate') }}</AppButton>
           </template>
-          <AppButton v-else :disabled="busy" :aria-describedby="`bot-${b.user_id}`" @click="activate(b)">{{ t('people.activate') }}</AppButton>
+          <AppButton v-else-if="mayMake(live).includes(b.bot_type)" :disabled="busy" :aria-describedby="`bot-${b.user_id}`" @click="activate(b)">{{ t('people.activate') }}</AppButton>
         </div>
       </li>
     </ul>
-    <BotDialog ref="dialog" @saved="load" @closed="back" />
+    <BotDialog ref="dialog" :bots="found" @saved="load" @closed="back" />
     <AppDialog :open="!!doomed" :title="t('people.deactivate')" @close="back" @update:open="doomed = undefined">
       <p class="wrap-anywhere"><bdi class="font-bold">{{ doomed?.full_name }}</bdi></p>
       <p class="mt-3">{{ t('bots.deactivateText') }}</p>
-      <div role="alert"><p v-if="problem" class="mt-3 font-bold text-accent">{{ t('error.save') }}</p></div>
+      <div role="alert"><p v-if="problem" class="mt-3 font-bold text-accent">{{ problem }}</p></div>
       <template #footer="{ close }">
         <AppButton @click="close">{{ t('action.cancel') }}</AppButton>
         <AppButton variant="danger" :busy="busy" @click="deactivate">{{ t('people.deactivate') }}</AppButton>

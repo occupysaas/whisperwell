@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useLiveStore } from '../live/live'
 import AppButton from '../ui/AppButton.vue'
@@ -23,6 +23,8 @@ const channels = computed(() => [
   { value: '', label: props.bot.bot_owner_id === live.me ? t('bots.toMe') : t('bots.toOwner') },
   ...[...live.channels.values()].filter((c) => c.subscribed && !c.archived).sort((a, b) => a.name.localeCompare(b.name, locale.value)).map((c) => ({ value: String(c.id), label: c.name })),
 ])
+// Someone can leave the channel elsewhere, or archive it.
+watch(channels, (all) => { if (!all.some((c) => c.value === channel.value)) channel.value = '' })
 const address = computed(() => webhookAddress(origin, tool.value, props.apiKey, channel.value, topic.value))
 const canCopy = !!navigator.clipboard // only on HTTPS and on this computer
 const copied = ref('')
@@ -55,6 +57,6 @@ async function copy(text: string) {
         <FormActions v-if="canCopy"><AppButton @click="copy(apiKey)">{{ copied === apiKey ? t('tokens.copied') : t('tokens.copy') }}</AppButton></FormActions>
       </FormRow>
     </template>
-    <p role="status" class="sr-only">{{ copied ? t('tokens.copied') : '' }}</p>
+    <p role="status" class="sr-only">{{ copied && copied === (bot.bot_type === kinds.webhook ? address : apiKey) ? t('tokens.copied') : '' }}</p>
   </div>
 </template>

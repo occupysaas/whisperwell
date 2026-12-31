@@ -12,7 +12,7 @@ export const kindName = (kind: number) => (kind === kinds.webhook ? 'bots.webhoo
 export const tools = [{ value: 'slack_incoming', label: 'bots.slackTool' }, { value: 'github', label: 'GitHub' }] as const
 
 /** The kinds of bots that someone may make. */
-export function mayMake(live: ReturnType<typeof useLiveStore>) {
+export function mayMake(live: ReturnType<typeof useLiveStore>): number[] {
   const can = (name: string) => live.realm[name] !== undefined && allows(live.groups, live.realm[name] as Value, live.me)
   const all = can('can_create_bots_group')
   return [...(all || can('can_create_write_only_bots_group') ? [kinds.webhook] : []), ...(all ? [kinds.general] : [])]

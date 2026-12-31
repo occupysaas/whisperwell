@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { zulip, ZulipError } from '../api/zulip'
 import { focusError } from '../app/focus'
@@ -15,6 +15,7 @@ import BotKey from './BotKey.vue'
 import { kindName, mayMake, shortName, type Bot } from './bots'
 
 // Makes a bot, changes one, or makes a new key for it. A new key is shown here once.
+const props = defineProps<{ bots?: readonly Bot[] }>()
 const emit = defineEmits<{ saved: []; closed: [] }>()
 const mostMiB = 5
 const { t } = useI18n()
@@ -29,6 +30,9 @@ const problem = ref('')
 const done = ref('')
 const apiKey = ref('')
 const busy = ref(false)
+const result = useTemplateRef<HTMLElement>('result')
+/** As the list has it now. */
+const current = computed(() => props.bots?.find((b) => b.user_id === bot.value?.user_id) ?? bot.value)
 const options = computed(() => mayMake(live).map((k) => ({ value: String(k), label: t(kindName(k)) })))
 const title = computed(() => (apiKey.value && bot.value ? bot.value.full_name : t({ create: 'bots.create', edit: 'bots.edit', key: 'bots.newKey' }[task.value])))
 const dirty = computed(() => !apiKey.value && task.value !== 'key' && name.value !== (bot.value?.full_name ?? ''))
@@ -49,6 +53,14 @@ function close() {
   emit('closed')
 }
 
+/** Shows a new key, also when the dialog was closed meanwhile: an old one has ended already. */
+async function show(key: string) {
+  apiKey.value = key
+  open.value = true
+  // The button that had the focus is gone.
+  await nextTick()
+  result.value?.querySelector<HTMLElement>('select, input')?.focus()
+}
 async function make() {
   const values = { full_name: name.value.trim(), bot_type: Number(kind.value) }
   const short = shortName(name.value)
@@ -63,7 +75,7 @@ async function make() {
   const answer = made as unknown as { user_id: number; api_key: string }
   const { user } = await zulip('get', '/users/{user_id}', { path: { user_id: answer.user_id } }).catch(() => ({ user: undefined }))
   bot.value = { bot_owner_id: live.me, is_active: true, role: 400, email: '', ...values, ...user as object, user_id: answer.user_id }
-  apiKey.value = answer.api_key
+  await show(answer.api_key)
 }
 async function submit() {
   if (busy.value) return
@@ -76,7 +88,7 @@ async function submit() {
   try {
     const path = { bot_id: bot.value?.user_id ?? 0 }
     if (task.value === 'create') await make()
-    else if (task.value === 'key') apiKey.value = (await zulip('post', '/bots/{bot_id}/api_key/regenerate', { path }) as unknown as { api_key: string }).api_key
+    else if (task.value === 'key') await show((await zulip('post', '/bots/{bot_id}/api_key/regenerate', { path }) as unknown as { api_key: string }).api_key)
     else {
       if (name.value.trim() !== bot.value?.full_name) await zulip('patch', '/bots/{bot_id}', { path, values: { full_name: name.value.trim() } })
       close()
@@ -109,7 +121,7 @@ async function picture([file]: File[]) {
 
 <template>
   <AppDialog :open="open" :title="title" :dirty="dirty" @update:open="close">
-    <BotKey v-if="apiKey && bot" :bot="bot" :api-key="apiKey" />
+    <div v-if="apiKey && current" ref="result"><BotKey :bot="current" :api-key="apiKey" /></div>
     <template v-else>
       <div v-if="task === 'edit' && bot" class="mb-4 flex flex-wrap items-center gap-4">
         <PersonPicture :id="bot.user_id" :name="bot.full_name" class="size-16 shrink-0 text-2xl" />
