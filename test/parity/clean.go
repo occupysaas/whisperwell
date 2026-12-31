@@ -114,6 +114,9 @@ var identifiers = map[string]string{
 	"can_remove_members_group": "group",
 
 	"stream_id":                              "channel",
+	"prev_stream":                            "channel",
+	"message_history[].stream":               "channel",
+	"edit_history[].stream":                  "channel",
 	"folder_id":                              "folder",
 	"channel_folder_id":                      "folder",
 	"channel_folders[].id":                   "folder",

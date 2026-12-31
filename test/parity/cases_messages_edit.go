@@ -1,4 +1,4 @@
-// Adapted from Zulip: zerver/tests/test_message_edit.py and zerver/tests/test_message_delete.py,
+// Adapted from Zulip: zerver/tests/test_message_move_topic.py, zerver/tests/test_message_move_stream.py, zerver/tests/test_message_edit.py and zerver/tests/test_message_delete.py,
 // commit 64fa112d55f151116fdddbfc2d11c62925195c46.
 // Copyright 2012-2015 Dropbox, Inc., 2015-2021 Kandra Labs, Inc., and contributors.
 // Licensed under the Apache License, Version 2.0. Changed for Whisperwell: HTTP cases.
@@ -36,4 +36,35 @@ func init() {
 			bulk.Read()
 		},
 	})
+}
+
+func init() {
+	for _, mode := range []string{"change_one", "change_later", "change_all", "resolve"} {
+		Cases = append(Cases, Case{
+			Area: "messages", Name: "move " + mode, Shows: "Move messages and inspect history with " + mode,
+			From:  []string{"test_message_move_topic.py", "test_message_move_stream.py"},
+			Waits: []string{"create-channel", "send-message", "update-message", "get-message", "get-message-history"},
+			Run: func(r *Run) {
+				for _, name := range []string{"Tea", "Coffee"} {
+					makeChannel(r, "Ada", name, Values{"subscribers": "[{{Ada}},{{Mei}}]"})
+				}
+				for _, text := range []string{"first", "middle", "last"} {
+					post(r, "Mei", "Tea", "Plan", text)
+				}
+				v := Values{"topic": "Next", "propagate_mode": mode, "send_notification_to_new_thread": "false"}
+				switch mode {
+				case "resolve":
+					v = Values{"topic": "✔ Plan", "propagate_mode": "change_all"}
+				case "change_later", "change_all":
+					v["stream_id"] = "{{Coffee}}"
+				}
+				const path = "/api/v1/messages/{middle}"
+				r.Send(Request{Who: Key("Ada"), Method: "PATCH", Path: path, Values: v, Waits: "update-message"})
+				for _, text := range []string{"first", "middle", "last"} {
+					getMessage(r, "Mei", text, nil)
+				}
+				r.Send(Request{Who: Key("Mei"), Method: "GET", Path: path + "/history", Waits: "get-message-history"})
+			},
+		})
+	}
 }

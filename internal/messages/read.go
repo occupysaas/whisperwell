@@ -369,15 +369,17 @@ func fetch(ctx context.Context, tx pgx.Tx, ids []int64) ([]post, error) {
 	rows, err := tx.Query(ctx, `SELECT m.message_id, m.sender_id, u.display_name, u.email, u.email_visibility = 1, u.server_bot IS NOT NULL,
 			m.channel_id, c.name, m.conversation_id, coalesce(m.topic, ''), m.content, CASE WHEN m.rendered_content_version > 0 AND m.rendered_content_version <> ALL ($2) THEN m.rendered_content END, floor(extract(epoch FROM m.sent_at))::bigint, m.client, m.read_by_sender, m.muted_by, m.last_edit_timestamp,
 			CASE WHEN m.last_edit_timestamp IS NOT NULL THEN
-				CASE s.message_edit_history_visibility_policy
-					WHEN 'moves' THEN '[]'::jsonb
-					WHEN 'all' THEN (SELECT jsonb_agg(jsonb_build_object(
-						'user_id', editor, 'timestamp', edited, 'prev_content', content,
-						'prev_rendered_content', CASE WHEN rendered_content_version > 0 AND rendered_content_version <> ALL ($2) THEN rendered_content END)
-						ORDER BY revision DESC) FROM message_history h WHERE h.message_id = m.message_id)
-				END
-			END
-		FROM messages m CROSS JOIN message_settings s JOIN users u ON u.user_id = m.sender_id LEFT JOIN channels c ON c.channel_id = m.channel_id
+				CASE WHEN s.message_edit_history_visibility_policy <> 'none' THEN
+ coalesce((SELECT jsonb_agg(jsonb_build_object(
+ 'user_id',editor,'timestamp',edited,
+ 'prev_stream',CASE WHEN new_channel IS NOT NULL THEN channel_id END,'stream',new_channel,
+ 'prev_topic',CASE WHEN new_topic IS NOT NULL THEN topic END,'topic',new_topic,
+ 'prev_content',CASE WHEN changed_content AND s.message_edit_history_visibility_policy='all' THEN content END,
+ 'prev_rendered_content',CASE WHEN changed_content AND s.message_edit_history_visibility_policy='all' AND rendered_content_version>0 AND rendered_content_version<>ALL($2) THEN rendered_content END)
+ ORDER BY revision DESC) FROM message_history h WHERE h.message_id=m.message_id AND
+ (s.message_edit_history_visibility_policy='all' OR new_topic IS NOT NULL OR new_channel IS NOT NULL)), '[]'::jsonb)
+ END END
+ FROM messages m CROSS JOIN message_settings s JOIN users u ON u.user_id = m.sender_id LEFT JOIN channels c ON c.channel_id = m.channel_id
 		WHERE m.message_id = ANY($1) ORDER BY m.message_id`, ids, markup.Unsafe)
 	if err != nil {
 		return nil, err
@@ -387,7 +389,7 @@ func fetch(ctx context.Context, tx pgx.Tx, ids []int64) ([]post, error) {
 		err = row.Scan(&p.id, &p.sender.id, &p.sender.name, &p.sender.email, &p.sender.everyone, &p.server, &p.channel, &p.channelName, &p.conversation, &p.topic, &p.content, &p.html, &p.sent, &p.client, &p.read, &p.mutedBy, &p.lastEdit, &p.history)
 		if p.history != nil {
 			for i, h := range *p.history {
-				if h.HTML == "" {
+				if h.Content != "" && h.HTML == "" {
 					(*p.history)[i].HTML = AsHTML(h.Content)
 				}
 			}

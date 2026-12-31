@@ -105,7 +105,7 @@ func organization(a *zulipapi.API, everyone *people.Service, live *events.Servic
 		case "message_content_delete_limit_seconds", "message_edit_history_visibility_policy":
 			settings, err := messageSettings(ctx, tx)
 			return []object{{"op": "update", "property": c.Property, "value": settings[c.Property]}}, err
-		case "allow_message_editing", "message_content_edit_limit_seconds":
+		case "move_messages_within_stream_limit_seconds", "move_messages_between_streams_limit_seconds", "allow_message_editing", "message_content_edit_limit_seconds":
 			settings, err := messageSettings(ctx, tx)
 			return []object{{"op": "update_dict", "property": "default", "data": object{c.Property: settings[c.Property]}}}, err
 		case "authentication_methods":
@@ -262,12 +262,17 @@ func messageSettings(ctx context.Context, tx pgx.Tx) (object, error) {
 
 func changeMessageSettings(accounts *auth.Service, c *zulipapi.Call) error {
 	var in struct {
-		Any    *people.Change  `json:"can_delete_any_message_group"`
-		Own    *people.Change  `json:"can_delete_own_message_group"`
-		Allow  *bool           `json:"allow_message_editing"`
-		Policy *string         `json:"message_edit_history_visibility_policy"`
-		Edit   json.RawMessage `json:"message_content_edit_limit_seconds"`
-		Delete json.RawMessage `json:"message_content_delete_limit_seconds"`
+		MoveTopics   *people.Change  `json:"can_move_messages_between_topics_group"`
+		MoveChannels *people.Change  `json:"can_move_messages_between_channels_group"`
+		Resolve      *people.Change  `json:"can_resolve_topics_group"`
+		Within       json.RawMessage `json:"move_messages_within_stream_limit_seconds"`
+		Between      json.RawMessage `json:"move_messages_between_streams_limit_seconds"`
+		Any          *people.Change  `json:"can_delete_any_message_group"`
+		Own          *people.Change  `json:"can_delete_own_message_group"`
+		Allow        *bool           `json:"allow_message_editing"`
+		Policy       *string         `json:"message_edit_history_visibility_policy"`
+		Edit         json.RawMessage `json:"message_content_edit_limit_seconds"`
+		Delete       json.RawMessage `json:"message_content_delete_limit_seconds"`
 	}
 	if err := people.Read(c, &in); err != nil {
 		return err
@@ -277,7 +282,7 @@ func changeMessageSettings(accounts *auth.Service, c *zulipapi.Call) error {
 		return &zulipapi.Error{Code: "UNAUTHORIZED_PRINCIPAL", Message: "Must be an organization administrator"}
 	}
 	return accounts.Administer(ctx, c.User, func(tx pgx.Tx, u auth.User) error {
-		for setting, change := range map[people.Setting]*people.Change{people.CanDeleteAnyMessage: in.Any, people.CanDeleteOwnMessage: in.Own} {
+		for setting, change := range map[people.Setting]*people.Change{people.MoveTopics: in.MoveTopics, people.MoveChannels: in.MoveChannels, people.Resolve: in.Resolve, people.CanDeleteAnyMessage: in.Any, people.CanDeleteOwnMessage: in.Own} {
 			if err := change.Check(setting); err != nil {
 				return err
 			}
@@ -292,7 +297,7 @@ func changeMessageSettings(accounts *auth.Service, c *zulipapi.Call) error {
 		if in.Policy != nil {
 			values["message_edit_history_visibility_policy"] = *in.Policy
 		}
-		for name, raw := range map[string]json.RawMessage{"message_content_edit_limit_seconds": in.Edit, "message_content_delete_limit_seconds": in.Delete} {
+		for name, raw := range map[string]json.RawMessage{"move_messages_within_stream_limit_seconds": in.Within, "move_messages_between_streams_limit_seconds": in.Between, "message_content_edit_limit_seconds": in.Edit, "message_content_delete_limit_seconds": in.Delete} {
 			if raw == nil {
 				continue
 			}

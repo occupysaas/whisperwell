@@ -23,26 +23,54 @@ import (
 )
 
 type revision struct {
-	Editor    int64  `json:"user_id"`
-	Timestamp int64  `json:"timestamp"`
-	Content   string `json:"prev_content"`
-	HTML      string `json:"prev_rendered_content"`
+	Editor     int64   `json:"user_id"`
+	Timestamp  int64   `json:"timestamp"`
+	Content    string  `json:"prev_content,omitempty"`
+	HTML       string  `json:"prev_rendered_content,omitempty"`
+	PrevTopic  *string `json:"prev_topic,omitempty"`
+	Topic      *string `json:"topic,omitempty"`
+	PrevStream *int64  `json:"prev_stream,omitempty"`
+	Stream     *int64  `json:"stream,omitempty"`
+}
+
+type editRequest struct {
+	Old     bool    `json:"send_notification_to_old_thread"`
+	New     bool    `json:"send_notification_to_new_thread"`
+	Content *string `json:"content"`
+	Hash    *string `json:"prev_content_sha256"`
+	Topic   *string `json:"topic"`
+	Channel *int64  `json:"stream_id"`
+	Mode    string  `json:"propagate_mode"`
 }
 
 func (s *Service) edit(c *zulipapi.Call) (any, error) {
-	var in struct {
-		Content *string `json:"content"`
-		Hash    *string `json:"prev_content_sha256"`
-		Topic   *string `json:"topic"`
-		Channel *int64  `json:"stream_id"`
-		Mode    string  `json:"propagate_mode"`
-	}
+	in := editRequest{New: true, Mode: "change_one"}
 	if err := c.Read(&in); err != nil {
 		return nil, err
 	}
 	ctx, id, user := c.Request.Context(), c.ID("message_id"), c.User.ID
 	out := map[string]any{}
 	err := s.People.Auth.Begin(ctx, func(tx pgx.Tx) error {
+		var source *int64
+		if in.Topic != nil || in.Channel != nil {
+			if err := tx.QueryRow(ctx, "SELECT (SELECT channel_id FROM messages WHERE message_id=$1)", id).Scan(&source); err != nil {
+				return err
+			}
+			if _, err := tx.Exec(ctx, "SELECT pg_advisory_xact_lock_shared(hashtext('account administration'))"); err != nil {
+				return err
+			}
+			if _, err := tx.Exec(ctx, "SELECT channel_id FROM channels WHERE channel_id IN ($1,$2) ORDER BY channel_id FOR NO KEY UPDATE", source, in.Channel); err != nil {
+				return err
+			}
+			// The channel locks stop sends and moves. Lock earlier rows before the anchor.
+			if in.Mode == "change_all" && source != nil {
+				if _, err := tx.Exec(ctx, `SELECT m.message_id FROM messages m JOIN readable($1) r USING(channel_id)
+ WHERE m.channel_id=$2 AND m.message_id<$3 AND lower(m.topic)=(SELECT lower(topic) FROM messages WHERE message_id=$3)
+ AND m.arrival>r.after AND (r.until IS NULL OR m.arrival<=r.until) ORDER BY m.message_id FOR UPDATE OF m`, user, source, id); err != nil {
+					return err
+				}
+			}
+		}
 		if err := lockMessage(ctx, tx, c, id, true); err != nil {
 			return err
 		}
@@ -74,23 +102,51 @@ func (s *Service) edit(c *zulipapi.Call) (any, error) {
 			}
 			return s.remove(ctx, tx, user, m)
 		}
+		if in.Mode != "change_one" && in.Mode != "change_later" && in.Mode != "change_all" {
+			return zulipapi.Fail("Invalid propagate_mode")
+		}
+		if in.Channel != nil {
+			if m.channel == nil {
+				return zulipapi.Fail("Direct messages cannot be moved to channels.")
+			}
+			if *in.Channel == *m.channel {
+				in.Channel = nil
+			} else if in.Content != nil {
+				return zulipapi.Fail("Cannot change message content while changing channel")
+			}
+		}
 		if in.Topic != nil {
+			if m.topic == nil {
+				return zulipapi.Fail("Direct messages cannot have topics.")
+			}
 			topic, err := cleanTopic(*in.Topic)
 			if err != nil {
 				return err
 			}
-			if m.topic == nil || topic != *m.topic {
-				return c.Unsupported()
+			if topic == "✔" || topic == "✔ "+EmptyTopic {
+				return zulipapi.Fail("General chat cannot be marked as resolved")
+			}
+			if topic == *m.topic {
+				in.Topic = nil
 			}
 		}
-		if in.Channel != nil && (m.channel == nil || *m.channel != *in.Channel) {
-			return c.Unsupported()
+		moving := in.Channel != nil || in.Topic != nil
+		if moving && (source == nil || *source != *m.channel) {
+			return zulipapi.Fail("Invalid message(s)")
 		}
-		if in.Content == nil {
+		if !moving && in.Content == nil {
 			return zulipapi.Fail("Nothing to change")
 		}
-		if in.Mode != "" && in.Mode != "change_one" {
+		if !moving && in.Mode != "change_one" {
 			return zulipapi.Fail("Invalid propagate_mode without topic or channel edit")
+		}
+		if in.Hash != nil && *in.Hash != fmt.Sprintf("%x", sha256.Sum256([]byte(old))) {
+			return &zulipapi.Error{Code: "EXPECTATION_MISMATCH", Message: "'prev_content_sha256' value does not match the expected value.", Data: map[string]any{"field_name": "prev_content_sha256"}}
+		}
+
+		out["detached_uploads"] = []any{}
+		if in.Content == nil {
+			return s.move(ctx, tx, in, user, m, 0)
 		}
 		if !enabled {
 			return zulipapi.Fail("Your organization has turned off message editing")
@@ -101,14 +157,11 @@ func (s *Service) edit(c *zulipapi.Call) (any, error) {
 		if lateEdit {
 			return zulipapi.Fail("The time limit for editing this message has passed")
 		}
-		if in.Hash != nil && *in.Hash != fmt.Sprintf("%x", sha256.Sum256([]byte(old))) {
-			return &zulipapi.Error{Code: "EXPECTATION_MISMATCH", Message: "'prev_content_sha256' value does not match the expected value.", Data: map[string]any{"field_name": "prev_content_sha256"}}
-		}
 		m.content, err = cleanContent(*in.Content)
 		if err != nil {
 			return err
 		}
-		out = map[string]any{"detached_uploads": []any{}}
+
 		r, err := render(ctx, tx, user, m.content)
 		if err != nil {
 			return err
@@ -125,7 +178,7 @@ func (s *Service) edit(c *zulipapi.Call) (any, error) {
 			return err
 		}
 		_, err = tx.Exec(ctx, "UPDATE messages SET content = $2, rendered_content = $3, rendered_content_version = $4, last_edit_timestamp = $5 WHERE message_id = $1", id, m.content, m.html, markup.Version, stamp)
-		if err == nil {
+		if err == nil && !moving {
 			err = store.IndexMessage(ctx, tx, id, m.topic, m.html)
 		}
 		if err != nil {
@@ -141,6 +194,9 @@ func (s *Service) edit(c *zulipapi.Call) (any, error) {
 		out["detached_uploads"], err = s.Files.Replace(ctx, tx, user, id, m.html, origin)
 		if err != nil {
 			return err
+		}
+		if moving {
+			return s.move(ctx, tx, in, user, m, rev)
 		}
 		_, err = tx.Exec(ctx, `INSERT INTO events(kind, object_id, about, people) VALUES('update_message', $1, ARRAY[$2::bigint], ARRAY(SELECT audience($1)))`, id, rev)
 		return err
@@ -162,7 +218,7 @@ func (s *Service) remove(ctx context.Context, tx pgx.Tx, user int64, m message) 
 		batch.Queue(`INSERT INTO events(kind, op, object_id, property, people)
 			SELECT 'stream', 'update', $1, 'first_message_id', array_agg(person) FROM audience($2) person
 			WHERE EXISTS(SELECT FROM first_messages(person) WHERE message_id = $2) HAVING count(*) > 0`, m.channel, m.id)
-		batch.Queue(`UPDATE channel_days SET messages = messages - 1 WHERE channel_id = $1 AND day = (SELECT (sent_at AT TIME ZONE 'UTC')::date FROM messages WHERE message_id = $2)`, m.channel, m.id)
+		batch.Queue(`UPDATE channel_days SET messages = messages - 1 WHERE channel_id = coalesce((SELECT channel_id FROM message_history WHERE message_id=$2 AND new_channel IS NOT NULL ORDER BY revision LIMIT 1),$1) AND day = (SELECT (sent_at AT TIME ZONE 'UTC')::date FROM messages WHERE message_id = $2)`, m.channel, m.id)
 	}
 	batch.Queue(`SELECT append_audit('messages', 'messages', 'DELETE',
 		jsonb_build_object('id', message_id, 'sender_id', sender_id, 'channel_id', channel_id, 'conversation_id', conversation_id),
@@ -189,6 +245,9 @@ func readDeletion(_ context.Context, _ pgx.Tx, to *events.Reader, c events.Chang
 }
 
 func readEdit(ctx context.Context, tx pgx.Tx, to *events.Reader, c events.Change) ([]map[string]any, error) {
+	if len(c.About) > 1 {
+		return readMove(ctx, tx, to, c)
+	}
 	ids, err := access.Readable(ctx, tx, to.ID, []int64{c.Object})
 	if err != nil || len(ids) == 0 {
 		return nil, err
@@ -256,18 +315,35 @@ func (s *Service) history(c *zulipapi.Call) (any, error) {
 		}
 		p := posts[0]
 		now := p.show(format{Markdown: true, EmptyTopic: in.Empty})
-		if policy == "moves" {
-			list = []map[string]any{{"topic": now.Topic, "timestamp": p.sent, "user_id": p.sender.id}}
-			return nil
+		text, page, topic := p.content, now.Content, now.Topic
+		add := func(user, stamp int64) map[string]any {
+			row := map[string]any{"topic": topic, "timestamp": stamp, "user_id": user}
+			if policy == "all" {
+				row["content"], row["rendered_content"] = text, page
+			}
+			list = append(list, row)
+			return row
 		}
-		text, page := p.content, now.Content
 		if p.history != nil {
 			for _, h := range *p.history {
-				list = append(list, map[string]any{"content": text, "rendered_content": page, "topic": now.Topic, "timestamp": h.Timestamp, "user_id": h.Editor, "prev_content": h.Content, "prev_rendered_content": h.HTML, "content_html_diff": htmlDiff(h.HTML, page)})
-				text, page = h.Content, h.HTML
+				row := add(h.Editor, h.Timestamp)
+				if h.PrevTopic != nil {
+					topic = *h.PrevTopic
+					if topic == "" && !in.Empty {
+						topic = EmptyTopic
+					}
+					row["prev_topic"] = topic
+				}
+				if h.Stream != nil {
+					row["prev_stream"], row["stream"] = h.PrevStream, h.Stream
+				}
+				if h.Content != "" {
+					row["prev_content"], row["prev_rendered_content"], row["content_html_diff"] = h.Content, h.HTML, htmlDiff(h.HTML, page)
+					text, page = h.Content, h.HTML
+				}
 			}
 		}
-		list = append(list, map[string]any{"content": text, "rendered_content": page, "topic": now.Topic, "timestamp": p.sent, "user_id": p.sender.id})
+		add(p.sender.id, p.sent)
 		slices.Reverse(list)
 		return nil
 	})

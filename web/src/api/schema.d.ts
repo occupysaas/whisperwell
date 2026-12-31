@@ -6682,8 +6682,19 @@ export interface operations {
                     allow_message_editing?: boolean;
                     /** @enum {string} */
                     message_edit_history_visibility_policy?: "all" | "moves" | "none";
+                    move_messages_within_stream_limit_seconds?: number | null;
+                    move_messages_between_streams_limit_seconds?: number | null;
                     message_content_edit_limit_seconds?: number | null;
                     message_content_delete_limit_seconds?: number | null;
+                    can_move_messages_between_topics_group?: {
+                        [key: string]: unknown;
+                    };
+                    can_move_messages_between_channels_group?: {
+                        [key: string]: unknown;
+                    };
+                    can_resolve_topics_group?: {
+                        [key: string]: unknown;
+                    };
                     can_delete_any_message_group?: {
                         [key: string]: unknown;
                     };

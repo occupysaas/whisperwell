@@ -1,0 +1,273 @@
+// Adapted from Zulip: zerver/tests/test_message_move_topic.py and
+// zerver/tests/test_message_move_stream.py, commit 64fa112d55f151116fdddbfc2d11c62925195c46.
+// Copyright 2012-2015 Dropbox, Inc., 2015-2021 Kandra Labs, Inc., and contributors.
+// Licensed under the Apache License, Version 2.0.
+// Changed for Whisperwell: HTTP tests against PostgreSQL.
+
+package server
+
+import (
+	"testing"
+
+	"github.com/occupysaas/whisperwell/internal/auth"
+)
+
+func TestMoveModes(t *testing.T) {
+	s, a, b, _, _ := newPeopleSite(t)
+	ch := s.newChannel(a, "Tea")
+	s.putIn(ch, s.ada, s.mei)
+	first := b.say(ch, "Plan", "one")
+	mid := b.say(ch, "plan", "two")
+	last := a.say(ch, "Plan", "three")
+	path := "/messages/" + mid
+	b.zulip(200, "PATCH", path, form("topic", "Next", "content", "changed", "propagate_mode", "change_later", "send_notification_to_new_thread", "false"))
+	equal(t, "earlier", s.one("SELECT topic FROM messages WHERE message_id=$1", first), "Plan")
+	equal(t, "later", s.one("SELECT topic FROM messages WHERE message_id=$1", last), "Next")
+	b.zulip(200, "PATCH", path, form("topic", "Plan", "propagate_mode", "change_one", "send_notification_to_new_thread", "false"))
+	a.zulip(200, "PATCH", "/realm", form("message_edit_history_visibility_policy", "moves"))
+	b.zulip(200, "PATCH", path, form("topic", "✔ Plan", "propagate_mode", "change_all"))
+	equal(t, "resolved", s.one("SELECT topic FROM messages WHERE message_id=$1", first), "✔ Plan")
+	h := b.zulip(200, "GET", path+"/history", "").at("message_history").([]any)
+	equal(t, "moves", len(h), 4)
+	for _, item := range h {
+		if _, ok := item.(object)["content"]; ok {
+			t.Fatal(item)
+		}
+	}
+}
+
+func TestMoveAccess(t *testing.T) {
+	for _, shared := range []string{"true", "false"} {
+		t.Run(shared, func(t *testing.T) {
+			s, a, b, n, id := newPeopleSite(t)
+			ch := s.newChannel(a, "Tea", "invite_only", "true", "history_public_to_subscribers", shared)
+			dest := s.newChannel(a, "Coffee", "invite_only", "true", "history_public_to_subscribers", shared)
+			s.putIn(ch, s.ada, s.mei)
+			m := a.say(ch, "Plan", "apricots")
+			s.putIn(dest, s.ada, id)
+			path := "/messages/" + m
+			q := b.zulip(200, "POST", "/register", form("event_types", `["delete_message"]`))
+			u := n.zulip(200, "POST", "/register", form("event_types", `["update_message"]`))
+			a.zulip(200, "PATCH", path, form("stream_id", dest, "topic", "Next", "send_notification_to_old_thread", "true"))
+			for _, suffix := range []string{"", "/history"} {
+				b.zulip(400, "GET", path+suffix, "")
+				n.zulip(200, "GET", path+suffix, "")
+			}
+			const search = `[["search","apricots"]]`
+			equal(t, "lost", b.find(search), "")
+			equal(t, "gained", n.find(search), m)
+			equal(t, "read", n.find(`[["is","unread"],["search","apricots"]]`), "")
+			for _, v := range []struct {
+				c    *client
+				q    reply
+				kind string
+			}{{b, q, "delete_message"}, {n, u, "update_message"}} {
+				ev, _ := v.c.nextEvents(v.q.at("queue_id").(string), number(v.q.at("last_event_id")))
+				equal(t, "event", ev[0].(object)["type"], v.kind)
+			}
+		})
+	}
+}
+
+func TestMoveLimits(t *testing.T) {
+	s, a, b, _, _ := newPeopleSite(t)
+	ch := s.newChannel(a, "Tea")
+	dest := s.newChannel(a, "Coffee")
+	s.putIn(ch, s.ada, s.mei)
+	m := b.say(ch, "Plan", "old")
+	path := "/messages/" + m
+	s.exec("UPDATE messages SET sent_at=now()-interval '8 days' WHERE message_id=$1", m)
+	b.refused("The time limit for editing this message's topic has passed.", "PATCH", path, form("topic", "Next"))
+	b.refused("The time limit for editing this message's channel has passed", "PATCH", path, form("stream_id", dest))
+	b.refused("The time limit for moving this topic has passed.", "PATCH", path, form("topic", "Next", "propagate_mode", "change_all"))
+	b.say(ch, "Plan", "new")
+	equal(t, "partial", b.zulip(400, "PATCH", path, form("topic", "Next", "propagate_mode", "change_all")).at("code"), "MOVE_MESSAGES_TIME_LIMIT_EXCEEDED")
+	b.zulip(200, "PATCH", path, form("topic", "✔ Plan", "propagate_mode", "change_all"))
+	a.zulip(200, "PATCH", path, form("stream_id", dest, "propagate_mode", "change_all"))
+}
+
+func TestMoveLarge(t *testing.T) {
+	s, a, _, _, _ := newPeopleSite(t)
+	ch := s.newChannel(a, "Tea")
+	dest := s.newChannel(a, "Coffee")
+	s.putIn(ch, s.ada)
+	s.putIn(dest, s.ada)
+	m := a.say(ch, "Plan", "first")
+	s.exec("INSERT INTO messages(channel_id,sender_id,topic,content,client) SELECT $1,$2,'Plan','tea','test' FROM generate_series(1,2000)", ch, s.ada)
+	a.zulip(200, "PATCH", "/messages/"+m, form("stream_id", dest, "propagate_mode", "change_all", "send_notification_to_new_thread", "false"))
+	equal(t, "all", s.one("SELECT count(*) FROM messages WHERE channel_id=$1", dest), "2001")
+}
+
+func TestMovePermissions(t *testing.T) {
+	s, a, b, _, _ := newPeopleSite(t)
+	ch := s.newChannel(a, "Tea")
+	dest := s.newChannel(a, "Coffee")
+	s.putIn(ch, s.ada, s.mei)
+	s.putIn(dest, s.ada, s.mei)
+	path := "/messages/" + b.say(ch, "Plan", "first")
+	nobody := newValue(s.systemGroup("nobody"))
+	a.zulip(200, "PATCH", "/realm", form("can_move_messages_between_channels_group", nobody, "can_move_messages_between_topics_group", nobody, "can_resolve_topics_group", nobody))
+	for _, body := range []string{form("topic", "Next"), form("topic", "✔ Plan"), form("stream_id", dest)} {
+		b.zulip(400, "PATCH", path, body)
+	}
+	s.exec("UPDATE channels SET can_move_messages_out_of_channel_group=system_group('role:everyone'),can_resolve_topics_group=system_group('role:everyone') WHERE channel_id=$1", ch)
+	s.exec("UPDATE channels SET can_move_messages_within_channel_group=system_group('role:everyone'),can_send_message_group=system_group('role:nobody') WHERE channel_id=$1", dest)
+	body := form("stream_id", dest, "topic", "Next")
+	b.refused("You do not have permission to post in this channel.", "PATCH", path, body)
+	s.exec("UPDATE channels SET can_send_message_group=system_group('role:everyone'),can_create_topic_group=system_group('role:nobody') WHERE channel_id=$1", dest)
+	b.refused("You do not have permission to create new topics in this channel.", "PATCH", path, body)
+	s.exec("UPDATE channels SET archived=true WHERE channel_id=$1", dest)
+	b.zulip(400, "PATCH", path, body)
+	s.exec("UPDATE channels SET archived=false,can_create_topic_group=system_group('role:everyone') WHERE channel_id=$1", dest)
+	b.zulip(200, "PATCH", path, form("topic", "✔ Plan"))
+	b.zulip(200, "PATCH", path, form("topic", "Plan", "propagate_mode", "change_all"))
+	equal(t, "undo", s.one("SELECT count(*) FROM messages WHERE resolution_notice"), "0")
+	b.zulip(200, "PATCH", path, body)
+	s.exec("UPDATE channels SET archived=true WHERE channel_id=$1", dest)
+	b.zulip(400, "PATCH", path, form("topic", "Done"))
+}
+
+func TestMoveGuest(t *testing.T) {
+	s, a, _, _, _ := newPeopleSite(t)
+	id := s.addUser("guest@example.com", "Guest", auth.Guest)
+	guest := s.signIn("guest@example.com")
+	ch := s.newChannel(a, "Tea", "invite_only", "true", "history_public_to_subscribers", "false")
+	dest := s.newChannel(a, "Coffee")
+	s.putIn(ch, s.ada)
+	old := a.say(ch, "Plan", "old")
+	s.putIn(ch, id)
+	s.putIn(dest, id)
+	path := "/messages/" + a.say(ch, "Plan", "new")
+	guest.zulip(400, "PATCH", path, form("stream_id", dest))
+	guest.zulip(200, "PATCH", path, form("topic", "Next", "propagate_mode", "change_all"))
+	equal(t, "hidden", s.one("SELECT topic FROM messages WHERE message_id=$1", old), "Plan")
+}
+
+func TestMoveTogether(t *testing.T) {
+	s, a, b, _, _ := newPeopleSite(t)
+	ch := s.newChannel(a, "Tea")
+	dest := s.newChannel(a, "Coffee")
+	for _, c := range []string{ch, dest} {
+		s.putIn(c, s.ada, s.mei)
+	}
+	first := a.say(ch, "One", "one")
+	second := b.say(dest, "Two", "two")
+	results := make(chan int, 3)
+	for m, to := range map[string]string{first: dest, second: ch} {
+		go func() {
+			status, _ := a.send("PATCH", "/json/messages/"+m, form("stream_id", to, "propagate_mode", "change_all", "send_notification_to_new_thread", "false"))
+			results <- status
+		}()
+	}
+	go func() {
+		status, _ := b.send("POST", "/json/messages", form("type", "channel", "to", ch, "topic", "One", "content", "three"))
+		results <- status
+	}()
+	for range 3 {
+		equal(t, "completed", <-results, 200)
+	}
+	equal(t, "moved", s.one("SELECT channel_id FROM messages WHERE message_id=$1", first), dest)
+	equal(t, "other", s.one("SELECT channel_id FROM messages WHERE message_id=$1", second), ch)
+	equal(t, "sent once", s.one("SELECT count(*) FROM messages WHERE content='three'"), "1")
+}
+
+func TestMoveFile(t *testing.T) {
+	s := newFileSite(t, nil, nil)
+	a, b := s.signIn("ada@example.com"), s.signIn("mei@example.com")
+	ch := s.newChannel(a, "Tea", "invite_only", "true")
+	dest := s.newChannel(a, "Coffee", "invite_only", "true")
+	s.putIn(ch, s.ada, s.mei)
+	s.putIn(dest, s.ada)
+	url, _ := uploaded(t, a.postFiles(200, filePart{name: "notes.txt", kind: "text/plain", body: []byte("notes")}))
+	path := "/messages/" + a.say(ch, "Plan", linkTo(url))
+	b.sees(url, "notes")
+	a.zulip(200, "PATCH", path, form("stream_id", dest))
+	b.missing(url)
+	a.zulip(200, "PATCH", path, form("stream_id", ch))
+	b.sees(url, "notes")
+}
+
+func TestMoveMerge(t *testing.T) {
+	s, a, b, _, _ := newPeopleSite(t)
+	ch := s.newChannel(a, "Tea")
+	s.putIn(ch, s.ada, s.mei)
+	m := a.say(ch, "Plan", "one")
+	b.say(ch, "Next", "two")
+	s.exec("SELECT set_topic($1,$2,'Plan',3::smallint),set_topic($1,$2,'Next',1::smallint),set_topic($3,$2,'Plan',1::smallint)", s.mei, ch, s.ada)
+	a.zulip(200, "PATCH", "/messages/"+m, form("topic", "Next", "propagate_mode", "change_all"))
+	equal(t, "follow wins", s.one("SELECT policy FROM user_topics WHERE channel_id=$1 AND user_id=$2 AND topic='Next'", ch, s.mei), "3")
+	equal(t, "inherit beats mute", s.one("SELECT count(*) FROM user_topics WHERE channel_id=$1 AND user_id=$2", ch, s.ada), "0")
+}
+
+func TestMoveNotices(t *testing.T) {
+	s, a, b, n, id := newPeopleSite(t)
+	ch := s.newChannel(a, "Tea")
+	s.putIn(ch, s.ada, s.mei, id)
+	b.zulip(200, "PATCH", "/settings", form("resolved_topic_notice_auto_read_policy", "always"))
+	n.zulip(200, "PATCH", "/settings", form("resolved_topic_notice_auto_read_policy", "never"))
+	m := b.say(ch, "Plan", "one")
+	a.zulip(200, "PATCH", "/messages/"+m, form("topic", "✔ Plan", "propagate_mode", "change_all"))
+	notice := s.one("SELECT message_id FROM messages WHERE resolution_notice")
+	const unread = `[["is","unread"],["search","resolved"]]`
+	equal(t, "always", b.find(unread), "")
+	equal(t, "never", n.find(unread), notice)
+	equal(t, "actor", a.find(unread), "")
+}
+
+func TestMoveUnlimited(t *testing.T) {
+	s, a, b, _, _ := newPeopleSite(t)
+	ch := s.newChannel(a, "Tea")
+	dest := s.newChannel(a, "Coffee")
+	s.putIn(ch, s.ada, s.mei)
+	m := b.say(ch, "Plan", "old")
+	s.exec("UPDATE messages SET sent_at=now()-interval '10 days' WHERE message_id=$1", m)
+	a.zulip(200, "PATCH", "/realm", form("move_messages_within_stream_limit_seconds", "null", "move_messages_between_streams_limit_seconds", "null"))
+	b.zulip(200, "PATCH", "/messages/"+m, form("topic", "Next", "stream_id", dest))
+}
+
+func TestMoveReadState(t *testing.T) {
+	s, a, b, n, id := newPeopleSite(t)
+	from := s.newChannel(a, "Tea", "invite_only", "true")
+	to := s.newChannel(a, "Coffee", "invite_only", "true", "history_public_to_subscribers", "false")
+	s.putIn(from, s.ada, s.mei, id)
+	m := a.say(from, "Plan", "one")
+	path := "/messages/" + m
+	b.zulip(200, "POST", path+"/reactions", form("emoji_name", "like"))
+	b.zulip(200, "POST", "/messages/flags", form("messages", "["+m+"]", "op", "add", "flag", "starred"))
+	s.putIn(to, s.ada, s.mei)
+	count := func(c *client) string {
+		return number(c.zulip(200, "POST", "/register", form("event_types", "[]", "fetch_event_types", `["message","update_message_flags"]`)).at("unread_msgs", "count"))
+	}
+	equal(t, "before", count(n), "1")
+	a.zulip(200, "PATCH", path, form("stream_id", to, "send_notification_to_new_thread", "false"))
+	equal(t, "lost", count(n), "0")
+	equal(t, "kept", count(b), "1")
+	equal(t, "star", b.find(`[["is","starred"]]`), m)
+	equal(t, "reaction", len(b.zulip(200, "GET", path, "").at("message", "reactions").([]any)), 1)
+}
+
+func TestMoveBoundaries(t *testing.T) {
+	s, a, b, _, _ := newPeopleSite(t)
+	modID := s.addUser("omar@example.com", "Omar Diaz", auth.Moderator)
+	mod := s.signIn("omar@example.com")
+	ch := s.newChannel(a, "Tea")
+	dest := s.newChannel(a, "Coffee", "topics_policy", "disable_empty_topic")
+	s.putIn(ch, s.ada, s.mei, modID)
+	s.putIn(dest, s.ada, s.mei, modID)
+	path := "/messages/" + b.say(ch, "", "empty")
+	for _, topic := range []string{"✔ ", "✔ general chat"} {
+		b.refused("General chat cannot be marked as resolved", "PATCH", path, form("topic", topic))
+	}
+	b.zulip(400, "PATCH", path, form("stream_id", dest))
+	b.refused("Cannot change message content while changing channel", "PATCH", path, form("stream_id", dest, "content", "changed"))
+	a.zulip(200, "PATCH", "/realm", form("move_messages_within_stream_limit_seconds", "60", "move_messages_between_streams_limit_seconds", "120"))
+	m := b.say(ch, "Plan", "old")
+	path = "/messages/" + m
+	s.exec("UPDATE messages SET sent_at=now()-interval '81 seconds' WHERE message_id=$1", m)
+	b.zulip(400, "PATCH", path, form("topic", "Next", "stream_id", dest, "propagate_mode", "change_all"))
+	s.exec("UPDATE messages SET sent_at=now()-interval '79 seconds' WHERE message_id=$1", m)
+	b.zulip(200, "PATCH", path, form("topic", "Next"))
+	s.exec("UPDATE messages SET sent_at=now()-interval '141 seconds' WHERE message_id=$1", m)
+	b.zulip(400, "PATCH", path, form("stream_id", dest))
+	mod.zulip(200, "PATCH", path, form("topic", "Done", "stream_id", dest))
+}
