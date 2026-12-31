@@ -333,3 +333,14 @@ func TestMissedArrivesLate(t *testing.T) {
 	equal(t, "early", strings.Count(all, "Early"), 1)
 	equal(t, "late", strings.Count(all, "Late"), 1)
 }
+
+func TestEmailTextSettingIsLive(t *testing.T) {
+	t.Parallel()
+	s := newSite(t)
+	ada, mei := s.signIn("ada@example.com"), s.signIn("mei@example.com")
+	queue := mei.zulip(200, "POST", "/register", form("event_types", `["realm"]`)).at("queue_id").(string)
+	ada.zulip(200, "PATCH", "/realm", "message_content_allowed_in_email_notifications=false")
+	told, _ := mei.nextEvents(queue, "-1")
+	event := told[0].(object)
+	equal(t, "event", fmt.Sprintln(len(told), event["op"], event["property"], event["value"]), "1 update message_content_allowed_in_email_notifications false\n")
+}
