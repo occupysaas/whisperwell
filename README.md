@@ -7,6 +7,11 @@ meant to work with it. It is licensed [Apache-2.0](LICENSE).
 Whisperwell is based on Zulip. It is not affiliated with or endorsed by Zulip,
 Kandra Labs or Slack.
 
+> [!WARNING]
+> **Not ready for production.** 0.1.0 and its previews are for trying Whisperwell out. Use made-up
+> conversations, keep it off the internet, and don't move your team to it yet: its security review is
+> still to come, and we have not tried an upgrade from one release to the next.
+
 ## Status
 
 ![A conversation about onboarding, with a list, a table and a mention](docs/screenshots/conversation.png)
@@ -15,10 +20,16 @@ Kandra Labs or Slack.
 |---|---|---|
 | ![Unread conversations by channel and topic](docs/screenshots/inbox.png) | ![A channel with its topics and highlighted code](docs/screenshots/dark.png) | ![The same conversation in a narrow window](docs/screenshots/phone.png) |
 
+| Search | Settings |
+|---|---|
+| ![Messages with a word that is marked, and fields for where, from whom and with what](docs/screenshots/search.png) | ![Rules for editing and deleting messages](docs/screenshots/settings.png) |
+
 The people in the pictures are made up.
 
-There is no release yet. You can sign in, manage people, groups and channels, and read,
-write, edit and delete messages with mentions, emoji, files and reactions. **Search comes next.** The [roadmap](docs/paths/README.md) lists what is planned and
+**[The first preview](https://github.com/occupysaas/whisperwell/releases/tag/v0.1.0-rc.1), 0.1.0-rc.1, is out.** You can sign in, manage people, groups and channels, and read,
+write, edit and delete messages with mentions, emoji, files and reactions, in 31 languages. Search is
+done since, and comes with the next preview. **Still missing:** notifications, moving messages, profile pictures, imports
+from Zulip and Slack, and bots. The [roadmap](docs/paths/README.md) lists what is planned and
 what you can build, and the [design](docs/superpowers/specs/2026-12-29-whisperwell-roadmap-design.md)
 says why.
 
@@ -47,7 +58,7 @@ every setting, and [compose.yaml](compose.yaml) passes on the usual ones.
 
 ## Install a release
 
-There is no release yet, so for now these steps only say how it will be. We support
+[The releases](https://github.com/occupysaas/whisperwell/releases) are previews so far, and [not for production](#whisperwell). We support
 Docker Compose, which we recommend, and the program for Linux.
 
 ### With Docker Compose
@@ -65,10 +76,10 @@ For amd64 and arm64, with a PostgreSQL 18 of your own. The archive has one progr
 with the web app in it, and the licences of everything in it. Check it and unpack it:
 
 ```bash
-gh attestation verify whisperwell_0.1.0_linux_amd64.tar.gz --repo occupysaas/whisperwell \
+gh attestation verify whisperwell_0.1.0-rc.1_linux_amd64.tar.gz --repo occupysaas/whisperwell \
   --signer-workflow occupysaas/whisperwell/.github/workflows/release.yml
-tar -xzf whisperwell_0.1.0_linux_amd64.tar.gz
-sudo install whisperwell_0.1.0_linux_amd64/whisperwell /usr/local/bin/
+tar -xzf whisperwell_0.1.0-rc.1_linux_amd64.tar.gz
+sudo install whisperwell_0.1.0-rc.1_linux_amd64/whisperwell /usr/local/bin/
 ```
 
 Make a database. The first command asks for a password for it:
@@ -173,7 +184,7 @@ env | grep -E '^(WHISPERWELL|COMPOSE)_'
    ```bash
    COMPOSE_PROJECT_NAME=whisperwell-restored
    WHISPERWELL_PORT=8081
-   WHISPERWELL_VERSION=0.1.0
+   WHISPERWELL_VERSION=0.1.0-rc.1
    ```
 
    With a bucket, add its `WHISPERWELL_S3_` settings, but **for a copy of the bucket, never the same one**: two
