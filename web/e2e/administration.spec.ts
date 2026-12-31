@@ -324,3 +324,23 @@ test('someone who is signed in sees why a provider refused another account', asy
   await page.goto('/sign-in')
   await expect(page).toHaveURL('/')
 })
+
+test('the history says who changed what, and can be narrowed', async ({ page }) => {
+  const name = `Log ${unique()}`
+  await open(page, '/administration/groups')
+  await page.getByRole('button', { name: 'Add group' }).click()
+  const group = page.getByRole('dialog', { name: 'Add group' })
+  await group.getByLabel('Name').fill(name)
+  await group.getByRole('button', { name: 'Add group' }).click()
+  await expect(page.getByRole('dialog', { name })).toBeVisible()
+
+  await page.goto('/administration/history')
+  const made = page.getByRole('listitem').filter({ hasText: name })
+  await expect(made.getByText('Groups · Created')).toBeVisible()
+  await expect(made.getByText('Ada Bello')).toBeVisible()
+  await checkPage(page)
+  await page.getByLabel('What was changed', { exact: true }).selectOption('Channels')
+  await expect(made).toBeHidden()
+  await page.getByLabel('What was changed', { exact: true }).selectOption('Groups')
+  await expect(made).toBeVisible()
+})

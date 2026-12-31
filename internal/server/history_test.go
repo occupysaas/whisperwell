@@ -16,12 +16,13 @@ func TestHistory(t *testing.T) {
 	ines := s.signIn("ines@example.com")
 	const secretText = "the surprise party is on friday"
 	tea := s.newChannel(ada, "Tea", "invite_only", "true")
-	s.putIn(tea, s.mei)
-	ada.zulip(200, "PATCH", "/streams/"+tea, form("can_send_message_group", newValue(`{"direct_members":[`+noamID+`],"direct_subgroups":[`+s.systemGroup("moderators")+`]}`)))
+	s.putIn(tea, s.ada, s.mei)
 	said := mei.say(tea, "Plan", secretText)
+	ada.zulip(200, "PATCH", "/streams/"+tea, form("can_send_message_group", newValue(`{"direct_members":[`+noamID+`],"direct_subgroups":[`+s.systemGroup("moderators")+`]}`)))
 	ada.zulip(200, "DELETE", "/messages/"+said, "")
 	ada.zulip(200, "PATCH", "/users/"+noamID, form("role", "300"))
 	ines.zulip(200, "PATCH", "/users/"+noamID, form("full_name", "Noam L."))
+	s.exec("UPDATE users SET can_change_emails = true WHERE user_id = $1", s.ada)
 	ada.zulip(200, "PATCH", "/users/"+noamID, form("new_email", "secret-address@example.com"))
 	ada.zulip(200, "PATCH", "/realm", form("message_content_edit_limit_seconds", "3600"))
 
@@ -82,14 +83,14 @@ func TestHistory(t *testing.T) {
 		}
 		return strings.Join(out, "\n")
 	}
-	equal(t, "the newest", short(all[:7]), strings.Join([]string{
+	equal(t, "the newest", short(all[:6]), strings.Join([]string{
 		"Ada Bello changed message_settings , message_content_edit_limit_seconds: 600 > 3600",
 		"Ada Bello changed users Noam L., email: - > -",
 		"Ines Duarte changed users Noam L., name: Noam Levy > Noam L.",
 		"Ada Bello promoted users Noam Levy, role: 400 > 300",
 		"Ada Bello deleted messages , channel_id: [] [] [Tea] > -, sender_id: [Mei Tanaka] [] [] > -",
 		"Ada Bello changed channels Tea, can_send_message_group: [] [role:everyone] [] > [Noam L.] [role:moderators] []",
-	}, "\n")+"\n"+short(all[6:7]))
+	}, "\n"))
 	one, _, _ := read(ada, "person="+inesID)
 	equal(t, "of one person", short(one), short(all[2:3]))
 	kinds, _, _ := read(ada, "kind=messages")
@@ -99,7 +100,7 @@ func TestHistory(t *testing.T) {
 
 	s.exec("INSERT INTO audit_entries (actor, actor_name, origin, category, action, object_type, object_id, object_name, changes) SELECT '', '', 'x', 'x', 'changed', 'later', '1', 'n' || n, '[]' FROM generate_series(1, 60) n")
 	many, more, _ := read(ada, "")
-	equal(t, "a page", fmt.Sprint(len(many), more, many[0].ActorID == nil, many[0].Kind, many[0].ObjectName), "50 true true other n60")
+	equal(t, "a page", fmt.Sprint(len(many), more, many[0].ActorID == nil, many[0].Kind, many[0].ObjectName), "50 true trueothern60")
 	rest, _, _ := read(ada, fmt.Sprintf("before=%d", many[49].ID))
 	equal(t, "the next page", len(rest), 10+len(all))
 }

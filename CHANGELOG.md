@@ -41,6 +41,8 @@ Not released yet. What is new since the preview:
 - Words to watch for: be notified when someone writes one of them.
 - Owners can have old messages deleted by themselves, after a number of days: in Administration >
   Messages, and for each channel in its settings. A new rule that deletes more waits for a day.
+- Administration > History shows what was changed in the last 180 days, when and by whom: people,
+  groups, channels, permissions and settings, and that messages were deleted, without their text.
 - Guests no longer get the organization's permissions to delete any message and to move messages to
   other channels when they are in a group that has them. A channel can still give them these.
 

@@ -68,7 +68,8 @@ func refers(field, value string) (r referred, ok bool) {
 	case "channel_id":
 		r.channels = numbersIn(value)
 	default:
-		if !strings.HasSuffix(field, "_group") {
+		// A setting that says who may do something. Other texts can be anything.
+		if !strings.HasPrefix(field, "can_") && !strings.HasPrefix(field, "direct_message_") && field != "create_multiuse_invite_group" {
 			return r, false
 		}
 		if found := oneGroup.FindStringSubmatch(value); found != nil {
@@ -175,7 +176,8 @@ func (s *Service) history(w http.ResponseWriter, r *http.Request, u auth.User) e
 			return &list
 		}
 		value := func(field string, text *string) *api.HistoryValue {
-			if text == nil {
+			// The log has nothing for a value that is empty or must not be kept.
+			if text == nil || *text == "" {
 				return nil
 			}
 			if in, ok := refers(field, *text); ok {
