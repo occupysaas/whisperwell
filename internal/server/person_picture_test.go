@@ -17,7 +17,8 @@ func TestPicturesOfPeople(t *testing.T) {
 	t.Parallel()
 	s := newSite(t)
 	ada, mei := s.signIn("ada@example.com"), s.signIn("mei@example.com")
-	stranger := s.client()
+	stranger := &client{site: s, http: &http.Client{}}
+	drawnFor := func(id, size string) string { return people.Pictures + "user-" + id + size + ".png" }
 	own := func(c *client) string {
 		return fmt.Sprint(c.zulip(200, "GET", "/users/me", "").at("avatar_url"))
 	}
@@ -36,10 +37,10 @@ func TestPicturesOfPeople(t *testing.T) {
 
 	// Without a picture there's one that the server draws. Anyone may see it.
 	drawn := own(ada)
-	equal(t, "drawn", drawn, people.Picture(s.ada, nil, false))
+	equal(t, "drawn", drawn, drawnFor(s.ada, ""))
 	shown(stranger, drawn, 100)
-	shown(stranger, people.Picture(s.ada, nil, true), 500)
-	shown(stranger, people.Picture(999_999, nil, false), 100) // nobody, which it doesn't say
+	shown(stranger, drawnFor(s.ada, "-medium"), 500)
+	shown(stranger, drawnFor("999999", ""), 100) // nobody, which it doesn't say
 	for _, name := range []string{"user-0.png", "user-1.jpg", "user-99999999999999999999.png", strings.Repeat("a", 40) + ".png", "..%2Favatar.png"} {
 		if status, _, _ := stranger.open(http.MethodGet, people.Pictures+name, nil); status != 404 {
 			t.Errorf("%s: %d", name, status)
@@ -85,8 +86,8 @@ func TestPicturesOfPeople(t *testing.T) {
 		t.Errorf("the old one: %d", status)
 	}
 	for want, parts := range map[string][]filePart{
-		"You must upload exactly one avatar.":                        {{name: "a.png", body: b.Bytes()}, {name: "b.png", body: b.Bytes()}},
-		"Invalid image format":                                       {{name: "a.svg", kind: "image/svg+xml", body: []byte("<svg xmlns='http://www.w3.org/2000/svg'/>")}},
+		"You must upload exactly one avatar.":                     {{name: "a.png", body: b.Bytes()}, {name: "b.png", body: b.Bytes()}},
+		"Invalid image format":                                    {{name: "a.svg", kind: "image/svg+xml", body: []byte("<svg xmlns='http://www.w3.org/2000/svg'/>")}},
 		"Uploaded file is larger than the allowed limit of 5 MiB": {{name: "a.png", body: make([]byte, 5<<20+1)}},
 	} {
 		equal(t, want, put(400, parts...).at("msg"), want)
@@ -94,12 +95,13 @@ func TestPicturesOfPeople(t *testing.T) {
 	equal(t, "still", own(mei), second)
 
 	// Removing it twice is one change.
-	none := people.Picture(s.mei, nil, false)
+	none := drawnFor(s.mei, "")
 	for range 2 {
 		equal(t, "removed", mei.zulip(200, "DELETE", "/users/me/avatar", "").at("avatar_url"), none)
 	}
 	equal(t, "none", own(mei), none)
 	equal(t, "left", s.count("SELECT count(*) FROM user_pictures"), 0)
+	// Events say how it is when they are read.
 	var told []string
 	last := "-1"
 	for len(told) < 3 {
@@ -111,5 +113,5 @@ func TestPicturesOfPeople(t *testing.T) {
 			}
 		}
 	}
-	equal(t, "events", strings.Join(told, ", "), "2 false, 3 false, 4 false")
+	equal(t, "events", strings.Join(told, ", "), "4 false, 4 false, 4 false")
 }

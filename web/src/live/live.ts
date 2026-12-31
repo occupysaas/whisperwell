@@ -18,7 +18,7 @@ export interface Conversation { people: number[]; last: number }
 export const policies = { usual: 0, muted: 1, unmuted: 2, followed: 3 } as const
 export type Policy = (typeof policies)[keyof typeof policies]
 export interface RawChannel { stream_id: number; name: string; is_muted?: boolean; pin_to_top?: boolean; is_archived?: boolean; desktop_notifications?: boolean | null; audible_notifications?: boolean | null; email_notifications?: boolean | null; wildcard_mentions_notify?: boolean | null; can_send_message_group?: Value; can_delete_any_message_group?: Value; can_delete_own_message_group?: Value; topics_policy?: string; can_administer_channel_group?: Value; can_move_messages_out_of_channel_group?: Value; can_move_messages_within_channel_group?: Value; can_resolve_topics_group?: Value }
-interface RawPerson { bot_owner_id?: number | null; role?: number; user_id: number; full_name?: string; is_active?: boolean }
+interface RawPerson { bot_owner_id?: number | null; role?: number; user_id: number; full_name?: string; is_active?: boolean; avatar_url?: string | null }
 interface RawTopic { stream_id: number; topic_name: string; visibility_policy: Policy }
 interface RawUnread {
   pms: { other_user_id: number; unread_message_ids: number[] }[]
@@ -69,6 +69,13 @@ export const useLiveStore = defineStore('live', () => {
   const connected = ref(true)
   const channels = ref(new Map<number, Channel>())
   const people = ref(new Map<number, string>())
+  /** Addresses of the pictures that people chose. */
+  const pictures = ref(new Map<number, string>())
+  function setPicture(person: number, address?: string | null) {
+    // The server draws one for whoever has none. We show a letter instead.
+    if (address && !address.includes('/user-')) pictures.value.set(person, address)
+    else pictures.value.delete(person)
+  }
   /** Whose accounts are on. */
   const active = ref(new Set<number>())
   /** The bots that this person owns. */
@@ -136,6 +143,8 @@ export const useLiveStore = defineStore('live', () => {
     newest = Math.max(newest, state.max_message_id ?? 0)
     channels.value = new Map([...sorted(state.never_subscribed, false), ...sorted(state.unsubscribed, false), ...sorted(state.subscriptions, true)])
     people.value = new Map([...state.cross_realm_bots, ...state.realm_non_active_users, ...state.realm_users].map((p) => [p.user_id, p.full_name ?? '']))
+    pictures.value = new Map()
+    for (const p of [...state.realm_non_active_users, ...state.realm_users]) setPicture(p.user_id, p.avatar_url)
     active.value = new Set(state.realm_users.map((p) => p.user_id))
     ownBots.value = new Set(state.realm_users.filter((p) => p.bot_owner_id === me.value).map((p) => p.user_id))
     topicPolicies.value = new Map(state.user_topics.map((s) => [topicKey(s.stream_id, s.topic_name), s.visibility_policy]))
@@ -327,6 +336,7 @@ export const useLiveStore = defineStore('live', () => {
         session.changeRole(person.role)
       }
       if (person.full_name !== undefined) people.value.set(person.user_id, person.full_name)
+      if (person.avatar_url !== undefined) setPicture(person.user_id, person.avatar_url)
       if (person.bot_owner_id === me.value) ownBots.value.add(person.user_id)
       else if (person.bot_owner_id !== undefined) ownBots.value.delete(person.user_id)
       if (person.is_active ?? event.op === 'add') active.value.add(person.user_id)
@@ -373,6 +383,7 @@ export const useLiveStore = defineStore('live', () => {
     connected.value = true
     channels.value = new Map()
     people.value = new Map()
+    pictures.value = new Map()
     active.value = new Set()
     ownBots.value = new Set()
     groups.value = []
@@ -440,5 +451,5 @@ export const useLiveStore = defineStore('live', () => {
     onScopeDispose(() => listeners.delete(listener))
   }
 
-  return { groups, ownEmoji, alertWords, changeAlertWords, settings, saveSetting: own.save, saveRealm: shared.save, limits, sendingFrom: () => ({ queue, newest }), channelOf, deliver, role, realm, ready, connected, channels, people, active, ownBots, me, unread, unreadMissing, conversations, topics, complete, policyOf, setPolicy, isMuted, loadTopics, listen }
+  return { groups, ownEmoji, alertWords, changeAlertWords, settings, saveSetting: own.save, saveRealm: shared.save, limits, sendingFrom: () => ({ queue, newest }), channelOf, deliver, role, realm, ready, connected, channels, people, pictures, setPicture, active, ownBots, me, unread, unreadMissing, conversations, topics, complete, policyOf, setPolicy, isMuted, loadTopics, listen }
 })

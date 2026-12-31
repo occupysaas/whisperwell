@@ -12,6 +12,7 @@ import { pollOf } from './poll'
 import PollCard from './PollCard.vue'
 import MessageContent from './MessageContent.vue'
 import type { Row } from './rows'
+import PersonPicture from '../people/PersonPicture.vue'
 import EditBox from '../writing/EditBox.vue'
 import { useWritingStore } from '../writing/writing'
 
@@ -35,7 +36,6 @@ const { formatClock, formatTime } = useDates()
 const m = computed(() => props.row.message)
 const poll = computed(() => pollOf(m.value))
 const name = computed(() => live.people.get(m.value.sender_id) || m.value.sender_full_name)
-const letter = computed(() => [...name.value.trim()][0]?.toLocaleUpperCase())
 const when = computed(() => new Date(m.value.timestamp * 1000).toISOString())
 const edited = computed(() => {
   const time = m.value.last_edit_timestamp ?? m.value.last_moved_timestamp
@@ -46,7 +46,7 @@ const address = computed(() => addressOf(viewOf(m.value, live.me), { near: m.val
 
 <template>
   <article :data-message="m.id" tabindex="-1" :aria-labelledby="`sender-${m.id} time-${m.id}`" :aria-describedby="`text-${m.id}`" class="group focus-visible:-outline-offset-3 relative grid grid-cols-[2.5rem_minmax(0,1fr)_auto] gap-x-3 px-4 sm:px-6" :class="[row.sender ? 'pt-3' : 'pt-1', { 'bg-selected': chosen }]">
-    <span v-if="row.sender" aria-hidden="true" class="row-span-2 grid size-10 place-items-center rounded bg-tag font-bold">{{ letter }}</span>
+    <PersonPicture v-if="row.sender" :id="m.sender_id" :name="name" class="row-span-2 size-10" />
     <p :id="`sender-${m.id}`" class="col-start-2 min-w-0 font-bold wrap-anywhere" :class="{ 'sr-only': !row.sender }"><bdi>{{ name }}</bdi></p>
     <EditBox v-if="writing.edits[m.id]" :message="m" class="col-start-2" />
     <PollCard v-else-if="poll" :id="`text-${m.id}`" :message="m" :poll="poll" :open="!live.channels.get(m.stream_id ?? 0)?.archived" class="col-start-2" @changed="emit('changed')" />

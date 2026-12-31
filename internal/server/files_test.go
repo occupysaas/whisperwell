@@ -616,6 +616,11 @@ func fileHeader(name string) textproto.MIMEHeader {
 
 func (c *client) postFiles(status int, parts ...filePart) reply {
 	c.site.t.Helper()
+	return c.postFilesTo("/json/user_uploads", status, parts...)
+}
+
+func (c *client) postFilesTo(path string, status int, parts ...filePart) reply {
+	c.site.t.Helper()
 	var buf bytes.Buffer
 	w := multipart.NewWriter(&buf)
 	for _, p := range parts {
@@ -634,16 +639,21 @@ func (c *client) postFiles(status int, parts ...filePart) reply {
 	if err := w.Close(); err != nil {
 		c.site.t.Fatal(err)
 	}
-	return c.postRaw(status, w.FormDataContentType(), buf.Bytes())
+	return c.postRawTo(path, status, w.FormDataContentType(), buf.Bytes())
 }
 
 func (c *client) postRaw(status int, contentType string, body []byte) reply {
+	c.site.t.Helper()
+	return c.postRawTo("/json/user_uploads", status, contentType, body)
+}
+
+func (c *client) postRawTo(path string, status int, contentType string, body []byte) reply {
 	c.site.t.Helper()
 	old := c.header
 	defer func() { c.header = old }()
 	c.header = old.Clone()
 	c.header.Set("Content-Type", contentType)
-	return c.want(status, "POST", "/json/user_uploads", string(body))
+	return c.want(status, "POST", path, string(body))
 }
 
 func (c *client) postPipe(body io.Reader, contentType string) (int, []byte, error) {
