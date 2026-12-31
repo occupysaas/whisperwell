@@ -267,8 +267,8 @@ func TestWhoMayCall(t *testing.T) {
 			t.Errorf("%s: %s, want %s", o.ID, got, want)
 		}
 	}
-	if seen != 114 {
-		t.Errorf("%d operations, want 114", seen)
+	if seen != 115 {
+		t.Errorf("%d operations, want 115", seen)
 	}
 }
 

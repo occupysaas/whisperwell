@@ -263,15 +263,7 @@ export const useWritingStore = defineStore('writing', () => {
   }
 
   const enterSends = computed(() => live.settings.enter_sends !== false)
-  async function setEnterSends(value: boolean) {
-    const before = live.settings.enter_sends
-    live.settings.enter_sends = value
-    try {
-      await zulip('patch', '/settings', { values: { enter_sends: value } })
-    } catch {
-      live.settings.enter_sends = before
-    }
-  }
+  const setEnterSends = (value: boolean) => live.saveSetting('enter_sends', value)
 
   if (live.me) {
     person = live.me

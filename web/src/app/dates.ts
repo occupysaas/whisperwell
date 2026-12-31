@@ -1,12 +1,16 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useLiveStore } from '../live/live'
 
 /** Dates in the chosen language, where the reader is. */
 export function useDates() {
   const { locale } = useI18n()
+  const live = useLiveStore()
+  /** Without the setting, the language decides. */
+  const hours = computed(() => (live.settings.twenty_four_hour_time === true ? { hourCycle: 'h23' } as const : {}))
   const day = computed(() => new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium' }))
-  const time = computed(() => new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium', timeStyle: 'short' }))
-  const clock = computed(() => new Intl.DateTimeFormat(locale.value, { timeStyle: 'short' }))
+  const time = computed(() => new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium', timeStyle: 'short', ...hours.value }))
+  const clock = computed(() => new Intl.DateTimeFormat(locale.value, { timeStyle: 'short', ...hours.value }))
   const near = computed(() => new Intl.RelativeTimeFormat(locale.value, { numeric: 'auto' }))
   const long = computed(() => new Intl.DateTimeFormat(locale.value, { weekday: 'long', day: 'numeric', month: 'long' }))
   const longYear = computed(() => new Intl.DateTimeFormat(locale.value, { dateStyle: 'long' }))

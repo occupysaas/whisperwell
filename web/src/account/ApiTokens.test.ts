@@ -1,10 +1,11 @@
+import { createPinia } from 'pinia'
 import { createApp, type App } from 'vue'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { api } from '../api/client'
 import { i18n } from '../i18n'
 import ApiTokens from './ApiTokens.vue'
 
-vi.mock('../api/client', () => ({ api: { GET: vi.fn(), POST: vi.fn(), DELETE: vi.fn() } }))
+vi.mock('../api/client', () => ({ api: { GET: vi.fn(), POST: vi.fn(), DELETE: vi.fn(), use: vi.fn() } }))
 
 let app: App
 let root: HTMLElement
@@ -19,7 +20,7 @@ beforeEach(async () => {
     { ...token, id: '2', name: 'Build', program: false },
   ] } as never)
   app = createApp(ApiTokens, { passwords: true })
-  app.use(i18n).mount(root)
+  app.use(createPinia()).use(i18n).mount(root)
   await settle()
 })
 

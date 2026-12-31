@@ -2,12 +2,14 @@
 import { computed, reactive, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
+import { useSessionStore } from '../stores/session'
 import { adminTabs } from '../router'
 import AppDialog from '../ui/AppDialog.vue'
 import TabPanel from '../ui/TabPanel.vue'
 import EmailSettings from './EmailSettings.vue'
 import GroupsPanel from './GroupsPanel.vue'
 import InvitationsPanel from './InvitationsPanel.vue'
+import MessageSettings from './MessageSettings.vue'
 import PeoplePanel from './PeoplePanel.vue'
 import PermissionsPanel from './PermissionsPanel.vue'
 import SignInSettings from './SignInSettings.vue'
@@ -16,14 +18,16 @@ const emit = defineEmits<{ close: [] }>()
 const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
-const names = { people: 'people.title', invitations: 'invitations.title', groups: 'groups.title', permissions: 'groups.permissions', 'sign-in': 'signIn.settings', email: 'email.title' }
-const panels = { people: PeoplePanel, invitations: InvitationsPanel, groups: GroupsPanel, permissions: PermissionsPanel, 'sign-in': SignInSettings, email: EmailSettings }
+const names = { people: 'people.title', invitations: 'invitations.title', groups: 'groups.title', permissions: 'groups.permissions', messages: 'messages.title', 'sign-in': 'signIn.settings', email: 'email.title' }
+const panels = { people: PeoplePanel, invitations: InvitationsPanel, groups: GroupsPanel, permissions: PermissionsPanel, messages: MessageSettings, 'sign-in': SignInSettings, email: EmailSettings }
 const tabs = computed(() => adminTabs.map((key) => ({ key, label: t(names[key]) })))
 // The open tab is in the address. The dialog empties it when it closes.
 const tab = computed({
   get: () => String(route.params.tab || adminTabs[0]),
   set: (key) => { if (key) void router.replace('/administration/' + key) },
 })
+const session = useSessionStore()
+watch(() => session.administrator, (is) => { if (!is) void router.replace('/') })
 // A tab loads when it is first opened, and keeps what it has.
 const seen = reactive(new Set<string>())
 watch(tab, (key) => seen.add(key), { immediate: true })

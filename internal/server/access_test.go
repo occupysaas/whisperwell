@@ -14,6 +14,8 @@ var (
 	open = []string{
 		"GET /whisperwell/1/session", "POST /whisperwell/1/session", "DELETE /whisperwell/1/session",
 		"GET /whisperwell/1/oidc",
+		// From the provider, whose signature they check.
+		"POST /whisperwell/1/oidc/logout", "POST /whisperwell/1/oidc/logout/{provider}",
 		"POST /whisperwell/1/password", "POST /whisperwell/1/password/forgotten",
 		"POST /whisperwell/1/join", "POST /whisperwell/1/join/look", "POST /whisperwell/1/join/address", "POST /whisperwell/1/join/provider",
 	}
