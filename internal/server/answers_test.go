@@ -58,8 +58,14 @@ func (a *answering) email() (text, to string) {
 	if err := a.service.Once(a.t.Context()); err != nil {
 		a.t.Fatal(err)
 	}
-	all := a.smtp.Messages()
-	header, text, page := mailtest.Read(a.t, all[len(all)-1].Data)
+	// Ada gets some too, about Mei's answers.
+	var newest string
+	for _, m := range a.smtp.Messages() {
+		if m.To == "mei@example.com" {
+			newest = m.Data
+		}
+	}
+	header, text, page := mailtest.Read(a.t, newest)
 	to = strings.Trim(header.Get("Reply-To"), "<>")
 	if !regexp.MustCompile(`^whisperwell\+[a-z2-7]{26}@example\.com$`).MatchString(to) {
 		a.t.Fatal(to)
