@@ -199,6 +199,7 @@
   "join.sent": "Poruka na adresu {address} je na putu. To može potrajati nekoliko minuta. Pogledajte i mapu s neželjenom poštom.",
   "join.signedIn": "Prijavljeni ste kao {name}. Prihvaćanjem pozivnice odjavit ćete se s tog računa.",
   "join.taken": "Ova adresa već ima račun.",
+  "join.through": "Prijavite se da biste prihvatili pozivnicu.",
   "join.title": "Pridružite se aplikaciji Whisperwell",
   "language.failed": "Učitavanje tog jezika nije uspjelo. Ponovno učitajte stranicu i pokušajte još jednom.",
   "language.label": "Jezik",

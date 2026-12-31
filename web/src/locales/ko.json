@@ -199,6 +199,7 @@
   "join.sent": "{address} 주소로 메시지가 곧 도착합니다. 몇 분 정도 걸릴 수 있습니다. 스팸함도 확인하세요.",
   "join.signedIn": "{name} 계정으로 로그인되어 있습니다. 초대를 수락하면 해당 계정에서 로그아웃됩니다.",
   "join.taken": "이 주소에는 이미 계정이 있습니다.",
+  "join.through": "초대를 수락하려면 로그인하세요.",
   "join.title": "Whisperwell 참여",
   "language.failed": "해당 언어를 불러오지 못했습니다. 페이지를 새로 고친 후 다시 시도하세요.",
   "language.label": "언어",

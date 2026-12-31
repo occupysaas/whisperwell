@@ -199,6 +199,7 @@
   "join.sent": "Wiadomość na adres {address} jest już w drodze. Może to potrwać kilka minut. Sprawdź też folder ze spamem.",
   "join.signedIn": "Korzystasz teraz z konta: {name}. Przyjęcie zaproszenia spowoduje wylogowanie z tego konta.",
   "join.taken": "Ten adres ma już konto.",
+  "join.through": "Zaloguj się, aby przyjąć zaproszenie.",
   "join.title": "Dołącz do Whisperwell",
   "language.failed": "Nie udało się wczytać tego języka. Odśwież stronę i spróbuj ponownie.",
   "language.label": "Język",

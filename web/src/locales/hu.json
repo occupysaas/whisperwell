@@ -199,6 +199,7 @@
   "join.sent": "Az üzenet már úton van ide: {address}. Ez néhány percig tarthat. Nézze meg a levélszemét mappát is.",
   "join.signedIn": "Jelenleg ezzel a fiókkal van bejelentkezve: {name}. A meghívó elfogadásakor kijelentkezik ebből a fiókból.",
   "join.taken": "Ehhez a címhez már tartozik fiók.",
+  "join.through": "A meghívó elfogadásához jelentkezzen be.",
   "join.title": "Csatlakozás a Whisperwellhez",
   "language.failed": "Nem sikerült betölteni ezt a nyelvet. Töltse be újra az oldalt, és próbálja meg ismét.",
   "language.label": "Nyelv",

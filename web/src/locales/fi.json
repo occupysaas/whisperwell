@@ -199,6 +199,7 @@
   "join.sent": "Viesti osoitteeseen {address} on matkalla. Siinä voi kestää muutama minuutti. Katso myös roskapostikansiosta.",
   "join.signedIn": "Olet kirjautunut sisään nimellä {name}. Jos hyväksyt kutsun, sinut kirjataan ulos kyseiseltä tililtä.",
   "join.taken": "Tällä osoitteella on jo tili.",
+  "join.through": "Hyväksy kutsu kirjautumalla sisään.",
   "join.title": "Liity Whisperwelliin",
   "language.failed": "Kieltä ei voitu ladata. Päivitä sivu ja yritä uudelleen.",
   "language.label": "Kieli",

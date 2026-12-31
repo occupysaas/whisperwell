@@ -199,6 +199,7 @@
   "join.sent": "{address} adresine bir mesaj gönderiliyor. Mesajın ulaşması birkaç dakika sürebilir. Spam klasörünüze de bakın.",
   "join.signedIn": "{name} olarak oturum açtınız. Daveti kabul ederseniz o hesaptaki oturumunuz kapatılır.",
   "join.taken": "Bu adresin zaten bir hesabı var.",
+  "join.through": "Daveti kabul etmek için oturum açın.",
   "join.title": "Whisperwell’e katılın",
   "language.failed": "Seçilen dil yüklenemedi. Sayfayı yenileyip tekrar deneyin.",
   "language.label": "Dil",

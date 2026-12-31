@@ -199,6 +199,7 @@
   "join.sent": "Pesan ke {address} sedang dikirim. Proses ini mungkin memerlukan beberapa menit. Periksa juga folder spam Anda.",
   "join.signedIn": "Anda masuk sebagai {name}. Jika Anda menerima undangan, Anda akan keluar dari akun tersebut.",
   "join.taken": "Alamat ini sudah memiliki akun.",
+  "join.through": "Masuk untuk menerima undangan.",
   "join.title": "Bergabung dengan Whisperwell",
   "language.failed": "Gagal memuat bahasa tersebut. Muat ulang halaman dan coba lagi.",
   "language.label": "Bahasa",

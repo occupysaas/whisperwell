@@ -199,6 +199,7 @@
   "join.sent": "Hay un mensaje en camino a {address}. Puede tardar unos minutos. Mire también en la carpeta de correo no deseado.",
   "join.signedIn": "Ha iniciado sesión como {name}. Si acepta la invitación, se cerrará la sesión de esa cuenta.",
   "join.taken": "Esta dirección ya tiene una cuenta.",
+  "join.through": "Inicie sesión para aceptar la invitación.",
   "join.title": "Unirse a Whisperwell",
   "language.failed": "No se pudo cargar ese idioma. Vuelva a cargar la página e inténtelo de nuevo.",
   "language.label": "Idioma",

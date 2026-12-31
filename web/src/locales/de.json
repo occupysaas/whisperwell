@@ -217,6 +217,7 @@
   "join.sent": "Eine Nachricht an {address} ist unterwegs. Das kann einige Minuten dauern. Sehen Sie auch im Spam-Ordner nach.",
   "join.signedIn": "Sie sind als {name} angemeldet. Wenn Sie die Einladung annehmen, werden Sie von diesem Konto abgemeldet.",
   "join.taken": "Für diese Adresse gibt es bereits ein Konto.",
+  "join.through": "Melden Sie sich an, um die Einladung anzunehmen.",
   "join.title": "Whisperwell beitreten",
   "language.failed": "Diese Sprache konnte nicht geladen werden. Laden Sie die Seite neu und versuchen Sie es erneut.",
   "language.label": "Sprache",

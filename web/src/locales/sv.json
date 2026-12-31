@@ -199,6 +199,7 @@
   "join.sent": "Ett meddelande till {address} är på väg. Det kan ta några minuter. Titta även i skräpposten.",
   "join.signedIn": "Du är inloggad som {name}. Om du accepterar inbjudan loggas du ut från det kontot.",
   "join.taken": "Den här adressen har redan ett konto.",
+  "join.through": "Logga in för att acceptera inbjudan.",
   "join.title": "Gå med i Whisperwell",
   "language.failed": "Det gick inte att läsa in språket. Läs in sidan igen och försök på nytt.",
   "language.label": "Språk",

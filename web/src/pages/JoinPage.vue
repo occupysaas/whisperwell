@@ -14,8 +14,8 @@ import PageHeader from '../ui/PageHeader.vue'
 import TextInput from '../ui/TextInput.vue'
 
 // Accepts an invitation. Its secret is in the address after the #, which browsers
-// don't send. With a link for several people, someone first confirms their address:
-// the email leads here again, with a secret of its own.
+// don't send. With a link for several people, someone signs in through a provider, or
+// first confirms their address: the email leads here again, with a secret of its own.
 const { t, locale } = useI18n()
 const route = useRoute()
 const router = useRouter()
@@ -141,7 +141,17 @@ const through = (id: string) => run(id, async (old) => {
       <i18n-t keypath="join.invitedBy" tag="p" class="mb-4"><template #name><bdi class="font-bold">{{ invitation.inviter }}</bdi></template></i18n-t>
       <i18n-t v-if="session.status === 'signedIn'" keypath="join.signedIn" tag="p" class="mb-4"><template #name><bdi class="font-bold">{{ session.user?.displayName }}</bdi></template></i18n-t>
 
-      <form v-if="!invitation.email" id="join" novalidate @submit.prevent="confirmAddress">
+      <template v-if="providers.length">
+        <i18n-t v-if="invitation.email" keypath="join.provider" tag="p"><template #address><bdi class="font-bold">{{ invitation.email }}</bdi></template></i18n-t>
+        <p v-else>{{ t('join.through') }}</p>
+        <AppButton v-for="p in providers" :key="p.id" class="mt-3 w-full text-center" :busy="busy === p.id" @click="through(p.id)">
+          <i18n-t keypath="oidc.signIn" tag="span" class="min-w-0"><template #name><bdi>{{ p.name }}</bdi></template></i18n-t>
+        </AppButton>
+        <p v-if="invitation.passwords" class="mt-6 mb-4">{{ t('join.or') }}</p>
+      </template>
+      <p v-else-if="!invitation.passwords">{{ t('signIn.nobody') }}</p>
+
+      <form v-if="invitation.passwords && !invitation.email" id="join" novalidate @submit.prevent="confirmAddress">
         <p class="mb-4">{{ t('join.address') }}</p>
         <FormField :label="t('signIn.email')" :error="errors.email && t(errors.email)"><TextInput v-model="email" type="email" autocomplete="email" /></FormField>
         <AppButton type="submit" variant="primary" class="w-full" :busy="busy === 'address'">{{ t('forgotten.send') }}</AppButton>
@@ -150,22 +160,12 @@ const through = (id: string) => run(id, async (old) => {
         </div>
       </form>
 
-      <template v-else>
-        <template v-if="!invitation.several && providers.length">
-          <i18n-t keypath="join.provider" tag="p"><template #address><bdi class="font-bold">{{ invitation.email }}</bdi></template></i18n-t>
-          <AppButton v-for="p in providers" :key="p.id" class="mt-3 w-full text-center" :busy="busy === p.id" @click="through(p.id)">
-            <i18n-t keypath="oidc.signIn" tag="span" class="min-w-0"><template #name><bdi>{{ p.name }}</bdi></template></i18n-t>
-          </AppButton>
-          <p v-if="invitation.passwords" class="mt-6 mb-4">{{ t('join.or') }}</p>
-        </template>
-        <p v-else-if="!invitation.passwords">{{ t('signIn.nobody') }}</p>
-        <form v-if="invitation.passwords" id="join" novalidate @submit.prevent="create">
-          <FormField :label="t('signIn.email')"><TextInput :model-value="invitation.email" type="email" readonly autocomplete="username" /></FormField>
-          <FormField :label="t('join.name')" :error="errors.name && t(errors.name)"><TextInput v-model="name" dir="auto" autocomplete="name" /></FormField>
-          <FormField :label="t('signIn.password')" :hint="errors.password ? '' : t('password.length')" :error="errors.password && t(errors.password)"><TextInput v-model="password" type="password" autocomplete="new-password" /></FormField>
-          <AppButton type="submit" variant="primary" class="w-full" :busy="busy === 'create'">{{ t('join.create') }}</AppButton>
-        </form>
-      </template>
+      <form v-else-if="invitation.passwords" id="join" novalidate @submit.prevent="create">
+        <FormField :label="t('signIn.email')"><TextInput :model-value="invitation.email" type="email" readonly autocomplete="username" /></FormField>
+        <FormField :label="t('join.name')" :error="errors.name && t(errors.name)"><TextInput v-model="name" dir="auto" autocomplete="name" /></FormField>
+        <FormField :label="t('signIn.password')" :hint="errors.password ? '' : t('password.length')" :error="errors.password && t(errors.password)"><TextInput v-model="password" type="password" autocomplete="new-password" /></FormField>
+        <AppButton type="submit" variant="primary" class="w-full" :busy="busy === 'create'">{{ t('join.create') }}</AppButton>
+      </form>
       <div role="alert">
         <p v-if="problem" class="mt-4 font-bold text-accent">{{ t(problem) }}</p>
         <p v-if="taken" class="mt-4 font-bold text-accent">{{ t('join.taken') }} <RouterLink to="/sign-in" class="underline">{{ t('signIn.submit') }}</RouterLink></p>

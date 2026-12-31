@@ -264,6 +264,7 @@
   "join.sent": "A message to {address} is on its way. It can take a few minutes. Also look in your spam folder.",
   "join.signedIn": "You are signed in as {name}. Accepting the invitation signs you out of that account.",
   "join.taken": "This address already has an account.",
+  "join.through": "Sign in to accept the invitation.",
   "join.title": "Join Whisperwell",
   "keys.around": "Getting around",
   "keys.help": "Show this list",

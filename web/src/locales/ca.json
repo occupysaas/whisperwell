@@ -199,6 +199,7 @@
   "join.sent": "Hi ha un missatge en camí cap a {address}. Pot trigar uns minuts. Mireu també la carpeta de correu brossa.",
   "join.signedIn": "Heu iniciat la sessió com a {name}. Si accepteu la invitació, es tancarà la sessió d’aquest compte.",
   "join.taken": "Aquesta adreça ja té un compte.",
+  "join.through": "Inicieu la sessió per acceptar la invitació.",
   "join.title": "Uniu-vos a Whisperwell",
   "language.failed": "No s’ha pogut carregar aquesta llengua. Torneu a carregar la pàgina i proveu-ho de nou.",
   "language.label": "Llengua",

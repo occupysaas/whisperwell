@@ -110,6 +110,9 @@ func (s *Service) TellAll(messages []mail.Message) {
 
 // LinksForSeveral says why there can't be links for several people now, or nothing.
 func (s *Service) LinksForSeveral(ctx context.Context, tx pgx.Tx) (problem string, err error) {
+	if len(s.openID.providers) > 0 {
+		return "", nil // a provider says which addresses are whose
+	}
 	if s.Mail == nil {
 		return errNoEmail.Error(), nil // nobody could show that an address is theirs
 	}
@@ -236,8 +239,8 @@ func (s *Service) refuseInvitation(w http.ResponseWriter, r *http.Request, err e
 	return err
 }
 
-// lookAtInvitation says what the page needs. A link for several people doesn't work
-// while passwords are off, or without email, and the answer says which it is.
+// lookAtInvitation says what the page needs. With a link for several people, someone
+// needs a provider, or both a password and email. Without them, the answer says what is off.
 func (s *Service) lookAtInvitation(w http.ResponseWriter, r *http.Request) error {
 	w.Header().Set("Cache-Control", "no-store")
 	body, err := httpapi.Read[api.PasswordLink](w, r)
@@ -250,11 +253,11 @@ func (s *Service) lookAtInvitation(w http.ResponseWriter, r *http.Request) error
 		return s.refuseInvitation(w, r, err)
 	}
 	err = passwordsAllowed(ctx, s.DB)
-	if err != nil && (err != errNoPasswords || i.several) {
-		return err
+	if err == nil && i.several && s.Mail == nil {
+		err = errNoEmail
 	}
-	if i.several && s.Mail == nil {
-		return errNoEmail
+	if err != nil && (err != errNoPasswords && err != errNoEmail || i.several && len(s.openID.providers) == 0) {
+		return err
 	}
 	httpapi.JSON(w, http.StatusOK, api.JoinInvitation{Email: i.email, Name: i.name, Inviter: i.inviter, Passwords: err == nil, Several: i.several})
 	return nil
@@ -426,7 +429,8 @@ func (s *Service) sendConfirmation(ctx context.Context, invitation int64, email,
 }
 
 // joinThroughProvider answers with the provider's address. The attempt remembers
-// the invitation, which shows that the person has its link.
+// the invitation, which shows that the person has its link. With one for several
+// people, the provider also shows which address is theirs.
 func (s *Service) joinThroughProvider(w http.ResponseWriter, r *http.Request) error {
 	w.Header().Set("Cache-Control", "no-store")
 	body, err := httpapi.Read[api.JoinProvider](w, r)
@@ -438,11 +442,7 @@ func (s *Service) joinThroughProvider(w http.ResponseWriter, r *http.Request) er
 		return httpapi.Fail(http.StatusNotFound, "The sign-in provider was not found.")
 	}
 	ctx, hash := r.Context(), hashSecret(body.Token)
-	i, err := findInvited(ctx, s.DB, hash)
-	if err == nil && i.several {
-		err = errInvitation
-	}
-	if err != nil {
+	if _, err := findInvited(ctx, s.DB, hash); err != nil {
 		return s.refuseInvitation(w, r, err)
 	}
 	about, err := p.discover(oidc.ClientContext(ctx, providerHTTP))
@@ -472,6 +472,9 @@ func invitedAccount(ctx context.Context, tx pgx.Tx, person *identity, hash []byt
 	if hash != nil {
 		i, err := findInvited(ctx, tx, hash)
 		if err == nil {
+			if i.email == "" { // a link for several people
+				i.email = person.email
+			}
 			var same bool
 			if err := tx.QueryRow(ctx, "SELECT email_matches($1::text, $2)", i.email, person.email).Scan(&same); err != nil {
 				return 0, err

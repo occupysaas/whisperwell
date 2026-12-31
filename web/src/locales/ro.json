@@ -199,6 +199,7 @@
   "join.sent": "Un mesaj către {address} este pe drum. Poate dura câteva minute. Verificați și dosarul de spam.",
   "join.signedIn": "Folosiți în prezent contul {name}. Dacă acceptați invitația, vă veți deconecta de la acel cont.",
   "join.taken": "Această adresă are deja un cont.",
+  "join.through": "Conectați-vă pentru a accepta invitația.",
   "join.title": "Alăturați-vă comunității Whisperwell",
   "language.failed": "Limba nu a putut fi încărcată. Reîncărcați pagina și încercați din nou.",
   "language.label": "Limbă",

@@ -199,6 +199,7 @@
   "join.sent": "Er is een bericht onderweg naar {address}. Dat kan een paar minuten duren. Kijk ook in uw spammap.",
   "join.signedIn": "U bent ingelogd als {name}. Als u de uitnodiging accepteert, wordt u uitgelogd bij dat account.",
   "join.taken": "Dit adres heeft al een account.",
+  "join.through": "Log in om de uitnodiging te accepteren.",
   "join.title": "Lid worden van Whisperwell",
   "language.failed": "Deze taal kon niet worden geladen. Laad de pagina opnieuw en probeer het nog eens.",
   "language.label": "Taal",
