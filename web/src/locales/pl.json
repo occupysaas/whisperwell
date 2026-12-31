@@ -458,5 +458,22 @@
   "preferences.online": "Pokazuj innym, kiedy jesteś online",
   "preferences.onlineOff": "Administrator wyłączył to dla wszystkich.",
   "preferences.receipts": "Pokazuj innym, które wiadomości zostały przez Ciebie przeczytane",
-  "preferences.title": "Preferencje"
+  "preferences.title": "Preferencje",
+  "search.title": "Szukaj",
+  "search.words": "Słowa",
+  "search.where": "Gdzie",
+  "search.from": "Od",
+  "search.with": "Zawiera",
+  "search.received": "Wiadomości, które otrzymano",
+  "search.receivedHint": "Aby znaleźć starsze wiadomości z kanału, wybierz ten kanał lub wszystkie kanały publiczne.",
+  "search.public": "Wszystkie kanały publiczne",
+  "search.anything": "Cokolwiek",
+  "search.links": "Linki",
+  "search.images": "Obrazy",
+  "search.files": "Pliki",
+  "search.shown": "Wyświetlone wiadomości: {count}",
+  "search.more": "Pokaż więcej",
+  "search.none": "Nie znaleziono wiadomości",
+  "search.refused": "Wyszukiwanie nie powiodło się",
+  "search.refusedText": "Spróbuj użyć mniejszej liczby słów lub innych słów."
 }

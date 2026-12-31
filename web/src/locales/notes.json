@@ -230,5 +230,6 @@
   "preferences.online": "Checkbox.",
   "preferences.onlineOff": "Stands below preferences.online when it can’t be changed.",
   "preferences.receipts": "Checkbox.",
-  "preferences.title": "Name of a tab with someone’s own settings."
+  "preferences.title": "Name of a tab with someone’s own settings.",
+  "search.more": "Button below the messages that a search found: show older ones too."
 }

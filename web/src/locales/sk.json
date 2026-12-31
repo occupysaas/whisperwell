@@ -458,5 +458,22 @@
   "preferences.online": "Ukazovať ostatným, kedy ste online",
   "preferences.onlineOff": "Správca to vypol pre všetkých.",
   "preferences.receipts": "Ukazovať ostatným, ktoré správy ste si prečítali",
-  "preferences.title": "Predvoľby"
+  "preferences.title": "Predvoľby",
+  "search.title": "Hľadať",
+  "search.words": "Slová",
+  "search.where": "Kde",
+  "search.from": "Od",
+  "search.with": "Obsahuje",
+  "search.received": "Správy, ktoré ste dostali",
+  "search.receivedHint": "Ak chcete nájsť staršie správy kanála, vyberte tento kanál alebo všetky verejné kanály.",
+  "search.public": "Všetky verejné kanály",
+  "search.anything": "Čokoľvek",
+  "search.links": "Odkazy",
+  "search.images": "Obrázky",
+  "search.files": "Súbory",
+  "search.shown": "Zobrazené správy: {count}",
+  "search.more": "Zobraziť viac",
+  "search.none": "Nenašli sa žiadne správy",
+  "search.refused": "Toto hľadanie sa nepodarilo",
+  "search.refusedText": "Skúste menej slov alebo iné slová."
 }

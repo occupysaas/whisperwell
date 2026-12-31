@@ -458,5 +458,22 @@
   "preferences.online": "Arată celorlalți când sunteți online",
   "preferences.onlineOff": "Un administrator a dezactivat această opțiune pentru toți.",
   "preferences.receipts": "Arată celorlalți ce mesaje ați citit",
-  "preferences.title": "Preferințe"
+  "preferences.title": "Preferințe",
+  "search.title": "Căutare",
+  "search.words": "Cuvinte",
+  "search.where": "Unde",
+  "search.from": "De la",
+  "search.with": "Conține",
+  "search.received": "Mesaje pe care le-ați primit",
+  "search.receivedHint": "Pentru a găsi mesaje mai vechi dintr-un canal, alegeți canalul sau toate canalele publice.",
+  "search.public": "Toate canalele publice",
+  "search.anything": "Orice",
+  "search.links": "Linkuri",
+  "search.images": "Imagini",
+  "search.files": "Fișiere",
+  "search.shown": "Mesaje afișate: {count}",
+  "search.more": "Afișează mai multe",
+  "search.none": "Nu s-a găsit niciun mesaj",
+  "search.refused": "Căutarea nu a reușit",
+  "search.refusedText": "Încercați cu mai puține cuvinte sau cu altele."
 }

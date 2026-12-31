@@ -458,5 +458,22 @@
   "preferences.online": "Tunjukkan kepada orang lain saat Anda online",
   "preferences.onlineOff": "Administrator telah mematikan ini untuk semua orang.",
   "preferences.receipts": "Tunjukkan kepada orang lain pesan mana yang sudah Anda baca",
-  "preferences.title": "Preferensi"
+  "preferences.title": "Preferensi",
+  "search.title": "Cari",
+  "search.words": "Kata",
+  "search.where": "Di mana",
+  "search.from": "Dari",
+  "search.with": "Berisi",
+  "search.received": "Pesan yang Anda terima",
+  "search.receivedHint": "Untuk menemukan pesan lama di sebuah saluran, pilih saluran itu atau semua saluran publik.",
+  "search.public": "Semua saluran publik",
+  "search.anything": "Apa saja",
+  "search.links": "Tautan",
+  "search.images": "Gambar",
+  "search.files": "File",
+  "search.shown": "Pesan yang ditampilkan: {count}",
+  "search.more": "Tampilkan lebih banyak",
+  "search.none": "Tidak ada pesan yang ditemukan",
+  "search.refused": "Pencarian ini tidak berhasil",
+  "search.refusedText": "Coba dengan lebih sedikit kata atau kata lain."
 }

@@ -458,5 +458,22 @@
   "preferences.online": "แสดงให้คนอื่นเห็นเมื่อคุณออนไลน์",
   "preferences.onlineOff": "ผู้ดูแลระบบปิดสิ่งนี้สำหรับทุกคนแล้ว",
   "preferences.receipts": "แสดงให้คนอื่นเห็นว่าคุณอ่านข้อความใดแล้ว",
-  "preferences.title": "การตั้งค่าส่วนตัว"
+  "preferences.title": "การตั้งค่าส่วนตัว",
+  "search.title": "ค้นหา",
+  "search.words": "คำ",
+  "search.where": "ที่ไหน",
+  "search.from": "จาก",
+  "search.with": "มีสิ่งนี้",
+  "search.received": "ข้อความที่คุณได้รับ",
+  "search.receivedHint": "หากต้องการค้นหาข้อความเก่าของช่อง ให้เลือกช่องนั้นหรือช่องสาธารณะทั้งหมด",
+  "search.public": "ช่องสาธารณะทั้งหมด",
+  "search.anything": "อะไรก็ได้",
+  "search.links": "ลิงก์",
+  "search.images": "รูปภาพ",
+  "search.files": "ไฟล์",
+  "search.shown": "ข้อความที่แสดง: {count}",
+  "search.more": "แสดงเพิ่มเติม",
+  "search.none": "ไม่พบข้อความ",
+  "search.refused": "ค้นหาไม่สำเร็จ",
+  "search.refusedText": "ลองใช้คำให้น้อยลงหรือใช้คำอื่น"
 }

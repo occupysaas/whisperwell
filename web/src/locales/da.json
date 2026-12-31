@@ -458,5 +458,22 @@
   "preferences.online": "Vis andre, hvornår du er online",
   "preferences.onlineOff": "En administrator har slået dette fra for alle.",
   "preferences.receipts": "Vis andre, hvilke beskeder du har læst",
-  "preferences.title": "Præferencer"
+  "preferences.title": "Præferencer",
+  "search.title": "Søg",
+  "search.words": "Ord",
+  "search.where": "Hvor",
+  "search.from": "Fra",
+  "search.with": "Indeholder",
+  "search.received": "Beskeder, du har modtaget",
+  "search.receivedHint": "Hvis du vil finde ældre beskeder i en kanal, skal du vælge kanalen eller alle offentlige kanaler.",
+  "search.public": "Alle offentlige kanaler",
+  "search.anything": "Hvad som helst",
+  "search.links": "Links",
+  "search.images": "Billeder",
+  "search.files": "Filer",
+  "search.shown": "Viste beskeder: {count}",
+  "search.more": "Vis flere",
+  "search.none": "Ingen beskeder fundet",
+  "search.refused": "Søgningen mislykkedes",
+  "search.refusedText": "Prøv med færre eller andre ord."
 }

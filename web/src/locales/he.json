@@ -458,5 +458,22 @@
   "preferences.online": "להראות לאחרים מתי אתם מחוברים",
   "preferences.onlineOff": "אחד המנהלים כיבה את האפשרות הזאת לכולם.",
   "preferences.receipts": "להראות לאחרים אילו הודעות קראתם",
-  "preferences.title": "העדפות"
+  "preferences.title": "העדפות",
+  "search.title": "חיפוש",
+  "search.words": "מילים",
+  "search.where": "איפה",
+  "search.from": "מאת",
+  "search.with": "מכיל",
+  "search.received": "הודעות שקיבלתם",
+  "search.receivedHint": "כדי למצוא הודעות ישנות יותר של ערוץ, בחרו את הערוץ או את כל הערוצים הציבוריים.",
+  "search.public": "כל הערוצים הציבוריים",
+  "search.anything": "הכול",
+  "search.links": "קישורים",
+  "search.images": "תמונות",
+  "search.files": "קבצים",
+  "search.shown": "הודעות מוצגות: {count}",
+  "search.more": "הצגת עוד",
+  "search.none": "לא נמצאו הודעות",
+  "search.refused": "החיפוש לא הצליח",
+  "search.refusedText": "נסו פחות מילים או מילים אחרות."
 }

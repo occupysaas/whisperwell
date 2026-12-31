@@ -458,5 +458,22 @@
   "preferences.online": "オンラインであることをほかの人に表示する",
   "preferences.onlineOff": "管理者が全員に対してこの機能をオフにしました。",
   "preferences.receipts": "どのメッセージを読んだかをほかの人に表示する",
-  "preferences.title": "個人設定"
+  "preferences.title": "個人設定",
+  "search.title": "検索",
+  "search.words": "キーワード",
+  "search.where": "検索する場所",
+  "search.from": "送信者",
+  "search.with": "含まれるもの",
+  "search.received": "受信したメッセージ",
+  "search.receivedHint": "チャンネルの古いメッセージを探すには、そのチャンネルか、すべての公開チャンネルを選んでください。",
+  "search.public": "すべての公開チャンネル",
+  "search.anything": "指定なし",
+  "search.links": "リンク",
+  "search.images": "画像",
+  "search.files": "ファイル",
+  "search.shown": "表示中のメッセージ: {count}",
+  "search.more": "さらに表示",
+  "search.none": "メッセージが見つかりませんでした",
+  "search.refused": "検索できませんでした",
+  "search.refusedText": "言葉を減らすか、別の言葉でお試しください。"
 }

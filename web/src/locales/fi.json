@@ -458,5 +458,22 @@
   "preferences.online": "Näytä muille, milloin olet paikalla",
   "preferences.onlineOff": "Ylläpitäjä on poistanut tämän käytöstä kaikilta.",
   "preferences.receipts": "Näytä muille, mitkä viestit olet lukenut",
-  "preferences.title": "Asetukset"
+  "preferences.title": "Asetukset",
+  "search.title": "Haku",
+  "search.words": "Sanat",
+  "search.where": "Mistä",
+  "search.from": "Lähettäjä",
+  "search.with": "Sisältää",
+  "search.received": "Saamasi viestit",
+  "search.receivedHint": "Jos haluat löytää kanavan vanhempia viestejä, valitse kanava tai kaikki julkiset kanavat.",
+  "search.public": "Kaikki julkiset kanavat",
+  "search.anything": "Mitä tahansa",
+  "search.links": "Linkkejä",
+  "search.images": "Kuvia",
+  "search.files": "Tiedostoja",
+  "search.shown": "Näytettyjä viestejä: {count}",
+  "search.more": "Näytä lisää",
+  "search.none": "Viestejä ei löytynyt",
+  "search.refused": "Haku ei onnistunut",
+  "search.refusedText": "Kokeile vähempiä tai muita sanoja."
 }

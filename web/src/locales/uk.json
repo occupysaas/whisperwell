@@ -458,5 +458,22 @@
   "preferences.online": "Показувати іншим, коли ви онлайн",
   "preferences.onlineOff": "Адміністратор вимкнув це для всіх.",
   "preferences.receipts": "Показувати іншим, які повідомлення ви прочитали",
-  "preferences.title": "Уподобання"
+  "preferences.title": "Уподобання",
+  "search.title": "Пошук",
+  "search.words": "Слова",
+  "search.where": "Де",
+  "search.from": "Від",
+  "search.with": "Містить",
+  "search.received": "Повідомлення, які ви отримали",
+  "search.receivedHint": "Щоб знайти старіші повідомлення каналу, виберіть цей канал або всі публічні канали.",
+  "search.public": "Усі публічні канали",
+  "search.anything": "Будь-що",
+  "search.links": "Посилання",
+  "search.images": "Зображення",
+  "search.files": "Файли",
+  "search.shown": "Показано повідомлень: {count}",
+  "search.more": "Показати більше",
+  "search.none": "Повідомлень не знайдено",
+  "search.refused": "Пошук не вдався",
+  "search.refusedText": "Спробуйте менше слів або інші слова."
 }

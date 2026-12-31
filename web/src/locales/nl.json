@@ -458,5 +458,22 @@
   "preferences.online": "Anderen tonen wanneer u online bent",
   "preferences.onlineOff": "Een beheerder heeft dit voor iedereen uitgeschakeld.",
   "preferences.receipts": "Anderen tonen welke berichten u hebt gelezen",
-  "preferences.title": "Voorkeuren"
+  "preferences.title": "Voorkeuren",
+  "search.title": "Zoeken",
+  "search.words": "Woorden",
+  "search.where": "Waar",
+  "search.from": "Van",
+  "search.with": "Bevat",
+  "search.received": "Berichten die u hebt ontvangen",
+  "search.receivedHint": "Kies het kanaal of alle openbare kanalen om oudere berichten van een kanaal te vinden.",
+  "search.public": "Alle openbare kanalen",
+  "search.anything": "Alles",
+  "search.links": "Links",
+  "search.images": "Afbeeldingen",
+  "search.files": "Bestanden",
+  "search.shown": "Getoonde berichten: {count}",
+  "search.more": "Meer tonen",
+  "search.none": "Geen berichten gevonden",
+  "search.refused": "Deze zoekopdracht is mislukt",
+  "search.refusedText": "Probeer het met minder of andere woorden."
 }

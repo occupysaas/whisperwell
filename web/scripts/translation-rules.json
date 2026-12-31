@@ -8,19 +8,22 @@
       "Spoiler",
       "Code",
       "Emoji",
-      "Link"
+      "Link",
+      "Links"
     ],
     "fr": [
       "Administration",
       "Description",
       "Invitations",
       "Messages",
-      "Code"
+      "Code",
+      "Images"
     ],
     "pt-BR": [
       "Spoiler",
       "Emoji",
-      "Link"
+      "Link",
+      "Links"
     ],
     "he": [],
     "es": [
@@ -50,7 +53,8 @@
       "Spoiler",
       "Code",
       "Emoji",
-      "Link"
+      "Link",
+      "Links"
     ],
     "da": [
       "Person",
@@ -62,7 +66,8 @@
       "Spoiler",
       "Emoji",
       "Link",
-      "Send"
+      "Send",
+      "Links"
     ],
     "fi": [
       "Emoji"

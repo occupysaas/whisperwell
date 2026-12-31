@@ -12,6 +12,7 @@ its security review is still to come, and we have not tried to upgrade a server 
 
 - Read and write in channels, topics and direct messages, with mentions, emoji, files and
   reactions, and edit or delete what you wrote.
+- Search messages by words, place, person, and whether they have links, images or files.
 - Make channels, join them, choose who is in them and who can write there.
 - Invite people, by email or with a link, and let them sign in with a password or your
   sign-in service.
@@ -23,7 +24,7 @@ its security review is still to come, and we have not tried to upgrade a server 
 
 **What is missing**
 
-- Search, notifications, and moving messages to another topic.
+- Notifications, and moving messages to another topic.
 - Profile pictures, and showing in the app who is online.
 - Imports from Zulip and Slack, and bots.
 
