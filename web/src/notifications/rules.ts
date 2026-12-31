@@ -39,6 +39,9 @@ export function wants(way: Way, message: Message, { me, settings, channel, polic
 }
 
 /** A message in one line, without what a spoiler hides. */
+/** The same for a whole message. A poll begins with its question. */
+export const messageText = (m: Pick<Message, 'content' | 'submessages'>, file: string) => (m.submessages?.length ? textOf(m.content.replace('/poll', ''), file) : textOf(m.content, file))
+
 export function textOf(html: string, file: string) {
   const body = new DOMParser().parseFromString(html, 'text/html').body
   for (const hidden of body.querySelectorAll('.spoiler-content')) hidden.textContent = '…'

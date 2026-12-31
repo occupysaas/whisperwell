@@ -119,5 +119,5 @@ Each includes its tests, parity cases, notices, API generation and decisions. Pa
 
 1. **Math** comes last and isn't needed for the other parts.
 2. **Emoji:** only names and Unicode sequences whose licence is clear, and no pictures.
-3. **Polls:** what is sent, and no voting. Voting needs an item of its own.
+3. **Polls:** what is sent, and no voting. Voting needs an item of its own. **Changed on 2026-12-31:** voting comes along. A poll in which nobody can vote isn't much use, and it takes one more operation, `POST /submessage`, and its event. Everyone who can read a poll can vote for several options and add one. Only its author changes the question. Zulip's to-do lists stay out.
 4. **Styles** are our own, for Zulip's class names, in both themes.

@@ -148,6 +148,13 @@ func (s *Service) edit(c *zulipapi.Call) (any, error) {
 		if in.Content == nil {
 			return s.move(ctx, tx, in, user, m, 0)
 		}
+		var poll bool
+		if err := tx.QueryRow(ctx, "SELECT EXISTS (SELECT FROM submessages WHERE message_id = $1)", id).Scan(&poll); err != nil {
+			return err
+		}
+		if poll {
+			return zulipapi.Fail("Widgets cannot be edited.")
+		}
 		if !enabled {
 			return zulipapi.Fail("Your organization has turned off message editing")
 		}

@@ -804,6 +804,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/submessage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["change-poll"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/thumbnail/status/{realm_id_str}/{filename}": {
         parameters: {
             query?: never;
@@ -1941,6 +1957,7 @@ export interface components {
         CanResolveTopicsGroup: components["schemas"]["GroupSettingValue"] & unknown;
         CanSendMessageGroup: components["schemas"]["GroupSettingValue"] & unknown;
         CanSubscribeGroup: components["schemas"]["GroupSettingValue"] & unknown;
+        ChangePollResponse: Record<string, never>;
         ChannelCanAddSubscribersGroup: components["schemas"]["GroupSettingValue"] & unknown;
         ChannelFolder: {
             id?: number;
@@ -7791,6 +7808,44 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["InvalidChannelError"] & unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "change-poll": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    message_id: number;
+                    /** @enum {string} */
+                    msg_type: "widget";
+                    content: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangePollResponse"];
                 };
             };
             /** @description Not Found */

@@ -6,7 +6,7 @@ type Live = ReturnType<typeof useLiveStore>
 const within = (m: Message, limit: unknown, now: number) => typeof limit !== 'number' || now / 1000 - m.timestamp < limit
 
 /** Whether to offer it. The server checks it again. */
-export const mayEdit = (live: Live, m: Message, now: number) => m.sender_id === live.me && live.realm.allow_message_editing === true
+export const mayEdit = (live: Live, m: Message, now: number) => m.sender_id === live.me && !m.submessages?.length && live.realm.allow_message_editing === true
   && !live.channels.get(m.stream_id ?? 0)?.archived && within(m, live.realm.message_content_edit_limit_seconds, now)
 
 export function mayDelete(live: Live, m: Message, now: number) {

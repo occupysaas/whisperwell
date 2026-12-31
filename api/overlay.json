@@ -21,6 +21,59 @@
     }
   },
   "paths": {
+    "/submessage": {
+      "post": {
+        "operationId": "change-poll",
+        "x-source": "zerver/views/submessage.py",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "message_id",
+                  "msg_type",
+                  "content"
+                ],
+                "properties": {
+                  "message_id": {
+                    "type": "integer"
+                  },
+                  "msg_type": {
+                    "type": "string",
+                    "enum": [
+                      "widget"
+                    ]
+                  },
+                  "content": {
+                    "type": "string",
+                    "description": "JSON: a vote with `key` and `vote` (1 or -1), a `new_option` with `option` and `idx`, or a new `question`."
+                  }
+                }
+              },
+              "encoding": {
+                "message_id": {
+                  "contentType": "application/json"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/realm": {
       "patch": {
         "operationId": "update-realm",

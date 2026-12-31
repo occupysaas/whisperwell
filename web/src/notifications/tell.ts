@@ -7,7 +7,7 @@ import { addressOf, belongs, viewAt, viewOf } from '../messages/addresses'
 import type { Message } from '../messages/message'
 import { useNames } from '../navigation/names'
 import { chosen, ring, show } from './browser'
-import { textOf, wants, type Way } from './rules'
+import { messageText, wants, type Way } from './rules'
 
 /** Tells about messages that come while the page is open. */
 export function useNotifications() {
@@ -43,7 +43,7 @@ export function useNotifications() {
     const hidden = view.kind === 'direct' && live.settings.pm_content_in_desktop_notifications === false
     const key = keyOf(view)
     shown.get(key)?.notice.close()
-    const notice = show(rest ? `${sender} · ${rest}` : sender, { body: hidden ? t('notifications.newDirect') : textOf(message.content, t('notifications.file')), tag: key, icon: '/icon.svg' },
+    const notice = show(rest ? `${sender} · ${rest}` : sender, { body: hidden ? t('notifications.newDirect') : messageText(message, t('notifications.file')), tag: key, icon: '/icon.svg' },
       () => void router.push(addressOf(view, { near: message.id, name: channel?.name })))
     if (notice) shown.set(key, { id: message.id, notice })
   }
