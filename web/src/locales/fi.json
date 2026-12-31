@@ -450,7 +450,7 @@
   "messageSettings.versionsAll": "Kaikki aiemmat versiot",
   "messageSettings.versionsMoves": "Vain missä se oli ennen siirtoa",
   "messageSettings.versionsNone": "Ei mitään",
-  "permissions.deleteAny": "Kaikkien luettavissa olevien viestien poistaminen",
+  "permissions.deleteAny": "Kaikkien niiden viestien poistaminen, jotka he voivat lukea",
   "permissions.deleteOwn": "Omien viestien poistaminen",
   "preferences.clock": "Käytä aina 24 tunnin kelloa",
   "preferences.clockHint": "Muuten kellonajat näytetään valitun kielen mukaan.",

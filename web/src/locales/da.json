@@ -453,7 +453,7 @@
   "permissions.deleteAny": "Slette alle beskeder, som de kan læse",
   "permissions.deleteOwn": "Slette deres egne beskeder",
   "preferences.clock": "Brug altid 24-timersur",
-  "preferences.clockHint": "Ellers følger klokkeslæt det sprog, du har valgt.",
+  "preferences.clockHint": "Ellers afhænger tidsformatet af det sprog, du har valgt.",
   "preferences.email": "Hvem der kan se din e-mailadresse",
   "preferences.online": "Vis andre, hvornår du er online",
   "preferences.onlineOff": "En administrator har slået dette fra for alle.",

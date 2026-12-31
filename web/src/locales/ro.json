@@ -453,7 +453,7 @@
   "permissions.deleteAny": "Ștergerea tuturor mesajelor pe care le pot citi",
   "permissions.deleteOwn": "Ștergerea propriilor mesaje",
   "preferences.clock": "Folosește întotdeauna formatul de 24 de ore",
-  "preferences.clockHint": "Altfel, orele urmează limba aleasă.",
+  "preferences.clockHint": "În caz contrar, formatul orei depinde de limba aleasă.",
   "preferences.email": "Cine vă poate vedea adresa de e-mail",
   "preferences.online": "Arată celorlalți când sunteți online",
   "preferences.onlineOff": "Un administrator a dezactivat această opțiune pentru toți.",

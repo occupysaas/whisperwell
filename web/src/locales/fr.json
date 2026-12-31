@@ -453,7 +453,7 @@
   "permissions.deleteAny": "Supprimer tous les messages accessibles en lecture",
   "permissions.deleteOwn": "Supprimer ses propres messages",
   "preferences.clock": "Toujours utiliser le format 24 heures",
-  "preferences.clockHint": "Sinon, les heures suivent la langue choisie.",
+  "preferences.clockHint": "Sinon, le format de l’heure dépend de la langue choisie.",
   "preferences.email": "Qui peut voir votre adresse e-mail",
   "preferences.online": "Montrer aux autres quand vous êtes en ligne",
   "preferences.onlineOff": "Un administrateur a désactivé cette option pour tout le monde.",

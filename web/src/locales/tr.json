@@ -455,8 +455,8 @@
   "preferences.clock": "Her zaman 24 saatlik biçimi kullan",
   "preferences.clockHint": "Aksi takdirde saatler seçtiğiniz dile göre gösterilir.",
   "preferences.email": "E-posta adresinizi kim görebilir",
-  "preferences.online": "Çevrimiçi olduğunuzda başkalarına göster",
+  "preferences.online": "Çevrimiçi olduğunuzu başkalarına göster",
   "preferences.onlineOff": "Bir yönetici bunu herkes için kapattı.",
-  "preferences.receipts": "Okuduğunuz mesajları başkalarına göster",
+  "preferences.receipts": "Hangi mesajları okuduğunuzu başkalarına göster",
   "preferences.title": "Tercihler"
 }

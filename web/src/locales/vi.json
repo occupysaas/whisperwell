@@ -448,7 +448,7 @@
   "messageSettings.noLimit": "Không giới hạn",
   "messageSettings.versions": "Người khác thấy gì từ các phiên bản trước của tin nhắn đã chỉnh sửa",
   "messageSettings.versionsAll": "Mọi phiên bản trước",
-  "messageSettings.versionsMoves": "Chỉ nơi tin nhắn từng ở trước khi được chuyển",
+  "messageSettings.versionsMoves": "Chỉ vị trí của tin nhắn trước khi được chuyển",
   "messageSettings.versionsNone": "Không thấy gì",
   "permissions.deleteAny": "Xóa mọi tin nhắn mà họ có thể đọc",
   "permissions.deleteOwn": "Xóa tin nhắn của chính họ",

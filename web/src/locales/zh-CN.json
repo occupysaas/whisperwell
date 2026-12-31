@@ -446,7 +446,7 @@
   "messageSettings.edit": "可以编辑自己的消息",
   "messageSettings.editLimit": "可以编辑的时限",
   "messageSettings.noLimit": "无限制",
-  "messageSettings.versions": "其他人能看到已编辑消息的哪些旧版本",
+  "messageSettings.versions": "其他人能看到已编辑消息的哪些历史信息",
   "messageSettings.versionsAll": "所有旧版本",
   "messageSettings.versionsMoves": "仅移动前的位置",
   "messageSettings.versionsNone": "不显示",

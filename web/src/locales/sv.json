@@ -453,7 +453,7 @@
   "permissions.deleteAny": "Ta bort alla meddelanden som de kan läsa",
   "permissions.deleteOwn": "Ta bort sina egna meddelanden",
   "preferences.clock": "Använd alltid 24-timmarsklocka",
-  "preferences.clockHint": "Annars följer klockslag språket som du har valt.",
+  "preferences.clockHint": "Annars beror tidsformatet på vilket språk du har valt.",
   "preferences.email": "Vem som kan se din e-postadress",
   "preferences.online": "Visa andra när du är online",
   "preferences.onlineOff": "En administratör har stängt av detta för alla.",

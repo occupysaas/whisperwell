@@ -453,7 +453,7 @@
   "permissions.deleteAny": "Alle berichten verwijderen die ze kunnen lezen",
   "permissions.deleteOwn": "Hun eigen berichten verwijderen",
   "preferences.clock": "Altijd de 24-uursnotatie gebruiken",
-  "preferences.clockHint": "Anders volgen tijden de gekozen taal.",
+  "preferences.clockHint": "Anders wordt de tijd weergegeven volgens de instellingen van de gekozen taal.",
   "preferences.email": "Wie uw e-mailadres kan zien",
   "preferences.online": "Anderen tonen wanneer u online bent",
   "preferences.onlineOff": "Een beheerder heeft dit voor iedereen uitgeschakeld.",

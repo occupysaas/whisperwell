@@ -446,7 +446,7 @@
   "messageSettings.edit": "自分のメッセージの編集を許可する",
   "messageSettings.editLimit": "編集できる期間",
   "messageSettings.noLimit": "制限なし",
-  "messageSettings.versions": "編集されたメッセージの以前の版のうち、ほかの人に見えるもの",
+  "messageSettings.versions": "編集したメッセージの履歴のうち、ほかの人に表示される情報",
   "messageSettings.versionsAll": "以前のすべての版",
   "messageSettings.versionsMoves": "移動前の場所のみ",
   "messageSettings.versionsNone": "なし",

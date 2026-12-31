@@ -446,7 +446,7 @@
   "messageSettings.edit": "자신의 메시지를 편집할 수 있음",
   "messageSettings.editLimit": "편집할 수 있는 기간",
   "messageSettings.noLimit": "제한 없음",
-  "messageSettings.versions": "편집된 메시지의 이전 버전 중 다른 사람에게 보이는 것",
+  "messageSettings.versions": "편집된 메시지의 변경 기록에서 다른 사람에게 표시되는 정보",
   "messageSettings.versionsAll": "모든 이전 버전",
   "messageSettings.versionsMoves": "이동하기 전의 위치만",
   "messageSettings.versionsNone": "없음",
@@ -457,6 +457,6 @@
   "preferences.email": "내 이메일 주소를 볼 수 있는 사용자",
   "preferences.online": "내가 온라인일 때 다른 사람에게 표시",
   "preferences.onlineOff": "관리자가 모든 사용자에 대해 이 기능을 껐습니다.",
-  "preferences.receipts": "내가 읽은 메시지를 다른 사람에게 표시",
+  "preferences.receipts": "내가 어떤 메시지를 읽었는지 다른 사람에게 표시",
   "preferences.title": "환경설정"
 }

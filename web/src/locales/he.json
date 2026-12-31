@@ -442,7 +442,7 @@
   "channels.default": "הוספת אנשים חדשים לערוץ הזה",
   "channels.writers": "מי יכולים לכתוב כאן",
   "messageSettings.deleteHint": "למי שיכולים למחוק את כל ההודעות אין הגבלת זמן.",
-  "messageSettings.deleteLimit": "כמה זמן אפשר למחוק הודעות של עצמך",
+  "messageSettings.deleteLimit": "כמה זמן אפשר למחוק הודעות שכתבתם",
   "messageSettings.edit": "אנשים יכולים לערוך את ההודעות של עצמם",
   "messageSettings.editLimit": "כמה זמן אפשר לערוך אותן",
   "messageSettings.noLimit": "ללא הגבלה",
