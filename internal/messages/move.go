@@ -372,7 +372,7 @@ func (x *move) notes(ctx context.Context, tx pgx.Tx, s *Service) error {
 		var last message
 		err := tx.QueryRow(ctx, `SELECT message_id FROM (SELECT message_id,resolution_notice,sent_at FROM messages
  WHERE channel_id=$1 AND lower(topic)=lower($2) ORDER BY message_id DESC LIMIT 1) m
- WHERE resolution_notice AND sent_at>=now()-interval '60 seconds'`, x.to, x.topic).Scan(&last.id)
+ WHERE resolution_notice AND sent_at>=now()-interval '60 seconds' AND EXISTS(SELECT FROM may_read($3,ARRAY[message_id]))`, x.to, x.topic, x.actor).Scan(&last.id)
 		if err == nil {
 			last.channel = &x.to
 			if err = s.remove(ctx, tx, x.actor, last); err != nil {
