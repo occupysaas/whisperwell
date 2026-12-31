@@ -243,6 +243,9 @@ func TestGuestsAndMessages(t *testing.T) {
 	s.putIn(open, s.ada, id)
 	s.putIn(other, s.ada, id)
 	ada.zulip(200, "PATCH", "/realm", form("can_delete_any_message_group", newValue(helpers), "can_move_messages_between_channels_group", newValue(helpers)))
+	for _, name := range []string{"can_delete_any_message_group", "can_move_messages_between_channels_group"} {
+		ada.zulip(400, "PATCH", "/realm", form(name, newValue(s.systemGroup("everyone"))))
+	}
 	path := "/messages/" + ada.say(open, "Plan", "hello")
 	guest.refused("You don't have permission to delete this message", "DELETE", path, "")
 	guest.refused("You don't have permission to move this message", "PATCH", path, form("stream_id", other))
