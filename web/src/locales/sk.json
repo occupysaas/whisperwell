@@ -538,6 +538,7 @@
   "permissions.moveChannels": "Presúvať správy medzi kanálmi",
   "permissions.moveTopics": "Presúvať správy medzi témami",
   "permissions.resolve": "Označovať témy ako vyriešené",
+  "picture.download": "Stiahnuť",
   "poll.addOption": "Pridať možnosť",
   "poll.changeQuestion": "Zmeniť otázku",
   "poll.new": "Nová anketa",

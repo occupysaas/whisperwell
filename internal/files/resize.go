@@ -27,7 +27,10 @@ func resizeEmoji(ctx context.Context, data []byte) (picture, still []byte, err e
 		return nil, nil, ctx.Err()
 	}
 	cfg, kind, err := image.DecodeConfig(bytes.NewReader(data))
-	if err != nil || cfg.Width <= 0 || cfg.Height <= 0 || cfg.Width > maxPixels/cfg.Height {
+	if err != nil || kind == "webp" {
+		return nil, nil, invalid
+	}
+	if _, ok := readable(bytes.NewReader(data), cfg, kind); !ok {
 		return nil, nil, invalid
 	}
 	var src image.Image

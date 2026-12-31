@@ -41,7 +41,8 @@ type Options struct {
 	Organization string
 	Emoticons    bool
 	Linkifiers   []Linkifier
-	Emoji        map[string]string // the address of each own emoji by its name
+	Emoji        map[string]string  // the address of each own emoji by its name
+	Pictures     map[string]Picture // by the part of their address after Uploads
 }
 
 type ChannelLink struct{ Name, Topic string }
@@ -51,6 +52,7 @@ type Requests struct {
 	IDs            []int
 	Channels       []ChannelLink
 	Emoji          []string
+	Files          []string // the part of addresses after Uploads
 }
 
 type Result struct {
@@ -69,6 +71,7 @@ type node struct {
 	notify, math, media bool
 	channel             int
 	formula             *mathNode // of a math node, with the source in value
+	shown               *uploaded // of a picture node
 }
 
 type parser struct {
@@ -152,6 +155,7 @@ func render(ctx context.Context, s string, o Options, q *Requests) (out Result, 
 	s = strings.NewReplacer("\r\n", "\n", "\r", "\n", "\x00", "�").Replace(strings.ToValidUTF8(s, "�"))
 	p.line = 1
 	p.blocks(root, p.prepare(s), 0)
+	p.showPictures(root)
 	var b, t strings.Builder
 	p.write(root, "", 0, false, false, &b, &t)
 	p.check(0)
@@ -170,6 +174,9 @@ func has(set, s string) bool {
 }
 
 func allowed(parent, tag string) bool {
+	if tag == "picture" {
+		return has("root div li p h1 h2 h3 h4 h5 h6 th td strong em del a", parent)
+	}
 	if tag == "" {
 		return parent != "br" && parent != "hr" && parent != "img"
 	}
@@ -272,6 +279,13 @@ func (p *parser) write(n *node, parent string, d int, link, quote bool, b, t *st
 	}
 	if len(n.attrs)%2 != 0 || !allowed(parent, tag) || link && tag == "a" {
 		panic(ErrInvalid)
+	}
+	if tag == "picture" {
+		if n.shown == nil {
+			panic(ErrInvalid)
+		}
+		n.shown.write(b)
+		return
 	}
 	if tag == "math" {
 		if n.formula == nil || parent != "span" {

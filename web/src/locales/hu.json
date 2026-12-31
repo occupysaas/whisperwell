@@ -538,6 +538,7 @@
   "permissions.moveChannels": "Üzenetek áthelyezése csatornák között",
   "permissions.moveTopics": "Üzenetek áthelyezése témák között",
   "permissions.resolve": "Témák megjelölése megoldottként",
+  "picture.download": "Letöltés",
   "poll.addOption": "Lehetőség hozzáadása",
   "poll.changeQuestion": "Kérdés módosítása",
   "poll.new": "Új szavazás",

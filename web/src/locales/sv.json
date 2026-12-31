@@ -538,6 +538,7 @@
   "permissions.moveChannels": "Flytta meddelanden mellan kanaler",
   "permissions.moveTopics": "Flytta meddelanden mellan ämnen",
   "permissions.resolve": "Markera ämnen som lösta",
+  "picture.download": "Ladda ner",
   "poll.addOption": "Lägg till ett alternativ",
   "poll.changeQuestion": "Ändra frågan",
   "poll.new": "Ny omröstning",

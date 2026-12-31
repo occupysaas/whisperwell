@@ -104,7 +104,12 @@ func (s *Service) accept(ctx context.Context, user int64, name, declared string,
 		}
 		return nil, err
 	}
-	return &arrived{id: id, owner: user, size: size, kind: kind, display: display, path: path}, nil
+	got := &arrived{id: id, owner: user, size: size, kind: kind, display: display, path: path}
+	if err := s.addPreview(ctx, got); err != nil {
+		s.drop(ctx, id)
+		return nil, err
+	}
+	return got, nil
 }
 
 // reserve takes a slot and a path. The quota and the count of uploads in progress
@@ -322,7 +327,8 @@ func validPath(path string) bool {
 	if len(parts) != 4 || parts[0] != "1" || !dirOK.MatchString(parts[1]) || !tokenOK.MatchString(parts[2]) {
 		return false
 	}
-	return parts[3] != "" && parts[3] != "." && parts[3] != ".."
+	// PostgreSQL takes neither broken text nor a zero.
+	return parts[3] != "" && parts[3] != "." && parts[3] != ".." && utf8.ValidString(parts[3]) && !strings.ContainsRune(parts[3], 0)
 }
 
 // Claim ties files that page, the HTML of the message, links to, to the message, when the sender may open
@@ -359,9 +365,9 @@ func (s *Service) Claim(ctx context.Context, tx pgx.Tx, sender, message int64, p
 	return nil
 }
 
-var href = regexp.MustCompile(`href="([^"]*)"`)
+var href = regexp.MustCompile(` (?:href|data-original-src)="([^"]*)"`)
 
-// hrefs lists the addresses that page links to, one on each line.
+// hrefs lists the addresses of links and pictures in page, one on each line.
 func hrefs(page string) string {
 	var b strings.Builder
 	for _, m := range href.FindAllStringSubmatch(page, -1) {
@@ -515,6 +521,7 @@ func (s *Service) Handlers(a *zulipapi.API) {
 	a.Handle("deactivate-custom-emoji", s.deactivateEmoji)
 	a.Handle("get-file-temporary-url", s.temporaryURL)
 	a.Handle("get-attachments", s.list)
+	a.Handle("check-thumbnail-status", s.previewStatus)
 	a.Handle("remove-attachment", s.remove)
 }
 

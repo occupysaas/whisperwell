@@ -538,6 +538,7 @@
   "permissions.moveChannels": "Flytte beskeder mellem kanaler",
   "permissions.moveTopics": "Flytte beskeder mellem emner",
   "permissions.resolve": "Markere emner som løste",
+  "picture.download": "Hent",
   "poll.addOption": "Tilføj en svarmulighed",
   "poll.changeQuestion": "Skift spørgsmålet",
   "poll.new": "Ny afstemning",

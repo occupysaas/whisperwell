@@ -8,6 +8,7 @@ import { keyOf, press, useShortcuts, useShortcutStore } from './app/shortcuts'
 import { others, viewAt } from './messages/addresses'
 import { useLiveStore } from './live/live'
 import type { Unread } from './live/unread'
+import { picture } from './messages/pictures'
 import { afterOpen, byName, useInbox } from './navigation/inbox'
 import { useNames } from './navigation/names'
 import { useNotifications } from './notifications/tell'
@@ -27,6 +28,7 @@ const ChannelsDialog = defineAsyncComponent(() => import('./channels/ChannelsDia
 const AdminDialog = defineAsyncComponent(() => import('./admin/AdminDialog.vue'))
 
 const NewMessageDialog = defineAsyncComponent(() => import('./writing/NewMessageDialog.vue'))
+const PictureDialog = defineAsyncComponent(() => import('./messages/PictureDialog.vue'))
 const ShortcutsDialog = defineAsyncComponent(() => import('./app/ShortcutsDialog.vue'))
 const SwitchDialog = defineAsyncComponent(() => import('./navigation/SwitchDialog.vue'))
 
@@ -120,6 +122,10 @@ async function useAccount(choice: string) {
 
 // The large dialogs have addresses. Closing one goes back to the page below it.
 let below = '/'
+// It stays afterwards, so that it can give the focus back.
+const pictured = ref(false)
+watch(picture, (one) => (pictured.value ||= !!one))
+watch(() => route.fullPath, () => (picture.value = undefined))
 const closeDialog = () => route.meta.dialog && router.push(below)
 
 // Ask before unsaved changes are lost, by going to another page or closing the tab.
@@ -186,6 +192,7 @@ router.afterEach(async (to, from, failure) => {
     <template v-if="signedIn">
       <SwitchDialog v-model:open="switching" />
       <ShortcutsDialog v-model:open="helping" />
+      <PictureDialog v-if="pictured" />
       <NewMessageDialog v-model:open="writingNew" />
       <AccountDialog v-if="route.meta.dialog === 'account'" @close="closeDialog" />
       <ChannelsDialog v-if="route.meta.dialog === 'channels'" @close="closeDialog" />

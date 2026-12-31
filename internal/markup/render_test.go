@@ -131,6 +131,7 @@ func directory() Options {
 		ByName: map[string]User{"Ada": ada, "Former": {ID: 2, Name: "Former", Inactive: true}},
 		ByID:   map[int]User{1: ada}, Groups: map[string]int{"Team": 3},
 		Channels:   map[string]ChannelInfo{"Tea": {ID: 4}},
+		Pictures:   map[string]Picture{"1/a.png": {5, 4, "image/png"}},
 		Linkifiers: []Linkifier{{`#(?P<id>[0-9]{2,8})`, "https://trac.example.com/ticket/{id}"}, {`#\d+`, "https://example.com/"}}}
 }
 
@@ -165,7 +166,7 @@ func TestMentions(t *testing.T) {
 
 func TestBatch(t *testing.T) {
 	q, e := RequestsFor(t.Context(), "@**Ada** @**|1** @*Team* #**Tea>A.B@5** `@**Hidden**`")
-	if e != nil || !reflect.DeepEqual(q, Requests{[]string{"Ada"}, []string{"Team"}, []int{1}, []ChannelLink{{"Tea", "A.B"}}, nil}) {
+	if e != nil || !reflect.DeepEqual(q, Requests{[]string{"Ada"}, []string{"Team"}, []int{1}, []ChannelLink{{"Tea", "A.B"}}, nil, nil}) {
 		t.Fatal(q, e)
 	}
 	for _, s := range []string{"all", "stream", "everyone", "channel"} {
@@ -231,7 +232,7 @@ func FuzzRender(f *testing.F) {
 	for _, x := range likeZulip().Cases {
 		f.Add(x[0])
 	}
-	for _, s := range []string{"```js\n</code>", "[x](JaVaScRiPt&#58;alert(1))", `<span class="emoji" onload="x">`, strings.Repeat(">", 40), "@**Ada** #123 #**Tea**", "```python hl_lines=\"1\"\nx=1\n```", `$$\href{x}{\text{</math><b>}}$$`, `$$\color{#f00}\cancel{\boxed{x}}$$`} {
+	for _, s := range []string{"```js\n</code>", "[x](JaVaScRiPt&#58;alert(1))", `<span class="emoji" onload="x">`, strings.Repeat(">", 40), "@**Ada** #123 #**Tea**", "```python hl_lines=\"1\"\nx=1\n```", `$$\href{x}{\text{</math><b>}}$$`, `$$\color{#f00}\cancel{\boxed{x}}$$`, "* [a](/user_uploads/1/a.png)\n\n![\"b\"](/user_uploads/1/a.png)"} {
 		f.Add(s)
 	}
 	f.Fuzz(func(t *testing.T, s string) {
@@ -263,6 +264,14 @@ func checkDOM(t *testing.T, n *html.Node, parent string, link bool) {
 		checkMath(t, n)
 		return
 	}
+	if attribute(n, "class") == "message_inline_image" && has("root div li", parent) {
+		checkPicture(t, n.FirstChild.FirstChild)
+		return
+	}
+	if attribute(n, "class") == "inline-image" && allowed(parent, "picture") {
+		checkPicture(t, n)
+		return
+	}
 	if n.Type != html.ElementNode || n.Namespace != "" || !allowed(parent, n.Data) || link && n.Data == "a" {
 		t.Fatalf("unexpected element %q", n.Data)
 	}
@@ -279,6 +288,30 @@ func checkDOM(t *testing.T, n *html.Node, parent string, link bool) {
 	}
 	for c := n.FirstChild; c != nil; c = c.NextSibling {
 		checkDOM(t, c, n.Data, link || n.Data == "a")
+	}
+}
+
+func attribute(n *html.Node, key string) string {
+	for _, a := range n.Attr {
+		if a.Key == key {
+			return a.Val
+		}
+	}
+	return ""
+}
+
+// checkPicture looks at an img. All there is besides it is the link around it.
+func checkPicture(t *testing.T, n *html.Node) {
+	if n.Data != "img" || attribute(n, "src") != "/user_uploads/thumbnail/1/a.png/840x560.jpg" || n.FirstChild != nil {
+		t.Fatalf("unexpected picture %+v", n)
+	}
+	for _, a := range n.Attr {
+		if !has("alt class src data-original-src data-original-dimensions data-original-content-type", a.Key) {
+			t.Fatalf("unexpected attribute %+v of a picture", a)
+		}
+	}
+	if up := n.Parent; attribute(n, "class") == "" && (up.Data != "a" || attribute(up, "href") != "/user_uploads/1/a.png" || up.NextSibling != nil || n.NextSibling != nil) {
+		t.Fatalf("unexpected link around a picture: %+v", up)
 	}
 }
 

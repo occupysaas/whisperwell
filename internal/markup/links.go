@@ -221,6 +221,9 @@ func (p *parser) link(n *node, s string, pass int, candidate match) int {
 	if strings.HasSuffix(address, ".png") || strings.HasSuffix(address, ".mp4") {
 		n.media = true
 	}
+	if p.requests != nil {
+		p.upload(address)
+	}
 	a := p.add(n, "a", "href", address)
 	if title != "" {
 		a.attrs = append(a.attrs, "title", title)

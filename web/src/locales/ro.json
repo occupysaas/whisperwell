@@ -538,6 +538,7 @@
   "permissions.moveChannels": "Mutarea mesajelor între canale",
   "permissions.moveTopics": "Mutarea mesajelor între subiecte",
   "permissions.resolve": "Marcarea subiectelor ca rezolvate",
+  "picture.download": "Descărcare",
   "poll.addOption": "Adăugați o opțiune",
   "poll.changeQuestion": "Schimbați întrebarea",
   "poll.new": "Sondaj nou",

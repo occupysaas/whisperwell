@@ -388,6 +388,9 @@ func (p *parser) pattern(n *node, all string, pos, d int, link bool, pass int, c
 			}
 		}
 	case 5:
+		if s[0] == '!' && strings.HasPrefix(s, "![") {
+			return p.picture(n, s)
+		}
 		if !link && s[0] == '[' && prev != '!' {
 			return p.link(n, s, pass, candidate)
 		}

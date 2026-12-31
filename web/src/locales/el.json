@@ -538,6 +538,7 @@
   "permissions.moveChannels": "Μετακίνηση μηνυμάτων μεταξύ καναλιών",
   "permissions.moveTopics": "Μετακίνηση μηνυμάτων μεταξύ θεμάτων",
   "permissions.resolve": "Σήμανση θεμάτων ως επιλυμένων",
+  "picture.download": "Λήψη",
   "poll.addOption": "Προσθήκη επιλογής",
   "poll.changeQuestion": "Αλλαγή ερώτησης",
   "poll.new": "Νέα δημοσκόπηση",

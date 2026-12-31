@@ -538,6 +538,7 @@
   "permissions.moveChannels": "Mesajları kanallar arasında taşıma",
   "permissions.moveTopics": "Mesajları konular arasında taşıma",
   "permissions.resolve": "Konuları çözüldü olarak işaretleme",
+  "picture.download": "İndir",
   "poll.addOption": "Seçenek ekle",
   "poll.changeQuestion": "Soruyu değiştir",
   "poll.new": "Yeni anket",

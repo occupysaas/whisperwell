@@ -538,6 +538,7 @@
   "permissions.moveChannels": "ย้ายข้อความระหว่างช่อง",
   "permissions.moveTopics": "ย้ายข้อความระหว่างหัวข้อ",
   "permissions.resolve": "ทำเครื่องหมายหัวข้อว่าแก้ไขปัญหาแล้ว",
+  "picture.download": "ดาวน์โหลด",
   "poll.addOption": "เพิ่มตัวเลือก",
   "poll.changeQuestion": "เปลี่ยนคำถาม",
   "poll.new": "โพลใหม่",

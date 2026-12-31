@@ -13,6 +13,7 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"errors"
+	"fmt"
 	"io"
 	"mime"
 	"net/http"
@@ -68,21 +69,24 @@ func (s *Service) serve(w http.ResponseWriter, r *http.Request, download, previe
 	}
 	path := r.PathValue("path")
 	if preview {
-		// The last part is the preview's format. There is no preview yet: after the
-		// same access check as the file, this is the same answer as a missing file.
-		if i := strings.LastIndex(path, "/"); i >= 0 {
-			path = path[:i]
-		} else {
-			path = ""
+		file, ok := previewPath(path)
+		if !ok {
+			writeMissing(w, r)
+			return
 		}
+		path = file
 	}
 	id, err := s.lookup(r.Context(), person, path)
 	if err != nil && !errors.Is(err, ErrMissing) {
 		http.Error(w, "Internal server error", http.StatusInternalServerError)
 		return
 	}
-	if err != nil || preview {
+	if err != nil {
 		writeMissing(w, r)
+		return
+	}
+	if preview {
+		s.writePreview(w, r, id)
 		return
 	}
 	f, err := s.Open(r.Context(), id)
@@ -101,7 +105,8 @@ func fileHeaders(w http.ResponseWriter) {
 	h := w.Header()
 	h.Set("X-Content-Type-Options", "nosniff")
 	h.Set("Content-Security-Policy", "default-src 'none'; sandbox")
-	h.Set("Cache-Control", "private")
+	// A browser may keep it, and asks each time whether the reader still may see it.
+	h.Set("Cache-Control", "private, no-cache")
 }
 
 func writeMissing(w http.ResponseWriter, r *http.Request) {
@@ -125,6 +130,7 @@ func writeFile(w http.ResponseWriter, r *http.Request, f *File, download bool) {
 		disp = "inline"
 	}
 	w.Header().Set("Content-Disposition", mime.FormatMediaType(disp, map[string]string{"filename": f.Name}))
+	w.Header().Set("ETag", fmt.Sprintf(`"f%d"`, f.id))
 	// An empty name and the zero time keep the type and leave out Last-Modified.
 	http.ServeContent(w, r, "", time.Time{}, f)
 }

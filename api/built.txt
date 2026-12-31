@@ -8,6 +8,7 @@ add-reaction
 archive-stream
 change-poll
 check-messages-match-narrow
+check-thumbnail-status
 create-channel
 create-channel-folder
 create-invite-link
