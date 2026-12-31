@@ -6,7 +6,7 @@ An organization that has a Zulip server moves to Whisperwell with everything tha
 
 ## How someone does it
 
-1. On the Zulip server: `./manage.py export --deactivate`, which makes a `.tar.gz`. Unpack it. The command takes only a folder, so it never has to guard against paths inside an archive.
+1. On the Zulip server: `./manage.py export --deactivate-realm`, which makes a `.tar.gz`. Unpack it. The command takes only a folder, so it never has to guard against paths inside an archive.
 2. On the new server, with Whisperwell stopped: `whisperwell import-zulip FOLDER`. It asks for a password for the first owner, because an export has no passwords.
 3. It says what it does, and in the end compares the counts of the export with those in the database, and lists what it left out.
 4. Start Whisperwell. The others sign in through a provider, or with a link for a new password.

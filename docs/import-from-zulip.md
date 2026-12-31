@@ -24,10 +24,10 @@ that you have everything.
 1. On the Zulip server, as the user `zulip`:
 
    ```bash
-   /home/zulip/deployments/current/manage.py export --deactivate -r ''
+   /home/zulip/deployments/current/manage.py export --deactivate-realm -r ''
    ```
 
-   `--deactivate` closes the organization, so nobody writes something that the export
+   `--deactivate-realm` closes the organization, so nobody writes something that the export
    misses. To try it first, leave that out. If the organization has a subdomain, write it
    between the quotes.
 
