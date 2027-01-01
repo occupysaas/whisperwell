@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, useTemplateRef } from 'vue'
+import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { zulip } from '../api/zulip'
 import { useLiveStore } from '../live/live'
 import { kindName, type ProfileField } from '../people/profile'
 import AppButton from '../ui/AppButton.vue'
+import { catchFocus } from '../app/focus'
 import AppDialog from '../ui/AppDialog.vue'
 import EmptyState from '../ui/EmptyState.vue'
 import LoadingSpinner from '../ui/LoadingSpinner.vue'
@@ -58,6 +59,10 @@ function closed() {
   const now = document.activeElement
   if (!now || now === document.body || !now.checkVisibility()) add.value?.querySelector('button')?.focus()
 }
+// A row can also go later, with an event, and take the focus with it.
+watch(fields, () => {
+  if (add.value?.parentElement?.contains(document.activeElement)) void catchFocus(() => add.value?.querySelector('button'))
+})
 async function change(work: () => Promise<unknown>) {
   if (busy.value) return false
   busy.value = true
