@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/coreos/go-oidc/v3/oidc"
+	"github.com/occupysaas/whisperwell/internal/store/storetest"
 )
 
 func TestGate(t *testing.T) {
@@ -67,14 +68,39 @@ func TestProviderNamesItsOwnAddresses(t *testing.T) {
 	}
 }
 
-// What the security review promises, so that nobody raises it unnoticed. It doesn't say
-// whether signing in uses the gate.
+// What the security review promises, so that nobody raises it unnoticed.
 func TestLimitsOfTheGate(t *testing.T) {
 	if n := cap(hashing); n < 1 || n > 4 {
 		t.Errorf("%d passwords are checked at once", n)
 	}
 	if longestQueue != 5*time.Second {
 		t.Errorf("others wait %s", longestQueue)
+	}
+}
+
+func TestSigningInWaitsForItsTurn(t *testing.T) {
+	s := &Service{DB: storetest.New(t)}
+	try := func(ctx context.Context) error {
+		_, _, err := s.checkPassword(httptest.NewRecorder(), httptest.NewRequestWithContext(ctx, "POST", "/", nil), "mei@example.com", "a wrong password")
+		return err
+	}
+	for range cap(hashing) {
+		hashing <- struct{}{}
+	}
+	ctx, cancel := context.WithTimeout(t.Context(), time.Second)
+	defer cancel()
+	err := try(ctx)
+	for range cap(hashing) {
+		<-hashing
+	}
+	if !errors.Is(err, context.DeadlineExceeded) {
+		t.Errorf("without a free place: %v", err)
+	}
+	if err := try(t.Context()); !errors.Is(err, ErrPassword) {
+		t.Errorf("with one: %v", err)
+	}
+	if len(hashing) != 0 {
+		t.Error("the place isn't given back")
 	}
 }
 
