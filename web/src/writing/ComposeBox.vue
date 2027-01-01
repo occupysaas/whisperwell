@@ -13,7 +13,7 @@ import PollDialog from '../messages/PollDialog.vue'
 import { useNames } from '../navigation/names'
 import { allows } from '../people/groups'
 import { roles } from '../people/roles'
-import { usualTimes } from '../scheduled/scheduled'
+import { scheduledOf, usualTimes, type RawScheduled } from '../scheduled/scheduled'
 import ScheduleDialog from '../scheduled/ScheduleDialog.vue'
 import AppButton from '../ui/AppButton.vue'
 import CheckBox from '../ui/CheckBox.vue'
@@ -241,7 +241,7 @@ async function plan(at: number) {
     if (error instanceof ZulipError && error.status < 500 && error.status !== 401) return `${t('compose.refused')} ${error.message}`
     // It may be there all the same. A second one would go out twice.
     const all = await zulip('get', '/scheduled_messages', {}).catch(() => undefined)
-    const there = all?.scheduled_messages?.some((m) => !before.has(m.scheduled_message_id) && m.content === content && m.scheduled_delivery_timestamp === at)
+    const there = all?.scheduled_messages?.map((m) => scheduledOf(m as RawScheduled, person)).some((m) => !before.has(m.id) && m.text === content && m.at === at && placeOf(m.view, person) === placeOf(to, person))
     if (!there) return t('error.connection')
   } finally {
     planning.value = false
@@ -250,7 +250,8 @@ async function plan(at: number) {
   typing.stop()
   delete writing.refusals[from]
   // Only what was scheduled, and not something newer.
-  if (writing.drafts[from]?.at === draftThen.at) {
+  const now = writing.drafts[from]
+  if (now?.at === draftThen.at && now.text === draftThen.text && now.topic === draftThen.topic) {
     writing.write(from, { text: '' })
     writing.save()
   }

@@ -25,7 +25,11 @@ const busy = ref(false)
 const past = ref(false)
 const problem = ref<string>()
 const now = () => [date.value, time.value, text.value].join('\n')
+/** Counts the times it opened. An answer for an earlier one means nothing for this one. */
+let opening = 0
 watch(open, () => {
+  opening++
+  busy.value = false
   // A time that is over needs another one.
   const at = props.before && props.before.at > Date.now() / 1000 ? props.before.at : usualTimes().find((at) => at > Date.now() / 1000 + 12 * 3600) ?? usualTimes().at(-1)!
   ;({ date: date.value, time: time.value } = fieldsOf(at))
@@ -46,9 +50,12 @@ async function submit() {
   const at = props.before && old.date === date.value && old.time === time.value ? props.before.at : secondsOf(date.value, time.value)
   if (at === undefined || at <= Date.now() / 1000) return void (past.value = true)
   busy.value = true
-  problem.value = await props.save(at, text.value)
+  const mine = opening
+  const wrong = await props.save(at, text.value)
+  if (mine !== opening) return
   busy.value = false
-  if (!problem.value) return void (open.value = false)
+  problem.value = wrong
+  if (!wrong) return void (open.value = false)
   // The fields were off, and lost the focus.
   await nextTick()
   if (!document.activeElement?.closest('dialog')?.contains(fields.value)) fields.value?.querySelector('input')?.focus()
