@@ -96,6 +96,8 @@ func (s *Service) MoveDue(ctx context.Context) error {
 func (s *Service) moveOne(ctx context.Context) (bool, error) {
 	rows, err := s.DB.Query(ctx, `SELECT id FROM files
 		WHERE created_at IS NOT NULL AND storage_key IS NULL
+		-- An export can be too large for the memory. It stays here for its week, and is gone after it.
+		AND NOT EXISTS (SELECT FROM exports e WHERE e.file_id = files.id)
 		ORDER BY created_at, id LIMIT 20`)
 	if err != nil {
 		return false, err

@@ -65,7 +65,7 @@ export interface Listener {
 /** The messages that an event says are gone. */
 export const deletedIn = (event: LiveEvent) => (event.message_ids as number[] | undefined) ?? [event.message_id as number]
 
-const kinds = ['realm', 'realm_user_groups', 'user_group', 'message', 'update_message_flags', 'subscription', 'stream', 'realm_user', 'user_topic', 'recent_private_conversations', 'user_settings', 'reaction', 'submessage', 'realm_emoji', 'update_message', 'delete_message', 'default_streams', 'alert_words', 'user_status', 'custom_profile_fields', 'muted_users']
+const kinds = ['realm', 'realm_user_groups', 'user_group', 'message', 'update_message_flags', 'subscription', 'stream', 'realm_user', 'user_topic', 'recent_private_conversations', 'user_settings', 'reaction', 'submessage', 'realm_emoji', 'update_message', 'delete_message', 'default_streams', 'alert_words', 'user_status', 'custom_profile_fields', 'muted_users', 'realm_export', 'realm_export_consent']
 
 /** What the server says as it happens, for the whole app. */
 export const useLiveStore = defineStore('live', () => {

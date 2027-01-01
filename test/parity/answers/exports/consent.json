@@ -1,0 +1,228 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/register as Ada",
+      "values": {
+        "event_types": "[\"realm_export\",\"realm_export_consent\",\"message\"]",
+        "fetch_event_types": "[]"
+      },
+      "status": 200,
+      "body": {
+        "idle_queue_timeout_secs": 600,
+        "last_event_id": "a place",
+        "msg": "",
+        "queue_id": "secret",
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "GET /api/v1/export/realm as Mei",
+      "status": 400,
+      "body": {
+        "code": "UNAUTHORIZED_PRINCIPAL",
+        "msg": "Must be an organization administrator",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/export/realm/consents as Mei",
+      "status": 400,
+      "body": {
+        "code": "UNAUTHORIZED_PRINCIPAL",
+        "msg": "Must be an organization administrator",
+        "result": "error"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/export/realm/999999 as Mei",
+      "status": 400,
+      "body": {
+        "code": "UNAUTHORIZED_PRINCIPAL",
+        "msg": "Must be an organization administrator",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/export/realm as Ada",
+      "status": 200,
+      "body": {
+        "exports": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/export/realm/consents as Ada",
+      "status": 200,
+      "body": {
+        "export_consents": [
+          {
+            "consented": false,
+            "email_address_visibility": 3,
+            "user_id": "person Ada"
+          },
+          {
+            "consented": false,
+            "email_address_visibility": 3,
+            "user_id": "person Gus"
+          },
+          {
+            "consented": false,
+            "email_address_visibility": 3,
+            "user_id": "person Ines"
+          },
+          {
+            "consented": false,
+            "email_address_visibility": 3,
+            "user_id": "person Mei"
+          },
+          {
+            "consented": false,
+            "email_address_visibility": 3,
+            "user_id": "person Noam"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/export/realm/999999 as Ada",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid data export ID",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/export/realm as Mei",
+      "status": 400,
+      "body": {
+        "code": "UNAUTHORIZED_PRINCIPAL",
+        "msg": "Must be an organization administrator",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/export/realm as Ada",
+      "values": {
+        "export_type": "full_without_consent"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Exports of all public and private data are not enabled for this organization.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/export/realm as Ada",
+      "values": {
+        "export_type": "everything"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid export_type",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/settings as Mei",
+      "values": {
+        "allow_private_data_export": "true"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/settings as Mei",
+      "values": {
+        "allow_private_data_export": "true"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/settings as Mei",
+      "values": {
+        "allow_private_data_export": "false"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/export/realm/consents as Ada",
+      "status": 200,
+      "body": {
+        "export_consents": [
+          {
+            "consented": false,
+            "email_address_visibility": 3,
+            "user_id": "person Ada"
+          },
+          {
+            "consented": false,
+            "email_address_visibility": 3,
+            "user_id": "person Gus"
+          },
+          {
+            "consented": false,
+            "email_address_visibility": 3,
+            "user_id": "person Ines"
+          },
+          {
+            "consented": false,
+            "email_address_visibility": 3,
+            "user_id": "person Mei"
+          },
+          {
+            "consented": false,
+            "email_address_visibility": 3,
+            "user_id": "person Noam"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Ada",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "consented": true,
+            "id": "a place",
+            "type": "realm_export_consent",
+            "user_id": "person Mei"
+          },
+          {
+            "consented": false,
+            "id": "a place",
+            "type": "realm_export_consent",
+            "user_id": "person Mei"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    }
+  ]
+}

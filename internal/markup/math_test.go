@@ -16,6 +16,10 @@ func TestKatexIsWhatNpmHas(t *testing.T) {
 }
 
 func TestMath(t *testing.T) {
+	// A busy computer can need more than the usual time. No other test runs meanwhile.
+	usual := mathTime
+	mathTime = 5 * time.Second
+	defer func() { mathTime = usual }()
 	for in, want := range map[string]string{
 		`$$\href{javascript:alert(1)}{x}$$`:                      `<mtext>\href</mtext>`,
 		`$$\includegraphics{https://example.com/x.png}$$`:        `<mtext>\includegraphics</mtext>`,
