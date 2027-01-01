@@ -4,7 +4,7 @@ Issue: [#46](https://github.com/occupysaas/whisperwell/issues/46)
 
 - **Area:** Release
 - **Size:** Large
-- **Needs:** [I3](i3-move-ourselves.md), [N1](n1-email-notifications.md), [B1](b1-bots-webhooks.md), [D1](d1-retention-audit.md), [D2](d2-upstream-watch.md)
+- **Needs:** [N1](n1-email-notifications.md), [B1](b1-bots-webhooks.md), [D1](d1-retention-audit.md), [D2](d2-upstream-watch.md)
 - **For 0.1.0:** yes
 - **Notes:** maintainer-only
 - **Unblocks:** [L3](l3-release-0-1-0.md)

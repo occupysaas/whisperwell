@@ -3,9 +3,16 @@ package auth
 import (
 	"context"
 	"errors"
+	"fmt"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"strings"
 	"testing"
 	"testing/synctest"
 	"time"
+
+	"github.com/coreos/go-oidc/v3/oidc"
 )
 
 func TestGate(t *testing.T) {
@@ -57,5 +64,64 @@ func TestProviderNamesItsOwnAddresses(t *testing.T) {
 		if got := (&provider{OIDCConfig: OIDCConfig{Issuer: c.issuer}}).mayName(c.address); got != c.may {
 			t.Errorf("%s may name %s: %t", c.issuer, c.address, got)
 		}
+	}
+}
+
+// What the security review promises, so that nobody raises it unnoticed.
+func TestPasswordsAtOnce(t *testing.T) {
+	if n := cap(hashing); n < 1 || n > 4 {
+		t.Errorf("%d passwords are checked at once", n)
+	}
+	if longestQueue != 5*time.Second {
+		t.Errorf("others wait %s", longestQueue)
+	}
+}
+
+type answers func(*http.Request) (*http.Response, error)
+
+func (a answers) RoundTrip(r *http.Request) (*http.Response, error) { return a(r) }
+
+func TestDiscoveryLeavesThisComputerAlone(t *testing.T) {
+	const there, here = "https://login.example.com", "http://127.0.0.1:9000"
+	for _, c := range []struct {
+		token, keys, user string
+		found             bool
+		userinfo          string
+	}{
+		{there, there, there, true, there + "/user"},
+		{here, there, there, false, ""},
+		{there, here, there, false, ""},
+		{there, there, here, true, ""},
+	} {
+		var asked []string
+		client := &http.Client{Transport: answers(func(r *http.Request) (*http.Response, error) {
+			asked = append(asked, r.URL.String())
+			body := fmt.Sprintf(`{"issuer":"%s","authorization_endpoint":"%s/auth","token_endpoint":"%s/token","jwks_uri":"%s/keys","userinfo_endpoint":"%s/user"}`, there, there, c.token, c.keys, c.user)
+			return &http.Response{StatusCode: http.StatusOK, Header: http.Header{"Content-Type": {"application/json"}}, Body: io.NopCloser(strings.NewReader(body)), Request: r}, nil
+		})}
+		p := &provider{OIDCConfig: OIDCConfig{Issuer: there, ClientID: "chat", ClientSecret: "secret"}}
+		found, err := p.discover(oidc.ClientContext(t.Context(), client))
+		if (err == nil) != c.found || found != nil && found.userinfo != c.userinfo {
+			t.Errorf("%+v: %+v, %v", c, found, err)
+		}
+		if got := strings.Join(asked, " "); got != there+"/.well-known/openid-configuration" {
+			t.Errorf("%+v asked %s", c, got)
+		}
+	}
+}
+
+func TestProviderCantRedirect(t *testing.T) {
+	var asked int
+	elsewhere := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { asked++ }))
+	defer elsewhere.Close()
+	service := httptest.NewServer(http.RedirectHandler(elsewhere.URL, http.StatusTemporaryRedirect))
+	defer service.Close()
+	res, err := providerHTTP.Post(service.URL, "application/x-www-form-urlencoded", strings.NewReader("client_secret=secret"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = res.Body.Close()
+	if res.StatusCode != http.StatusTemporaryRedirect || asked != 0 {
+		t.Errorf("status %d, asked elsewhere %d times", res.StatusCode, asked)
 	}
 }
