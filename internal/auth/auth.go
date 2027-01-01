@@ -10,6 +10,7 @@ import (
 	"net/http"
 	netmail "net/mail"
 	"net/netip"
+	"strconv"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -131,6 +132,11 @@ func (s *Service) anyUser(r *http.Request) (User, bool, error) {
 	return s.SessionUser(r)
 }
 
+// personHeader says for whom the web app sends a request. All tabs of a browser
+// have the same cookie, so one that is still open from someone else would act for
+// whoever signed in last.
+const personHeader = "Whisperwell-Person"
+
 // SessionUser finds who sent r by the session cookie alone.
 func (s *Service) SessionUser(r *http.Request) (User, bool, error) {
 	cookie, err := r.Cookie(cookieName)
@@ -141,6 +147,9 @@ func (s *Service) SessionUser(r *http.Request) (User, bool, error) {
 	user, ok, err := s.one(r.Context(), `SELECT `+Columns+` FROM users u JOIN sessions s USING (user_id)
 		WHERE s.token_hash = $1 AND s.expires_at > clock_timestamp() AND u.active`, hash)
 	user.session = hash
+	if meant := r.Header.Get(personHeader); ok && meant != "" && meant != strconv.FormatInt(user.ID, 10) {
+		return User{}, false, nil
+	}
 	return user, ok, err
 }
 

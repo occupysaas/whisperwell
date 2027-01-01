@@ -1,5 +1,6 @@
 import { expect, request, test, type APIRequestContext, type Page } from '@playwright/test'
 import { call, checkPage, invite, open, unique } from './helpers'
+import { password } from './setup'
 
 // Ada writes, and Noam is there too.
 let ada: APIRequestContext
@@ -173,4 +174,40 @@ test('reacts, and sees others react', async ({ page }) => {
   await expect(page.getByRole('dialog', { name: 'Emoji' })).toBeVisible()
   await page.goBack()
   await expect(page.getByRole('dialog', { name: 'Emoji' })).toHaveCount(0)
+})
+
+test('sends nothing for someone else who signed in meanwhile', async ({ browser, baseURL }) => {
+  const mei = await invite(ada, baseURL!, `Mei ${id}`, `mei-${id}@example.com`)
+  await call(mei, 'post', '/users/me/subscriptions', { subscriptions: JSON.stringify([{ name }]) })
+  const context = await browser.newContext({ baseURL, storageState: await noam.storageState() })
+  const page = await context.newPage()
+  // This tab hears nothing of it by itself.
+  await page.route(/\/events\?/, () => {})
+  await open(page, topic('Shared'))
+  await field(page).fill('From Noam')
+  expect((await context.request.post('/whisperwell/1/session', { data: { email: `mei-${id}@example.com`, password } })).ok()).toBe(true)
+  const refused = page.waitForResponse((r) => r.url().endsWith('/json/messages') && r.request().method() === 'POST')
+  await field(page).press('Enter')
+  expect((await refused).status()).toBe(401)
+  expect(await stored('Shared')).toEqual([])
+  // Signing out there leaves the new person signed in, and shows their page.
+  await page.getByRole('button', { name: /^Your account/ }).click()
+  await page.getByRole('menuitem', { name: 'Sign out' }).click()
+  await expect.poll(() => page.evaluate(async () => (await (await fetch('/whisperwell/1/session')).json() as { user?: { displayName: string } }).user?.displayName).catch(() => '')).toBe(`Mei ${id}`)
+  await expect(field(page)).toHaveValue('')
+  await context.close()
+
+  // One that hears of it loads itself again, with nothing of the person before.
+  const other = await browser.newContext({ baseURL, storageState: await noam.storageState() })
+  const tab = await other.newPage()
+  await open(tab, topic('Shared'))
+  await field(tab).fill('Noam’s draft')
+  await tab.evaluate(() => Object.assign(window, { before: true }))
+  await tab.waitForTimeout(500)
+  await other.request.post('/whisperwell/1/session', { data: { email: `mei-${id}@example.com`, password } })
+  await call(ada, 'post', '/messages', { type: 'channel', to: String(channel), topic: 'Shared', content: 'News' })
+  await expect.poll(() => tab.evaluate(() => 'before' in window).catch(() => true)).toBe(false)
+  await expect(field(tab)).toHaveValue('')
+  await other.close()
+  await mei.dispose()
 })
