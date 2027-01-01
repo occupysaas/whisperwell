@@ -19,6 +19,7 @@ import (
 	"github.com/occupysaas/whisperwell/internal/files"
 	"github.com/occupysaas/whisperwell/internal/markup"
 	"github.com/occupysaas/whisperwell/internal/messages"
+	"github.com/occupysaas/whisperwell/internal/notices"
 	"github.com/occupysaas/whisperwell/internal/people"
 	"github.com/occupysaas/whisperwell/internal/zulipapi"
 )
@@ -43,6 +44,7 @@ var absent = map[string]object{
 	"reminders":                   {"reminders": []any{}},
 	"saved_snippets":              {"saved_snippets": []any{}},
 	"scheduled_messages":          {"scheduled_messages": []any{}},
+	"stop_words":                  {"stop_words": []any{}}, // search leaves none out
 	"tenor":                       {"tenor_api_key": ""},
 	"video_calls":                 {"has_google_meet_token": false, "has_webex_token": false, "has_zoom_token": false},
 
@@ -78,6 +80,22 @@ var absent = map[string]object{
 		"server_web_public_streams_enabled":              false,
 		"settings_send_digest_emails":                    false,
 		"zulip_plan_is_not_limited":                      true,
+		"realm_default_avatar_source":                    "J",
+		"realm_default_code_block_language":              "",
+		"realm_default_language":                         "en",
+		"realm_enable_guest_user_dm_warning":             true,
+		"realm_enable_guest_user_indicator":              true,
+		"realm_inline_url_embed_preview":                 false,
+		"realm_logo_source":                              "D",
+		"realm_media_preview_size":                       100,
+		"realm_name_changes_disabled":                    false,
+		"realm_night_logo_source":                        "D",
+		"realm_send_channel_events_messages":             false,
+		"realm_send_welcome_emails":                      false,
+		"realm_welcome_message_custom_text":              "",
+		"server_inline_url_embed_preview":                false,
+		"server_name_changes_disabled":                   false,
+		"server_needs_upgrade":                           false,
 	},
 }
 
@@ -159,7 +177,7 @@ func realm(ctx context.Context, tx pgx.Tx, accounts *auth.Service, c *zulipapi.C
 	}
 	// What older programs know instead of a permission. Other groups than these count
 	// as all members, as in Zulip.
-	policies := map[string]int{}
+	policies, wildcards := map[string]int{}, map[string]int{}
 	var nobody, all int64
 	rows, err := tx.Query(ctx, "SELECT group_id, name FROM groups WHERE system")
 	if err != nil {
@@ -170,6 +188,7 @@ func realm(ctx context.Context, tx pgx.Tx, accounts *auth.Service, c *zulipapi.C
 	if _, err := pgx.ForEachRow(rows, []any{&id, &name}, func() error {
 		data, err := json.Marshal(id)
 		policies[string(data)] = map[string]int{"role:administrators": 2, "role:fullmembers": 3, "role:moderators": 4}[name]
+		wildcards[string(data)] = map[string]int{"role:members": 2, "role:fullmembers": 3, "role:administrators": 5, "role:nobody": 6, "role:moderators": 7}[name]
 		switch name {
 		case "role:nobody":
 			nobody = id
@@ -184,6 +203,11 @@ func realm(ctx context.Context, tx pgx.Tx, accounts *auth.Service, c *zulipapi.C
 		if state[field] = policies[string(permissions[permission])]; state[field] == 0 {
 			state[field] = 1
 		}
+	}
+	// This one has other numbers.
+	state["realm_wildcard_mention_policy"] = 1
+	if number := wildcards[string(permissions[access.MentionMany])]; number != 0 {
+		state["realm_wildcard_mention_policy"] = number
 	}
 	state["realm_can_create_web_public_channel_group"], state["realm_create_web_public_stream_policy"] = nobody, 6 // nobody
 	state["realm_can_access_all_users_group"] = all
@@ -223,6 +247,9 @@ func realm(ctx context.Context, tx pgx.Tx, accounts *auth.Service, c *zulipapi.C
 	state["realm_enable_read_receipts"] = true // W4 lets an administrator turn them off
 	// W4 lets administrators choose these.
 	state["realm_name"], state["realm_icon_url"], state["realm_icon_source"] = siteName, site+"/icon.svg", "U"
+	state["realm_logo_url"], state["realm_night_logo_url"] = site+"/icon.svg", site+"/icon.svg"
+	state["realm_email_changes_disabled"] = true // an administrator changes them
+	state["max_bulk_subscription_messages"] = notices.MostPeople
 	state["realm_topics_policy"], state["realm_empty_topic_display_name"] = "allow_empty_topic", messages.EmptyTopic
 	path, _ := emojiData()
 	state["server_emoji_data_url"] = site + path

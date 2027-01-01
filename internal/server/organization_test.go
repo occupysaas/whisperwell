@@ -107,3 +107,14 @@ func TestRegisterPage(t *testing.T) {
 		t.Errorf("we answer %s, which neither the API nor the page has", name)
 	}
 }
+
+// Older programs read who may mention everyone from a number of its own.
+func TestWildcardPolicy(t *testing.T) {
+	t.Parallel()
+	s := newSite(t)
+	ada := s.signIn("ada@example.com")
+	for group, number := range map[string]float64{"everyone": 1, "members": 2, "fullmembers": 3, "administrators": 5, "nobody": 6, "moderators": 7, "owners": 1} {
+		s.exec("UPDATE permissions SET can_mention_many_users_group = system_group('role:" + group + "')")
+		equal(t, group, ada.zulip(200, "POST", "/register", form("fetch_event_types", `["realm"]`)).at("realm_wildcard_mention_policy"), any(number))
+	}
+}
