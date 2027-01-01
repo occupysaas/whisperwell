@@ -22,5 +22,8 @@ func TestRequestForSomeoneElse(t *testing.T) {
 	for _, other := range []string{s.mei, "0", "x"} {
 		as(other).zulip(401, "GET", "/users/me", "")
 		as(other).want(401, "GET", "/whisperwell/1/tokens", "")
+		as(other).want(401, "DELETE", "/whisperwell/1/session", "")
 	}
+	as(s.ada).want(204, "DELETE", "/whisperwell/1/session", "")
+	as(s.mei).want(204, "DELETE", "/whisperwell/1/session", "") // nobody is signed in
 }
