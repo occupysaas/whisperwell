@@ -625,7 +625,7 @@ const again = () => {
         <AppButton variant="danger" :disabled="deleting" @click="remove">{{ t('action.delete') }}</AppButton>
       </template>
     </AppDialog>
-    <DeleteTopicDialog v-if="doomedTopic" v-bind="doomedTopic" @close="doomedTopic = undefined" />
+    <DeleteTopicDialog v-if="doomedTopic" v-bind="doomedTopic" :empty="!last" @close="doomedTopic = undefined" />
     <MoveDialog v-if="moving" :message="moving.message" :whole="moving.whole" :now="now" @close="moving = undefined" />
     <EmojiDialog v-model:open="picking" @pick="pickReaction" />
   </section>

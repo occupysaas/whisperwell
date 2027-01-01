@@ -139,3 +139,39 @@ test('an administrator deletes a topic', async ({ page }) => {
   await open(page, topic('Kept'))
   await expect(row(page, stays)).toBeVisible()
 })
+
+test('the question closes when someone else empties the topic', async ({ page }) => {
+  const id = await say(noam, 'Emptied', 'only one')
+  await open(page, topic('Emptied'))
+  await expect(row(page, id)).toBeVisible()
+  await page.getByRole('button', { name: 'Topic options' }).click()
+  await page.getByRole('menuitem', { name: 'Delete topic' }).click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await call(ada, 'delete', `/messages/${id}`, {})
+  await expect(page.getByRole('dialog')).toBeHidden()
+})
+
+test('closing the question stops a long deletion', async ({ page }) => {
+  const id = await say(noam, 'Long', 'stays')
+  let asked = 0
+  let answer = () => {}
+  const held = new Promise<void>((go) => (answer = go))
+  await page.route('**/delete_topic', async (route) => {
+    asked++
+    await held
+    await route.fulfill({ json: { result: 'success', msg: '', complete: false } })
+  })
+  await open(page, topic('Long'))
+  await expect(row(page, id)).toBeVisible()
+  await page.getByRole('button', { name: 'Topic options' }).click()
+  await page.getByRole('menuitem', { name: 'Delete topic' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete', exact: true }).click()
+  await expect.poll(() => asked).toBe(1)
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toBeHidden()
+  const answered = page.waitForResponse('**/delete_topic')
+  answer()
+  await answered
+  await page.evaluate(() => new Promise((done) => setTimeout(done, 300)))
+  expect(asked).toBe(1)
+})

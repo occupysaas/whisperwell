@@ -34,6 +34,8 @@ func (s *Service) deleteTopic(c *zulipapi.Call) (any, error) {
 	}
 	const most = 500
 	ctx, channel := c.Request.Context(), c.ID("stream_id")
+	// What someone writes there meanwhile stays.
+	var newest *int64
 	for began := time.Now(); time.Since(began) < 40*time.Second; {
 		var gone []int64
 		err := s.People.Auth.Administer(ctx, c.User, func(tx pgx.Tx, u auth.User) error {
@@ -48,10 +50,15 @@ func (s *Service) deleteTopic(c *zulipapi.Call) (any, error) {
 			if _, err := tx.Exec(ctx, "SELECT FROM channels WHERE channel_id = $1 FOR NO KEY UPDATE", channel); err != nil {
 				return err
 			}
+			if newest == nil {
+				if err := tx.QueryRow(ctx, "SELECT coalesce(max(message_id), 0) FROM messages WHERE channel_id = $1 AND lower(topic) = lower($2)", channel, topic).Scan(&newest); err != nil {
+					return err
+				}
+			}
 			rows, err := tx.Query(ctx, `SELECT m.message_id FROM messages m WHERE m.message_id IN (
 					SELECT m.message_id FROM messages m JOIN readable($1) r USING (channel_id) WHERE m.channel_id = $2 AND lower(m.topic) = lower($3)
-					AND m.arrival > r.after AND (r.until IS NULL OR m.arrival <= r.until) ORDER BY m.message_id DESC LIMIT $4)
-				ORDER BY m.message_id FOR UPDATE`, u.ID, channel, topic, most)
+					AND m.arrival > r.after AND (r.until IS NULL OR m.arrival <= r.until) AND m.message_id <= $5 ORDER BY m.message_id DESC LIMIT $4)
+				ORDER BY m.message_id FOR UPDATE`, u.ID, channel, topic, most, newest)
 			if err != nil {
 				return err
 			}
@@ -63,12 +70,11 @@ func (s *Service) deleteTopic(c *zulipapi.Call) (any, error) {
 				jsonb_build_object('id', message_id, 'sender_id', sender_id, 'channel_id', channel_id, 'conversation_id', conversation_id),
 				NULL, ARRAY[]::text[], NULL) FROM messages WHERE message_id = ANY($1) ORDER BY message_id`, gone)
 			batch.Queue("SELECT delete_messages($1, $2) WHERE cardinality($2::bigint[]) > 0", channel, gone)
-			if len(gone) < most {
-				// Nobody keeps a setting for a topic in which they can't read anything any more.
-				batch.Queue(`SELECT set_topic(t.user_id, $1, $2, 0::smallint) FROM (SELECT user_id FROM user_topics WHERE channel_id = $1 AND lower(topic) = lower($2) ORDER BY user_id) t
+			// Nobody keeps a setting for a topic in which they can't read anything any more. With
+			// each batch, because the request can end after any.
+			batch.Queue(`SELECT set_topic(t.user_id, $1, $2, 0::smallint) FROM (SELECT user_id FROM user_topics WHERE channel_id = $1 AND lower(topic) = lower($2) ORDER BY user_id) t
 					WHERE NOT EXISTS (SELECT FROM messages m JOIN readable(t.user_id) r USING (channel_id) WHERE m.channel_id = $1 AND lower(m.topic) = lower($2)
 						AND m.arrival > r.after AND (r.until IS NULL OR m.arrival <= r.until))`, channel, topic)
-			}
 			return tx.SendBatch(ctx, batch).Close()
 		})
 		if err != nil {
