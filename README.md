@@ -101,8 +101,8 @@ WHISPERWELL_URL=https://chat.example.com
 WHISPERWELL_PROXIES=172.30.80.0/24
 ```
 
-With another proxy, set `WHISPERWELL_PROXIES` to the address or network that it connects from, such as
-`127.0.0.1/32`. **Don't leave it out:** without it nobody knows who is guessing passwords, and the limits on that are
+With another proxy, set `WHISPERWELL_PROXIES` to the network that it connects from. One address needs `/32` at
+its end, such as `127.0.0.1/32`, or `/128` for IPv6. **Don't leave it out:** without it nobody knows who is guessing passwords, and the limits on that are
 weaker. The proxy has to add the visitor's address to `X-Forwarded-For`, and to allow requests that take a minute, because
 programs wait up to 55 seconds for new messages.
 
@@ -131,6 +131,7 @@ Put the settings into `/etc/whisperwell.env`, which only root may read
 ```bash
 WHISPERWELL_DATABASE_URL=postgres://whisperwell:PASSWORD@127.0.0.1:5432/whisperwell
 WHISPERWELL_URL=https://chat.example.com
+WHISPERWELL_PROXIES=127.0.0.1/32
 ```
 
 With systemd, `/etc/systemd/system/whisperwell.service` runs it:
@@ -162,8 +163,9 @@ sudo systemctl enable --now whisperwell
 sudo sh -c 'set -a; . /etc/whisperwell.env; whisperwell add-user -email you@example.com -name "Your name" -admin'
 ```
 
-It listens on `127.0.0.1:8080`. Put a proxy with HTTPS in front, and name it in `WHISPERWELL_PROXIES`, as in
-[Let others reach it](#let-others-reach-it).
+It listens on `127.0.0.1:8080`. Put a proxy with HTTPS in front. `WHISPERWELL_PROXIES` above fits one on the
+same computer; see [Let others reach it](#let-others-reach-it) for others. After a change of the settings, run
+`sudo systemctl restart whisperwell`.
 
 ## Copy the data
 
@@ -242,10 +244,11 @@ env | grep -E '^(WHISPERWELL|COMPOSE)_'
    ```
 3. Look at it: sign in at <http://127.0.0.1:8081> as before. With a bucket,
    `docker compose -p whisperwell-restored run --rm whisperwell check-files` lists files that are missing. Without one they are in the database.
-4. Switch over: run `docker compose stop` in the old folder. In the new one, put your other settings and
-   the old port into `.env`, but keep `COMPOSE_PROJECT_NAME`, and run `docker compose -p whisperwell-restored up -d`.
+4. Switch over: run `docker compose down` in the old folder, which keeps its data. In the new one, put your other
+   settings and the old port into `.env`, but keep `COMPOSE_PROJECT_NAME`. If you run Caddy as above, copy
+   `compose.override.yaml` too. Then run `docker compose -p whisperwell-restored up -d`.
 
-The old server stays, stopped, until you delete it. For a database of your own, make a second
+The old server's data stays until you delete it. For a database of your own, make a second
 database, run `pg_restore --exit-on-error --no-owner -d "$NEW_DATABASE_URL" the-copy.dump`, and start
 the program with it on another `WHISPERWELL_ADDR`.
 

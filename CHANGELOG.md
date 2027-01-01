@@ -5,7 +5,7 @@ release's text.
 
 ## 0.1.0
 
-Not released yet. What is new since the preview:
+What is new since the preview, `0.1.0-rc.1`:
 
 - Search messages by words, place, person, and whether they have links, images or files.
   Choose the magnifying glass at the top, or press `/`.
