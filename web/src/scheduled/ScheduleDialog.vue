@@ -43,7 +43,8 @@ watch([date, time, text], () => {
   past.value = false
   problem.value = undefined
 })
-const over = computed(() => [...text.value.trim()].length - (props.reminder ? 1000 : live.limits.text))
+/** As the server counts. It keeps the spaces at the start of a note. */
+const over = computed(() => (props.reminder ? [...text.value.trimEnd()].length - 1000 : [...text.value.trim()].length - live.limits.text))
 const name = computed(() => t(props.reminder ? 'reminder.action' : props.before ? 'message.editing' : 'schedule.menu'))
 async function submit() {
   if (busy.value || over.value > 0 || (props.before && !text.value.trim())) return

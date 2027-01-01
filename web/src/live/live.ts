@@ -166,6 +166,29 @@ export const useLiveStore = defineStore('live', () => {
   }
   const reminders = shallowRef<Reminder[]>([])
   const hearReminders = (event: LiveEvent) => (reminders.value = inOrder([...reminders.value.filter((r) => r.id !== event.reminder_id), ...((event.reminders ?? []) as RawReminder[]).map(reminderOf)]))
+  /** Counts the events about reminders, and the requests for them. Only the last request counts. */
+  let remindersHeard = 0
+  let remindersAsked = 0
+  /** Asks again what the bot would say, when someone may not read a message any more or it changed. */
+  async function renewReminders(event: LiveEvent) {
+    const ids = event.type === 'delete_message' ? deletedIn(event) : event.type === 'update_message' ? event.message_ids as number[] : undefined
+    const lost = (event.type === 'subscription' && event.op === 'remove') || (event.type === 'stream' && event.op === 'delete')
+    if (event.type === 'reminders') remindersHeard++
+    if (!reminders.value.length || !(lost || ids?.some((id) => reminders.value.some((r) => r.message === id)))) return
+    const mine = ++remindersAsked
+    const heard = remindersHeard
+    const person = me.value
+    // Until the answer comes, and without one, nothing of the message shows.
+    if (event.type !== 'update_message') reminders.value = reminders.value.map((r) => (lost || ids?.includes(r.message) ? { ...r, html: '' } : r))
+    try {
+      const all = await zulip('get', '/reminders', {})
+      if (mine !== remindersAsked || person !== me.value) return
+      if (heard === remindersHeard) reminders.value = inOrder((all.reminders as RawReminder[]).map(reminderOf))
+      else void renewReminders(event) // one came or went meanwhile
+    } catch {
+      // They are right again when the page loads.
+    }
+  }
   /** Adds or removes a word to watch for. Says whether the server took it. */
   async function changeAlertWords(way: 'post' | 'delete', word: string) {
     try {
@@ -385,6 +408,7 @@ export const useLiveStore = defineStore('live', () => {
     if (event.type === 'typing') hearTyping(event)
     if (event.type === 'scheduled_messages') hearScheduled(event)
     if (event.type === 'reminders') hearReminders(event)
+    void renewReminders(event)
     if (event.type === 'user_status') changeStatus(event.user_id as number, event as RawStatus)
     if (event.type === 'alert_words') alertWords.value = event.alert_words as string[]
     if (kind === 'realm update') shared.heard(event.property as string, event.value)

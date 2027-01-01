@@ -13,7 +13,6 @@ import (
 	"fmt"
 	"net/http"
 	"strings"
-	"time"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/occupysaas/whisperwell/internal/events"
@@ -45,8 +44,8 @@ func (s *Service) remind(c *zulipapi.Call) (any, error) {
 	if err := c.Read(&in); err != nil {
 		return nil, err
 	}
-	if in.At <= time.Now().Unix() {
-		return nil, errNotLater
+	if err := ahead(in.At); err != nil {
+		return nil, err
 	}
 	note := ""
 	if in.Note != nil {

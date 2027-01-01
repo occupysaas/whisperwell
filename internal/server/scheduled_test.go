@@ -168,6 +168,7 @@ func TestReminders(t *testing.T) {
 	// Only of messages that someone may read, and only their own.
 	mei.refused("Invalid message(s)", "POST", "/reminders", form("message_id", fmt.Sprint(psst), "scheduled_delivery_timestamp", soon))
 	mei.refused("Maximum reminder note length: 1000 characters", "POST", "/reminders", form("message_id", fmt.Sprint(plan), "scheduled_delivery_timestamp", soon, "note", strings.Repeat("é", 1001)))
+	mei.refused("Scheduled delivery time is too far in the future.", "POST", "/reminders", form("message_id", fmt.Sprint(plan), "scheduled_delivery_timestamp", "9000000000000"))
 	first := remind(mei, plan, "note", "  buy milk\n")
 	equal(t, "of others", fmt.Sprint(noam.zulip(200, "GET", "/reminders", "").at("reminders")), "[]")
 	noam.zulip(404, "DELETE", "/reminders/"+first, "")

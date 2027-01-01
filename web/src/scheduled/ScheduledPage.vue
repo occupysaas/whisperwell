@@ -139,8 +139,8 @@ function ask(one: Scheduled) {
       <ul class="grid gap-4">
         <li v-for="one in live.reminders" :key="one.id" class="grid gap-2 rounded border border-hair p-4">
           <p class="text-muted">{{ formatSoon(one.at) }}</p>
-          <MessageContent :me="live.me" :html="one.html" />
-          <div><AppButton variant="danger" :aria-label="`${t('action.delete')}: ${formatSoon(one.at)}`" @click="askReminder(one)">{{ t('action.delete') }}</AppButton></div>
+          <MessageContent :id="`reminder-${one.id}`" :me="live.me" :html="one.html" />
+          <div><AppButton variant="danger" :aria-label="`${t('action.delete')}: ${formatSoon(one.at)}`" :aria-describedby="`reminder-${one.id}`" @click="askReminder(one)">{{ t('action.delete') }}</AppButton></div>
         </li>
       </ul>
     </section>
@@ -154,7 +154,10 @@ function ask(one: Scheduled) {
       </template>
     </AppDialog>
     <AppDialog :open="!!doomedReminder" :title="t('reminder.delete')" @update:open="doomedReminder = undefined">
-      <p v-if="doomedReminder">{{ formatSoon(doomedReminder.at) }}</p>
+      <template v-if="doomedReminder">
+        <p class="mb-2 text-muted">{{ formatSoon(doomedReminder.at) }}</p>
+        <MessageContent :me="live.me" :html="doomedReminder.html" />
+      </template>
       <p v-if="problem" role="alert" class="mt-3 font-bold text-accent">{{ problem }}</p>
       <template #footer="{ close }">
         <AppButton @click="close">{{ t('action.cancel') }}</AppButton>

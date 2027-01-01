@@ -16,12 +16,14 @@ const state = {
 let give: (events: object[]) => void
 let topics: (list: object[]) => void
 let left: object[] = []
+let renewed: object[] = []
 
 beforeEach(async () => {
   setActivePinia(createPinia())
   vi.stubGlobal('fetch', vi.fn((url: string) => {
     if (url.includes('/register')) return Promise.resolve(Response.json(state))
     if (url.includes('/json/messages')) return Promise.resolve(Response.json({ result: 'success', messages: left }))
+    if (url.includes('/json/reminders')) return Promise.resolve(Response.json({ result: 'success', reminders: renewed }))
     if (url.includes('/topics')) return new Promise((resolve) => (topics = (list) => resolve(Response.json({ result: 'success', topics: list }))))
     return new Promise((resolve) => (give = (events) => resolve(Response.json({ result: 'success', events }))))
   }))
@@ -157,4 +159,15 @@ it('keeps what someone wants to send later, the next first', async () => {
   expect(live.scheduled.map((m) => [m.id, m.failed])).toEqual([[1, true], [2, false]])
   await happen({ type: 'scheduled_messages', op: 'remove', scheduled_message_id: 1 })
   expect(live.scheduled.map((m) => m.id)).toEqual([2])
+})
+
+it('asks again for a reminder whose message is gone', async () => {
+  const live = useLiveStore()
+  const reminder = (id: number, message: number, html: string) => ({ reminder_id: id, reminder_target_message_id: message, rendered_content: html, scheduled_delivery_timestamp: 50 + id })
+  await happen({ type: 'reminders', op: 'add', reminders: [reminder(1, 7, 'secret'), reminder(2, 8, 'other')] })
+  renewed = [reminder(1, 7, 'gone'), reminder(2, 8, 'asked')]
+  await happen({ type: 'delete_message', message_type: 'stream', stream_id: 1, topic: 'Plan', message_ids: [99] })
+  expect(live.reminders.map((r) => r.html)).toEqual(['secret', 'other'])
+  give([{ id: ++last, type: 'delete_message', message_type: 'stream', stream_id: 1, topic: 'Plan', message_ids: [7] }])
+  await vi.waitFor(() => expect(live.reminders.map((r) => r.html)).toEqual(['gone', 'asked']))
 })

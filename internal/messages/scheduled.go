@@ -32,8 +32,20 @@ const latest = 10 * 60
 
 var (
 	errNotLater     = zulipapi.Fail("Scheduled delivery time must be in the future.")
+	errTooFar       = zulipapi.Fail("Scheduled delivery time is too far in the future.")
 	errNotScheduled = &zulipapi.Error{Status: http.StatusNotFound, Code: "BAD_REQUEST", Message: "Scheduled message does not exist"}
 )
+
+// ahead says whether a time, in seconds, is still to come, and one that programs can show.
+func ahead(at int64) error {
+	if at <= time.Now().Unix() {
+		return errNotLater
+	}
+	if at > 253402300799 { // the end of the year 9999
+		return errTooFar
+	}
+	return nil
+}
 
 // scheduled is a message that someone wants to send later.
 type scheduled struct {
@@ -128,8 +140,8 @@ func (s *Service) schedule(c *zulipapi.Call) (any, error) {
 	if err := c.Read(&in); err != nil {
 		return nil, err
 	}
-	if in.At <= time.Now().Unix() {
-		return nil, errNotLater
+	if err := ahead(in.At); err != nil {
+		return nil, err
 	}
 	m := scheduled{Person: c.User.ID, Topic: in.Topic, Content: in.Content, Client: c.Client(), At: in.At}
 	if err := m.to(isChannel(in.Type), in.To); err != nil {
@@ -177,8 +189,8 @@ func (s *Service) reschedule(c *zulipapi.Call) (any, error) {
 		return nil, zulipapi.Fail("Recipient required when updating type of scheduled message.")
 	case in.Type != nil && isChannel(*in.Type) && in.Topic == nil:
 		return nil, zulipapi.Fail("Topic required when updating scheduled message type to channel.")
-	case in.At != nil && *in.At <= time.Now().Unix():
-		return nil, errNotLater
+	case in.At != nil && ahead(*in.At) != nil:
+		return nil, ahead(*in.At)
 	}
 	ctx := c.Request.Context()
 	return nil, s.People.Auth.Begin(ctx, func(tx pgx.Tx) error {
