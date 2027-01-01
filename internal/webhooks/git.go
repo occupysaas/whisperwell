@@ -24,8 +24,9 @@ var fences = regexp.MustCompile("(?m)^ {0,3}(`{3,})")
 // quoted is a text in a quote that nothing in the text can end. Mentions in a quote
 // don't notify anybody.
 func quoted(text string) string {
-	// Markdown takes these for the end of a line too.
-	text = strings.NewReplacer("\r\n", "\n", "\r", "\n").Replace(text)
+	// Markdown takes these for the end of a line too, and leaves out the last two: without
+	// them, a line can begin with a fence that didn't before.
+	text = strings.NewReplacer("\r\n", "\n", "\r", "\n", "\x02", "", "\x03", "").Replace(text)
 	fence := "```"
 	for _, m := range fences.FindAllStringSubmatch(text, -1) {
 		if len(m[1]) >= len(fence) {

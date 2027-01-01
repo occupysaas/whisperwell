@@ -32,8 +32,8 @@ export function lines(text: string, start: number, end: number, mark: string): E
   return { from, to, text: changed, start: start === end ? stop : from, end: stop }
 }
 
-/** A fence longer than any in the text. */
-export const fenceFor = (text: string) => '`'.repeat(Math.max(3, ...[...text.matchAll(/^ {0,3}(`{3,})/gm)].map((m) => m[1]!.length + 1)))
+/** A fence longer than any in the text. The formatter leaves out two characters, and a fence can hide behind them. */
+export const fenceFor = (text: string) => '`'.repeat(Math.max(3, ...[...text.replaceAll('\u0002', '').replaceAll('\u0003', '').matchAll(/^ {0,3}(`{3,})/gm)].map((m) => m[1]!.length + 1)))
 
 export function code(text: string, start: number, end: number): Edit {
   const inside = text.slice(start, end)
