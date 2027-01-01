@@ -14,6 +14,7 @@ create-channel
 create-channel-folder
 create-custom-profile-field
 create-invite-link
+create-message-reminder
 create-scheduled-message
 create-user
 create-user-group
@@ -27,6 +28,7 @@ delete-custom-profile-field
 delete-message
 delete-queue
 delete-realm-export
+delete-reminder
 delete-scheduled-message
 delete-topic
 export-realm
@@ -51,6 +53,7 @@ get-presence
 get-read-receipts
 get-realm-export-consents
 get-realm-exports
+get-reminders
 get-scheduled-messages
 get-server-settings
 get-stream-by-id

@@ -272,19 +272,53 @@
     ]
   },
   {
+    "id": "get-reminders",
     "method": "GET",
     "path": "/reminders",
-    "leftOut": true
+    "who": "both",
+    "items": [
+      "M10"
+    ]
   },
   {
+    "id": "create-message-reminder",
     "method": "POST",
     "path": "/reminders",
-    "leftOut": true
+    "who": "both",
+    "items": [
+      "M10"
+    ],
+    "fields": {
+      "message_id": {
+        "in": "form",
+        "types": [
+          "integer"
+        ],
+        "required": true
+      },
+      "scheduled_delivery_timestamp": {
+        "in": "form",
+        "types": [
+          "integer"
+        ],
+        "required": true
+      },
+      "note": {
+        "in": "form",
+        "types": [
+          "string"
+        ]
+      }
+    }
   },
   {
+    "id": "delete-reminder",
     "method": "DELETE",
     "path": "/reminders/{reminder_id}",
-    "leftOut": true,
+    "who": "both",
+    "items": [
+      "M10"
+    ],
     "numbers": [
       "reminder_id"
     ]

@@ -5325,6 +5325,155 @@
         ]
       }
     },
+    "/api/v1/reminders": {
+      "get": {
+        "operationId": "get-reminders",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetRemindersResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotSupportedError"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "basicAuth": []
+          }
+        ],
+        "x-whisperwell-session": true,
+        "x-source": "zerver/openapi/zulip.yaml (get-reminders), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
+        "x-whisperwell-items": [
+          "M10"
+        ]
+      },
+      "post": {
+        "operationId": "create-message-reminder",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "message_id": {
+                    "type": "integer"
+                  },
+                  "scheduled_delivery_timestamp": {
+                    "type": "integer"
+                  },
+                  "note": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "message_id",
+                  "scheduled_delivery_timestamp"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateMessageReminderResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotSupportedError"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "basicAuth": []
+          }
+        ],
+        "x-whisperwell-session": true,
+        "x-source": "zerver/openapi/zulip.yaml (create-message-reminder), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
+        "x-whisperwell-items": [
+          "M10"
+        ]
+      }
+    },
+    "/api/v1/reminders/{reminder_id}": {
+      "delete": {
+        "operationId": "delete-reminder",
+        "parameters": [
+          {
+            "name": "reminder_id",
+            "in": "path",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteReminderResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/CodedError"
+                    },
+                    {}
+                  ]
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "basicAuth": []
+          }
+        ],
+        "x-whisperwell-session": true,
+        "x-source": "zerver/openapi/zulip.yaml (delete-reminder), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
+        "x-whisperwell-items": [
+          "M10"
+        ]
+      }
+    },
     "/api/v1/scheduled_messages": {
       "get": {
         "operationId": "get-scheduled-messages",
@@ -13718,6 +13867,30 @@
           }
         }
       },
+      "CreateMessageReminderResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "result",
+          "msg"
+        ],
+        "properties": {
+          "result": {
+            "enum": [
+              "success"
+            ]
+          },
+          "msg": {
+            "type": "string"
+          },
+          "ignored_parameters_unsupported": {
+            "$ref": "#/components/schemas/IgnoredParametersUnsupported"
+          },
+          "reminder_id": {
+            "type": "integer"
+          }
+        }
+      },
       "CreateScheduledMessageResponse": {
         "type": "object",
         "additionalProperties": false,
@@ -14096,6 +14269,27 @@
         }
       },
       "DeleteRealmExportResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "result",
+          "msg"
+        ],
+        "properties": {
+          "result": {
+            "enum": [
+              "success"
+            ]
+          },
+          "msg": {
+            "type": "string"
+          },
+          "ignored_parameters_unsupported": {
+            "$ref": "#/components/schemas/IgnoredParametersUnsupported"
+          }
+        }
+      },
+      "DeleteReminderResponse": {
         "type": "object",
         "additionalProperties": false,
         "required": [
@@ -19216,6 +19410,33 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/RealmExport"
+            }
+          }
+        }
+      },
+      "GetRemindersResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "result",
+          "msg"
+        ],
+        "properties": {
+          "result": {
+            "enum": [
+              "success"
+            ]
+          },
+          "msg": {
+            "type": "string"
+          },
+          "ignored_parameters_unsupported": {
+            "$ref": "#/components/schemas/IgnoredParametersUnsupported"
+          },
+          "reminders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Reminder"
             }
           }
         }

@@ -1,0 +1,367 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "name": "Tea",
+        "subscribers": "[{{Ada}},{{Mei}}]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Tea",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Ada",
+      "values": {
+        "content": "Hello",
+        "to": "{{Tea}}",
+        "topic": "Plan",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "automatic_new_visibility_policy": 3,
+        "id": "message Hello",
+        "message_link": "[#Tea > Plan @ 💬](site/#narrow/channel/(Tea)-Tea/topic/Plan/near/(Hello))",
+        "message_url": "site/#narrow/channel/(Tea)-Tea/topic/Plan/near/(Hello)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Ada",
+      "values": {
+        "content": "Psst",
+        "to": "[{{Noam}}]",
+        "type": "direct"
+      },
+      "status": 200,
+      "body": {
+        "id": "message Psst",
+        "message_link": "site/#narrow/dm/(Ada),(Noam)/near/(Psst)",
+        "message_url": "site/#narrow/dm/(Ada),(Noam)/near/(Psst)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Mei",
+      "values": {
+        "event_types": "[\"reminders\",\"message\"]",
+        "fetch_event_types": "[]"
+      },
+      "status": 200,
+      "body": {
+        "idle_queue_timeout_secs": 600,
+        "last_event_id": "a place",
+        "msg": "",
+        "queue_id": "secret",
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "POST /api/v1/reminders as Mei",
+      "values": {
+        "message_id": "{{Hello}}",
+        "scheduled_delivery_timestamp": "4102444800"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "reminder_id": "reminder one",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "op": "add",
+            "reminders": [
+              {
+                "content": "You requested a reminder for the following message.\n\n@_**Ada Bello|(Ada)** [said](site/#narrow/channel/(Tea)-Tea/topic/Plan/near/(Hello)) in [#Tea > Plan](#narrow/channel/(Tea)-Tea/topic/Plan/with/(Hello)):\n```quote\nHello\n```",
+                "failed": false,
+                "reminder_id": "reminder one",
+                "reminder_target_message_id": "message Hello",
+                "rendered_content": "<p>You requested a reminder for the following message.</p>\n<p><span class=\"user-mention silent\" data-user-id=\"(Ada)\">Ada Bello</span> <a href=\"#narrow/channel/(Tea)-Tea/topic/Plan/near/(Hello)\">said</a> in <a href=\"#narrow/channel/(Tea)-Tea/topic/Plan/with/(Hello)\">#Tea &gt; Plan</a>:</p>\n<blockquote>\n<p>Hello</p>\n</blockquote>",
+                "scheduled_delivery_timestamp": 4102444800,
+                "to": [
+                  "person Mei"
+                ],
+                "type": "private"
+              }
+            ],
+            "type": "reminders"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/reminders as Mei",
+      "values": {
+        "message_id": "{{Hello}}",
+        "note": "Milk",
+        "scheduled_delivery_timestamp": "4102448400"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "reminder_id": "reminder two",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "op": "add",
+            "reminders": [
+              {
+                "content": "You requested a reminder for the following message. Note:\n > Milk\n\n@_**Ada Bello|(Ada)** [said](site/#narrow/channel/(Tea)-Tea/topic/Plan/near/(Hello)) in [#Tea > Plan](#narrow/channel/(Tea)-Tea/topic/Plan/with/(Hello)):\n```quote\nHello\n```",
+                "failed": false,
+                "reminder_id": "reminder two",
+                "reminder_target_message_id": "message Hello",
+                "rendered_content": "<p>You requested a reminder for the following message. Note:</p>\n<blockquote>\n<p>Milk</p>\n</blockquote>\n<p><span class=\"user-mention silent\" data-user-id=\"(Ada)\">Ada Bello</span> <a href=\"#narrow/channel/(Tea)-Tea/topic/Plan/near/(Hello)\">said</a> in <a href=\"#narrow/channel/(Tea)-Tea/topic/Plan/with/(Hello)\">#Tea &gt; Plan</a>:</p>\n<blockquote>\n<p>Hello</p>\n</blockquote>",
+                "scheduled_delivery_timestamp": 4102448400,
+                "to": [
+                  "person Mei"
+                ],
+                "type": "private"
+              }
+            ],
+            "type": "reminders"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/reminders as Mei",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "reminders": [
+          {
+            "content": "You requested a reminder for the following message.\n\n@_**Ada Bello|(Ada)** [said](site/#narrow/channel/(Tea)-Tea/topic/Plan/near/(Hello)) in [#Tea > Plan](#narrow/channel/(Tea)-Tea/topic/Plan/with/(Hello)):\n```quote\nHello\n```",
+            "failed": false,
+            "reminder_id": "reminder one",
+            "reminder_target_message_id": "message Hello",
+            "rendered_content": "<p>You requested a reminder for the following message.</p>\n<p><span class=\"user-mention silent\" data-user-id=\"(Ada)\">Ada Bello</span> <a href=\"#narrow/channel/(Tea)-Tea/topic/Plan/near/(Hello)\">said</a> in <a href=\"#narrow/channel/(Tea)-Tea/topic/Plan/with/(Hello)\">#Tea &gt; Plan</a>:</p>\n<blockquote>\n<p>Hello</p>\n</blockquote>",
+            "scheduled_delivery_timestamp": 4102444800,
+            "to": [
+              "person Mei"
+            ],
+            "type": "private"
+          },
+          {
+            "content": "You requested a reminder for the following message. Note:\n > Milk\n\n@_**Ada Bello|(Ada)** [said](site/#narrow/channel/(Tea)-Tea/topic/Plan/near/(Hello)) in [#Tea > Plan](#narrow/channel/(Tea)-Tea/topic/Plan/with/(Hello)):\n```quote\nHello\n```",
+            "failed": false,
+            "reminder_id": "reminder two",
+            "reminder_target_message_id": "message Hello",
+            "rendered_content": "<p>You requested a reminder for the following message. Note:</p>\n<blockquote>\n<p>Milk</p>\n</blockquote>\n<p><span class=\"user-mention silent\" data-user-id=\"(Ada)\">Ada Bello</span> <a href=\"#narrow/channel/(Tea)-Tea/topic/Plan/near/(Hello)\">said</a> in <a href=\"#narrow/channel/(Tea)-Tea/topic/Plan/with/(Hello)\">#Tea &gt; Plan</a>:</p>\n<blockquote>\n<p>Hello</p>\n</blockquote>",
+            "scheduled_delivery_timestamp": 4102448400,
+            "to": [
+              "person Mei"
+            ],
+            "type": "private"
+          }
+        ],
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Mei",
+      "values": {
+        "event_types": "[]",
+        "fetch_event_types": "[\"reminders\"]"
+      },
+      "status": 200,
+      "body": {
+        "reminders": [
+          {
+            "content": "You requested a reminder for the following message.\n\n@_**Ada Bello|(Ada)** [said](site/#narrow/channel/(Tea)-Tea/topic/Plan/near/(Hello)) in [#Tea > Plan](#narrow/channel/(Tea)-Tea/topic/Plan/with/(Hello)):\n```quote\nHello\n```",
+            "failed": false,
+            "reminder_id": "reminder one",
+            "reminder_target_message_id": "message Hello",
+            "rendered_content": "<p>You requested a reminder for the following message.</p>\n<p><span class=\"user-mention silent\" data-user-id=\"(Ada)\">Ada Bello</span> <a href=\"#narrow/channel/(Tea)-Tea/topic/Plan/near/(Hello)\">said</a> in <a href=\"#narrow/channel/(Tea)-Tea/topic/Plan/with/(Hello)\">#Tea &gt; Plan</a>:</p>\n<blockquote>\n<p>Hello</p>\n</blockquote>",
+            "scheduled_delivery_timestamp": 4102444800,
+            "to": [
+              "person Mei"
+            ],
+            "type": "private"
+          },
+          {
+            "content": "You requested a reminder for the following message. Note:\n > Milk\n\n@_**Ada Bello|(Ada)** [said](site/#narrow/channel/(Tea)-Tea/topic/Plan/near/(Hello)) in [#Tea > Plan](#narrow/channel/(Tea)-Tea/topic/Plan/with/(Hello)):\n```quote\nHello\n```",
+            "failed": false,
+            "reminder_id": "reminder two",
+            "reminder_target_message_id": "message Hello",
+            "rendered_content": "<p>You requested a reminder for the following message. Note:</p>\n<blockquote>\n<p>Milk</p>\n</blockquote>\n<p><span class=\"user-mention silent\" data-user-id=\"(Ada)\">Ada Bello</span> <a href=\"#narrow/channel/(Tea)-Tea/topic/Plan/near/(Hello)\">said</a> in <a href=\"#narrow/channel/(Tea)-Tea/topic/Plan/with/(Hello)\">#Tea &gt; Plan</a>:</p>\n<blockquote>\n<p>Hello</p>\n</blockquote>",
+            "scheduled_delivery_timestamp": 4102448400,
+            "to": [
+              "person Mei"
+            ],
+            "type": "private"
+          }
+        ]
+      }
+    },
+    {
+      "request": "POST /api/v1/reminders as Mei",
+      "values": {
+        "message_id": "{{Psst}}",
+        "scheduled_delivery_timestamp": "4102444800"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid message(s)",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/reminders as Mei",
+      "values": {
+        "message_id": "999999999",
+        "scheduled_delivery_timestamp": "4102444800"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid message(s)",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/reminders as Mei",
+      "values": {
+        "message_id": "{{Hello}}",
+        "scheduled_delivery_timestamp": "1000"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Scheduled delivery time must be in the future.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/reminders as Mei",
+      "values": {
+        "message_id": "{{Hello}}"
+      },
+      "status": 400,
+      "body": {
+        "code": "REQUEST_VARIABLE_MISSING",
+        "msg": "Missing 'scheduled_delivery_timestamp' argument",
+        "result": "error",
+        "var_name": "scheduled_delivery_timestamp"
+      }
+    },
+    {
+      "request": "POST /api/v1/reminders as Mei",
+      "values": {
+        "scheduled_delivery_timestamp": "4102444800"
+      },
+      "status": 400,
+      "body": {
+        "code": "REQUEST_VARIABLE_MISSING",
+        "msg": "Missing 'message_id' argument",
+        "result": "error",
+        "var_name": "message_id"
+      }
+    },
+    {
+      "request": "POST /api/v1/reminders as Mei",
+      "values": {
+        "message_id": "{{Hello}}",
+        "note": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "scheduled_delivery_timestamp": "4102444800"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Maximum reminder note length: 1000 characters",
+        "result": "error"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/reminders/{one} as Ada",
+      "status": 404,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Reminder does not exist",
+        "result": "error"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/reminders/{one} as Mei",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "op": "remove",
+            "reminder_id": "reminder one",
+            "type": "reminders"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/reminders as Mei",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "reminders": [
+          {
+            "content": "You requested a reminder for the following message. Note:\n > Milk\n\n@_**Ada Bello|(Ada)** [said](site/#narrow/channel/(Tea)-Tea/topic/Plan/near/(Hello)) in [#Tea > Plan](#narrow/channel/(Tea)-Tea/topic/Plan/with/(Hello)):\n```quote\nHello\n```",
+            "failed": false,
+            "reminder_id": "reminder two",
+            "reminder_target_message_id": "message Hello",
+            "rendered_content": "<p>You requested a reminder for the following message. Note:</p>\n<blockquote>\n<p>Milk</p>\n</blockquote>\n<p><span class=\"user-mention silent\" data-user-id=\"(Ada)\">Ada Bello</span> <a href=\"#narrow/channel/(Tea)-Tea/topic/Plan/near/(Hello)\">said</a> in <a href=\"#narrow/channel/(Tea)-Tea/topic/Plan/with/(Hello)\">#Tea &gt; Plan</a>:</p>\n<blockquote>\n<p>Hello</p>\n</blockquote>",
+            "scheduled_delivery_timestamp": 4102448400,
+            "to": [
+              "person Mei"
+            ],
+            "type": "private"
+          }
+        ],
+        "result": "success"
+      }
+    }
+  ]
+}

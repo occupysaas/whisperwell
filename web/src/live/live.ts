@@ -4,7 +4,7 @@ import { computed, onScopeDispose, ref, shallowRef, triggerRef, watch } from 'vu
 import { zulip, ZulipError } from '../api/zulip'
 import { narrowOf, others, viewOf, type View } from '../messages/addresses'
 import { isRead, type Message } from '../messages/message'
-import { inOrder, scheduledOf, type RawScheduled, type Scheduled } from '../scheduled/scheduled'
+import { inOrder, reminderOf, scheduledOf, type RawReminder, type RawScheduled, type Reminder, type Scheduled } from '../scheduled/scheduled'
 import { statusAfter, type RawStatus, type Status } from './statuses'
 import { loadGroups, type Group, type Value } from '../people/groups'
 import { useSessionStore } from '../stores/session'
@@ -54,6 +54,7 @@ interface State {
   user_settings: Record<string, unknown>
   alert_words: string[]
   scheduled_messages?: RawScheduled[]
+  reminders?: RawReminder[]
   user_status: Record<string, RawStatus>
   max_message_id: number
   max_message_length: number
@@ -72,7 +73,7 @@ export interface Listener {
 /** The messages that an event says are gone. */
 export const deletedIn = (event: LiveEvent) => (event.message_ids as number[] | undefined) ?? [event.message_id as number]
 
-const kinds = ['realm', 'realm_user_groups', 'user_group', 'message', 'update_message_flags', 'subscription', 'stream', 'realm_user', 'user_topic', 'recent_private_conversations', 'user_settings', 'reaction', 'submessage', 'realm_emoji', 'update_message', 'delete_message', 'default_streams', 'alert_words', 'user_status', 'custom_profile_fields', 'muted_users', 'realm_export', 'realm_export_consent', 'typing', 'scheduled_messages']
+const kinds = ['realm', 'realm_user_groups', 'user_group', 'message', 'update_message_flags', 'subscription', 'stream', 'realm_user', 'user_topic', 'recent_private_conversations', 'user_settings', 'reaction', 'submessage', 'realm_emoji', 'update_message', 'delete_message', 'default_streams', 'alert_words', 'user_status', 'custom_profile_fields', 'muted_users', 'realm_export', 'realm_export_consent', 'typing', 'scheduled_messages', 'reminders']
 
 /** What the server says as it happens, for the whole app. */
 export const useLiveStore = defineStore('live', () => {
@@ -163,6 +164,8 @@ export const useLiveStore = defineStore('live', () => {
     const gone = new Set([event.scheduled_message_id as number, ...changed.map((m) => m.scheduled_message_id)])
     scheduled.value = inOrder([...scheduled.value.filter((m) => !gone.has(m.id)), ...changed.map((m) => scheduledOf(m, me.value))])
   }
+  const reminders = shallowRef<Reminder[]>([])
+  const hearReminders = (event: LiveEvent) => (reminders.value = inOrder([...reminders.value.filter((r) => r.id !== event.reminder_id), ...((event.reminders ?? []) as RawReminder[]).map(reminderOf)]))
   /** Adds or removes a word to watch for. Says whether the server took it. */
   async function changeAlertWords(way: 'post' | 'delete', word: string) {
     try {
@@ -199,6 +202,7 @@ export const useLiveStore = defineStore('live', () => {
     groups.value = state.realm_user_groups ?? []
     ownEmoji.value = state.realm_emoji ?? {}
     alertWords.value = state.alert_words ?? []
+    reminders.value = inOrder((state.reminders ?? []).map(reminderOf))
     scheduled.value = inOrder((state.scheduled_messages ?? []).map((m) => scheduledOf(m, me.value)))
     statuses.value = new Map()
     for (const [id, status] of Object.entries(state.user_status ?? {})) changeStatus(Number(id), status)
@@ -380,6 +384,7 @@ export const useLiveStore = defineStore('live', () => {
     if (kind === 'realm update_dict') for (const [name, value] of Object.entries(event.data as object)) shared.heard(name, value)
     if (event.type === 'typing') hearTyping(event)
     if (event.type === 'scheduled_messages') hearScheduled(event)
+    if (event.type === 'reminders') hearReminders(event)
     if (event.type === 'user_status') changeStatus(event.user_id as number, event as RawStatus)
     if (event.type === 'alert_words') alertWords.value = event.alert_words as string[]
     if (kind === 'realm update') shared.heard(event.property as string, event.value)
@@ -485,6 +490,7 @@ export const useLiveStore = defineStore('live', () => {
     groups.value = []
     ownEmoji.value = {}
     scheduled.value = []
+    reminders.value = []
     settings.value = {}
     own.start(settings.value)
     shared.start({})
@@ -548,5 +554,5 @@ export const useLiveStore = defineStore('live', () => {
     onScopeDispose(() => listeners.delete(listener))
   }
 
-  return { groups, ownEmoji, alertWords, scheduled, changeAlertWords, settings, saveSetting: own.save, saveRealm: shared.save, limits, sendingFrom: () => ({ queue, newest }), channelOf, deliver, role, realm, ready, connected, channels, people, pictures, statuses, seen, online, typing, typingTimes, muted, mute, revealed, isHidden, sites, bots, serverBots, active, ownBots, me, unread, unreadMissing, conversations, topics, complete, policyOf, setPolicy, isMuted, loadTopics, listen }
+  return { groups, ownEmoji, alertWords, scheduled, reminders, changeAlertWords, settings, saveSetting: own.save, saveRealm: shared.save, limits, sendingFrom: () => ({ queue, newest }), channelOf, deliver, role, realm, ready, connected, channels, people, pictures, statuses, seen, online, typing, typingTimes, muted, mute, revealed, isHidden, sites, bots, serverBots, active, ownBots, me, unread, unreadMissing, conversations, topics, complete, policyOf, setPolicy, isMuted, loadTopics, listen }
 })

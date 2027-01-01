@@ -10,8 +10,9 @@ import TextArea from '../ui/TextArea.vue'
 import TextInput from '../ui/TextInput.vue'
 import { fieldsOf, secondsOf, usualTimes } from './scheduled'
 
-// Chooses a time for a message. With `before`, it also changes the text. `save` says what went wrong.
-const props = defineProps<{ before?: { at: number; text: string }; save: (at: number, text: string) => Promise<string | undefined> }>()
+// Chooses a time for a message. With `before`, it also changes the text, and with
+// `reminder` it's about a reminder, whose text is a note. `save` says what went wrong.
+const props = defineProps<{ before?: { at: number; text: string }; reminder?: boolean; save: (at: number, text: string) => Promise<string | undefined> }>()
 const open = defineModel<boolean>('open', { required: true })
 const { t } = useI18n()
 const live = useLiveStore()
@@ -42,7 +43,8 @@ watch([date, time, text], () => {
   past.value = false
   problem.value = undefined
 })
-const over = computed(() => [...text.value.trim()].length - live.limits.text)
+const over = computed(() => [...text.value.trim()].length - (props.reminder ? 1000 : live.limits.text))
+const name = computed(() => t(props.reminder ? 'reminder.action' : props.before ? 'message.editing' : 'schedule.menu'))
 async function submit() {
   if (busy.value || over.value > 0 || (props.before && !text.value.trim())) return
   const old = fieldsOf(props.before?.at ?? 0)
@@ -63,7 +65,7 @@ async function submit() {
 </script>
 
 <template>
-  <AppDialog v-model:open="open" :title="t(before ? 'message.editing' : 'schedule.menu')" :dirty="now() !== start">
+  <AppDialog v-model:open="open" :title="name" :dirty="now() !== start">
     <form :id="form" @submit.prevent="submit">
       <!-- What someone changed while the server works would be lost. -->
       <fieldset ref="fields" :disabled="busy" class="min-w-0">
@@ -72,12 +74,13 @@ async function submit() {
         <FormField :label="t('fields.date')" :error="past ? t('schedule.past') : undefined"><TextInput v-model="date" type="date" /></FormField>
         <FormField :label="t('schedule.time')"><TextInput v-model="time" type="time" /></FormField>
       </FormRow>
+      <FormField v-if="reminder" :label="t('reminder.note')" :hint="t('reminder.noteHint')" :error="over > 0 ? t('compose.tooLong', { n: over }) : undefined"><TextInput v-model="text" /></FormField>
       </fieldset>
       <p v-if="problem" role="alert" class="font-bold wrap-anywhere text-accent">{{ problem }}</p>
     </form>
     <template #footer="{ close }">
       <AppButton @click="close">{{ t('action.cancel') }}</AppButton>
-      <AppButton variant="primary" type="submit" :form="form" :busy="busy" :disabled="!!before && !text.trim()">{{ t(before ? 'action.save' : 'schedule.menu') }}</AppButton>
+      <AppButton variant="primary" type="submit" :form="form" :busy="busy" :disabled="!!before && !text.trim()">{{ t(reminder ? 'reminder.save' : before ? 'action.save' : 'schedule.menu') }}</AppButton>
     </template>
   </AppDialog>
 </template>

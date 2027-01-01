@@ -270,3 +270,5 @@ All other settings round-trip through state and events. Their effects belong to 
 | A message whose time came | The server keeps a row of it, and a change says "Scheduled message was already sent" | The row goes, and a change says that it doesn't exist | Nothing needs the row any more |
 | Changing only the topic | It isn't checked before the message is sent | It's checked at once, like every other change of the place | The person is still there to choose another |
 | `rendered_content` | As it was when the message was planned | As it would look now | Names and links in it can change |
+| The text of a reminder | "You requested a reminder for the following message", with "said" and the channel | Our own words, in the person's language. The note and the message are quotations of their own | The bot speaks like in its other messages |
+| A reminder of a message that the person can't read any more | It has the text as it was when the reminder was made | It says so, with the note, and nothing of the message | Someone who lost access or whose message was deleted shouldn't get it again |
