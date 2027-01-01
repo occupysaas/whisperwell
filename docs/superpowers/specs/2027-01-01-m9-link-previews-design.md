@@ -75,7 +75,7 @@ Others that link the same page wait for the answer.
 - `link_pages`: what was read, or that nothing was. Unused ones go after a day.
 - `link_jobs`: messages whose links wait. Each message has one, and an edit replaces it.
   Several servers can work at once. One that stops leaves its messages to
-  the others, and after five such stops a message gets no previews.
+  the others, and after five tries that didn't finish a message gets no previews.
 - `message_link_pages`: which message uses which page. It goes with the message, and the
   pages' pictures stay as long as it does.
 

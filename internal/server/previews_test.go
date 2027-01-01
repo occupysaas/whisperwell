@@ -215,7 +215,11 @@ func TestLinkPreviewsOfServers(t *testing.T) {
 	one, two := send("/same"), send("/same")
 	var all sync.WaitGroup
 	for range 2 {
-		all.Go(work)
+		all.Go(func() {
+			if err := opener().Work(t.Context()); err != nil {
+				t.Error(err)
+			}
+		})
 	}
 	all.Wait()
 	equal(t, "asked", asked.Load(), int32(1))
@@ -262,6 +266,7 @@ func TestLinkPreviewsWithAnError(t *testing.T) {
 	if err := (&previews.Service{DB: s.db, Auth: &auth.Service{DB: s.db}, Site: s.url, Sites: sites}).Work(t.Context()); err != nil {
 		t.Fatal(err)
 	}
+	equal(t, "begun and not done", s.count("SELECT count(*) FROM link_pages WHERE NOT done"), 0)
 	if html := s.one("SELECT rendered_content FROM messages WHERE message_id = $1", id); strings.Count(html, `class="message_embed"`) != 1 || !strings.Contains(html, ">/good<") {
 		t.Errorf("the message is %s", html)
 	}

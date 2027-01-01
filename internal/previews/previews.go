@@ -27,6 +27,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/occupysaas/whisperwell/internal/auth"
+	"github.com/occupysaas/whisperwell/internal/httpapi"
 	"github.com/occupysaas/whisperwell/internal/markup"
 )
 
@@ -183,6 +184,11 @@ func (s *Service) page(ctx context.Context, link string) (shownPage, error) {
 	}
 	out, _, err = readPage(s.DB.QueryRow(ctx, `UPDATE link_pages SET title = $2, description = $3, picture_key = $4, picture = $5, picture_type = $6, fetched_at = now(), done = true
 		WHERE page_id = $1 RETURNING `+pageColumns, id, p.title, p.description, key, p.picture, kind), link)
+	if err != nil && ctx.Err() == nil {
+		// Nothing to show, rather than others that wait for it and then open it again.
+		_, failed := s.DB.Exec(ctx, "UPDATE link_pages SET fetched_at = now(), done = true WHERE page_id = $1", id)
+		err = errors.Join(err, failed)
+	}
 	return out, err
 }
 
@@ -212,9 +218,9 @@ func (s *Service) claim(ctx context.Context, link, address string) (id int64, ou
 			}
 			// Whoever began to open it and isn't done after this time has stopped.
 			out, done, err = readPage(tx.QueryRow(ctx, "SELECT "+pageColumns+` FROM link_pages WHERE address = $1
-				AND fetched_at > now() - CASE WHEN done THEN interval '1 hour' ELSE interval '30 seconds' END ORDER BY page_id DESC LIMIT 1`, address), link)
+				AND fetched_at > clock_timestamp() - CASE WHEN done THEN interval '1 hour' ELSE interval '30 seconds' END ORDER BY page_id DESC LIMIT 1`, address), link)
 			if errors.Is(err, pgx.ErrNoRows) {
-				return tx.QueryRow(ctx, "INSERT INTO link_pages (address) VALUES ($1) RETURNING page_id", address).Scan(&id)
+				return tx.QueryRow(ctx, "INSERT INTO link_pages (address, fetched_at) VALUES ($1, clock_timestamp()) RETURNING page_id", address).Scan(&id)
 			}
 			return err
 		})
@@ -269,42 +275,43 @@ func (s *Service) Routes(mux *http.ServeMux) {
 	var none bytes.Buffer
 	grey := image.NewPaletted(image.Rect(0, 0, 8, 8), color.Palette{color.Gray{Y: 0xC8}})
 	_ = png.Encode(&none, grey)
-	mux.HandleFunc("GET "+markup.LinkPictures+"{key}", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("GET "+markup.LinkPictures+"{key}", httpapi.Handle(func(w http.ResponseWriter, r *http.Request) error {
 		h := w.Header()
 		h.Set("X-Content-Type-Options", "nosniff")
 		h.Set("Content-Security-Policy", "default-src 'none'; sandbox")
 		h.Set("Cache-Control", "private, no-cache")
 		_, ok, err := s.Auth.SessionUser(r)
 		if _, _, program := r.BasicAuth(); err == nil && !ok && program {
-			_, ok, _ = s.Auth.KeyUser(w, r)
+			if _, ok, err = s.Auth.KeyUser(w, r); errors.Is(err, auth.ErrKeyForm) {
+				err = nil
+			}
 		}
 		if err != nil {
-			http.Error(w, "Internal server error", http.StatusInternalServerError)
-			return
+			return err
 		}
 		if !ok {
 			http.NotFound(w, r)
-			return
+			return nil
 		}
 		key := r.PathValue("key")
 		data, kind := none.Bytes(), "image/png"
 		if markup.LinkPictures+key != markup.NoLinkPicture {
 			if strings.Trim(key, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_") != "" {
 				http.NotFound(w, r)
-				return
+				return nil
 			}
 			err := s.DB.QueryRow(r.Context(), "SELECT picture, picture_type FROM link_pages WHERE picture_key = $1", key).Scan(&data, &kind)
 			if errors.Is(err, pgx.ErrNoRows) {
 				http.NotFound(w, r)
-				return
+				return nil
 			}
 			if err != nil {
-				http.Error(w, "Internal server error", http.StatusInternalServerError)
-				return
+				return err
 			}
 		}
 		h.Set("Content-Type", kind)
 		h.Set("Cache-Control", "private, max-age=86400") // it never changes
 		http.ServeContent(w, r, "", time.Time{}, bytes.NewReader(data))
-	})
+		return nil
+	}))
 }
