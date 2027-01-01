@@ -97,7 +97,7 @@ gh issue list -R occupysaas/whisperwell --label path --state open --limit 100
 |---|---|---|---|---|
 | [I1 Import from Zulip](i1-import-zulip.md) | Large | M6, M8 | yes | [#40](https://github.com/occupysaas/whisperwell/issues/40) |
 | [I2 Import from Slack](i2-import-slack.md) | Large | I1 | later | [#41](https://github.com/occupysaas/whisperwell/issues/41) |
-| [I3 Move OccupySaaS from Zulip, and a guide](i3-move-ourselves.md) (maintainer-only) | Medium | I1, F2, W4, W5 | yes | [#42](https://github.com/occupysaas/whisperwell/issues/42) |
+| [I3 Move OccupySaaS from Zulip, and a guide](i3-move-ourselves.md) (maintainer-only) | Medium | I1, F2, W4, W5 | later | [#42](https://github.com/occupysaas/whisperwell/issues/42) |
 
 ### Administration
 
@@ -111,7 +111,7 @@ gh issue list -R occupysaas/whisperwell --label path --state open --limit 100
 | Item | Size | Needs | 0.1.0 | Issue |
 |---|---|---|---|---|
 | [L1 Release pipeline](l1-release-pipeline.md) | Medium | F3 | yes | [#45](https://github.com/occupysaas/whisperwell/issues/45) |
-| [L2 Security review](l2-security-review.md) (maintainer-only) | Large | I3, N1, B1, D1, D2 | yes | [#46](https://github.com/occupysaas/whisperwell/issues/46) |
+| [L2 Security review](l2-security-review.md) (maintainer-only) | Large | N1, B1, D1, D2 | yes | [#46](https://github.com/occupysaas/whisperwell/issues/46) |
 | [L3 Release 0.1.0](l3-release-0-1-0.md) (maintainer-only) | Medium | L1, L2 | yes | [#47](https://github.com/occupysaas/whisperwell/issues/47) |
 
 ## Claiming
