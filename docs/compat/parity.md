@@ -145,6 +145,22 @@ Not asked:
 | Becoming a guest, and a member again | same | `test_events.py: NormalActionsTest` |
 | What everyone hears about folders | same | `test_events.py: ChannelFolderActionTest` |
 | What a program gets about channels when it registers | same | `test_event_system.py: FetchInitialStateDataTest`, `test_channel_fetch.py: GetSubscribersTest` |
+
+Not asked:
+
+- Everything but one direct message. M4 adds the rest. This case shows that the tool can save events.
+
+## Drafts
+
+| Case | State | From |
+|---|---|---|
+| Saving drafts, changing and deleting them, with the events | same | `test_drafts.py: DraftCreationTests, DraftEditTests, DraftDeleteTests, DraftFetchTest` |
+| What is refused, and what turning drafts off does | same | `test_drafts.py: DraftCreationTests, DraftEditTests, DraftDeleteTests` |
+
+## Events
+
+| Case | State | From |
+|---|---|---|
 | What a program may ask for when it registers, and what is refused | differs on purpose in 2 places | `test_event_system.py: EventsEndpointTest`, `test_event_system.py: GetEventsTest` |
 | What a program confirms with its next request, and whose queue it is | same | `test_event_queue.py: EventQueueTest`, `test_event_system.py: GetEventsTest` |
 | Who gets a message to a channel, and with which filters | same | `test_event_queue.py: EventQueueTest` |

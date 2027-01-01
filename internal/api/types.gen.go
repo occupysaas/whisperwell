@@ -3240,6 +3240,27 @@ func (e UserStatusReactionType) Valid() bool {
 	}
 }
 
+// Defines values for EditDraftFormdataBodyDraftType.
+const (
+	EditDraftFormdataBodyDraftTypeEmpty   EditDraftFormdataBodyDraftType = ""
+	EditDraftFormdataBodyDraftTypePrivate EditDraftFormdataBodyDraftType = "private"
+	EditDraftFormdataBodyDraftTypeStream  EditDraftFormdataBodyDraftType = "stream"
+)
+
+// Valid indicates whether the value is a known member of the EditDraftFormdataBodyDraftType enum.
+func (e EditDraftFormdataBodyDraftType) Valid() bool {
+	switch e {
+	case EditDraftFormdataBodyDraftTypeEmpty:
+		return true
+	case EditDraftFormdataBodyDraftTypePrivate:
+		return true
+	case EditDraftFormdataBodyDraftTypeStream:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ExportRealmFormdataBodyExportType.
 const (
 	ExportRealmFormdataBodyExportTypeFullWithConsent    ExportRealmFormdataBodyExportType = "full_with_consent"
@@ -4650,6 +4671,14 @@ type CreateCustomProfileFieldResponse struct {
 	Result                       any                           `json:"result"`
 }
 
+// CreateDraftsResponse defines model for CreateDraftsResponse.
+type CreateDraftsResponse struct {
+	Ids                          *[]int                        `json:"ids,omitempty"`
+	IgnoredParametersUnsupported *IgnoredParametersUnsupported `json:"ignored_parameters_unsupported,omitempty"`
+	Msg                          string                        `json:"msg"`
+	Result                       any                           `json:"result"`
+}
+
 // CreateInviteLinkResponse defines model for CreateInviteLinkResponse.
 type CreateInviteLinkResponse struct {
 	IgnoredParametersUnsupported *IgnoredParametersUnsupported `json:"ignored_parameters_unsupported,omitempty"`
@@ -4793,6 +4822,13 @@ type DeleteCustomProfileFieldResponse struct {
 	Result                       any                           `json:"result"`
 }
 
+// DeleteDraftResponse defines model for DeleteDraftResponse.
+type DeleteDraftResponse struct {
+	IgnoredParametersUnsupported *IgnoredParametersUnsupported `json:"ignored_parameters_unsupported,omitempty"`
+	Msg                          string                        `json:"msg"`
+	Result                       any                           `json:"result"`
+}
+
 // DeleteMessageResponse defines model for DeleteMessageResponse.
 type DeleteMessageResponse struct {
 	IgnoredParametersUnsupported *IgnoredParametersUnsupported `json:"ignored_parameters_unsupported,omitempty"`
@@ -4848,6 +4884,13 @@ type Draft struct {
 
 // DraftType defines model for Draft.Type.
 type DraftType string
+
+// EditDraftResponse defines model for EditDraftResponse.
+type EditDraftResponse struct {
+	IgnoredParametersUnsupported *IgnoredParametersUnsupported `json:"ignored_parameters_unsupported,omitempty"`
+	Msg                          string                        `json:"msg"`
+	Result                       any                           `json:"result"`
+}
 
 // EmailAddressVisibility defines model for EmailAddressVisibility.
 type EmailAddressVisibility = int
@@ -5005,6 +5048,15 @@ type GetCustomEmojiResponse struct {
 // GetCustomProfileFieldsResponse defines model for GetCustomProfileFieldsResponse.
 type GetCustomProfileFieldsResponse struct {
 	CustomFields                 *[]CustomProfileField         `json:"custom_fields,omitempty"`
+	IgnoredParametersUnsupported *IgnoredParametersUnsupported `json:"ignored_parameters_unsupported,omitempty"`
+	Msg                          string                        `json:"msg"`
+	Result                       any                           `json:"result"`
+}
+
+// GetDraftsResponse defines model for GetDraftsResponse.
+type GetDraftsResponse struct {
+	Count                        *int                          `json:"count,omitempty"`
+	Drafts                       *[]Draft                      `json:"drafts,omitempty"`
 	IgnoredParametersUnsupported *IgnoredParametersUnsupported `json:"ignored_parameters_unsupported,omitempty"`
 	Msg                          string                        `json:"msg"`
 	Result                       any                           `json:"result"`
@@ -10080,6 +10132,26 @@ type AddDefaultStream400JSONResponseBody struct {
 	union json.RawMessage
 }
 
+// CreateDraftsFormdataBody defines body for CreateDrafts for application/x-www-form-urlencoded ContentType.
+type CreateDraftsFormdataBody struct {
+	Drafts *[]Draft `form:"drafts,omitempty" json:"drafts,omitempty"`
+}
+
+// EditDraftFormdataBody defines body for EditDraft for application/x-www-form-urlencoded ContentType.
+type EditDraftFormdataBody struct {
+	Draft struct {
+		Content   string                         `json:"content"`
+		Id        *int                           `json:"id,omitempty"`
+		Timestamp *int                           `json:"timestamp,omitempty"`
+		To        []int                          `json:"to"`
+		Topic     string                         `json:"topic"`
+		Type      EditDraftFormdataBodyDraftType `json:"type"`
+	} `form:"draft" json:"draft"`
+}
+
+// EditDraftFormdataBodyDraftType defines model for EditDraftFormdataBody.Draft.Type.
+type EditDraftFormdataBodyDraftType string
+
 // DeleteQueueFormdataBody defines body for DeleteQueue for application/x-www-form-urlencoded ContentType.
 type DeleteQueueFormdataBody struct {
 	QueueId string `form:"queue_id" json:"queue_id"`
@@ -12332,6 +12404,12 @@ type RemoveDefaultStreamFormdataRequestBody RemoveDefaultStreamFormdataBody
 
 // AddDefaultStreamFormdataRequestBody defines body for AddDefaultStream for application/x-www-form-urlencoded ContentType.
 type AddDefaultStreamFormdataRequestBody AddDefaultStreamFormdataBody
+
+// CreateDraftsFormdataRequestBody defines body for CreateDrafts for application/x-www-form-urlencoded ContentType.
+type CreateDraftsFormdataRequestBody CreateDraftsFormdataBody
+
+// EditDraftFormdataRequestBody defines body for EditDraft for application/x-www-form-urlencoded ContentType.
+type EditDraftFormdataRequestBody EditDraftFormdataBody
 
 // DeleteQueueFormdataRequestBody defines body for DeleteQueue for application/x-www-form-urlencoded ContentType.
 type DeleteQueueFormdataRequestBody DeleteQueueFormdataBody

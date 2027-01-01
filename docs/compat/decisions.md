@@ -271,4 +271,6 @@ All other settings round-trip through state and events. Their effects belong to 
 | Changing only the topic | It isn't checked before the message is sent | It's checked at once, like every other change of the place | The person is still there to choose another |
 | `rendered_content` | As it was when the message was planned | As it would look now | Names and links in it can change |
 | The text of a reminder | "You requested a reminder for the following message", with "said" and the channel | Our own words, in the person's language. The note and the message are quotations of their own | The bot speaks like in its other messages |
+| Saving an empty list of drafts | An event that adds none | No event | Nothing changed |
+| The number of drafts on the server | No limit | 1,000 for each person | One person can't fill the database |
 | A reminder of a message that the person can't read any more | It has the text as it was when the reminder was made | It says so, with the note, and nothing of the message | Someone who lost access or whose message was deleted shouldn't get it again |

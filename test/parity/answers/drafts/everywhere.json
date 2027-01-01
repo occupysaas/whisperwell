@@ -1,0 +1,446 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "name": "Tea",
+        "subscribers": "[{{Ada}},{{Mei}}]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Tea",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Mei",
+      "values": {
+        "event_types": "[\"drafts\",\"message\"]",
+        "fetch_event_types": "[]"
+      },
+      "status": 200,
+      "body": {
+        "idle_queue_timeout_secs": 600,
+        "last_event_id": "a place",
+        "msg": "",
+        "queue_id": "secret",
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "POST /api/v1/drafts as Mei",
+      "values": {
+        "drafts": "[{\"type\":\"stream\",\"to\":[{{Tea}}],\"topic\":\"Plan\",\"content\":\"Hello **all**\\n\\n\",\"timestamp\":2000},{\"type\":\"private\",\"to\":[{{Ada}}],\"topic\":\"Ignored\",\"content\":\"Hello\",\"timestamp\":1000.75},{\"type\":\"\",\"to\":[],\"topic\":\"Ignored\",\"content\":\"Where?\",\"timestamp\":3000}]"
+      },
+      "status": 200,
+      "body": {
+        "ids": [
+          "draft first",
+          "draft second",
+          "draft third"
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "drafts": [
+              {
+                "content": "Hello **all**",
+                "id": "draft first",
+                "timestamp": 2000,
+                "to": [
+                  "channel Tea"
+                ],
+                "topic": "Plan",
+                "type": "stream"
+              },
+              {
+                "content": "Hello",
+                "id": "draft second",
+                "timestamp": 1000,
+                "to": [
+                  "person Ada"
+                ],
+                "topic": "",
+                "type": "private"
+              },
+              {
+                "content": "Where?",
+                "id": "draft third",
+                "timestamp": 3000,
+                "to": [],
+                "topic": "",
+                "type": ""
+              }
+            ],
+            "id": "a place",
+            "op": "add",
+            "type": "drafts"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/drafts as Mei",
+      "status": 200,
+      "body": {
+        "count": 3,
+        "drafts": [
+          {
+            "content": "Hello",
+            "id": "draft second",
+            "timestamp": 1000,
+            "to": [
+              "person Ada"
+            ],
+            "topic": "",
+            "type": "private"
+          },
+          {
+            "content": "Hello **all**",
+            "id": "draft first",
+            "timestamp": 2000,
+            "to": [
+              "channel Tea"
+            ],
+            "topic": "Plan",
+            "type": "stream"
+          },
+          {
+            "content": "Where?",
+            "id": "draft third",
+            "timestamp": 3000,
+            "to": [],
+            "topic": "",
+            "type": ""
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/drafts as Ada",
+      "status": 200,
+      "body": {
+        "count": 0,
+        "drafts": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Mei",
+      "values": {
+        "event_types": "[]",
+        "fetch_event_types": "[\"drafts\"]"
+      },
+      "status": 200,
+      "body": {
+        "drafts": [
+          {
+            "content": "Where?",
+            "id": "draft third",
+            "timestamp": 3000,
+            "to": [],
+            "topic": "",
+            "type": ""
+          },
+          {
+            "content": "Hello **all**",
+            "id": "draft first",
+            "timestamp": 2000,
+            "to": [
+              "channel Tea"
+            ],
+            "topic": "Plan",
+            "type": "stream"
+          },
+          {
+            "content": "Hello",
+            "id": "draft second",
+            "timestamp": 1000,
+            "to": [
+              "person Ada"
+            ],
+            "topic": "",
+            "type": "private"
+          }
+        ]
+      }
+    },
+    {
+      "request": "POST /api/v1/drafts as Mei",
+      "values": {
+        "drafts": "[{\"type\":\"private\",\"to\":[{{Mei}}],\"topic\":\"\",\"content\":\"To me\"}]"
+      },
+      "status": 200,
+      "body": {
+        "ids": [
+          "draft fourth"
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "drafts": [
+              {
+                "content": "To me",
+                "id": "draft fourth",
+                "timestamp": "time",
+                "to": [
+                  "person Mei"
+                ],
+                "topic": "",
+                "type": "private"
+              }
+            ],
+            "id": "a place",
+            "op": "add",
+            "type": "drafts"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/drafts as Mei",
+      "values": {
+        "drafts": "[{\"type\":\"private\",\"to\":[{{Mei}},{{Ada}},{{Ada}}],\"topic\":\"\",\"content\":\"With me\",\"timestamp\":4000}]"
+      },
+      "status": 200,
+      "body": {
+        "ids": [
+          "draft fifth"
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "drafts": [
+              {
+                "content": "With me",
+                "id": "draft fifth",
+                "timestamp": 4000,
+                "to": [
+                  "person Ada"
+                ],
+                "topic": "",
+                "type": "private"
+              }
+            ],
+            "id": "a place",
+            "op": "add",
+            "type": "drafts"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/drafts as Mei",
+      "values": {
+        "drafts": "[]"
+      },
+      "status": 200,
+      "body": {
+        "ids": [],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/drafts/{first} as Mei",
+      "values": {
+        "draft": "{\"type\":\"private\",\"to\":[],\"topic\":\"\",\"content\":\"To nobody\",\"timestamp\":5000}"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "drafts": [],
+            "id": "a place",
+            "op": "add",
+            "type": "drafts"
+          },
+          {
+            "draft": {
+              "content": "To nobody",
+              "id": "draft first",
+              "timestamp": 5000,
+              "to": [],
+              "topic": "",
+              "type": ""
+            },
+            "id": "a place",
+            "op": "update",
+            "type": "drafts"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/drafts/{first} as Mei",
+      "values": {
+        "draft": "{\"type\":\"stream\",\"to\":[{{Tea}}],\"topic\":\"\",\"content\":\"No topic\",\"timestamp\":5000}"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "draft": {
+              "content": "No topic",
+              "id": "draft first",
+              "timestamp": 5000,
+              "to": [
+                "channel Tea"
+              ],
+              "topic": "",
+              "type": "stream"
+            },
+            "id": "a place",
+            "op": "update",
+            "type": "drafts"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/drafts/{second} as Mei",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "draft_id": "draft second",
+            "id": "a place",
+            "op": "remove",
+            "type": "drafts"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/drafts as Mei",
+      "status": 200,
+      "body": {
+        "count": 4,
+        "drafts": [
+          {
+            "content": "Where?",
+            "id": "draft third",
+            "timestamp": 3000,
+            "to": [],
+            "topic": "",
+            "type": ""
+          },
+          {
+            "content": "With me",
+            "id": "draft fifth",
+            "timestamp": 4000,
+            "to": [
+              "person Ada"
+            ],
+            "topic": "",
+            "type": "private"
+          },
+          {
+            "content": "No topic",
+            "id": "draft first",
+            "timestamp": 5000,
+            "to": [
+              "channel Tea"
+            ],
+            "topic": "",
+            "type": "stream"
+          },
+          {
+            "content": "To me",
+            "id": "draft fourth",
+            "timestamp": "time",
+            "to": [
+              "person Mei"
+            ],
+            "topic": "",
+            "type": "private"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    }
+  ]
+}

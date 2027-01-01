@@ -137,6 +137,14 @@ var identifiers = map[string]string{
 
 	"stream_id":                              "channel",
 	"recipient.channel_id":                   "channel",
+	"draft_id":                               "draft",
+	"drafts[].id":                            "draft",
+	"draft.id":                               "draft",
+	"ids[]":                                  "draft",
+	"drafts[].to[]":                          "person",
+	"drafts[].to[channel]":                   "channel",
+	"draft.to[]":                             "person",
+	"draft.to[channel]":                      "channel",
 	"reminder_id":                            "reminder",
 	"reminder_target_message_id":             "message",
 	"reminders[].to[]":                       "person",
@@ -386,6 +394,15 @@ func (c cleaner) value(at string, value any) (any, error) {
 			if place == "events[].channel_folder" && !moved(value[name]) {
 				value[name].(map[string]any)["order"] = "as it was made"
 			}
+			if to, ok := value[name].([]any); ok && name == "to" && value["type"] == "stream" && len(to) == 1 {
+				// A draft has a list also for its channel.
+				channel, err := c.value(place+"[channel]", to[0])
+				if err != nil {
+					return nil, err
+				}
+				out[name] = []any{channel}
+				continue
+			}
 			clean, err := c.value(place, value[name])
 			if err != nil {
 				return nil, err
@@ -531,6 +548,9 @@ func (c cleaner) number(at string, value json.Number) (any, error) {
 		seconds, err := strconv.ParseFloat(value.String(), 64)
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", at, err)
+		}
+		if seconds < 1e6 {
+			return value, nil // the case gave it
 		}
 		// The clocks of two containers are the same, but a time may be cut to
 		// whole seconds.

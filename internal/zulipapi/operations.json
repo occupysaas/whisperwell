@@ -198,27 +198,60 @@
     "leftOut": true
   },
   {
+    "id": "get-drafts",
     "method": "GET",
     "path": "/drafts",
-    "leftOut": true
-  },
-  {
-    "method": "POST",
-    "path": "/drafts",
-    "leftOut": true
-  },
-  {
-    "method": "PATCH",
-    "path": "/drafts/{draft_id}",
-    "leftOut": true,
-    "numbers": [
-      "draft_id"
+    "who": "both",
+    "items": [
+      "M10"
     ]
   },
   {
+    "id": "create-drafts",
+    "method": "POST",
+    "path": "/drafts",
+    "who": "both",
+    "items": [
+      "M10"
+    ],
+    "fields": {
+      "drafts": {
+        "in": "form",
+        "types": [
+          "array"
+        ],
+        "json": true
+      }
+    }
+  },
+  {
+    "id": "edit-draft",
+    "method": "PATCH",
+    "path": "/drafts/{draft_id}",
+    "who": "both",
+    "items": [
+      "M10"
+    ],
+    "numbers": [
+      "draft_id"
+    ],
+    "fields": {
+      "draft": {
+        "in": "form",
+        "types": [],
+        "json": true,
+        "required": true
+      }
+    }
+  },
+  {
+    "id": "delete-draft",
     "method": "DELETE",
     "path": "/drafts/{draft_id}",
-    "leftOut": true,
+    "who": "both",
+    "items": [
+      "M10"
+    ],
     "numbers": [
       "draft_id"
     ]

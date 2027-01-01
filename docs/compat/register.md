@@ -34,7 +34,7 @@ Without either, all come. An empty list asks for none of them.
 | `demo_organization_scheduled_deletion_date` | `realm` | Left out: only for Zulip Cloud |
 | `development_environment` | `realm` | None: `false` |
 | `devices` | `device` | None: `{}` |
-| `drafts` | `drafts` | None: `[]` |
+| `drafts` | `drafts` | The value |
 | `email` | `realm_user` | The value |
 | `event_queue_longpoll_timeout_seconds` | `realm` | The value |
 | `full_name` | `realm_user` | The value |

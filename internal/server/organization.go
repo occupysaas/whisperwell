@@ -31,7 +31,6 @@ type object = map[string]any
 var absent = map[string]object{
 	"default_stream_groups":       {"realm_default_stream_groups": []any{}},
 	"device":                      {"devices": object{}},
-	"drafts":                      {"drafts": []any{}},
 	"giphy":                       {"giphy_api_key": ""},
 	"klipy":                       {"klipy_api_key": ""},
 	"navigation_views":            {"navigation_views": []any{}},
