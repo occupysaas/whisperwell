@@ -34,3 +34,7 @@ messages, and a channel that they can't see looks like one that doesn't exist.
 
 Our web app neither says nor shows that someone is changing an earlier message. Other programs can.
 Screen readers don't read the line out by themselves, as it changes all the time.
+
+Two things stay as they are: when a page closes while its start is still on the way, the line can
+stay for the 45 seconds; and, as in Zulip, a program can say that someone is typing to a group in
+which an account is turned off, although a message there would be refused.
