@@ -384,7 +384,7 @@
                   },
                   "payload_url": {
                     "type": "string",
-                    "description": "Where to send the messages that are for the bot. Only for bots of type 3"
+                    "description": "Where to send the messages that are for the bot. Only for bots of type 3, which need it"
                   },
                   "interface_type": {
                     "type": "integer",
@@ -535,7 +535,7 @@
                   },
                   "service_payload_url": {
                     "type": "string",
-                    "description": "Where to send the messages that are for the bot. Only for bots of type 3, which need it"
+                    "description": "Where to send the messages that are for the bot. Only for bots of type 3"
                   },
                   "service_interface": {
                     "type": "integer",

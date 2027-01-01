@@ -52,7 +52,7 @@ CREATE TABLE bot_calls (
     UNIQUE (message_id, bot_id)
 );
 CREATE INDEX bot_calls_next ON bot_calls (next_at);
-CREATE INDEX bot_calls_bot ON bot_calls (bot_id);
+CREATE INDEX bot_calls_bot ON bot_calls (bot_id, next_at, call_id);
 CREATE INDEX bot_calls_taken ON bot_calls (taken_at, bot_id) WHERE taken_at IS NOT NULL;
 
 -- Whether messages of a channel may go to the server behind a bot.

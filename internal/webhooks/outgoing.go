@@ -129,14 +129,17 @@ func (s *Asker) next(ctx context.Context) (bool, error) {
 			return pgx.ErrNoRows
 		}
 		// One at a time, or two could both take the last free place of a bot. What someone
-		// took a minute ago and didn't finish was lost with its server.
+		// took a minute ago and didn't finish was lost with its server. Only the first of each
+		// bot is looked at, however many wait behind it.
 		if _, err := tx.Exec(ctx, "SELECT pg_advisory_xact_lock(hashtext('bot calls'))"); err != nil {
 			return err
 		}
 		return tx.QueryRow(ctx, `UPDATE bot_calls SET taken_at = clock_timestamp(), tries = tries + 1 WHERE call_id = (
-				SELECT call_id FROM bot_calls WHERE next_at <= statement_timestamp() AND (taken_at IS NULL OR taken_at < statement_timestamp() - interval '1 minute')
-					AND bot_id NOT IN (SELECT bot_id FROM bot_calls WHERE taken_at >= statement_timestamp() - interval '1 minute' GROUP BY bot_id HAVING count(*) >= $1)
-				ORDER BY next_at, call_id LIMIT 1 FOR UPDATE SKIP LOCKED)
+				SELECT call_id FROM bot_services b CROSS JOIN LATERAL (
+					SELECT call_id, next_at FROM bot_calls WHERE bot_id = b.user_id AND next_at <= statement_timestamp()
+						AND (taken_at IS NULL OR taken_at < statement_timestamp() - interval '1 minute') ORDER BY next_at, call_id LIMIT 1) first
+				WHERE b.user_id NOT IN (SELECT bot_id FROM bot_calls WHERE taken_at >= statement_timestamp() - interval '1 minute' GROUP BY bot_id HAVING count(*) >= $1)
+				ORDER BY next_at, call_id LIMIT 1)
 			RETURNING call_id, message_id, bot_id, 'msg_' || key, reason, tries, asked_at < clock_timestamp() - make_interval(secs => $2)`,
 			askersForOne, longestWait.Seconds()).Scan(&c.id, &c.message, &c.bot, &c.key, &c.reason, &c.tries, &c.late)
 	})
@@ -179,9 +182,6 @@ func (s *Asker) ask(ctx context.Context, c call) error {
 	}
 	if c.late {
 		return s.fail(ctx, c, bot, asked, &problemOf{key: "notice.askLate"})
-	}
-	if c.tries > len(pauses)+1 { // each try was lost with its server
-		return s.fail(ctx, c, bot, asked, &problemOf{key: "notice.askUnreachable"})
 	}
 	text, problem := s.post(ctx, c, bot, to, asked)
 	if ctx.Err() != nil {
@@ -239,7 +239,8 @@ type problemOf struct {
 // fail says that there's no answer: to the one who asked, and why to the owner.
 func (s *Asker) fail(ctx context.Context, c call, bot auth.User, asked messages.Asked, why *problemOf) error {
 	var language string
-	err := s.People.DB.QueryRow(ctx, "SELECT coalesce(language, '') FROM users WHERE user_id = $1", asked.Sender).Scan(&language)
+	err := s.People.DB.QueryRow(ctx, "SELECT coalesce(u.language, ''), coalesce(b.bot_owner_id, 0) FROM users u, users b WHERE u.user_id = $1 AND b.user_id = $2", asked.Sender, bot.ID).
+		Scan(&language, &bot.BotOwner) // who can have changed while the service was asked
 	if err != nil {
 		return err
 	}
