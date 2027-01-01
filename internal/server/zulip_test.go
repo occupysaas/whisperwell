@@ -146,7 +146,7 @@ func TestZulipOtherSites(t *testing.T) {
 	equal(t, "code", ada.want(403, "POST", "/json/messages", "").at("code"), "CSRF_FAILED")
 	equal(t, "code of GET", ada.want(403, "GET", "/json/messages", "").at("code"), "CSRF_FAILED")
 	// The key is in the request itself, so no page can use it without knowing it.
-	equal(t, "code", key.want(404, "POST", "/api/v1/drafts", "").at("code"), "NOT_SUPPORTED")
+	equal(t, "code", key.want(404, "POST", "/api/v1/saved_snippets", "").at("code"), "NOT_SUPPORTED")
 }
 
 func TestZulipKeyLimit(t *testing.T) {

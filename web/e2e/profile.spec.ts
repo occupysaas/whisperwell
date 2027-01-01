@@ -24,7 +24,8 @@ test('shows a profile, and changes it as oneself and as an administrator', async
   await own.getByRole('button', { name: 'Show my profile' }).click()
   const mine = own.getByRole('dialog', { name })
   await mine.getByRole('button', { name: 'Change profile' }).click()
-  await expect(mine.getByLabel(`Phone ${tag}`)).toBeFocused()
+  // Another test can have added a field before these.
+  await expect(mine.locator(':is(input, select, textarea):not(:disabled)').first()).toBeFocused()
   await expect(mine.getByText('With the country · Please don’t leave this empty.')).toBeVisible()
   await expect(mine.getByLabel(`Team ${tag}`)).toBeDisabled()
   await mine.getByLabel(`Phone ${tag}`).fill('+31 **20**')

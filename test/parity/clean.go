@@ -549,7 +549,7 @@ func (c cleaner) number(at string, value json.Number) (any, error) {
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", at, err)
 		}
-		if seconds < 1e6 {
+		if seconds < 1e6 && (strings.HasSuffix(at, "drafts[].timestamp") || strings.HasSuffix(at, "draft.timestamp")) {
 			return value, nil // the case gave it
 		}
 		// The clocks of two containers are the same, but a time may be cut to
