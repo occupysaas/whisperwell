@@ -1,0 +1,446 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/channels/create as Mei",
+      "values": {
+        "name": "Tools",
+        "subscribers": "[{{Mei}}]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Tools",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/bots as Mei",
+      "values": {
+        "bot_type": "2",
+        "full_name": "Hook",
+        "short_name": "hook"
+      },
+      "status": 200,
+      "body": {
+        "api_key": "secret",
+        "avatar_url": "/user_avatars/(secret).png",
+        "default_all_public_streams": false,
+        "default_events_register_stream": null,
+        "default_sending_stream": null,
+        "msg": "",
+        "result": "success",
+        "user_id": "person Hook"
+      }
+    },
+    {
+      "request": "POST /api/v1/external/jira with the key of Hook in the address",
+      "values": {
+        "body": "{\"webhookEvent\":\"jira:issue_created\",\"user\":{\"accountId\":\"5b10\",\"displayName\":\"Kim Park\"},\"issue\":{\"id\":\"7\",\"key\":\"DEMO-1\",\"self\":\"https://issues.example.com/rest/api/2/issue/7\",\"fields\":{\"summary\":\"Slow page\",\"priority\":{\"name\":\"High\"},\"assignee\":null}}}",
+        "stream": "Tools"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/external/jira with the key of Hook in the address",
+      "values": {
+        "body": "{\"webhookEvent\":\"jira:issue_created\",\"user\":{\"accountId\":\"5b10\",\"displayName\":\"Kim Park\"},\"issue\":{\"id\":\"7\",\"key\":\"DEMO-1\",\"self\":\"https://issues.example.com/rest/api/2/issue/7\",\"fields\":{\"summary\":\"Slow page\",\"priority\":{\"name\":\"High\"},\"assignee\":{\"accountId\":\"5b11\",\"displayName\":\"Noor Ali\"}}}}",
+        "stream": "Tools"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/external/jira with the key of Hook in the address",
+      "values": {
+        "body": "{\"webhookEvent\":\"jira:issue_updated\",\"user\":{\"accountId\":\"5b10\",\"displayName\":\"Kim Park\"},\"issue\":{\"id\":\"7\",\"key\":\"DEMO-1\",\"self\":\"https://issues.example.com/rest/api/2/issue/7\",\"fields\":{\"summary\":\"Slow page\",\"priority\":{\"name\":\"High\"},\"assignee\":{\"accountId\":\"5b11\",\"displayName\":\"Noor Ali\"}}},\"changelog\":{\"items\":[{\"field\":\"status\",\"fromString\":\"To Do\",\"toString\":\"In Progress\"}]}}",
+        "stream": "Tools"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/external/jira with the key of Hook in the address",
+      "values": {
+        "body": "{\"webhookEvent\":\"jira:issue_updated\",\"user\":{\"accountId\":\"5b10\",\"displayName\":\"Kim Park\"},\"issue\":{\"id\":\"7\",\"key\":\"DEMO-1\",\"self\":\"https://issues.example.com/rest/api/2/issue/7\",\"fields\":{\"summary\":\"Slow page\",\"priority\":{\"name\":\"High\"},\"assignee\":{\"accountId\":\"5b11\",\"displayName\":\"Noor Ali\"}}},\"changelog\":{\"items\":[{\"field\":\"assignee\",\"fromString\":null,\"toString\":\"Noor Ali\"},{\"field\":\"labels\",\"fromString\":\"\",\"toString\":\"web\"}]}}",
+        "stream": "Tools"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/external/jira with the key of Hook in the address",
+      "values": {
+        "body": "{\"webhookEvent\":\"comment_created\",\"user\":{\"accountId\":\"5b10\",\"displayName\":\"Kim Park\"},\"issue\":{\"id\":\"7\",\"key\":\"DEMO-1\",\"self\":\"https://issues.example.com/rest/api/2/issue/7\",\"fields\":{\"summary\":\"Slow page\",\"priority\":{\"name\":\"High\"}}},\"comment\":{\"author\":{\"accountId\":\"5b10\",\"displayName\":\"Kim Park\"},\"body\":\"*Bold* {{code}} [a link|https://example.com/a] [https://example.com/b] [~nobody]\\n{quote}said{quote}\\n{code:go}x := 1{code}\\n{noformat}y{noformat}\\nbq. one line\"}}",
+        "stream": "Tools"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/external/jira with the key of Hook in the address",
+      "values": {
+        "body": "{\"webhookEvent\":\"comment_updated\",\"user\":{\"accountId\":\"5b10\",\"displayName\":\"Kim Park\"},\"issue\":{\"id\":\"7\",\"key\":\"DEMO-1\",\"self\":\"https://issues.example.com/rest/api/2/issue/7\",\"fields\":{\"summary\":\"Slow page\",\"priority\":{\"name\":\"High\"}}},\"comment\":{\"author\":{\"accountId\":\"5b10\",\"displayName\":\"Kim Park\"},\"body\":\"Better now\\\\!\"}}",
+        "stream": "Tools"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/external/jira with the key of Hook in the address",
+      "values": {
+        "body": "{\"webhookEvent\":\"comment_deleted\",\"user\":{\"accountId\":\"5b10\",\"displayName\":\"Kim Park\"},\"issue\":{\"id\":\"7\",\"key\":\"DEMO-1\",\"self\":\"https://issues.example.com/rest/api/2/issue/7\",\"fields\":{\"summary\":\"Slow page\",\"priority\":{\"name\":\"High\"}}},\"comment\":{\"author\":{\"accountId\":\"5b10\",\"displayName\":\"Kim Park\"},\"body\":\"Gone\"}}",
+        "stream": "Tools"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/external/jira with the key of Hook in the address",
+      "values": {
+        "body": "{\"webhookEvent\":\"jira:issue_deleted\",\"user\":{\"accountId\":\"5b10\",\"displayName\":\"Kim Park\"},\"issue\":{\"id\":\"7\",\"key\":\"DEMO-1\",\"self\":\"https://issues.example.com/rest/api/2/issue/7\",\"fields\":{\"summary\":\"Slow page\",\"priority\":{\"name\":\"High\"}}}}",
+        "stream": "Tools"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/external/jira with the key of Hook in the address",
+      "values": {
+        "body": "{\"webhookEvent\":\"comment_created\",\"comment\":{\"self\":\"https://issues.example.com/rest/api/2/issue/10000/comment/1\",\"author\":{\"accountId\":\"5b10\",\"displayName\":\"Kim Park\"},\"body\":\"Old\"}}",
+        "stream": "Tools"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/external/jira with the key of Hook in the address",
+      "values": {
+        "body": "{\"webhookEvent\":\"jira:issue_deleted\",\"user\":{\"accountId\":\"5b10\",\"displayName\":\"Kim Park\"},\"issue\":{\"id\":\"7\",\"key\":\"DEMO-1\",\"self\":\"https://issues.example.com/rest/api/2/issue/7\",\"fields\":{\"summary\":\"Why?\",\"priority\":{\"name\":\"High\"}}}}",
+        "stream": "Tools",
+        "topic": "Issues"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/messages as Mei",
+      "values": {
+        "anchor": "newest",
+        "apply_markdown": "false",
+        "narrow": "[{\"operator\":\"sender\",\"operand\":{{Hook}}}]",
+        "num_after": "0",
+        "num_before": "10"
+      },
+      "status": 200,
+      "body": {
+        "messages": [
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipJiraWebhook",
+            "content": "Kim Park created [DEMO-1: Slow page](https://issues.example.com/browse/DEMO-1) with high priority.",
+            "content_type": "text/x-markdown",
+            "display_recipient": "Tools",
+            "flags": [],
+            "id": "message event 1",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Tools",
+            "sender_email": "hook-bot@site-name",
+            "sender_full_name": "Hook",
+            "sender_id": "person Hook",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Tools",
+            "subject": "DEMO-1: Slow page",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipJiraWebhook",
+            "content": "Kim Park created [DEMO-1: Slow page](https://issues.example.com/browse/DEMO-1) with high priority (assigned to Noor Ali).",
+            "content_type": "text/x-markdown",
+            "display_recipient": "Tools",
+            "flags": [],
+            "id": "message event 2",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Tools",
+            "sender_email": "hook-bot@site-name",
+            "sender_full_name": "Hook",
+            "sender_id": "person Hook",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Tools",
+            "subject": "DEMO-1: Slow page",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipJiraWebhook",
+            "content": "Kim Park updated [DEMO-1: Slow page](https://issues.example.com/browse/DEMO-1) (assigned to Noor Ali):\n\n* Changed status from **To Do** to **In Progress**",
+            "content_type": "text/x-markdown",
+            "display_recipient": "Tools",
+            "flags": [],
+            "id": "message event 3",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Tools",
+            "sender_email": "hook-bot@site-name",
+            "sender_full_name": "Hook",
+            "sender_id": "person Hook",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Tools",
+            "subject": "DEMO-1: Slow page",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipJiraWebhook",
+            "content": "Kim Park updated [DEMO-1: Slow page](https://issues.example.com/browse/DEMO-1) (assigned to Noor Ali):\n\n* Changed assignee to Noor Ali\n* Changed labels to **web**",
+            "content_type": "text/x-markdown",
+            "display_recipient": "Tools",
+            "flags": [],
+            "id": "message event 4",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Tools",
+            "sender_email": "hook-bot@site-name",
+            "sender_full_name": "Hook",
+            "sender_id": "person Hook",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Tools",
+            "subject": "DEMO-1: Slow page",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipJiraWebhook",
+            "content": "Kim Park commented on [DEMO-1: Slow page](https://issues.example.com/browse/DEMO-1)\n``` quote\n**Bold** `code` [a link](https://example.com/a) [https://example.com/b](https://example.com/b) **nobody**\n~~~ quote\nsaid\n~~~\n~~~\nx := 1\n~~~\n~~~\ny\n~~~\n> one line\n```",
+            "content_type": "text/x-markdown",
+            "display_recipient": "Tools",
+            "flags": [],
+            "id": "message event 5",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Tools",
+            "sender_email": "hook-bot@site-name",
+            "sender_full_name": "Hook",
+            "sender_id": "person Hook",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Tools",
+            "subject": "DEMO-1: Slow page",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipJiraWebhook",
+            "content": "Kim Park updated their comment on [DEMO-1: Slow page](https://issues.example.com/browse/DEMO-1)\n``` quote\nBetter now!\n```",
+            "content_type": "text/x-markdown",
+            "display_recipient": "Tools",
+            "flags": [],
+            "id": "message event 6",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Tools",
+            "sender_email": "hook-bot@site-name",
+            "sender_full_name": "Hook",
+            "sender_id": "person Hook",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Tools",
+            "subject": "DEMO-1: Slow page",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipJiraWebhook",
+            "content": "Kim Park deleted their comment on [DEMO-1: Slow page](https://issues.example.com/browse/DEMO-1)\n``` quote\n~~Gone~~\n```",
+            "content_type": "text/x-markdown",
+            "display_recipient": "Tools",
+            "flags": [],
+            "id": "message event 7",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Tools",
+            "sender_email": "hook-bot@site-name",
+            "sender_full_name": "Hook",
+            "sender_id": "person Hook",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Tools",
+            "subject": "DEMO-1: Slow page",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipJiraWebhook",
+            "content": "Kim Park deleted [DEMO-1: Slow page](https://issues.example.com/browse/DEMO-1).",
+            "content_type": "text/x-markdown",
+            "display_recipient": "Tools",
+            "flags": [],
+            "id": "message event 8",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Tools",
+            "sender_email": "hook-bot@site-name",
+            "sender_full_name": "Hook",
+            "sender_id": "person Hook",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Tools",
+            "subject": "DEMO-1: Slow page",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipJiraWebhook",
+            "content": "Kim Park commented on 10000: Upgrade Jira to get the issue title here.\n``` quote\nOld\n```",
+            "content_type": "text/x-markdown",
+            "display_recipient": "Tools",
+            "flags": [],
+            "id": "message event 9",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Tools",
+            "sender_email": "hook-bot@site-name",
+            "sender_full_name": "Hook",
+            "sender_id": "person Hook",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Tools",
+            "subject": "10000: Upgrade Jira to get the issue title here.",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          },
+          {
+            "avatar_url": "/user_avatars/(secret).png",
+            "client": "ZulipJiraWebhook",
+            "content": "Kim Park deleted [DEMO-1: Why?](https://issues.example.com/browse/DEMO-1)",
+            "content_type": "text/x-markdown",
+            "display_recipient": "Tools",
+            "flags": [],
+            "id": "message event 10",
+            "is_me_message": false,
+            "reactions": [],
+            "recipient_id": "conversation in Tools",
+            "sender_email": "hook-bot@site-name",
+            "sender_full_name": "Hook",
+            "sender_id": "person Hook",
+            "sender_realm_str": "realm",
+            "stream_id": "channel Tools",
+            "subject": "Issues",
+            "submessages": [],
+            "timestamp": "time",
+            "topic_links": [],
+            "type": "stream"
+          }
+        ]
+      }
+    },
+    {
+      "request": "POST /api/v1/external/jira with the key of Hook in the address",
+      "values": {
+        "body": "{\"webhookEvent\":\"worklog_created\",\"user\":{\"accountId\":\"5b10\",\"displayName\":\"Kim Park\"},\"worklog\":{}}",
+        "stream": "Tools"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/external/jira with the key of Hook in the address",
+      "values": {
+        "body": "{\"webhookEvent\":\"something_new\",\"user\":{\"accountId\":\"5b10\",\"displayName\":\"Kim Park\"},\"x\":1}",
+        "stream": "Tools"
+      },
+      "status": 200,
+      "body": {
+        "code": "UNSUPPORTED_WEBHOOK_EVENT_TYPE",
+        "event_type": "something_new",
+        "msg": "The 'something_new' event isn't currently supported by the Jira webhook; ignoring",
+        "result": "success",
+        "webhook_name": "Jira"
+      }
+    },
+    {
+      "request": "POST /api/v1/external/jira with the key of Hook in the address",
+      "values": {
+        "body": "{\"webhookEvent\":\"jira:issue_created\",\"user\":{\"accountId\":\"5b10\",\"displayName\":\"Kim Park\"},\"issue\":{\"id\":\"7\",\"key\":\"DEMO-1\",\"self\":\"https://issues.example.com/rest/api/2/issue/7\",\"fields\":{\"summary\":\"Slow page\",\"priority\":{\"name\":\"High\"},\"assignee\":null}}}",
+        "only_events": "[\"comment_*\"]",
+        "stream": "Tools"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/external/jira with the key of Hook in the address",
+      "values": {
+        "body": "{\"x\":1}",
+        "stream": "Tools"
+      },
+      "status": 400,
+      "body": {
+        "code": "ANOMALOUS_WEBHOOK_PAYLOAD",
+        "msg": "Unable to parse request: Did Jira generate this event?",
+        "result": "error",
+        "webhook_name": "Jira"
+      }
+    }
+  ]
+}
