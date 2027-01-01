@@ -164,6 +164,26 @@ func both(a, b map[string]string) map[string]string {
 	return a
 }
 
+// Export tells an administrator that by exports data, and whether private data is in it.
+func Export(ctx context.Context, tx pgx.Tx, to int64, by Person, private bool) error {
+	key := "notice.exportPublic"
+	if private {
+		key = "notice.exportConsent"
+	}
+	return tell(ctx, tx, to, to, func(language string) string {
+		return mail.Phrase{Key: key, Values: by.values()}.In(language)
+	})
+}
+
+// ExportEnded tells whoever asked for an export that it's at link, or that it failed.
+func ExportEnded(ctx context.Context, tx pgx.Tx, to int64, ready bool, link string) error {
+	phrase := mail.Phrase{Key: "notice.exportFailed"}
+	if ready {
+		phrase = mail.Phrase{Key: "notice.exportReady", Values: map[string]string{"link": link}}
+	}
+	return tell(ctx, tx, to, to, phrase.In)
+}
+
 // Answer tells someone what became of an answer that they sent by email. key is the text.
 func Answer(ctx context.Context, tx pgx.Tx, person int64, key string) error {
 	return tell(ctx, tx, person, person, func(language string) string { return mail.Phrase{Key: key}.In(language) })

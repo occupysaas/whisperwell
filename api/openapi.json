@@ -10455,6 +10455,65 @@
         "x-source": "Whisperwell's own operation, from Gidora"
       }
     },
+    "/whisperwell/1/exports/{exportId}": {
+      "get": {
+        "operationId": "downloadExport",
+        "parameters": [
+          {
+            "name": "exportId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The .tar.gz file, for administrators.",
+            "content": {
+              "application/gzip": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/whisperwell/1/group/{groupId}/member": {
       "get": {
         "operationId": "listGroupMembers",
@@ -10569,6 +10628,7 @@
                 "channels",
                 "permissions",
                 "messages",
+                "exports",
                 "signIn"
               ]
             }
@@ -19632,6 +19692,7 @@
               "channels",
               "permissions",
               "messages",
+              "exports",
               "signIn",
               "other"
             ]

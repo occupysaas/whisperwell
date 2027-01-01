@@ -18,6 +18,7 @@ import (
 	"github.com/occupysaas/whisperwell/internal/bots"
 	"github.com/occupysaas/whisperwell/internal/channels"
 	"github.com/occupysaas/whisperwell/internal/events"
+	"github.com/occupysaas/whisperwell/internal/exports"
 	"github.com/occupysaas/whisperwell/internal/files"
 	"github.com/occupysaas/whisperwell/internal/httpapi"
 	"github.com/occupysaas/whisperwell/internal/mail"
@@ -138,9 +139,11 @@ func New(c Config) (http.Handler, error) {
 	limit := stored.MaxBytes()
 	zulip.FileLimit = &limit
 	posts := &messages.Service{DB: c.DB, People: everyone, Files: stored}
-	registerZulip(zulip, everyone, &channels.Service{DB: c.DB, People: everyone}, posts, stored, live, c.Version)
+	exporting := &exports.Service{Auth: accounts, Files: stored, URL: c.URL}
+	registerZulip(zulip, everyone, &channels.Service{DB: c.DB, People: everyone}, posts, stored, exporting, live, c.Version)
 	stored.Routes(mux)
 	posts.Routes(mux)
+	exporting.Routes(mux)
 	(&webhooks.Service{People: everyone, Posts: posts}).Routes(mux)
 	serveEmoji(mux)
 	mux.Handle("/api/", zulip)
@@ -151,7 +154,7 @@ func New(c Config) (http.Handler, error) {
 
 // registerZulip adds the operations of Zulip's API that work. api/built.txt names
 // the same ones.
-func registerZulip(a *zulipapi.API, everyone *people.Service, places *channels.Service, posts *messages.Service, stored *files.Service, live *events.Service, version string) {
+func registerZulip(a *zulipapi.API, everyone *people.Service, places *channels.Service, posts *messages.Service, stored *files.Service, exporting *exports.Service, live *events.Service, version string) {
 	a.ServerSettings(version)
 	a.Keys()
 	everyone.Users(a)
@@ -167,6 +170,8 @@ func registerZulip(a *zulipapi.API, everyone *people.Service, places *channels.S
 	robots.Live(live)
 	stored.Handlers(a)
 	stored.Live(live)
+	exporting.Handlers(a)
+	exporting.Live(live)
 	organization(a, everyone, live, stored)
 	linkifiers(a, everyone, live)
 	live.Events(a)

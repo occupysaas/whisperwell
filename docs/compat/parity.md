@@ -153,6 +153,12 @@ Not asked:
 
 - Everything but one direct message. M4 adds the rest. This case shows that the tool can save events.
 
+## Exports
+
+| Case | State | From |
+|---|---|---|
+| Who may export, and who agreed that their private messages are exported | same | `test_realm_export.py: RealmExportTest` |
+
 ## People
 
 | Case | State | From |

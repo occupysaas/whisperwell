@@ -2820,6 +2820,7 @@ func (e GetUserStatusResponseStatusReactionType) Valid() bool {
 // Defines values for HistoryEntryKind.
 const (
 	HistoryEntryKindChannels    HistoryEntryKind = "channels"
+	HistoryEntryKindExports     HistoryEntryKind = "exports"
 	HistoryEntryKindGroups      HistoryEntryKind = "groups"
 	HistoryEntryKindInvitations HistoryEntryKind = "invitations"
 	HistoryEntryKindMessages    HistoryEntryKind = "messages"
@@ -2833,6 +2834,8 @@ const (
 func (e HistoryEntryKind) Valid() bool {
 	switch e {
 	case HistoryEntryKindChannels:
+		return true
+	case HistoryEntryKindExports:
 		return true
 	case HistoryEntryKindGroups:
 		return true
@@ -4131,6 +4134,7 @@ func (e MuteTopicFormdataBodyOp) Valid() bool {
 // Defines values for GetHistoryParamsKind.
 const (
 	GetHistoryParamsKindChannels    GetHistoryParamsKind = "channels"
+	GetHistoryParamsKindExports     GetHistoryParamsKind = "exports"
 	GetHistoryParamsKindGroups      GetHistoryParamsKind = "groups"
 	GetHistoryParamsKindInvitations GetHistoryParamsKind = "invitations"
 	GetHistoryParamsKindMessages    GetHistoryParamsKind = "messages"
@@ -4143,6 +4147,8 @@ const (
 func (e GetHistoryParamsKind) Valid() bool {
 	switch e {
 	case GetHistoryParamsKindChannels:
+		return true
+	case GetHistoryParamsKindExports:
 		return true
 	case GetHistoryParamsKindGroups:
 		return true

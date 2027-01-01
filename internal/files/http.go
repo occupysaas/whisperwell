@@ -102,6 +102,15 @@ func (s *Service) serve(w http.ResponseWriter, r *http.Request, download, previe
 	writeFile(w, r, f, download)
 }
 
+// Download sends a file that isn't in a message. The caller has checked who asks.
+func (s *Service) Download(w http.ResponseWriter, r *http.Request, id int64) error {
+	f, err := s.Open(r.Context(), id)
+	if err == nil {
+		writeFile(w, r, f, true)
+	}
+	return err
+}
+
 func fileHeaders(w http.ResponseWriter) {
 	h := w.Header()
 	h.Set("X-Content-Type-Options", "nosniff")
