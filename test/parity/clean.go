@@ -256,7 +256,7 @@ var secrets = map[string]*regexp.Regexp{
 }
 
 // sets are lists whose order means nothing.
-var sets = []string{"allowed_methods", "members", "subgroups", "direct_members", "direct_subgroups", "direct_subgroup_ids", "supergroup_ids", "errors", "invites", "subscribers", "subscribed_channel_ids", "removed", "not_removed", "user_ids", "stream_ids", "realm_users", "realm_non_active_users", "default_streams", "realm_default_streams", "pms", "huddles", "user_topics", "ignored_because_not_subscribed_channels"}
+var sets = []string{"allowed_methods", "members", "subgroups", "direct_members", "direct_subgroups", "direct_subgroup_ids", "supergroup_ids", "errors", "invites", "subscribers", "subscribed_channel_ids", "removed", "not_removed", "user_ids", "stream_ids", "realm_users", "realm_non_active_users", "default_streams", "realm_default_streams", "pms", "huddles", "user_topics", "ignored_because_not_subscribed_channels", "export_consents"}
 
 // ours are fields that only Whisperwell has.
 var ours = []string{"whisperwell_version"}

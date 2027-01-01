@@ -43,6 +43,10 @@ Not released yet. What is new since the preview:
   Messages, and for each channel in its settings. A new rule that deletes more waits for a day.
 - Administration > History shows what was changed in the last 180 days, when and by whom: people,
   groups, channels, permissions and settings, and that messages were deleted, without their text.
+- Administrators can export the server's data in Administration > Export, into a file that another
+  Whisperwell can import: the public channels, and what people can read who agreed in Your account.
+  Whoever runs the server can export everything with `whisperwell export`. See
+  [Moving to another Whisperwell](docs/moving.md).
 - Guests no longer get the organization's permissions to delete any message and to move messages to
   other channels when they are in a group that has them. A channel can still give them these.
 - A [security review](docs/security/review-0.1.0.md) by AI found four problems, which are fixed. No

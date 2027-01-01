@@ -10,7 +10,7 @@ type Value = Schemas['HistoryValue'] | null
 /** What the list can be narrowed to, named like the tabs where it is changed. */
 export const kinds = {
   people: 'people.title', invitations: 'invitations.title', groups: 'groups.title', channels: 'nav.channels',
-  permissions: 'groups.permissions', messages: 'messages.title', signIn: 'signIn.settings',
+  permissions: 'groups.permissions', messages: 'messages.title', exports: 'export.title', signIn: 'signIn.settings',
 } as const
 
 const actions: Record<string, string> = {
@@ -19,7 +19,7 @@ const actions: Record<string, string> = {
 }
 export const actionName = (action: string) => actions[action] ?? 'history.changed'
 /** What a kind is mostly about. For anything else, the name in the log says what it is. */
-const usual = ['users', 'invitations', 'groups', 'group_members', 'group_groups', 'channels', 'subscriptions', 'permissions', 'presence_settings', 'messages', 'message_settings', 'sign_in_settings']
+const usual = ['users', 'invitations', 'groups', 'group_members', 'group_groups', 'channels', 'subscriptions', 'permissions', 'presence_settings', 'messages', 'message_settings', 'exports', 'sign_in_settings']
 export const unusual = (type: string) => (usual.includes(type) ? undefined : type)
 
 const fields: Record<string, string> = {
@@ -30,7 +30,7 @@ const fields: Record<string, string> = {
   can_manage_group: 'groups.canManage', can_add_members_group: 'groups.canAdd', can_remove_members_group: 'groups.canRemove', can_join_group: 'groups.canJoin', can_leave_group: 'groups.canLeave',
   allow_message_editing: 'messageSettings.edit', message_content_edit_limit_seconds: 'messageSettings.editLimit', message_content_delete_limit_seconds: 'messageSettings.deleteLimit',
   move_messages_within_stream_limit_seconds: 'messageSettings.within', move_messages_between_streams_limit_seconds: 'messageSettings.between',
-  message_edit_history_visibility_policy: 'messageSettings.versions', message_content_allowed_in_email_notifications: 'messageSettings.emailText',
+  allow_private_data_export: 'preferences.export', message_edit_history_visibility_policy: 'messageSettings.versions', message_content_allowed_in_email_notifications: 'messageSettings.emailText',
   passwords: 'signIn.allow', administrator_groups: 'signIn.admins', groups_provider: 'signIn.decides', provider_group: 'signIn.providerGroup',
 }
 /** Those that a channel has too, with the same meaning. */

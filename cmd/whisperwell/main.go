@@ -25,6 +25,7 @@ import (
 	"github.com/occupysaas/whisperwell/internal/auth"
 	"github.com/occupysaas/whisperwell/internal/demo"
 	"github.com/occupysaas/whisperwell/internal/events"
+	"github.com/occupysaas/whisperwell/internal/exports"
 	"github.com/occupysaas/whisperwell/internal/files"
 	"github.com/occupysaas/whisperwell/internal/imports"
 	"github.com/occupysaas/whisperwell/internal/mail"
@@ -59,6 +60,8 @@ const usage = `Usage:
   whisperwell import-zulip [-owner ADDRESS] FOLDER    fill an empty server with an unpacked export from Zulip 13;
                                                       asks for a password for the first owner, or for ADDRESS.
                                                       After a stop the same command goes on
+  whisperwell export FILE                             write everything, private messages too, to a new .tar.gz file
+                                                      that import-zulip reads, or to the standard output for -
   whisperwell version                                 print the version
   whisperwell help                                    print this text
 
@@ -125,6 +128,8 @@ func main() {
 		err = fillDemo(ctx, os.Stdin, os.Stdout)
 	case args[0] == "import-zulip":
 		err = importZulip(ctx, args[1:], os.Stdin, os.Stdout)
+	case args[0] == "export" && len(args) == 2:
+		err = export(ctx, args[1], os.Stdout)
 	case args[0] == "version":
 		fmt.Println(version)
 	case args[0] == "help":
@@ -330,6 +335,7 @@ func run(ctx context.Context, ready func(address string)) error {
 	accounts := &auth.Service{DB: db, Origin: func(*http.Request) string { return site }, Mail: sender, Committed: live.Saved}
 	posts := &messages.Service{DB: db, People: &people.Service{DB: db, Auth: accounts}, Files: stored}
 	work.Go(func() { posts.Run(working) })
+	work.Go(func() { (&exports.Service{Auth: accounts, Files: stored, URL: site}).Run(working) })
 	missed := &notifications.Service{DB: db, Mail: sender, Site: site, Mailbox: mailbox, Messages: posts}
 	work.Go(func() { missed.Run(working) })
 	work.Go(func() { missed.RunMailbox(working) })
@@ -436,6 +442,37 @@ func importZulip(ctx context.Context, args []string, in *os.File, out io.Writer)
 			return readPassword(in, out)
 		}}
 	return one.Run(ctx)
+}
+
+// export writes everything, private messages too, to a new file that only its owner can read.
+// "-" is the standard output, for a container without a folder to write to.
+func export(ctx context.Context, name string, out *os.File) error {
+	db, err := openStore(ctx)
+	if err != nil {
+		return err
+	}
+	defer db.Close()
+	bucket, err := storageClient()
+	if err != nil {
+		return err
+	}
+	one := exports.Export{DB: db, Files: &files.Service{DB: db, Store: bucket}, Kind: exports.Full}
+	if name == "-" {
+		if info, err := out.Stat(); err == nil && info.Mode()&os.ModeCharDevice != 0 {
+			return errors.New("the export is an archive. Send it to a file, as in: whisperwell export - > export.tar.gz")
+		}
+		return one.Write(ctx, out)
+	}
+	f, err := os.OpenFile(name, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+	if err != nil {
+		return err
+	}
+	if err := errors.Join(one.Write(ctx, f), f.Close()); err != nil {
+		_ = os.Remove(name) // half of an export is no use
+		return err
+	}
+	_, err = fmt.Fprintf(out, "%s has everybody's private messages. Keep it where only you can read it.\n", name)
+	return err
 }
 
 // allow gives someone a permission that nobody can give in the web app.

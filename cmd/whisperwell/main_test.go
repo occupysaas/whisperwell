@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"io"
 	"net/http"
 	"os"
@@ -184,5 +185,49 @@ func TestImportZulip(t *testing.T) {
 	t.Setenv("WHISPERWELL_ADDRESS", "127.0.0.1:0")
 	if err := run(t.Context(), func(string) { t.Error("the server started") }); err == nil || !strings.Contains(err.Error(), "isn't finished") {
 		t.Errorf("run = %v", err)
+	}
+}
+
+func TestExport(t *testing.T) {
+	t.Setenv("WHISPERWELL_DATABASE_URL", storetest.URL(t))
+	name := filepath.Join(t.TempDir(), "export.tar.gz")
+	out, err := os.Create(filepath.Join(t.TempDir(), "out"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = out.Close() }()
+	if err := export(t.Context(), name, out); err != nil {
+		t.Fatal(err)
+	}
+	made, err := os.Stat(name)
+	if err != nil || made.Mode().Perm() != 0o600 || made.Size() == 0 {
+		t.Errorf("made %v, %v", made, err)
+	}
+	if err := export(t.Context(), name, out); !errors.Is(err, os.ErrExist) {
+		t.Errorf("over an older one: %v", err)
+	}
+	// On the standard output there is the archive and nothing else.
+	if err := out.Truncate(0); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := out.Seek(0, 0); err != nil {
+		t.Fatal(err)
+	}
+	if err := export(t.Context(), "-", out); err != nil {
+		t.Fatal(err)
+	}
+	data, err := os.ReadFile(out.Name())
+	if err != nil || len(data) < 2 || data[0] != 0x1f || data[1] != 0x8b {
+		t.Errorf("the output begins with %.20q, %v", data, err)
+	}
+	// Nothing stays of one that failed.
+	stopped, stop := context.WithCancel(t.Context())
+	stop()
+	other := name + "2"
+	if err := export(stopped, other, out); err == nil {
+		t.Error("it went on without a database")
+	}
+	if _, err := os.Stat(other); !errors.Is(err, os.ErrNotExist) {
+		t.Errorf("half a file: %v", err)
 	}
 }

@@ -23,6 +23,7 @@ const switches = computed(() => [
     ? { name: 'presence_enabled', label: t('preferences.online'), hint: t('preferences.onlineOff'), disabled: true }
     : { name: 'presence_enabled', label: t('preferences.online') },
   { name: 'send_read_receipts', label: t('preferences.receipts') },
+  { name: 'allow_private_data_export', label: t('preferences.export'), hint: t('preferences.exportHint') },
 ])
 async function save(name: string, value: boolean | number) {
   failed.value = ''

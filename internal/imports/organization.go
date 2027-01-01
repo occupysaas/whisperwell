@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"path"
 	"slices"
 	"strconv"
 	"strings"
@@ -221,6 +222,10 @@ func (i *Import) savePeople(ctx context.Context, tx pgx.Tx, password string) err
 	roles := map[int64]int64{}
 	bots := map[int64]int64{} // our last row for them, by their owner
 	unknown := 0
+	chosen, err := i.x.chosen()
+	if err != nil {
+		return err
+	}
 	one := func(r row) error {
 		id := r.id("id")
 		in := people.Settings(func(name string) (any, bool) {
@@ -231,8 +236,21 @@ func (i *Import) savePeople(ctx context.Context, tx pgx.Tx, password string) err
 		})
 		unknown += len(in.Unknown)
 		edited := []string{}
-		for name := range in.Values {
-			edited = append(edited, name)
+		if chosen != nil {
+			edited = append(edited, chosen[strconv.FormatInt(id, 10)]...)
+		} else {
+			for name := range in.Values {
+				edited = append(edited, name)
+			}
+			if in.Language != nil {
+				edited = append(edited, "default_language")
+			}
+		}
+		// Zulip's export doesn't say whether someone chose this or an administrator did, so
+		// they are asked again.
+		if !slices.Contains(edited, "allow_private_data_export") || chosen == nil {
+			delete(in.Values, "allow_private_data_export")
+			edited = slices.DeleteFunc(edited, func(name string) bool { return name == "allow_private_data_export" })
 		}
 		slices.Sort(edited)
 		hash := ""
@@ -273,7 +291,7 @@ func (i *Import) savePeople(ctx context.Context, tx pgx.Tx, password string) err
 		return err
 	}
 	// A bot never has a higher role than its owner here.
-	_, err := tx.Exec(ctx, `UPDATE users b SET role = o.role FROM users o WHERE o.user_id = b.bot_owner_id AND b.role < o.role`)
+	_, err = tx.Exec(ctx, `UPDATE users b SET role = o.role FROM users o WHERE o.user_id = b.bot_owner_id AND b.role < o.role`)
 	return err
 }
 
@@ -659,7 +677,7 @@ func (i *Import) choices(ctx context.Context, tx pgx.Tx) error {
 				i.state.leave(noEmoji, 1)
 				return nil
 			}
-			name, _, _ := strings.Cut(r.text("file_name"), ".")
+			name, _, _ := strings.Cut(path.Base(r.text("file_name")), ".")
 			end := ".png"
 			if still != nil {
 				end = ".gif"

@@ -89,3 +89,20 @@ func (i ImportedField) Takes(ctx context.Context, tx pgx.Tx, value string) (bool
 	}
 	return err == nil, err
 }
+
+// ExportedSettings are all settings by name, from what is saved of them, as a row of Zulip's
+// tables has them.
+func ExportedSettings(saved map[string]any) map[string]any {
+	all := map[string]any{}
+	for name, known := range settings {
+		value, ok := saved[name]
+		if !ok || value == nil {
+			value = known.initial
+		}
+		if name == "resolved_topic_notice_auto_read_policy" {
+			value = map[any]int{"always": 1, "except_followed": 2, "never": 3}[value]
+		}
+		all[name] = value
+	}
+	return all
+}

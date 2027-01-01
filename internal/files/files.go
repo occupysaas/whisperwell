@@ -61,17 +61,24 @@ var (
 // Add stores what src has, up to limit bytes, and returns the file's ID. Nothing
 // is left of a file that didn't arrive.
 func (s *Service) Add(ctx context.Context, user int64, name, declared string, src io.Reader, limit int64) (id int64, err error) {
-	if err := s.DB.QueryRow(ctx, "INSERT INTO files (uploaded_by, name) VALUES ($1, $2) RETURNING id", user, cleanName(name)).Scan(&id); err != nil {
+	if id, err = s.Begin(ctx, user, name); err != nil {
 		return 0, err
 	}
-	if err := s.storePieces(ctx, id, declared, src, limit); err != nil {
+	if err := s.Fill(ctx, id, declared, src, limit); err != nil {
 		_, undone := s.DB.Exec(context.WithoutCancel(ctx), "DELETE FROM files WHERE id = $1", id)
 		return 0, errors.Join(err, undone)
 	}
 	return id, nil
 }
 
-func (s *Service) storePieces(ctx context.Context, id int64, declared string, src io.Reader, limit int64) error {
+// Begin makes a file without anything in it. If nobody fills it, it's deleted later.
+func (s *Service) Begin(ctx context.Context, user int64, name string) (id int64, err error) {
+	err = s.DB.QueryRow(ctx, "INSERT INTO files (uploaded_by, name) VALUES ($1, $2) RETURNING id", user, cleanName(name)).Scan(&id)
+	return id, err
+}
+
+// Fill stores what src has, up to limit bytes, in a new file. After an error, the caller deletes it.
+func (s *Service) Fill(ctx context.Context, id int64, declared string, src io.Reader, limit int64) error {
 	size, kind, err := s.writePieces(ctx, id, declared, src, limit)
 	if err != nil {
 		return err

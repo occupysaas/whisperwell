@@ -1428,6 +1428,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/whisperwell/1/exports/{exportId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["downloadExport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/whisperwell/1/group/{groupId}/member": {
         parameters: {
             query?: never;
@@ -3621,7 +3637,7 @@ export interface components {
             /** @description The name that they had then. */
             actorName: string;
             /** @enum {string} */
-            kind: "people" | "invitations" | "groups" | "channels" | "permissions" | "messages" | "signIn" | "other";
+            kind: "people" | "invitations" | "groups" | "channels" | "permissions" | "messages" | "exports" | "signIn" | "other";
             /** @description What was changed, more exactly than kind. */
             type: string;
             /** @description One of created, changed, deleted, added, removed, enabled, disabled, promoted, demoted and passwordSet. */
@@ -10254,6 +10270,55 @@ export interface operations {
             };
         };
     };
+    downloadExport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exportId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The .tar.gz file, for administrators. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/gzip": string;
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     listGroupMembers: {
         parameters: {
             query?: {
@@ -10321,7 +10386,7 @@ export interface operations {
             query?: {
                 /** @description Only entries before the one with this ID, for the next page. */
                 before?: number;
-                kind?: "people" | "invitations" | "groups" | "channels" | "permissions" | "messages" | "signIn";
+                kind?: "people" | "invitations" | "groups" | "channels" | "permissions" | "messages" | "exports" | "signIn";
                 /** @description Only what this person changed. */
                 person?: number;
             };

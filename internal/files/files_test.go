@@ -193,6 +193,21 @@ func TestTypes(t *testing.T) {
 	}
 }
 
+// An export can be larger than the memory that a move takes.
+func TestExportsStayInTheDatabase(t *testing.T) {
+	t.Parallel()
+	s := newSite(t)
+	id := s.add("export.tar.gz", "all of it")
+	s.exec("INSERT INTO exports (kind, requested_by, started_at, file_id) SELECT 'public', uploaded_by, now(), id FROM files")
+	s.add("a.txt", "hello")
+	s.move()
+	s.objects(1)
+	s.count(1, "files WHERE storage_key IS NULL")
+	if got := s.read(id); got != "all of it" {
+		t.Errorf("content = %q", got)
+	}
+}
+
 func TestStorageFailureKeepsFileInDatabase(t *testing.T) {
 	t.Parallel()
 	s := newSite(t)
