@@ -33,6 +33,7 @@ export const router = createRouter({
     { path: '/channel/:channel', name: 'channel', meta: { title: 'messages.title', fills: true }, component: MessageView },
     { path: '/direct/:people', name: 'direct', meta: { title: 'messages.title', fills: true }, component: MessageView },
     { path: '/search', meta: { title: 'search.title' }, component: () => import('./search/SearchPage.vue') },
+    { path: '/scheduled', meta: { title: 'schedule.title' }, component: () => import('./scheduled/ScheduledPage.vue') },
     { path: '/forgotten-password', meta: { title: 'signIn.forgotten', public: true }, component: () => import('./pages/ForgottenPasswordPage.vue') },
     { path: '/join', meta: { title: 'join.title', public: true }, component: () => import('./pages/JoinPage.vue') },
     { path: '/email/stop/:token', meta: { title: 'email.stop', public: true }, component: () => import('./pages/StopEmailsPage.vue') },

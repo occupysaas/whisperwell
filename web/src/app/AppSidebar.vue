@@ -59,6 +59,7 @@ const look = (open: boolean) => [entry, open ? 'border-selected-rule bg-selected
 <template>
   <div class="grid gap-2 px-4 pb-3"><AppButton variant="primary" @click="emit('write')">{{ t('compose.new') }}</AppButton><AppButton class="w-full" aria-keyshortcuts="Control+K Meta+K" @click="emit('switch')">{{ t('switch.title') }}</AppButton></div>
   <RouterLink to="/" :aria-current="route.path === '/' ? 'page' : undefined" :class="look(route.path === '/')" class="font-bold">{{ t('nav.inbox') }}<UnreadCount :count="total" :more="live.unreadMissing" /></RouterLink>
+  <RouterLink v-if="live.scheduled.length || route.path === '/scheduled'" to="/scheduled" :aria-current="route.path === '/scheduled' ? 'page' : undefined" :class="look(route.path === '/scheduled')">{{ t('schedule.title') }}</RouterLink>
   <template v-if="wanted.length">
     <h2 class="mt-4 px-4 text-sm text-muted">{{ t('nav.direct') }}</h2>
     <ul class="py-1">

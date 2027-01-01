@@ -39,6 +39,16 @@ fails as above: what was right at nine can be wrong at noon. Reminders come late
 If something unexpected goes wrong, such as a lost connection to the database, the message waits for the
 next look, five seconds later, and the others go out meanwhile. After the 10 minutes it fails.
 
+## Send later in the web app
+
+- A clock beside **Send** offers this evening at 18:00, tomorrow and Monday at 9:00, and any other
+  time. Times are those of the reader's computer.
+- A page lists what is scheduled, the next first. The sidebar links to it while there is something.
+- The app changes the text and the time of a message there, not its place. For another place, people
+  copy the text. Programs can change the place too.
+- **Send now** first asks the server whether the message can be sent, then takes it off the list, and
+  then sends it like any other. So it can't go out twice, and a refused one stays in the list.
+
 ## Drafts
 
 The browser still saves each change at once, so nothing waits for the server and writing works

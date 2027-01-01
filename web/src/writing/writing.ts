@@ -122,11 +122,12 @@ export const useWritingStore = defineStore('writing', () => {
 
   /** Messages of one place go one after the other, so that they stay in order. */
   const lines = new Map<string, Promise<void>>()
-  function send(view: View, place: string, text: string) {
+  /** `keep` leaves what is in the box, because the text comes from elsewhere. */
+  function send(view: View, place: string, text: string, keep = false) {
     const one: Sending = reactive({ local: crypto.getRandomValues(new Uint32Array(3)).join('.'), person: live.me, view, place, text: tidy(text), state: 'sending', after: live.sendingFrom().newest })
     sending.value.push(one)
     delete refusals.value[place]
-    write(place, { text: '' })
+    if (!keep) write(place, { text: '' })
     save()
     queue(one)
     return one

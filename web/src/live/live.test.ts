@@ -147,3 +147,14 @@ it('keeps a newer destination message and replaces a stale topic response', asyn
   await loading
   expect([...live.topics.get(1)!.values()]).toEqual([{ name: 'Later', last: 20 }])
 })
+
+it('keeps what someone wants to send later, the next first', async () => {
+  const live = useLiveStore()
+  const later = (id: number, at: number, more = {}) => ({ scheduled_message_id: id, type: 'private', to: [2], content: 'x', rendered_content: '<p>x</p>', scheduled_delivery_timestamp: at, failed: false, ...more })
+  await happen({ type: 'scheduled_messages', op: 'add', scheduled_messages: [later(1, 50)] }, { type: 'scheduled_messages', op: 'add', scheduled_messages: [later(2, 40, { type: 'stream', to: 1, topic: 'Plan' })] })
+  expect(live.scheduled.map((m) => [m.id, m.view])).toEqual([[2, { kind: 'channel', channel: 1, topic: 'Plan' }], [1, { kind: 'direct', people: [2] }]])
+  await happen({ type: 'scheduled_messages', op: 'update', scheduled_message: later(1, 30, { failed: true }) })
+  expect(live.scheduled.map((m) => [m.id, m.failed])).toEqual([[1, true], [2, false]])
+  await happen({ type: 'scheduled_messages', op: 'remove', scheduled_message_id: 1 })
+  expect(live.scheduled.map((m) => m.id)).toEqual([2])
+})
