@@ -31,6 +31,7 @@ import EmojiDialog from '../writing/EmojiDialog.vue'
 import type { Emoji } from '../writing/emoji'
 import { isRead, sameEmoji, type Message, type Reaction, type Submessage } from './message'
 import IconButton from '../ui/IconButton.vue'
+import DeleteTopicDialog from './DeleteTopicDialog.vue'
 import MoveDialog from './MoveDialog.vue'
 import { moveOf } from './move'
 import MessageRow from './MessageRow.vue'
@@ -379,6 +380,7 @@ function editLast() {
 }
 /** The message that someone is asked about before it goes. */
 const doomed = ref<number>()
+const doomedTopic = ref<{ channel: number; topic: string }>()
 /** Where reading goes on after a deletion. */
 let goOnAt: number | undefined
 /** The answer and the event both ask for this, in any order. */
@@ -397,7 +399,17 @@ function askToDelete(m: Message) {
   deleteProblem.value = undefined
   doomed.value = m.id
 }
-watch(key, () => (doomed.value = undefined))
+watch(key, () => (doomed.value = doomedTopic.value = undefined))
+const topicOptions = computed(() => [
+  ...(rights.value?.move ? [{ value: 'move' as const, label: t('move.topic') }] : []),
+  ...(topic.value && (live.role ?? 600) <= 200 && !channel.value?.archived ? [{ value: 'delete' as const, label: t('topic.delete') }] : []),
+])
+function chooseForTopic(what: 'move' | 'delete') {
+  const message = last.value
+  if (!message) return
+  if (what === 'move') moving.value = { message, whole: true }
+  else doomedTopic.value = { channel: message.stream_id!, topic: message.subject }
+}
 async function remove() {
   const id = doomed.value
   if (!id || deleting.value) return
@@ -576,7 +588,7 @@ const again = () => {
       <PersonStatus v-if="other" :id="other" full />
       </div>
       <IconButton v-if="rights?.resolve" icon="check" :label="t(resolved ? 'move.unresolve' : 'move.resolve')" :disabled="resolving" @click="resolve" />
-      <ChoiceMenu v-if="last && rights?.move" icon="more" :label="t('move.options')" :options="[{ value: 'move', label: t('move.topic') }]" @choose="moving = { message: last, whole: true }" />
+      <ChoiceMenu v-if="last && topicOptions.length" icon="more" :label="t('move.options')" :options="topicOptions" @choose="chooseForTopic" />
       <ChoiceMenu v-if="topic" icon="bell" :label="t('topic.menu')" :options="policyOptions" :model-value="String(policy)" @update:model-value="setPolicy" />
     </header>
     <p v-if="policyFailed" role="alert" class="px-4 py-2 font-bold text-accent sm:px-6">{{ t('error.connection') }}</p>
@@ -613,6 +625,7 @@ const again = () => {
         <AppButton variant="danger" :disabled="deleting" @click="remove">{{ t('action.delete') }}</AppButton>
       </template>
     </AppDialog>
+    <DeleteTopicDialog v-if="doomedTopic" v-bind="doomedTopic" :empty="!last" @close="doomedTopic = undefined" />
     <MoveDialog v-if="moving" :message="moving.message" :whole="moving.whole" :now="now" @close="moving = undefined" />
     <EmojiDialog v-model:open="picking" @pick="pickReaction" />
   </section>

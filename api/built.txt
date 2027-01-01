@@ -26,6 +26,7 @@ delete-custom-profile-field
 delete-message
 delete-queue
 delete-realm-export
+delete-topic
 export-realm
 fetch-api-key
 get-alert-words
