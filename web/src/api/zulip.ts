@@ -1,3 +1,4 @@
+import { personHeader } from './person'
 import sending from './sending.json'
 import type { paths } from './schema'
 
@@ -55,7 +56,7 @@ export async function zulip<A extends Address, M extends Methods<A>>(
   const isQuery = ([name]: [string, unknown]) => verb === 'GET' || inQuery.includes(name)
   const query = String(encode(operation, Object.fromEntries(all.filter(isQuery))))
   if (query) url += `?${query}`
-  const response = await fetch(url, { method: verb, signal: options.signal, keepalive: options.keepalive, body: verb === 'GET' ? undefined : encode(operation, Object.fromEntries(all.filter((v) => !isQuery(v)))) })
+  const response = await fetch(url, { method: verb, headers: personHeader(), signal: options.signal, keepalive: options.keepalive, body: verb === 'GET' ? undefined : encode(operation, Object.fromEntries(all.filter((v) => !isQuery(v)))) })
   const answer = await response.json().catch(() => ({})) as Record<string, unknown>
   if (!response.ok || answer.result !== 'success') throw new ZulipError(response.status, answer)
   return answer as Answer<Operation<A, M>>
