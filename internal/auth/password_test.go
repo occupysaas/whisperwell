@@ -67,8 +67,9 @@ func TestProviderNamesItsOwnAddresses(t *testing.T) {
 	}
 }
 
-// What the security review promises, so that nobody raises it unnoticed.
-func TestPasswordsAtOnce(t *testing.T) {
+// What the security review promises, so that nobody raises it unnoticed. It doesn't say
+// whether signing in uses the gate.
+func TestLimitsOfTheGate(t *testing.T) {
 	if n := cap(hashing); n < 1 || n > 4 {
 		t.Errorf("%d passwords are checked at once", n)
 	}
@@ -101,7 +102,7 @@ func TestDiscoveryLeavesThisComputerAlone(t *testing.T) {
 		})}
 		p := &provider{OIDCConfig: OIDCConfig{Issuer: there, ClientID: "chat", ClientSecret: "secret"}}
 		found, err := p.discover(oidc.ClientContext(t.Context(), client))
-		if (err == nil) != c.found || found != nil && found.userinfo != c.userinfo {
+		if (err == nil) != c.found || (found != nil) != c.found || c.found && found.userinfo != c.userinfo {
 			t.Errorf("%+v: %+v, %v", c, found, err)
 		}
 		if got := strings.Join(asked, " "); got != there+"/.well-known/openid-configuration" {
