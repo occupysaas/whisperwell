@@ -72,6 +72,17 @@ func TestIssueWebhooks(t *testing.T) {
 		t.Errorf("with a topic: %s", got)
 	}
 
+	deliver(200, "gidora", "d9", "comment_created", comment("Once"), "topic", "Issues")
+	before = count()
+	deliver(200, "gidora", "d9", "comment_created", comment("Once"), "topic", "Issues")
+	equal(t, "twice with a topic", count(), before)
+	deliver(200, "gidora", "", "comment_created", comment("Hi"))
+	if got := last(); !strings.HasPrefix(got, "Open | ✔ The slow page | ") {
+		t.Errorf("after a chosen topic: %s", got)
+	}
+	deliver(200, "jira", "", "gidora:test", `"webhook":{}`)
+	equal(t, "Gidora's test for Jira", count(), before+1)
+
 	// Jira says more, and is known by other names.
 	s.exec(`UPDATE users SET email = 'kim@example.com' WHERE user_id = $1`, s.mei)
 	deliver(200, "jira", "", "comment_updated", strings.ReplaceAll(comment("Hi"), `"displayName"`, `"emailAddress":"Kim@example.com","displayName"`))

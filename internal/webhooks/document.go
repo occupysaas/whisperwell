@@ -114,7 +114,7 @@ func table(t value) string {
 	for i, row := range t.parts() {
 		var cells []string
 		for _, cell := range row.parts() {
-			cells = append(cells, strings.ReplaceAll(oneLine(blocks(cell.parts(), deepest-3)), "|", `\|`))
+			cells = append(cells, strings.ReplaceAll(oneLine(blocks(cell.parts(), deepest-3)), "|", "¦")) // a table has no other way to show one
 		}
 		out = append(out, "| "+strings.Join(cells, " | ")+" |")
 		if i == 0 {
@@ -180,6 +180,9 @@ func marked(p value) string {
 		for strings.Contains(inner, fence) {
 			fence += "`"
 		}
+		if strings.HasPrefix(inner, "`") || strings.HasSuffix(inner, "`") {
+			inner = " " + inner + " "
+		}
 		inner = fence + inner + fence
 	}
 	for _, m := range p.at("marks").list() {
@@ -191,7 +194,7 @@ func marked(p value) string {
 		if link == inner {
 			return text
 		}
-		inner = "[" + strings.NewReplacer("[", `\[`, "]", `\]`).Replace(inner) + "](" + strings.NewReplacer(" ", "%20", "(", "%28", ")", "%29").Replace(link) + ")"
+		inner = "[" + strings.NewReplacer("[", "(", "]", ")").Replace(inner) + "](" + strings.NewReplacer(" ", "%20", "(", "%28", ")", "%29").Replace(link) + ")"
 	}
 	return before + inner + after
 }

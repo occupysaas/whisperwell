@@ -47,7 +47,7 @@ others, such as `only_events=["comment_*"]`, and then `jira:issue_updated` has e
 A webhook sends what its owner can see, and that is an administrator. In a channel far more people
 read. So nothing is posted about:
 
-- comments that only some people can read (`visibility`)
+- comments that only some people can read (`visibility`), or that a service desk keeps to itself (`jsdPublic`)
 - issues with a security level
 
 Zulip posts both. Someone who wants them in a private channel can't have them for now. That is

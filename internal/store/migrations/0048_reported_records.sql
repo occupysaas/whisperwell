@@ -3,7 +3,7 @@
 CREATE TABLE reported_records (
     bot_id     bigint NOT NULL REFERENCES users ON DELETE CASCADE,
     channel_id bigint NOT NULL REFERENCES channels ON DELETE CASCADE,
-    record     text NOT NULL,
+    record     text NOT NULL, -- SHA-256 of what the tool calls it
     message_id bigint NOT NULL REFERENCES messages ON DELETE CASCADE,
     delivery   text NOT NULL, -- the tool's number for what it sent last, or empty
     PRIMARY KEY (bot_id, channel_id, record)

@@ -11,6 +11,7 @@ package messages
 
 import (
 	"context"
+	"crypto/sha256"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -239,15 +240,20 @@ func (s *Service) Report(r *http.Request, bot auth.User, in Report) error {
 			to = strconv.AppendInt(nil, id, 10)
 		}
 		if in.Record != "" {
-			again, err := in.follow(r.Context(), tx, bot.ID, to)
-			if err != nil || again {
-				return err
+			if in.Fixed {
+				in.Record += " in " + strings.ToLower(in.Topic)
 			}
+			in.Record = fmt.Sprintf("%x", sha256.Sum256([]byte(in.Record)))
+			m.report = &in
 		}
-		if _, _, err := s.toChannel(c, tx, &m, to, &in.Topic, in.Text); err != nil || in.Record == "" {
+		_, _, err := s.toChannel(c, tx, &m, to, &in.Topic, in.Text)
+		if errors.Is(err, errAgain) {
+			return nil
+		}
+		if err != nil || in.Record == "" {
 			return err
 		}
-		_, err := tx.Exec(r.Context(), `INSERT INTO reported_records (bot_id, channel_id, record, message_id, delivery) VALUES ($1, $2, $3, $4, $5)
+		_, err = tx.Exec(r.Context(), `INSERT INTO reported_records (bot_id, channel_id, record, message_id, delivery) VALUES ($1, $2, $3, $4, $5)
 			ON CONFLICT (bot_id, channel_id, record) DO UPDATE SET message_id = excluded.message_id, delivery = excluded.delivery`, bot.ID, m.channel, in.Record, m.id, in.Delivery)
 		return err
 	})
@@ -261,33 +267,36 @@ type Report struct {
 	Text    string
 	// Record is what it's about, or empty. What follows about it goes to the same topic.
 	Record string
+	// Fixed is for one that stays in its topic.
+	Fixed bool
 	// Delivery is the tool's own number for it, or empty.
 	Delivery string
 }
 
-// follow changes the topic to the one where the last message about the record is now. again
-// says that the same delivery is there already.
-func (in *Report) follow(ctx context.Context, tx pgx.Tx, bot int64, channel json.RawMessage) (again bool, err error) {
-	in.Record = markup.Cut(in.Record, 200, "")
+// errAgain is a delivery that is there already.
+var errAgain = errors.New("messages: the same delivery again")
+
+// follow is the topic where the last message about the record is now. Nobody changes topics
+// in the channel until the new one is saved, because the channel is locked.
+func (in *Report) follow(ctx context.Context, tx pgx.Tx, bot, channel int64, topic string) (string, error) {
 	// Two about the same record wait for each other.
-	if _, err := tx.Exec(ctx, "SELECT pg_advisory_xact_lock(hashtextextended('record ' || $1::bigint || ' ' || $2, 0))", bot, in.Record); err != nil {
-		return false, err
+	if _, err := tx.Exec(ctx, "SELECT pg_advisory_xact_lock(hashtextextended(concat_ws(' ', 'record', $1::bigint, $2::bigint, $3::text), 0))", bot, channel, in.Record); err != nil {
+		return "", err
 	}
-	at, err := readChannel(channel)
-	if err != nil {
-		return false, err
+	var now, delivery string
+	err := tx.QueryRow(ctx, `SELECT m.topic, r.delivery FROM reported_records r JOIN messages m USING (message_id)
+		WHERE r.bot_id = $1 AND r.channel_id = $2 AND r.record = $3 AND m.channel_id = $2`, bot, channel, in.Record).Scan(&now, &delivery)
+	switch {
+	case errors.Is(err, pgx.ErrNoRows):
+		return topic, nil
+	case err != nil:
+		return "", err
+	case delivery != "" && delivery == in.Delivery:
+		return "", errAgain
+	case in.Fixed:
+		return topic, nil
 	}
-	var topic, delivery string
-	err = tx.QueryRow(ctx, `SELECT m.topic, r.delivery FROM reported_records r JOIN messages m USING (message_id) JOIN channels c ON c.channel_id = r.channel_id
-		WHERE r.bot_id = $1 AND r.record = $2 AND m.channel_id = r.channel_id AND CASE WHEN $3 > 0 THEN c.channel_id = $3 ELSE lower(c.name) = lower($4) END`, bot, in.Record, at.id, at.name).Scan(&topic, &delivery)
-	if errors.Is(err, pgx.ErrNoRows) {
-		return false, nil
-	}
-	if err != nil {
-		return false, err
-	}
-	in.Topic = topic
-	return delivery != "" && delivery == in.Delivery, nil
+	return now, nil
 }
 
 // message is one that is about to be saved.
@@ -302,6 +311,7 @@ type message struct {
 	policy                *int    // what the sender now has for the topic, if that is new
 	readers               []int64 // who has read it already, besides those who mute the sender
 	resolution            bool    // a notice that the topic was resolved or not
+	report                *Report // another tool says it about a record
 }
 
 // claim ties the files that the message links to, to it.
@@ -483,6 +493,11 @@ func (s *Service) toChannel(c *zulipapi.Call, tx pgx.Tx, m *message, raw json.Ra
 	}
 	if err != nil {
 		return "", "", err
+	}
+	if m.report != nil {
+		if topic, err = m.report.follow(ctx, tx, m.sender, id, topic); err != nil {
+			return "", "", err
+		}
 	}
 	var why string
 	var knows bool

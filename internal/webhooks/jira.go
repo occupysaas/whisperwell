@@ -13,6 +13,7 @@ import (
 	"net/url"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/jackc/pgx/v5"
@@ -23,6 +24,7 @@ import (
 // jiraEvent is a request from Jira or Gidora about to become a message.
 type jiraEvent struct {
 	p      value
+	gidora bool
 	fields []string                          // the changes worth a message. None are all
 	person func(u value) (string, error)     // a mention, or empty
 	named  func(name string) (string, error) // the same for a name in a text
@@ -40,7 +42,7 @@ func (s *Service) jira(r *http.Request, _ url.Values, p value) (report, error) {
 }
 
 func (s *Service) gidora(r *http.Request, query url.Values, p value) (report, error) {
-	e := jiraEvent{p: p}
+	e := jiraEvent{p: p, gidora: true}
 	if !query.Has("only_events") {
 		e.fields = []string{"status", "assignee", "summary", "priority", "duedate"}
 	}
@@ -99,6 +101,9 @@ func (e jiraEvent) report(event string) (said report, err error) {
 	said.event = event
 	switch event {
 	case "gidora:test":
+		if !e.gidora {
+			return said, errUnknownEvent(event)
+		}
 		// Without a name of an event, so that only_events doesn't leave it out.
 		said.event, said.topic, said.text = "", "Gidora", "Gidora can send messages here."
 		return said, nil
@@ -126,8 +131,11 @@ func (e jiraEvent) report(event string) (said report, err error) {
 	}
 	key, title := e.issue()
 	said.topic, said.record = key+": "+title, key
-	if address := e.p.at("issue").any; address != nil {
-		said.record = e.p.at("issue", "self").textOr(key) // two servers can have the same key
+	if issue := e.p.at("issue"); issue.any != nil {
+		// Two servers can have the same key. Versions of the API have other addresses for one issue.
+		if base := beforeAPI.FindStringSubmatch(issue.at("self").textOr("")); base != nil {
+			said.record = base[1] + " " + issue.at("id").textOr(key)
+		}
 	}
 	said.text, err = e.text(event)
 	return said, err
@@ -135,7 +143,7 @@ func (e jiraEvent) report(event string) (said report, err error) {
 
 // hidden is what only some people can read there. In a channel far more could.
 func (e jiraEvent) hidden() bool {
-	if comment := e.p.at("comment"); comment.any != nil && comment.at("visibility").some() {
+	if comment := e.p.at("comment"); comment.any != nil && (comment.at("visibility").some() || comment.at("jsdPublic").any == false) {
 		return true
 	}
 	if issue := e.p.at("issue"); issue.any != nil && issue.at("fields").any != nil {
@@ -277,13 +285,20 @@ func (e jiraEvent) comment(event string) (string, error) {
 		body = document(comment.at("body"))
 	}
 	did := map[string]string{"comment_created": "commented", "comment_updated": "updated their comment", "comment_deleted": "deleted their comment"}[event]
-	if user := e.p.at("user"); event == "comment_deleted" && user.any != nil && user.at("accountId").some() && user.at("accountId").any != author.at("accountId").any {
-		// Gidora says who did it, and that can be someone else.
+	// Someone else can change or delete it.
+	other, past := value{}, "updated"
+	switch event {
+	case "comment_updated":
+		other = comment.at("updateAuthor")
+	case "comment_deleted":
+		other, past = e.p.at("user"), "deleted"
+	}
+	if other.any != nil && other.at("accountId").some() && other.at("accountId").any != author.at("accountId").any {
 		name := who
-		if who, err = e.who(user); err != nil {
+		if who, err = e.who(other); err != nil {
 			return "", err
 		}
-		did = "deleted a comment by " + name
+		did = past + " a comment by " + name
 	}
 	if event == "comment_deleted" {
 		body = "~~" + body + "~~"
@@ -300,16 +315,23 @@ var (
 		{regexp.MustCompile(`\{\{([^*]+?)\}\}`), "`$1`"},
 		{regexp.MustCompile(`bq\. (.*)`), "> $1"},
 		{regexp.MustCompile(`(?s)\{quote\}(.*?)\{quote\}`), "~~~ quote\n$1\n~~~"},
-		{regexp.MustCompile(`(?s)\{noformat\}(.*?)\{noformat\}`), "~~~\n$1\n~~~"},
-		{regexp.MustCompile(`(?s)\{code[^\n]*?\}(.*?)\{code\}`), "~~~\n$1\n~~~"},
 		{regexp.MustCompile(`\[([^|~\]]+?)\]`), "[$1]($1)"},
 		{regexp.MustCompile(`\[([^|~]+)\|([^\]]*)\]`), "[$1]($2)"},
 	}
+	wikiCode = regexp.MustCompile(`(?s)\{noformat\}(.*?)\{noformat\}|\{code[^\n]*?\}(.*?)\{code\}`)
+	codeMark = regexp.MustCompile("\x00[0-9]+\x00")
 	wikiName = regexp.MustCompile(`\[~(.*?)\]`)
 )
 
 // wiki turns the format of Jira's own servers into Markdown, as well as a few rules can.
 func (e jiraEvent) wiki(text string) (string, error) {
+	// The rules leave code as it is. The text itself has none of these characters.
+	var code []string
+	text = wikiCode.ReplaceAllStringFunc(text, func(all string) string {
+		m := wikiCode.FindStringSubmatch(all)
+		code = append(code, "~~~\n"+m[1]+m[2]+"\n~~~")
+		return "\x00" + strconv.Itoa(len(code)-1) + "\x00"
+	})
 	for _, rule := range wikiRules {
 		text = rule.from.ReplaceAllString(text, rule.to)
 	}
@@ -325,5 +347,9 @@ func (e jiraEvent) wiki(text string) (string, error) {
 		known[m[1]] = cmp.Or(found, "**"+m[1]+"**")
 	}
 	text = wikiName.ReplaceAllStringFunc(text, func(all string) string { return cmp.Or(known[all[2:len(all)-1]], all) })
-	return strings.ReplaceAll(text, `\!`, "!"), nil
+	text = strings.ReplaceAll(text, `\!`, "!")
+	return codeMark.ReplaceAllStringFunc(text, func(mark string) string {
+		n, _ := strconv.Atoi(strings.Trim(mark, "\x00"))
+		return code[n]
+	}), nil
 }

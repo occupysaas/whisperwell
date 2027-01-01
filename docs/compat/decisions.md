@@ -207,10 +207,12 @@ own: Jira's format, with fewer events unless the address asks for more
 | Sponsors on GitHub, and reviews that a team is asked for | Refused, because the requests aren't what it expects | Work | |
 | Tags on GitHub that now stand elsewhere | "removed" | "moved" | |
 | The topic of an issue in Jira | Its key and title, so a new title starts a second topic | The topic where the bot's last message about it is now | So all about an issue stays together, also after the topic was renamed or resolved |
-| Jira's comments that only some people can read, and issues with a security level | Everyone in the channel can read them | Left out | A webhook sees more than the people in the channel |
+| Jira's comments that only some people can read, internal ones of a service desk, and issues with a security level | Everyone in the channel can read them | Left out | A webhook sees more than the people in the channel |
 | Jira's comments as documents | Refused | Become Markdown | Gidora sends them, as version 3 of Jira's API has them |
 | A delivery from Jira that comes again | A second message | Nothing, if it's the last one about that issue | The answer to the first got lost |
 | People in Jira's comments (`[~name]`) | The first one whose name fits, or whose address begins that way | Only one with exactly that name | A wrong person is worse than none |
+| Someone who changed or deleted another person's comment in Jira | Its author "updated their comment" | "updated a comment by" its author | |
+| Code in Jira's comments | Signs such as `*` and `[` in it are changed too | Stays as it is | |
 | Events of Jira without a person, or issues without a priority | Refused | Work | |
 | Fields that were emptied in Jira | "to **None**" | "to nothing" | |
 | Long texts and those of several lines that changed in Jira | In the message | Only that they changed | |

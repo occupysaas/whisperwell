@@ -34,7 +34,7 @@ To choose others for Gidora, add `only_events` to the address. Then an update sa
 
 ## What never becomes a message
 
-- Comments that only some people can read there
+- Comments that only some people can read there, and internal ones of Jira's service desk
 - Issues with a security level
 
 A webhook sees what its owner sees, and the channel has other readers. This also holds for private channels.
@@ -47,5 +47,8 @@ everyone can see, or leave the project out with JQL.
 People are mentioned, without a notification, if their profile here has a field for their Atlassian account with the
 same account ID as there. Jira sometimes sends email addresses, and then those are enough. Otherwise
 it's the name that they have there.
+
+Comments keep their bold text, lists, links and code. Signs that someone typed themselves, such as `**`, can
+also turn into formatting here.
 
 The signature that Gidora and Jira can add isn't checked. The address is the secret.

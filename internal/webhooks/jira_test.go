@@ -17,6 +17,7 @@ func TestDocument(t *testing.T) {
 	const strong, em, code = `{"type":"strong"}`, `{"type":"em"}`, `{"type":"code"}`
 	for _, c := range [][2]string{
 		{paragraph(text("Hello ", strong) + text("you", em) + text(" x`y ", code)), "**Hello** *you* ``x`y``"},
+		{paragraph(text("`x", code)), "`` `x ``"},
 		{paragraph(text("a", "") + `{"type":"hardBreak"}` + text("b", "")), "a\nb"},
 		{paragraph(text("here", `{"type":"link","attrs":{"href":"https://example.com/a(b)"}}`)), "[here](https://example.com/a%28b%29)"},
 		{paragraph(text("here", `{"type":"link","attrs":{"href":"javascript:alert(1)"}}`)), "here"},
@@ -32,7 +33,7 @@ func TestDocument(t *testing.T) {
 		{`{"type":"blockquote","content":[` + paragraph(text("a", "")) + `,` + paragraph(text("b", "")) + `]}`, "> a\n> \n> b"},
 		{`{"type":"panel","content":[` + paragraph(text("a", "")) + `]},{"type":"rule"},{"type":"mediaSingle","content":[{"type":"media"}]}`, "a\n\n---\n\n*(file)*"},
 		{`{"type":"table","content":[{"type":"tableRow","content":[{"type":"tableHeader","content":[` + paragraph(text("a|b", "")) + `]},{"type":"tableHeader","content":[]}]},{"type":"tableRow","content":[{"type":"tableCell","content":[` + paragraph(text("c", "")) + `]},{"type":"tableCell","content":[` + paragraph(text("d", "")) + `]}]}]}`,
-			"| a\\|b |  |\n|---|---|\n| c | d |"},
+			"| a¦b |  |\n|---|---|\n| c | d |"},
 		{"", ""},
 	} {
 		p, err := parse([]byte(`{"type":"doc","version":1,"content":[` + strings.ReplaceAll(c[0], "}{", "},{") + `]}`))
@@ -91,6 +92,11 @@ func TestJira(t *testing.T) {
 			"Kim Park commented on " + link + "\n``` quote\n**Hi** @_**Ada Bello|9**, **bo**: `x` [a](https://example.com) [https://example.com/b](https://example.com/b)\n```"},
 		{"comment_created", comment(kim, `{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"Hi"}]}]}`, ""), nil, "Kim Park commented on " + link + "\n``` quote\nHi\n```"},
 		{"comment_created", comment(kim, `"Secret"`, `,"visibility":{"type":"role","value":"Administrators"}`), nil, ""},
+		{"comment_created", comment(kim, `"Internal"`, `,"jsdPublic":false`), nil, ""},
+		{"comment_created", comment(kim, `"{code}a * b * c; values[i]{code} and {noformat}*x*{noformat} *y*"`, `,"jsdPublic":true`), nil,
+			"Kim Park commented on " + link + "\n``` quote\n~~~\na * b * c; values[i]\n~~~ and ~~~\n*x*\n~~~ **y**\n```"},
+		{"comment_updated", comment(kim, `"Hi"`, `,"updateAuthor":`+ada), nil, "@_**Ada Bello|9** updated a comment by Kim Park on " + link + "\n``` quote\nHi\n```"},
+		{"comment_updated", comment(kim, `"Hi"`, `,"updateAuthor":`+kim), nil, "Kim Park updated their comment on " + link + "\n``` quote\nHi\n```"},
 		{"comment_updated", comment(kim, `"Hi"`, ""), nil, "Kim Park updated their comment on " + link + "\n``` quote\nHi\n```"},
 		{"comment_deleted", comment(kim, `"Hi"`, ""), nil, "Kim Park deleted their comment on " + link + "\n``` quote\n~~Hi~~\n```"},
 		{"comment_deleted", `"user":` + ada + `,` + comment(kim, `"Hi"`, ""), nil, "@_**Ada Bello|9** deleted a comment by Kim Park on " + link + "\n``` quote\n~~Hi~~\n```"},

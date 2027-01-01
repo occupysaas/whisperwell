@@ -171,10 +171,10 @@ func (s *Service) receive(w http.ResponseWriter, r *http.Request, t tool, bot au
 		return r
 	}, said.topic)
 	if query.Has("topic") {
-		topic, said.record = query.Get("topic"), ""
+		topic = query.Get("topic")
 	}
 	channel := query.Get("stream")
-	err = s.Posts.Report(r, bot, messages.Report{Client: t.client, Channel: channel, Topic: topic, Text: said.text, Record: said.record, Delivery: said.delivery})
+	err = s.Posts.Report(r, bot, messages.Report{Client: t.client, Channel: channel, Topic: topic, Text: said.text, Record: said.record, Fixed: query.Has("topic"), Delivery: said.delivery})
 	var refused *zulipapi.Error
 	if channel != "" && errors.As(err, &refused) {
 		s.warn(r.Context(), bot, func(ctx context.Context, tx pgx.Tx) error {
