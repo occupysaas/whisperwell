@@ -137,6 +137,11 @@ var identifiers = map[string]string{
 
 	"stream_id":                              "channel",
 	"recipient.channel_id":                   "channel",
+	"scheduled_message_id":                   "scheduled",
+	"scheduled_messages[].to":                "channel",
+	"scheduled_message.to":                   "channel",
+	"scheduled_messages[].to[]":              "person",
+	"scheduled_message.to[]":                 "person",
 	"prev_stream":                            "channel",
 	"message_history[].stream":               "channel",
 	"edit_history[].stream":                  "channel",

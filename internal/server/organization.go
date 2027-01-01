@@ -43,7 +43,6 @@ var absent = map[string]object{
 	"realm_playgrounds":           {"realm_playgrounds": []any{}},
 	"reminders":                   {"reminders": []any{}},
 	"saved_snippets":              {"saved_snippets": []any{}},
-	"scheduled_messages":          {"scheduled_messages": []any{}},
 	"stop_words":                  {"stop_words": []any{}}, // search leaves none out
 	"tenor":                       {"tenor_api_key": ""},
 	"video_calls":                 {"has_google_meet_token": false, "has_webex_token": false, "has_zoom_token": false},

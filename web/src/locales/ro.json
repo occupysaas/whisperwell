@@ -284,6 +284,7 @@
   "notice.exportFailed": "Exportul dumneavoastră a eșuat. Persoana care întreține acest server poate găsi motivul în jurnalul lui.",
   "notice.exportPublic": "{actor} a pornit un export al datelor acestui server, doar cu canalele publice.",
   "notice.exportReady": "Exportul dumneavoastră este gata. [Descărcați-l]({link}) în termen de 7 zile.",
+  "notice.notSent": "Mesajul dumneavoastră programat pentru {time} nu a fost trimis. Motivul:",
   "oidc.about": "După asocierea contului, vă puteți conecta și prin acest furnizor.",
   "oidc.adminWarning": "Se elimină asocierile contului cu toți furnizorii de conectare și se încheie toate sesiunile acestei persoane. Este posibil să aibă nevoie de un link pentru setarea parolei. La următoarea conectare printr-un furnizor, contul poate fi asociat din nou pe baza adresei de e-mail. Se șterg și tokenurile API ale acestei persoane.",
   "oidc.desktop": "Acest server nu acceptă autentificarea printr-un browser extern. Autentificați-vă din aplicația desktop.",

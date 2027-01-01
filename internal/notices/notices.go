@@ -16,6 +16,7 @@ import (
 	"maps"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/occupysaas/whisperwell/internal/access"
@@ -182,6 +183,14 @@ func ExportEnded(ctx context.Context, tx pgx.Tx, to int64, ready bool, link stri
 		phrase = mail.Phrase{Key: "notice.exportReady", Values: map[string]string{"link": link}}
 	}
 	return tell(ctx, tx, to, to, phrase.In)
+}
+
+// NotSent tells someone that a message of theirs wasn't sent at its time, and why.
+func NotSent(ctx context.Context, tx pgx.Tx, person int64, at time.Time, why string) error {
+	return tell(ctx, tx, person, person, func(language string) string {
+		values := map[string]string{"time": "<time:" + at.UTC().Format(time.RFC3339) + ">"}
+		return mail.Phrase{Key: "notice.notSent", Values: values}.In(language) + "\n" + markup.Quote(why)
+	})
 }
 
 // Answer tells someone what became of an answer that they sent by email. key is the text.

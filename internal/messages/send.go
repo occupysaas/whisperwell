@@ -56,6 +56,10 @@ func (s *Service) Messages(a *zulipapi.API) {
 	a.Handle("change-poll", s.changePoll)
 	a.Handle("render-message", s.preview)
 	a.Handle("send-message", s.send)
+	a.Handle("get-scheduled-messages", s.listScheduled)
+	a.Handle("create-scheduled-message", s.schedule)
+	a.Handle("update-scheduled-message", s.reschedule)
+	a.Handle("delete-scheduled-message", s.unschedule)
 	a.Handle("set-typing-status", s.typing)
 	a.Handle("set-typing-status-for-message-edit", s.typingEdit)
 	a.Handle("get-messages", s.list)
@@ -128,6 +132,7 @@ func (s *Service) Live(live *events.Service) {
 	live.Kind("typing", readTyping)
 	live.Kind("typing_edit_message", readTypingEdit)
 	s.liveTopics(live)
+	liveScheduled(live)
 	live.State("message", func(ctx context.Context, tx pgx.Tx, c *zulipapi.Call, _ events.Wishes, state map[string]any) error {
 		var newest *int64
 		if err := tx.QueryRow(ctx, "SELECT newest_received($1)", c.User.ID).Scan(&newest); err != nil {

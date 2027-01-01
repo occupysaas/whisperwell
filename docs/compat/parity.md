@@ -236,6 +236,13 @@ Not asked:
 | Two names for one reaction, duplicate votes and removal | same | `test_reactions.py: DefaultEmojiReactionTests` |
 | Upload, list and turn off an emoji | same | `test_realm_emoji.py: RealmEmojiTest` |
 
+## Scheduled
+
+| Case | State | From |
+|---|---|---|
+| Planning a message, changing it and deleting it, with the events | same | `test_scheduled_messages.py: ScheduledMessageTest` |
+| What is refused | differs on purpose in 3 places | `test_scheduled_messages.py: ScheduledMessageTest` |
+
 ## Settings
 
 | Case | State | From |

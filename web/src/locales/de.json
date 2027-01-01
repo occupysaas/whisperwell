@@ -325,6 +325,7 @@
   "notice.exportFailed": "Ihr Export ist fehlgeschlagen. Wer diesen Server betreibt, findet den Grund in dessen Protokoll.",
   "notice.exportPublic": "{actor} hat einen Export der Daten dieses Servers gestartet, nur mit öffentlichen Kanälen.",
   "notice.exportReady": "Ihr Export ist fertig. [Laden Sie ihn]({link}) innerhalb von 7 Tagen herunter.",
+  "notice.notSent": "Ihre für {time} geplante Nachricht wurde nicht gesendet. Der Grund:",
   "oidc.about": "Sobald das Konto verknüpft ist, können Sie sich auch über diesen Anbieter anmelden.",
   "oidc.adminWarning": "Die Verknüpfungen dieses Kontos mit allen Anmeldeanbietern werden entfernt und alle Sitzungen dieser Person beendet. Sie benötigt eventuell einen Passwortlink. Bei der nächsten Anmeldung über einen Anbieter kann das Konto anhand der E-Mail-Adresse erneut verknüpft werden. Auch die API-Tokens dieser Person werden gelöscht.",
   "oidc.desktop": "Dieser Server unterstützt die Anmeldung über einen externen Browser nicht. Melden Sie sich direkt in der Desktop-App an.",

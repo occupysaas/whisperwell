@@ -284,6 +284,7 @@
   "notice.exportFailed": "Vaš izvoz ni uspel. Upravljavec tega strežnika lahko razlog najde v dnevniku.",
   "notice.exportPublic": "Oseba {actor} je začela izvoz podatkov tega strežnika, samo z javnimi kanali.",
   "notice.exportReady": "Vaš izvoz je pripravljen. [Prenesite ga]({link}) v 7 dneh.",
+  "notice.notSent": "Vaše sporočilo, načrtovano za {time}, ni bilo poslano. Razlog:",
   "oidc.about": "Ko je račun povezan, se lahko prijavite tudi prek tega ponudnika.",
   "oidc.adminWarning": "S tem odstranite povezave računa z vsemi ponudniki prijave in končate vse seje te osebe. Oseba bo morda potrebovala povezavo za nastavitev gesla. Ob naslednji prijavi prek ponudnika se lahko račun znova poveže na podlagi e-poštnega naslova. Izbrisani bodo tudi žetoni API te osebe.",
   "oidc.desktop": "Ta strežnik ne podpira prijave prek zunanjega brskalnika. Prijavite se v namizni aplikaciji.",

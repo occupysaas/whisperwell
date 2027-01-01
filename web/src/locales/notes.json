@@ -267,6 +267,7 @@
   "notice.exportFailed": "Message from the server’s bot to the person who started an export. The log is a file or output on the server.",
   "notice.exportPublic": "Message from the server’s bot to all other administrators. {actor} is the person who started it.",
   "notice.exportReady": "Message from the server’s bot to the person who started an export. Keep [text]({link}) as it is written: the text in brackets becomes a link.",
+  "notice.notSent": "Message from the server’s bot to someone whose scheduled message wasn’t sent. {time} becomes a date with the time. The reason, in English, follows below it as a quotation.",
   "oidc.link": "Connect an existing account to an external identity.",
   "oidc.provider": "Sign-in option or settings. {name} is the identity provider.",
   "oidc.signIn": "Sign-in option or settings. {name} is the identity provider.",

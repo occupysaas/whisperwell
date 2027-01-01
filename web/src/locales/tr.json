@@ -284,6 +284,7 @@
   "notice.exportFailed": "Dışa aktarmanız başarısız oldu. Bu sunucuyu işleten kişi nedenini sunucu günlüğünde bulabilir.",
   "notice.exportPublic": "{actor} bu sunucunun verilerini yalnızca herkese açık kanallarla dışa aktarmaya başladı.",
   "notice.exportReady": "Dışa aktarmanız hazır. 7 gün içinde [indirin]({link}).",
+  "notice.notSent": "{time} için zamanlanan mesajınız gönderilmedi. Nedeni:",
   "oidc.about": "Hesabınızı bağladıktan sonra bu sağlayıcı aracılığıyla da oturum açabilirsiniz.",
   "oidc.adminWarning": "Bu işlem, hesabın tüm oturum açma sağlayıcılarıyla bağlantısını kaldırır ve bu kişinin tüm oturumlarını sonlandırır. Kişinin parola belirleme bağlantısına ihtiyacı olabilir. Sağlayıcı aracılığıyla bir sonraki oturum açma işleminde hesap, e-posta adresine göre yeniden bağlanabilir. Kişinin API belirteçleri de silinir.",
   "oidc.desktop": "Bu sunucu harici tarayıcı üzerinden oturum açmayı desteklemiyor. Masaüstü uygulamasında oturum açın.",

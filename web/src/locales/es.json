@@ -284,6 +284,7 @@
   "notice.exportFailed": "Su exportación ha fallado. Quien gestiona este servidor puede encontrar el motivo en su registro.",
   "notice.exportPublic": "{actor} ha iniciado una exportación de los datos de este servidor, solo con los canales públicos.",
   "notice.exportReady": "Su exportación está lista. [Descárguela]({link}) antes de 7 días.",
+  "notice.notSent": "Su mensaje programado para {time} no se envió. El motivo:",
   "oidc.about": "Una vez vinculada la cuenta, también podrá iniciar sesión a través de este proveedor.",
   "oidc.adminWarning": "Esto elimina los vínculos de la cuenta con todos los proveedores de inicio de sesión y cierra todas las sesiones de esta persona. Es posible que necesite un enlace para establecer una contraseña. El próximo inicio de sesión a través de un proveedor puede volver a vincular la cuenta mediante la dirección de correo electrónico. También se eliminan los tokens de API de esta persona.",
   "oidc.desktop": "Este servidor no permite iniciar sesión desde un navegador externo. Inicie sesión en la aplicación de escritorio.",

@@ -193,7 +193,7 @@ Without either, all come. An empty list asks for none of them.
 | `recent_private_conversations` | `recent_private_conversations` | The value |
 | `reminders` | `reminders` | None: `[]` |
 | `saved_snippets` | `saved_snippets` | None: `[]` |
-| `scheduled_messages` | `scheduled_messages` | None: `[]` |
+| `scheduled_messages` | `scheduled_messages` | The value |
 | `server_avatar_changes_disabled` | `realm` | The value |
 | `server_can_summarize_topics` | `realm` | None: `false` |
 | `server_emoji_data_url` | `realm` | The value |

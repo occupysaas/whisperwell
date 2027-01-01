@@ -284,6 +284,7 @@
   "notice.exportFailed": "Twój eksport się nie powiódł. Osoba zarządzająca tym serwerem znajdzie przyczynę w jego dzienniku.",
   "notice.exportPublic": "{actor} rozpoczyna eksport danych tego serwera, tylko z kanałami publicznymi.",
   "notice.exportReady": "Twój eksport jest gotowy. [Pobierz go]({link}) w ciągu 7 dni.",
+  "notice.notSent": "Wiadomość zaplanowana na {time} nie została wysłana. Powód:",
   "oidc.about": "Po połączeniu konta możesz logować się także przez tego dostawcę.",
   "oidc.adminWarning": "Spowoduje to usunięcie powiązań konta ze wszystkimi dostawcami logowania i zakończenie wszystkich sesji tej osoby. Może ona potrzebować linku do ustawienia hasła. Następne logowanie przez dostawcę może ponownie powiązać konto na podstawie adresu e-mail. Usunięte zostaną też tokeny API tej osoby.",
   "oidc.desktop": "Ten serwer nie obsługuje logowania przez zewnętrzną przeglądarkę. Zaloguj się w aplikacji komputerowej.",

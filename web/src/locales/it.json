@@ -284,6 +284,7 @@
   "notice.exportFailed": "La sua esportazione non è riuscita. Chi gestisce questo server può trovarne il motivo nel registro.",
   "notice.exportPublic": "{actor} ha avviato un’esportazione dei dati di questo server, solo con i canali pubblici.",
   "notice.exportReady": "La sua esportazione è pronta. È possibile [scaricarla]({link}) entro 7 giorni.",
+  "notice.notSent": "Il messaggio programmato per {time} non è stato inviato. Il motivo:",
   "oidc.about": "Una volta collegato l’account, è possibile accedere anche tramite questo provider.",
   "oidc.adminWarning": "Verranno rimossi i collegamenti dell’account a tutti i provider di accesso e terminate tutte le sessioni di questa persona. Potrebbe essere necessario un link per la password. Al prossimo accesso tramite provider, l’account potrà essere ricollegato in base all’email. Verranno eliminati anche i token API di questa persona.",
   "oidc.desktop": "Questo server non supporta l’accesso tramite un browser esterno. Accedere dall’app desktop.",

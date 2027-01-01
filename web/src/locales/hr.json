@@ -284,6 +284,7 @@
   "notice.exportFailed": "Vaš izvoz nije uspio. Osoba koja održava ovaj poslužitelj može pronaći razlog u njegovu zapisniku.",
   "notice.exportPublic": "Osoba {actor} pokrenula je izvoz podataka ovog poslužitelja, samo s javnim kanalima.",
   "notice.exportReady": "Vaš je izvoz spreman. [Preuzmite ga]({link}) u roku od 7 dana.",
+  "notice.notSent": "Vaša poruka zakazana za {time} nije poslana. Razlog:",
   "oidc.about": "Kad se račun poveže, moći ćete se prijaviti i putem ovog pružatelja.",
   "oidc.adminWarning": "Time se uklanjaju veze računa sa svim pružateljima prijave i prekidaju sve sesije ove osobe. Možda će joj trebati poveznica za postavljanje lozinke. Sljedeća prijava putem pružatelja može ponovno povezati račun na temelju adrese e-pošte. Brišu se i API tokeni ove osobe.",
   "oidc.desktop": "Ovaj poslužitelj ne podržava prijavu putem vanjskog preglednika. Prijavite se u aplikaciji za računalo.",

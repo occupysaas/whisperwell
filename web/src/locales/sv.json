@@ -284,6 +284,7 @@
   "notice.exportFailed": "Din export misslyckades. Den som driver servern kan hitta orsaken i dess logg.",
   "notice.exportPublic": "{actor} har startat en export av serverns data, med endast offentliga kanaler.",
   "notice.exportReady": "Din export är klar. [Ladda ner den]({link}) inom 7 dagar.",
+  "notice.notSent": "Ditt meddelande som var schemalagt till {time} skickades inte. Orsaken:",
   "oidc.about": "När kontot är kopplat kan du även logga in via den här inloggningstjänsten.",
   "oidc.adminWarning": "Detta tar bort kontots kopplingar till alla inloggningstjänster och avslutar personens alla sessioner. Personen kan behöva en lösenordslänk. Vid nästa inloggning via en inloggningstjänst kan kontot kopplas igen med hjälp av e-postadressen. Personens API-token tas också bort.",
   "oidc.desktop": "Den här servern stöder inte inloggning via en extern webbläsare. Logga in i skrivbordsappen.",

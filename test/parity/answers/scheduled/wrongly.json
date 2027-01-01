@@ -1,0 +1,267 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "invite_only": "true",
+        "name": "Tea",
+        "subscribers": "[]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Tea",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/scheduled_messages as Mei",
+      "values": {
+        "content": "x",
+        "scheduled_delivery_timestamp": "4102444800",
+        "to": "{{Tea}}",
+        "topic": "Plan",
+        "type": "channel"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Not authorized to send to channel 'Tea'",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/scheduled_messages as Mei",
+      "values": {
+        "content": "x",
+        "scheduled_delivery_timestamp": "4102444800",
+        "to": "[{{Tea}}]",
+        "topic": "Plan",
+        "type": "channel"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid data type for channel ID",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/scheduled_messages as Mei",
+      "values": {
+        "content": "x",
+        "scheduled_delivery_timestamp": "4102444800",
+        "to": "{{Ada}}",
+        "type": "direct"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid data type for recipients",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/scheduled_messages as Mei",
+      "values": {
+        "content": "x",
+        "scheduled_delivery_timestamp": "4102444800",
+        "to": "[\"ada@example.com\"]",
+        "type": "direct"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "to[\"int\"] is not an integer",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/scheduled_messages as Mei",
+      "values": {
+        "content": "x",
+        "scheduled_delivery_timestamp": "4102444800",
+        "to": "[]",
+        "type": "direct"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Message must have recipients",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/scheduled_messages as Mei",
+      "values": {
+        "content": " ",
+        "scheduled_delivery_timestamp": "4102444800",
+        "to": "[{{Ada}}]",
+        "type": "direct"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Message must not be empty",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/scheduled_messages as Mei",
+      "values": {
+        "content": "x",
+        "scheduled_delivery_timestamp": "4102444800",
+        "to": "[{{Ada}}]",
+        "type": "odd"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid type: Value error, Not in the list of possible values",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/scheduled_messages as Mei",
+      "values": {
+        "scheduled_delivery_timestamp": "4102444800",
+        "to": "[{{Ada}}]",
+        "type": "direct"
+      },
+      "status": 400,
+      "body": {
+        "code": "REQUEST_VARIABLE_MISSING",
+        "msg": "Missing 'content' argument",
+        "result": "error",
+        "var_name": "content"
+      }
+    },
+    {
+      "request": "POST /api/v1/scheduled_messages as Mei",
+      "values": {
+        "content": "x",
+        "scheduled_delivery_timestamp": "4102444800",
+        "type": "direct"
+      },
+      "status": 400,
+      "body": {
+        "code": "REQUEST_VARIABLE_MISSING",
+        "msg": "Missing 'to' argument",
+        "result": "error",
+        "var_name": "to"
+      }
+    },
+    {
+      "request": "POST /api/v1/scheduled_messages as Mei",
+      "values": {
+        "content": "x",
+        "scheduled_delivery_timestamp": "4102444800",
+        "to": "[999999999]",
+        "type": "direct"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid user ID 999999999",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/scheduled_messages as Mei",
+      "values": {
+        "content": "x",
+        "scheduled_delivery_timestamp": "1000",
+        "to": "[{{Ada}}]",
+        "type": "direct"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Scheduled delivery time must be in the future.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/scheduled_messages as Mei",
+      "values": {
+        "content": "x",
+        "scheduled_delivery_timestamp": "4102444800",
+        "to": "[{{Ada}}]",
+        "type": "direct"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "scheduled_message_id": "scheduled one"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/scheduled_messages/{one} as Mei",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Nothing to change",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/scheduled_messages/{one} as Mei",
+      "values": {
+        "type": "direct"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Recipient required when updating type of scheduled message.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/scheduled_messages/{one} as Mei",
+      "values": {
+        "to": "{{Tea}}",
+        "type": "channel"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Topic required when updating scheduled message type to channel.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/scheduled_messages/{one} as Mei",
+      "values": {
+        "scheduled_delivery_timestamp": "1000"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Scheduled delivery time must be in the future.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/scheduled_messages/{one} as Ada",
+      "values": {
+        "content": "y"
+      },
+      "status": 404,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Scheduled message does not exist",
+        "result": "error"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/scheduled_messages/{one} as Ada",
+      "status": 404,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Scheduled message does not exist",
+        "result": "error"
+      }
+    }
+  ]
+}

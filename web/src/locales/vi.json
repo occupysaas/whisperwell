@@ -284,6 +284,7 @@
   "notice.exportFailed": "Bản xuất của bạn không thành công. Người vận hành máy chủ này có thể tìm lý do trong nhật ký máy chủ.",
   "notice.exportPublic": "{actor} đã bắt đầu xuất dữ liệu của máy chủ này, chỉ gồm các kênh công khai.",
   "notice.exportReady": "Bản xuất của bạn đã sẵn sàng. Hãy [tải xuống]({link}) trong vòng 7 ngày.",
+  "notice.notSent": "Tin nhắn của bạn được hẹn gửi vào {time} đã không được gửi. Lý do:",
   "oidc.about": "Sau khi liên kết tài khoản, bạn cũng có thể đăng nhập qua nhà cung cấp này.",
   "oidc.adminWarning": "Thao tác này xóa liên kết của tài khoản với tất cả nhà cung cấp dịch vụ đăng nhập và kết thúc mọi phiên đăng nhập của người này. Họ có thể cần một liên kết đặt mật khẩu. Lần đăng nhập tiếp theo qua nhà cung cấp có thể liên kết lại tài khoản theo email. Các token API của người này cũng bị xóa.",
   "oidc.desktop": "Máy chủ này không hỗ trợ đăng nhập qua trình duyệt bên ngoài. Hãy đăng nhập trong ứng dụng dành cho máy tính.",

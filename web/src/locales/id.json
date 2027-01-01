@@ -284,6 +284,7 @@
   "notice.exportFailed": "Ekspor Anda gagal. Pengelola server ini dapat menemukan alasannya di log server.",
   "notice.exportPublic": "{actor} memulai ekspor data server ini, hanya dengan saluran publik.",
   "notice.exportReady": "Ekspor Anda sudah siap. [Unduh]({link}) dalam 7 hari.",
+  "notice.notSent": "Pesan Anda yang dijadwalkan untuk {time} tidak terkirim. Alasannya:",
   "oidc.about": "Setelah akun ditautkan, Anda juga dapat masuk melalui penyedia ini.",
   "oidc.adminWarning": "Tindakan ini memutus tautan akun ke semua penyedia layanan masuk dan mengakhiri semua sesi pengguna ini. Pengguna mungkin memerlukan tautan untuk mengatur kata sandi. Saat pengguna masuk lagi melalui penyedia, akun dapat ditautkan kembali berdasarkan alamat email. Token API pengguna ini juga dihapus.",
   "oidc.desktop": "Server ini tidak mendukung proses masuk melalui browser eksternal. Silakan masuk melalui aplikasi desktop.",

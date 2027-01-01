@@ -51,8 +51,8 @@ the next sign-in. A person can have 1,000 of them.
 
 ## Files
 
-A file that only a scheduled message or a draft links to isn't cleaned up as unused while that
-message or draft exists. It doesn't become readable for others before the message is sent.
+Files that no message links to are never cleaned up here, so a scheduled message or a draft needs
+nothing for that. A file becomes readable for others when the message is sent, not before.
 
 ## Parts, each with its own pull request
 

@@ -290,27 +290,136 @@
     ]
   },
   {
+    "id": "get-scheduled-messages",
     "method": "GET",
     "path": "/scheduled_messages",
-    "leftOut": true
-  },
-  {
-    "method": "POST",
-    "path": "/scheduled_messages",
-    "leftOut": true
-  },
-  {
-    "method": "PATCH",
-    "path": "/scheduled_messages/{scheduled_message_id}",
-    "leftOut": true,
-    "numbers": [
-      "scheduled_message_id"
+    "who": "both",
+    "items": [
+      "M10"
     ]
   },
   {
+    "id": "create-scheduled-message",
+    "method": "POST",
+    "path": "/scheduled_messages",
+    "who": "both",
+    "items": [
+      "M10"
+    ],
+    "fields": {
+      "type": {
+        "in": "form",
+        "types": [
+          "string"
+        ],
+        "enum": [
+          "direct",
+          "channel",
+          "stream",
+          "private"
+        ],
+        "required": true
+      },
+      "to": {
+        "in": "form",
+        "types": [
+          "array",
+          "integer"
+        ],
+        "json": true,
+        "required": true
+      },
+      "content": {
+        "in": "form",
+        "types": [
+          "string"
+        ],
+        "required": true
+      },
+      "topic": {
+        "in": "form",
+        "types": [
+          "string"
+        ]
+      },
+      "scheduled_delivery_timestamp": {
+        "in": "form",
+        "types": [
+          "integer"
+        ],
+        "json": true,
+        "required": true
+      },
+      "read_by_sender": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ],
+        "json": true
+      }
+    }
+  },
+  {
+    "id": "update-scheduled-message",
+    "method": "PATCH",
+    "path": "/scheduled_messages/{scheduled_message_id}",
+    "who": "both",
+    "items": [
+      "M10"
+    ],
+    "numbers": [
+      "scheduled_message_id"
+    ],
+    "fields": {
+      "type": {
+        "in": "form",
+        "types": [
+          "string"
+        ],
+        "enum": [
+          "direct",
+          "channel",
+          "stream",
+          "private"
+        ]
+      },
+      "to": {
+        "in": "form",
+        "types": [
+          "array",
+          "integer"
+        ],
+        "json": true
+      },
+      "content": {
+        "in": "form",
+        "types": [
+          "string"
+        ]
+      },
+      "topic": {
+        "in": "form",
+        "types": [
+          "string"
+        ]
+      },
+      "scheduled_delivery_timestamp": {
+        "in": "form",
+        "types": [
+          "integer"
+        ],
+        "json": true
+      }
+    }
+  },
+  {
+    "id": "delete-scheduled-message",
     "method": "DELETE",
     "path": "/scheduled_messages/{scheduled_message_id}",
-    "leftOut": true,
+    "who": "both",
+    "items": [
+      "M10"
+    ],
     "numbers": [
       "scheduled_message_id"
     ]
