@@ -5,7 +5,7 @@ release's text.
 
 ## 0.1.0
 
-Not released yet. What is new since the preview:
+What is new since the preview, `0.1.0-rc.1`:
 
 - Search messages by words, place, person, and whether they have links, images or files.
   Choose the magnifying glass at the top, or press `/`.
@@ -49,12 +49,17 @@ Not released yet. What is new since the preview:
   groups, channels, permissions and settings, and that messages were deleted, without their text.
 - Administrators can export the server's data in Administration > Export, into a file that another
   Whisperwell can import: the public channels, and what people can read who agreed in Your account.
-  Whoever runs the server can export everything with `whisperwell export`. See
+  Whoever runs the server can export everything with `whisperwell export FILE`. See
   [Moving to another Whisperwell](docs/moving.md).
 - Guests no longer get the organization's permissions to delete any message and to move messages to
   other channels when they are in a group that has them. A channel can still give them these.
 - A [security review](docs/security/review-0.1.0.md) by AI found four problems, which are fixed. No
   person has reviewed the code yet.
+
+**Before you upgrade** from 0.1.0-rc.1, [copy the data](README.md#upgrade). Who signs in through a provider has to
+sign in once more.
+
+**Not ready for production.** [Known gaps](docs/known-gaps.md) says what is missing and what nobody has tried.
 
 ## 0.1.0-rc.1
 
