@@ -5,9 +5,8 @@ Issue: [#42](https://github.com/occupysaas/whisperwell/issues/42)
 - **Area:** Moving in
 - **Size:** Medium
 - **Needs:** [I1](i1-import-zulip.md), [F2](f2-run-stock-zulip.md), [W4](w4-search-settings.md), [W5](w5-keyboard-accessibility.md)
-- **For 0.1.0:** yes
+- **For 0.1.0:** later. It starts once the first release is deployed (the maintainer, 2027-01-01)
 - **Notes:** maintainer-only
-- **Unblocks:** [L2](l2-security-review.md)
 
 ## Scope
 

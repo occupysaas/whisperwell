@@ -3,7 +3,9 @@
 Item [L2](../paths/l2-security-review.md). On 2026-12-31, Grok read the whole code in four parts,
 and Claude checked each finding in the code and fixed what was real. Grok then read the fixes,
 and found that two of them left a gap. Claude closed those. Codex read that last change only for
-whether it does what it should, not for security, and Grok hasn't read it. All three are AI. No person has
+whether it does what it should, not for security, and Grok hasn't read it. On 2027-01-01 Claude read all
+the fixes again and found no gap. Codex declined to look for any, but compared the tests with what the fixes
+promise, and five tests were added. All three are AI. No person has
 reviewed it yet, and nobody attacked a running server.
 
 To report a problem, see [SECURITY.md](../../SECURITY.md).

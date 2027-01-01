@@ -53,6 +53,7 @@ What is new since the preview, `0.1.0-rc.1`:
   [Moving to another Whisperwell](docs/moving.md).
 - Guests no longer get the organization's permissions to delete any message and to move messages to
   other channels when they are in a group that has them. A channel can still give them these.
+- A mention inside a quote no longer notifies anybody when hidden characters stand before it.
 - A [security review](docs/security/review-0.1.0.md) by AI found four problems, which are fixed. No
   person has reviewed the code yet.
 
