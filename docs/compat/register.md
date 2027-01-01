@@ -9,7 +9,10 @@ item that brings a field has to change its row.
 - **Missing until …:** programs don't get the field before that item.
 - **Left out:** no item brings it.
 
-A field comes if the program asks for its type in `fetch_event_types`, or for no types.
+A field comes if the program asks for its type in `fetch_event_types`, or in `event_types` if it doesn't send that.
+Without either, all come. An empty list asks for none of them.
+
+`J`, for pictures, means that the server draws them. Ours look different from Zulip's. The logos are our square icon.
 
 | Field | Type | We answer |
 |---|---|---|
