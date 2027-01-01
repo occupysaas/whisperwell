@@ -692,6 +692,8 @@
   "typing.many": "複数の人が入力中",
   "preferences.seesTyping": "ほかの人が入力中であることを表示する",
   "preferences.typing": "入力中であることをほかの人に表示する",
+  "preferences.drafts": "書きかけのメッセージをすべてのデバイスに表示する",
+  "preferences.draftsHint": "オフの場合、下書きは書いたブラウザーにだけ残ります。",
   "profile.badLink": "https://example.com のように、アドレス全体を入力してください。",
   "profile.change": "プロフィールを変更",
   "profile.closed": "変更できるのは管理者だけです。",

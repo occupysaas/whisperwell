@@ -7,6 +7,7 @@ import { narrowOf, type View } from '../messages/addresses'
 import type { Message } from '../messages/message'
 import { keepDrafts, placeOf, readDrafts, saveDraft, storageKey, type Draft, type Drafts } from './drafts'
 import { tidy } from './edit'
+import { useSync } from './sync'
 
 /** A message on its way. */
 export interface Sending {
@@ -45,10 +46,15 @@ export const useWritingStore = defineStore('writing', () => {
   /** The place whose box gets the focus when it opens. */
   const focus = ref<string>()
 
-  // Drafts. They are saved soon after a change, and at the latest when the page closes.
+  // Drafts. They are saved here soon after a change, and at the latest when the page closes.
   const unsaved = new Set<string>()
   let timer: ReturnType<typeof setTimeout> | undefined
-  let person = 0
+  let person = live.me
+  if (person) {
+    keepDrafts(person)
+    drafts.value = readDrafts(person)
+  }
+  const sync = useSync(drafts)
   function save() {
     clearTimeout(timer)
     timer = undefined
@@ -56,8 +62,12 @@ export const useWritingStore = defineStore('writing', () => {
     unsaved.clear()
   }
   function write(place: string, change: Partial<Draft>) {
-    drafts.value[place] = { text: '', ...drafts.value[place], ...change, at: Date.now() }
+    const old = drafts.value[place]
+    // Always later than the change before it. The server counts in seconds.
+    const at = Math.max(Date.now(), old ? old.at + (old.at === old.saved ? 1000 : 1) : 0)
+    drafts.value[place] = { text: '', ...old, ...change, at }
     unsaved.add(place)
+    sync.later(place)
     timer ??= setTimeout(save, 300)
   }
   /** Takes what someone writes, and what is on its way, along with a topic. */
@@ -73,12 +83,13 @@ export const useWritingStore = defineStore('writing', () => {
     for (const file of uploads.value) if (file.place === from) file.place = to
     const text = drafts.value[from]?.text
     if (!text) return
-    write(to, { text: [drafts.value[to]?.text, text].filter(Boolean).join('\n\n') })
+    write(to, { text: [drafts.value[to]?.text, text].filter(Boolean).join('\n\n'), ...(now.kind === 'channel' && { name: now.topic }) })
     write(from, { text: '' })
     save()
   }
   watch(() => live.me, (now) => {
     save() // signing out on purpose deletes them afterwards
+    sync.forget()
     edits.value = {}
     for (const one of sending.value) if (one.id === undefined) giveBack(one)
     person = now
@@ -95,6 +106,8 @@ export const useWritingStore = defineStore('writing', () => {
     const theirs = readDrafts(person)
     for (const place of new Set([...Object.keys(theirs), ...Object.keys(drafts.value)])) {
       if (unsaved.has(place) && !(theirs[place] && theirs[place].at > drafts.value[place]!.at)) continue
+      // One from the server that only this tab has goes with an event.
+      if (!theirs[place] && drafts.value[place]!.id && drafts.value[place]!.at === drafts.value[place]!.saved) continue
       unsaved.delete(place)
       if (theirs[place]) drafts.value[place] = theirs[place]
       else delete drafts.value[place]
@@ -103,6 +116,7 @@ export const useWritingStore = defineStore('writing', () => {
   addEventListener('pagehide', (event) => {
     if (!event.persisted) for (const one of sending.value) if (one.id === undefined) giveBack(one)
     save()
+    sync.leave()
   })
 
   const drop = (one: Sending) => (sending.value = sending.value.filter((s) => s.local !== one.local))
@@ -283,12 +297,6 @@ export const useWritingStore = defineStore('writing', () => {
 
   const enterSends = computed(() => live.settings.enter_sends !== false)
   const setEnterSends = (value: boolean) => live.saveSetting('enter_sends', value)
-
-  if (live.me) {
-    person = live.me
-    keepDrafts(person)
-    drafts.value = readDrafts(person)
-  }
 
   return { edits, drafts, follow, write, save, sending, send, again, takeBack, refusals, uploads, add, open, focus, enterSends, setEnterSends }
 })

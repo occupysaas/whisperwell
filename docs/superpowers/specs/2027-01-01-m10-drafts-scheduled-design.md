@@ -61,7 +61,13 @@ server. The newest change of a place wins, by its time. Someone who turns off Zu
 Zulip's drafts have a channel and a topic, but not the view where they were written. A draft from
 elsewhere appears in its topic, or in the whole channel if it has no topic yet.
 
-Signing out still deletes the drafts in the browser. Those on the server stay, and are there after
+A draft in the browser remembers its number on the server and which of its changes the server has.
+So a change made without a connection is still sent after a restart, a sent message's draft is
+deleted even if the page closed first, and two tabs don't save the same draft twice. While someone
+writes, changes from elsewhere don't touch their text. If two other programs have a draft for the
+same place, the newest shows, and the other stays on the server.
+
+Signing out first sends the last change, and still deletes the drafts in the browser. Those on the server stay, and are there after
 the next sign-in. A person can have 1,000 of them.
 
 ## Files

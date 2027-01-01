@@ -692,6 +692,8 @@
   "typing.many": "Birkaç kişi yazıyor",
   "preferences.seesTyping": "Başkalarının yazdığını göster",
   "preferences.typing": "Yazdığınızı başkalarına göster",
+  "preferences.drafts": "Yazmaya başladıklarımı tüm cihazlarımda göster",
+  "preferences.draftsHint": "Aksi takdirde taslaklar, yazdığınız tarayıcıda kalır.",
   "profile.badLink": "https://example.com gibi tam bir adres girin.",
   "profile.change": "Profili değiştir",
   "profile.closed": "Bunu yalnızca yöneticiler değiştirebilir.",

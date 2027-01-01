@@ -692,6 +692,8 @@
   "typing.many": "Useampi henkilö kirjoittaa",
   "preferences.seesTyping": "Näytä, milloin muut kirjoittavat",
   "preferences.typing": "Näytä muille, milloin kirjoitat",
+  "preferences.drafts": "Näytä aloittamani viestit kaikilla laitteillani",
+  "preferences.draftsHint": "Muuten luonnokset pysyvät selaimessa, jossa kirjoitit ne.",
   "profile.badLink": "Anna koko osoite, esimerkiksi https://example.com.",
   "profile.change": "Muuta profiilia",
   "profile.closed": "Vain ylläpitäjät voivat muuttaa tätä.",

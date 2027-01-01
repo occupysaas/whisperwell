@@ -692,6 +692,8 @@
   "typing.many": "Flere personer skriver",
   "preferences.seesTyping": "Vis når andre skriver",
   "preferences.typing": "Vis andre når du skriver",
+  "preferences.drafts": "Vis det jeg har begynt å skrive, på alle enhetene mine",
+  "preferences.draftsHint": "Ellers blir utkast værende i nettleseren der du skrev dem.",
   "profile.badLink": "Skriv inn en hel adresse, for eksempel https://example.com.",
   "profile.change": "Endre profil",
   "profile.closed": "Bare administratorer kan endre dette.",

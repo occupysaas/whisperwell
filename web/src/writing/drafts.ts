@@ -1,6 +1,16 @@
 import { others, type View } from '../messages/addresses'
 
-export interface Draft { text: string; /** For the view of a whole channel. */ topic?: string; at: number }
+export interface Draft {
+  text: string
+  /** For the view of a whole channel. */
+  topic?: string
+  /** The topic of the place, with its capitals. */
+  name?: string
+  at: number
+  /** On the server, and the change that the server has: its `at`. */
+  id?: number
+  saved?: number
+}
 export type Drafts = Record<string, Draft>
 
 const most = 100
@@ -26,19 +36,32 @@ const gone = new Set<number>()
 /** From now on this person's drafts are kept, until they sign out. */
 export const keepDrafts = (person: number) => gone.delete(person)
 
-/** Changes only this place, as another tab may write in the others. The newest text counts. */
-export function saveDraft(person: number, place: string, draft: Draft | undefined) {
+export const saveDraft = (person: number, place: string, draft: Draft | undefined) => saveDrafts(person, { [place]: draft })
+
+/** Changes only these places, as another tab may write in the others. The newest text counts. */
+export function saveDrafts(person: number, drafts: Record<string, Draft | undefined>) {
   if (gone.has(person)) return
   const all = readDrafts(person)
-  if (draft && (all[place]?.at ?? 0) > draft.at) return
-  if (draft?.text || draft?.topic) all[place] = draft
-  else delete all[place]
+  for (const [place, draft] of Object.entries(drafts)) {
+    const before = all[place]
+    // What the server has is older only if someone else put back an older text.
+    if (draft && before && before.at > draft.at && !(draft.at === draft.saved && before.at === before.saved)) continue
+    // An empty one that has an id is still to be deleted on the server.
+    if (draft?.text || draft?.topic || (draft?.id && draft.at !== draft.saved)) all[place] = draft
+    else delete all[place]
+  }
   try {
     localStorage.setItem(storageKey(person), JSON.stringify(all))
   } catch {
     // The text is still in the box.
   }
 }
+
+let last: (() => Promise<unknown>) | undefined
+/** What to do before someone signs out. */
+export const beforeLeaving = (work: () => Promise<unknown>) => (last = work)
+/** Sends the last changes to the server. Nobody waits long for that. */
+export const sendLast = () => Promise.race([last?.(), new Promise((resolve) => setTimeout(resolve, 3000))])
 
 /** Someone else may use this browser next. */
 export function forgetDrafts(person: number) {

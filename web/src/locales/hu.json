@@ -692,6 +692,8 @@
   "typing.many": "Többen is írnak",
   "preferences.seesTyping": "Annak megjelenítése, mikor írnak mások",
   "preferences.typing": "Mások láthatják, mikor ír",
+  "preferences.drafts": "A megkezdett üzeneteim megjelenítése minden eszközömön",
+  "preferences.draftsHint": "Különben a piszkozatok abban a böngészőben maradnak, amelyben írta őket.",
   "profile.badLink": "Adjon meg egy teljes címet, például https://example.com.",
   "profile.change": "Profil módosítása",
   "profile.closed": "Ezt csak adminisztrátorok módosíthatják.",

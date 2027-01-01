@@ -692,6 +692,8 @@
   "typing.many": "कई लोग लिख रहे हैं",
   "preferences.seesTyping": "दिखाएँ कि दूसरे कब लिख रहे हैं",
   "preferences.typing": "दूसरों को दिखाएँ कि आप कब लिख रहे हैं",
+  "preferences.drafts": "मैंने जो लिखना शुरू किया, उसे मेरे सभी डिवाइस पर दिखाएँ",
+  "preferences.draftsHint": "वरना ड्राफ़्ट उसी ब्राउज़र में रहते हैं जिसमें आपने उन्हें लिखा था।",
   "profile.badLink": "पूरा पता लिखें, जैसे https://example.com।",
   "profile.change": "प्रोफ़ाइल बदलें",
   "profile.closed": "इसे केवल एडमिन बदल सकते हैं।",

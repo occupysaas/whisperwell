@@ -18,6 +18,7 @@ const readers = computed(() => [['1', 'groups.everyone'], ['2', 'groups.allMembe
   .map(([value, label]) => ({ value: value!, label: t(label!) })))
 const switches = computed(() => [
   { name: 'enter_sends', label: t('compose.enterSends') },
+  { name: 'enable_drafts_synchronization', label: t('preferences.drafts'), hint: t('preferences.draftsHint') },
   { name: 'twenty_four_hour_time', label: t('preferences.clock'), hint: t('preferences.clockHint') },
   live.realm.presence_disabled === true
     ? { name: 'presence_enabled', label: t('preferences.online'), hint: t('preferences.onlineOff'), disabled: true }

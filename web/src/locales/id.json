@@ -692,6 +692,8 @@
   "typing.many": "Beberapa orang sedang mengetik",
   "preferences.seesTyping": "Tampilkan saat orang lain mengetik",
   "preferences.typing": "Tunjukkan kepada orang lain saat Anda mengetik",
+  "preferences.drafts": "Tampilkan pesan yang mulai saya tulis di semua perangkat saya",
+  "preferences.draftsHint": "Jika tidak, draf tetap berada di browser tempat Anda menulisnya.",
   "profile.badLink": "Masukkan alamat lengkap, misalnya https://example.com.",
   "profile.change": "Ubah profil",
   "profile.closed": "Hanya administrator yang dapat mengubah ini.",

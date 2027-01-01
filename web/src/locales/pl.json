@@ -692,6 +692,8 @@
   "typing.many": "Kilka osób teraz pisze",
   "preferences.seesTyping": "Pokazuj, kiedy inni piszą",
   "preferences.typing": "Pokazuj innym, kiedy piszesz",
+  "preferences.drafts": "Pokazuj rozpoczęte wiadomości na wszystkich moich urządzeniach",
+  "preferences.draftsHint": "W przeciwnym razie wersje robocze zostają w przeglądarce, w której powstały.",
   "profile.badLink": "Wpisz cały adres, na przykład https://example.com.",
   "profile.change": "Zmień profil",
   "profile.closed": "Tylko administratorzy mogą to zmienić.",

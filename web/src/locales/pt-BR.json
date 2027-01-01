@@ -692,6 +692,8 @@
   "typing.many": "Várias pessoas estão digitando",
   "preferences.seesTyping": "Mostrar quando os outros estão digitando",
   "preferences.typing": "Mostrar aos outros quando você está digitando",
+  "preferences.drafts": "Mostrar o que comecei a escrever em todos os meus dispositivos",
+  "preferences.draftsHint": "Caso contrário, os rascunhos ficam no navegador em que você os escreveu.",
   "profile.badLink": "Digite um endereço completo, como https://example.com.",
   "profile.change": "Alterar perfil",
   "profile.closed": "Só administradores podem alterar isto.",

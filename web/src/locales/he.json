@@ -692,6 +692,8 @@
   "typing.many": "כמה אנשים מקלידים",
   "preferences.seesTyping": "להציג מתי אחרים מקלידים",
   "preferences.typing": "להראות לאחרים מתי אתם מקלידים",
+  "preferences.drafts": "להציג את מה שהתחלתי לכתוב בכל המכשירים שלי",
+  "preferences.draftsHint": "אחרת, הטיוטות נשארות בדפדפן שבו כתבתם אותן.",
   "profile.badLink": "הזינו כתובת מלאה, כמו https://example.com.",
   "profile.change": "שינוי הפרופיל",
   "profile.closed": "רק מנהלים יכולים לשנות את זה.",
