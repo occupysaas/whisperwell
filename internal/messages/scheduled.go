@@ -241,7 +241,7 @@ func (s *Service) unschedule(c *zulipapi.Call) (any, error) {
 
 // scheduledOf lists what someone wants to send later, or only the one with an id.
 func scheduledOf(ctx context.Context, tx pgx.Tx, person, id int64) ([]map[string]any, error) {
-	rows, err := tx.Query(ctx, "SELECT "+scheduledColumns+" FROM scheduled_messages WHERE ($1 = 0 OR user_id = $1) AND ($2 = 0 OR scheduled_id = $2) ORDER BY send_at, scheduled_id", person, id)
+	rows, err := tx.Query(ctx, "SELECT "+scheduledColumns+" FROM scheduled_messages WHERE ($1::bigint = 0 OR user_id = $1) AND ($2::bigint = 0 OR scheduled_id = $2) ORDER BY send_at, scheduled_id", person, id)
 	if err != nil {
 		return nil, err
 	}
@@ -318,12 +318,14 @@ func (s *Service) RunScheduled(ctx context.Context, site string) {
 
 // SendDue sends the messages whose time has come. Several servers can do it at once.
 func (s *Service) SendDue(ctx context.Context, site string) error {
+	skip := []int64{}
 	for {
-		id, err := s.sendOne(ctx, site, 0)
+		id, err := s.sendOne(ctx, site, skip)
 		if err != nil && id != 0 && ctx.Err() == nil {
-			// Something is wrong with this one. Without this, it would hold up all others.
+			// Others don't wait for this one. It's tried again next time, until it's too late.
 			slog.Error("a scheduled message was not sent", "id", id, "error", err)
-			_, err = s.sendOne(ctx, site, id)
+			skip = append(skip, id)
+			continue
 		}
 		if err != nil || id == 0 {
 			return err
@@ -331,9 +333,9 @@ func (s *Service) SendDue(ctx context.Context, site string) error {
 	}
 }
 
-// sendOne sends the next message that is due, and returns its number. The one numbered
-// broken fails instead. The message and its row change together, so it's sent once.
-func (s *Service) sendOne(ctx context.Context, site string, broken int64) (id int64, err error) {
+// sendOne sends the next message that is due, besides those to skip, and returns its
+// number. The message and its row change together, so it's sent once.
+func (s *Service) sendOne(ctx context.Context, site string, skip []int64) (id int64, err error) {
 	at, err := url.Parse(site)
 	if err != nil {
 		return 0, err
@@ -344,7 +346,7 @@ func (s *Service) sendOne(ctx context.Context, site string, broken int64) (id in
 			return err
 		}
 		rows, err := tx.Query(ctx, "SELECT "+scheduledColumns+` FROM scheduled_messages WHERE failed IS NULL AND send_at <= extract(epoch FROM clock_timestamp())
-			AND ($1 = 0 OR scheduled_id = $1) ORDER BY send_at, scheduled_id LIMIT 1 FOR UPDATE SKIP LOCKED`, broken)
+			AND scheduled_id <> ALL($1::bigint[]) ORDER BY send_at, scheduled_id LIMIT 1 FOR UPDATE SKIP LOCKED`, skip)
 		if err != nil {
 			return err
 		}
@@ -362,8 +364,6 @@ func (s *Service) sendOne(ctx context.Context, site string, broken int64) (id in
 		}
 		var refused *zulipapi.Error
 		switch {
-		case broken != 0:
-			refused = zulipapi.Fail("Internal server error")
 		case !active:
 			refused = zulipapi.Fail("Account is deactivated")
 		case time.Now().Unix() > m.At+latest:

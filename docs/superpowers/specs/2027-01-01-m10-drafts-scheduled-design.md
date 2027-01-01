@@ -36,6 +36,9 @@ then sends the text as it was when the reminder was made.
 As in Zulip, a message that is more than 10 minutes late, because the server was off, isn't sent but
 fails as above: what was right at nine can be wrong at noon. Reminders come late rather than never.
 
+If something unexpected goes wrong, such as a lost connection to the database, the message waits for the
+next look, five seconds later, and the others go out meanwhile. After the 10 minutes it fails.
+
 ## Drafts
 
 The browser still saves each change at once, so nothing waits for the server and writing works

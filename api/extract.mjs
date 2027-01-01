@@ -265,10 +265,10 @@ write('../docs/compat/coverage.md', `# Which of Zulip's operations work
 Written by \`api/extract.mjs\`. Don't edit it: \`api/built.txt\` says what is built.
 
 Whisperwell follows the API of the Zulip version in [upstream.md](../upstream.md).
-${built.size} of the ${planned.length} operations planned for 0.1.0 work. The others, and those left out,
+${built.size} of the ${planned.length} operations planned so far work. The others, and those left out,
 answer 404 with the code \`NOT_SUPPORTED\`.
 
-## Planned for 0.1.0
+## Planned
 
 | Operation | Works | Item | Address |
 |---|---|---|---|

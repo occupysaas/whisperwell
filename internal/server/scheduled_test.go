@@ -106,4 +106,20 @@ func TestScheduledMessages(t *testing.T) {
 	send()
 	equal(t, "of an account that is off", said(), before)
 	equal(t, "told nothing", notices(s.mei), 2)
+	s.exec("UPDATE users SET active = true WHERE user_id = " + s.mei)
+	send()
+	equal(t, "nor after it's on again", said(), before)
+
+	// One that the server can't send doesn't hold up the others, and goes out when it can.
+	s.exec("DELETE FROM scheduled_messages")
+	s.exec(`CREATE FUNCTION refuse() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF NEW.content = 'broken' THEN RAISE 'broken'; END IF; RETURN NEW; END $$`)
+	schedule(ada, "type", "direct", "to", "["+noamID+"]", "content", "broken")
+	schedule(ada, "type", "direct", "to", "["+noamID+"]", "content", "whole")
+	s.exec("CREATE TRIGGER refuse BEFORE INSERT ON messages FOR EACH ROW EXECUTE FUNCTION refuse()")
+	due(5)
+	send()
+	equal(t, "left behind", s.one("SELECT string_agg(content || coalesce(failed, ''), ' ') FROM scheduled_messages"), "broken")
+	s.exec("DROP TRIGGER refuse ON messages")
+	send()
+	equal(t, "in the end", planned(ada), 0)
 }
