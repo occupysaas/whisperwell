@@ -267,6 +267,9 @@ var times = map[string]when{
 var secrets = map[string]*regexp.Regexp{
 	"queue_id": regexp.MustCompile(`^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$|^\d+:\d+$|^[A-Za-z0-9]{16,}$`),
 	"api_key":  regexp.MustCompile(`^[A-Za-z0-9_-]{32,}$`),
+	// Of a bot that answers from another server. Empty where we don't show it.
+	"token":          regexp.MustCompile(`^[A-Za-z0-9_-]{32,}$`),
+	"signing_secret": regexp.MustCompile(`^whsec_[A-Za-z0-9+/]{32}$`),
 	// The page of an invitation. Zulip has the secret in the path.
 	"invite_link": regexp.MustCompile(`^https?://[^/]+/join(/|#)[A-Za-z0-9]{20,}/?$`),
 	"link_url":    regexp.MustCompile(`^https?://[^/]+/join(/|#)[A-Za-z0-9]{20,}/?$`),
@@ -608,7 +611,7 @@ func hideFiles(value string) string {
 }
 
 func (c cleaner) text(at, value string) (any, error) {
-	if form, ok := rule(secrets, at); ok {
+	if form, ok := rule(secrets, at); ok && value != "" {
 		if !form.MatchString(value) {
 			return nil, fmt.Errorf("%s has the wrong form", at)
 		}

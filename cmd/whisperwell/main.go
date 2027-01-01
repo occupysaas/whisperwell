@@ -37,6 +37,7 @@ import (
 	"github.com/occupysaas/whisperwell/internal/s3"
 	"github.com/occupysaas/whisperwell/internal/server"
 	"github.com/occupysaas/whisperwell/internal/store"
+	"github.com/occupysaas/whisperwell/internal/webhooks"
 	"github.com/occupysaas/whisperwell/web"
 	"golang.org/x/term"
 )
@@ -74,6 +75,8 @@ Settings, from the environment:
                                   header says where a request comes from, which limits sign-in attempts
   WHISPERWELL_PREVIEW_SITES       sites in your own network whose links can have previews, such as
                                   https://issues.example.com. Everyone here sees what they show without signing in
+  WHISPERWELL_WEBHOOK_SITES       sites in your own network that bots can send messages to, such as
+                                  http://10.0.0.5:8080. Everyone who may make bots can use them
   WHISPERWELL_OIDC_ISSUER         provider URL, paired with WHISPERWELL_OIDC_CLIENT_ID
   WHISPERWELL_OIDC_CLIENT_ID      registered client ID
   WHISPERWELL_OIDC_CLIENT_SECRET  leave empty for a public client
@@ -278,9 +281,13 @@ func run(ctx context.Context, ready func(address string)) error {
 	if err != nil {
 		return fmt.Errorf("WHISPERWELL_PROXIES: %w", err)
 	}
-	sites, err := previews.ReadSites(os.Getenv("WHISPERWELL_PREVIEW_SITES"))
+	sites, err := outbound.ReadSites(os.Getenv("WHISPERWELL_PREVIEW_SITES"))
 	if err != nil {
 		return fmt.Errorf("WHISPERWELL_PREVIEW_SITES: %w", err)
+	}
+	hooks, err := outbound.ReadSites(os.Getenv("WHISPERWELL_WEBHOOK_SITES"))
+	if err != nil {
+		return fmt.Errorf("WHISPERWELL_WEBHOOK_SITES: %w", err)
 	}
 	addr := os.Getenv("WHISPERWELL_ADDR")
 	if addr == "" {
@@ -305,7 +312,7 @@ func run(ctx context.Context, ready func(address string)) error {
 	live := &events.Service{DB: db, Version: version}
 	handler, err := server.New(server.Config{
 		Live: live, Files: stored,
-		App: web.Dist(), DB: db, URL: site, Mail: sender, OIDC: providers, S3: bucket, Proxies: proxies, Version: version,
+		App: web.Dist(), DB: db, URL: site, Mail: sender, OIDC: providers, S3: bucket, Proxies: proxies, Version: version, WebhookSites: hooks,
 	})
 	if err != nil {
 		return err
@@ -345,6 +352,9 @@ func run(ctx context.Context, ready func(address string)) error {
 	work.Go(func() { posts.RunScheduled(working, site) })
 	work.Go(func() {
 		(&previews.Service{DB: db, Auth: accounts, Site: site, Sites: sites, Version: version}).Run(working)
+	})
+	work.Go(func() {
+		(&webhooks.Asker{Service: webhooks.Service{People: posts.People, Posts: posts}, Site: site, Sites: hooks, Version: version}).Run(working)
 	})
 	work.Go(func() { (&exports.Service{Auth: accounts, Files: stored, URL: site}).Run(working) })
 	missed := &notifications.Service{DB: db, Mail: sender, Site: site, Mailbox: mailbox, Messages: posts}

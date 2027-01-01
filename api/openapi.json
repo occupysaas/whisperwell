@@ -205,6 +205,15 @@
                   "default_all_public_streams": {
                     "type": "boolean"
                   },
+                  "payload_url": {
+                    "type": "string"
+                  },
+                  "interface_type": {
+                    "type": "integer"
+                  },
+                  "command": {
+                    "type": "string"
+                  },
                   "file": {
                     "type": "string",
                     "format": "binary"
@@ -220,6 +229,12 @@
                   "contentType": "application/json"
                 },
                 "default_all_public_streams": {
+                  "contentType": "application/json"
+                },
+                "payload_url": {
+                  "contentType": "application/json"
+                },
+                "interface_type": {
                   "contentType": "application/json"
                 }
               }
@@ -301,6 +316,15 @@
                   "default_all_public_streams": {
                     "type": "boolean"
                   },
+                  "service_payload_url": {
+                    "type": "string"
+                  },
+                  "service_interface": {
+                    "type": "integer"
+                  },
+                  "command": {
+                    "type": "string"
+                  },
                   "file": {
                     "type": "string",
                     "format": "binary"
@@ -315,6 +339,12 @@
                   "contentType": "application/json"
                 },
                 "default_all_public_streams": {
+                  "contentType": "application/json"
+                },
+                "service_payload_url": {
+                  "contentType": "application/json"
+                },
+                "service_interface": {
                   "contentType": "application/json"
                 }
               }
@@ -11021,6 +11051,83 @@
         ]
       }
     },
+    "/whisperwell/1/bots/{botId}": {
+      "get": {
+        "operationId": "getBotServer",
+        "description": "The server behind a bot for outgoing webhooks. For its owner and administrators.",
+        "parameters": [
+          {
+            "name": "botId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BotServer"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/whisperwell/1/commands": {
+      "get": {
+        "operationId": "listBotCommands",
+        "description": "The commands of bots that are on, for suggestions.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BotCommands"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/whisperwell/1/email": {
       "get": {
         "operationId": "getEmailSettings",
@@ -13730,10 +13837,61 @@
           }
         ]
       },
+      "BotCommand": {
+        "type": "object",
+        "required": [
+          "command",
+          "bot"
+        ],
+        "properties": {
+          "command": {
+            "type": "string",
+            "description": "Without the slash."
+          },
+          "bot": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "BotCommands": {
+        "type": "object",
+        "required": [
+          "commands"
+        ],
+        "properties": {
+          "commands": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BotCommand"
+            }
+          }
+        }
+      },
       "BotConfiguration": {
         "type": "object",
         "additionalProperties": {
           "type": "string"
+        }
+      },
+      "BotServer": {
+        "type": "object",
+        "required": [
+          "address",
+          "format"
+        ],
+        "properties": {
+          "address": {
+            "type": "string"
+          },
+          "format": {
+            "type": "integer",
+            "description": "1 for Zulip's format, 2 for that of Slack's outgoing webhooks."
+          },
+          "command": {
+            "type": "string",
+            "description": "Without the slash."
+          }
         }
       },
       "CanAdministerChannelGroup": {
@@ -14000,6 +14158,12 @@
           },
           "default_all_public_streams": {
             "type": "boolean"
+          },
+          "token": {
+            "type": "string"
+          },
+          "signing_secret": {
+            "type": "string"
           }
         },
         "required": [
@@ -22034,6 +22198,12 @@
             "$ref": "#/components/schemas/IgnoredParametersUnsupported"
           },
           "api_key": {
+            "type": "string"
+          },
+          "token": {
+            "type": "string"
+          },
+          "signing_secret": {
             "type": "string"
           }
         }

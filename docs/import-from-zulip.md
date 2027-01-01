@@ -61,8 +61,11 @@ database.
 
 ## What is different afterwards
 
-- **Bots need new keys:** Administration > Bots. Bots that Zulip sends messages to, and those
-  that run inside it, come along turned off.
+- **Bots need new keys:** Administration > Bots.
+- **Bots that answer from another server** come along turned off, with their address. Turn one on
+  and make a new key for it: that also shows the new token and the signing secret for its service.
+  The address has to begin with `https://`, unless `WHISPERWELL_WEBHOOK_SITES` has it.
+- **Bots that run inside Zulip** come along turned off.
 - **Not built here yet, so left out:** scheduled messages, saved snippets, and playgrounds for
   code. To-do lists are shown as text.
 - **Rules that delete old messages** come along, and count from a day after the server's first start

@@ -1,5 +1,6 @@
 import { computed, ref, watch, type Ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { api, type Schemas } from '../api/client'
 import { collator, lower } from '../i18n'
 import { useLiveStore } from '../live/live'
 import { byName } from '../navigation/inbox'
@@ -19,8 +20,8 @@ function best<T>(list: T[], name: (one: T) => string, query: string) {
   return list.map((one) => ({ one, rank: rank(one) })).filter((r) => r.rank < 9).sort((a, b) => a.rank - b.rank).map((r) => r.one)
 }
 
-/** People, groups, channels, topics and emoji for what someone writes at the cursor. */
-export function useSuggestions(text: Ref<string>, area: Readonly<Ref<{ apply: (edit: Edit) => void } | null>>, inChannel: () => boolean) {
+/** People, groups, channels, topics, emoji and, for a new message, commands of bots for what someone writes at the cursor. */
+export function useSuggestions(text: Ref<string>, area: Readonly<Ref<{ apply: (edit: Edit) => void } | null>>, inChannel: () => boolean, isNew = false) {
   const { t } = useI18n()
   const live = useLiveStore()
   const emoji = useEmoji()
@@ -31,6 +32,10 @@ export function useSuggestions(text: Ref<string>, area: Readonly<Ref<{ apply: (e
   watch(() => live.limits.emoji, (address) => void emoji.load(address), { immediate: true })
   const channelNamed = (name: string) => [...live.channels.values()].find((c) => c.name === name) ?? [...live.channels.values()].find((c) => lower(c.name) === lower(name))
   watch(() => (token.value?.kind === 'topic' ? channelNamed(token.value.channel)?.id : undefined), (id) => id && live.loadTopics(id).catch(() => {}))
+  const commands = ref<Schemas['BotCommand'][]>([])
+  watch(() => isNew && inChannel() && token.value?.kind === 'command', async (asks) => {
+    if (asks) commands.value = (await api.GET('/whisperwell/1/commands').catch(() => undefined))?.data?.commands ?? commands.value
+  })
   const counts = computed(() => {
     const all = new Map<string, number>()
     for (const name of live.people.values()) all.set(lower(name), (all.get(lower(name)) ?? 0) + 1)
@@ -40,6 +45,12 @@ export function useSuggestions(text: Ref<string>, area: Readonly<Ref<{ apply: (e
     const now = token.value
     if (!now || now.from === dismissed.value) return []
     if (now.kind === 'emoji') return findEmoji(emoji.all.value, now.query, 8).map((e) => ({ key: e.name, name: e.name.replaceAll('_', ' '), sign: e.character, picture: e.picture, put: `:${e.name}: ` }))
+    if (now.kind === 'command') {
+      const query = lower(now.query)
+      // One that is there already is complete, and Enter sends it.
+      if (!isNew || !inChannel() || commands.value.some((c) => c.command === query)) return []
+      return commands.value.filter((c) => c.command.startsWith(query)).slice(0, 8).map((c) => ({ key: c.command, name: c.command, sign: '/', about: live.people.get(c.bot), put: `/${c.command} ` }))
+    }
     if (now.kind === 'channel') {
       const list = [...live.channels.values()].filter((c) => !c.archived).sort((a, b) => Number(b.subscribed) - Number(a.subscribed) || byName(a, b))
       return best(list, (c) => c.name, now.query).slice(0, 8).map((c) => ({ key: String(c.id), name: c.name, sign: '#', put: `${placeText(c.id, c.name)} ` }))

@@ -5,6 +5,8 @@
 
 package parity
 
+import "maps"
+
 func init() {
 	const bots = "/api/v1/bots"
 	waits := []string{"get-bots", "create-bot", "update-bot", "deactivate-bot", "get-bot-api-key", "regenerate-bot-api-key", "get-user", "get-own-user",
@@ -60,6 +62,38 @@ func init() {
 				change(r, "Noam", "Build", Values{"full_name": "Mine"})
 				change(r, "Ada", "Mei", Values{"full_name": "Mine"})
 				change(r, "Gus", "Build", Values{"full_name": "Mine"})
+				r.Settle()
+				ada.Read()
+				mei.Read()
+			}},
+		Case{Area: "bots", Name: "another server", Shows: "A bot that answers from another server: what it needs, its address, and who hears about it",
+			From:  []string{"test_bots.py: BotTest.test_create_outgoing_webhook_bot", "test_bots.py: BotTest.test_patch_outgoing_webhook_bot", "test_bots.py: BotTest.test_outgoing_webhook_invalid_interface"},
+			Waits: waits,
+			Run: func(r *Run) {
+				ada, mei := r.Queue("Ada", "realm_bot"), r.Queue("Mei", "realm_bot")
+				with := func(more Values) Values {
+					v := Values{"short_name": "ask", "full_name": "Ask", "bot_type": "3"}
+					maps.Copy(v, more)
+					return v
+				}
+				const address = `"https://tools.example.com/hook?a=b"`
+				for _, v := range []Values{{"payload_url": `"tools"`}, {"payload_url": `""`},
+					{"payload_url": address, "interface_type": "3"}, {"payload_url": address, "interface_type": "a"}} {
+					create(r, "Mei", with(v))
+				}
+				create(r, "Mei", with(Values{"payload_url": address})).Name("person", "user_id", "Ask")
+				create(r, "Mei", Values{"short_name": "slack", "full_name": "Slack", "bot_type": "3", "payload_url": address, "interface_type": "2"}).Name("person", "user_id", "Slack")
+				list(r, "Mei")
+				r.Send(Request{Who: Key("Noam"), Method: "GET", Path: people + "/" + place("Ask"), Waits: "get-user"})
+				change(r, "Mei", "Ask", Values{"service_payload_url": `"https://tools.example.com/else"`, "service_interface": "2"})
+				change(r, "Mei", "Ask", Values{"service_payload_url": `"https://tools.example.com/else"`})
+				change(r, "Mei", "Ask", Values{"service_interface": "2"})
+				change(r, "Mei", "Ask", Values{"full_name": "Asker"})
+				for _, v := range []Values{{"service_payload_url": `"tools"`}, {"service_payload_url": address, "service_interface": "3"}} {
+					change(r, "Mei", "Ask", v)
+				}
+				change(r, "Noam", "Ask", Values{"service_payload_url": address})
+				r.Send(Request{Who: Key("Mei"), Method: "POST", Path: "/api/v1/register", Values: Values{"event_types": `["realm_bot"]`}, Waits: "register-queue"})
 				r.Settle()
 				ada.Read()
 				mei.Read()

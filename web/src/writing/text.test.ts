@@ -41,7 +41,8 @@ it('finds what someone is typing', () => {
   expect(at('#**lobby** >pl')).toEqual({ kind: 'topic', from: 0, channel: 'lobby', query: 'pl' })
   expect(at('#lobby>pl')).toMatchObject({ kind: 'topic', channel: 'lobby', query: 'pl' })
   expect(at(':ta')).toEqual({ kind: 'emoji', from: 0, query: 'ta' })
-  for (const none of ['mei@example.com', 'a:b', '10:30', ':t', '@ mei', '# title', '```\n@mei', '@**Mei** ']) expect(at(none), none).toBeUndefined()
+  expect(at('/Dep')).toEqual({ kind: 'command', from: 0, query: 'Dep' })
+  for (const none of ['mei@example.com', 'a:b', '10:30', ':t', '@ mei', '# title', '```\n@mei', '@**Mei** ', 'a /dep', '\n/dep', '/dep x', '/a/b']) expect(at(none), none).toBeUndefined()
 })
 it('writes names that the server understands', () => {
   expect(personText('Mei', 5, true)).toBe('@**Mei**')

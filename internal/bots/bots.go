@@ -3,8 +3,8 @@
 // Copyright 2012-2015 Dropbox, Inc., 2015-2021 Kandra Labs, Inc., and contributors.
 // Licensed under the Apache License, Version 2.0.
 // Changed for Whisperwell: translated to Go. The key of a bot is shown once, only its
-// hash is saved, and its owner hears about each new one. Bots that run on the server and
-// those that call other servers can't be made.
+// hash is saved, and its owner hears about each new one. Bots that run on the server can't
+// be made.
 
 // Package bots lets people make accounts for their programs, and change them.
 package bots
@@ -22,6 +22,7 @@ import (
 	"github.com/occupysaas/whisperwell/internal/auth"
 	"github.com/occupysaas/whisperwell/internal/files"
 	"github.com/occupysaas/whisperwell/internal/notices"
+	"github.com/occupysaas/whisperwell/internal/outbound"
 	"github.com/occupysaas/whisperwell/internal/people"
 	"github.com/occupysaas/whisperwell/internal/zulipapi"
 )
@@ -30,6 +31,8 @@ import (
 type Service struct {
 	People *people.Service
 	Files  *files.Service
+	// Sites are those in a local network that bots can send messages to.
+	Sites outbound.Sites
 }
 
 var (
@@ -164,7 +167,10 @@ func (s *Service) create(c *zulipapi.Call) (any, error) {
 		SendsTo   *string `json:"default_sending_stream"`
 		ListensTo *string `json:"default_events_register_stream"`
 		All       *bool   `json:"default_all_public_streams"`
-	}{Type: auth.GeneralBot}
+		Address   *string `json:"payload_url"`
+		Format    int64   `json:"interface_type"`
+		Command   *string `json:"command"`
+	}{Type: auth.GeneralBot, Format: 1}
 	if err := c.Read(&in); err != nil {
 		return nil, err
 	}
@@ -189,7 +195,7 @@ func (s *Service) create(c *zulipapi.Call) (any, error) {
 		if err := people.MayHaveBot(ctx, tx, u.ID, in.Type); err != nil {
 			return err
 		}
-		if in.Type != auth.GeneralBot && in.Type != auth.WebhookBot {
+		if in.Type != auth.GeneralBot && in.Type != auth.WebhookBot && in.Type != auth.OutgoingBot {
 			return zulipapi.Fail("Invalid bot type")
 		}
 		if err := people.RoomForBot(ctx, tx, u.ID); err != nil {
@@ -229,6 +235,11 @@ func (s *Service) create(c *zulipapi.Call) (any, error) {
 			return err
 		}
 		answer = d.in(map[string]any{"user_id": id, "api_key": key, "avatar_url": people.Picture(id, file, false)})
+		if in.Type == auth.OutgoingBot {
+			if answer["token"], answer["signing_secret"], err = s.serve(ctx, tx, id, wanted{in.Address, in.Command, in.Format}); err != nil {
+				return err
+			}
+		}
 		return notices.BotMade(ctx, tx, u.ID, notices.Person{ID: id, Name: name})
 	})
 	return answer, err
@@ -258,14 +269,18 @@ func (s *Service) update(c *zulipapi.Call) (any, error) {
 		SendsTo   *string    `json:"default_sending_stream"`
 		ListensTo *string    `json:"default_events_register_stream"`
 		All       *bool      `json:"default_all_public_streams"`
+		Address   *string    `json:"service_payload_url"`
+		Format    int64      `json:"service_interface"`
+		Command   *string    `json:"command"`
 	}
+	in.Format = 1
 	if err := c.Read(&in); err != nil {
 		return nil, err
 	}
 	if in.Role != nil && !in.Role.Valid() {
 		return nil, zulipapi.Fail("Invalid role: Value error, Not in the list of possible values")
 	}
-	answer := map[string]any{"service_interface": 1, "service_payload_url": nil, "config_data": nil}
+	answer := map[string]any{"service_interface": in.Format, "service_payload_url": in.Address, "config_data": nil}
 	err = s.change(c, false, func(ctx context.Context, tx pgx.Tx, u auth.User) error {
 		bot, err := find(ctx, tx, c, u)
 		if err != nil {
@@ -342,6 +357,9 @@ func (s *Service) update(c *zulipapi.Call) (any, error) {
 			if _, err := tx.Exec(ctx, "UPDATE users SET listens_to_all = $2 WHERE user_id = $1", bot.ID, *in.All); err != nil {
 				return err
 			}
+		}
+		if err := s.move(ctx, tx, u, bot, wanted{in.Address, in.Command, in.Format}); err != nil {
+			return err
 		}
 		if picture != nil {
 			if _, err := files.SavePicture(ctx, tx, bot.ID, picture, false); err != nil {
@@ -446,7 +464,7 @@ func keyMade(ctx context.Context, tx pgx.Tx, by, bot auth.User) error {
 }
 
 func (s *Service) newKey(c *zulipapi.Call) (any, error) {
-	var key string
+	answer := map[string]any{}
 	err := s.change(c, false, func(ctx context.Context, tx pgx.Tx, u auth.User) error {
 		bot, err := find(ctx, tx, c, u)
 		if err != nil {
@@ -455,7 +473,10 @@ func (s *Service) newKey(c *zulipapi.Call) (any, error) {
 		if !bot.Active {
 			return errOff // or whoever turns it on would let someone in
 		}
-		if key, err = auth.NewBotKey(ctx, tx, bot.ID); err != nil {
+		if answer["api_key"], err = auth.NewBotKey(ctx, tx, bot.ID); err != nil {
+			return err
+		}
+		if err := newSecrets(ctx, tx, bot.ID, answer); err != nil {
 			return err
 		}
 		return keyMade(ctx, tx, u, bot)
@@ -463,7 +484,7 @@ func (s *Service) newKey(c *zulipapi.Call) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	return map[string]any{"api_key": key}, nil
+	return answer, nil
 }
 
 // channel finds one by its name that u can open. Without a name there is none.

@@ -2,13 +2,13 @@
 // 64fa112d55f151116fdddbfc2d11c62925195c46.
 // Copyright 2012-2015 Dropbox, Inc., 2015-2021 Kandra Labs, Inc., and contributors.
 // Licensed under the Apache License, Version 2.0.
-// Changed for Whisperwell: only people, groups, channels, topics and emoji, with fewer
+// Changed for Whisperwell: only people, groups, channels, topics, emoji and commands, with fewer
 // rules for where they begin.
 
 import { inHash } from '../messages/addresses'
 import { inFence } from './edit'
 
-export type Token = { from: number; query: string } & ({ kind: 'mention'; silent: boolean } | { kind: 'channel' } | { kind: 'emoji' } | { kind: 'topic'; channel: string })
+export type Token = { from: number; query: string } & ({ kind: 'mention'; silent: boolean } | { kind: 'channel' } | { kind: 'emoji' } | { kind: 'command' } | { kind: 'topic'; channel: string })
 
 const begins = String.raw`(?:^|[\s([{"'“‘/])`
 const mention = new RegExp(`${begins}(@(_?)(?:\\*{0,2})([^@*\\n]{0,40}))$`)
@@ -19,6 +19,8 @@ const emoji = new RegExp(`${begins}(:([\\w+-]{2,40}))$`)
 
 /** What someone is typing at this place, if it is something to choose. */
 export function tokenAt(text: string, at: number): Token | undefined {
+  const command = /^\/([a-z0-9_-]{0,32})$/i.exec(text.slice(0, at))
+  if (command) return { kind: 'command', from: 0, query: command[1]! }
   const line = text.slice(Math.max(text.lastIndexOf('\n', at - 1) + 1, at - 200), at)
   const found = (m: RegExpExecArray | null) => m && at - m[1]!.length
   let m = mention.exec(line)

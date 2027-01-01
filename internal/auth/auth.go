@@ -78,10 +78,12 @@ type Service struct {
 	waiting, sending chan struct{}
 }
 
-// Kinds of bots, with Zulip's numbers. An incoming webhook can only send messages.
+// Kinds of bots, with Zulip's numbers. One for incoming webhooks can only send messages. One
+// for outgoing webhooks can use the API too, and its messages go to another server.
 const (
-	GeneralBot = 1
-	WebhookBot = 2
+	GeneralBot  = 1
+	WebhookBot  = 2
+	OutgoingBot = 3
 )
 
 var errWebhook = httpapi.Fail(http.StatusForbidden, "A bot for incoming webhooks can only send messages.")

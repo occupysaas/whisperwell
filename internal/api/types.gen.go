@@ -4426,8 +4426,32 @@ type Bot struct {
 	UserId                      any `json:"user_id,omitempty"`
 }
 
+// BotCommand defines model for BotCommand.
+type BotCommand struct {
+	Bot int64 `json:"bot"`
+
+	// Command Without the slash.
+	Command string `json:"command"`
+}
+
+// BotCommands defines model for BotCommands.
+type BotCommands struct {
+	Commands []BotCommand `json:"commands"`
+}
+
 // BotConfiguration defines model for BotConfiguration.
 type BotConfiguration map[string]string
+
+// BotServer defines model for BotServer.
+type BotServer struct {
+	Address string `json:"address"`
+
+	// Command Without the slash.
+	Command *string `json:"command,omitempty"`
+
+	// Format 1 for Zulip's format, 2 for that of Slack's outgoing webhooks.
+	Format int `json:"format"`
+}
 
 // CanAdministerChannelGroup defines model for CanAdministerChannelGroup.
 type CanAdministerChannelGroup struct {
@@ -4641,6 +4665,8 @@ type CreateBotResponse struct {
 	IgnoredParametersUnsupported *[]string               `json:"ignored_parameters_unsupported,omitempty"`
 	Msg                          string                  `json:"msg"`
 	Result                       CreateBotResponseResult `json:"result"`
+	SigningSecret                *string                 `json:"signing_secret,omitempty"`
+	Token                        *string                 `json:"token,omitempty"`
 	UserId                       int                     `json:"user_id"`
 }
 
@@ -8357,6 +8383,8 @@ type RegenerateBotApiKeyResponse struct {
 	IgnoredParametersUnsupported *IgnoredParametersUnsupported `json:"ignored_parameters_unsupported,omitempty"`
 	Msg                          string                        `json:"msg"`
 	Result                       any                           `json:"result"`
+	SigningSecret                *string                       `json:"signing_secret,omitempty"`
+	Token                        *string                       `json:"token,omitempty"`
 }
 
 // RegisterQueueResponse defines model for RegisterQueueResponse.
@@ -10033,23 +10061,29 @@ type RemoveAttachment400JSONResponseBody struct {
 // CreateBotMultipartBody defines body for CreateBot for multipart/form-data ContentType.
 type CreateBotMultipartBody struct {
 	BotType                     *int                `json:"bot_type,omitempty"`
+	Command                     *string             `json:"command,omitempty"`
 	DefaultAllPublicStreams     *bool               `json:"default_all_public_streams,omitempty"`
 	DefaultEventsRegisterStream *string             `json:"default_events_register_stream,omitempty"`
 	DefaultSendingStream        *string             `json:"default_sending_stream,omitempty"`
 	File                        *openapi_types.File `json:"file,omitempty"`
 	FullName                    string              `json:"full_name"`
+	InterfaceType               *int                `json:"interface_type,omitempty"`
+	PayloadUrl                  *string             `json:"payload_url,omitempty"`
 	ShortName                   string              `json:"short_name"`
 }
 
 // UpdateBotMultipartBody defines body for UpdateBot for multipart/form-data ContentType.
 type UpdateBotMultipartBody struct {
 	BotOwnerId                  *int                `json:"bot_owner_id,omitempty"`
+	Command                     *string             `json:"command,omitempty"`
 	DefaultAllPublicStreams     *bool               `json:"default_all_public_streams,omitempty"`
 	DefaultEventsRegisterStream *string             `json:"default_events_register_stream,omitempty"`
 	DefaultSendingStream        *string             `json:"default_sending_stream,omitempty"`
 	File                        *openapi_types.File `json:"file,omitempty"`
 	FullName                    *string             `json:"full_name,omitempty"`
 	Role                        *int                `json:"role,omitempty"`
+	ServiceInterface            *int                `json:"service_interface,omitempty"`
+	ServicePayloadUrl           *string             `json:"service_payload_url,omitempty"`
 	ShortName                   *string             `json:"short_name,omitempty"`
 }
 

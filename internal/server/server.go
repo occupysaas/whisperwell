@@ -23,6 +23,7 @@ import (
 	"github.com/occupysaas/whisperwell/internal/httpapi"
 	"github.com/occupysaas/whisperwell/internal/mail"
 	"github.com/occupysaas/whisperwell/internal/messages"
+	"github.com/occupysaas/whisperwell/internal/outbound"
 	"github.com/occupysaas/whisperwell/internal/people"
 	"github.com/occupysaas/whisperwell/internal/previews"
 	"github.com/occupysaas/whisperwell/internal/s3"
@@ -54,6 +55,8 @@ type Config struct {
 	// Live is for live events. The caller gives it the database and runs it. Without
 	// it they never arrive.
 	Live *events.Service
+	// WebhookSites are those in a local network that bots can send messages to.
+	WebhookSites outbound.Sites
 }
 
 // New returns the handler for the whole site.
@@ -141,7 +144,9 @@ func New(c Config) (http.Handler, error) {
 	zulip.FileLimit = &limit
 	posts := &messages.Service{DB: c.DB, People: everyone, Files: stored}
 	exporting := &exports.Service{Auth: accounts, Files: stored, URL: c.URL}
-	registerZulip(zulip, everyone, &channels.Service{DB: c.DB, People: everyone}, posts, stored, exporting, live, c.Version)
+	robots := &bots.Service{People: everyone, Files: stored, Sites: c.WebhookSites}
+	robots.Routes(mux)
+	registerZulip(zulip, robots, everyone, &channels.Service{DB: c.DB, People: everyone}, posts, stored, exporting, live, c.Version)
 	stored.Routes(mux)
 	posts.Routes(mux)
 	(&previews.Service{DB: c.DB, Auth: accounts}).Routes(mux)
@@ -156,7 +161,7 @@ func New(c Config) (http.Handler, error) {
 
 // registerZulip adds the operations of Zulip's API that work. api/built.txt names
 // the same ones.
-func registerZulip(a *zulipapi.API, everyone *people.Service, places *channels.Service, posts *messages.Service, stored *files.Service, exporting *exports.Service, live *events.Service, version string) {
+func registerZulip(a *zulipapi.API, robots *bots.Service, everyone *people.Service, places *channels.Service, posts *messages.Service, stored *files.Service, exporting *exports.Service, live *events.Service, version string) {
 	a.ServerSettings(version)
 	a.Keys()
 	everyone.Users(a)
@@ -167,7 +172,6 @@ func registerZulip(a *zulipapi.API, everyone *people.Service, places *channels.S
 	places.Live(live)
 	posts.Messages(a)
 	posts.Live(live)
-	robots := &bots.Service{People: everyone, Files: stored}
 	robots.Handlers(a)
 	robots.Live(live)
 	stored.Handlers(a)

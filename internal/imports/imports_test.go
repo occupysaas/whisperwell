@@ -57,14 +57,16 @@ func everything(t *testing.T, db *pgxpool.Pool) string {
 func TestGoingOn(t *testing.T) {
 	t.Parallel()
 	whole, parts := storetest.New(t), storetest.New(t)
-	// A bot of a kind that isn't built yet is turned off, and stays that after a stop.
+	// A bot that answers from another server is turned off, and stays that after a stop.
 	folder := changed(t, "realm.json", func(all map[string]any) {
 		for _, one := range rowsOf(all, "zerver_userprofile") {
 			if is(one["id"], "16") {
 				one["bot_type"], one["bot_owner"] = 3, 14
 			}
 		}
+		all["zerver_service"] = []any{map[string]any{"id": 1, "name": "x", "user_profile": 16, "base_url": "http://tools.example.com/", "token": "old words", "interface": 2}}
 	})
+	uncounted(t, folder, "realm", "zerver_service")
 	if err := newImport(whole, folder).Run(t.Context()); err != nil {
 		t.Fatal(err)
 	}
@@ -80,6 +82,16 @@ func TestGoingOn(t *testing.T) {
 	}
 	if unfinished, err := Unfinished(t.Context(), parts); err != nil || unfinished {
 		t.Fatalf("it isn't finished: %v", err)
+	}
+	for _, db := range []*pgxpool.Pool{whole, parts} {
+		var got string
+		if err := db.QueryRow(t.Context(), `UPDATE bot_services s SET token = '', secret = '' FROM bot_services old JOIN users USING (user_id) WHERE old.user_id = s.user_id
+			RETURNING concat_ws(' ', s.user_id, active, old.address, old.format, length(old.token), old.token <> 'old words', length(old.secret))`).Scan(&got); err != nil {
+			t.Fatal(err)
+		}
+		if got != "16 f http://tools.example.com/ 2 32 t 38" {
+			t.Errorf("the bot has %s", got)
+		}
 	}
 	if a, b := everything(t, whole), everything(t, parts); a != b {
 		x, y := strings.Split(a, "\n"), strings.Split(b, "\n")

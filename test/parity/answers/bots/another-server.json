@@ -1,0 +1,519 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/register as Ada",
+      "values": {
+        "event_types": "[\"realm_bot\",\"message\"]",
+        "fetch_event_types": "[]"
+      },
+      "status": 200,
+      "body": {
+        "idle_queue_timeout_secs": 600,
+        "last_event_id": "a place",
+        "msg": "",
+        "queue_id": "secret",
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Mei",
+      "values": {
+        "event_types": "[\"realm_bot\",\"message\"]",
+        "fetch_event_types": "[]"
+      },
+      "status": 200,
+      "body": {
+        "idle_queue_timeout_secs": 600,
+        "last_event_id": "a place",
+        "msg": "",
+        "queue_id": "secret",
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "POST /api/v1/bots as Mei",
+      "values": {
+        "bot_type": "3",
+        "full_name": "Ask",
+        "payload_url": "\"tools\"",
+        "short_name": "ask"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid payload_url: Value error, Not a URL",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/bots as Mei",
+      "values": {
+        "bot_type": "3",
+        "full_name": "Ask",
+        "payload_url": "\"\"",
+        "short_name": "ask"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid payload_url: Value error, Not a URL",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/bots as Mei",
+      "values": {
+        "bot_type": "3",
+        "full_name": "Ask",
+        "interface_type": "3",
+        "payload_url": "\"https://tools.example.com/hook?a=b\"",
+        "short_name": "ask"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid interface type",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/bots as Mei",
+      "values": {
+        "bot_type": "3",
+        "full_name": "Ask",
+        "interface_type": "a",
+        "payload_url": "\"https://tools.example.com/hook?a=b\"",
+        "short_name": "ask"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "interface_type is not valid JSON",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/bots as Mei",
+      "values": {
+        "bot_type": "3",
+        "full_name": "Ask",
+        "payload_url": "\"https://tools.example.com/hook?a=b\"",
+        "short_name": "ask"
+      },
+      "status": 200,
+      "body": {
+        "api_key": "secret",
+        "avatar_url": "/user_avatars/(secret).png",
+        "default_all_public_streams": false,
+        "default_events_register_stream": null,
+        "default_sending_stream": null,
+        "msg": "",
+        "result": "success",
+        "user_id": "person Ask"
+      }
+    },
+    {
+      "request": "POST /api/v1/bots as Mei",
+      "values": {
+        "bot_type": "3",
+        "full_name": "Slack",
+        "interface_type": "2",
+        "payload_url": "\"https://tools.example.com/hook?a=b\"",
+        "short_name": "slack"
+      },
+      "status": 200,
+      "body": {
+        "api_key": "secret",
+        "avatar_url": "/user_avatars/(secret).png",
+        "default_all_public_streams": false,
+        "default_events_register_stream": null,
+        "default_sending_stream": null,
+        "msg": "",
+        "result": "success",
+        "user_id": "person Slack"
+      }
+    },
+    {
+      "request": "GET /api/v1/bots as Mei",
+      "status": 200,
+      "body": {
+        "bots": [
+          {
+            "api_key": "secret",
+            "avatar_url": "/user_avatars/(secret).png",
+            "default_all_public_streams": false,
+            "default_events_register_stream": null,
+            "default_sending_stream": null,
+            "full_name": "Ask",
+            "username": "ask-bot@site-name"
+          },
+          {
+            "api_key": "secret",
+            "avatar_url": "/user_avatars/(secret).png",
+            "default_all_public_streams": false,
+            "default_events_register_stream": null,
+            "default_sending_stream": null,
+            "full_name": "Slack",
+            "username": "slack-bot@site-name"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/users/{Ask} as Noam",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "user": {
+          "avatar_url": "/user_avatars/(secret).png",
+          "avatar_version": 1,
+          "bot_owner_id": "person Mei",
+          "bot_type": 3,
+          "date_joined": "time in minutes",
+          "delivery_email": "ask-bot@site-name",
+          "email": "ask-bot@site-name",
+          "full_name": "Ask",
+          "is_active": true,
+          "is_admin": false,
+          "is_bot": true,
+          "is_guest": false,
+          "is_imported_stub": false,
+          "is_owner": false,
+          "role": 400,
+          "timezone": "",
+          "user_id": "person Ask"
+        }
+      }
+    },
+    {
+      "request": "PATCH /api/v1/bots/{Ask} as Mei",
+      "values": {
+        "service_interface": "2",
+        "service_payload_url": "\"https://tools.example.com/else\""
+      },
+      "status": 200,
+      "body": {
+        "avatar_url": "/user_avatars/(secret).png",
+        "bot_owner": "user(Mei)@site-name",
+        "config_data": null,
+        "default_all_public_streams": false,
+        "default_events_register_stream": null,
+        "default_sending_stream": null,
+        "full_name": "Ask",
+        "msg": "",
+        "result": "success",
+        "service_interface": 2,
+        "service_payload_url": "https://tools.example.com/else"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/bots/{Ask} as Mei",
+      "values": {
+        "service_payload_url": "\"https://tools.example.com/else\""
+      },
+      "status": 200,
+      "body": {
+        "avatar_url": "/user_avatars/(secret).png",
+        "bot_owner": "user(Mei)@site-name",
+        "config_data": null,
+        "default_all_public_streams": false,
+        "default_events_register_stream": null,
+        "default_sending_stream": null,
+        "full_name": "Ask",
+        "msg": "",
+        "result": "success",
+        "service_interface": 1,
+        "service_payload_url": "https://tools.example.com/else"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/bots/{Ask} as Mei",
+      "values": {
+        "service_interface": "2"
+      },
+      "status": 200,
+      "body": {
+        "avatar_url": "/user_avatars/(secret).png",
+        "bot_owner": "user(Mei)@site-name",
+        "config_data": null,
+        "default_all_public_streams": false,
+        "default_events_register_stream": null,
+        "default_sending_stream": null,
+        "full_name": "Ask",
+        "msg": "",
+        "result": "success",
+        "service_interface": 2,
+        "service_payload_url": null
+      }
+    },
+    {
+      "request": "PATCH /api/v1/bots/{Ask} as Mei",
+      "values": {
+        "full_name": "Asker"
+      },
+      "status": 200,
+      "body": {
+        "avatar_url": "/user_avatars/(secret).png",
+        "bot_owner": "user(Mei)@site-name",
+        "config_data": null,
+        "default_all_public_streams": false,
+        "default_events_register_stream": null,
+        "default_sending_stream": null,
+        "full_name": "Asker",
+        "msg": "",
+        "result": "success",
+        "service_interface": 1,
+        "service_payload_url": null
+      }
+    },
+    {
+      "request": "PATCH /api/v1/bots/{Ask} as Mei",
+      "values": {
+        "service_payload_url": "\"tools\""
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid service_payload_url: Value error, Not a URL",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/bots/{Ask} as Mei",
+      "values": {
+        "service_interface": "3",
+        "service_payload_url": "\"https://tools.example.com/hook?a=b\""
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid interface type",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/bots/{Ask} as Noam",
+      "values": {
+        "service_payload_url": "\"https://tools.example.com/hook?a=b\""
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Insufficient permission",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Mei",
+      "values": {
+        "event_types": "[\"realm_bot\"]"
+      },
+      "status": 200,
+      "body": {
+        "idle_queue_timeout_secs": 600,
+        "last_event_id": "a place",
+        "msg": "",
+        "queue_id": "secret",
+        "realm_bots": [
+          {
+            "default_all_public_streams": false,
+            "default_events_register_stream": null,
+            "default_sending_stream": null,
+            "services": [
+              {
+                "base_url": "https://tools.example.com/else",
+                "interface": 1,
+                "token": "secret"
+              }
+            ],
+            "user_id": "person Ask"
+          },
+          {
+            "default_all_public_streams": false,
+            "default_events_register_stream": null,
+            "default_sending_stream": null,
+            "services": [
+              {
+                "base_url": "https://tools.example.com/hook?a=b",
+                "interface": 2,
+                "token": "secret"
+              }
+            ],
+            "user_id": "person Slack"
+          }
+        ],
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Ada",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "bot": {
+              "default_all_public_streams": false,
+              "default_events_register_stream": null,
+              "default_sending_stream": null,
+              "services": [
+                {
+                  "base_url": "https://tools.example.com/hook?a=b",
+                  "interface": 1,
+                  "token": "secret"
+                }
+              ],
+              "user_id": "person Ask"
+            },
+            "id": "a place",
+            "op": "add",
+            "type": "realm_bot"
+          },
+          {
+            "bot": {
+              "default_all_public_streams": false,
+              "default_events_register_stream": null,
+              "default_sending_stream": null,
+              "services": [
+                {
+                  "base_url": "https://tools.example.com/hook?a=b",
+                  "interface": 2,
+                  "token": "secret"
+                }
+              ],
+              "user_id": "person Slack"
+            },
+            "id": "a place",
+            "op": "add",
+            "type": "realm_bot"
+          },
+          {
+            "bot": {
+              "services": [
+                {
+                  "base_url": "https://tools.example.com/else",
+                  "interface": 2,
+                  "token": "secret"
+                }
+              ],
+              "user_id": "person Ask"
+            },
+            "id": "a place",
+            "op": "update",
+            "type": "realm_bot"
+          },
+          {
+            "bot": {
+              "services": [
+                {
+                  "base_url": "https://tools.example.com/else",
+                  "interface": 1,
+                  "token": "secret"
+                }
+              ],
+              "user_id": "person Ask"
+            },
+            "id": "a place",
+            "op": "update",
+            "type": "realm_bot"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "bot": {
+              "default_all_public_streams": false,
+              "default_events_register_stream": null,
+              "default_sending_stream": null,
+              "services": [
+                {
+                  "base_url": "https://tools.example.com/hook?a=b",
+                  "interface": 1,
+                  "token": "secret"
+                }
+              ],
+              "user_id": "person Ask"
+            },
+            "id": "a place",
+            "op": "add",
+            "type": "realm_bot"
+          },
+          {
+            "bot": {
+              "default_all_public_streams": false,
+              "default_events_register_stream": null,
+              "default_sending_stream": null,
+              "services": [
+                {
+                  "base_url": "https://tools.example.com/hook?a=b",
+                  "interface": 2,
+                  "token": "secret"
+                }
+              ],
+              "user_id": "person Slack"
+            },
+            "id": "a place",
+            "op": "add",
+            "type": "realm_bot"
+          },
+          {
+            "bot": {
+              "services": [
+                {
+                  "base_url": "https://tools.example.com/else",
+                  "interface": 2,
+                  "token": "secret"
+                }
+              ],
+              "user_id": "person Ask"
+            },
+            "id": "a place",
+            "op": "update",
+            "type": "realm_bot"
+          },
+          {
+            "bot": {
+              "services": [
+                {
+                  "base_url": "https://tools.example.com/else",
+                  "interface": 1,
+                  "token": "secret"
+                }
+              ],
+              "user_id": "person Ask"
+            },
+            "id": "a place",
+            "op": "update",
+            "type": "realm_bot"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    }
+  ]
+}

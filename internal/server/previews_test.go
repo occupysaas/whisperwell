@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/occupysaas/whisperwell/internal/auth"
+	"github.com/occupysaas/whisperwell/internal/outbound"
 	"github.com/occupysaas/whisperwell/internal/previews"
 )
 
@@ -36,7 +37,7 @@ func TestLinkPreviews(t *testing.T) {
 		_, _ = fmt.Fprintf(w, `<title>About "%s"</title><meta name="description" content="<b>Words</b> zebra">%s`, r.URL.Path, picture)
 	}))
 	t.Cleanup(web.Close)
-	sites, err := previews.ReadSites(web.URL)
+	sites, err := outbound.ReadSites(web.URL)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -191,7 +192,7 @@ func TestLinkPreviewsOfServers(t *testing.T) {
 		_, _ = w.Write([]byte(`<title>Tea</title><meta name="description" content="x">`))
 	}))
 	t.Cleanup(web.Close)
-	sites, err := previews.ReadSites(web.URL)
+	sites, err := outbound.ReadSites(web.URL)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -257,7 +258,7 @@ func TestLinkPreviewsWithAnError(t *testing.T) {
 		_, _ = fmt.Fprintf(w, `<title>%s</title><meta name="description" content="x">`, r.URL.Path)
 	}))
 	t.Cleanup(web.Close)
-	sites, err := previews.ReadSites(web.URL)
+	sites, err := outbound.ReadSites(web.URL)
 	if err != nil {
 		t.Fatal(err)
 	}

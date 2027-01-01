@@ -397,6 +397,9 @@ func (e *Export) organization(ctx context.Context) error {
 		t.add("zerver_userprofile_crossrealm", `SELECT jsonb_build_object('id', user_id, 'recipient_id', NULL, 'email', CASE WHEN server_bot IS NOT NULL THEN '`+noticesID+`'
 			WHEN display_name = 'Welcome Bot' THEN 'welcome-bot@zulip.com' WHEN display_name = 'Email Gateway' THEN 'emailgateway@zulip.com' ELSE email END)::text
 			FROM users WHERE server_bot IS NOT NULL OR `+standIn+` ORDER BY user_id`)
+		// A token is a secret, and an import makes a new one.
+		t.add("zerver_service", `SELECT jsonb_build_object('id', user_id, 'user_profile', user_id, 'name', split_part(email, '@', 1), 'base_url', address, 'interface', format, 'token', '')::text
+			FROM bot_services JOIN users USING (user_id) ORDER BY user_id`)
 		t.add("zerver_client", "SELECT jsonb_build_object('id', id, 'name', client)::text FROM x_programs ORDER BY id")
 		t.add("zerver_usergroup", "SELECT jsonb_build_object('id', group_id, 'realm', 1)::text FROM x_groups ORDER BY group_id")
 		t.add("zerver_namedusergroup", `SELECT (jsonb_build_object('id', group_id, 'usergroup_ptr', group_id, 'name', name, 'description', description, 'is_system_group', system,

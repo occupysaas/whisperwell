@@ -8,11 +8,11 @@ import FormField from '../ui/FormField.vue'
 import FormRow from '../ui/FormRow.vue'
 import SelectInput from '../ui/SelectInput.vue'
 import TextInput from '../ui/TextInput.vue'
-import { kinds, tools, webhookAddress, type Bot } from './bots'
+import { kinds, tools, webhookAddress, type Bot, type Secrets } from './bots'
 
 // What a program needs to use a bot: the new key, or for a webhook an address with it. The
 // server doesn't show it again.
-const props = defineProps<{ bot: Bot; apiKey: string }>()
+const props = defineProps<{ bot: Bot; secrets: Secrets }>()
 const { t, locale } = useI18n()
 const live = useLiveStore()
 const origin = String(live.realm.url ?? location.origin)
@@ -25,7 +25,14 @@ const channels = computed(() => [
 ])
 // Someone can leave the channel elsewhere, or archive it.
 watch(channels, (all) => { if (!all.some((c) => c.value === channel.value)) channel.value = '' })
-const address = computed(() => webhookAddress(origin, tool.value, props.apiKey, channel.value, topic.value))
+const address = computed(() => webhookAddress(origin, tool.value, props.secrets.api_key, channel.value, topic.value))
+const shown = computed(() => [
+  { value: props.secrets.token, label: 'bots.token', hint: 'bots.tokenHint' },
+  { value: props.secrets.signing_secret, label: 'bots.secret', hint: 'bots.secretHint' },
+  { value: origin, label: 'bots.server' },
+  { value: props.bot.email, label: 'signIn.email' },
+  { value: props.secrets.api_key, label: 'bots.key', hint: 'tokens.newHint' },
+].filter((one) => one.value !== undefined) as { value: string; label: string; hint?: string }[])
 const canCopy = !!navigator.clipboard // only on HTTPS and on this computer
 const copied = ref('')
 async function copy(text: string) {
@@ -50,13 +57,14 @@ async function copy(text: string) {
       </FormRow>
     </template>
     <template v-else>
-      <FormField :label="t('bots.server')"><TextInput :model-value="origin" readonly dir="ltr" /></FormField>
-      <FormField :label="t('signIn.email')"><TextInput :model-value="bot.email" readonly dir="ltr" /></FormField>
-      <FormRow>
-        <FormField :label="t('bots.key')" :hint="t('tokens.newHint')"><TextInput data-key :model-value="apiKey" readonly dir="ltr" /></FormField>
-        <FormActions v-if="canCopy"><AppButton @click="copy(apiKey)">{{ copied === apiKey ? t('tokens.copied') : t('tokens.copy') }}</AppButton></FormActions>
-      </FormRow>
+      <template v-for="one in shown" :key="one.label">
+        <FormField v-if="!one.hint" :label="t(one.label)"><TextInput :model-value="one.value" readonly dir="ltr" /></FormField>
+        <FormRow v-else>
+          <FormField :label="t(one.label)" :hint="t(one.hint)"><TextInput data-key :model-value="one.value" readonly dir="ltr" /></FormField>
+          <FormActions v-if="canCopy"><AppButton :aria-label="`${copied === one.value ? t('tokens.copied') : t('tokens.copy')}: ${t(one.label)}`" @click="copy(one.value)">{{ copied === one.value ? t('tokens.copied') : t('tokens.copy') }}</AppButton></FormActions>
+        </FormRow>
+      </template>
     </template>
-    <p role="status" class="sr-only">{{ copied && copied === (bot.bot_type === kinds.webhook ? address : apiKey) ? t('tokens.copied') : '' }}</p>
+    <p role="status" class="sr-only">{{ copied && (bot.bot_type !== kinds.webhook || copied === address) ? t('tokens.copied') : '' }}</p>
   </div>
 </template>

@@ -1,3 +1,4 @@
+import { createServer } from 'node:http'
 import { expect, request, test } from '@playwright/test'
 import { call, checkPage, invite, open, unique } from './helpers'
 
@@ -88,7 +89,7 @@ test('makes a bot for the API, which administrators see', async ({ page, baseURL
   await expect(form).toBeHidden()
   go()
   const made = page.getByRole('dialog', { name: `Runner ${tag}` })
-  await expect(made.getByLabel('API key')).toHaveValue(/^\w{32}$/)
+  await expect(made.getByLabel('API key', { exact: true })).toHaveValue(/^\w{32}$/)
   await expect(made.getByLabel('Email address')).toHaveValue(/^runner-/)
   await checkPage(page)
   await page.screenshot({ path: test.info().outputPath('key.png') })
@@ -102,4 +103,84 @@ test('makes a bot for the API, which administrators see', async ({ page, baseURL
 
   await kim.dispose()
   await ada.dispose()
+})
+
+test('makes a bot that answers from another server', async ({ page, baseURL }) => {
+  const tag = unique()
+  const site = process.env.ANSWERING_SITE!
+  const asked: { trigger: string; data: string; token: string }[] = []
+  const service = createServer((req, res) => {
+    let body = ''
+    req.on('data', (part: Buffer) => { body += part.toString() })
+    req.on('end', () => {
+      const question = JSON.parse(body) as (typeof asked)[number]
+      asked.push(question)
+      res.end(JSON.stringify({ content: `Done: **${question.data}**` }))
+    })
+  })
+  await new Promise<void>((done) => { service.listen(Number(new URL(site).port), '127.0.0.1', done) })
+  const ada = await request.newContext({ baseURL, storageState: 'e2e/.session.json' })
+  await call(ada, 'post', '/users/me/subscriptions', { subscriptions: JSON.stringify([{ name: `Releases ${tag}` }]) })
+
+  await open(page, '/account')
+  await page.getByRole('tab', { name: 'Bots' }).click()
+  await page.getByRole('button', { name: 'Create bot' }).click()
+  const form = page.getByRole('dialog', { name: 'Create bot' })
+  await form.getByLabel('Name').fill(`Deployer ${tag}`)
+  await form.getByLabel('Kind').selectOption('For answers from another server')
+  await form.getByLabel('Service address').fill('tools.example.com')
+  await form.getByRole('button', { name: 'Create bot' }).click()
+  await expect(form.getByText('Enter an address that begins with https://')).toBeVisible()
+  await form.getByLabel('Service address').fill('http://tools.example.com/')
+  await form.getByLabel('Command').fill('/a b')
+  await form.getByRole('button', { name: 'Create bot' }).click()
+  await expect(form.getByLabel('Service address')).toBeFocused()
+  await expect(form.getByText('Enter an address that begins with https://')).toBeVisible()
+  await form.getByLabel('Service address').fill(`${site}/hook`)
+  await form.getByRole('button', { name: 'Create bot' }).click()
+  await expect(form.getByText('Use up to 32 characters')).toBeVisible()
+  await checkPage(page)
+  await page.screenshot({ path: test.info().outputPath('create.png') })
+  await form.getByLabel('Command').fill(`/deploy-${tag}`)
+  await form.getByRole('button', { name: 'Create bot' }).click()
+  const made = page.getByRole('dialog', { name: `Deployer ${tag}` })
+  await expect(made.getByLabel('Token', { exact: true })).toBeFocused()
+  await expect(made.getByLabel('Signing secret', { exact: true })).toHaveValue(/^whsec_/)
+  await expect(made.getByLabel('API key', { exact: true })).toHaveValue(/^\w{32}$/)
+  const token = await made.getByLabel('Token', { exact: true }).inputValue()
+  await checkPage(page)
+  await page.screenshot({ path: test.info().outputPath('secrets.png') })
+  await made.getByRole('button', { name: 'Close' }).last().click()
+
+  const row = page.getByRole('listitem').filter({ hasText: `Deployer ${tag}` })
+  await row.getByRole('button', { name: 'Edit bot' }).click()
+  const edit = page.getByRole('dialog', { name: 'Edit bot' })
+  await expect(edit.getByLabel('Service address')).toHaveValue(`${site}/hook`)
+  await expect(edit.getByLabel('Command')).toHaveValue(`deploy-${tag}`)
+  await edit.getByLabel('Command').fill(`ship-${tag}`)
+  await edit.getByRole('button', { name: 'Save' }).click()
+  await expect(edit).toBeHidden()
+
+  // Someone finds the command, and the bot answers.
+  await page.keyboard.press('Escape')
+  await page.getByRole('link', { name: `Releases ${tag}` }).first().click()
+  const area = page.getByRole('textbox', { name: /^Message to/ })
+  await page.getByRole('combobox', { name: 'Topic', exact: true }).fill('Today')
+  await area.pressSequentially('/shi')
+  const option = page.getByRole('option', { name: new RegExp(`ship-${tag}`) })
+  await expect(option).toContainText(`Deployer ${tag}`)
+  await page.screenshot({ path: test.info().outputPath('command.png') })
+  await area.press('Enter')
+  await area.pressSequentially('the app')
+  await area.press('Enter')
+  const answer = page.getByRole('article').filter({ hasText: 'Done:' })
+  await expect(answer.locator('strong')).toHaveText(`/ship-${tag} the app`)
+  expect(asked).toMatchObject([{ trigger: 'command', token }])
+
+  await answer.getByRole('button', { name: `Deployer ${tag}` }).first().click()
+  await expect(page.getByRole('dialog').getByText('are sent to another server')).toBeVisible()
+  await checkPage(page)
+  await page.screenshot({ path: test.info().outputPath('card.png') })
+  await ada.dispose()
+  await new Promise((done) => { service.close(done); service.closeAllConnections() })
 })

@@ -166,9 +166,25 @@ place where an answer may differ.
 | Bots of a higher role than one's own | An administrator can make a new key for them | Only an owner can | Whoever has the key can do what the bot can |
 | Private channels as defaults | Their names go to whoever has the bot in a list | Only to people who know the channel | An administrator can choose one that the owner isn't in |
 | How many bots | As many as wanted | 100 active ones for each person | One session can't fill the server |
-| Outgoing webhooks and embedded bots | Can be made | "Invalid bot type". Outgoing ones come with B2 | They call other servers, or run Zulip's own Python programs |
+| Embedded bots | Can be made | "Invalid bot type" | They run Zulip's own Python programs |
 | Turning a bot on again | Its old key works | It needs a new key | A key that was turned off stays off |
 | A webhook's key at our own addresses | There are none | 403 | It can only send messages |
+
+### Outgoing webhooks
+
+| What | Zulip | Whisperwell | Why |
+|---|---|---|---|
+| Addresses | Any, over HTTP too. A proxy can keep the local network closed | HTTPS on the internet, and sites in `WHISPERWELL_WEBHOOK_SITES` | Each request has a message and the token in it. Nobody should reach into the server's network with a bot |
+| The token | Can be read at any time, and lists of bots have it | Shown once, and `""` after that | As for keys |
+| A signature | None | A secret of its own, and the headers of Standard Webhooks | The token travels with each request, and doesn't show that nobody changed it |
+| Commands | None | A bot can have one, and `trigger` is `command` then | `/deploy staging` is easier to remember than a name |
+| A mention in a private channel | Calls a bot that isn't in it | Only if the bot can open the channel, or its owner is in it | The message would leave the server for someone who can't read it |
+| Direct messages in Slack's format | Refused, with a message | The channel's name is `directmessage`, as in Slack | So they work |
+| The right to write the answer | Isn't checked | The bot needs it | The same rules for everyone |
+| `widget_content` in an answer | Makes a widget | Ignored | Only polls exist here, and people ask those |
+| A service that fails | The conversation shows its status, and the owner gets what it answered | The conversation says only that there's no answer. The owner gets the reason without what the service said, at most once an hour | An error page can have secrets in it |
+| Tries | Three more without a connection or answer, each soon after the other | After 5 seconds, 30 seconds and 2 minutes, also for the status 429, 502, 503 and 504, and never after 10 minutes | A service that starts again needs a moment |
+| A new key | Leaves the token | Ends token and secret too | They are shown together |
 
 ### Incoming webhooks
 
