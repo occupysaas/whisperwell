@@ -94,6 +94,7 @@ func TestGitHubFromStrangers(t *testing.T) {
 	equal(t, "text", text, "kim [pushed](https://example.com/c) 1 commit to branch @_**all**. Commits by @_**all** (1).\n\n* @_**all** @_*everyone* ([0123456789a](https://example.com/1))")
 	equal(t, "quote with other ends of lines", quoted("a\r```\r\n@**all**"), "```` quote\na\n```\n@**all**\n````")
 	equal(t, "quote", quoted("```\n@**all**\n`````"), "`````` quote\n```\n@**all**\n`````\n``````")
+	equal(t, "quote with a hidden fence", quoted("a\n\x02`\x03``\n@**all**"), "```` quote\na\n```\n@**all**\n````")
 
 	for _, kind := range []string{"push", "issues", "pull_request", "release", "star", "ping", "team", "discussion", "gollum", "check_run", "edited"} {
 		for _, body := range []string{`{}`, `[]`, `null`, `{"action":5}`, `{"action":"edited","changes":[],"sender":{}}`, `{"action":"opened","sender":{"login":"kim"},"repository":{"name":null}}`} {

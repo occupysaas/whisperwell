@@ -27,6 +27,7 @@ it('marks lines, code and links', () => {
   expect(after('here', link('here', 0, 4))).toBe('[here]([https://])')
   expect(after('https://a.b', link('https://a.b', 0, 11))).toBe('[[]](https://a.b)')
   expect(fenceFor('no')).toBe('```')
+  expect(fenceFor('a\n\u0002`\u0003``')).toBe('````')
 })
 it('knows an open block of code', () => {
   expect(inFence('```\nx', 5)).toBe(true)
