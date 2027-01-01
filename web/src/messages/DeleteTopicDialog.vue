@@ -11,7 +11,9 @@ const { t } = useI18n()
 const deleting = ref(false)
 const failed = ref(false)
 // Empty: whatever comes under this name now is something new, so the question is over.
-watch(() => props.empty && !deleting.value, (over) => { if (over) emit('close') })
+const emptied = ref(false)
+watch(() => props.empty, (empty) => { if (empty) emptied.value = true })
+watch(() => emptied.value && !deleting.value, (over) => { if (over) emit('close') })
 
 async function remove() {
   if (deleting.value) return

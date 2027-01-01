@@ -170,11 +170,12 @@ test('a deletion that runs out of time asks again', async ({ page }) => {
   expect(asked).toBe(1)
 })
 
-test('the question closes if the topic is empty after a failure', async ({ page }) => {
+test('the question closes after a failure if the topic was empty meanwhile', async ({ page }) => {
   const id = await say(noam, 'Failed', 'only one')
   await page.route('**/delete_topic', async (route) => {
     await call(ada, 'delete', `/messages/${id}`, {})
     await expect(row(page, id)).toBeHidden()
+    await expect(row(page, await say(noam, 'Failed', 'something new'))).toBeVisible()
     await route.abort()
   })
   await open(page, topic('Failed'))
