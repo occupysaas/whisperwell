@@ -1,12 +1,17 @@
 package auth
 
 import (
+	"context"
 	"crypto/rand"
 	"crypto/subtle"
 	"encoding/base64"
 	"fmt"
+	"net/http"
+	"runtime"
 	"strings"
+	"time"
 
+	"github.com/occupysaas/whisperwell/internal/httpapi"
 	"golang.org/x/crypto/argon2"
 )
 
@@ -57,6 +62,32 @@ func parsePassword(hash string) *passwordHash {
 func (h *passwordHash) matches(password string) bool {
 	got := argon2.IDKey([]byte(password), h.salt, h.time, h.memory, h.lanes, uint32(len(h.key)))
 	return subtle.ConstantTimeCompare(got, h.key) == 1
+}
+
+// gate lets only so many in at once.
+type gate chan struct{}
+
+// hashing is for passwords from people who aren't signed in. Each check takes 19 MiB, and if
+// nobody knows where requests come from, no limit stops someone who tries many addresses.
+var hashing = make(gate, max(1, min(4, runtime.GOMAXPROCS(0))))
+
+// longestQueue is how long a sign-in waits for its turn.
+const longestQueue = 5 * time.Second
+
+var errBusy = httpapi.Fail(http.StatusServiceUnavailable, "The server is busy. Try again in a moment.")
+
+// enter waits for a place. The caller gives it back with done.
+func (g gate) enter(ctx context.Context) (done func(), err error) {
+	timer := time.NewTimer(longestQueue)
+	defer timer.Stop()
+	select {
+	case g <- struct{}{}:
+		return func() { <-g }, nil
+	case <-ctx.Done():
+		return nil, ctx.Err()
+	case <-timer.C:
+		return nil, errBusy
+	}
 }
 
 func passwordMatches(password, hash string) bool {

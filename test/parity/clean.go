@@ -261,6 +261,16 @@ var sets = []string{"allowed_methods", "members", "subgroups", "direct_members",
 // ours are fields that only Whisperwell has.
 var ours = []string{"whisperwell_version"}
 
+// unordered says whether a profile field still has its number as its order.
+func unordered(field map[string]any) bool {
+	return fmt.Sprint(field["id"]) == fmt.Sprint(field["order"])
+}
+
+func number(value any) int {
+	n, _ := strconv.Atoi(fmt.Sprint(value))
+	return n
+}
+
 // rule finds the entry of a table for a place such as events[].message.id.
 func rule[T any](table map[string]T, at string) (T, bool) {
 	best := ""
@@ -425,9 +435,13 @@ func (c cleaner) value(at string, value any) (any, error) {
 		out := []any{}
 		for place, item := range value {
 			// A new field gets its number as its order. Once someone orders them, each has its
-			// place, from 0. On a new server that can be its number too, but only then.
-			if field, ok := item.(map[string]any); ok && field["field_data"] != nil &&
-				fmt.Sprint(field["id"]) == fmt.Sprint(field["order"]) && fmt.Sprint(field["order"]) != fmt.Sprint(place) {
+			// place, from 0. That can be its number too, by chance. Then a newer one shows it,
+			// because it has a place that isn't its number.
+			if field, ok := item.(map[string]any); ok && field["field_data"] != nil && unordered(field) && fmt.Sprint(field["order"]) != fmt.Sprint(place) &&
+				!slices.ContainsFunc(value, func(other any) bool {
+					newer, ok := other.(map[string]any)
+					return ok && number(newer["id"]) > number(field["id"]) && !unordered(newer)
+				}) {
 				field = maps.Clone(field)
 				field["order"] = "as it was made"
 				item = field

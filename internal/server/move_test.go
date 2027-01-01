@@ -413,3 +413,75 @@ func TestResolveHiddenNotice(t *testing.T) {
 	b.zulip(200, "PATCH", "/messages/"+mine, form("topic", "✔ Plan"))
 	equal(t, "notices", s.one("SELECT count(*)::text FROM messages WHERE resolution_notice"), "2")
 }
+
+// Someone who came later can't find out from their own settings that a topic had older messages.
+func TestMoveTellsNothingOfOlderMessages(t *testing.T) {
+	s, a, _, noam, noamID := newPeopleSite(t)
+	ch := s.newChannel(a, "Tea", "invite_only", "true", "history_public_to_subscribers", "false")
+	s.putIn(ch, s.ada)
+	a.say(ch, "Old", "before")
+	a.say(ch, "Older", "before too")
+	s.putIn(ch, noamID)
+	for from, to := range map[string]string{"Old": "New", "Fresh": "Older"} {
+		m := noam.say(ch, from, "mine")
+		s.exec("DELETE FROM user_topics WHERE user_id=$1::bigint", noamID)
+		s.exec("SELECT set_topic($1::bigint,$2::bigint,$3,1::smallint)", noamID, ch, from)
+		noam.zulip(200, "PATCH", "/messages/"+m, form("topic", to, "propagate_mode", "change_all"))
+		// As if all of the topic had moved to one that is new.
+		equal(t, "settings of "+from, s.one("SELECT coalesce(string_agg(topic||' '||policy, ',' ORDER BY topic),'') FROM user_topics WHERE user_id=$1::bigint", noamID), to+" 1")
+	}
+}
+
+// Nor from what others move.
+func TestMoveTellsOthersNothingOfOlderMessages(t *testing.T) {
+	s, a, _, noam, noamID := newPeopleSite(t)
+	ch := s.newChannel(a, "Tea", "invite_only", "true", "history_public_to_subscribers", "false")
+	s.putIn(ch, s.ada)
+	a.say(ch, "Old", "before")
+	a.say(ch, "Older", "before too")
+	s.putIn(ch, noamID)
+	settings := func() string {
+		return s.one("SELECT coalesce(string_agg(topic||' '||policy, ',' ORDER BY topic),'') FROM user_topics WHERE user_id=$1::bigint", noamID)
+	}
+	for from, to := range map[string]string{"Old": "New", "Fresh": "Older"} {
+		m := noam.say(ch, from, "mine")
+		s.exec("DELETE FROM user_topics WHERE user_id=$1::bigint", noamID)
+		s.exec("SELECT set_topic($1::bigint,$2::bigint,$3,1::smallint)", noamID, ch, from)
+		a.zulip(200, "PATCH", "/messages/"+m, form("topic", to, "propagate_mode", "change_one"))
+		equal(t, "settings of "+from, settings(), to+" 1")
+	}
+	// Something that they can read stays, so their setting does too.
+	noam.say(ch, "Both", "stays")
+	m := noam.say(ch, "Both", "goes")
+	s.exec("DELETE FROM user_topics WHERE user_id=$1::bigint", noamID)
+	s.exec("SELECT set_topic($1::bigint,$2::bigint,'Both',1::smallint)", noamID, ch)
+	a.zulip(200, "PATCH", "/messages/"+m, form("topic", "Part", "propagate_mode", "change_one"))
+	equal(t, "what stays", strings.Contains(settings(), "Both 1"), true)
+
+	// What moves to another channel tells no more.
+	coffee := s.newChannel(a, "Coffee")
+	s.putIn(coffee, s.ada, noamID)
+	a.say(ch, "Gone", "before")
+	s.exec("DELETE FROM user_topics WHERE user_id=$1::bigint", noamID)
+	s.exec("SELECT set_topic($1::bigint,$2::bigint,'Gone',1::smallint)", noamID, ch)
+	hidden := s.one("SELECT message_id FROM messages WHERE topic='Gone'")
+	a.say(ch, "Gone", "stays")
+	s.exec("UPDATE channel_times SET after=(SELECT max(message_id) FROM messages) WHERE user_id=$1::bigint AND channel_id=$2::bigint", noamID, ch)
+	a.zulip(200, "PATCH", "/messages/"+hidden, form("stream_id", coffee, "propagate_mode", "change_one"))
+	equal(t, "nothing that they saw has moved", settings(), "Gone 1")
+
+	s.exec("DELETE FROM user_topics WHERE user_id=$1::bigint", noamID)
+	a.say(ch, "Whole", "before")
+	s.exec("SELECT set_topic($1::bigint,$2::bigint,'Whole',1::smallint)", noamID, ch)
+	s.exec("UPDATE channel_times SET after=(SELECT max(message_id) FROM messages) WHERE user_id=$1::bigint AND channel_id=$2::bigint", noamID, ch)
+	a.zulip(200, "PATCH", "/messages/"+s.one("SELECT message_id FROM messages WHERE topic='Whole'"), form("stream_id", coffee, "propagate_mode", "change_all"))
+	equal(t, "nor has all of a topic", settings(), "Whole 1")
+
+	// Whoever left still follows what others make of their messages.
+	noam.say(ch, "Split", "stays")
+	m = noam.say(ch, "Split", "goes")
+	noam.zulip(200, "DELETE", mySubscriptions, form("subscriptions", quoted("Tea")))
+	s.exec("DELETE FROM user_topics WHERE user_id=$1::bigint", noamID)
+	a.zulip(200, "PATCH", "/messages/"+m, form("stream_id", coffee, "topic", "Alone", "propagate_mode", "change_one"))
+	equal(t, "who left", settings(), "Alone 3")
+}

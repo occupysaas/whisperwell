@@ -24,6 +24,21 @@ func secureEndpoint(raw string) bool {
 	return u.Scheme == "https" || u.Scheme == "http" && (u.Hostname() == "localhost" || net.ParseIP(u.Hostname()).IsLoopback())
 }
 
+// mayName says whether the provider may send this server to address. One on the internet can't
+// send it, with its secrets, to other programs on this computer.
+func (p *provider) mayName(address string) bool {
+	return onThisComputer(p.Issuer) || !onThisComputer(address)
+}
+
+func onThisComputer(address string) bool {
+	u, err := url.Parse(address)
+	if err != nil {
+		return true
+	}
+	host := strings.TrimSuffix(strings.ToLower(u.Hostname()), ".")
+	return host == "localhost" || strings.HasSuffix(host, ".localhost") || net.ParseIP(host).IsLoopback() || net.ParseIP(host).IsUnspecified()
+}
+
 // openID signs people in through the providers.
 type openID struct {
 	accounts  *Service
@@ -117,6 +132,9 @@ func (p *provider) discover(ctx context.Context) (*endpoints, error) {
 	if about.Claims(&metadata) != nil || !secureEndpoint(endpoint.AuthURL) || !secureEndpoint(endpoint.TokenURL) || !secureEndpoint(metadata.Keys) {
 		return nil, errors.New("invalid provider endpoints")
 	}
+	if !p.mayName(endpoint.TokenURL) || !p.mayName(metadata.Keys) {
+		return nil, errors.New("the provider names an endpoint on this computer")
+	}
 	var algorithms []string
 	for _, alg := range metadata.Algorithms {
 		switch alg {
@@ -152,7 +170,7 @@ func (p *provider) discover(ctx context.Context) (*endpoints, error) {
 		sendsIssuer:    metadata.SendsIssuer == true,
 	}
 	// Signing in works without these two.
-	if secureEndpoint(about.UserInfoEndpoint()) {
+	if secureEndpoint(about.UserInfoEndpoint()) && p.mayName(about.UserInfoEndpoint()) {
 		p.found.userinfo = about.UserInfoEndpoint()
 	}
 	if address, _ := metadata.EndSession.(string); secureEndpoint(address) {
