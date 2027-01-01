@@ -223,6 +223,8 @@ type rich struct {
 	Channel  string `json:"channel_id"`
 	Name     string `json:"name"`
 	Range    string `json:"range"`
+	Group    string `json:"usergroup_id"`
+	Fallback string `json:"fallback"`
 	List     string `json:"style"` // "ordered", or an object with the style of a text
 	Indent   int    `json:"indent"`
 	Bold     bool

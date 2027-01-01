@@ -643,41 +643,32 @@ func (c *converter) messages(ctx context.Context) error {
 			if slices.Contains([]string{"me_message", "bot_add", "sh_room_created"}, m.Subtype) && text != "" {
 				text = "/me " + text
 			}
-			topic, end := "", ""
-			for _, l := range links[n] {
-				end += "\n" + l.text()
-			}
+			topic, replies := "", ""
 			if m.in.channel {
-				var replies string
 				topic, replies = c.topic(m, text)
-				end += replies
 			}
-			parts := pieces(text, utf8.RuneCountInString(end))
+			parts := divided(text, links[n], replies)
 			for at, part := range parts {
 				id++
 				if at == 0 {
 					c.react(id, m)
 				}
-				if at == len(parts)-1 {
-					part = strings.TrimLeft(part+end, "\n")
-					for _, l := range links[n] {
-						if l.upload != nil && l.upload.saved != nil && !slices.Contains(l.upload.saved.Messages, id) {
-							l.upload.saved.Messages = append(l.upload.saved.Messages, id)
-						}
+				for _, up := range part.uploads {
+					if up.saved != nil && !slices.Contains(up.saved.Messages, id) {
+						up.saved.Messages = append(up.saved.Messages, id)
 					}
 				}
-				saved = append(saved, sent{ID: id, Realm: 1, Sender: from.id, Recipient: m.in.recipient, Type: 1, Program: 1, Subject: topic, Content: part, Time: json.Number(m.Time)})
-				flags := 1 // all is read
+				saved = append(saved, sent{ID: id, Realm: 1, Sender: from.id, Recipient: m.in.recipient, Type: 1, Program: 1, Subject: topic, Content: part.text, Time: json.Number(m.Time)})
 				for _, p := range m.in.inside {
 					c.notes++
-					own := flags
-					if at == 0 && slices.Contains(mentioned, p) {
-						own |= 1 << 3
+					flags := 1 // all is read
+					if slices.Contains(mentioned, p) && strings.Contains(part.text, fmt.Sprintf("|%d**", p)) {
+						flags |= 1 << 3
 					}
-					if at == 0 && everyone {
-						own |= 1 << 4
+					if everyone && strings.Contains(part.text, "@**all**") {
+						flags |= 1 << 4
 					}
-					notes = append(notes, note{c.notes, id, p, own})
+					notes = append(notes, note{c.notes, id, p, flags})
 				}
 			}
 			if len(saved) >= 5000 || len(notes) >= 200000 {
@@ -688,6 +679,39 @@ func (c *converter) messages(ctx context.Context) error {
 		}
 	}
 	return flush()
+}
+
+type part struct {
+	text    string
+	uploads []*upload
+}
+
+// divided makes as many messages as it takes. Links that don't fit get one of their own.
+func divided(text string, links []link, replies string) (all []part) {
+	for _, p := range pieces(text) {
+		all = append(all, part{text: p})
+	}
+	add := func(s, between string) *part {
+		last := &all[len(all)-1]
+		switch {
+		case last.text == "":
+			last.text = s
+		case utf8.RuneCountInString(last.text)+len(between)+utf8.RuneCountInString(s) > maxContent:
+			all = append(all, part{text: s})
+		default:
+			last.text += between + s
+		}
+		return &all[len(all)-1]
+	}
+	for _, l := range links {
+		if p := add(l.text(), "\n"); l.upload != nil {
+			p.uploads = append(p.uploads, l.upload)
+		}
+	}
+	if replies != "" {
+		add(replies, "\n\n")
+	}
+	return all
 }
 
 // topic is where a message goes, and what the first of a thread says at its end.
@@ -723,7 +747,7 @@ func (c *converter) topic(m *message, text string) (topic, end string) {
 	if t.answers == 1 {
 		many = "reply"
 	}
-	return mainTopic, fmt.Sprintf("\n\n*%d %s in* [%s](#narrow/channel/%s/topic/%s)", t.answers, many, markup.Label(t.topic), markup.ChannelInHash(m.in.id, m.in.name), markup.InHash(t.topic))
+	return mainTopic, fmt.Sprintf("*%d %s in* [%s](#narrow/channel/%s/topic/%s)", t.answers, many, markup.Label(t.topic), markup.ChannelInHash(m.in.id, m.in.name), markup.InHash(t.topic))
 }
 
 var (
@@ -761,6 +785,8 @@ func (c *converter) react(id int64, m *message) {
 	}
 }
 
+const filesGone = "files that Slack no longer has, or whose address in the export has expired"
+
 // upload is a file at Slack. Several messages can have the same one.
 type upload struct {
 	file  file
@@ -768,6 +794,8 @@ type upload struct {
 	owner int64
 	path  string
 	saved *attached // once it's here
+	gone  bool
+	more  []string // other addresses that it has in other messages
 }
 
 // link is what stands for a file in a message.
@@ -814,6 +842,13 @@ func (c *converter) files(ctx context.Context, all []*message) ([][]link, error)
 				continue
 			}
 			up := c.uploaded[f.ID]
+			if up != nil && up.gone && f.Address != up.file.Address && !slices.Contains(up.more, f.Address) {
+				up = nil // with this address it may be there
+				c.left[filesGone]--
+			}
+			if up != nil && up.saved == nil && !up.gone && f.Address != up.file.Address {
+				up.more = append(up.more, f.Address)
+			}
 			if up == nil || f.ID == "" {
 				up = &upload{file: f, title: title, owner: c.people[m.sender()].id}
 				if p := c.people[f.User]; p != nil {
@@ -836,10 +871,17 @@ func (c *converter) files(ctx context.Context, all []*message) ([][]link, error)
 		}
 	}
 	return links, atOnce(ctx, wanted, func(one *upload) error {
-		return c.fetch(ctx, one.file.Address, "uploads/"+one.path, strings.HasPrefix(one.file.Kind, "text/html"))
+		var err error
+		for _, address := range append([]string{one.file.Address}, one.more...) {
+			if err = c.fetch(ctx, address, "uploads/"+one.path, strings.HasPrefix(one.file.Kind, "text/html")); !errors.Is(err, errGone) {
+				break
+			}
+		}
+		return err
 	}, func(one *upload, err error) {
 		if err != nil {
-			c.left["files that Slack no longer has, or whose address in the export has expired"]++
+			c.left[filesGone]++
+			one.gone = true
 			return
 		}
 		one.saved = &attached{ID: len(c.attachments) + 1, Realm: 1, Owner: one.owner, Name: orElse(one.file.Name, "file"), Path: one.path, Kind: one.file.Kind, Created: one.file.Created, Size: one.file.Size}
@@ -922,6 +964,7 @@ func (c *converter) finish() error {
 			return err
 		}
 	}
+	maps.DeleteFunc(c.left, func(_ string, n int) bool { return n == 0 })
 	if len(c.left) > 0 {
 		c.say("This doesn't come along, or not as it was:")
 		for _, what := range slices.Sorted(maps.Keys(c.left)) {

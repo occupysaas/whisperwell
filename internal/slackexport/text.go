@@ -68,6 +68,8 @@ func (c *converter) text(slack string) (markdown string, mentioned []int64, ever
 		case target == "!everyone" || target == "!channel" || target == "!here":
 			everyone = true
 			return keep("@**all**")
+		case strings.HasPrefix(target, "!subteam^") && label == "": // the export has no name for it
+			return keep("@" + strings.TrimPrefix(target, "!subteam^"))
 		case strings.HasPrefix(target, "!"): // a group or a date
 			return keep(orElse(html.UnescapeString(label), target[1:]))
 		case strings.HasPrefix(target, "mailto:"):
@@ -163,6 +165,10 @@ func (r *rich) slack() string {
 		return "<#" + r.Channel + ">"
 	case "broadcast":
 		return "<!" + r.Range + ">"
+	case "usergroup":
+		return "<!subteam^" + r.Group + ">"
+	case "date":
+		return escape.Replace(r.Fallback)
 	case "emoji":
 		return ":" + r.Name + ":"
 	case "rich_text_preformatted":
@@ -287,13 +293,12 @@ func (m *message) whole() string {
 const maxContent = 10000 // of a message here. Slack's can have four times as much
 
 // pieces divides a text that is too long for one message, at the end of a line if it can.
-// The last one has room for what comes after it.
-func pieces(text string, after int) (all []string) {
-	room := maxContent - after - 20
-	if room < maxContent/2 {
-		room = maxContent / 2
-	}
+func pieces(text string) (all []string) {
 	runes := []rune(text)
+	if len(runes) <= maxContent {
+		return []string{text}
+	}
+	const room = maxContent - 20 // for the signs around code that is divided
 	fenced := false
 	for len(runes) > room {
 		end := room
@@ -315,7 +320,13 @@ func pieces(text string, after int) (all []string) {
 	}
 	rest := string(runes)
 	if fenced {
-		rest = "```\n" + strings.TrimLeft(rest, "\n")
+		after, ended := strings.CutPrefix(strings.TrimLeft(rest, "\n"), "```")
+		if rest = "```\n" + strings.TrimLeft(rest, "\n"); ended {
+			rest = strings.TrimLeft(after, "\n") // the code was over already
+		}
+	}
+	if strings.TrimSpace(rest) == "" {
+		return all
 	}
 	return append(all, rest)
 }

@@ -286,6 +286,7 @@ func TestText(t *testing.T) {
 		"<@U1> in <#C1|general> and <#C9|other>":      "@**Ada Bello|1** in #**general** and #other",
 		"<@U9|bo> <@U8>":                              "@bo @U8",
 		"<!subteam^S1|@writers> <!date^1^{date}|May>": "@writers May",
+		"<!subteam^S1>":                               "@S1",
 		"<mailto:ada@example.com|ada@example.com>":    "ada@example.com",
 		"<https://example.com/a_b_c> _x_":             "https://example.com/a_b_c *x*",
 		"<https://example.com/(a)|a [b]>":             "[a (b)](https://example.com/%28a%29)",
@@ -372,6 +373,7 @@ Ask @**Mei Tan|3** **<now>**
 		"gone":        {"SELECT content FROM messages WHERE message_id = 7", "*(file: this file was deleted, or Slack doesn't give it out)*"},
 		"elsewhere":   {"SELECT content FROM messages WHERE message_id = 8", "[Sheet](https://docs.example.com/s)"},
 		"same file":   {"SELECT concat_ws(' ', display_name, (SELECT string_agg(message_id::text, ',' ORDER BY message_id) FROM message_files WHERE file_id = f.id)) FROM files f JOIN users ON user_id = uploaded_by WHERE path IS NOT NULL", "Mei Tan 3,9"},
+		"mentions":    {"SELECT string_agg(concat_ws(' ', user_id, message_id), ',' ORDER BY message_id, user_id) FROM message_flags WHERE 'mentioned' = ANY(flags)", "3 3,3 5"},
 		"all is read": {"SELECT concat_ws(' ', count(*), count(*) FILTER (WHERE in_a_range(user_id, conversation_id * 2 + 1, message_id))) FROM messages JOIN conversation_people USING (conversation_id)", "2 2"},
 	} {
 		if got := lines(t, db, c.sql); got != c.want {
@@ -382,17 +384,60 @@ Ask @**Mei Tan|3** **<now>**
 
 func TestPieces(t *testing.T) {
 	code := "before\n```\n" + strings.Repeat("x y z\n", 3000) + "```"
-	all := pieces(code, 100)
+	all := pieces(code)
 	for _, p := range all {
-		if n := len([]rune(p)); n > maxContent-100 || strings.Count(p, "```")%2 != 0 {
+		if n := len([]rune(p)); n > maxContent || strings.Count(p, "```")%2 != 0 {
 			t.Errorf("%d characters, %d fences", n, strings.Count(p, "```"))
 		}
 	}
 	if got := strings.Count(strings.Join(all, ""), "x y z"); len(all) != 2 || got != 3000 {
 		t.Errorf("%d pieces with %d lines", len(all), got)
 	}
-	if all := pieces(strings.Repeat("é", 25000), 0); len(all) != 3 || len([]rune(strings.Join(all, ""))) != 25000 {
+	if all := pieces(strings.Repeat("é", 25000)); len(all) != 3 || len([]rune(strings.Join(all, ""))) != 25000 {
 		t.Errorf("%d pieces", len(all))
+	}
+}
+
+func TestDivided(t *testing.T) {
+	if all := divided(strings.Repeat("a", maxContent), nil, ""); len(all) != 1 {
+		t.Errorf("%d messages for one that just fits", len(all))
+	}
+	// The code ends where the first message does.
+	if all := pieces("```\n" + strings.Repeat("a", 9976) + "\n```\n" + strings.Repeat("b", 50)); len(all) != 2 || strings.Contains(all[1], "`") {
+		t.Errorf("%d pieces, the last is %q", len(all), all[len(all)-1])
+	}
+	var links []link
+	for range 100 {
+		links = append(links, link{strings.Repeat("n", 60), &upload{path: strings.Repeat("p", 60), saved: &attached{}}})
+	}
+	all := divided(strings.Repeat("a", 4900), links, "*1 reply in* there")
+	found := 0
+	for _, p := range all {
+		if n := len([]rune(p.text)); n > maxContent || strings.Count(p.text, "/user_uploads/") != len(p.uploads) {
+			t.Errorf("%d characters, %d files", n, len(p.uploads))
+		}
+		found += len(p.uploads)
+	}
+	if found != 100 || !strings.HasSuffix(all[len(all)-1].text, "\n\n*1 reply in* there") {
+		t.Errorf("%d files in %d messages", found, len(all))
+	}
+}
+
+// One address of a file can have expired while another works.
+func TestOtherAddress(t *testing.T) {
+	with := maps.Clone(workspace)
+	share := func(day, address string) string {
+		return `{"user":"U2","text":"","ts":"17165` + day + `0000.000000","files":[{"id":"F9","name":"a.txt","url_private":"https://files.slack.com/` + address + `"}]}`
+	}
+	maps.DeleteFunc(with, func(name, _ string) bool { return strings.Contains(name, "/") })
+	with["general/2024-05-22.json"] = "[" + share("1", "old") + "]"
+	with["general/2024-05-23.json"] = "[" + share("2", "older") + "," + share("3", "plan.txt") + "]"
+	folder, said := converted(t, with, false)
+	if strings.Contains(said, filesGone) {
+		t.Error(said)
+	}
+	if got := lines(t, imported(t, folder), "SELECT string_agg(message_id::text, ',' ORDER BY message_id) FROM message_files"); got != "2,3" {
+		t.Error(got)
 	}
 }
 
