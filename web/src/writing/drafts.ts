@@ -10,6 +10,8 @@ export interface Draft {
   /** On the server, and the change that the server has: its `at`. */
   id?: number
   saved?: number
+  /** The change that is being saved as a new draft, until its number is known. */
+  making?: number
 }
 export type Drafts = Record<string, Draft>
 
@@ -21,12 +23,17 @@ export const placeOf = (view: View, me: number) => view.kind === 'direct'
   ? `d${others(view.people, me).join()}`
   : `c${view.channel}${view.topic === undefined ? '' : ` ${view.topic.toLowerCase()}`}`
 
+/** A change of a draft on the server that the server doesn't have. */
+const isPending = (d: Draft) => !!(d.id || d.making) && d.at !== d.saved
+
 export const storageKey = (person: number) => `whisperwell.drafts.${person}`
 
 export function readDrafts(person: number, now = Date.now()): Drafts {
   try {
     const all = Object.entries(JSON.parse(localStorage.getItem(storageKey(person)) ?? '{}') as Drafts)
-    return Object.fromEntries(all.filter(([, d]) => typeof d?.text === 'string' && d.at > now - kept).sort(([, a], [, b]) => b.at - a.at).slice(0, most))
+    const drafts = all.filter(([, d]) => typeof d?.text === 'string').sort(([, a], [, b]) => b.at - a.at)
+    // What the server doesn't know yet of its own drafts stays.
+    return Object.fromEntries(drafts.filter(([, d], n) => (n < most && d.at > now - kept) || isPending(d)))
   } catch {
     return {} // storage can be blocked, or hold something else
   }
@@ -46,8 +53,8 @@ export function saveDrafts(person: number, drafts: Record<string, Draft | undefi
     const before = all[place]
     // What the server has is older only if someone else put back an older text.
     if (draft && before && before.at > draft.at && !(draft.at === draft.saved && before.at === before.saved)) continue
-    // An empty one that has an id is still to be deleted on the server.
-    if (draft?.text || draft?.topic || (draft?.id && draft.at !== draft.saved)) all[place] = draft
+    // An empty one can still be one to delete on the server.
+    if (draft && (draft.text || draft.topic || isPending(draft))) all[place] = draft
     else delete all[place]
   }
   try {
@@ -59,7 +66,7 @@ export function saveDrafts(person: number, drafts: Record<string, Draft | undefi
 
 let last: (() => Promise<unknown>) | undefined
 /** What to do before someone signs out. */
-export const beforeLeaving = (work: () => Promise<unknown>) => (last = work)
+export const beforeLeaving = (work: () => Promise<unknown>) => (last = () => work())
 /** Sends the last changes to the server. Nobody waits long for that. */
 export const sendLast = () => Promise.race([last?.(), new Promise((resolve) => setTimeout(resolve, 3000))])
 

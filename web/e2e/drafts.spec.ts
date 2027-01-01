@@ -61,8 +61,11 @@ test('goes on with a draft on another device', async ({ browser, baseURL }) => {
   await expect(all).toBeChecked()
   await all.uncheck()
   await checkPage(phone)
+  let asked = 0
+  computer.on('request', (r) => { if (r.url().includes('/json/drafts')) asked++ })
   await box(computer).fill('Only here')
   await computer.waitForTimeout(3000)
+  expect(asked).toBe(0)
   await open(phone, topic)
   await expect(box(phone)).toHaveValue('')
   await computer.reload()

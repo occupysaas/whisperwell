@@ -27,86 +27,126 @@ export function fromServer(raw: Place, me: number) {
 }
 
 /** Keeps the drafts of this browser and those on the server the same. In each
- * place, the newest counts. Those of a place that is changing stay as they are. */
+ * place, the newest counts. Nothing touches what someone is writing just now. */
 export function useSync(drafts: Ref<Drafts>) {
   const live = useLiveStore()
-  let timer: ReturnType<typeof setTimeout> | undefined
-  const waiting = new Set<string>()
   const on = () => live.ready && live.settings.enable_drafts_synchronization !== false
-
-  function later(place: string, time = 2000) {
-    waiting.add(place)
-    clearTimeout(timer)
-    timer = setTimeout(() => void flush(), time)
-  }
-  let line = Promise.resolve()
-  /** Sends what waits. Other tabs wait meanwhile, so that none saves a draft twice. */
-  function flush() {
-    clearTimeout(timer)
-    const person = live.me
-    return (line = line.then(async () => {
-      const work = async () => {
-        for (const place of [...waiting]) if (person === live.me) await send(place, person)
-      }
-      // Browsers have locks only on secure pages.
-      if (waiting.size) await (navigator.locks ? navigator.locks.request('whisperwell.drafts', work) : work())
-    }).catch(() => {}))
-  }
-  async function send(place: string, person: number, leaving = false) {
-    if (!on() || (!leaving && !live.connected)) return // it's sent when the server is back
-    waiting.delete(place)
-    const draft = drafts.value[place]
-    if (!draft) return
-    const stored = readDrafts(person)[place]
-    if (stored?.id && !draft.id) draft.id = stored.id // another tab was first
-    if (stored?.saved === draft.at) draft.saved = draft.at
-    if (!isNew(draft)) return
-    const { at, id, text } = draft
-    const more = { keepalive: leaving, ...(!leaving && { signal: AbortSignal.timeout(20_000) }) }
-    let now = id
-    try {
-      if (!text.trim()) {
-        if (id) await zulip('delete', '/drafts/{draft_id}', { path: { draft_id: id }, ...more })
-        now = undefined
-      } else if (text.length <= live.limits.text) {
-        const raw = { ...toServer(place, draft), content: text, timestamp: at / 1000 }
-        if (id) await zulip('patch', '/drafts/{draft_id}', { path: { draft_id: id }, values: { draft: raw }, ...more })
-        else now = (await zulip('post', '/drafts', { values: { drafts: [raw] }, ...more })).ids?.[0]
-      } // a longer one stays in this browser until it's shorter
-    } catch (error) {
-      if (!(error instanceof ZulipError) || error.status >= 500 || error.status === 429) {
-        if (!leaving && person === live.me) later(place, 30_000)
-        return
-      }
-      now = undefined
-      if (error.status === 404 && text.trim()) { // it was deleted elsewhere, while someone went on here
-        if (person !== live.me) return
-        draft.id = undefined
-        store(place)
-        return later(place, 0)
-      }
-      // Refused: this browser still has it.
-    }
-    if (person !== live.me) return
-    const after = drafts.value[place]
-    if (!after) return
-    after.id = now
-    if (after.at === at) after.saved = at
-    store(place)
-  }
+  const isBusy = (d: Draft) => isNew(d) && Date.now() - d.at < 10_000
   const store = (...places: string[]) => saveDrafts(live.me, Object.fromEntries(places.map((place) => [place, drafts.value[place]])))
 
-  /** Takes one from the server, unless this browser has something newer. */
+  /** When each place is due. */
+  const waiting = new Map<string, number>()
+  let timer: ReturnType<typeof setTimeout> | undefined
+  function wait() {
+    clearTimeout(timer)
+    // Without a connection they wait for it.
+    if (waiting.size && on() && live.connected) timer = setTimeout(() => void flush(Date.now()), Math.max(0, Math.min(...waiting.values()) - Date.now()))
+  }
+  function later(place: string, time = 2000) {
+    waiting.set(place, Date.now() + time)
+    wait()
+  }
+  /** Answers from before it changed don't count: another person, or no syncing for a time. */
+  let era = 0
+  function forget() {
+    era++
+    waiting.clear()
+    clearTimeout(timer)
+  }
+
+  let line: Promise<unknown> = Promise.resolve()
+  const inLine = (work: () => Promise<unknown>) => (line = line.then(work).catch(() => {}))
+  /** Sends what is due. Other tabs wait meanwhile, so that none saves a draft twice. */
+  const flush = (until = Infinity) => inLine(async () => {
+    const mine = era
+    const due = [...waiting].filter(([, at]) => at <= until).map(([place]) => place)
+    if (!due.length || !on() || !live.connected) return // it's sent when the server is back
+    for (const place of due) waiting.delete(place)
+    const work = async () => {
+      for (const place of due) if (mine === era) await send(place)
+    }
+    // Browsers have locks only on secure pages.
+    await (navigator.locks ? navigator.locks.request('whisperwell.drafts', work) : work())
+  }).finally(wait)
+
+  async function send(place: string, leaving = false) {
+    const mine = era
+    const draft = drafts.value[place]
+    if (!draft) return
+    const stored = readDrafts(live.me)[place] // another tab can be ahead
+    if (stored && !draft.id && !draft.making) Object.assign(draft, { id: stored.id, making: stored.making })
+    if (stored?.saved === draft.at) draft.saved = draft.at
+    if (!isNew(draft)) return
+    const { at, text } = draft
+    const more = { keepalive: true, signal: AbortSignal.timeout(20_000) }
+    try {
+      if (!draft.id && draft.making) {
+        if (leaving) return // the next start finds out
+        // Nobody knows whether an earlier request saved it.
+        const answer = await zulip('get', '/drafts', { signal: more.signal })
+        if (mine !== era) return
+        const made = ((answer.drafts ?? []) as RawDraft[]).find((raw) => isMade(place, drafts.value[place], raw))
+        const now = drafts.value[place]
+        if (!now) return
+        now.making = undefined
+        if (made) now.id = made.id
+        store(place)
+      }
+      let id = drafts.value[place]?.id
+      if (!text.trim()) {
+        if (id) await zulip('delete', '/drafts/{draft_id}', { path: { draft_id: id }, ...more })
+        id = undefined
+      } else {
+        if (text.length > live.limits.text) return // it stays in this browser until it's shorter
+        const raw = { ...toServer(place, draft), content: text, timestamp: at / 1000 }
+        if (id) await zulip('patch', '/drafts/{draft_id}', { path: { draft_id: id }, values: { draft: raw }, ...more })
+        else {
+          draft.making = at
+          store(place)
+          id = (await zulip('post', '/drafts', { values: { drafts: [raw] }, ...more })).ids?.[0]
+        }
+      }
+      if (mine === era) done(place, at, id)
+    } catch (error) {
+      const now = drafts.value[place]
+      if (mine !== era || !now) return
+      if (!(error instanceof ZulipError) || error.status >= 500 || error.status === 429) return later(place, 30_000)
+      now.making = undefined
+      if (error.status === 404) { // it was deleted elsewhere
+        if (!text.trim()) return done(place, at)
+        now.id = undefined
+        later(place, 0)
+      } // otherwise this browser keeps it, and the next change is tried again
+      store(place)
+    }
+  }
+  function done(place: string, at: number, id?: number) {
+    const now = drafts.value[place]
+    if (!now) return
+    now.making = undefined
+    now.id = id
+    if (now.at === at) now.saved = at
+    store(place)
+  }
+  /** The server has this one because of a request from here. */
+  const isMade = (place: string, draft: Draft | undefined, raw: RawDraft) => !!draft?.making && second(draft.making) === raw.timestamp && fromServer(toServer(place, draft), live.me) === fromServer(raw, live.me)
+
+  /** Takes one from the server, unless this browser has something newer. Gives the places that changed. */
   function take(raw: RawDraft): string[] {
     const place = fromServer(raw, live.me)
     const changed: string[] = []
+    const made = Object.keys(drafts.value).find((p) => isMade(p, drafts.value[p], raw))
+    if (made !== undefined) {
+      done(made, drafts.value[made]!.making!, raw.id)
+      if (isNew(drafts.value[made]!)) later(made)
+      return changed
+    }
     const before = Object.keys(drafts.value).find((p) => drafts.value[p]!.id === raw.id)
     if (before !== undefined) {
       const mine = drafts.value[before]!
-      const same = fromServer(toServer(before, mine), live.me) === place
       // An event about an older change can come late.
-      if (isNew(mine) || raw.timestamp < second(mine.at)) return changed
-      if (same) {
+      if (isBusy(mine) || raw.timestamp < second(mine.at) || (isNew(mine) && raw.timestamp === second(mine.at))) return changed
+      if (fromServer(toServer(before, mine), live.me) === place) {
         if (tidy(mine.text) !== raw.content) drafts.value[before] = { ...mine, text: raw.content, at: raw.timestamp * 1000, saved: raw.timestamp * 1000 }
         return [before]
       }
@@ -115,11 +155,10 @@ export function useSync(drafts: Ref<Drafts>) {
     }
     if (place === undefined) return changed
     const there = drafts.value[place]
-    if (there?.text.trim()) {
-      const newer = raw.timestamp > second(there.at)
-      if (!newer) {
+    if (there && (there.text.trim() || isNew(there))) {
+      if (isBusy(there) || raw.timestamp <= second(there.at)) {
         // Going on with the one here changes the one there.
-        if (!there.id && !waiting.has(place)) {
+        if (there.text.trim() && !there.id && !there.making) {
           there.id = raw.id
           if (tidy(there.text) === raw.content) there.saved = there.at
           else later(place)
@@ -128,7 +167,7 @@ export function useSync(drafts: Ref<Drafts>) {
         return changed
       }
       if (there.id && isNew(there)) return changed
-    } else if (there?.id && isNew(there)) return changed // it's being deleted
+    }
     drafts.value[place] = { text: raw.content, at: raw.timestamp * 1000, saved: raw.timestamp * 1000, id: raw.id, ...(raw.topic && { name: raw.topic }) }
     return [...changed, place]
   }
@@ -142,9 +181,7 @@ export function useSync(drafts: Ref<Drafts>) {
         if (!isNew(draft) || !draft.text.trim()) delete drafts.value[place] // deleted elsewhere
         else draft.id = undefined
         changed.push(place)
-      } else if (theirs && (!isNew(draft) || theirs.timestamp > second(draft.at))) {
-        draft.at = draft.saved = Math.min(draft.at, theirs.timestamp * 1000) // so that theirs counts
-      }
+      } else if (theirs && !isNew(draft)) draft.at = draft.saved = Math.min(draft.at, theirs.timestamp * 1000) // so that theirs counts
     }
     // The oldest first, so that the newest of a place stays.
     for (const raw of [...all].sort((a, b) => a.timestamp - b.timestamp || a.id - b.id)) changed.push(...take(raw))
@@ -158,23 +195,25 @@ export function useSync(drafts: Ref<Drafts>) {
     else turnedOff()
   }, { immediate: true, flush: 'sync' })
   watch(() => live.connected, (yes) => {
-    if (yes) void flush()
+    // First come the events from meanwhile.
+    if (yes) for (const place of waiting.keys()) later(place)
   })
   /** The server deleted its own. This browser keeps what it has. */
   function turnedOff() {
-    for (const draft of Object.values(drafts.value)) draft.id = draft.saved = undefined
+    forget()
+    for (const draft of Object.values(drafts.value)) draft.id = draft.saved = draft.making = undefined
     store(...Object.keys(drafts.value))
-    waiting.clear()
   }
-  async function turnedOn() {
-    const person = live.me
-    try {
+  let heard = 0
+  const turnedOn = () => inLine(async () => {
+    const mine = era
+    for (let tries = 0; tries < 5; tries++) {
+      const before = heard
       const answer = await zulip('get', '/drafts', {})
-      if (person === live.me && on()) begin((answer.drafts ?? []) as RawDraft[])
-    } catch {
-      // The next start brings them.
+      if (mine !== era || !on()) return
+      if (before === heard) return begin((answer.drafts ?? []) as RawDraft[])
     }
-  }
+  })
   live.listen({
     event(event) {
       if (event.type === 'user_settings' && event.property === 'enable_drafts_synchronization') {
@@ -182,6 +221,7 @@ export function useSync(drafts: Ref<Drafts>) {
         else turnedOff()
       }
       if (event.type !== 'drafts' || !on()) return
+      heard++
       if (event.op === 'remove') {
         for (const [place, draft] of Object.entries(drafts.value)) {
           if (draft.id !== event.draft_id) continue
@@ -196,14 +236,16 @@ export function useSync(drafts: Ref<Drafts>) {
   /** The page closes, so nothing can wait for an answer. */
   function leave() {
     clearTimeout(timer)
-    for (const place of [...waiting]) void send(place, live.me, true)
+    if (on()) for (const place of waiting.keys()) void send(place, true)
+    waiting.clear()
   }
+  addEventListener('pageshow', (event) => {
+    // The browser kept the page, and someone came back to it.
+    if (event.persisted) for (const [place, draft] of Object.entries(drafts.value)) if (isNew(draft)) later(place)
+  })
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') void flush()
   })
   beforeLeaving(flush)
-  return { later, leave, forget: () => {
-    clearTimeout(timer)
-    waiting.clear()
-  } }
+  return { later, leave, forget }
 }

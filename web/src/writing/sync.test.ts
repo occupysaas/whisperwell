@@ -1,8 +1,9 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { api } from '../api/client'
 import { useLiveStore } from '../live/live'
 import { useSessionStore } from '../stores/session'
-import { readDrafts, sendLast } from './drafts'
+import { readDrafts } from './drafts'
 import { fromServer, toServer, type RawDraft } from './sync'
 import { useWritingStore } from './writing'
 
@@ -158,16 +159,22 @@ it('tries again after a failure, and keeps what is refused or too long', async (
   expect(readDrafts(1)['c1 plan']!.text).toBe('Hello')
   answer = () => Promise.resolve(200)
   await pass(31_000)
-  expect(asked).toEqual(['POST', 'POST'])
+  expect(asked).toEqual(['POST', 'GET', 'POST'])
   answer = () => Promise.resolve(400)
   writing.write('c1 plan', { text: 'Hello again' })
   await pass()
   await pass(60_000)
-  expect(asked).toEqual(['POST', 'POST', 'PATCH 11'])
-  writing.write('d2', { text: 'x'.repeat(101) })
+  expect(asked).toEqual(['POST', 'GET', 'POST', 'PATCH 11'])
+  // The next change goes to the same one, unless it's too long. That isn't taken for saved.
+  answer = () => Promise.resolve(200)
+  writing.write('c1 plan', { text: 'Once more' })
   await pass()
-  expect(asked).toHaveLength(3)
-  expect(Object.values(readDrafts(1)).map((d) => d.text.length).sort()).toEqual([101, 11])
+  expect(texts()).toEqual(['Once more'])
+  writing.write('c1 plan', { text: 'x'.repeat(101) })
+  await pass()
+  expect(asked).toHaveLength(5)
+  expect(readDrafts(1)['c1 plan']).toMatchObject({ id: 11, text: 'x'.repeat(101) })
+  expect(readDrafts(1)['c1 plan']!.saved).not.toBe(readDrafts(1)['c1 plan']!.at)
 })
 
 it('leaves drafts in this browser when someone turns it off', async () => {
@@ -201,6 +208,114 @@ it('sends the last change when the page closes', async () => {
 it('sends the last change before someone signs out', async () => {
   const writing = await begin()
   writing.write('c1 plan', { text: 'Hello' })
-  await sendLast()
+  vi.spyOn(api, 'DELETE').mockImplementation(() => {
+    asked.push('sign out')
+    return Promise.resolve({ data: {}, response: new Response() }) as never
+  })
+  await useSessionStore().signOut()
+  expect(asked).toEqual(['POST', 'sign out'])
+  expect(localStorage.getItem('whisperwell.drafts.1')).toBeNull()
+})
+
+/** Lets the server do what it's asked, and keeps its next answer until later. */
+function hold() {
+  let release = () => {}
+  const real = fetch
+  let first = true
+  vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
+    const result = await real(url, init)
+    if (!url.includes('/drafts') || !first) return result
+    first = false
+    return new Promise((resolve, reject) => {
+      release = () => resolve(result)
+      init?.signal?.addEventListener('abort', () => reject(new DOMException('', 'AbortError')))
+    })
+  }))
+  return () => release()
+}
+
+it('doesn’t bring back a message that was sent while its draft was being saved', async () => {
+  const writing = await begin()
+  const release = hold()
+  writing.write('c1 plan', { text: 'Hello' })
+  await pass()
+  writing.write('c1 plan', { text: '' })
+  writing.save()
+  expect(readDrafts(1)['c1 plan']).toMatchObject({ text: '', making: expect.any(Number) as number }) // also after a restart
+  events({ type: 'drafts', op: 'add', drafts: [kept.get(11)!] })
+  await pass(50)
+  expect(writing.drafts['c1 plan']!.text).toBe('')
+  release()
+  await pass()
+  await pass()
+  expect(asked).toEqual(['POST', 'DELETE 11'])
+  expect(readDrafts(1)).toEqual({})
+})
+
+it('finds the draft whose answer was lost, rather than saving it twice', async () => {
+  const writing = await begin()
+  const real = fetch
+  vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
+    const result = await real(url, init)
+    if (init?.method === 'POST' && url.endsWith('/drafts')) throw new TypeError('offline')
+    return result
+  }))
+  writing.write('c1 plan', { text: 'Hello' })
+  await pass()
+  writing.write('c1 plan', { text: 'Hello there' })
+  await pass()
+  expect(asked).toEqual(['POST', 'GET', 'PATCH 11'])
+  expect(texts()).toEqual(['Hello there'])
+})
+
+it('ignores an answer from before it was turned off', async () => {
+  const writing = await begin()
+  const release = hold()
+  writing.write('c1 plan', { text: 'Hello' })
+  await pass()
+  kept.clear()
+  events({ type: 'user_settings', op: 'update', property: 'enable_drafts_synchronization', value: false })
+  await pass(50)
+  release()
+  await pass(50)
+  expect(readDrafts(1)['c1 plan']!.id).toBeUndefined()
+  events({ type: 'user_settings', op: 'update', property: 'enable_drafts_synchronization', value: true })
+  await pass()
+  await pass()
+  expect(writing.drafts['c1 plan']!.text).toBe('Hello')
   expect(texts()).toEqual(['Hello'])
+})
+
+it('leaves alone what someone is writing, and takes what is newer than an old change', async () => {
+  const writing = await begin()
+  writing.write('c1 plan', { text: 'typing' })
+  events({ type: 'drafts', op: 'add', drafts: [raw(5, 'theirs', { timestamp: now() + 60 })] })
+  await pass(50)
+  expect(writing.drafts['c1 plan']!.text).toBe('typing')
+  answer = () => Promise.reject(new TypeError('offline'))
+  writing.write('d2', { text: 'old' })
+  await pass(15_000)
+  events({ type: 'drafts', op: 'add', drafts: [raw(6, 'newer', { type: 'private', to: [2], topic: '' })] })
+  await pass(50)
+  // It can't know yet whether its own was saved, so the later one of both stays.
+  expect(writing.drafts.d2!.text).toBe('newer')
+})
+
+it('doesn’t let one that fails hold up the others', async () => {
+  const writing = await begin()
+  answer = () => Promise.reject(new TypeError('offline'))
+  writing.write('c1 a', { text: 'fails' })
+  await pass(1900)
+  writing.write('c1 b', { text: 'works' })
+  await pass(200)
+  answer = () => Promise.resolve(200)
+  await pass(2000)
+  expect(texts()).toEqual(['works'])
+})
+
+it('keeps every change that the server doesn’t know yet', async () => {
+  const at = Date.now()
+  const many = Object.fromEntries(Array.from({ length: 150 }, (_, n) => [`c1 ${n}`, { text: 'x', at: at - n, id: n + 1, saved: n < 120 ? at - n : 1 }]))
+  localStorage.setItem('whisperwell.drafts.1', JSON.stringify(many))
+  expect(Object.keys(readDrafts(1))).toHaveLength(130)
 })
