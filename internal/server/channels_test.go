@@ -258,6 +258,9 @@ func TestJoinAndLeave(t *testing.T) {
 	s.putIn(s.one("SELECT channel_id::text FROM channels WHERE name = 'Secret'"), s.mei)
 	noam.zulip(400, "DELETE", mySubscriptions, form("subscriptions", quoted("Secret"), "principals", "["+s.mei+"]"))
 	for _, c := range []*client{noam, guest} {
+		for _, name := range []string{"secret", "Nowhere"} {
+			equal(t, "a name to guess for someone else", c.zulip(400, "DELETE", mySubscriptions, form("subscriptions", quoted(name), "principals", "["+s.mei+"]")).at("msg"), "Channel(s) ("+name+") do not exist")
+		}
 		equal(t, "a name to guess", c.zulip(400, "DELETE", mySubscriptions, form("subscriptions", `["secret","Nowhere"]`)).at("msg"), "Channel(s) (secret, Nowhere) do not exist")
 	}
 	r = noam.zulip(400, "POST", mySubscriptions, form("subscriptions", `[{"name":"Secret"},{"name":"New"}]`))

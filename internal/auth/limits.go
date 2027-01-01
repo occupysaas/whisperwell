@@ -93,6 +93,7 @@ func (s *Service) take(w http.ResponseWriter, r *http.Request, counters []counte
 	wait := 0
 	err := pgx.BeginFunc(ctx, s.DB, func(tx pgx.Tx) error {
 		wait = 0
+		fresh := false
 		for _, c := range counters {
 			var failures, left int
 			err := tx.QueryRow(ctx, `INSERT INTO sign_in_attempts AS a (key, failures, since) VALUES ($1, 1, now())
@@ -102,11 +103,7 @@ func (s *Service) take(w http.ResponseWriter, r *http.Request, counters []counte
 			if err != nil {
 				return err
 			}
-			if failures == 1 { // a new one, so that they don't pile up
-				if err := forgetAttempts(ctx, tx); err != nil {
-					return err
-				}
-			}
+			fresh = fresh || failures == 1
 			if failures <= c.max {
 				continue
 			}
@@ -115,6 +112,11 @@ func (s *Service) take(w http.ResponseWriter, r *http.Request, counters []counte
 				return logLimit(ctx, tx, account, network)
 			}
 			return nil
+		}
+		// Each new one makes room, so that they don't pile up. Only after the last counter,
+		// or two attempts could wait for each other.
+		if fresh {
+			return forgetAttempts(ctx, tx)
 		}
 		return nil
 	})

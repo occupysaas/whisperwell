@@ -526,7 +526,7 @@ func (s *Service) unsubscribe(c *zulipapi.Call) (any, error) {
 			return err
 		}
 		for _, one := range there {
-			if others && !one.canRemove {
+			if others && one.known && !one.canRemove {
 				return people.ErrNotAllowed
 			}
 		}

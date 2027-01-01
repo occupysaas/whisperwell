@@ -431,3 +431,30 @@ func TestMoveTellsNothingOfOlderMessages(t *testing.T) {
 		equal(t, "settings of "+from, s.one("SELECT coalesce(string_agg(topic||' '||policy, ',' ORDER BY topic),'') FROM user_topics WHERE user_id=$1::bigint", noamID), to+" 1")
 	}
 }
+
+// Nor from what others move.
+func TestMoveTellsOthersNothingOfOlderMessages(t *testing.T) {
+	s, a, _, noam, noamID := newPeopleSite(t)
+	ch := s.newChannel(a, "Tea", "invite_only", "true", "history_public_to_subscribers", "false")
+	s.putIn(ch, s.ada)
+	a.say(ch, "Old", "before")
+	a.say(ch, "Older", "before too")
+	s.putIn(ch, noamID)
+	settings := func() string {
+		return s.one("SELECT coalesce(string_agg(topic||' '||policy, ',' ORDER BY topic),'') FROM user_topics WHERE user_id=$1::bigint", noamID)
+	}
+	for from, to := range map[string]string{"Old": "New", "Fresh": "Older"} {
+		m := noam.say(ch, from, "mine")
+		s.exec("DELETE FROM user_topics WHERE user_id=$1::bigint", noamID)
+		s.exec("SELECT set_topic($1::bigint,$2::bigint,$3,1::smallint)", noamID, ch, from)
+		a.zulip(200, "PATCH", "/messages/"+m, form("topic", to, "propagate_mode", "change_one"))
+		equal(t, "settings of "+from, settings(), to+" 1")
+	}
+	// Something that they can read stays, so their setting does too.
+	noam.say(ch, "Both", "stays")
+	m := noam.say(ch, "Both", "goes")
+	s.exec("DELETE FROM user_topics WHERE user_id=$1::bigint", noamID)
+	s.exec("SELECT set_topic($1::bigint,$2::bigint,'Both',1::smallint)", noamID, ch)
+	a.zulip(200, "PATCH", "/messages/"+m, form("topic", "Part", "propagate_mode", "change_one"))
+	equal(t, "what stays", strings.Contains(settings(), "Both 1"), true)
+}

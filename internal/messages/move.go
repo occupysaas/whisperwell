@@ -71,8 +71,17 @@ func (x *move) preferences(ctx context.Context, tx pgx.Tx) error {
  coalesce(max(policy) FILTER(WHERE channel_id=$3 AND lower(topic)=lower($4)),0) b
  FROM user_topics WHERE channel_id=$1 AND lower(topic)=lower($2) OR channel_id=$3 AND lower(topic)=lower($4)
  GROUP BY user_id), prefs AS (
- -- Whoever moves them mustn't learn from their own settings of messages that they can't read.
- SELECT *, CASE WHEN user_id=$8 THEN $9::boolean ELSE $6::boolean END AS filled, CASE WHEN user_id=$8 THEN $10::boolean ELSE $7::boolean END AS emptied FROM chosen)
+ -- Nobody must learn from their own settings of messages that they can't read. Only private
+ -- channels with protected history have some.
+ SELECT *, CASE WHEN user_id=$8 THEN $9::boolean
+ WHEN $6::boolean AND (SELECT private AND NOT shared_history FROM channels WHERE channel_id=$3) THEN EXISTS(SELECT FROM messages o JOIN readable(chosen.user_id) r USING(channel_id)
+ WHERE o.channel_id=$3 AND lower(o.topic)=lower($4) AND o.message_id<>ALL($5) AND o.arrival>r.after AND (r.until IS NULL OR o.arrival<=r.until))
+ ELSE $6::boolean END AS filled,
+ CASE WHEN user_id=$8 THEN $10::boolean
+ WHEN NOT $7::boolean AND (SELECT private AND NOT shared_history FROM channels WHERE channel_id=$1)
+ AND EXISTS(SELECT FROM may_read(chosen.user_id,$5)) THEN NOT EXISTS(SELECT FROM messages o JOIN readable(chosen.user_id) r USING(channel_id)
+ WHERE o.channel_id=$1 AND lower(o.topic)=lower($2) AND o.arrival>r.after AND (r.until IS NULL OR o.arrival<=r.until))
+ ELSE $7::boolean END AS emptied FROM chosen)
  SELECT CASE WHEN emptied THEN set_topic(user_id,$1,$2,0::smallint) END,
  CASE WHEN EXISTS(SELECT FROM may_read(user_id,ARRAY(SELECT message_id FROM messages WHERE message_id=ANY($5) ORDER BY arrival DESC LIMIT 1))) THEN
  set_topic(user_id,$3,$4,(CASE WHEN NOT filled THEN a WHEN greatest(a,b)>=2 THEN greatest(a,b) ELSE least(a,b) END)::smallint) END
@@ -85,18 +94,21 @@ func (x *move) preferences(ctx context.Context, tx pgx.Tx) error {
 	if err != nil || x.emptied {
 		return err
 	}
-	// A split can make the sender the first writer in a topic. For whoever moved all that they
-	// can read it isn't one, or they would learn that there is more.
+	// A split can make the sender the first writer in a topic. For someone who can't read
+	// what stays it isn't one, or they would learn that there is more.
 	_, err = tx.Exec(ctx, `WITH author AS (
  SELECT u.user_id,CASE WHEN coalesce(settings->>'automatically_follow_topics_policy','3')='3' THEN 3
  WHEN s.muted AND settings->>'automatically_unmute_topics_in_muted_streams_policy'='3' THEN 2 END AS wanted
  FROM messages m JOIN users u ON u.user_id=m.sender_id
  LEFT JOIN subscriptions s ON s.channel_id=m.channel_id AND s.user_id=u.user_id AND s.active
- WHERE m.message_id=$1 AND u.bot_type IS NULL AND NOT ($4 AND u.user_id=$5) AND EXISTS(SELECT FROM may_read(u.user_id,ARRAY[m.message_id]))
+ WHERE m.message_id=$1 AND u.bot_type IS NULL AND NOT ($4 AND u.user_id=$5)
+ AND EXISTS(SELECT FROM messages o JOIN readable(u.user_id) r USING(channel_id)
+ WHERE o.channel_id=$6 AND lower(o.topic)=lower($7) AND o.arrival>r.after AND (r.until IS NULL OR o.arrival<=r.until))
+ AND EXISTS(SELECT FROM may_read(u.user_id,ARRAY[m.message_id]))
  AND NOT EXISTS(SELECT FROM messages o JOIN readable(u.user_id) r USING(channel_id)
  WHERE o.channel_id=$2 AND lower(o.topic)=lower($3) AND o.message_id<$1 AND o.arrival>r.after AND (r.until IS NULL OR o.arrival<=r.until)))
  SELECT set_topic(user_id,$2,$3,wanted::smallint) FROM author
- WHERE wanted>coalesce((SELECT policy FROM user_topics t WHERE t.user_id=author.user_id AND channel_id=$2 AND lower(topic)=lower($3)),0)`, x.id, x.to, x.topic, x.whole, x.actor)
+ WHERE wanted>coalesce((SELECT policy FROM user_topics t WHERE t.user_id=author.user_id AND channel_id=$2 AND lower(topic)=lower($3)),0)`, x.id, x.to, x.topic, x.whole, x.actor, x.from, x.oldTopic)
 	return err
 }
 
