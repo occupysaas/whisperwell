@@ -209,9 +209,9 @@ A field comes if the program asks for its type in `fetch_event_types`, or for no
 | `server_supported_permission_settings` | `realm` | Missing until W4 |
 | `server_thumbnail_formats` | `realm` | The value |
 | `server_timestamp` | `presence` | The value |
-| `server_typing_started_expiry_period_milliseconds` | `realm` | Missing until U3 |
-| `server_typing_started_wait_period_milliseconds` | `realm` | Missing until U3 |
-| `server_typing_stopped_wait_period_milliseconds` | `realm` | Missing until U3 |
+| `server_typing_started_expiry_period_milliseconds` | `realm` | The value |
+| `server_typing_started_wait_period_milliseconds` | `realm` | The value |
+| `server_typing_stopped_wait_period_milliseconds` | `realm` | The value |
 | `server_web_public_streams_enabled` | `realm` | None: `false` |
 | `settings_send_digest_emails` | `realm` | None: `false` |
 | `starred_messages` | `starred_messages` | The value |

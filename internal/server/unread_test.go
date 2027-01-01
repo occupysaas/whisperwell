@@ -402,6 +402,16 @@ func TestFlags(t *testing.T) {
 	equal(t, "nobody has read it", readers(first), "[]")
 	mei.zulip(200, "POST", "/messages/flags", form("messages", "["+first+"]", "op", "add", "flag", "read"))
 	equal(t, "who has read it", readers(first), "["+s.mei+"]")
+	mei.zulip(200, "PATCH", "/settings", form("send_read_receipts", "false"))
+	equal(t, "who keeps it to themselves", readers(first), "[]")
+	mei.zulip(200, "PATCH", "/settings", form("send_read_receipts", "true"))
+	// Hiding someone marks their messages as read, which would tell them.
+	for _, pair := range [][2]string{{s.mei, s.ada}, {s.ada, s.mei}} {
+		s.exec("INSERT INTO user_mutes (user_id, muted) VALUES ($1::bigint, $2::bigint)", pair[0], pair[1])
+		equal(t, "who hides the other", readers(first), "[]")
+		s.exec("DELETE FROM user_mutes")
+	}
+	equal(t, "and shows them again", readers(first), "["+s.mei+"]")
 	late := s.signInNew("late@example.com")
 	s.putIn(lobby, s.one("SELECT user_id::text FROM users WHERE email = 'late@example.com'"))
 	equal(t, "someone who came later hasn't", readers(first), "["+s.mei+"]")

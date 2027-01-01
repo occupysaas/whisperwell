@@ -56,6 +56,8 @@ func (s *Service) Messages(a *zulipapi.API) {
 	a.Handle("change-poll", s.changePoll)
 	a.Handle("render-message", s.preview)
 	a.Handle("send-message", s.send)
+	a.Handle("set-typing-status", s.typing)
+	a.Handle("set-typing-status-for-message-edit", s.typingEdit)
 	a.Handle("get-messages", s.list)
 	a.Handle("check-messages-match-narrow", s.matches)
 	a.Handle("get-message", s.get)
@@ -123,6 +125,8 @@ func (s *Service) Live(live *events.Service) {
 	live.Kind("submessage", readPollEvent)
 	live.Kind("update_message", readEdit)
 	live.Kind("delete_message", readDeletion)
+	live.Kind("typing", readTyping)
+	live.Kind("typing_edit_message", readTypingEdit)
 	s.liveTopics(live)
 	live.State("message", func(ctx context.Context, tx pgx.Tx, c *zulipapi.Call, _ events.Wishes, state map[string]any) error {
 		var newest *int64

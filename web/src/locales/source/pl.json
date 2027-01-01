@@ -576,7 +576,9 @@
   "preferences.online": "caa02354a209449b",
   "preferences.onlineOff": "87176d697c0d8c12",
   "preferences.receipts": "fbd3cf1b407f54c8",
+  "preferences.seesTyping": "832d2dc2600cc371",
   "preferences.title": "66962f72a0888373",
+  "preferences.typing": "ba6ae625f8c0000f",
   "presence.online": "0d21bd52022ca7f7",
   "presence.seen": "2bfe80b62c8964f3",
   "profile.badLink": "508f78768e28a26c",
@@ -715,5 +717,7 @@
   "topic.mute": "8dd6857baf026850",
   "topic.unmute": "ce4ee4efc5e324fc",
   "topic.usual": "21b111cbfe6e8fca",
+  "typing.many": "d72255e49a162e79",
+  "typing.now": "2f41ee283e94f7ce",
   "unread.count": "43cc0b0a75b10b0f"
 }

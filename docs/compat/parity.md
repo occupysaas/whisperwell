@@ -259,6 +259,14 @@ Not asked:
 | Filters for topics that are followed or muted, the first unread message, and counts | same | `test_message_fetch.py: NarrowBuilderTest.test_add_term_using_is_operator_for_followed_topics`, `test_message_fetch.py: GetOldMessagesTest.test_use_first_unread_anchor_with_muted_topics`, `test_message_fetch.py: GetOldMessagesTest.test_exclude_muting_conditions` |
 | What programs hear about topics, and recent conversations | differs on purpose in 1 place | `test_events.py: NormalActionsTest.test_muted_topics_events` |
 
+## Typing
+
+| Case | State | From |
+|---|---|---|
+| Starting and stopping to write in a channel and a direct message, and who hears it | same | `test_typing.py: TypingHappyPathTestDirectMessages`, `test_typing.py: TypingHappyPathTestStreams`, `test_typing.py: TestSendTypingNotificationsSettings` |
+| What is refused | same | `test_typing.py: TypingValidateOperatorTest`, `test_typing.py: TypingValidateToArgumentsTest`, `test_typing.py: TypingValidateStreamIdTopicArgumentsTest` |
+| Starting and stopping to change a message | same | `test_typing.py: TypingMessageEditTest` |
+
 ## Webhooks
 
 | Case | State | From |

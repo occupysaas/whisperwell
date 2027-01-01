@@ -1,0 +1,203 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "name": "Tea",
+        "subscribers": "[{{Ada}},{{Mei}}]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Tea",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": "there",
+        "to": "{{Tea}}",
+        "topic": "Plan",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "automatic_new_visibility_policy": 3,
+        "id": "message there",
+        "message_link": "[#Tea > Plan @ 💬](site/#narrow/channel/(Tea)-Tea/topic/Plan/near/(there))",
+        "message_url": "site/#narrow/channel/(Tea)-Tea/topic/Plan/near/(there)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages as Mei",
+      "values": {
+        "content": "direct",
+        "to": "[{{Ada}}]",
+        "type": "direct"
+      },
+      "status": 200,
+      "body": {
+        "id": "message direct",
+        "message_link": "site/#narrow/dm/(Ada),(Mei)/near/(direct)",
+        "message_url": "site/#narrow/dm/(Ada),(Mei)/near/(direct)",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Ada",
+      "values": {
+        "client_capabilities": "{\"notification_settings_null\": false, \"stream_typing_notifications\": true}",
+        "event_types": "[\"typing_edit_message\",\"message\"]",
+        "fetch_event_types": "[]"
+      },
+      "status": 200,
+      "body": {
+        "idle_queue_timeout_secs": 600,
+        "last_event_id": "a place",
+        "msg": "",
+        "queue_id": "secret",
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages/{there}/typing as Mei",
+      "values": {
+        "op": "start"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages/{there}/typing as Mei",
+      "values": {
+        "op": "stop"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages/{direct}/typing as Mei",
+      "values": {
+        "op": "start"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages/{direct}/typing as Mei",
+      "values": {
+        "op": "stop"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages/{there}/typing as Ada",
+      "values": {
+        "op": "start"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "You don't have permission to edit this message",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/messages/{direct}/typing as Noam",
+      "values": {
+        "op": "start"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid message(s)",
+        "result": "error"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Ada",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "message_id": "message there",
+            "op": "start",
+            "recipient": {
+              "channel_id": "channel Tea",
+              "topic": "Plan",
+              "type": "channel"
+            },
+            "sender_id": "person Mei",
+            "type": "typing_edit_message"
+          },
+          {
+            "id": "a place",
+            "message_id": "message there",
+            "op": "stop",
+            "recipient": {
+              "channel_id": "channel Tea",
+              "topic": "Plan",
+              "type": "channel"
+            },
+            "sender_id": "person Mei",
+            "type": "typing_edit_message"
+          },
+          {
+            "id": "a place",
+            "message_id": "message direct",
+            "op": "start",
+            "recipient": {
+              "type": "direct",
+              "user_ids": [
+                "person Ada",
+                "person Mei"
+              ]
+            },
+            "sender_id": "person Mei",
+            "type": "typing_edit_message"
+          },
+          {
+            "id": "a place",
+            "message_id": "message direct",
+            "op": "stop",
+            "recipient": {
+              "type": "direct",
+              "user_ids": [
+                "person Ada",
+                "person Mei"
+              ]
+            },
+            "sender_id": "person Mei",
+            "type": "typing_edit_message"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    }
+  ]
+}

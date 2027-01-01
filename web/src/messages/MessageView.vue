@@ -15,6 +15,7 @@ import ChoiceMenu from '../ui/ChoiceMenu.vue'
 import EmptyState from '../ui/EmptyState.vue'
 import LoadingSpinner from '../ui/LoadingSpinner.vue'
 import ComposeBox from '../writing/ComposeBox.vue'
+import TypingLine from './TypingLine.vue'
 import { placeOf } from '../writing/drafts'
 import { fenceFor } from '../writing/edit'
 import SendingRow from '../writing/SendingRow.vue'
@@ -616,6 +617,7 @@ const again = () => {
     </div>
     <p v-if="!live.connected" role="status" class="border-t border-hair px-4 py-2 text-muted sm:px-6">{{ t('messages.offline') }}</p>
     <p v-if="actionProblem" role="alert" class="px-4 py-2 font-bold text-accent sm:px-6">{{ t(actionProblem) }}</p>
+    <TypingLine v-if="view && live.ready && !missing" :view="view" />
     <ComposeBox v-if="view && live.ready && !missing && status !== 'failed'" ref="compose" :view="view" :title="title" @sent="toEnd" @last="editLast" @leave="leaveWriting" />
     <AppDialog :open="doomed !== undefined" :title="t('message.deleteTitle')" @update:open="doomed = undefined">
       <p>{{ t('message.deleteText') }}</p>

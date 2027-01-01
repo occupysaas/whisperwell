@@ -10,6 +10,8 @@ import { useSessionStore } from '../stores/session'
 import { reportPresence } from './presence'
 import type { Site } from '../people/profile'
 import { useSaving } from './saving'
+import { usualTimes, useTypists } from './typing'
+import { placeOf } from '../writing/drafts'
 import { follow, type LiveEvent } from './queue'
 import { UnreadMessages } from './unread'
 
@@ -34,6 +36,9 @@ interface State {
   realm_default_external_accounts?: Record<string, Site>
   server_presence_offline_threshold_seconds?: number
   server_presence_ping_interval_seconds: number
+  server_typing_started_expiry_period_milliseconds?: number
+  server_typing_started_wait_period_milliseconds?: number
+  server_typing_stopped_wait_period_milliseconds?: number
   subscriptions: RawChannel[]
   unsubscribed: RawChannel[]
   never_subscribed: RawChannel[]
@@ -65,7 +70,7 @@ export interface Listener {
 /** The messages that an event says are gone. */
 export const deletedIn = (event: LiveEvent) => (event.message_ids as number[] | undefined) ?? [event.message_id as number]
 
-const kinds = ['realm', 'realm_user_groups', 'user_group', 'message', 'update_message_flags', 'subscription', 'stream', 'realm_user', 'user_topic', 'recent_private_conversations', 'user_settings', 'reaction', 'submessage', 'realm_emoji', 'update_message', 'delete_message', 'default_streams', 'alert_words', 'user_status', 'custom_profile_fields', 'muted_users', 'realm_export', 'realm_export_consent']
+const kinds = ['realm', 'realm_user_groups', 'user_group', 'message', 'update_message_flags', 'subscription', 'stream', 'realm_user', 'user_topic', 'recent_private_conversations', 'user_settings', 'reaction', 'submessage', 'realm_emoji', 'update_message', 'delete_message', 'default_streams', 'alert_words', 'user_status', 'custom_profile_fields', 'muted_users', 'realm_export', 'realm_export_consent', 'typing']
 
 /** What the server says as it happens, for the whole app. */
 export const useLiveStore = defineStore('live', () => {
@@ -98,6 +103,17 @@ export const useLiveStore = defineStore('live', () => {
     else for (const [id, at] of heard) if (id !== me.value && active.value.has(id)) seen.value.set(id, at)
     online.value = new Set([...seen.value].filter(([, at]) => now - at < away).map(([id]) => id))
   }
+  /** Who is writing, and how programs time it. */
+  const typingTimes = ref(usualTimes)
+  const typists = useTypists(() => typingTimes.value)
+  function hearTyping(event: LiveEvent) {
+    const { user_id: person } = event.sender as { user_id: number }
+    if (person === me.value) return
+    const view: View = event.message_type === 'stream' ? { kind: 'channel', channel: event.stream_id as number, topic: event.topic as string }
+      : { kind: 'direct', people: others((event.recipients as { user_id: number }[]).map((p) => p.user_id), me.value) }
+    typists[event.op === 'start' ? 'start' : 'stop'](placeOf(view, me.value), person)
+  }
+  const typing = (view: View) => settings.value.receives_typing_notifications === false ? [] : typists.at(placeOf(view, me.value)).filter((id) => active.value.has(id) && !muted.value.has(id))
   /** People whose messages this person doesn't want to see. */
   const muted = ref(new Set<number>())
   /** Hidden messages that this person wanted to see all the same. */
@@ -193,6 +209,8 @@ export const useLiveStore = defineStore('live', () => {
     sites.value = state.realm_default_external_accounts ?? {}
     hearMuted(state.muted_users ?? [])
     away = state.server_presence_offline_threshold_seconds ?? away
+    typists.clear()
+    typingTimes.value = { expires: state.server_typing_started_expiry_period_milliseconds ?? usualTimes.expires, repeats: state.server_typing_started_wait_period_milliseconds ?? usualTimes.repeats, stops: state.server_typing_stopped_wait_period_milliseconds ?? usualTimes.stops }
     ownBots.value = new Set(state.realm_users.filter((p) => p.bot_owner_id === me.value).map((p) => p.user_id))
     topicPolicies.value = new Map(state.user_topics.map((s) => [topicKey(s.stream_id, s.topic_name), s.visibility_policy]))
     conversations.value = new Map(state.recent_private_conversations.map((c) => {
@@ -350,6 +368,7 @@ export const useLiveStore = defineStore('live', () => {
   function apply(event: LiveEvent) {
     const kind = `${event.type} ${event.op}`
     if (kind === 'realm update_dict') for (const [name, value] of Object.entries(event.data as object)) shared.heard(name, value)
+    if (event.type === 'typing') hearTyping(event)
     if (event.type === 'user_status') changeStatus(event.user_id as number, event as RawStatus)
     if (event.type === 'alert_words') alertWords.value = event.alert_words as string[]
     if (kind === 'realm update') shared.heard(event.property as string, event.value)
@@ -400,8 +419,11 @@ export const useLiveStore = defineStore('live', () => {
     } else if (event.type === 'user_topic') {
       const s = event as unknown as RawTopic
       setPolicy(s.stream_id, s.topic_name, s.visibility_policy)
-    } else if (event.type === 'message') arrive({ ...(event.message as Message), flags: event.flags as string[] })
-    else if (event.type === 'update_message_flags') flag(event)
+    } else if (event.type === 'message') {
+      const message = event.message as Message
+      typists.stop(placeOf(viewOf(message, me.value), me.value), message.sender_id)
+      arrive({ ...(event.message as Message), flags: event.flags as string[] })
+    } else if (event.type === 'update_message_flags') flag(event)
     else if (event.type === 'update_message') move(event)
     else if (event.type === 'delete_message') remove(event)
     else if (kind === 'realm_emoji update') ownEmoji.value = event.realm_emoji as Record<string, OwnEmoji>
@@ -446,6 +468,7 @@ export const useLiveStore = defineStore('live', () => {
     serverBots.value = new Set()
     seen.value = new Map()
     online.value = new Set()
+    typists.clear()
     hearMuted([])
     ownBots.value = new Set()
     groups.value = []
@@ -469,7 +492,7 @@ export const useLiveStore = defineStore('live', () => {
     let interval: number
     void follow<State>({
       register: async (signal) => {
-        const answer = await zulip('post', '/register', { signal, values: { event_types: kinds, apply_markdown: true, client_gravatar: false, include_subscribers: 'false', client_capabilities: { empty_topic_name: true, user_settings_object: true, bulk_message_deletion: true } as object as Record<string, never> } })
+        const answer = await zulip('post', '/register', { signal, values: { event_types: kinds, apply_markdown: true, client_gravatar: false, include_subscribers: 'false', client_capabilities: { empty_topic_name: true, user_settings_object: true, bulk_message_deletion: true, stream_typing_notifications: true } as object as Record<string, never> } })
         queue = answer.queue_id!
         return { queue, last: answer.last_event_id!, state: answer as unknown as State }
       },
@@ -513,5 +536,5 @@ export const useLiveStore = defineStore('live', () => {
     onScopeDispose(() => listeners.delete(listener))
   }
 
-  return { groups, ownEmoji, alertWords, changeAlertWords, settings, saveSetting: own.save, saveRealm: shared.save, limits, sendingFrom: () => ({ queue, newest }), channelOf, deliver, role, realm, ready, connected, channels, people, pictures, statuses, seen, online, muted, mute, revealed, isHidden, sites, bots, serverBots, active, ownBots, me, unread, unreadMissing, conversations, topics, complete, policyOf, setPolicy, isMuted, loadTopics, listen }
+  return { groups, ownEmoji, alertWords, changeAlertWords, settings, saveSetting: own.save, saveRealm: shared.save, limits, sendingFrom: () => ({ queue, newest }), channelOf, deliver, role, realm, ready, connected, channels, people, pictures, statuses, seen, online, typing, typingTimes, muted, mute, revealed, isHidden, sites, bots, serverBots, active, ownBots, me, unread, unreadMissing, conversations, topics, complete, policyOf, setPolicy, isMuted, loadTopics, listen }
 })

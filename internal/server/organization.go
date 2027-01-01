@@ -194,6 +194,9 @@ func realm(ctx context.Context, tx pgx.Tx, accounts *auth.Service, c *zulipapi.C
 	state["realm_presence_disabled"] = off
 	state["server_presence_ping_interval_seconds"] = people.PresenceInterval
 	state["server_presence_offline_threshold_seconds"] = people.PresenceOffline
+	state["server_typing_started_expiry_period_milliseconds"] = messages.TypingExpires
+	state["server_typing_started_wait_period_milliseconds"] = messages.TypingRepeats
+	state["server_typing_stopped_wait_period_milliseconds"] = messages.TypingStops
 
 	methods, passwords, err := signIn(ctx, tx, accounts)
 	if err != nil {

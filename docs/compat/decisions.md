@@ -234,7 +234,7 @@ All other settings round-trip through state and events. Their effects belong to 
 | `enable_drafts_synchronization` | M10 drafts |
 | Desktop, stream, followed topic, wildcard mention, sound and email notification preferences, including batching | The web app tells on the screen and with a sound, the server by email (see below) |
 | Push notifications and the count on the icon | P1 phone support |
-| Typing, read receipts, emoji, layout, navigation, appearance, time format, compose and sidebar choices | W1–W4 clients. Typing and read receipts still need server support |
+| Typing, read receipts, emoji, layout, navigation, appearance, time format, compose and sidebar choices | W1–W4 clients. Typing works (our web app says and shows it for new messages, not for edits) |
 | `hide_ai_features` | No AI features are planned here |
 
 ## Emails about missed messages
