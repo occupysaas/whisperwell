@@ -109,9 +109,11 @@ func (s *Service) take(w http.ResponseWriter, r *http.Request, counters []counte
 			}
 			wait = left
 			if failures == c.max+1 {
-				return logLimit(ctx, tx, account, network)
+				if err := logLimit(ctx, tx, account, network); err != nil {
+					return err
+				}
 			}
-			return nil
+			break
 		}
 		// Each new one makes room, so that they don't pile up. Only after the last counter,
 		// or two attempts could wait for each other.

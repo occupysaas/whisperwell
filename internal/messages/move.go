@@ -27,6 +27,7 @@ type move struct {
 	ids, followers         []int64
 	readers                []int64 // of the two channels, who may read the messages now
 	whole, existing        bool    // as far as the actor can see, for the notices
+	saw                    []int64 // who set something for the old topic and could read some of ids, if its channel protects its history
 	emptied, filled        bool    // whether the old topic has nothing left, and the new one had something
 }
 
@@ -45,6 +46,13 @@ func (s *Service) move(ctx context.Context, tx pgx.Tx, in editRequest, user int6
 		}
 	}
 	if err := x.selectMessages(ctx, tx); err != nil {
+		return err
+	}
+	// Before they move, because that gives them a new arrival.
+	if err := tx.QueryRow(ctx, `SELECT ARRAY(SELECT t.user_id FROM user_topics t JOIN channels c USING(channel_id)
+ WHERE t.channel_id=$1 AND lower(t.topic)=lower($2) AND c.private AND NOT c.shared_history
+ AND EXISTS(SELECT FROM messages o JOIN channel_times r ON r.channel_id=o.channel_id AND r.user_id=t.user_id
+ WHERE o.message_id=ANY($3) AND o.arrival>r.after AND (r.until IS NULL OR o.arrival<=r.until)))`, x.from, x.oldTopic, x.ids).Scan(&x.saw); err != nil {
 		return err
 	}
 	if err := x.save(ctx, tx, rev); err != nil {
@@ -71,15 +79,14 @@ func (x *move) preferences(ctx context.Context, tx pgx.Tx) error {
  coalesce(max(policy) FILTER(WHERE channel_id=$3 AND lower(topic)=lower($4)),0) b
  FROM user_topics WHERE channel_id=$1 AND lower(topic)=lower($2) OR channel_id=$3 AND lower(topic)=lower($4)
  GROUP BY user_id), prefs AS (
- -- Nobody must learn from their own settings of messages that they can't read. Only private
- -- channels with protected history have some.
+ -- Nobody must learn from their own settings of messages that they never could read. Only
+ -- private channels with protected history have some.
  SELECT *, CASE WHEN user_id=$8 THEN $9::boolean
- WHEN $6::boolean AND (SELECT private AND NOT shared_history FROM channels WHERE channel_id=$3) THEN EXISTS(SELECT FROM messages o JOIN readable(chosen.user_id) r USING(channel_id)
+ WHEN $6::boolean AND (SELECT private AND NOT shared_history FROM channels WHERE channel_id=$3) THEN EXISTS(SELECT FROM messages o JOIN channel_times r ON r.channel_id=o.channel_id AND r.user_id=chosen.user_id
  WHERE o.channel_id=$3 AND lower(o.topic)=lower($4) AND o.message_id<>ALL($5) AND o.arrival>r.after AND (r.until IS NULL OR o.arrival<=r.until))
  ELSE $6::boolean END AS filled,
  CASE WHEN user_id=$8 THEN $10::boolean
- WHEN NOT $7::boolean AND (SELECT private AND NOT shared_history FROM channels WHERE channel_id=$1)
- AND EXISTS(SELECT FROM may_read(chosen.user_id,$5)) THEN NOT EXISTS(SELECT FROM messages o JOIN readable(chosen.user_id) r USING(channel_id)
+ WHEN NOT $7::boolean AND user_id=ANY($11) THEN NOT EXISTS(SELECT FROM messages o JOIN channel_times r ON r.channel_id=o.channel_id AND r.user_id=chosen.user_id
  WHERE o.channel_id=$1 AND lower(o.topic)=lower($2) AND o.arrival>r.after AND (r.until IS NULL OR o.arrival<=r.until))
  ELSE $7::boolean END AS emptied FROM chosen)
  SELECT CASE WHEN emptied THEN set_topic(user_id,$1,$2,0::smallint) END,
@@ -90,20 +97,20 @@ func (x *move) preferences(ctx context.Context, tx pgx.Tx) error {
  UNION SELECT user_id FROM reactions WHERE message_id=ANY($5)
  UNION SELECT sender_id FROM submessages WHERE message_id=ANY($5)
  UNION SELECT user_id FROM message_flags WHERE message_id=ANY($5) AND 'mentioned'=ANY(flags))
- ORDER BY user_id`, x.from, x.oldTopic, x.to, x.topic, x.ids, x.filled, x.emptied, x.actor, x.existing, x.whole)
+ ORDER BY user_id`, x.from, x.oldTopic, x.to, x.topic, x.ids, x.filled, x.emptied, x.actor, x.existing, x.whole, x.saw)
 	if err != nil || x.emptied {
 		return err
 	}
-	// A split can make the sender the first writer in a topic. For someone who can't read
-	// what stays it isn't one, or they would learn that there is more.
+	// A split can make the sender the first writer in a topic. For someone who never could
+	// read what stays it isn't one, or they would learn that there is more.
 	_, err = tx.Exec(ctx, `WITH author AS (
  SELECT u.user_id,CASE WHEN coalesce(settings->>'automatically_follow_topics_policy','3')='3' THEN 3
  WHEN s.muted AND settings->>'automatically_unmute_topics_in_muted_streams_policy'='3' THEN 2 END AS wanted
  FROM messages m JOIN users u ON u.user_id=m.sender_id
  LEFT JOIN subscriptions s ON s.channel_id=m.channel_id AND s.user_id=u.user_id AND s.active
  WHERE m.message_id=$1 AND u.bot_type IS NULL AND NOT ($4 AND u.user_id=$5)
- AND EXISTS(SELECT FROM messages o JOIN readable(u.user_id) r USING(channel_id)
- WHERE o.channel_id=$6 AND lower(o.topic)=lower($7) AND o.arrival>r.after AND (r.until IS NULL OR o.arrival<=r.until))
+ AND (NOT EXISTS(SELECT FROM channels WHERE channel_id=$6 AND private AND NOT shared_history) OR EXISTS(SELECT FROM messages o JOIN channel_times r ON r.channel_id=o.channel_id AND r.user_id=u.user_id
+ WHERE o.channel_id=$6 AND lower(o.topic)=lower($7) AND o.arrival>r.after AND (r.until IS NULL OR o.arrival<=r.until)))
  AND EXISTS(SELECT FROM may_read(u.user_id,ARRAY[m.message_id]))
  AND NOT EXISTS(SELECT FROM messages o JOIN readable(u.user_id) r USING(channel_id)
  WHERE o.channel_id=$2 AND lower(o.topic)=lower($3) AND o.message_id<$1 AND o.arrival>r.after AND (r.until IS NULL OR o.arrival<=r.until)))

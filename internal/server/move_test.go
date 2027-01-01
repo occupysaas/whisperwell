@@ -457,4 +457,24 @@ func TestMoveTellsOthersNothingOfOlderMessages(t *testing.T) {
 	s.exec("SELECT set_topic($1::bigint,$2::bigint,'Both',1::smallint)", noamID, ch)
 	a.zulip(200, "PATCH", "/messages/"+m, form("topic", "Part", "propagate_mode", "change_one"))
 	equal(t, "what stays", strings.Contains(settings(), "Both 1"), true)
+
+	// What moves to another channel tells no more.
+	coffee := s.newChannel(a, "Coffee")
+	s.putIn(coffee, s.ada, noamID)
+	a.say(ch, "Gone", "before")
+	s.exec("DELETE FROM user_topics WHERE user_id=$1::bigint", noamID)
+	s.exec("SELECT set_topic($1::bigint,$2::bigint,'Gone',1::smallint)", noamID, ch)
+	hidden := s.one("SELECT message_id FROM messages WHERE topic='Gone'")
+	a.say(ch, "Gone", "stays")
+	s.exec("UPDATE channel_times SET after=(SELECT max(message_id) FROM messages) WHERE user_id=$1::bigint AND channel_id=$2::bigint", noamID, ch)
+	a.zulip(200, "PATCH", "/messages/"+hidden, form("stream_id", coffee, "propagate_mode", "change_one"))
+	equal(t, "nothing that they saw has moved", settings(), "Gone 1")
+
+	// Whoever left still follows what others make of their messages.
+	noam.say(ch, "Split", "stays")
+	m = noam.say(ch, "Split", "goes")
+	noam.zulip(200, "DELETE", mySubscriptions, form("subscriptions", quoted("Tea")))
+	s.exec("DELETE FROM user_topics WHERE user_id=$1::bigint", noamID)
+	a.zulip(200, "PATCH", "/messages/"+m, form("stream_id", coffee, "topic", "Alone", "propagate_mode", "change_one"))
+	equal(t, "who left", settings(), "Alone 3")
 }
