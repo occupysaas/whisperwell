@@ -53,6 +53,7 @@ CREATE TABLE bot_calls (
 );
 CREATE INDEX bot_calls_next ON bot_calls (next_at);
 CREATE INDEX bot_calls_bot ON bot_calls (bot_id);
+CREATE INDEX bot_calls_taken ON bot_calls (taken_at, bot_id) WHERE taken_at IS NOT NULL;
 
 -- Whether messages of a channel may go to the server behind a bot.
 CREATE FUNCTION bot_hears(bot bigint, place bigint) RETURNS boolean LANGUAGE sql STABLE AS $$
@@ -67,9 +68,13 @@ CREATE FUNCTION ask_bots(mid bigint, named bigint[], wanted text) RETURNS void L
     INSERT INTO bot_calls (message_id, bot_id, reason)
     SELECT mid, b.user_id, CASE WHEN m.channel_id IS NULL THEN 'direct_message' WHEN s.command = wanted THEN 'command' ELSE 'mention' END
     FROM messages m JOIN users u ON u.user_id = m.sender_id AND u.bot_type IS NULL
-    CROSS JOIN bot_services s JOIN users b ON b.user_id = s.user_id AND b.active AND b.bot_type = 3
-    WHERE m.message_id = mid AND CASE WHEN m.channel_id IS NULL
-        THEN EXISTS (SELECT FROM conversation_people p WHERE p.conversation_id = m.conversation_id AND p.user_id = b.user_id)
-        ELSE (b.user_id = ANY(named) OR s.command = wanted) AND bot_hears(b.user_id, m.channel_id) END
+    -- From the few that it can be for, as there can be many bots.
+    CROSS JOIN LATERAL (
+        SELECT p.user_id FROM conversation_people p WHERE p.conversation_id = m.conversation_id
+        UNION SELECT n FROM unnest(named) n WHERE m.channel_id IS NOT NULL
+        UNION SELECT c.user_id FROM bot_services c WHERE c.command = wanted AND m.channel_id IS NOT NULL
+    ) these
+    JOIN bot_services s ON s.user_id = these.user_id JOIN users b ON b.user_id = s.user_id AND b.active AND b.bot_type = 3
+    WHERE m.message_id = mid AND (m.channel_id IS NULL OR bot_hears(b.user_id, m.channel_id))
     ORDER BY b.user_id
 $$;

@@ -297,6 +297,7 @@
   "notice.askFormat": "Bot {bot} nie mógł odpowiedzieć: jego usługa odpowiedziała w nieznanym formacie.",
   "notice.askRefused": "Bot {bot} nie mógł odpowiedzieć: nie ma uprawnień do wysyłania tam wiadomości.",
   "notice.botAddress": "{actor} zmienia adres usługi bota {bot}. Wiadomości dla bota są teraz wysyłane na {site}.",
+  "notice.askLate": "Bot {bot} nie mógł odpowiedzieć: pytanie do niego czekało ponad 10 minut.",
   "oidc.about": "Po połączeniu konta możesz logować się także przez tego dostawcę.",
   "oidc.adminWarning": "Spowoduje to usunięcie powiązań konta ze wszystkimi dostawcami logowania i zakończenie wszystkich sesji tej osoby. Może ona potrzebować linku do ustawienia hasła. Następne logowanie przez dostawcę może ponownie powiązać konto na podstawie adresu e-mail. Usunięte zostaną też tokeny API tej osoby.",
   "oidc.desktop": "Ten serwer nie obsługuje logowania przez zewnętrzną przeglądarkę. Zaloguj się w aplikacji komputerowej.",

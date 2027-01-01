@@ -297,6 +297,7 @@
   "notice.askFormat": "Bot {bot} ni mogel odgovoriti: njegova storitev se je odzvala v neznani obliki.",
   "notice.askRefused": "Bot {bot} ni mogel odgovoriti: tja ne sme pošiljati sporočil.",
   "notice.botAddress": "Oseba {actor} je spremenila naslov storitve bota {bot}. Sporočila za bota se zdaj pošiljajo na {site}.",
+  "notice.askLate": "Bot {bot} ni mogel odgovoriti: vprašanje zanj je čakalo več kot 10 minut.",
   "oidc.about": "Ko je račun povezan, se lahko prijavite tudi prek tega ponudnika.",
   "oidc.adminWarning": "S tem odstranite povezave računa z vsemi ponudniki prijave in končate vse seje te osebe. Oseba bo morda potrebovala povezavo za nastavitev gesla. Ob naslednji prijavi prek ponudnika se lahko račun znova poveže na podlagi e-poštnega naslova. Izbrisani bodo tudi žetoni API te osebe.",
   "oidc.desktop": "Ta strežnik ne podpira prijave prek zunanjega brskalnika. Prijavite se v namizni aplikaciji.",

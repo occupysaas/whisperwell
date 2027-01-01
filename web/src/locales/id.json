@@ -297,6 +297,7 @@
   "notice.askFormat": "{bot} tidak dapat menjawab: layanannya merespons dalam format yang tidak dikenal.",
   "notice.askRefused": "{bot} tidak dapat menjawab: bot tidak diizinkan mengirim pesan di sana.",
   "notice.botAddress": "{actor} mengubah alamat layanan {bot}. Pesan untuk bot sekarang dikirim ke {site}.",
+  "notice.askLate": "{bot} tidak dapat menjawab: pertanyaan untuknya sudah tertunda lebih dari 10 menit.",
   "oidc.about": "Setelah akun ditautkan, Anda juga dapat masuk melalui penyedia ini.",
   "oidc.adminWarning": "Tindakan ini memutus tautan akun ke semua penyedia layanan masuk dan mengakhiri semua sesi pengguna ini. Pengguna mungkin memerlukan tautan untuk mengatur kata sandi. Saat pengguna masuk lagi melalui penyedia, akun dapat ditautkan kembali berdasarkan alamat email. Token API pengguna ini juga dihapus.",
   "oidc.desktop": "Server ini tidak mendukung proses masuk melalui browser eksternal. Silakan masuk melalui aplikasi desktop.",

@@ -294,6 +294,7 @@
   "notice.askFormat": "Chat message to the owner of a bot. {bot} is a mention of the bot. Its service is the program that answers for it.",
   "notice.askRefused": "Chat message to the owner of a bot. {bot} is a mention of the bot. “There” is the channel or conversation in which someone asked it.",
   "notice.botAddress": "Chat message to the owner of a bot. {actor} is a mention of the administrator who did it, {bot} one of the bot, {site} an internet address. Its service is the program that answers for it.",
+  "notice.askLate": "Chat message to the owner of a bot. {bot} is a mention of the bot. The server was off or busy for a while, so nobody asked the program behind the bot.",
   "oidc.link": "Connect an existing account to an external identity.",
   "oidc.provider": "Sign-in option or settings. {name} is the identity provider.",
   "oidc.signIn": "Sign-in option or settings. {name} is the identity provider.",

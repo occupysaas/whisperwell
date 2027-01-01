@@ -352,6 +352,7 @@
   "notice.askFormat": "{bot} konnte nicht antworten: Der Dienst hat in einem unbekannten Format geantwortet.",
   "notice.askRefused": "{bot} konnte nicht antworten: Der Bot darf dort keine Nachrichten senden.",
   "notice.botAddress": "{actor} hat die Adresse des Dienstes von {bot} geändert. Nachrichten für den Bot gehen jetzt an {site}.",
+  "notice.askLate": "{bot} konnte nicht antworten: Eine Frage an den Bot war seit mehr als 10 Minuten unbearbeitet geblieben.",
   "oidc.about": "Sobald das Konto verknüpft ist, können Sie sich auch über diesen Anbieter anmelden.",
   "oidc.adminWarning": "Die Verknüpfungen dieses Kontos mit allen Anmeldeanbietern werden entfernt und alle Sitzungen dieser Person beendet. Sie benötigt eventuell einen Passwortlink. Bei der nächsten Anmeldung über einen Anbieter kann das Konto anhand der E-Mail-Adresse erneut verknüpft werden. Auch die API-Tokens dieser Person werden gelöscht.",
   "oidc.desktop": "Dieser Server unterstützt die Anmeldung über einen externen Browser nicht. Melden Sie sich direkt in der Desktop-App an.",

@@ -472,6 +472,7 @@
   "notice.askFormat": "{bot} couldn’t answer: its service responded in an unknown format.",
   "notice.askRefused": "{bot} couldn’t answer: it isn’t allowed to send messages there.",
   "notice.botAddress": "{actor} changed the service address of {bot}. Messages for the bot are now sent to {site}.",
+  "notice.askLate": "{bot} couldn’t answer: a question to it had waited for more than 10 minutes.",
   "notifications.all": "All channel messages",
   "notifications.allowed": "This browser shows notifications.",
   "notifications.blocked": "This browser blocks notifications from this site. You can allow them in its settings.",

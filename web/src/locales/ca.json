@@ -297,6 +297,7 @@
   "notice.askFormat": "{bot} no ha pogut respondre: el seu servei ha contestat en un format desconegut.",
   "notice.askRefused": "{bot} no ha pogut respondre: no té permís per enviar-hi missatges.",
   "notice.botAddress": "{actor} ha canviat l’adreça del servei de {bot}. Ara els missatges per al bot s’envien a {site}.",
+  "notice.askLate": "{bot} no ha pogut respondre: una pregunta que se li havia fet feia més de 10 minuts que estava pendent.",
   "oidc.about": "Quan el compte estigui vinculat, també podreu iniciar la sessió amb aquest proveïdor.",
   "oidc.adminWarning": "Això suprimeix les vinculacions del compte amb tots els proveïdors d’inici de sessió i tanca totes les sessions d’aquesta persona. És possible que necessiti un enllaç per definir la contrasenya. El pròxim inici de sessió amb un proveïdor pot tornar a vincular el compte mitjançant el correu electrònic. També se suprimeixen els tokens d’API d’aquesta persona.",
   "oidc.desktop": "Aquest servidor no admet iniciar la sessió des d’un navegador extern. Inicieu la sessió a l’aplicació d’escriptori.",

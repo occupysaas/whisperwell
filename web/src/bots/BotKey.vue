@@ -35,6 +35,12 @@ const shown = computed(() => [
 ].filter((one) => one.value !== undefined) as { value: string; label: string; hint?: string }[])
 const canCopy = !!navigator.clipboard // only on HTTPS and on this computer
 const copied = ref('')
+/** Names what was copied, so that a screen reader says it for the next one too. */
+const said = computed(() => {
+  if (props.bot.bot_type === kinds.webhook) return copied.value && copied.value === address.value ? t('tokens.copied') : ''
+  const one = shown.value.find((s) => s.value === copied.value)
+  return one ? `${t('tokens.copied')}: ${t(one.label)}` : ''
+})
 async function copy(text: string) {
   try {
     await navigator.clipboard.writeText(text)
@@ -65,6 +71,6 @@ async function copy(text: string) {
         </FormRow>
       </template>
     </template>
-    <p role="status" class="sr-only">{{ copied && (bot.bot_type !== kinds.webhook || copied === address) ? t('tokens.copied') : '' }}</p>
+    <p role="status" class="sr-only">{{ said }}</p>
   </div>
 </template>

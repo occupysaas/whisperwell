@@ -297,6 +297,7 @@
   "notice.askFormat": "{bot} kunde inte svara: tjänsten svarade i ett okänt format.",
   "notice.askRefused": "{bot} kunde inte svara: botten får inte skicka meddelanden där.",
   "notice.botAddress": "{actor} har ändrat adressen till tjänsten för {bot}. Meddelanden till botten skickas nu till {site}.",
+  "notice.askLate": "{bot} kunde inte svara: en fråga till botten hade väntat i mer än 10 minuter.",
   "oidc.about": "När kontot är kopplat kan du även logga in via den här inloggningstjänsten.",
   "oidc.adminWarning": "Detta tar bort kontots kopplingar till alla inloggningstjänster och avslutar personens alla sessioner. Personen kan behöva en lösenordslänk. Vid nästa inloggning via en inloggningstjänst kan kontot kopplas igen med hjälp av e-postadressen. Personens API-token tas också bort.",
   "oidc.desktop": "Den här servern stöder inte inloggning via en extern webbläsare. Logga in i skrivbordsappen.",

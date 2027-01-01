@@ -119,8 +119,10 @@ func (s *Service) move(ctx context.Context, tx pgx.Tx, u, bot auth.User, w wante
 	var address string
 	err := tx.QueryRow(ctx, "SELECT address FROM bot_services WHERE user_id = $1", bot.ID).Scan(&address)
 	if errors.Is(err, pgx.ErrNoRows) {
-		_, _, err = s.serve(ctx, tx, bot.ID, w) // a new key shows its token and secret
-		return err
+		if _, _, err := s.serve(ctx, tx, bot.ID, w); err != nil { // a new key shows its token and secret
+			return err
+		}
+		return s.moved(ctx, tx, u, bot, *w.address)
 	}
 	if err != nil {
 		return err
@@ -146,10 +148,18 @@ func (s *Service) move(ctx context.Context, tx pgx.Tx, u, bot auth.User, w wante
 	if _, err := tx.Exec(ctx, "UPDATE bot_services SET address = $2, format = $3 WHERE user_id = $1", bot.ID, w.address, w.format); err != nil {
 		return err
 	}
-	if *w.address == address || u.ID == bot.BotOwner || bot.BotOwner == 0 {
+	if *w.address == address {
 		return nil
 	}
-	to, _ := s.Sites.Post(*w.address)
+	return s.moved(ctx, tx, u, bot, *w.address)
+}
+
+// moved tells the owner of a bot that someone else decided where its messages go.
+func (s *Service) moved(ctx context.Context, tx pgx.Tx, u, bot auth.User, address string) error {
+	if u.ID == bot.BotOwner || bot.BotOwner == 0 {
+		return nil
+	}
+	to, _ := s.Sites.Post(address)
 	return notices.BotAddress(ctx, tx, bot.BotOwner, notices.Person{ID: u.ID, Name: u.DisplayName}, notices.Person{ID: bot.ID, Name: bot.DisplayName}, to.Scheme+"://"+to.Host)
 }
 

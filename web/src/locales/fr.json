@@ -352,6 +352,7 @@
   "notice.askFormat": "{bot} n’a pas pu répondre : le format de la réponse de son service est inconnu.",
   "notice.askRefused": "{bot} n’a pas pu répondre : l’envoi de messages à cet endroit ne lui est pas permis.",
   "notice.botAddress": "{actor} vient de changer l’adresse du service de {bot}. Les messages destinés au bot sont maintenant envoyés à {site}.",
+  "notice.askLate": "{bot} n’a pas pu répondre : une question qui lui était destinée était en attente depuis plus de 10 minutes.",
   "oidc.about": "Une fois le compte associé, vous pourrez aussi vous connecter via ce fournisseur.",
   "oidc.adminWarning": "Le compte sera dissocié de tous les fournisseurs de connexion et toutes les sessions de cette personne prendront fin. Elle aura peut-être besoin d’un lien pour définir son mot de passe. À la prochaine connexion via un fournisseur, le compte pourra être à nouveau associé par adresse e-mail. Les jetons d’API de cette personne seront également supprimés.",
   "oidc.desktop": "Ce serveur ne permet pas de se connecter depuis un navigateur externe. Connectez-vous dans l’application de bureau.",

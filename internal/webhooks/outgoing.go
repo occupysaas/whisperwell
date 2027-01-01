@@ -121,7 +121,8 @@ func (s *Asker) next(ctx context.Context) (bool, error) {
 	var c call
 	err := pgx.BeginFunc(ctx, s.People.DB, func(tx pgx.Tx) error {
 		var waiting bool
-		if err := tx.QueryRow(ctx, "SELECT EXISTS (SELECT FROM bot_calls WHERE next_at <= clock_timestamp())").Scan(&waiting); err != nil {
+		if err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT FROM bot_calls WHERE next_at <= statement_timestamp()
+			AND (taken_at IS NULL OR taken_at < statement_timestamp() - interval '1 minute'))`).Scan(&waiting); err != nil {
 			return err
 		}
 		if !waiting {
@@ -133,8 +134,8 @@ func (s *Asker) next(ctx context.Context) (bool, error) {
 			return err
 		}
 		return tx.QueryRow(ctx, `UPDATE bot_calls SET taken_at = clock_timestamp(), tries = tries + 1 WHERE call_id = (
-				SELECT call_id FROM bot_calls c WHERE next_at <= clock_timestamp() AND (taken_at IS NULL OR taken_at < clock_timestamp() - interval '1 minute')
-					AND (SELECT count(*) FROM bot_calls o WHERE o.bot_id = c.bot_id AND o.taken_at >= clock_timestamp() - interval '1 minute') < $1
+				SELECT call_id FROM bot_calls WHERE next_at <= statement_timestamp() AND (taken_at IS NULL OR taken_at < statement_timestamp() - interval '1 minute')
+					AND bot_id NOT IN (SELECT bot_id FROM bot_calls WHERE taken_at >= statement_timestamp() - interval '1 minute' GROUP BY bot_id HAVING count(*) >= $1)
 				ORDER BY next_at, call_id LIMIT 1 FOR UPDATE SKIP LOCKED)
 			RETURNING call_id, message_id, bot_id, 'msg_' || key, reason, tries, asked_at < clock_timestamp() - make_interval(secs => $2)`,
 			askersForOne, longestWait.Seconds()).Scan(&c.id, &c.message, &c.bot, &c.key, &c.reason, &c.tries, &c.late)
@@ -152,7 +153,7 @@ func (s *Asker) ask(ctx context.Context, c call) error {
 	var bot auth.User
 	var to service
 	var asked messages.Asked
-	err := pgx.BeginTxFunc(ctx, s.People.DB, pgx.TxOptions{AccessMode: pgx.ReadOnly}, func(tx pgx.Tx) error {
+	err := pgx.BeginTxFunc(ctx, s.People.DB, pgx.TxOptions{IsoLevel: pgx.RepeatableRead, AccessMode: pgx.ReadOnly}, func(tx pgx.Tx) error {
 		rows, err := tx.Query(ctx, "SELECT "+auth.Columns+" FROM users u WHERE u.user_id = $1 AND u.active", c.bot)
 		if err != nil {
 			return err
@@ -160,7 +161,8 @@ func (s *Asker) ask(ctx context.Context, c call) error {
 		if bot, err = pgx.CollectExactlyOneRow(rows, auth.ScanUser); err != nil {
 			return err
 		}
-		// A message can move to a channel that the bot may not hear of.
+		// A message can move to a channel that the bot may not hear of. What is sent is read
+		// from the same snapshot, so it can't move in between.
 		err = tx.QueryRow(ctx, `SELECT address, token, secret, format FROM bot_services, messages m
 			WHERE user_id = $1 AND m.message_id = $2 AND (m.channel_id IS NULL OR bot_hears($1, m.channel_id))`, c.bot, c.message).Scan(&to.address, &to.token, &to.secret, &to.format)
 		if err != nil {
@@ -175,8 +177,11 @@ func (s *Asker) ask(ctx context.Context, c call) error {
 	if err != nil {
 		return err
 	}
-	if c.late || c.tries > len(pauses)+1 {
-		return s.fail(ctx, c, bot, asked, nil)
+	if c.late {
+		return s.fail(ctx, c, bot, asked, &problemOf{key: "notice.askLate"})
+	}
+	if c.tries > len(pauses)+1 { // each try was lost with its server
+		return s.fail(ctx, c, bot, asked, &problemOf{key: "notice.askUnreachable"})
 	}
 	text, problem := s.post(ctx, c, bot, to, asked)
 	if ctx.Err() != nil {
@@ -246,7 +251,7 @@ func (s *Asker) fail(ctx context.Context, c call, bot auth.User, asked messages.
 	case errors.Is(err, messages.ErrGone), errors.As(err, &refused):
 		err = s.drop(ctx, c)
 	}
-	if err != nil || why == nil {
+	if err != nil {
 		return err
 	}
 	s.warn(ctx, bot, func(ctx context.Context, tx pgx.Tx) error {

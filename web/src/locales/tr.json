@@ -297,6 +297,7 @@
   "notice.askFormat": "{bot} yanıt veremedi: hizmeti bilinmeyen bir biçimde yanıt verdi.",
   "notice.askRefused": "{bot} yanıt veremedi: oraya mesaj göndermesine izin verilmiyor.",
   "notice.botAddress": "{actor}, {bot} için hizmet adresini değiştirdi. Bota gönderilen mesajlar artık şuraya iletiliyor: {site}.",
+  "notice.askLate": "{bot} yanıt veremedi: kendisine sorulan bir soru 10 dakikadan uzun süre bekledi.",
   "oidc.about": "Hesabınızı bağladıktan sonra bu sağlayıcı aracılığıyla da oturum açabilirsiniz.",
   "oidc.adminWarning": "Bu işlem, hesabın tüm oturum açma sağlayıcılarıyla bağlantısını kaldırır ve bu kişinin tüm oturumlarını sonlandırır. Kişinin parola belirleme bağlantısına ihtiyacı olabilir. Sağlayıcı aracılığıyla bir sonraki oturum açma işleminde hesap, e-posta adresine göre yeniden bağlanabilir. Kişinin API belirteçleri de silinir.",
   "oidc.desktop": "Bu sunucu harici tarayıcı üzerinden oturum açmayı desteklemiyor. Masaüstü uygulamasında oturum açın.",

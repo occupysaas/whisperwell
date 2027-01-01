@@ -297,6 +297,7 @@
   "notice.askFormat": "{bot} nu a putut răspunde: serviciul său a răspuns într-un format necunoscut.",
   "notice.askRefused": "{bot} nu a putut răspunde: nu are permisiunea să trimită mesaje acolo.",
   "notice.botAddress": "{actor} a schimbat adresa serviciului pentru {bot}. Mesajele pentru bot sunt trimise acum la {site}.",
+  "notice.askLate": "{bot} nu a putut răspunde: o întrebare adresată botului a rămas în așteptare peste 10 minute.",
   "oidc.about": "După asocierea contului, vă puteți conecta și prin acest furnizor.",
   "oidc.adminWarning": "Se elimină asocierile contului cu toți furnizorii de conectare și se încheie toate sesiunile acestei persoane. Este posibil să aibă nevoie de un link pentru setarea parolei. La următoarea conectare printr-un furnizor, contul poate fi asociat din nou pe baza adresei de e-mail. Se șterg și tokenurile API ale acestei persoane.",
   "oidc.desktop": "Acest server nu acceptă autentificarea printr-un browser extern. Autentificați-vă din aplicația desktop.",

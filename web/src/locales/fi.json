@@ -297,6 +297,7 @@
   "notice.askFormat": "{bot} ei voinut vastata: sen palvelu vastasi tuntemattomassa muodossa.",
   "notice.askRefused": "{bot} ei voinut vastata: sillä ei ole lupaa lähettää sinne viestejä.",
   "notice.botAddress": "{actor} vaihtoi botin {bot} palvelun osoitteen. Botille tarkoitetut viestit lähetetään nyt osoitteeseen {site}.",
+  "notice.askLate": "{bot} ei voinut vastata: sille esitetty kysymys oli odottanut yli 10 minuuttia.",
   "oidc.about": "Kun tili on yhdistetty, voit kirjautua sisään myös tämän palvelun kautta.",
   "oidc.adminWarning": "Tämä poistaa tilin yhteydet kaikkiin kirjautumispalveluihin ja päättää kaikki tämän henkilön istunnot. Hän voi tarvita salasanalinkin. Seuraava kirjautuminen kirjautumispalvelun kautta voi yhdistää tilin uudelleen sähköpostiosoitteen perusteella. Myös henkilön API-tokenit poistetaan.",
   "oidc.desktop": "Tämä palvelin ei tue kirjautumista ulkoisella selaimella. Kirjaudu työpöytäsovelluksessa.",

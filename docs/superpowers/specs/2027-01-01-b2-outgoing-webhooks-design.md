@@ -36,7 +36,7 @@ Only for messages of people, never for those of bots, so two bots can't talk for
 
 - `/me` and `/poll` stay as they are. Those, `/todo` and the ones that Zulip had can't be
   the command of a bot.
-- A command has up to 32 small letters, digits, `-` and `_`, and belongs to one active bot. One
+- A command has up to 32 small letters, digits, `-` and `_`, can be typed in capitals too, and belongs to one active bot. One
   that is turned off loses it when another bot wants it.
 - Whoever types `/` at the start of a message in a channel gets suggestions.
   `GET /whisperwell/1/commands` has them, for everyone who is signed in.
@@ -96,7 +96,8 @@ database has to keep these two as they are, because we send with them.
 - `can_create_bots_group`, as in Zulip. The smaller permission for incoming webhooks isn't
   enough.
 - The owner and administrators may change address, format and command. If someone else
-  does it, the owner hears of it. It's in the audit log, without the secrets.
+  changes the address, the owner hears of it, since messages go somewhere else then. Every
+  change is in the audit log, without the secrets.
 - `services` in `realm_bots` has the address and the format. Its `token` is empty.
   `GET /whisperwell/1/bots/{botId}` has the command too, for the owner and administrators.
 - A bot's card says that messages to it leave this server.

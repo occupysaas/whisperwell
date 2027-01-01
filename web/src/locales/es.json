@@ -297,6 +297,7 @@
   "notice.askFormat": "{bot} no ha podido responder: su servicio ha contestado en un formato desconocido.",
   "notice.askRefused": "{bot} no ha podido responder: no tiene permiso para enviar mensajes allí.",
   "notice.botAddress": "{actor} ha cambiado la dirección del servicio de {bot}. Los mensajes para el bot se envían ahora a {site}.",
+  "notice.askLate": "{bot} no ha podido responder: una pregunta que se le hizo llevaba más de 10 minutos pendiente.",
   "oidc.about": "Una vez vinculada la cuenta, también podrá iniciar sesión a través de este proveedor.",
   "oidc.adminWarning": "Esto elimina los vínculos de la cuenta con todos los proveedores de inicio de sesión y cierra todas las sesiones de esta persona. Es posible que necesite un enlace para establecer una contraseña. El próximo inicio de sesión a través de un proveedor puede volver a vincular la cuenta mediante la dirección de correo electrónico. También se eliminan los tokens de API de esta persona.",
   "oidc.desktop": "Este servidor no permite iniciar sesión desde un navegador externo. Inicie sesión en la aplicación de escritorio.",

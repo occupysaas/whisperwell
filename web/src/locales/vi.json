@@ -297,6 +297,7 @@
   "notice.askFormat": "{bot} không thể trả lời: dịch vụ của bot phản hồi ở định dạng không xác định.",
   "notice.askRefused": "{bot} không thể trả lời: bot không được phép gửi tin nhắn ở đó.",
   "notice.botAddress": "{actor} đã đổi địa chỉ dịch vụ của {bot}. Tin nhắn cho bot giờ được gửi đến {site}.",
+  "notice.askLate": "{bot} không thể trả lời: một câu hỏi gửi đến bot đã chờ được xử lý hơn 10 phút.",
   "oidc.about": "Sau khi liên kết tài khoản, bạn cũng có thể đăng nhập qua nhà cung cấp này.",
   "oidc.adminWarning": "Thao tác này xóa liên kết của tài khoản với tất cả nhà cung cấp dịch vụ đăng nhập và kết thúc mọi phiên đăng nhập của người này. Họ có thể cần một liên kết đặt mật khẩu. Lần đăng nhập tiếp theo qua nhà cung cấp có thể liên kết lại tài khoản theo email. Các token API của người này cũng bị xóa.",
   "oidc.desktop": "Máy chủ này không hỗ trợ đăng nhập qua trình duyệt bên ngoài. Hãy đăng nhập trong ứng dụng dành cho máy tính.",

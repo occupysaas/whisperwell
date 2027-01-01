@@ -36,7 +36,10 @@ const blank = { address: '', format: '1', command: '' }
 const service = ref({ ...blank })
 const saved = ref({ ...blank })
 const serviceErrors = ref({ address: '', command: '' })
+/** Of an existing bot, until its service is known. */
 const loading = ref(false)
+const unknown = ref(false)
+let opened = 0
 const busy = ref(false)
 const result = useTemplateRef<HTMLElement>('result')
 /** As the list has it now. */
@@ -45,7 +48,7 @@ const options = computed(() => mayMake(live).map((k) => ({ value: String(k), lab
 const title = computed(() => (secrets.value && bot.value ? bot.value.full_name : t({ create: 'bots.create', edit: 'bots.edit', key: 'bots.newKey' }[task.value])))
 // While the server makes a key, too: nobody sees it who leaves then, and the old one has ended.
 const outgoing = computed(() => (task.value === 'create' ? Number(kind.value) : task.value === 'edit' ? bot.value?.bot_type : 0) === kinds.outgoing)
-const moved = computed(() => outgoing.value && JSON.stringify(service.value) !== JSON.stringify(saved.value))
+const moved = computed(() => outgoing.value && !loading.value && !unknown.value && JSON.stringify(service.value) !== JSON.stringify(saved.value))
 const dirty = computed(() => !secrets.value && (busy.value || moved.value || task.value !== 'key' && name.value !== (bot.value?.full_name ?? '')))
 // Turning a bot off ends its key.
 watch(() => current.value?.is_active, (active) => { if (secrets.value && !active) close() })
@@ -61,23 +64,26 @@ function begin(what: typeof task.value, of?: Bot) {
   service.value = { ...blank }
   saved.value = { ...blank }
   secrets.value = undefined
-  loading.value = false
+  loading.value = unknown.value = false
   open.value = true
+  opened++
   if (what === 'edit' && of?.bot_type === kinds.outgoing) void look(of.user_id)
 }
 /** Asks where the bot's messages go now. A bot from an import can have nothing there. */
 async function look(id: number) {
+  const mine = opened
   loading.value = true
+  unknown.value = false
   try {
     const { data, response } = await api.GET('/whisperwell/1/bots/{botId}', { params: { path: { botId: id } } })
     if (!data && response.status !== 404) throw new Error('no answer')
-    if (bot.value?.user_id !== id || !open.value) return
+    if (mine !== opened) return
     if (data) saved.value = { address: data.address, format: String(data.format), command: data.command ?? '' }
     service.value = { ...saved.value }
-    loading.value = false
   } catch {
-    if (bot.value?.user_id === id) problem.value = t('error.text')
+    if (mine === opened) unknown.value = true
   }
+  if (mine === opened) loading.value = false
 }
 defineExpose({ begin })
 function close() {
@@ -180,12 +186,16 @@ async function picture([file]: File[]) {
         </template>
         <FormField v-else :label="t('tokens.name')" :error="nameError"><TextInput v-model="name" autocomplete="off" maxlength="100" dir="auto" /></FormField>
         <FormField v-if="task === 'create'" :label="t('fields.kind')"><SelectInput v-model="kind" :options="options" /></FormField>
-        <template v-if="outgoing && !loading">
+        <LoadingSpinner v-if="outgoing && loading" />
+        <div v-else-if="outgoing && unknown && bot" role="alert" class="flex flex-wrap items-center gap-4">
+          <p class="font-bold text-accent">{{ t('error.text') }}</p>
+          <AppButton @click="look(bot.user_id)">{{ t('error.retry') }}</AppButton>
+        </div>
+        <template v-else-if="outgoing">
           <FormField :label="t('bots.service')" :hint="t('bots.serviceHint')" :error="serviceErrors.address"><TextInput v-model="service.address" type="url" autocomplete="off" maxlength="2000" dir="ltr" /></FormField>
           <FormField :label="t('bots.format')"><SelectInput v-model="service.format" :options="formats" /></FormField>
           <FormField :label="t('bots.command')" :hint="t('bots.commandHint')" :error="serviceErrors.command"><TextInput v-model="service.command" autocomplete="off" autocapitalize="off" maxlength="33" dir="ltr" /></FormField>
         </template>
-        <LoadingSpinner v-else-if="outgoing && !problem" />
       </form>
     </template>
     <div role="alert"><p v-if="problem" class="mt-3 font-bold text-accent">{{ problem }}</p></div>

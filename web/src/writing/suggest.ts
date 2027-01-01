@@ -19,7 +19,8 @@ const emoji = new RegExp(`${begins}(:([\\w+-]{2,40}))$`)
 
 /** What someone is typing at this place, if it is something to choose. */
 export function tokenAt(text: string, at: number): Token | undefined {
-  const command = /^\/([a-z0-9_-]{0,32})$/i.exec(text.slice(0, at))
+  // Not inside of a word that goes on.
+  const command = /^(?:\s|$)/.test(text.slice(at)) && /^\/([a-z0-9_-]{0,32})$/i.exec(text.slice(0, at))
   if (command) return { kind: 'command', from: 0, query: command[1]! }
   const line = text.slice(Math.max(text.lastIndexOf('\n', at - 1) + 1, at - 200), at)
   const found = (m: RegExpExecArray | null) => m && at - m[1]!.length

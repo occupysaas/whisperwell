@@ -297,6 +297,7 @@
   "notice.askFormat": "Bot {bot} nemohol odpovedať: jeho služba odpovedala v neznámom formáte.",
   "notice.askRefused": "Bot {bot} nemohol odpovedať: nesmie tam posielať správy.",
   "notice.botAddress": "{actor} mení adresu služby bota {bot}. Správy pre bota sa teraz posielajú na {site}.",
+  "notice.askLate": "Bot {bot} nemohol odpovedať: otázka preňho čakala dlhšie ako 10 minút.",
   "oidc.about": "Po prepojení účtu sa môžete prihlasovať aj cez tohto poskytovateľa.",
   "oidc.adminWarning": "Odstránia sa tým prepojenia účtu so všetkými poskytovateľmi prihlásenia a ukončia sa všetky relácie tejto osoby. Možno bude potrebovať odkaz na nastavenie hesla. Pri ďalšom prihlásení cez poskytovateľa sa účet môže znova prepojiť podľa e-mailu. Odstránia sa aj tokeny API tejto osoby.",
   "oidc.desktop": "Tento server nepodporuje prihlásenie cez externý prehliadač. Prihláste sa v počítačovej aplikácii.",

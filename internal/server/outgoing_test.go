@@ -158,6 +158,8 @@ func TestOutgoingWebhooks(t *testing.T) {
 	if !strings.Contains(bodies[0], `"trigger":"command"`) {
 		t.Error(bodies[0])
 	}
+	mei.say(open, "Plan", "/Deploy\nproduction")
+	equal(t, "in capitals", work(), 1)
 	mei.say(open, "Plan", "/deploy @**Ask** @**Ask**")
 	equal(t, "asked once", work(), 1)
 	mei.tell(bot+","+noamID, "Hi")
@@ -271,8 +273,12 @@ func TestOutgoingWebhooks(t *testing.T) {
 	// What waited for long isn't asked any more, and what is gone neither.
 	mei.say(open, "Plan", "@**Ask** go")
 	s.exec("UPDATE bot_calls SET asked_at = now() - interval '11 minutes'")
+	before = len(notes())
 	equal(t, "requests", work(), 0)
 	equal(t, "answer", strings.Split(last(), " | ")[3], failed)
+	late := notes()
+	equal(t, "notes", len(late), before+1)
+	equal(t, "why", late[len(late)-1], "@_**Ask|"+bot+"** couldn’t answer: a question to it had waited for more than 10 minutes.")
 	ada.zulip(200, "DELETE", "/messages/"+mei.say(open, "Plan", "@**Ask** go"), "")
 	equal(t, "waiting", waiting(), 0)
 
@@ -505,4 +511,29 @@ func TestOutgoingSettings(t *testing.T) {
 		all = mei.notices()
 		equal(t, "why", all[len(all)-1], "@_**Ask|"+bot+"** couldn’t answer: this server doesn’t allow the address of its service.")
 	}
+}
+
+// Thousands that wait for a slow bot don't hold up another.
+func TestOutgoingBehindASlowBot(t *testing.T) {
+	t.Parallel()
+	s, ada, mei, _, _ := newPeopleSite(t)
+	b, asker := newAsker(t, s)
+	open := s.newChannel(ada, "Open")
+	made := func(name string) string {
+		return number(mei.zulip(200, "POST", botsPath, form("short_name", name, "full_name", name, "bot_type", "3", "payload_url", jsonText(b.URL+"/"+name))).at("user_id"))
+	}
+	slow, quick := made("Slow"), made("Quick")
+	one := mei.say(open, "Plan", "@**Quick** go")
+	s.exec("DELETE FROM bot_calls")
+	// Many messages, and four requests that run.
+	s.exec("ALTER TABLE bot_calls DROP CONSTRAINT bot_calls_message_id_bot_id_key")
+	s.exec("INSERT INTO bot_calls (message_id, bot_id, reason, taken_at) SELECT $1::bigint, $2::bigint, 'mention', CASE WHEN n < 5 THEN now() END FROM generate_series(1, 20000) n", one, slow)
+	s.exec("INSERT INTO bot_calls (message_id, bot_id, reason) VALUES ($1, $2, 'mention')", one, quick)
+	if err := asker.Work(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	got, _ := b.taken()
+	equal(t, "requests", len(got), 1)
+	equal(t, "path", got[0].URL.Path, "/Quick")
+	equal(t, "waiting", s.count("SELECT count(*) FROM bot_calls"), 20000)
 }

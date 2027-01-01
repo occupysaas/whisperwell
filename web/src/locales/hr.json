@@ -297,6 +297,7 @@
   "notice.askFormat": "Bot {bot} nije mogao odgovoriti: njegova je usluga odgovorila u nepoznatom formatu.",
   "notice.askRefused": "Bot {bot} nije mogao odgovoriti: ondje ne smije slati poruke.",
   "notice.botAddress": "Osoba {actor} promijenila je adresu usluge bota {bot}. Poruke za bota sada se šalju na {site}.",
+  "notice.askLate": "Bot {bot} nije mogao odgovoriti: pitanje za njega čekalo je dulje od 10 minuta.",
   "oidc.about": "Kad se račun poveže, moći ćete se prijaviti i putem ovog pružatelja.",
   "oidc.adminWarning": "Time se uklanjaju veze računa sa svim pružateljima prijave i prekidaju sve sesije ove osobe. Možda će joj trebati poveznica za postavljanje lozinke. Sljedeća prijava putem pružatelja može ponovno povezati račun na temelju adrese e-pošte. Brišu se i API tokeni ove osobe.",
   "oidc.desktop": "Ovaj poslužitelj ne podržava prijavu putem vanjskog preglednika. Prijavite se u aplikaciji za računalo.",

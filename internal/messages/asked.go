@@ -16,6 +16,7 @@ import (
 	"regexp"
 	"slices"
 	"strconv"
+	"strings"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/occupysaas/whisperwell/internal/auth"
@@ -25,13 +26,13 @@ import (
 // Command is how the name of a command looks that a bot can have.
 var Command = regexp.MustCompile(`^[a-z0-9][a-z0-9_-]{0,31}$`)
 
-var begins = regexp.MustCompile(`^/([a-z0-9][a-z0-9_-]{0,31})(?:\s|$)`)
+var begins = regexp.MustCompile(`^/([A-Za-z0-9][A-Za-z0-9_-]{0,31})(?:\s|$)`)
 
 // askBots notes which bots the message is for. named are those that it mentions.
 func (m *message) askBots(ctx context.Context, tx pgx.Tx, named []int) error {
 	command := ""
 	if found := begins.FindStringSubmatch(m.content); found != nil {
-		command = found[1]
+		command = strings.ToLower(found[1])
 	}
 	if m.channel != nil && command == "" && len(named) == 0 {
 		return nil

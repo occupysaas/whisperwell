@@ -297,6 +297,7 @@
   "notice.askFormat": "{bot} kunne ikke svare: Tjenesten svarte i et ukjent format.",
   "notice.askRefused": "{bot} kunne ikke svare: Boten har ikke lov til å sende meldinger der.",
   "notice.botAddress": "{actor} har endret adressen til tjenesten for {bot}. Meldinger til boten sendes nå til {site}.",
+  "notice.askLate": "{bot} kunne ikke svare: Et spørsmål til boten hadde ventet i mer enn 10 minutter.",
   "oidc.about": "Når kontoen er koblet til, kan du også logge inn via denne leverandøren.",
   "oidc.adminWarning": "Dette fjerner kontoens koblinger til alle innloggingsleverandører og avslutter alle øktene til denne personen. Det kan hende at personen trenger en passordlenke. Neste gang personen logger inn via en leverandør, kan kontoen bli koblet til igjen ved hjelp av e-postadressen. API-tokenene til personen slettes også.",
   "oidc.desktop": "Denne serveren støtter ikke innlogging via en ekstern nettleser. Logg inn i skrivebordsappen.",

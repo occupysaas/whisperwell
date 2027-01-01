@@ -153,8 +153,14 @@ test('makes a bot that answers from another server', async ({ page, baseURL }) =
   await made.getByRole('button', { name: 'Close' }).last().click()
 
   const row = page.getByRole('listitem').filter({ hasText: `Deployer ${tag}` })
+  // What is typed stays when the address comes late.
+  await page.route('**/whisperwell/1/bots/*', (route) => route.abort(), { times: 1 })
   await row.getByRole('button', { name: 'Edit bot' }).click()
   const edit = page.getByRole('dialog', { name: 'Edit bot' })
+  await edit.getByLabel('Name').fill(`Deployer ${tag} 2`)
+  await expect(edit.getByLabel('Service address')).toHaveCount(0)
+  await edit.getByRole('button', { name: 'Try again' }).click()
+  await expect(edit.getByLabel('Name')).toHaveValue(`Deployer ${tag} 2`)
   await expect(edit.getByLabel('Service address')).toHaveValue(`${site}/hook`)
   await expect(edit.getByLabel('Command')).toHaveValue(`deploy-${tag}`)
   await edit.getByLabel('Command').fill(`ship-${tag}`)
