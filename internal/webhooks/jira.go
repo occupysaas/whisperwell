@@ -9,6 +9,7 @@ package webhooks
 import (
 	"cmp"
 	"context"
+	"fmt"
 	"net/http"
 	"net/url"
 	"regexp"
@@ -134,7 +135,11 @@ func (e jiraEvent) report(event string) (said report, err error) {
 	if issue := e.p.at("issue"); issue.any != nil {
 		// Two servers can have the same key. Versions of the API have other addresses for one issue.
 		if base := beforeAPI.FindStringSubmatch(issue.at("self").textOr("")); base != nil {
-			said.record = base[1] + " " + issue.at("id").textOr(key)
+			id := issue.at("id")
+			said.record = base[1] + " " + key
+			if id.some() {
+				said.record = base[1] + " " + fmt.Sprint(id.any) // a text or a number
+			}
 		}
 	}
 	said.text, err = e.text(event)
@@ -266,6 +271,14 @@ func (e jiraEvent) changes(assigned string) string {
 	return out.String()
 }
 
+// samePerson compares account IDs, or names where there are none.
+func samePerson(a, b value) bool {
+	if a.at("accountId").some() && b.at("accountId").some() {
+		return a.at("accountId").any == b.at("accountId").any
+	}
+	return a.at("displayName").textOr("") == b.at("displayName").textOr("")
+}
+
 func (e jiraEvent) comment(event string) (string, error) {
 	comment := e.p.at("comment")
 	author := comment.at("author")
@@ -293,7 +306,7 @@ func (e jiraEvent) comment(event string) (string, error) {
 	case "comment_deleted":
 		other, past = e.p.at("user"), "deleted"
 	}
-	if other.any != nil && other.at("accountId").some() && other.at("accountId").any != author.at("accountId").any {
+	if other.any != nil && !samePerson(other, author) {
 		name := who
 		if who, err = e.who(other); err != nil {
 			return "", err
@@ -312,13 +325,12 @@ var (
 		to   string
 	}{
 		{regexp.MustCompile(`\*([^*]+)\*`), "**$1**"},
-		{regexp.MustCompile(`\{\{([^*]+?)\}\}`), "`$1`"},
 		{regexp.MustCompile(`bq\. (.*)`), "> $1"},
 		{regexp.MustCompile(`(?s)\{quote\}(.*?)\{quote\}`), "~~~ quote\n$1\n~~~"},
 		{regexp.MustCompile(`\[([^|~\]]+?)\]`), "[$1]($1)"},
 		{regexp.MustCompile(`\[([^|~]+)\|([^\]]*)\]`), "[$1]($2)"},
 	}
-	wikiCode = regexp.MustCompile(`(?s)\{noformat\}(.*?)\{noformat\}|\{code[^\n]*?\}(.*?)\{code\}`)
+	wikiCode = regexp.MustCompile(`(?s)\{\{([^*]+?)\}\}|\{noformat\}(.*?)\{noformat\}|\{code[^\n]*?\}(.*?)\{code\}`)
 	codeMark = regexp.MustCompile("\x00[0-9]+\x00")
 	wikiName = regexp.MustCompile(`\[~(.*?)\]`)
 )
@@ -329,7 +341,15 @@ func (e jiraEvent) wiki(text string) (string, error) {
 	var code []string
 	text = wikiCode.ReplaceAllStringFunc(text, func(all string) string {
 		m := wikiCode.FindStringSubmatch(all)
-		code = append(code, "~~~\n"+m[1]+m[2]+"\n~~~")
+		if m[1] != "" {
+			code = append(code, "`"+m[1]+"`")
+		} else {
+			fence := "~~~"
+			for strings.Contains(m[2]+m[3], fence) {
+				fence += "~"
+			}
+			code = append(code, fence+"\n"+m[2]+m[3]+"\n"+fence)
+		}
 		return "\x00" + strconv.Itoa(len(code)-1) + "\x00"
 	})
 	for _, rule := range wikiRules {

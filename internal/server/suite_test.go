@@ -74,7 +74,7 @@ func TestIssueWebhooks(t *testing.T) {
 
 	deliver(200, "gidora", "d9", "comment_created", comment("Once"), "topic", "Issues")
 	before = count()
-	deliver(200, "gidora", "d9", "comment_created", comment("Once"), "topic", "Issues")
+	deliver(200, "gidora", "d9", "comment_created", comment("Once"), "topic", " Issues ")
 	equal(t, "twice with a topic", count(), before)
 	deliver(200, "gidora", "", "comment_created", comment("Hi"))
 	if got := last(); !strings.HasPrefix(got, "Open | ✔ The slow page | ") {

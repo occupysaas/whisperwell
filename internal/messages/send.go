@@ -240,10 +240,6 @@ func (s *Service) Report(r *http.Request, bot auth.User, in Report) error {
 			to = strconv.AppendInt(nil, id, 10)
 		}
 		if in.Record != "" {
-			if in.Fixed {
-				in.Record += " in " + strings.ToLower(in.Topic)
-			}
-			in.Record = fmt.Sprintf("%x", sha256.Sum256([]byte(in.Record)))
 			m.report = &in
 		}
 		_, _, err := s.toChannel(c, tx, &m, to, &in.Topic, in.Text)
@@ -279,6 +275,10 @@ var errAgain = errors.New("messages: the same delivery again")
 // follow is the topic where the last message about the record is now. Nobody changes topics
 // in the channel until the new one is saved, because the channel is locked.
 func (in *Report) follow(ctx context.Context, tx pgx.Tx, bot, channel int64, topic string) (string, error) {
+	if in.Fixed {
+		in.Record += " in " + strings.ToLower(topic)
+	}
+	in.Record = fmt.Sprintf("%x", sha256.Sum256([]byte(in.Record)))
 	// Two about the same record wait for each other.
 	if _, err := tx.Exec(ctx, "SELECT pg_advisory_xact_lock(hashtextextended(concat_ws(' ', 'record', $1::bigint, $2::bigint, $3::text), 0))", bot, channel, in.Record); err != nil {
 		return "", err

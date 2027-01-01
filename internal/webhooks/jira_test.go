@@ -96,6 +96,8 @@ func TestJira(t *testing.T) {
 		{"comment_created", comment(kim, `"{code}a * b * c; values[i]{code} and {noformat}*x*{noformat} *y*"`, `,"jsdPublic":true`), nil,
 			"Kim Park commented on " + link + "\n``` quote\n~~~\na * b * c; values[i]\n~~~ and ~~~\n*x*\n~~~ **y**\n```"},
 		{"comment_updated", comment(kim, `"Hi"`, `,"updateAuthor":`+ada), nil, "@_**Ada Bello|9** updated a comment by Kim Park on " + link + "\n``` quote\nHi\n```"},
+		{"comment_updated", comment(`{"displayName":"Kim"}`, `"Hi"`, `,"updateAuthor":{"displayName":"Ada"}`), nil, "Ada updated a comment by Kim on " + link + "\n``` quote\nHi\n```"},
+		{"comment_created", comment(kim, `"{code}a\n~~~\n*b*{code}"`, ""), nil, "Kim Park commented on " + link + "\n``` quote\n~~~~\na\n~~~\n*b*\n~~~~\n```"},
 		{"comment_updated", comment(kim, `"Hi"`, `,"updateAuthor":`+kim), nil, "Kim Park updated their comment on " + link + "\n``` quote\nHi\n```"},
 		{"comment_updated", comment(kim, `"Hi"`, ""), nil, "Kim Park updated their comment on " + link + "\n``` quote\nHi\n```"},
 		{"comment_deleted", comment(kim, `"Hi"`, ""), nil, "Kim Park deleted their comment on " + link + "\n``` quote\n~~Hi~~\n```"},
@@ -112,5 +114,26 @@ func TestJira(t *testing.T) {
 			t.Fatal(c.event, err)
 		}
 		equal(t, c.event+" "+c.body, said.text, c.want)
+	}
+}
+
+func TestRecords(t *testing.T) {
+	const at = "https://issues.example.com/rest/api/"
+	for issue, want := range map[string]string{
+		`{"id":"7","self":"` + at + `2/issue/7"`: "https://issues.example.com 7",
+		`{"id":7,"self":"` + at + `3/issue/7"`:   "https://issues.example.com 7",
+		`{"id":"","self":"` + at + `3/issue/7"`:  "https://issues.example.com DEMO-1",
+		`{"self":"` + at + `3/issue/7"`:          "https://issues.example.com DEMO-1",
+		`{"id":"7"`:                              "DEMO-1",
+	} {
+		p, err := parse([]byte(`{"issue":` + issue + `,"key":"DEMO-1","fields":{"summary":"x"}}}`))
+		if err != nil {
+			t.Fatal(err)
+		}
+		said, err := jiraEvent{p: p}.report("jira:issue_created")
+		if err != nil {
+			t.Fatal(err)
+		}
+		equal(t, issue, said.record, want)
 	}
 }
