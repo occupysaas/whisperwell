@@ -712,5 +712,8 @@
   "topic.mute": "Mute",
   "topic.unmute": "Unmute",
   "topic.usual": "Default",
+  "topic.delete": "Delete topic",
+  "topic.deleteTitle": "Delete this topic?",
+  "topic.deleteText": "All its messages that you can read will be gone for everyone, and nobody can bring them back.",
   "unread.count": "Unread messages: {n}"
 }

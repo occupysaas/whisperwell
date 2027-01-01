@@ -49,6 +49,7 @@ type Service struct {
 func (s *Service) Messages(a *zulipapi.API) {
 	a.Handle("update-message", s.edit)
 	a.Handle("delete-message", s.edit)
+	a.Handle("delete-topic", s.deleteTopic)
 	a.Handle("get-message-history", s.history)
 	a.Handle("add-reaction", s.react)
 	a.Handle("remove-reaction", s.react)

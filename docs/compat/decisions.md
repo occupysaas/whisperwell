@@ -81,6 +81,7 @@ answers differently on purpose. Each roadmap item adds its own differences.
 | `POST /messages/flags` for messages that someone may not read | To mark them as unread works, and tells their channel | Refused as if there were none | Nobody should learn that a message exists |
 | Unread messages that someone can't read any more, because the channel closed its history | Stay unread, and aren't shown | Become read, and programs hear that | Every program has the same counts |
 | Taking back what someone set for a topic, in a private channel that they don't know | Works, so it tells that the channel exists | Refused as if there were none, unless they had set something there | Nobody should learn that a channel exists |
+| The name in events after a topic was deleted | As the request spells it | As the topic was spelled | Programs compare names |
 | `muted_topics`, the older list with names of channels | Has names of private channels that someone left | Leaves those out, and an event has the list of the moment when it's sent | A new name is for those who are there |
 | `recent_private_conversations` | Those in someone's 1,000 newest direct messages | Their 1,000 newest conversations | A long conversation doesn't push out the others |
 | `user_topics` of archived channels | Left out, and programs that began meanwhile don't hear of them when the channel is back | They are there | Every program has the same settings |

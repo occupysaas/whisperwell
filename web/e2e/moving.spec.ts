@@ -124,3 +124,18 @@ test('a member without permission gets neither action', async ({ browser, baseUR
     await page.close()
   }
 })
+
+test('an administrator deletes a topic', async ({ page }) => {
+  const gone = [await say(noam, 'Doomed', 'first'), await say(ada, 'Doomed', 'second')]
+  const stays = await say(noam, 'Kept', 'stays')
+  await open(page, topic('Doomed'))
+  await expect(row(page, gone[1]!)).toBeVisible()
+  await page.getByRole('button', { name: 'Topic options' }).click()
+  await page.getByRole('menuitem', { name: 'Delete topic' }).click()
+  await checkPage(page)
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete', exact: true }).click()
+  await expect(page.getByRole('dialog')).toBeHidden()
+  for (const id of gone) await expect(row(page, id)).toBeHidden()
+  await open(page, topic('Kept'))
+  await expect(row(page, stays)).toBeVisible()
+})
