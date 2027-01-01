@@ -2030,6 +2030,68 @@
         }
       }
     },
+    "/whisperwell/1/scheduled/{scheduledId}/send": {
+      "post": {
+        "operationId": "sendScheduled",
+        "description": "Sends a scheduled message at once, as it is now, and takes it off the list. Both happen or neither. If it can't be sent, the error says why, and it stays.",
+        "parameters": [
+          {
+            "name": "scheduledId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/whisperwell/1/history": {
       "get": {
         "operationId": "getHistory",

@@ -8,6 +8,7 @@
 package messages
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -15,11 +16,13 @@ import (
 	"net/http"
 	"net/url"
 	"slices"
+	"strconv"
 	"time"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/occupysaas/whisperwell/internal/auth"
 	"github.com/occupysaas/whisperwell/internal/events"
+	"github.com/occupysaas/whisperwell/internal/httpapi"
 	"github.com/occupysaas/whisperwell/internal/notices"
 	"github.com/occupysaas/whisperwell/internal/zulipapi"
 )
@@ -225,6 +228,49 @@ func (s *Service) reschedule(c *zulipapi.Call) (any, error) {
 	})
 }
 
+// sendScheduled sends one at once, as it is now. It stays if that fails.
+func (s *Service) sendScheduled(w http.ResponseWriter, r *http.Request, u auth.User) error {
+	id, err := strconv.ParseInt(r.PathValue("scheduledId"), 10, 64)
+	if err != nil {
+		return httpapi.Fail(http.StatusNotFound, errNotScheduled.Message)
+	}
+	ctx := r.Context()
+	err = s.People.Auth.Begin(ctx, func(tx pgx.Tx) error {
+		rows, err := tx.Query(ctx, "SELECT "+scheduledColumns+" FROM scheduled_messages WHERE scheduled_id = $1 AND user_id = $2 FOR UPDATE", id, u.ID)
+		if err != nil {
+			return err
+		}
+		m, err := pgx.CollectExactlyOneRow(rows, pgx.RowToStructByPos[scheduled])
+		if errors.Is(err, pgx.ErrNoRows) {
+			return errNotScheduled
+		}
+		if err != nil {
+			return err
+		}
+		if _, err := s.sendNow(&zulipapi.Call{Request: r, User: u}, tx, &m); err != nil {
+			return err
+		}
+		return sentScheduled(ctx, tx, &m)
+	})
+	var refused *zulipapi.Error
+	if errors.As(err, &refused) {
+		return httpapi.Fail(cmp.Or(refused.Status, http.StatusBadRequest), refused.Message)
+	}
+	if err != nil {
+		return err
+	}
+	w.WriteHeader(http.StatusNoContent)
+	return nil
+}
+
+// sentScheduled takes one that was just sent off the list.
+func sentScheduled(ctx context.Context, tx pgx.Tx, m *scheduled) error {
+	if _, err := tx.Exec(ctx, "DELETE FROM scheduled_messages WHERE scheduled_id = $1", m.ID); err != nil {
+		return err
+	}
+	return noteScheduled(ctx, tx, "remove", m.ID, m.Person)
+}
+
 func (s *Service) unschedule(c *zulipapi.Call) (any, error) {
 	ctx, id := c.Request.Context(), c.ID("scheduled_message_id")
 	return nil, s.People.Auth.Begin(ctx, func(tx pgx.Tx) error {
@@ -379,10 +425,7 @@ func (s *Service) sendOne(ctx context.Context, site string, skip []int64) (id in
 				if err := trial.Commit(ctx); err != nil {
 					return err
 				}
-				if _, err := tx.Exec(ctx, "DELETE FROM scheduled_messages WHERE scheduled_id = $1", m.ID); err != nil {
-					return err
-				}
-				return noteScheduled(ctx, tx, "remove", m.ID, m.Person)
+				return sentScheduled(ctx, tx, &m)
 			}
 			if !errors.As(err, &refused) {
 				return err

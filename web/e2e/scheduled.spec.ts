@@ -58,6 +58,23 @@ test('sends a message later, changes it, sends it now and deletes one', async ({
   await expect(dialog).toBeHidden()
   await expect(text).toHaveValue('')
 
+  // The answer gets lost, but the message is there, once.
+  await page.route('**/json/scheduled_messages', async (route) => {
+    if (route.request().method() !== 'POST') return route.continue()
+    await route.fetch()
+    await route.abort()
+  })
+  await text.fill('Unsure')
+  await clock.click()
+  await page.getByRole('menuitem', { name: /9:00/ }).first().click()
+  await expect(text).toHaveValue('')
+  await expect(box.getByRole('status').last()).toContainText('Scheduled: ')
+  await page.unroute('**/json/scheduled_messages')
+  const { scheduled_messages: all } = await call(noam, 'get', '/scheduled_messages', {}) as unknown as { scheduled_messages: { content: string; scheduled_message_id: number }[] }
+  const unsure = all.filter((m) => m.content === 'Unsure')
+  expect(unsure).toHaveLength(1)
+  await call(noam, 'delete', `/scheduled_messages/${unsure[0]!.scheduled_message_id}`, {})
+
   await box.getByRole('status').last().getByRole('link').click()
   await expect(page).toHaveURL(/\/scheduled$/)
   const items = page.locator('main li')
@@ -94,8 +111,18 @@ test('sends a message later, changes it, sends it now and deletes one', async ({
   await context.close()
 })
 
-test('goes out by itself when its time comes', async ({ page }) => {
+test('goes out by itself when its time comes, and leaves the list', async ({ page, browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, storageState: await noam.storageState() })
+  const noams = await context.newPage()
+  await open(noams, '/scheduled')
+  await expect(noams.getByText('No scheduled messages')).toBeVisible()
   await open(page, `/channel/${channel}?topic=Soon`)
-  await call(noam, 'post', '/scheduled_messages', { type: 'channel', to: String(channel), topic: 'Soon', content: 'On time', scheduled_delivery_timestamp: String(Math.floor(Date.now() / 1000) + 2) })
+  await call(noam, 'post', '/scheduled_messages', { type: 'channel', to: String(channel), topic: 'Soon', content: 'On time', scheduled_delivery_timestamp: String(Math.floor(Date.now() / 1000) + 4) })
+  const item = noams.locator('main li')
+  await expect(item).toContainText('On time')
+  await item.getByRole('button', { name: /^Edit/ }).focus()
   await expect(page.getByText('On time', { exact: true })).toBeVisible({ timeout: 20_000 })
+  await expect(item).toHaveCount(0)
+  await expect(noams.locator('h1').last()).toBeFocused()
+  await context.close()
 })

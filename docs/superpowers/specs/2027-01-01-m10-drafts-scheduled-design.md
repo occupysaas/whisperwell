@@ -46,8 +46,10 @@ next look, five seconds later, and the others go out meanwhile. After the 10 min
 - A page lists what is scheduled, the next first. The sidebar links to it while there is something.
 - The app changes the text and the time of a message there, not its place. For another place, people
   copy the text. Programs can change the place too.
-- **Send now** first asks the server whether the message can be sent, then takes it off the list, and
-  then sends it like any other. So it can't go out twice, and a refused one stays in the list.
+- **Send now** is an operation of our own, because Zulip has none: the server sends the message as it
+  is then and takes it off the list, both or neither. A refused one stays in the list.
+- An hour that the clocks skip in spring counts as the one after it, and of one that comes twice in
+  autumn, the first counts. The list shows what was meant.
 
 ## Drafts
 

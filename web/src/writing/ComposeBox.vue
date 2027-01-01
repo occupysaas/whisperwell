@@ -231,18 +231,26 @@ async function chooseLater(choice: string) {
 /** Says what went wrong. */
 async function plan(at: number) {
   if (!ready.value) return t('error.connection')
-  const [from, written, to] = [place.value, text.value, target()]
+  const [from, draftThen, to, person] = [place.value, { ...draft.value! }, target(), live.me]
+  const content = tidy(draftThen.text)
+  const before = new Set(live.scheduled.map((m) => m.id))
   planning.value = true
   try {
-    await zulip('post', '/scheduled_messages', { values: { ...addressed(to), content: tidy(written), scheduled_delivery_timestamp: at, read_by_sender: true } })
+    await zulip('post', '/scheduled_messages', { values: { ...addressed(to), content, scheduled_delivery_timestamp: at, read_by_sender: true } })
   } catch (error) {
-    return error instanceof ZulipError && error.status < 500 && error.status !== 401 ? `${t('compose.refused')} ${error.message}` : t('error.connection')
+    if (error instanceof ZulipError && error.status < 500 && error.status !== 401) return `${t('compose.refused')} ${error.message}`
+    // It may be there all the same. A second one would go out twice.
+    const all = await zulip('get', '/scheduled_messages', {}).catch(() => undefined)
+    const there = all?.scheduled_messages?.some((m) => !before.has(m.scheduled_message_id) && m.content === content && m.scheduled_delivery_timestamp === at)
+    if (!there) return t('error.connection')
   } finally {
     planning.value = false
   }
+  if (live.me !== person) return
   typing.stop()
   delete writing.refusals[from]
-  if (writing.drafts[from]?.text === written) {
+  // Only what was scheduled, and not something newer.
+  if (writing.drafts[from]?.at === draftThen.at) {
     writing.write(from, { text: '' })
     writing.save()
   }

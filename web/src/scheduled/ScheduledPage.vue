@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { nextTick, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
+import { api } from '../api/client'
 import { zulip, ZulipError } from '../api/zulip'
 import { useDates } from '../app/dates'
 import { useLiveStore } from '../live/live'
@@ -13,16 +14,14 @@ import AppDialog from '../ui/AppDialog.vue'
 import EmptyState from '../ui/EmptyState.vue'
 import LoadingSpinner from '../ui/LoadingSpinner.vue'
 import PageHeader from '../ui/PageHeader.vue'
-import { placeOf } from '../writing/drafts'
-import { useWritingStore } from '../writing/writing'
 import type { Scheduled } from './scheduled'
 import ScheduleDialog from './ScheduleDialog.vue'
 
 // What someone wants to send later.
 const { t } = useI18n()
 const live = useLiveStore()
-const writing = useWritingStore()
 const router = useRouter()
+const route = useRoute()
 const { topicName, peopleName, address } = useNames()
 const { formatSoon } = useDates()
 const root = useTemplateRef<HTMLElement>('root')
@@ -67,29 +66,27 @@ async function use(one: Scheduled, action: () => Promise<void>) {
     busy.value = false
   }
 }
-// The server first checks that it can be sent, so that a refused one stays here. Then it
-// leaves the list, so that it can't go out twice.
+// The server sends it and takes it off the list in one step. A refused one stays.
 const sendNow = (one: Scheduled) => use(one, async () => {
-  await zulip('patch', '/scheduled_messages/{scheduled_message_id}', { ...path(one.id), values: { content: one.text } })
-  await zulip('delete', '/scheduled_messages/{scheduled_message_id}', path(one.id))
-  writing.send(one.view, placeOf(one.view, live.me), one.text, true)
-  await router.push(address(one.view))
+  const { error, response } = await api.POST('/whisperwell/1/scheduled/{scheduledId}/send', { params: { path: { scheduledId: one.id } } })
+  if (!response.ok) problem.value = response.status === 404 ? t('schedule.gone') : response.status < 500 && response.status !== 401 && error?.errorMessages[0] ? `${t('compose.refused')} ${error.errorMessages[0]}` : t('error.connection')
+  else if (route.path === '/scheduled') await router.push(address(one.view))
 })
 
 const doomed = ref<Scheduled>()
 const remove = (one: Scheduled) => use(one, async () => {
   await zulip('delete', '/scheduled_messages/{scheduled_message_id}', path(one.id))
-  removed = one.id
   doomed.value = undefined
 })
-// The button that had the focus goes with its message, before or after the dialog closes.
-let removed: number | undefined
-watch([doomed, () => live.scheduled], async () => {
-  if (removed === undefined || doomed.value || live.scheduled.some((m) => m.id === removed)) return
-  removed = undefined
+// A button that has the focus goes with its message, when that is sent or deleted here or
+// elsewhere. A dialog that was opened from it gives the focus back to nothing.
+let within = false
+watch([doomed, changing, () => live.scheduled], async () => {
   await nextTick()
-  await nextTick() // the dialog closes one later
-  root.value?.querySelector('h1')?.focus()
+  await nextTick() // a dialog closes one later
+  if (!within || document.activeElement !== document.body) return
+  within = false
+  root.value?.querySelector('h1')?.focus({ preventScroll: true })
 })
 function ask(one: Scheduled) {
   problem.value = undefined
@@ -102,7 +99,7 @@ function ask(one: Scheduled) {
     <PageHeader :title="t('schedule.title')" />
     <LoadingSpinner v-if="!live.ready" />
     <EmptyState v-else-if="!live.scheduled.length" quiet :title="t('schedule.empty')" :text="t('schedule.how')" />
-    <ul v-else class="grid gap-4">
+    <ul v-else class="grid gap-4" @focusin="within = true">
       <li v-for="one in live.scheduled" :key="one.id" class="grid gap-2 rounded border border-hair p-4">
         <div>
           <h2 class="text-base tracking-normal normal-case"><RouterLink :to="address(one.view)" class="inline-flex min-h-11 items-center hover:underline"><bdi class="wrap-anywhere">{{ nameOf(one.view) }}</bdi></RouterLink></h2>
@@ -113,7 +110,7 @@ function ask(one: Scheduled) {
         <p v-if="problem && used === one.id && !doomed" role="alert" class="font-bold wrap-anywhere text-accent">{{ problem }}</p>
         <div class="flex flex-wrap gap-2">
           <AppButton :aria-label="`${t('message.edit')}: ${nameOf(one.view)}`" @click="change(one)">{{ t('message.edit') }}</AppButton>
-          <AppButton v-if="!one.failed" :disabled="busy" :aria-label="`${t('schedule.now')}: ${nameOf(one.view)}`" @click="sendNow(one)">{{ t('schedule.now') }}</AppButton>
+          <AppButton :disabled="busy" :aria-label="`${t('schedule.now')}: ${nameOf(one.view)}`" @click="sendNow(one)">{{ t('schedule.now') }}</AppButton>
           <AppButton variant="danger" :aria-label="`${t('action.delete')}: ${nameOf(one.view)}`" @click="ask(one)">{{ t('action.delete') }}</AppButton>
         </div>
       </li>

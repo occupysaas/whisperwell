@@ -62,9 +62,11 @@ func (s *Service) DeleteOld(ctx context.Context) error {
 	return nil
 }
 
-// Routes adds what owners ask before they change for how long messages are kept.
+// Routes adds what Zulip's API doesn't have: what owners ask before they change for how
+// long messages are kept, and sending a scheduled message at once.
 func (s *Service) Routes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /whisperwell/1/retention", s.People.Auth.Require(s.retention))
+	mux.HandleFunc("POST /whisperwell/1/scheduled/{scheduledId}/send", s.People.Auth.Require(s.sendScheduled))
 }
 
 func (s *Service) retention(w http.ResponseWriter, r *http.Request, u auth.User) error {
