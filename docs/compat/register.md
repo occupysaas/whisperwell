@@ -9,7 +9,10 @@ item that brings a field has to change its row.
 - **Missing until …:** programs don't get the field before that item.
 - **Left out:** no item brings it.
 
-A field comes if the program asks for its type in `fetch_event_types`, or for no types.
+A field comes if the program asks for its type in `fetch_event_types`, or in `event_types` if it doesn't send that.
+Without either, all come. An empty list asks for none of them.
+
+`J`, for pictures, means that the server draws them. Ours look different from Zulip's. The logos are our square icon.
 
 | Field | Type | We answer |
 |---|---|---|
@@ -49,12 +52,12 @@ A field comes if the program asks for its type in `fetch_event_types`, or for no
 | `klipy_api_key` | `klipy` | None: `""` |
 | `last_event_id` | always | The value |
 | `max_avatar_file_size_mib` | `realm` | The value |
-| `max_bulk_subscription_messages` | `realm` | Missing until W4 |
+| `max_bulk_subscription_messages` | `realm` | The value |
 | `max_channel_folder_description_length` | `realm` | The value |
 | `max_channel_folder_name_length` | `realm` | The value |
 | `max_file_upload_size_mib` | `realm` | The value |
-| `max_icon_file_size_mib` | `realm` | Missing until W4 |
-| `max_logo_file_size_mib` | `realm` | Missing until W4 |
+| `max_icon_file_size_mib` | `realm` | Left out: nobody can change the picture of the organization |
+| `max_logo_file_size_mib` | `realm` | Left out: nobody can change the picture of the organization |
 | `max_message_id` | `message` | The value |
 | `max_message_length` | `realm` | The value |
 | `max_reminder_note_length` | `realm` | Missing until M10 |
@@ -107,10 +110,10 @@ A field comes if the program asks for its type in `fetch_event_types`, or for no
 | `realm_create_public_stream_policy` | `realm` | The value |
 | `realm_create_web_public_stream_policy` | `realm` | The value |
 | `realm_date_created` | `realm` | The value |
-| `realm_default_avatar_source` | `realm` | Missing until U3 |
-| `realm_default_code_block_language` | `realm` | Missing until M3 |
+| `realm_default_avatar_source` | `realm` | None: `"J"` |
+| `realm_default_code_block_language` | `realm` | None: `""` |
 | `realm_default_external_accounts` | `realm` | The value |
-| `realm_default_language` | `realm` | Missing until W4 |
+| `realm_default_language` | `realm` | None: `"en"` |
 | `realm_default_stream_groups` | `default_stream_groups` | None: `[]` |
 | `realm_default_streams` | `default_streams` | The value |
 | `realm_description` | `realm` | None: `""` |
@@ -121,13 +124,13 @@ A field comes if the program asks for its type in `fetch_event_types`, or for no
 | `realm_disallow_disposable_email_addresses` | `realm` | None: `false` |
 | `realm_domains` | `realm_domains` | None: `[]` |
 | `realm_email_auth_enabled` | `realm` | The value |
-| `realm_email_changes_disabled` | `realm` | Missing until U3 |
+| `realm_email_changes_disabled` | `realm` | The value |
 | `realm_emails_restricted_to_domains` | `realm` | None: `false` |
 | `realm_embedded_bots` | `realm_embedded_bots` | None: `[]` |
 | `realm_emoji` | `realm_emoji` | The value |
 | `realm_empty_topic_display_name` | `realm` | The value |
-| `realm_enable_guest_user_dm_warning` | `realm` | Missing until W3 |
-| `realm_enable_guest_user_indicator` | `realm` | Missing until W3 |
+| `realm_enable_guest_user_dm_warning` | `realm` | None: `true` |
+| `realm_enable_guest_user_indicator` | `realm` | None: `true` |
 | `realm_enable_read_receipts` | `realm` | The value |
 | `realm_enable_spectator_access` | `realm` | None: `false` |
 | `realm_filters` | `realm_filters` | None: `[]` |
@@ -136,14 +139,14 @@ A field comes if the program asks for its type in `fetch_event_types`, or for no
 | `realm_icon_url` | `realm` | The value |
 | `realm_incoming_webhook_bots` | `realm_incoming_webhook_bots` | None: `[]` |
 | `realm_inline_image_preview` | `realm` | The value |
-| `realm_inline_url_embed_preview` | `realm` | Missing until M9 |
+| `realm_inline_url_embed_preview` | `realm` | None: `false` |
 | `realm_invite_required` | `realm` | The value |
 | `realm_jitsi_server_url` | `realm` | None: `null` |
 | `realm_linkifiers` | `realm_linkifiers` | The value |
-| `realm_logo_source` | `realm` | Missing until W4 |
-| `realm_logo_url` | `realm` | Missing until W4 |
+| `realm_logo_source` | `realm` | None: `"D"` |
+| `realm_logo_url` | `realm` | The value |
 | `realm_mandatory_topics` | `realm` | None: `false` |
-| `realm_media_preview_size` | `realm` | Missing until M3 |
+| `realm_media_preview_size` | `realm` | None: `100` |
 | `realm_message_content_allowed_in_email_notifications` | `realm` | The value |
 | `realm_message_content_delete_limit_seconds` | `realm` | The value |
 | `realm_message_content_edit_limit_seconds` | `realm` | The value |
@@ -153,10 +156,10 @@ A field comes if the program asks for its type in `fetch_event_types`, or for no
 | `realm_move_messages_between_streams_limit_seconds` | `realm` | The value |
 | `realm_move_messages_within_stream_limit_seconds` | `realm` | The value |
 | `realm_name` | `realm` | The value |
-| `realm_name_changes_disabled` | `realm` | Missing until U3 |
+| `realm_name_changes_disabled` | `realm` | None: `false` |
 | `realm_new_stream_announcements_stream_id` | `realm` | None: `-1` |
-| `realm_night_logo_source` | `realm` | Missing until W4 |
-| `realm_night_logo_url` | `realm` | Missing until W4 |
+| `realm_night_logo_source` | `realm` | None: `"D"` |
+| `realm_night_logo_url` | `realm` | The value |
 | `realm_non_active_users` | `realm_user` | The value |
 | `realm_org_type` | `realm` | None: `0` |
 | `realm_owner_full_content_access` | `realm` | None: `false` |
@@ -168,8 +171,8 @@ A field comes if the program asks for its type in `fetch_event_types`, or for no
 | `realm_push_notifications_enabled_end_timestamp` | `realm` | None: `null` |
 | `realm_require_e2ee_push_notifications` | `realm` | None: `false` |
 | `realm_require_unique_names` | `realm` | None: `false` |
-| `realm_send_channel_events_messages` | `realm` | Missing until W4 |
-| `realm_send_welcome_emails` | `realm` | Missing until W4 |
+| `realm_send_channel_events_messages` | `realm` | None: `false` |
+| `realm_send_welcome_emails` | `realm` | None: `false` |
 | `realm_signup_announcements_stream_id` | `realm` | None: `-1` |
 | `realm_topics_policy` | `realm` | The value |
 | `realm_upload_quota_mib` | `realm` | The value |
@@ -182,8 +185,8 @@ A field comes if the program asks for its type in `fetch_event_types`, or for no
 | `realm_video_chat_provider` | `realm` | None: `0` |
 | `realm_waiting_period_threshold` | `realm` | None: `0` |
 | `realm_want_advertise_in_communities_directory` | `realm` | None: `false` |
-| `realm_welcome_message_custom_text` | `realm` | Missing until W4 |
-| `realm_wildcard_mention_policy` | `realm` | Missing until M3 |
+| `realm_welcome_message_custom_text` | `realm` | None: `""` |
+| `realm_wildcard_mention_policy` | `realm` | The value |
 | `realm_workplace_users_group` | `realm` | Left out: only for Zulip Cloud |
 | `realm_zulip_update_announcements_stream_id` | `realm` | None: `-1` |
 | `receives_typing_notifications` | - | Left out: Zulip doesn't send it either |
@@ -197,16 +200,16 @@ A field comes if the program asks for its type in `fetch_event_types`, or for no
 | `server_generation` | `realm` | The value |
 | `server_google_meet_app_internal` | `realm` | None: `false` |
 | `server_inline_image_preview` | `realm` | The value |
-| `server_inline_url_embed_preview` | `realm` | Missing until M9 |
+| `server_inline_url_embed_preview` | `realm` | None: `false` |
 | `server_jitsi_server_url` | `realm` | None: `null` |
 | `server_max_deactivated_realm_deletion_days` | `realm` | Left out: only for Zulip Cloud |
 | `server_min_deactivated_realm_deletion_days` | `realm` | Left out: only for Zulip Cloud |
-| `server_name_changes_disabled` | `realm` | Missing until U3 |
-| `server_needs_upgrade` | `realm` | Missing until L3 |
+| `server_name_changes_disabled` | `realm` | None: `false` |
+| `server_needs_upgrade` | `realm` | None: `false` |
 | `server_presence_offline_threshold_seconds` | `realm` | The value |
 | `server_presence_ping_interval_seconds` | `realm` | The value |
 | `server_report_message_types` | `realm` | Left out: no item has reports |
-| `server_supported_permission_settings` | `realm` | Missing until W4 |
+| `server_supported_permission_settings` | `realm` | Missing until P1 |
 | `server_thumbnail_formats` | `realm` | The value |
 | `server_timestamp` | `presence` | The value |
 | `server_typing_started_expiry_period_milliseconds` | `realm` | The value |
@@ -215,7 +218,7 @@ A field comes if the program asks for its type in `fetch_event_types`, or for no
 | `server_web_public_streams_enabled` | `realm` | None: `false` |
 | `settings_send_digest_emails` | `realm` | None: `false` |
 | `starred_messages` | `starred_messages` | The value |
-| `stop_words` | `stop_words` | Missing until M7 |
+| `stop_words` | `stop_words` | None: `[]` |
 | `streams` | `stream` | The value |
 | `subscriptions` | `subscription` | The value |
 | `tenor_api_key` | `tenor` | None: `""` |
