@@ -17,7 +17,8 @@ another answer than from Zulip is in [decisions](compat/decisions.md).
   signing in have none.
 - **Bots that hear every message** of a channel at an address of theirs. [They get those that mention them](outgoing-webhooks.md)
   or begin with their command, and can ask for all others through the API.
-- **Webhooks** other than GitHub's and Slack's format. GitHub's signature isn't checked, so keep the address secret.
+- **Webhooks** other than GitHub's, Jira's, Gidora's and Slack's format. Signatures aren't checked, so keep the address secret.
+- **Other apps of the suite:** only Gidora can send messages so far ([guide](integrations/README.md)). Comments that only some people can read there never arrive, not even in a private channel.
 
 ## Good to know
 

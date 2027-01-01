@@ -23,7 +23,10 @@ var fences = regexp.MustCompile("(?m)^ {0,3}(`{3,})")
 
 // quoted is a text in a quote that nothing in the text can end. Mentions in a quote
 // don't notify anybody.
-func quoted(text string) string {
+func quoted(text string) string { return fenced("quote", text) }
+
+// fenced is a block that nothing in the text ends.
+func fenced(kind, text string) string {
 	// Markdown takes these for the end of a line too.
 	text = strings.NewReplacer("\r\n", "\n", "\r", "\n").Replace(text)
 	fence := "```"
@@ -32,7 +35,10 @@ func quoted(text string) string {
 			fence = m[1] + "`"
 		}
 	}
-	return fence + " quote\n" + text + "\n" + fence
+	if kind != "" {
+		kind = " " + kind
+	}
+	return fence + kind + "\n" + text + "\n" + fence
 }
 
 func short(hash string) string { return hash[:min(len(hash), 11)] }

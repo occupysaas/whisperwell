@@ -188,8 +188,10 @@ place where an answer may differ.
 
 ### Incoming webhooks
 
-Two of Zulip's: `/api/v1/external/slack_incoming` and `/api/v1/external/github`, with the
-same options and the same texts.
+Three of Zulip's: `/api/v1/external/slack_incoming`, `/api/v1/external/github` and
+`/api/v1/external/jira`, with the same options and the same texts. `/api/v1/external/gidora` is our
+own: Jira's format, with fewer events unless the address asks for more
+([guide](../integrations/gidora.md)).
 
 | What | Zulip | Whisperwell | Why |
 |---|---|---|---|
@@ -204,6 +206,14 @@ same options and the same texts.
 | GitHub's reviews that someone changed or dismissed | "submitted" | "edited", "dismissed" | |
 | Sponsors on GitHub, and reviews that a team is asked for | Refused, because the requests aren't what it expects | Work | |
 | Tags on GitHub that now stand elsewhere | "removed" | "moved" | |
+| The topic of an issue in Jira | Its key and title, so a new title starts a second topic | The topic where the bot's last message about it is now | So all about an issue stays together, also after the topic was renamed or resolved |
+| Jira's comments that only some people can read, and issues with a security level | Everyone in the channel can read them | Left out | A webhook sees more than the people in the channel |
+| Jira's comments as documents | Refused | Become Markdown | Gidora sends them, as version 3 of Jira's API has them |
+| A delivery from Jira that comes again | A second message | Nothing, if it's the last one about that issue | The answer to the first got lost |
+| People in Jira's comments (`[~name]`) | The first one whose name fits, or whose address begins that way | Only one with exactly that name | A wrong person is worse than none |
+| Events of Jira without a person, or issues without a priority | Refused | Work | |
+| Fields that were emptied in Jira | "to **None**" | "to nothing" | |
+| Long texts and those of several lines that changed in Jira | In the message | Only that they changed | |
 | When something is wrong | The bot's owner hears of channels that don't exist, and of requests that aren't JSON | Also of channels that the bot can't write in, and of requests from the wrong tool. At most once an hour for each bot | |
 | The largest request | 25 MB | 5 MiB | |
 

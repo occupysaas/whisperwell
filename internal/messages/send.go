@@ -223,24 +223,71 @@ func (s *Service) send(c *zulipapi.Call) (any, error) {
 
 // Report sends what another tool has to say, as a webhook bot: to a channel by its name or
 // number, or to the bot's owner.
-func (s *Service) Report(r *http.Request, bot auth.User, client, channel, topic, text string) error {
+func (s *Service) Report(r *http.Request, bot auth.User, in Report) error {
 	c := &zulipapi.Call{Request: r, User: bot}
-	m := message{sender: bot.ID, client: client}
+	m := message{sender: bot.ID, client: in.Client}
 	return s.People.Auth.Begin(r.Context(), func(tx pgx.Tx) error {
-		if channel == "" {
-			_, err := s.toPeople(c, tx, &m, fmt.Appendf(nil, "[%d]", bot.BotOwner), text)
+		if in.Channel == "" {
+			_, err := s.toPeople(c, tx, &m, fmt.Appendf(nil, "[%d]", bot.BotOwner), in.Text)
 			return err
 		}
 		var to json.RawMessage
-		if strings.Trim(channel, "0123456789") != "" || len(channel) > 18 {
-			to, _ = json.Marshal(channel)
+		if strings.Trim(in.Channel, "0123456789") != "" || len(in.Channel) > 18 {
+			to, _ = json.Marshal(in.Channel)
 		} else {
-			id, _ := strconv.ParseInt(channel, 10, 64) // JSON has no 007
+			id, _ := strconv.ParseInt(in.Channel, 10, 64) // JSON has no 007
 			to = strconv.AppendInt(nil, id, 10)
 		}
-		_, _, err := s.toChannel(c, tx, &m, to, &topic, text)
+		if in.Record != "" {
+			again, err := in.follow(r.Context(), tx, bot.ID, to)
+			if err != nil || again {
+				return err
+			}
+		}
+		if _, _, err := s.toChannel(c, tx, &m, to, &in.Topic, in.Text); err != nil || in.Record == "" {
+			return err
+		}
+		_, err := tx.Exec(r.Context(), `INSERT INTO reported_records (bot_id, channel_id, record, message_id, delivery) VALUES ($1, $2, $3, $4, $5)
+			ON CONFLICT (bot_id, channel_id, record) DO UPDATE SET message_id = excluded.message_id, delivery = excluded.delivery`, bot.ID, m.channel, in.Record, m.id, in.Delivery)
 		return err
 	})
+}
+
+// Report is what another tool has to say.
+type Report struct {
+	Client  string
+	Channel string // its name or number. Without one, the owner of the bot gets it
+	Topic   string
+	Text    string
+	// Record is what it's about, or empty. What follows about it goes to the same topic.
+	Record string
+	// Delivery is the tool's own number for it, or empty.
+	Delivery string
+}
+
+// follow changes the topic to the one where the last message about the record is now. again
+// says that the same delivery is there already.
+func (in *Report) follow(ctx context.Context, tx pgx.Tx, bot int64, channel json.RawMessage) (again bool, err error) {
+	in.Record = markup.Cut(in.Record, 200, "")
+	// Two about the same record wait for each other.
+	if _, err := tx.Exec(ctx, "SELECT pg_advisory_xact_lock(hashtextextended('record ' || $1::bigint || ' ' || $2, 0))", bot, in.Record); err != nil {
+		return false, err
+	}
+	at, err := readChannel(channel)
+	if err != nil {
+		return false, err
+	}
+	var topic, delivery string
+	err = tx.QueryRow(ctx, `SELECT m.topic, r.delivery FROM reported_records r JOIN messages m USING (message_id) JOIN channels c ON c.channel_id = r.channel_id
+		WHERE r.bot_id = $1 AND r.record = $2 AND m.channel_id = r.channel_id AND CASE WHEN $3 > 0 THEN c.channel_id = $3 ELSE lower(c.name) = lower($4) END`, bot, in.Record, at.id, at.name).Scan(&topic, &delivery)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	in.Topic = topic
+	return delivery != "" && delivery == in.Delivery, nil
 }
 
 // message is one that is about to be saved.
