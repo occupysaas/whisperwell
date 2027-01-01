@@ -47,7 +47,7 @@ assert settings["result"] == "success", settings
 assert (settings["zulip_version"], settings["zulip_feature_level"]) == ("13.5", 517), settings
 refused = client.call_endpoint(url="users/me", method="GET")
 assert (refused["result"], refused["code"]) == ("error", "UNAUTHORIZED"), refused
-missing = client.call_endpoint(url="drafts", method="GET")
+missing = client.call_endpoint(url="saved_snippets", method="GET")
 assert (missing["result"], missing["code"]) == ("error", "NOT_SUPPORTED"), missing
 
 # One program waits for messages, and another sends one.
