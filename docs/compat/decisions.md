@@ -306,3 +306,17 @@ All other settings round-trip through state and events. Their effects belong to 
 | Saving an empty list of drafts | An event that adds none | No event | Nothing changed |
 | The number of drafts on the server | No limit | 1,000 for each person | One person can't fill the database |
 | A reminder of a message that the person can't read any more | It has the text as it was when the reminder was made | It says so, with the note, and nothing of the message | Someone who lost access or whose message was deleted shouldn't get it again |
+
+## Import from Slack (I2)
+
+Zulip's importer turns Slack's export into the format of Zulip's own export, and so does ours. What differs:
+
+| What | Zulip | Whisperwell | Why |
+|---|---|---|---|
+| A token of Slack's API | Needed | Not used | An export has all but custom emoji, and nobody has to make an app in Slack |
+| Threads | Topics only if asked for | Always topics | That is what topics are for |
+| The first message of a thread | Ends with the name of the topic | Ends with a link to it | So a topic with odd signs can be opened too |
+| Threads whose first message is missing | "No channel message" | "(the first message is missing)" | Says what happened |
+| Text in code | Mentions and marks are changed there too | Stays | It's code |
+| Bots | Work on | Are turned off | Their keys and programs are Slack's |
+| Files | Fetched during the import, and it stops if one fails | Fetched first. One that fails is named in its message | Old files are often gone |

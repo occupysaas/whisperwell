@@ -36,6 +36,7 @@ import (
 	"github.com/occupysaas/whisperwell/internal/previews"
 	"github.com/occupysaas/whisperwell/internal/s3"
 	"github.com/occupysaas/whisperwell/internal/server"
+	"github.com/occupysaas/whisperwell/internal/slackexport"
 	"github.com/occupysaas/whisperwell/internal/store"
 	"github.com/occupysaas/whisperwell/internal/webhooks"
 	"github.com/occupysaas/whisperwell/web"
@@ -62,6 +63,8 @@ const usage = `Usage:
   whisperwell import-zulip [-owner ADDRESS] FOLDER    fill an empty server with an unpacked export from Zulip 13;
                                                       asks for a password for the first owner, or for ADDRESS.
                                                       After a stop the same command goes on
+  whisperwell convert-slack [-no-files] FILE FOLDER   write an export from Slack, a .zip file, to a new folder that
+                                                      import-zulip reads; fetches files and pictures from Slack
   whisperwell export FILE                             write everything, private messages too, to a new .tar.gz file
                                                       that import-zulip reads, or to the standard output for -
   whisperwell version                                 print the version
@@ -134,6 +137,8 @@ func main() {
 		err = fillDemo(ctx, os.Stdin, os.Stdout)
 	case args[0] == "import-zulip":
 		err = importZulip(ctx, args[1:], os.Stdin, os.Stdout)
+	case args[0] == "convert-slack":
+		err = convertSlack(ctx, args[1:], os.Stdout)
 	case args[0] == "export" && len(args) == 2:
 		err = export(ctx, args[1], os.Stdout)
 	case args[0] == "version":
@@ -463,6 +468,24 @@ func importZulip(ctx context.Context, args []string, in *os.File, out io.Writer)
 			return readPassword(in, out)
 		}}
 	return one.Run(ctx)
+}
+
+// convertSlack needs no database. What it writes is for importZulip.
+func convertSlack(ctx context.Context, args []string, out io.Writer) error {
+	flags := flag.NewFlagSet("convert-slack", flag.ContinueOnError)
+	noFiles := flags.Bool("no-files", false, "leave files and pictures of people out, and ask Slack for nothing")
+	if err := flags.Parse(args); err != nil {
+		return err
+	}
+	if flags.NArg() != 2 {
+		return errors.New("name the export and a new folder: whisperwell convert-slack FILE FOLDER")
+	}
+	one := slackexport.Conversion{Archive: flags.Arg(0), Folder: flags.Arg(1), NoFiles: *noFiles, Out: out}
+	if err := one.Run(ctx); err != nil {
+		return err
+	}
+	_, err := fmt.Fprintf(out, "\nDone. Now fill an empty server with it: whisperwell import-zulip %s\n", flags.Arg(1))
+	return err
 }
 
 // export writes everything, private messages too, to a new file that only its owner can read.
