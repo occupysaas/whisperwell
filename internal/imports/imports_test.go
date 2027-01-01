@@ -510,7 +510,32 @@ func TestFilesOfOtherMessages(t *testing.T) {
 	}
 }
 
-// Rules for old messages come along, and nothing is deleted at first.
+// Our own exports from before link previews don't say whether the organization wants them.
+func TestLinkPreviewSetting(t *testing.T) {
+	t.Parallel()
+	for _, tt := range []struct {
+		name string
+		set  func(realm map[string]any)
+		want bool
+	}{
+		{"missing", func(r map[string]any) { delete(r, "inline_url_embed_preview") }, false},
+		{"on", func(r map[string]any) { r["inline_url_embed_preview"] = true }, true},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			db := storetest.New(t)
+			folder := changed(t, "realm.json", func(all map[string]any) { tt.set(rowsOf(all, "zerver_realm")[0]) })
+			if err := newImport(db, folder).Run(t.Context()); err != nil {
+				t.Fatal(err)
+			}
+			var on bool
+			if err := db.QueryRow(t.Context(), "SELECT inline_url_embed_preview FROM message_settings").Scan(&on); err != nil || on != tt.want {
+				t.Errorf("on is %v: %v", on, err)
+			}
+		})
+	}
+}
+
 func TestRulesForOldMessages(t *testing.T) {
 	t.Parallel()
 	db := storetest.New(t)

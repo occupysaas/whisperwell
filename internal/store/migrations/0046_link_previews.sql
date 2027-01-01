@@ -2,11 +2,13 @@
 
 ALTER TABLE message_settings ADD COLUMN inline_url_embed_preview boolean NOT NULL DEFAULT false;
 
--- What a page said when it was opened. Without a title there is nothing to show.
+-- What a page said when it was opened. Without a title there is nothing to show. A row that
+-- isn't done keeps others from opening the page at the same time.
 CREATE TABLE link_pages (
     page_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     address text NOT NULL,
     fetched_at timestamptz NOT NULL DEFAULT now(),
+    done boolean NOT NULL DEFAULT false,
     title text NOT NULL DEFAULT '',
     description text NOT NULL DEFAULT '',
     picture_key text UNIQUE, -- the part of its address that nobody can guess

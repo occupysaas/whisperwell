@@ -32,8 +32,9 @@ import (
 
 const (
 	workers = 4
-	// mostTries is how often a message is begun. A server that stops leaves it unfinished.
-	mostTries = 2
+	// mostTries is how often a message is begun. A server that stops leaves it unfinished,
+	// and perhaps a page made it stop.
+	mostTries = 5
 )
 
 // Want saves the links of a message that was just saved or changed, if the organization
@@ -125,14 +126,21 @@ func (s *Service) next(ctx context.Context) (bool, error) {
 	}
 	shown := make([]shownPage, len(links))
 	if on && tries <= mostTries {
-		failed := make([]error, len(links))
 		var all sync.WaitGroup
 		for i, link := range links {
-			all.Go(func() { shown[i], failed[i] = s.page(ctx, link) })
+			all.Go(func() {
+				var err error
+				if shown[i], err = s.page(ctx, link); err != nil {
+					shown[i] = shownPage{} // the others still have theirs
+					if ctx.Err() == nil {
+						slog.Error("a link preview was not saved", "message", message, "error", err)
+					}
+				}
+			})
 		}
 		all.Wait()
-		if err := errors.Join(failed...); err != nil {
-			return false, err
+		if ctx.Err() != nil {
+			return false, ctx.Err()
 		}
 	}
 	return true, s.finish(ctx, message, job, shown)
@@ -155,25 +163,13 @@ func (s *Service) page(ctx context.Context, link string) (shownPage, error) {
 	}
 	u.Fragment, u.RawFragment = "", ""
 	address := u.String()
-	read := func(row pgx.Row) (out shownPage, err error) {
-		var key *string
-		err = row.Scan(&out.id, &out.Title, &out.Description, &key)
-		out.Address = link
-		if key != nil {
-			out.Picture = markup.LinkPictures + *key
-		}
-		if out.Title == "" {
-			out.id = 0
-		}
-		return out, err
-	}
-	out, err := read(s.DB.QueryRow(ctx, `SELECT page_id, title, description, picture_key FROM link_pages WHERE address = $1 AND fetched_at > now() - interval '1 hour' ORDER BY page_id DESC LIMIT 1`, address))
-	if !errors.Is(err, pgx.ErrNoRows) {
+	id, out, err := s.claim(ctx, link, address)
+	if err != nil || id == 0 {
 		return out, err
 	}
 	p, err := s.fetcher().open(ctx, address)
 	if ctx.Err() != nil {
-		return shownPage{}, ctx.Err() // the server stops, and the next one tries again
+		return shownPage{}, ctx.Err() // the server stops, and another tries again
 	}
 	if err != nil {
 		p = page{} // the link stays as it is. Its address can be private, so no log has it
@@ -185,8 +181,52 @@ func (s *Service) page(ctx context.Context, link string) (shownPage, error) {
 		name := base64.RawURLEncoding.EncodeToString(random)
 		key, kind = &name, &p.kind
 	}
-	return read(s.DB.QueryRow(ctx, `INSERT INTO link_pages (address, title, description, picture_key, picture, picture_type) VALUES ($1, $2, $3, $4, $5, $6)
-		RETURNING page_id, title, description, picture_key`, address, p.title, p.description, key, p.picture, kind))
+	out, _, err = readPage(s.DB.QueryRow(ctx, `UPDATE link_pages SET title = $2, description = $3, picture_key = $4, picture = $5, picture_type = $6, fetched_at = now(), done = true
+		WHERE page_id = $1 RETURNING `+pageColumns, id, p.title, p.description, key, p.picture, kind), link)
+	return out, err
+}
+
+const pageColumns = "page_id, title, description, picture_key, done"
+
+func readPage(row pgx.Row, link string) (out shownPage, done bool, err error) {
+	var key *string
+	err = row.Scan(&out.id, &out.Title, &out.Description, &key, &done)
+	out.Address = link
+	if key != nil {
+		out.Picture = markup.LinkPictures + *key
+	}
+	if out.Title == "" {
+		out.id = 0
+	}
+	return out, done, err
+}
+
+// claim finds what a page said within the last hour. If nobody asked it, the caller gets
+// the number of a row for the answer, and has to open the page. Others wait for that.
+func (s *Service) claim(ctx context.Context, link, address string) (id int64, out shownPage, err error) {
+	for {
+		done := false
+		err = pgx.BeginFunc(ctx, s.DB, func(tx pgx.Tx) error {
+			if _, err := tx.Exec(ctx, "SELECT pg_advisory_xact_lock(hashtextextended('link page ' || $1, 0))", address); err != nil {
+				return err
+			}
+			// Whoever began to open it and isn't done after this time has stopped.
+			out, done, err = readPage(tx.QueryRow(ctx, "SELECT "+pageColumns+` FROM link_pages WHERE address = $1
+				AND fetched_at > now() - CASE WHEN done THEN interval '1 hour' ELSE interval '30 seconds' END ORDER BY page_id DESC LIMIT 1`, address), link)
+			if errors.Is(err, pgx.ErrNoRows) {
+				return tx.QueryRow(ctx, "INSERT INTO link_pages (address) VALUES ($1) RETURNING page_id", address).Scan(&id)
+			}
+			return err
+		})
+		if err != nil || id != 0 || done {
+			return id, out, err
+		}
+		select {
+		case <-ctx.Done():
+			return 0, shownPage{}, ctx.Err()
+		case <-time.After(200 * time.Millisecond):
+		}
+	}
 }
 
 // finish adds the previews to the message, unless it changed meanwhile or is gone.
@@ -234,10 +274,15 @@ func (s *Service) Routes(mux *http.ServeMux) {
 		h.Set("X-Content-Type-Options", "nosniff")
 		h.Set("Content-Security-Policy", "default-src 'none'; sandbox")
 		h.Set("Cache-Control", "private, no-cache")
-		if _, ok, err := s.Auth.SessionUser(r); err != nil {
+		_, ok, err := s.Auth.SessionUser(r)
+		if _, _, program := r.BasicAuth(); err == nil && !ok && program {
+			_, ok, _ = s.Auth.KeyUser(w, r)
+		}
+		if err != nil {
 			http.Error(w, "Internal server error", http.StatusInternalServerError)
 			return
-		} else if !ok {
+		}
+		if !ok {
 			http.NotFound(w, r)
 			return
 		}

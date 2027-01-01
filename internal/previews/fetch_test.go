@@ -62,7 +62,8 @@ func pages(t *testing.T) (site *httptest.Server, asked *atomic.Int32) {
 	}
 	page("/tea", `<title>Tea</title><meta property="og:description" content="All about it"><meta property="og:image" content="pot.png">`)
 	page("/app", `<title>App</title>`)
-	page("/large", `<title>Large</title><meta name=description content=x>`+strings.Repeat("<p>more</p>", 200_000))
+	page("/large", `<title>Large</title><meta name=description content=x>`+strings.Repeat("<p>more</p>", 300_000)+`<title>Never read</title><input type=password>`)
+	page("/behind", strings.Repeat("<p>more</p>", 300_000)+`<title>Behind</title><meta name=description content=x>`)
 	page("/fake", `<title>Fake</title><meta name=description content=x><meta property="og:image" content="/tea">`)
 	page("/inside", `<title>Inside</title><meta name=description content=x><meta property="og:image" content="http://127.0.0.1:1/secret.png">`)
 	mux.HandleFunc("/pot.png", func(w http.ResponseWriter, _ *http.Request) {
@@ -94,7 +95,7 @@ func TestOpen(t *testing.T) {
 		t.Fatal(err)
 	}
 	f := newFetcher(sites, "test")
-	for path, title := range map[string]string{"/tea": "Tea", "/there": "Tea", "/large": "Large", "/fake": "Fake", "/inside": "Inside", "/app": "", "/data": ""} {
+	for path, title := range map[string]string{"/tea": "Tea", "/there": "Tea", "/large": "Large", "/fake": "Fake", "/inside": "Inside", "/app": "", "/behind": "", "/data": ""} {
 		p, err := f.open(t.Context(), site.URL+path)
 		if err != nil || p.title != title {
 			t.Errorf("%s: %q %v", path, p.title, err)

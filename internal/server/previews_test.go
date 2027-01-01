@@ -7,8 +7,10 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/occupysaas/whisperwell/internal/auth"
 	"github.com/occupysaas/whisperwell/internal/previews"
@@ -83,6 +85,8 @@ func TestLinkPreviews(t *testing.T) {
 	equal(t, "event", fmt.Sprint(event["rendering_only"], event["user_id"], event["message_id"], event["rendered_content"] == after), fmt.Sprint(true, nil, id, true))
 	equal(t, "edits", s.count("SELECT count(*) FROM messages WHERE last_edit_timestamp IS NOT NULL"), 0)
 
+	_, robot := ada.newBot("robot")
+	_, key, _ := (&http.Request{Header: robot.header}).BasicAuth()
 	// Its picture comes from us, and only to people who are signed in.
 	_, rest, _ := strings.Cut(after, "url(&quot;")
 	picture, _, _ := strings.Cut(rest, "&quot;")
@@ -91,6 +95,15 @@ func TestLinkPreviews(t *testing.T) {
 			t.Errorf("%s: %d", path, got.StatusCode)
 		} else if status == 200 && got.Header.Get("Content-Type") != "image/png" {
 			t.Errorf("%s is %s", path, got.Header.Get("Content-Type"))
+		}
+		asked, _ := http.NewRequest("GET", s.url+path, nil)
+		asked.SetBasicAuth("robot-bot@whisperwell.invalid", key)
+		if got, _ := http.DefaultClient.Do(asked); got.StatusCode != status {
+			t.Errorf("%s for a program: %d", path, got.StatusCode)
+		}
+		asked.SetBasicAuth("robot-bot@whisperwell.invalid", key[:len(key)-4]+"AAAA")
+		if got, _ := http.DefaultClient.Do(asked); got.StatusCode != 404 {
+			t.Errorf("%s with a wrong key: %d", path, got.StatusCode)
 		}
 		if got, _ := http.Get(s.url + path); got.StatusCode != 404 {
 			t.Errorf("%s for a stranger: %d", path, got.StatusCode)
@@ -103,6 +116,8 @@ func TestLinkPreviews(t *testing.T) {
 	work()
 	equal(t, "again", embeds(again), 1)
 	equal(t, "asked again", asked.Load(), now)
+	mei.zulip(200, "PATCH", fmt.Sprintf("/messages/%v", again), form("topic", "Pots")) // it's indexed again
+	equal(t, "still", embeds(again), 1)
 	equal(t, "found", len(mei.zulip(200, "GET", "/messages?anchor=newest&num_before=9&num_after=0&narrow="+`%5B%7B%22operator%22%3A%22search%22%2C%22operand%22%3A%22zebra%22%7D%5D`, "").at("messages").([]any)), 0)
 
 	// An edit brings others, also while the first page is being opened.
@@ -144,7 +159,6 @@ func TestLinkPreviews(t *testing.T) {
 	equal(t, "several", embeds(several), 5)
 
 	// Messages of bots have none, and what still waits has none after it was turned off.
-	_, robot := ada.newBot("robot")
 	robot.zulip(200, "POST", "/messages", form("type", "private", "to", "["+s.ada+"]", "content", web.URL+"/robot"))
 	equal(t, "of a bot", s.count("SELECT count(*) FROM link_jobs"), 0)
 	send(mei, web.URL+"/late")
@@ -163,22 +177,92 @@ func TestLinkPreviews(t *testing.T) {
 	equal(t, "kept", s.count("SELECT count(*) FROM link_pages"), kept)
 }
 
-// A server that stopped while it opened a page leaves the message for the next one.
-func TestLinkPreviewsAfterAStop(t *testing.T) {
+// A server that stopped while it opened a page leaves the message for the next one. Nobody
+// opens a page that someone else is opening.
+func TestLinkPreviewsOfServers(t *testing.T) {
 	t.Parallel()
 	s, ada, mei, _, _ := newPeopleSite(t)
 	ada.zulip(200, "PATCH", "/realm", form("inline_url_embed_preview", "true"))
-	mei.zulip(200, "POST", "/messages", form("type", "private", "to", "["+s.ada+"]", "content", "http://127.0.0.1:1/x"))
-	equal(t, "waiting", s.count("SELECT count(*) FROM link_jobs"), 1)
-	opener := &previews.Service{DB: s.db, Auth: &auth.Service{DB: s.db}, Site: s.url}
-	for _, tt := range []struct {
-		taken string
-		left  int
-	}{{"now()", 1}, {"now() - interval '3 minutes'", 0}} {
-		s.exec("UPDATE link_jobs SET tries = 1, taken_at = " + tt.taken)
-		if err := opener.Work(t.Context()); err != nil {
+	var asked atomic.Int32
+	web := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		asked.Add(1)
+		time.Sleep(300 * time.Millisecond)
+		w.Header().Set("Content-Type", "text/html")
+		_, _ = w.Write([]byte(`<title>Tea</title><meta name="description" content="x">`))
+	}))
+	t.Cleanup(web.Close)
+	sites, err := previews.ReadSites(web.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	opener := func() *previews.Service {
+		return &previews.Service{DB: s.db, Auth: &auth.Service{DB: s.db}, Site: s.url, Sites: sites}
+	}
+	send := func(path string) string {
+		t.Helper()
+		return fmt.Sprint(mei.zulip(200, "POST", "/messages", form("type", "private", "to", "["+s.ada+"]", "content", web.URL+path+"#a "+web.URL+path+"#b")).at("id"))
+	}
+	embeds := func(id string) int {
+		return strings.Count(s.one("SELECT rendered_content FROM messages WHERE message_id = $1", id), `class="message_embed"`)
+	}
+	work := func() {
+		t.Helper()
+		if err := opener().Work(t.Context()); err != nil {
 			t.Fatal(err)
 		}
-		equal(t, "left", s.count("SELECT count(*) FROM link_jobs"), tt.left)
+	}
+
+	one, two := send("/same"), send("/same")
+	var all sync.WaitGroup
+	for range 2 {
+		all.Go(work)
+	}
+	all.Wait()
+	equal(t, "asked", asked.Load(), int32(1))
+	equal(t, "previews", embeds(one)+embeds(two), 4)
+
+	for i, tt := range []struct {
+		tries int
+		taken string
+		left  int
+		shown int
+	}{{1, "now()", 1, 0}, {4, "now() - interval '3 minutes'", 0, 2}, {5, "now() - interval '3 minutes'", 0, 0}} {
+		id := send(fmt.Sprintf("/stop%d", i))
+		s.exec("UPDATE link_jobs SET tries = $1, taken_at = "+tt.taken, tt.tries)
+		work()
+		equal(t, fmt.Sprintf("left after %d tries", tt.tries), s.count("SELECT count(*) FROM link_jobs"), tt.left)
+		equal(t, fmt.Sprintf("shown after %d tries", tt.tries), embeds(id), tt.shown)
+		s.exec("DELETE FROM link_jobs")
+	}
+
+	// A page whose opener stopped is opened by another one.
+	address := web.URL + "/begun"
+	s.exec("INSERT INTO link_pages (address, fetched_at) VALUES ($1, now() - interval '31 seconds')", address)
+	id := send("/begun")
+	work()
+	equal(t, "begun", embeds(id), 2)
+}
+
+// What can't be saved leaves the other previews alone.
+func TestLinkPreviewsWithAnError(t *testing.T) {
+	t.Parallel()
+	s, ada, mei, _, _ := newPeopleSite(t)
+	ada.zulip(200, "PATCH", "/realm", form("inline_url_embed_preview", "true"))
+	web := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/html")
+		_, _ = fmt.Fprintf(w, `<title>%s</title><meta name="description" content="x">`, r.URL.Path)
+	}))
+	t.Cleanup(web.Close)
+	sites, err := previews.ReadSites(web.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.exec("ALTER TABLE link_pages ADD CHECK (title <> '/bad')")
+	id := fmt.Sprint(mei.zulip(200, "POST", "/messages", form("type", "private", "to", "["+s.ada+"]", "content", web.URL+"/bad "+web.URL+"/good")).at("id"))
+	if err := (&previews.Service{DB: s.db, Auth: &auth.Service{DB: s.db}, Site: s.url, Sites: sites}).Work(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	if html := s.one("SELECT rendered_content FROM messages WHERE message_id = $1", id); strings.Count(html, `class="message_embed"`) != 1 || !strings.Contains(html, ">/good<") {
+		t.Errorf("the message is %s", html)
 	}
 }

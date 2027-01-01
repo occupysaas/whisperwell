@@ -49,17 +49,18 @@ from quotes and spoilers, in messages of bots and notices, or in messages from b
 
 ## What is read
 
-At most 5 redirects and 512 KiB of HTML, in 10 seconds. The title and description come
+At most 5 redirects and the first 2 MiB of HTML, in 10 seconds with the picture. The title and description come
 from `og:title` and `og:description`, otherwise from `<title>` and
 `<meta name="description">`. They're plain text on one line of at most 200 and 400
 characters. A page has a preview if it has a title, and a description or a picture.
-Pages with a field for a password have none, because they ask to sign in.
+Pages with a field for a password in what was read have none, because they ask to sign in.
 
 The picture is `og:image`: at most 5 MiB, read by the decoders of uploaded files, and
-saved again as a new small one. Readers get it from our server, so the other site never
-sees them. Its address can't be guessed, and it needs signing in.
+saved again as a new small one. The limits for the work are those for uploads. Readers get it from our server, so the other site never
+sees them. Its address can't be guessed, and it needs a session or an API key.
 
-Each page is opened at most once an hour, for four messages at a time.
+Each page is opened at most once an hour. Each server works on four messages at a time.
+Others that link the same page wait for the answer.
 
 ## Different from Zulip
 
@@ -73,7 +74,8 @@ Each page is opened at most once an hour, for four messages at a time.
 
 - `link_pages`: what was read, or that nothing was. Unused ones go after a day.
 - `link_jobs`: messages whose links wait. Each message has one, and an edit replaces it.
-  Several servers can work at once, and a restart loses none.
+  Several servers can work at once. One that stops leaves its messages to
+  the others, and after five such stops a message gets no previews.
 - `message_link_pages`: which message uses which page. It goes with the message, and the
   pages' pictures stay as long as it does.
 

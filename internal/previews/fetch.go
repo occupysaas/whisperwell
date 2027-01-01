@@ -30,8 +30,8 @@ import (
 )
 
 const (
-	pageTime         = 10 * time.Second // for a page and its picture
-	mostHTML         = 512 << 10
+	pageTime         = 10 * time.Second // to get a page and its picture
+	mostHTML         = 2 << 20
 	mostPicture      = 5 << 20
 	mostRedirects    = 5
 	longestTitle     = 200
