@@ -86,7 +86,7 @@ func (x *move) preferences(ctx context.Context, tx pgx.Tx) error {
  WHERE o.channel_id=$3 AND lower(o.topic)=lower($4) AND o.message_id<>ALL($5) AND o.arrival>r.after AND (r.until IS NULL OR o.arrival<=r.until))
  ELSE $6::boolean END AS filled,
  CASE WHEN user_id=$8 THEN $10::boolean
- WHEN NOT $7::boolean AND user_id=ANY($11) THEN NOT EXISTS(SELECT FROM messages o JOIN channel_times r ON r.channel_id=o.channel_id AND r.user_id=chosen.user_id
+ WHEN (SELECT private AND NOT shared_history FROM channels WHERE channel_id=$1) THEN user_id=ANY($11) AND NOT EXISTS(SELECT FROM messages o JOIN channel_times r ON r.channel_id=o.channel_id AND r.user_id=chosen.user_id
  WHERE o.channel_id=$1 AND lower(o.topic)=lower($2) AND o.arrival>r.after AND (r.until IS NULL OR o.arrival<=r.until))
  ELSE $7::boolean END AS emptied FROM chosen)
  SELECT CASE WHEN emptied THEN set_topic(user_id,$1,$2,0::smallint) END,

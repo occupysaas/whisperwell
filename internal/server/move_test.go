@@ -470,6 +470,13 @@ func TestMoveTellsOthersNothingOfOlderMessages(t *testing.T) {
 	a.zulip(200, "PATCH", "/messages/"+hidden, form("stream_id", coffee, "propagate_mode", "change_one"))
 	equal(t, "nothing that they saw has moved", settings(), "Gone 1")
 
+	s.exec("DELETE FROM user_topics WHERE user_id=$1::bigint", noamID)
+	a.say(ch, "Whole", "before")
+	s.exec("SELECT set_topic($1::bigint,$2::bigint,'Whole',1::smallint)", noamID, ch)
+	s.exec("UPDATE channel_times SET after=(SELECT max(message_id) FROM messages) WHERE user_id=$1::bigint AND channel_id=$2::bigint", noamID, ch)
+	a.zulip(200, "PATCH", "/messages/"+s.one("SELECT message_id FROM messages WHERE topic='Whole'"), form("stream_id", coffee, "propagate_mode", "change_all"))
+	equal(t, "nor has all of a topic", settings(), "Whole 1")
+
 	// Whoever left still follows what others make of their messages.
 	noam.say(ch, "Split", "stays")
 	m = noam.say(ch, "Split", "goes")
