@@ -219,6 +219,21 @@ func (a *API) serve(w http.ResponseWriter, r *http.Request) error {
 	return &Error{Status: http.StatusMethodNotAllowed, Message: "Method Not Allowed", Data: map[string]any{"allowed_methods": methods}}
 }
 
+// Run does an operation for the server itself, as user: path has the values in its address, and
+// values the others, as texts. Checks and limits are those of a request from outside.
+func (a *API) Run(w http.ResponseWriter, r *http.Request, user auth.User, id string, path, values map[string]string) (any, error) {
+	i := slices.IndexFunc(a.operations, func(o operation) bool { return o.ID == id })
+	if i < 0 || a.handlers[id] == nil {
+		return nil, fmt.Errorf("zulipapi: there is no %q to run", id)
+	}
+	inside := r.Clone(r.Context())
+	inside.Method, inside.Body = a.operations[i].Method, http.NoBody
+	if values == nil {
+		values = map[string]string{}
+	}
+	return a.handlers[id](&Call{Request: inside, Writer: w, User: user, path: path, operation: &a.operations[i], values: values, fileLimit: a.FileLimit})
+}
+
 // find returns the operation for a request and the values in its path. If the
 // address only has other methods, it returns those.
 func (a *API) find(method string, segments []string, isJSON bool) (*operation, map[string]string, []string) {

@@ -312,6 +312,7 @@ type message struct {
 	readers               []int64 // who has read it already, besides those who mute the sender
 	resolution            bool    // a notice that the topic was resolved or not
 	report                *Report // another tool says it about a record
+	thread                *thread // it comes from a program for Slack
 }
 
 // claim ties the files that the message links to, to it.
@@ -496,6 +497,11 @@ func (s *Service) toChannel(c *zulipapi.Call, tx pgx.Tx, m *message, raw json.Ra
 	}
 	if m.report != nil {
 		if topic, err = m.report.follow(ctx, tx, m.sender, id, topic); err != nil {
+			return "", "", err
+		}
+	}
+	if m.thread != nil {
+		if topic, err = m.thread.place(ctx, tx, m, id); err != nil {
 			return "", "", err
 		}
 	}

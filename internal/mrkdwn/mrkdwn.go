@@ -306,12 +306,15 @@ func (m *Message) Whole() string {
 }
 
 // Pieces divides a text that is too long for one message, at the end of a line if it can.
-func Pieces(text string) (all []string) {
+func Pieces(text string) (all []string) { return PiecesOf(text, markup.MaxContent) }
+
+// PiecesOf is Pieces for a place with room for fewer characters.
+func PiecesOf(text string, most int) (all []string) {
 	runes := []rune(text)
-	if len(runes) <= markup.MaxContent {
+	if len(runes) <= most {
 		return []string{text}
 	}
-	const room = markup.MaxContent - 20 // for the signs around code that is divided
+	room := most - 20 // for the signs around code that is divided
 	fenced := false
 	for len(runes) > room {
 		end := room
@@ -450,4 +453,22 @@ func plain(raw json.RawMessage) string {
 		return s
 	}
 	return string(raw)
+}
+
+var (
+	aMention = regexp.MustCompile(`([@#])\*\*([^*|]+)(\|\d+)?\*\*`)
+	aLink    = regexp.MustCompile(`\[([^\]]*)\]\([^)]*\)`)
+)
+
+// Topic makes a name for a topic from the text of a message: a name has no formatting. It can
+// still be too long.
+func Topic(text string) string {
+	text = aLink.ReplaceAllString(aMention.ReplaceAllString(text, "$1$2"), "$1")
+	text = strings.Map(func(r rune) rune {
+		if unicode.IsControl(r) || r == unicode.ReplacementChar || r >= 0xfdd0 && r < 0xfdf0 || r&0xfffe == 0xfffe {
+			return ' '
+		}
+		return r
+	}, strings.NewReplacer("**", "", "~~", "", "`", "").Replace(text))
+	return strings.Join(strings.Fields(text), " ")
 }

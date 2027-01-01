@@ -741,13 +741,7 @@ func (c *converter) topic(m *message, text string) (topic, end string) {
 		if m.answers() {
 			text = "(the first message is missing)"
 		}
-		clean := strings.Map(func(r rune) rune {
-			if unicode.IsControl(r) || r == unicode.ReplacementChar || r >= 0xfdd0 && r < 0xfdf0 || r&0xfffe == 0xfffe {
-				return ' '
-			}
-			return r
-		}, withoutMarks(text))
-		base := strings.TrimSpace(date + " " + strings.Join(strings.Fields(clean), " "))
+		base := mrkdwn.Topic(date + " " + text)
 		t.topic = markup.Cut(base, maxTopic, "…")
 		for n := 2; m.in.topics[strings.ToLower(t.topic)] > 0; n++ {
 			count := fmt.Sprintf(" (%d)", n)
@@ -763,17 +757,6 @@ func (c *converter) topic(m *message, text string) (topic, end string) {
 		many = "reply"
 	}
 	return mainTopic, fmt.Sprintf("*%d %s in* [%s](#narrow/channel/%s/topic/%s)", t.answers, many, markup.Label(t.topic), markup.ChannelInHash(m.in.id, m.in.name), markup.InHash(t.topic))
-}
-
-var (
-	aMention = regexp.MustCompile(`([@#])\*\*([^*|]+)(\|\d+)?\*\*`)
-	aLink    = regexp.MustCompile(`\[([^\]]*)\]\([^)]*\)`)
-)
-
-// withoutMarks is a text for the name of a topic, which has no formatting.
-func withoutMarks(text string) string {
-	text = aLink.ReplaceAllString(aMention.ReplaceAllString(text, "$1$2"), "$1")
-	return strings.NewReplacer("**", "", "~~", "", "`", "").Replace(text)
 }
 
 func (c *converter) react(id int64, m *message) {

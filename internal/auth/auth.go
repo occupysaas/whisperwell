@@ -223,6 +223,15 @@ func (s *Service) AddressUser(w http.ResponseWriter, r *http.Request, key string
 	return User{}, false, s.wrongSecret(w, r, nil)
 }
 
+// BearerUser finds who sent r by the key alone, as programs for Slack send it.
+func (s *Service) BearerUser(w http.ResponseWriter, r *http.Request, key string) (User, bool, error) {
+	user, ok, err := s.userByToken(r.Context(), "", strings.TrimSpace(key))
+	if err != nil || ok {
+		return user, ok, err
+	}
+	return User{}, false, s.wrongSecret(w, r, nil)
+}
+
 func (s *Service) userByToken(ctx context.Context, email, token string) (User, bool, error) {
 	hash := hashSecret(token)
 	var user User

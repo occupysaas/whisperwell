@@ -27,6 +27,7 @@ import (
 	"github.com/occupysaas/whisperwell/internal/people"
 	"github.com/occupysaas/whisperwell/internal/previews"
 	"github.com/occupysaas/whisperwell/internal/s3"
+	"github.com/occupysaas/whisperwell/internal/slack"
 	"github.com/occupysaas/whisperwell/internal/webhooks"
 	"github.com/occupysaas/whisperwell/internal/zulipapi"
 )
@@ -93,6 +94,7 @@ func New(c Config) (http.Handler, error) {
 	}))
 	// Nothing there uses the cookie, and programs may send any origin.
 	crossOrigin.AddInsecureBypassPattern("/api/v1/")
+	crossOrigin.AddInsecureBypassPattern(slack.Address)
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
@@ -152,6 +154,7 @@ func New(c Config) (http.Handler, error) {
 	(&previews.Service{DB: c.DB, Auth: accounts}).Routes(mux)
 	exporting.Routes(mux)
 	(&webhooks.Service{People: everyone, Posts: posts}).Routes(mux)
+	(&slack.Service{DB: c.DB, Auth: accounts, API: zulip, Posts: posts}).Routes(mux)
 	serveEmoji(mux)
 	mux.Handle("/api/", zulip)
 	mux.Handle("/json/", zulip)
