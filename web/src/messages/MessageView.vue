@@ -575,7 +575,8 @@ useShortcuts({
     void router.push(addressOf(whole.value ? viewOf(m!, live.me) : { kind: 'channel', channel: here.channel }, { name: channel.value?.name, near: m?.id }))
   },
   async mute() {
-    if (!topic.value) return
+    // What is known before the state comes would be overwritten by it.
+    if (!topic.value || !live.ready) return
     const muted = policy.value === policies.muted
     await setPolicy(muted ? '0' : '1')
     if (!policyFailed.value) void announce(t(muted ? 'keys.unmuted' : 'keys.muted'))
@@ -610,7 +611,7 @@ const again = () => {
       </div>
       <IconButton v-if="rights?.resolve" icon="check" :label="t(resolved ? 'move.unresolve' : 'move.resolve')" :disabled="resolving" @click="resolve" />
       <ChoiceMenu v-if="last && topicOptions.length" icon="more" :label="t('move.options')" :options="topicOptions" @choose="chooseForTopic" />
-      <ChoiceMenu v-if="topic" icon="bell" :label="t('topic.menu')" :options="policyOptions" :model-value="String(policy)" @update:model-value="setPolicy" />
+      <ChoiceMenu v-if="topic && live.ready" icon="bell" :label="t('topic.menu')" :options="policyOptions" :model-value="String(policy)" @update:model-value="setPolicy" />
     </header>
     <p v-if="policyFailed" role="alert" class="px-4 py-2 font-bold text-accent sm:px-6">{{ t('error.connection') }}</p>
     <div v-if="missing && live.ready" class="p-4 sm:p-6"><EmptyState :title="t('messages.missing')" /></div>
