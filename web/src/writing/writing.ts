@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { computed, reactive, ref, watch } from 'vue'
+import { personHeader } from '../api/person'
 import { zulip, ZulipError } from '../api/zulip'
 import { pause } from '../live/queue'
 import { useLiveStore } from '../live/live'
@@ -265,6 +266,7 @@ export const useWritingStore = defineStore('writing', () => {
     const form = new FormData()
     form.append('filename', file)
     request.open('POST', '/json/user_uploads')
+    for (const [name, value] of Object.entries(personHeader())) request.setRequestHeader(name, value)
     request.upload.onprogress = (e) => (upload.percent = e.total ? Math.floor((99 * e.loaded) / e.total) : 0)
     upload.stop = () => {
       remove(upload)

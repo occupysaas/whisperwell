@@ -116,6 +116,15 @@ func (s *Service) startSession(w http.ResponseWriter, r *http.Request, login pro
 func (s *Service) signOut(w http.ResponseWriter, r *http.Request) error {
 	var issuer string
 	if cookie, err := r.Cookie(cookieName); err == nil {
+		if meant := r.Header.Get(personHeader); meant != "" {
+			var other bool
+			if err := s.DB.QueryRow(r.Context(), "SELECT EXISTS (SELECT FROM sessions WHERE token_hash = $1 AND user_id::text <> $2)", hashSecret(cookie.Value), meant).Scan(&other); err != nil {
+				return err
+			}
+			if other {
+				return errSignIn
+			}
+		}
 		err := s.DB.QueryRow(r.Context(), "DELETE FROM sessions WHERE token_hash = $1 RETURNING coalesce(issuer, '')", hashSecret(cookie.Value)).Scan(&issuer)
 		if err != nil && err != pgx.ErrNoRows {
 			return err
