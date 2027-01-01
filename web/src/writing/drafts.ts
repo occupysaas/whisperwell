@@ -10,8 +10,8 @@ export interface Draft {
   /** On the server, and the change that the server has: its `at`. */
   id?: number
   saved?: number
-  /** The change that is being saved as a new draft, until its number is known. */
-  making?: number
+  /** What is being saved as a new draft, until its number is known. `place` is as the server sees it. */
+  making?: { at: number; place?: string; text: string }
 }
 export type Drafts = Record<string, Draft>
 

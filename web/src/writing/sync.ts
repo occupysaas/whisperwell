@@ -78,14 +78,15 @@ export function useSync(drafts: Ref<Drafts>) {
     if (stored?.saved === draft.at) draft.saved = draft.at
     if (!isNew(draft)) return
     const { at, text } = draft
-    const more = { keepalive: true, signal: AbortSignal.timeout(20_000) }
+    // Browsers refuse longer texts with keepalive. The next start sends those.
+    const more = { keepalive: leaving, signal: AbortSignal.timeout(20_000) }
     try {
       if (!draft.id && draft.making) {
         if (leaving) return // the next start finds out
         // Nobody knows whether an earlier request saved it.
         const answer = await zulip('get', '/drafts', { signal: more.signal })
         if (mine !== era) return
-        const made = ((answer.drafts ?? []) as RawDraft[]).find((raw) => isMade(place, drafts.value[place], raw))
+        const made = ((answer.drafts ?? []) as RawDraft[]).find((raw) => isMade(drafts.value[place], raw))
         const now = drafts.value[place]
         if (!now) return
         now.making = undefined
@@ -101,7 +102,7 @@ export function useSync(drafts: Ref<Drafts>) {
         const raw = { ...toServer(place, draft), content: text, timestamp: at / 1000 }
         if (id) await zulip('patch', '/drafts/{draft_id}', { path: { draft_id: id }, values: { draft: raw }, ...more })
         else {
-          draft.making = at
+          draft.making = { at, place: fromServer(raw, live.me), text: tidy(text) }
           store(place)
           id = (await zulip('post', '/drafts', { values: { drafts: [raw] }, ...more })).ids?.[0]
         }
@@ -129,15 +130,15 @@ export function useSync(drafts: Ref<Drafts>) {
     store(place)
   }
   /** The server has this one because of a request from here. */
-  const isMade = (place: string, draft: Draft | undefined, raw: RawDraft) => !!draft?.making && second(draft.making) === raw.timestamp && fromServer(toServer(place, draft), live.me) === fromServer(raw, live.me)
+  const isMade = (draft: Draft | undefined, raw: RawDraft) => !!draft?.making && second(draft.making.at) === raw.timestamp && draft.making.place === fromServer(raw, live.me) && draft.making.text === raw.content
 
   /** Takes one from the server, unless this browser has something newer. Gives the places that changed. */
   function take(raw: RawDraft): string[] {
     const place = fromServer(raw, live.me)
     const changed: string[] = []
-    const made = Object.keys(drafts.value).find((p) => isMade(p, drafts.value[p], raw))
+    const made = Object.keys(drafts.value).find((p) => isMade(drafts.value[p], raw))
     if (made !== undefined) {
-      done(made, drafts.value[made]!.making!, raw.id)
+      done(made, drafts.value[made]!.making!.at, raw.id)
       if (isNew(drafts.value[made]!)) later(made)
       return changed
     }
@@ -205,13 +206,16 @@ export function useSync(drafts: Ref<Drafts>) {
     store(...Object.keys(drafts.value))
   }
   let heard = 0
-  const turnedOn = () => inLine(async () => {
-    const mine = era
-    for (let tries = 0; tries < 5; tries++) {
+  const turnedOn = (mine = era) => inLine(async () => {
+    if (mine !== era || !on()) return
+    try {
       const before = heard
       const answer = await zulip('get', '/drafts', {})
       if (mine !== era || !on()) return
       if (before === heard) return begin((answer.drafts ?? []) as RawDraft[])
+      setTimeout(() => void turnedOn(mine), 1000) // one came or went meanwhile
+    } catch {
+      setTimeout(() => void turnedOn(mine), 30_000)
     }
   })
   live.listen({

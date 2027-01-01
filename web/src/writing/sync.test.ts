@@ -190,8 +190,11 @@ it('leaves drafts in this browser when someone turns it off', async () => {
   expect(asked).toEqual(['POST'])
   expect(readDrafts(1)['c1 plan']).toMatchObject({ text: 'Hello there' })
   kept.set(7, raw(7, 'elsewhere', { topic: 'Tea' }))
+  answer = () => Promise.reject(new TypeError('offline'))
   events({ type: 'user_settings', op: 'update', property: 'enable_drafts_synchronization', value: true })
   await pass()
+  answer = () => Promise.resolve(200)
+  await pass(31_000)
   await pass()
   expect(writing.drafts['c1 tea']!.text).toBe('elsewhere')
   expect(texts().sort()).toEqual(['Hello there', 'elsewhere'])
@@ -241,7 +244,7 @@ it('doesn’t bring back a message that was sent while its draft was being saved
   await pass()
   writing.write('c1 plan', { text: '' })
   writing.save()
-  expect(readDrafts(1)['c1 plan']).toMatchObject({ text: '', making: expect.any(Number) as number }) // also after a restart
+  expect(readDrafts(1)['c1 plan']).toMatchObject({ text: '', making: { text: 'Hello', place: 'c1 plan' } }) // also after a restart
   events({ type: 'drafts', op: 'add', drafts: [kept.get(11)!] })
   await pass(50)
   expect(writing.drafts['c1 plan']!.text).toBe('')
@@ -318,4 +321,21 @@ it('keeps every change that the server doesn’t know yet', async () => {
   const many = Object.fromEntries(Array.from({ length: 150 }, (_, n) => [`c1 ${n}`, { text: 'x', at: at - n, id: n + 1, saved: n < 120 ? at - n : 1 }]))
   localStorage.setItem('whisperwell.drafts.1', JSON.stringify(many))
   expect(Object.keys(readDrafts(1))).toHaveLength(130)
+})
+
+it('doesn’t take a draft of another device for its own, and finds its own after a change of topic', async () => {
+  const writing = await begin()
+  const release = hold()
+  writing.write('c1', { text: 'mine', topic: 'A' })
+  await pass()
+  const own = kept.get(11)!
+  writing.write('c1', { text: '', topic: 'B' })
+  events({ type: 'drafts', op: 'add', drafts: [{ ...own, id: 9, content: 'theirs' }] }, { type: 'drafts', op: 'add', drafts: [own] })
+  await pass(50)
+  expect(writing.drafts['c1 a']!.text).toBe('theirs')
+  expect(writing.drafts.c1!.text).toBe('')
+  release()
+  await pass()
+  await pass()
+  expect(asked).toEqual(['POST', 'DELETE 11'])
 })
