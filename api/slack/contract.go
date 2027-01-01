@@ -21,6 +21,7 @@ type Method struct {
 	Source    string              `json:"source"`
 	Scopes    []string            `json:"scopes"`
 	Arguments map[string]Argument `json:"arguments"`
+	OneOf     [][]string          `json:"oneOf"`  // besides the required ones, at least one of these sets
 	Answer    map[string]any      `json:"answer"` // without what every answer has
 	Errors    []string            `json:"errors"`
 }

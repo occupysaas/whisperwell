@@ -17,7 +17,7 @@ library needs. S1 says what such programs may expect. S2 to S4 build it.
 and where that is from. `api/slack.mjs` makes it from two MIT-licensed repositories:
 
 - `node-slack-sdk`, for arguments and answers as they are today.
-- `slack-api-specs` from 2021, for errors, and for permissions that still have their name.
+- `slack-api-specs` from 2021, for errors, for permissions that still have their name, and for fields of answers that the types lack.
 
 What neither has is in `api/slack/choice.json`, by hand. Slack's descriptions aren't taken over, as its documentation isn't ours to copy.
 
@@ -45,10 +45,16 @@ So for a program:
 - **Sending without `thread_ts`** writes to general chat. Where a channel doesn't allow that, it begins a topic named after
   the first words.
 - **Sending with `thread_ts`** writes to the topic of that message. If the message is in general chat, its first
-  answer makes a topic, named after the day and the first words as in the import from Slack. The answer begins with a link to the
-  message. The server remembers which message the topic is for, also when it's renamed.
+  answer makes a topic, named after the day and the first words as in the import from Slack. If that name is taken, it ends with "(2)". The answer begins with a link to the
+  message.
+- **Which message a topic is for** needs a table, which S2 adds: the message, the channel and the topic, each message and each topic
+  at most once. It follows when the whole topic is renamed or moved. If a topic is merged into another one, the row goes, and answers then
+  go to a new topic. If the message is deleted, the topic is an ordinary one.
+- **Where there are no topics,** in direct messages and in channels with only general chat, an answer stands in the conversation like any
+  other message, and begins with a link to the one it answers. Programs see it without `thread_ts`, and `conversations.replies` has only
+  the message itself.
 - **`conversations.history`** has the messages of general chat, and the first message of each other topic with
-  `reply_count`. **`conversations.replies`** has a topic.
+  `reply_count`, but not of those that are for a message in general chat: their messages are its answers. **`conversations.replies`** has a topic.
 - People's messages here mostly are in topics, so a program sees them as threads. One that only reads `conversations.history` misses answers, as
   it does in Slack.
 
@@ -76,8 +82,10 @@ The digits are of base 36, in capitals. They aren't a secret, and hide nothing: 
 A message's `ts` in Slack is a time with six decimals, and is its number in the channel. Ours has the second in which the
 message was sent, and the last six digits of its number: `1716370001.000123`. So it's found again without a table, sorts by
 time, and stays when the message is edited.
-Two messages could only have the same one with a million others between them in one second. In the same second, one may
-sort wrongly when the number goes past a million. That is rare and does no harm.
+Two messages of a channel have the same one only if they were sent in the same second and their numbers are a multiple of a
+million apart. On a running server that takes a million messages in a second. After an import it can happen, as imported
+messages keep their time. **A `ts` that fits two messages names neither:** the answer is `message_not_found`, so nothing wrong is changed or deleted.
+In the same second, one may sort wrongly when the number goes past a million, which does no harm.
 
 If a message moves to another channel, the old channel no longer has it, and a program gets `message_not_found`.
 

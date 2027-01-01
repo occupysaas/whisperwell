@@ -58,11 +58,32 @@ function argumentsOf(name) {
       if (!(p.flags & ts.SymbolFlags.Optional)) one.ways++
     }
   }
-  return Object.fromEntries(Object.entries(out).sort(([a], [b]) => (a < b ? -1 : 1)).map(([n, a]) => {
+  const always = new Set(Object.keys(out).filter((n) => out[n].ways === ways.length))
+  const named = Object.fromEntries(Object.entries(out).sort(([a], [b]) => (a < b ? -1 : 1)).map(([n, a]) => {
     const values = a.types.flatMap(real)
     const fixed = values.length > 0 && values.every((v) => v.isStringLiteral()) ? [...new Set(values.map((v) => v.value))].sort() : undefined
-    return [n, { type: kind(a.types), required: a.ways === ways.length || undefined, values: fixed }]
+    return [n, { type: kind(a.types), required: always.has(n) || undefined, values: fixed }]
   }))
+  // Some methods take one thing or another, such as text or blocks.
+  const needs = ways.map((way) => checker.getPropertiesOfType(way)
+    .filter((p) => named[p.name] && !always.has(p.name) && !(p.flags & ts.SymbolFlags.Optional)).map((p) => p.name).sort())
+  const least = needs.filter((a, n) => !needs.some((b, m) => m !== n && b.every((x) => a.includes(x)) && (b.length < a.length || m < n)))
+  return { named, oneOf: least.some((n) => n.length === 0) || least.length === 0 ? undefined : least.sort((a, b) => (a.join() < b.join() ? -1 : 1)) }
+}
+
+// withExample adds the fields that an example of 2021 has and the SDK's types lack.
+function withExample(known, example) {
+  if (Array.isArray(example)) {
+    if (known === undefined) known = ['any']
+    return Array.isArray(known) ? [example.reduce((k, one) => withExample(k === 'any' ? undefined : k, one), known[0])] : known
+  }
+  if (example === null || typeof example !== 'object') return known ?? (example === null ? 'any' : typeof example)
+  if (known !== undefined && (typeof known !== 'object' || Array.isArray(known)) || known?.['*']) return known
+  // An object whose fields are identifiers or names of emoji is a list of a kind.
+  if (known === undefined && Object.keys(example).some((n) => /^[A-Z0-9]{6,}$/.test(n))) return 'any'
+  const all = { ...known }
+  for (const [name, value] of Object.entries(example)) all[name] = opaque.test(name) ? 'any' : withExample(all[name], value)
+  return Object.fromEntries(Object.entries(all).sort(([a], [b]) => (a < b ? -1 : 1)))
 }
 
 // shape is an answer: an object of its fields, a list with the shape of what is in it, or the
@@ -103,12 +124,15 @@ for (const step of ['S2', 'S3', 'S4']) {
     const said = before?.parameters?.find((p) => p.name === 'token')?.description ?? ''
     const scopes = more.scopes ?? [...said.matchAll(/`([a-z.]+:[a-z.:]+)`/g)].map((m) => m[1])
     if (!more.scopes && scopes.length === 0) throw new Error(`${name}: write its scopes in choice.json`)
-    const wrong = before?.responses?.default?.schema?.properties?.error?.enum ?? []
-    const answer = shape(typeOf(now.answer))
+    const wrong = [...(before?.responses?.default?.schema?.properties?.error?.enum ?? [])]
+    const examples = Object.values(before?.responses ?? {}).flatMap((r) => Object.values(r.examples ?? {}))
+    wrong.push(...examples.filter((e) => e.ok === false && /^[a-z_]+$/.test(e.error)).map((e) => e.error))
+    const answer = examples.filter((e) => e.ok).reduce(withExample, shape(typeOf(now.answer)))
+    const { named, oneOf } = argumentsOf(now.args)
     for (const same of ['ok', 'error', 'needed', 'provided', 'warning', 'response_metadata']) delete answer[same]
     out.methods[name] = {
-      step, source: before ? 'node-slack-sdk, slack-api-specs' : 'node-slack-sdk', scopes, arguments: argumentsOf(now.args),
-      answer, errors: [...wrong].sort(),
+      step, source: before ? 'node-slack-sdk, slack-api-specs' : 'node-slack-sdk', scopes, arguments: named, oneOf,
+      answer, errors: [...new Set(wrong)].sort(),
     }
   }
 }

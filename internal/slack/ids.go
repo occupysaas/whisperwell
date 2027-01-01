@@ -53,7 +53,7 @@ func TS(sent time.Time, number int64) string {
 }
 
 // Stamp is a TS that was read. The message is the one in the channel that was sent in this
-// second and whose number ends with End.
+// second and whose number ends with End. After an import there can be two: then it names neither.
 type Stamp struct {
 	Second time.Time
 	End    int64

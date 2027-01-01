@@ -1,6 +1,7 @@
 package slackapi
 
 import (
+	"fmt"
 	"regexp"
 	"strings"
 	"testing"
@@ -20,6 +21,16 @@ func TestMethods(t *testing.T) {
 				t.Errorf("%s: %q isn't a permission", name, s)
 			}
 		}
+		if len(m.Errors) == 0 && m.Source != "node-slack-sdk" && name != "api.test" && name != "search.messages" { // the sources have none for these
+			t.Errorf("%s: no errors", name)
+		}
+		for _, set := range m.OneOf {
+			for _, arg := range set {
+				if a, ok := m.Arguments[arg]; !ok || a.Required {
+					t.Errorf("%s: %s is in oneOf", name, arg)
+				}
+			}
+		}
 		for arg, a := range m.Arguments {
 			if a.Type == "" || arg == "token" {
 				t.Errorf("%s: %s is %q", name, arg, a.Type)
@@ -29,8 +40,19 @@ func TestMethods(t *testing.T) {
 	if steps["S2"] != 51 || steps["S3"] != 1 || steps["S4"] != 6 {
 		t.Errorf("%v isn't what the design says", steps)
 	}
+	if got := fmt.Sprint(all["chat.postMessage"].OneOf, all["views.open"].OneOf); got != "[[attachments] [blocks] [markdown_text] [text]] [[interactivity_pointer] [trigger_id]]" {
+		t.Error(got)
+	}
+	for method, fields := range map[string]string{"chat.postMessage": "channel message ts", "conversations.history": "has_more messages", "conversations.list": "channels", "conversations.info": "channel",
+		"users.list": "members", "users.info": "user", "users.lookupByEmail": "user", "auth.test": "bot_id team team_id url user user_id", "auth.revoke": "revoked", "reactions.get": "channel file message type", "files.getUploadURLExternal": "file_id upload_url"} {
+		for field := range strings.FieldsSeq(fields) {
+			if all[method].Answer[field] == nil {
+				t.Errorf("%s has no %s", method, field)
+			}
+		}
+	}
 	post := all["chat.postMessage"]
-	if !post.Arguments["channel"].Required || post.Arguments["text"].Required || post.Arguments["blocks"].Type != "json" || post.Scopes[0] != "chat:write" {
+	if !post.Arguments["channel"].Required || post.Arguments["text"].Type != "string" || post.Arguments["text"].Required || post.Arguments["blocks"].Type != "json" || post.Scopes[0] != "chat:write" {
 		t.Errorf("%+v", post.Arguments)
 	}
 }
