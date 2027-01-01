@@ -13,6 +13,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/occupysaas/whisperwell/internal/mrkdwn"
 	"io"
 	"path"
 	"regexp"
@@ -129,22 +130,20 @@ type about struct {
 }
 
 type message struct {
-	Type        string       `json:"type"`
-	Subtype     string       `json:"subtype"`
-	User        string       `json:"user"`
-	BotID       string       `json:"bot_id"`
-	Username    string       `json:"username"`
-	BotProfile  *profile     `json:"bot_profile"`
-	UserProfile *profile     `json:"user_profile"`
-	Text        string       `json:"text"`
-	Time        string       `json:"ts"`
-	Thread      string       `json:"thread_ts"`
-	Files       []file       `json:"files"`
-	File        *file        `json:"file"`
-	Comment     *comment     `json:"comment"`
-	Reactions   []reaction   `json:"reactions"`
-	Blocks      []block      `json:"blocks"`
-	Attachments []attachment `json:"attachments"`
+	mrkdwn.Message
+	Type        string     `json:"type"`
+	Subtype     string     `json:"subtype"`
+	User        string     `json:"user"`
+	BotID       string     `json:"bot_id"`
+	Username    string     `json:"username"`
+	BotProfile  *profile   `json:"bot_profile"`
+	UserProfile *profile   `json:"user_profile"`
+	Time        string     `json:"ts"`
+	Thread      string     `json:"thread_ts"`
+	Files       []file     `json:"files"`
+	File        *file      `json:"file"`
+	Comment     *comment   `json:"comment"`
+	Reactions   []reaction `json:"reactions"`
 
 	in *spot
 }
@@ -171,101 +170,4 @@ type file struct {
 type reaction struct {
 	Name  string   `json:"name"`
 	Users []string `json:"users"`
-}
-
-type words struct {
-	Text string `json:"text"`
-}
-
-// UnmarshalJSON also takes a text alone.
-func (w *words) UnmarshalJSON(data []byte) error {
-	if json.Unmarshal(data, &w.Text) == nil {
-		return nil
-	}
-	type plain words
-	if json.Unmarshal(data, (*plain)(w)) != nil {
-		*w = words{} // something newer
-	}
-	return nil
-}
-
-type block struct {
-	Type     string            `json:"type"`
-	Text     words             `json:"text"`
-	Fields   []words           `json:"fields"`
-	Elements []json.RawMessage `json:"elements"`
-	ImageURL string            `json:"image_url"`
-	AltText  string            `json:"alt_text"`
-}
-
-type attachment struct {
-	Fallback  string  `json:"fallback"`
-	Pretext   string  `json:"pretext"`
-	Title     string  `json:"title"`
-	TitleLink string  `json:"title_link"`
-	Text      string  `json:"text"`
-	FromURL   string  `json:"from_url"`
-	Blocks    []block `json:"blocks"`
-	Shared    bool    `json:"is_share"` // a message that someone passed on
-	ImageURL  string  `json:"image_url"`
-	Fields    []struct {
-		Title string          `json:"title"`
-		Value json.RawMessage `json:"value"`
-	} `json:"fields"`
-}
-
-// rich is a part of a formatted text. It nests.
-type rich struct {
-	Type     string `json:"type"`
-	Text     string `json:"text"`
-	URL      string `json:"url"`
-	User     string `json:"user_id"`
-	Channel  string `json:"channel_id"`
-	Name     string `json:"name"`
-	Range    string `json:"range"`
-	Group    string `json:"usergroup_id"`
-	Fallback string `json:"fallback"`
-	List     string `json:"style"` // "ordered", or an object with the style of a text
-	Indent   int    `json:"indent"`
-	Bold     bool
-	Italic   bool
-	Strike   bool
-	Code     bool
-	Elements []rich `json:"elements"`
-}
-
-// UnmarshalJSON reads style, which can be two things.
-func (r *rich) UnmarshalJSON(data []byte) error {
-	type same rich
-	var with struct {
-		*same
-		Style json.RawMessage `json:"style"`
-	}
-	with.same = (*same)(r)
-	if err := json.Unmarshal(data, &with); err != nil {
-		return err
-	}
-	var style struct{ Bold, Italic, Strike, Code bool }
-	if json.Unmarshal(with.Style, &r.List) != nil && json.Unmarshal(with.Style, &style) == nil {
-		r.Bold, r.Italic, r.Strike, r.Code = style.Bold, style.Italic, style.Strike, style.Code
-	}
-	return nil
-}
-
-func jsonText(raw json.RawMessage, into *string) bool {
-	var w words
-	if json.Unmarshal(raw, &w) != nil {
-		return false
-	}
-	*into = w.Text
-	return w.Text != ""
-}
-
-// plain is a text or a number as text.
-func plain(raw json.RawMessage) string {
-	var s string
-	if json.Unmarshal(raw, &s) == nil {
-		return s
-	}
-	return string(raw)
 }

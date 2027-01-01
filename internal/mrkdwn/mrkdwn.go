@@ -4,7 +4,9 @@
 // Licensed under the Apache License, Version 2.0.
 // Changed for Whisperwell: translated to Go. Code keeps its text, and mentions have numbers.
 
-package slackexport
+// Package mrkdwn reads the texts of Slack, in the format that it calls mrkdwn, and its blocks.
+// It also writes ours in that format.
+package mrkdwn
 
 import (
 	"encoding/json"
@@ -17,6 +19,18 @@ import (
 	"github.com/occupysaas/whisperwell/internal/markup"
 )
 
+// Names find who and what a text mentions, by Slack's identifiers.
+type Names struct {
+	Person, Channel func(id string) (number int64, name string, ok bool)
+}
+
+// Message is the part of a message of Slack's that people read.
+type Message struct {
+	Text        string       `json:"text"`
+	Blocks      []Block      `json:"blocks"`
+	Attachments []Attachment `json:"attachments"`
+}
+
 var (
 	angled = regexp.MustCompile(`<([^<>\n]+)>`)
 	code   = regexp.MustCompile("(?s)```.*?```|`[^`\n]+`")
@@ -28,8 +42,8 @@ var (
 	quoteEnd  = regexp.MustCompile(`(?m)^(>.*)\n([^>\n])`)
 )
 
-// text writes a text in Slack's format as Markdown. mentioned are the people in it.
-func (c *converter) text(slack string) (markdown string, mentioned []int64, everyone bool) {
+// Markdown writes a text in Slack's format as Markdown. mentioned are the people in it.
+func (c Names) Markdown(slack string) (markdown string, mentioned []int64, everyone bool) {
 	slack = strings.ReplaceAll(slack, "\x00", "")
 	var kept []string
 	keep := func(s string) string {
@@ -55,25 +69,25 @@ func (c *converter) text(slack string) (markdown string, mentioned []int64, ever
 		target, label, _ := strings.Cut(a[1:len(a)-1], "|")
 		switch {
 		case strings.HasPrefix(target, "@"):
-			if p := c.people[target[1:]]; p != nil {
-				mentioned = append(mentioned, p.id)
-				return keep("@**" + p.name + "|" + strconv.FormatInt(p.id, 10) + "**")
+			if id, name, ok := c.Person(target[1:]); ok {
+				mentioned = append(mentioned, id)
+				return keep("@**" + name + "|" + strconv.FormatInt(id, 10) + "**")
 			}
-			return keep("@" + orElse(label, target[1:]))
+			return keep("@" + OrElse(label, target[1:]))
 		case strings.HasPrefix(target, "#"):
-			if p := c.byID[target[1:]]; p != nil && p.channel {
-				return keep(markup.Channel(p.id, p.name))
+			if id, name, ok := c.Channel(target[1:]); ok {
+				return keep(markup.Channel(id, name))
 			}
-			return keep("#" + orElse(label, target[1:]))
+			return keep("#" + OrElse(label, target[1:]))
 		case target == "!everyone" || target == "!channel" || target == "!here":
 			everyone = true
 			return keep("@**all**")
 		case strings.HasPrefix(target, "!subteam^") && label == "": // the export has no name for it
 			return keep("@" + strings.TrimPrefix(target, "!subteam^"))
 		case strings.HasPrefix(target, "!"): // a group or a date
-			return keep(orElse(html.UnescapeString(label), target[1:]))
+			return keep(OrElse(html.UnescapeString(label), target[1:]))
 		case strings.HasPrefix(target, "mailto:"):
-			return keep(html.UnescapeString(orElse(label, strings.TrimPrefix(target, "mailto:"))))
+			return keep(html.UnescapeString(OrElse(label, strings.TrimPrefix(target, "mailto:"))))
 		}
 		target = html.UnescapeString(target)
 		if label = html.UnescapeString(label); label == "" || label == target {
@@ -84,7 +98,7 @@ func (c *converter) text(slack string) (markdown string, mentioned []int64, ever
 	slack = html.UnescapeString(slack)
 	slack = marks(marks(marks(slack, '*', "**"), '~', "~~"), '_', "*")
 	slack = emojiName.ReplaceAllStringFunc(slack, func(s string) string {
-		if ours, _, ok := emoji(strings.Trim(s, ":")); ok {
+		if ours, _, ok := Emoji(strings.Trim(s, ":")); ok {
 			return ":" + ours + ":"
 		}
 		return s // such as a custom one, or the minutes of a time
@@ -104,7 +118,8 @@ func (c *converter) text(slack string) (markdown string, mentioned []int64, ever
 	return strings.Trim(slack, "\n"), mentioned, everyone
 }
 
-func orElse(text, other string) string {
+// OrElse is text, or other if there is none.
+func OrElse(text, other string) string {
 	if text == "" {
 		return other
 	}
@@ -158,7 +173,7 @@ func (r *rich) slack() string {
 	case "text":
 		inner = escape.Replace(r.Text)
 	case "link":
-		inner = "<" + escape.Replace(r.URL) + "|" + escape.Replace(orElse(r.Text, r.URL)) + ">"
+		inner = "<" + escape.Replace(r.URL) + "|" + escape.Replace(OrElse(r.Text, r.URL)) + ">"
 	case "user":
 		return "<@" + r.User + ">"
 	case "channel":
@@ -205,7 +220,7 @@ func (r *rich) slack() string {
 
 // blocks are what Slack shows of an app's message. Its text is only for notifications then,
 // and is left out. other says that a block is of a kind that isn't known here.
-func (m *message) blocks() (parts []string, app, other bool) {
+func (m *Message) blocks() (parts []string, app, other bool) {
 	add := func(s string) { parts = append(parts, s) }
 	for _, b := range m.Blocks {
 		app = app || b.Type != "rich_text"
@@ -234,7 +249,7 @@ func (m *message) blocks() (parts []string, app, other bool) {
 				}
 			}
 		case "image":
-			add("<" + b.ImageURL + "|" + escape.Replace(orElse(orElse(b.Text.Text, b.AltText), "picture")) + ">")
+			add("<" + b.ImageURL + "|" + escape.Replace(OrElse(OrElse(b.Text.Text, b.AltText), "picture")) + ">")
 		case "divider", "actions", "input":
 		default:
 			other = true
@@ -243,8 +258,8 @@ func (m *message) blocks() (parts []string, app, other bool) {
 	return parts, app, other
 }
 
-// whole is a message with its blocks and attachments, in Slack's format.
-func (m *message) whole() string {
+// Whole is a message with its blocks and attachments, in Slack's format.
+func (m *Message) Whole() string {
 	var parts []string
 	add := func(s string) {
 		if s = strings.TrimSpace(s); s != "" {
@@ -278,7 +293,7 @@ func (m *message) whole() string {
 		}
 		add(a.ImageURL)
 		for _, b := range a.Blocks {
-			inner, _, _ := (&message{Blocks: []block{b}}).blocks()
+			inner, _, _ := (&Message{Blocks: []Block{b}}).blocks()
 			for _, s := range inner {
 				add(s)
 			}
@@ -290,15 +305,13 @@ func (m *message) whole() string {
 	return strings.Join(parts, "\n\n")
 }
 
-const maxContent = 10000 // of a message here. Slack's can have four times as much
-
-// pieces divides a text that is too long for one message, at the end of a line if it can.
-func pieces(text string) (all []string) {
+// Pieces divides a text that is too long for one message, at the end of a line if it can.
+func Pieces(text string) (all []string) {
 	runes := []rune(text)
-	if len(runes) <= maxContent {
+	if len(runes) <= markup.MaxContent {
 		return []string{text}
 	}
-	const room = maxContent - 20 // for the signs around code that is divided
+	const room = markup.MaxContent - 20 // for the signs around code that is divided
 	fenced := false
 	for len(runes) > room {
 		end := room
@@ -338,4 +351,103 @@ func lastRune(in []rune, r rune) int {
 		}
 	}
 	return -1
+}
+
+type words struct {
+	Text string `json:"text"`
+}
+
+// UnmarshalJSON also takes a text alone.
+func (w *words) UnmarshalJSON(data []byte) error {
+	if json.Unmarshal(data, &w.Text) == nil {
+		return nil
+	}
+	type plain words
+	if json.Unmarshal(data, (*plain)(w)) != nil {
+		*w = words{} // something newer
+	}
+	return nil
+}
+
+// Block is a part of an app's message.
+type Block struct {
+	Type     string            `json:"type"`
+	Text     words             `json:"text"`
+	Fields   []words           `json:"fields"`
+	Elements []json.RawMessage `json:"elements"`
+	ImageURL string            `json:"image_url"`
+	AltText  string            `json:"alt_text"`
+}
+
+// Attachment is an older one.
+type Attachment struct {
+	Fallback  string  `json:"fallback"`
+	Pretext   string  `json:"pretext"`
+	Title     string  `json:"title"`
+	TitleLink string  `json:"title_link"`
+	Text      string  `json:"text"`
+	FromURL   string  `json:"from_url"`
+	Blocks    []Block `json:"blocks"`
+	Shared    bool    `json:"is_share"` // a message that someone passed on
+	ImageURL  string  `json:"image_url"`
+	Fields    []struct {
+		Title string          `json:"title"`
+		Value json.RawMessage `json:"value"`
+	} `json:"fields"`
+}
+
+// rich is a part of a formatted text. It nests.
+type rich struct {
+	Type     string `json:"type"`
+	Text     string `json:"text"`
+	URL      string `json:"url"`
+	User     string `json:"user_id"`
+	Channel  string `json:"channel_id"`
+	Name     string `json:"name"`
+	Range    string `json:"range"`
+	Group    string `json:"usergroup_id"`
+	Fallback string `json:"fallback"`
+	List     string `json:"style"` // "ordered", or an object with the style of a text
+	Indent   int    `json:"indent"`
+	Bold     bool
+	Italic   bool
+	Strike   bool
+	Code     bool
+	Elements []rich `json:"elements"`
+}
+
+// UnmarshalJSON reads style, which can be two things.
+func (r *rich) UnmarshalJSON(data []byte) error {
+	type same rich
+	var with struct {
+		*same
+		Style json.RawMessage `json:"style"`
+	}
+	with.same = (*same)(r)
+	if err := json.Unmarshal(data, &with); err != nil {
+		return err
+	}
+	var style struct{ Bold, Italic, Strike, Code bool }
+	if json.Unmarshal(with.Style, &r.List) != nil && json.Unmarshal(with.Style, &style) == nil {
+		r.Bold, r.Italic, r.Strike, r.Code = style.Bold, style.Italic, style.Strike, style.Code
+	}
+	return nil
+}
+
+func jsonText(raw json.RawMessage, into *string) bool {
+	var w words
+	if json.Unmarshal(raw, &w) != nil {
+		return false
+	}
+	*into = w.Text
+	return w.Text != ""
+}
+
+// plain is a text or a number as text.
+func plain(raw json.RawMessage) string {
+	var s string
+	if json.Unmarshal(raw, &s) == nil {
+		return s
+	}
+	return string(raw)
 }

@@ -28,6 +28,7 @@ import (
 
 	"github.com/occupysaas/whisperwell/internal/files"
 	"github.com/occupysaas/whisperwell/internal/markup"
+	"github.com/occupysaas/whisperwell/internal/mrkdwn"
 )
 
 // usual is how a new server is set up, in the format of Zulip's export.
@@ -179,6 +180,20 @@ func newConverter(v Conversion, a *archive, root *os.Root) *converter {
 		tables: map[string][]any{}, stats: map[string]map[string]int{}, left: map[string]int{}, uploaded: map[string]*upload{}}
 }
 
+func (c *converter) names() mrkdwn.Names {
+	return mrkdwn.Names{Person: func(id string) (int64, string, bool) {
+		if p := c.people[id]; p != nil {
+			return p.id, p.name, true
+		}
+		return 0, "", false
+	}, Channel: func(id string) (int64, string, bool) {
+		if s := c.byID[id]; s != nil && s.channel {
+			return s.id, s.name, true
+		}
+		return 0, "", false
+	}}
+}
+
 func (c *converter) say(format string, values ...any) {
 	_, _ = fmt.Fprintf(c.Out, format+"\n", values...)
 }
@@ -275,7 +290,7 @@ func (c *converter) stranger(id string, bot bool, about ...*profile) *someone {
 	u := user{ID: id, Bot: bot, Profile: profile{Email: "slack-" + strings.ToLower(safe(id)) + noAddress}}
 	for _, p := range about {
 		if p != nil {
-			u.RealName = orElse(u.RealName, orElse(p.RealName, orElse(p.DisplayName, p.Name)))
+			u.RealName = mrkdwn.OrElse(u.RealName, mrkdwn.OrElse(p.RealName, mrkdwn.OrElse(p.DisplayName, p.Name)))
 		}
 	}
 	u.Name = "Slack " + safe(id)
@@ -358,7 +373,7 @@ func (c *converter) savePeople(ctx context.Context) error {
 				values[field] = append(values[field], row{"user_profile": p.id, "value": value})
 			}
 		}
-		if at := orElse(u.Profile.Original, orElse(u.Profile.Large, u.Profile.Small)); u.Profile.Hash != "" && atSlack(at) {
+		if at := mrkdwn.OrElse(u.Profile.Original, mrkdwn.OrElse(u.Profile.Large, u.Profile.Small)); u.Profile.Hash != "" && atSlack(at) {
 			pictures = append(pictures, picture{p, at})
 		}
 	}
@@ -463,7 +478,7 @@ func (c *converter) places(like row) error {
 				s.name = fmt.Sprintf("%s (%d)", markup.Cut(name(one.Name), 50, ""), n)
 			}
 			taken[strings.ToLower(s.name)] = true
-			about, _, _ := c.text(orElse(one.Purpose.Value, one.Topic.Value))
+			about, _, _ := c.names().Markdown(mrkdwn.OrElse(one.Purpose.Value, one.Topic.Value))
 			r := maps.Clone(like)
 			maps.Copy(r, row{"id": s.id, "recipient": s.recipient, "name": s.name, "description": strings.Join(strings.Fields(about), " "), "creator": nil,
 				"date_created": one.Created, "deactivated": one.Archived, "invite_only": kind.private, "history_public_to_subscribers": true})
@@ -552,7 +567,7 @@ func (m *message) sender() string {
 	if m.User == "" && m.File != nil && m.File.User != "" {
 		return m.File.User
 	}
-	return orElse(m.User, m.BotID)
+	return mrkdwn.OrElse(m.User, m.BotID)
 }
 
 func (m *message) answers() bool { return m.Thread != "" && m.Thread != m.Time }
@@ -591,7 +606,7 @@ func (c *converter) look() error {
 		}
 		if len(all) > 0 {
 			last = strings.TrimSuffix(path.Base(file), ".json")
-			first = orElse(first, last)
+			first = mrkdwn.OrElse(first, last)
 		}
 	}
 	c.leave("folders with messages of a channel that the export doesn't list", len(elsewhere))
@@ -639,7 +654,7 @@ func (c *converter) messages(ctx context.Context) error {
 		}
 		for n, m := range all {
 			from := c.people[m.sender()]
-			text, mentioned, everyone := c.text(m.whole())
+			text, mentioned, everyone := c.names().Markdown(m.Whole())
 			if slices.Contains([]string{"me_message", "bot_add", "sh_room_created"}, m.Subtype) && text != "" {
 				text = "/me " + text
 			}
@@ -688,7 +703,7 @@ type part struct {
 
 // divided makes as many messages as it takes. Links that don't fit get one of their own.
 func divided(text string, links []link, replies string) (all []part) {
-	for _, p := range pieces(text) {
+	for _, p := range mrkdwn.Pieces(text) {
 		all = append(all, part{text: p})
 	}
 	add := func(s, between string) *part {
@@ -696,7 +711,7 @@ func divided(text string, links []link, replies string) (all []part) {
 		switch {
 		case last.text == "":
 			last.text = s
-		case utf8.RuneCountInString(last.text)+len(between)+utf8.RuneCountInString(s) > maxContent:
+		case utf8.RuneCountInString(last.text)+len(between)+utf8.RuneCountInString(s) > markup.MaxContent:
 			all = append(all, part{text: s})
 		default:
 			last.text += between + s
@@ -716,12 +731,12 @@ func divided(text string, links []link, replies string) (all []part) {
 
 // topic is where a message goes, and what the first of a thread says at its end.
 func (c *converter) topic(m *message, text string) (topic, end string) {
-	t := m.in.threads[orElse(m.Thread, m.Time)]
+	t := m.in.threads[mrkdwn.OrElse(m.Thread, m.Time)]
 	if t == nil {
 		return mainTopic, ""
 	}
 	if t.topic == "" {
-		seconds, _ := strconv.ParseFloat(orElse(m.Thread, m.Time), 64)
+		seconds, _ := strconv.ParseFloat(mrkdwn.OrElse(m.Thread, m.Time), 64)
 		date := time.Unix(int64(seconds), 0).UTC().Format(time.DateOnly)
 		if m.answers() {
 			text = "(the first message is missing)"
@@ -764,7 +779,7 @@ func withoutMarks(text string) string {
 func (c *converter) react(id int64, m *message) {
 	seen := map[string]bool{}
 	for _, r := range m.Reactions {
-		ours, code, ok := emoji(r.Name)
+		ours, code, ok := mrkdwn.Emoji(r.Name)
 		if !ok {
 			c.leave("reactions with an emoji that only Slack or that workspace has", len(r.Users))
 			continue
@@ -824,7 +839,7 @@ func (c *converter) files(ctx context.Context, all []*message) ([][]link, error)
 			list = []file{*m.File}
 		}
 		for _, f := range list {
-			title := label(orElse(f.Title, orElse(f.Name, "file")))
+			title := label(mrkdwn.OrElse(f.Title, mrkdwn.OrElse(f.Name, "file")))
 			if f.Mode == "tombstone" || f.Mode == "hidden_by_limit" || f.Access == "access_denied" || f.Access == "file_not_found" {
 				c.left["files that were deleted, or that Slack doesn't give out"]++
 				links[n] = append(links[n], link{words: "*(" + title + ": this file was deleted, or Slack doesn't give it out)*"})
@@ -884,7 +899,7 @@ func (c *converter) files(ctx context.Context, all []*message) ([][]link, error)
 			one.gone = true
 			return
 		}
-		one.saved = &attached{ID: len(c.attachments) + 1, Realm: 1, Owner: one.owner, Name: orElse(one.file.Name, "file"), Path: one.path, Kind: one.file.Kind, Created: one.file.Created, Size: one.file.Size}
+		one.saved = &attached{ID: len(c.attachments) + 1, Realm: 1, Owner: one.owner, Name: mrkdwn.OrElse(one.file.Name, "file"), Path: one.path, Kind: one.file.Kind, Created: one.file.Created, Size: one.file.Size}
 		c.attachments = append(c.attachments, one.saved)
 		if n := len(c.attachments); n%500 == 0 {
 			c.say("%6d files so far", n)
@@ -895,7 +910,7 @@ func (c *converter) files(ctx context.Context, all []*message) ([][]link, error)
 // uploadPath is a new address. Its third part is random, as whoever knows it isn't asked more.
 func uploadPath(f file, n int) string {
 	folder := fmt.Sprintf("1/%x/%s/", n%256, rand.Text()[:24])
-	short := strings.Trim(safe(orElse(f.Name, "file")), ".-")
+	short := strings.Trim(safe(mrkdwn.OrElse(f.Name, "file")), ".-")
 	if len(short) > 100 {
 		end := path.Ext(short)
 		if len(end) > 10 {

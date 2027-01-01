@@ -1,7 +1,9 @@
-package slackexport
+package mrkdwn
 
 import (
 	_ "embed"
+	"maps"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -81,8 +83,8 @@ var names = func() map[string]string {
 	return all
 }()
 
-// emoji finds the one that Slack calls name. A skin tone is left out.
-func emoji(name string) (ours, code string, ok bool) {
+// Emoji finds the one that Slack calls name. A skin tone is left out.
+func Emoji(name string) (ours, code string, ok bool) {
 	name, _, _ = strings.Cut(name, "::")
 	code = codes[name]
 	if country, isFlag := strings.CutPrefix(name, "flag-"); isFlag && len(country) == 2 {
@@ -102,4 +104,27 @@ func flag(country string) string {
 		parts = append(parts, strconv.FormatInt(int64(r-'a')+0x1f1e6, 16))
 	}
 	return strings.Join(parts, "-")
+}
+
+// slackNames are names of Slack's for the emoji that are called otherwise here.
+var slackNames = func() map[string]string {
+	all := map[string]string{}
+	for _, name := range slices.Sorted(maps.Keys(codes)) {
+		// The shortest, and Slack's own "+1" rather than "thumbsup".
+		if code := codes[name]; names[code] != "" && (all[code] == "" || len(name) < len(all[code])) {
+			all[code] = name
+		}
+	}
+	return all
+}()
+
+// EmojiName is what Slack calls one of ours, so that Emoji finds it again.
+func EmojiName(ours, code string) string {
+	if _, same, ok := Emoji(ours); ok && same == code {
+		return ours
+	}
+	if name := slackNames[code]; name != "" {
+		return name
+	}
+	return ours
 }
