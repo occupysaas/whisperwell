@@ -45,7 +45,7 @@ Not released yet. What is new since the preview:
   groups, channels, permissions and settings, and that messages were deleted, without their text.
 - Administrators can export the server's data in Administration > Export, into a file that another
   Whisperwell can import: the public channels, and what people can read who agreed in Your account.
-  Whoever runs the server can export everything with `whisperwell export`. See
+  Whoever runs the server can export everything with `whisperwell export FILE`. See
   [Moving to another Whisperwell](docs/moving.md).
 - Guests no longer get the organization's permissions to delete any message and to move messages to
   other channels when they are in a group that has them. A channel can still give them these.

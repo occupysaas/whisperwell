@@ -73,7 +73,8 @@ go into `.env` too. Only your own computer can reach it at first.
 
 That needs a proxy with HTTPS in front. With Docker Compose, Caddy can do it and gets the
 certificate by itself, if the name leads to your server and ports 80 and 443 are open. Put this into
-`compose.override.yaml`, beside `compose.yaml`, with your own name:
+`compose.override.yaml`, beside `compose.yaml`, with your own name. If you have that file already, add
+these parts to it and keep what is there:
 
 ```yaml
 services:
