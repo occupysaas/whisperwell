@@ -3,6 +3,7 @@ import { computed, nextTick, onBeforeUnmount, ref, useTemplateRef, watch } from 
 import { useI18n } from 'vue-i18n'
 import { zulip, ZulipError } from '../api/zulip'
 import { useLiveStore } from '../live/live'
+import { tellTyping } from '../live/typing'
 import { others, type View } from '../messages/addresses'
 import MessageContent from '../messages/MessageContent.vue'
 import { pollText } from '../messages/poll'
@@ -35,7 +36,7 @@ const form = useTemplateRef<HTMLElement>('form')
 
 const place = computed(() => placeOf(props.view, live.me))
 const draft = computed(() => writing.drafts[place.value])
-const text = computed({ get: () => draft.value?.text ?? '', set: (text) => writing.write(place.value, { text }) })
+const text = computed({ get: () => draft.value?.text ?? '', set: (text) => { writing.write(place.value, { text }); sayTyping() } })
 const channel = computed(() => (props.view.kind === 'channel' ? live.channels.get(props.view.channel) : undefined))
 
 // Why someone can't write here. The server checks it again.
@@ -168,10 +169,31 @@ const length = computed(() => [...text.value.trim()].length)
 const tooLong = computed(() => length.value > live.limits.text)
 const ready = computed(() => length.value > 0 && !tooLong.value && !waiting.value)
 const target = (): View => (props.view.kind === 'direct' ? { kind: 'direct', people: others(props.view.people, live.me) } : { kind: 'channel', channel: props.view.channel, topic: props.view.topic ?? topicMeant(topic.value) })
+
+// Others see that someone is writing here, unless this person doesn't want it.
+const typing = tellTyping<View>(() => live.typingTimes, (op, to) => {
+  const here = to.kind === 'direct' ? { type: 'direct' as const, to: to.people.length ? to.people : [live.me] } : { type: 'channel' as const, stream_id: to.channel, topic: to.topic ?? '' }
+  return zulip('post', '/typing', { values: { op, ...here }, keepalive: true })
+})
+function sayTyping() {
+  const to = target()
+  const wanted = live.settings[to.kind === 'direct' ? 'send_private_typing_notifications' : 'send_stream_typing_notifications'] !== false
+  const alone = to.kind === 'direct' && to.people.every((id) => id === live.me)
+  if (!text.value.trim() || !wanted || alone || needsTopic.value || reason.value) typing.stop()
+  else typing.key(placeOf(to, live.me), to)
+}
+watch([place, () => placeOf(target(), live.me)], typing.stop)
+window.addEventListener('pagehide', typing.stop)
+onBeforeUnmount(() => {
+  window.removeEventListener('pagehide', typing.stop)
+  typing.stop()
+})
+
 function send() {
   if (!ready.value) return
   if (needsTopic.value) return void (topicMissing.value = true)
   for (const upload of uploads.value) upload.stop() // only those that failed are left
+  typing.stop()
   writing.send(target(), place.value, text.value)
   cursor.value = -1
   emit('sent')

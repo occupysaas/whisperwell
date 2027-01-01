@@ -102,7 +102,7 @@ func (s *Service) register(c *zulipapi.Call) (any, error) {
 	if in.Public && guest(c.User.Role) {
 		return nil, zulipapi.Fail("User not authorized for this query")
 	}
-	o := options{SimplePresence: in.Capabilities["simplified_presence_events"], BulkDeletion: in.Capabilities["bulk_message_deletion"], IndividualEmoji: in.Capabilities["individual_emoji_changes"], Public: in.Public, Markdown: in.Markdown, Gravatar: in.Gravatar == nil || *in.Gravatar, EmptyTopic: in.Capabilities["empty_topic_name"], Archived: in.Capabilities["archived_channels"], Deactivated: in.Capabilities["include_deactivated_groups"], Client: c.Client()}
+	o := options{SimplePresence: in.Capabilities["simplified_presence_events"], BulkDeletion: in.Capabilities["bulk_message_deletion"], IndividualEmoji: in.Capabilities["individual_emoji_changes"], ChannelTyping: in.Capabilities["stream_typing_notifications"], Public: in.Public, Markdown: in.Markdown, Gravatar: in.Gravatar == nil || *in.Gravatar, EmptyTopic: in.Capabilities["empty_topic_name"], Archived: in.Capabilities["archived_channels"], Deactivated: in.Capabilities["include_deactivated_groups"], Client: c.Client()}
 	if in.Types != nil {
 		o.Types = append([]string{}, *in.Types...)
 	}

@@ -24,6 +24,9 @@ What is new since the preview, `0.1.0-rc.1`:
 - Choose a picture of yourself in Your account. It stands beside your messages.
 - Say what you're doing: a short text, an emoji or both, with **Set a status** in the menu of
   your account.
+- A line above the text field says who is typing. You choose whether others see it of you.
+- Whoever turned off **Show others which messages you have read** is no longer named to programs
+  that ask who read a message. The preview did it all the same.
 - Choose a name to see someone's profile, and a green dot shows who is online.
 - Hide someone's messages from their profile. They aren't told, and you can show a message or
   all of them again.

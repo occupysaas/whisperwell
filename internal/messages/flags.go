@@ -249,7 +249,9 @@ func (s *Service) receipts(c *zulipapi.Call) (any, error) {
 			WHERE m.message_id = $1 AND a.person <> m.sender_id AND in_a_range(a.person, coalesce(m.channel_id * 2, m.conversation_id * 2 + 1), m.message_id)
 				AND (m.channel_id IS NULL OR EXISTS (SELECT FROM channel_times t WHERE t.user_id = a.person AND t.channel_id = m.channel_id
 					AND m.arrival > t.after AND m.arrival <= coalesce(t.until, `+noEnd+`)))
-			ORDER BY a.person`, ids[0])
+				AND (SELECT coalesce((settings->>'send_read_receipts')::boolean, true) FROM users WHERE user_id = a.person)
+				AND NOT EXISTS (SELECT FROM user_mutes WHERE (user_id, muted) IN ((a.person, $2), ($2, a.person)))
+			ORDER BY a.person`, ids[0], c.User.ID)
 		if err != nil {
 			return err
 		}

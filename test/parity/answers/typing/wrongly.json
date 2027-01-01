@@ -1,0 +1,195 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "invite_only": "true",
+        "name": "Tea",
+        "subscribers": "[]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Tea",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/typing as Mei",
+      "values": {
+        "to": "[{{Ada}}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "REQUEST_VARIABLE_MISSING",
+        "msg": "Missing 'op' argument",
+        "result": "error",
+        "var_name": "op"
+      }
+    },
+    {
+      "request": "POST /api/v1/typing as Mei",
+      "values": {
+        "op": "foo",
+        "to": "[{{Ada}}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid op",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/typing as Mei",
+      "values": {
+        "op": "start",
+        "to": "[{{Ada}}]",
+        "type": "invalid"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid type",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/typing as Mei",
+      "values": {
+        "op": "start",
+        "to": "2"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "to is not a list",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/typing as Mei",
+      "values": {
+        "op": "start",
+        "to": "[\"2\", \"3\"]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "to[0] is not an integer",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/typing as Mei",
+      "values": {
+        "op": "start",
+        "to": "[]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Empty 'to' list",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/typing as Mei",
+      "values": {
+        "op": "start"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Missing 'to' argument",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/typing as Mei",
+      "values": {
+        "op": "start",
+        "to": "[999999999]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid user ID 999999999",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/typing as Mei",
+      "values": {
+        "op": "start",
+        "topic": "Plan",
+        "type": "stream"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Missing 'stream_id' argument",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/typing as Mei",
+      "values": {
+        "op": "start",
+        "stream_id": "x",
+        "topic": "Plan",
+        "type": "stream"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "stream_id is not valid JSON",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/typing as Mei",
+      "values": {
+        "op": "start",
+        "stream_id": "{{Tea}}",
+        "type": "stream"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Missing topic",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/typing as Mei",
+      "values": {
+        "op": "start",
+        "stream_id": "999999999",
+        "topic": "Plan",
+        "type": "stream"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid channel ID",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/typing as Mei",
+      "values": {
+        "op": "start",
+        "stream_id": "{{Tea}}",
+        "topic": "Plan",
+        "type": "stream"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid channel ID",
+        "result": "error"
+      }
+    }
+  ]
+}

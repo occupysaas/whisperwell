@@ -24,6 +24,7 @@ type Reader struct {
 	Guest           bool
 	BulkDeletion    bool
 	IndividualEmoji bool
+	ChannelTyping   bool   // it knows who is typing in channels
 	Archived        bool   // the program knows archived channels
 	Deactivated     bool   // it knows groups that are turned off
 	EmptyTopic      bool   // it knows the topic without a name
@@ -56,7 +57,7 @@ func (c *Change) personal() bool {
 		return c.Op == "add" || c.Property == "delivery_email" || c.Property == "new_email" || c.Property == "timezone" || c.Property == "custom_profile_field"
 	case "update_message_flags":
 		return c.Op == "remove" && c.Property == "read" // with details about the messages
-	case "delete_message", "update_message", "reaction", "submessage", "realm_emoji", "muted_topics", "user_topic", "presence", "user_status", "realm_bot":
+	case "delete_message", "update_message", "reaction", "submessage", "realm_emoji", "muted_topics", "user_topic", "presence", "user_status", "realm_bot", "typing", "typing_edit_message":
 		return true
 	case "user_group":
 		return c.Op == "update" && c.Note != "" // the group is turned off, or was
@@ -88,7 +89,7 @@ func (s *Service) render(ctx context.Context, tx pgx.Tx, q *queue, all []*event)
 		bodies := e.bodies
 		if e.change.personal() {
 			var err error
-			if bodies, err = s.readChange(ctx, tx, &Reader{SimplePresence: q.SimplePresence, BulkDeletion: q.BulkDeletion, IndividualEmoji: q.IndividualEmoji, ID: q.person, Guest: q.guest, Archived: q.Archived, Deactivated: q.Deactivated, EmptyTopic: q.EmptyTopic, Domain: q.domain}, *e.change); err != nil {
+			if bodies, err = s.readChange(ctx, tx, &Reader{SimplePresence: q.SimplePresence, BulkDeletion: q.BulkDeletion, IndividualEmoji: q.IndividualEmoji, ChannelTyping: q.ChannelTyping, ID: q.person, Guest: q.guest, Archived: q.Archived, Deactivated: q.Deactivated, EmptyTopic: q.EmptyTopic, Domain: q.domain}, *e.change); err != nil {
 				return nil, err
 			}
 		}

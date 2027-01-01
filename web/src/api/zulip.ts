@@ -44,7 +44,7 @@ export function encode(operation: string, values: object): URLSearchParams | For
 export async function zulip<A extends Address, M extends Methods<A>>(
   method: M,
   address: A,
-  options: { values?: Form<Operation<A, M>> & Query<Operation<A, M>>; signal?: AbortSignal } & InPath<Operation<A, M>>,
+  options: { values?: Form<Operation<A, M>> & Query<Operation<A, M>>; signal?: AbortSignal; /** It goes out even if the page closes. */ keepalive?: boolean } & InPath<Operation<A, M>>,
 ): Promise<Answer<Operation<A, M>>> {
   const verb = String(method).toUpperCase()
   const inPath = (options.path ?? {}) as Record<string, unknown>
@@ -55,7 +55,7 @@ export async function zulip<A extends Address, M extends Methods<A>>(
   const isQuery = ([name]: [string, unknown]) => verb === 'GET' || inQuery.includes(name)
   const query = String(encode(operation, Object.fromEntries(all.filter(isQuery))))
   if (query) url += `?${query}`
-  const response = await fetch(url, { method: verb, signal: options.signal, body: verb === 'GET' ? undefined : encode(operation, Object.fromEntries(all.filter((v) => !isQuery(v)))) })
+  const response = await fetch(url, { method: verb, signal: options.signal, keepalive: options.keepalive, body: verb === 'GET' ? undefined : encode(operation, Object.fromEntries(all.filter((v) => !isQuery(v)))) })
   const answer = await response.json().catch(() => ({})) as Record<string, unknown>
   if (!response.ok || answer.result !== 'success') throw new ZulipError(response.status, answer)
   return answer as Answer<Operation<A, M>>

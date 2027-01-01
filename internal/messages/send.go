@@ -56,6 +56,8 @@ func (s *Service) Messages(a *zulipapi.API) {
 	a.Handle("change-poll", s.changePoll)
 	a.Handle("render-message", s.preview)
 	a.Handle("send-message", s.send)
+	a.Handle("set-typing-status", s.typing)
+	a.Handle("set-typing-status-for-message-edit", s.typingEdit)
 	a.Handle("get-messages", s.list)
 	a.Handle("check-messages-match-narrow", s.matches)
 	a.Handle("get-message", s.get)
@@ -123,6 +125,8 @@ func (s *Service) Live(live *events.Service) {
 	live.Kind("submessage", readPollEvent)
 	live.Kind("update_message", readEdit)
 	live.Kind("delete_message", readDeletion)
+	live.Kind("typing", readTyping)
+	live.Kind("typing_edit_message", readTypingEdit)
 	s.liveTopics(live)
 	live.State("message", func(ctx context.Context, tx pgx.Tx, c *zulipapi.Call, _ events.Wishes, state map[string]any) error {
 		var newest *int64
@@ -417,21 +421,12 @@ func (s *Service) toChannel(c *zulipapi.Call, tx pgx.Tx, m *message, raw json.Ra
 	if err := tx.QueryRow(ctx, "SELECT why_not_send($1, $2, $3), EXISTS (SELECT FROM channels_for($1) WHERE channel_id = $2)", m.sender, id, topic).Scan(&why, &knows); err != nil {
 		return "", "", err
 	}
-	about := func(text string) error {
-		return &zulipapi.Error{Code: "BAD_REQUEST", Message: text, Data: map[string]any{"empty_topic_display_name": EmptyTopic}}
-	}
 	switch why {
 	case "":
 	case "unknown":
 		return "", "", to.missing()
-	case "post":
-		return "", "", zulipapi.Fail("You do not have permission to post in this channel.")
-	case "topic":
-		return "", "", zulipapi.Fail("You do not have permission to create new topics in this channel.")
-	case "no empty topic":
-		return "", "", about("Sending messages to the " + EmptyTopic + " is not allowed in this channel.")
-	case "only empty topic":
-		return "", "", about("Only the " + EmptyTopic + " topic is allowed in this channel.")
+	case "post", "topic", "no empty topic", "only empty topic":
+		return "", "", refusal(why)
 	default:
 		// A bot whose owner is in the channel may not know its name.
 		if !knows && to.name == "" {
@@ -462,6 +457,22 @@ func (s *Service) toChannel(c *zulipapi.Call, tx pgx.Tx, m *message, raw json.Ra
 		shown = EmptyTopic
 	}
 	return url, fmt.Sprintf("[#%s > %s @ 💬](%s)", markup.Label(name), markup.Label(shown), url), nil
+}
+
+// refusal is the error for what why_not_send says about a channel that someone is in.
+func refusal(why string) error {
+	about := func(text string) error {
+		return &zulipapi.Error{Code: "BAD_REQUEST", Message: text, Data: map[string]any{"empty_topic_display_name": EmptyTopic}}
+	}
+	switch why {
+	case "post":
+		return zulipapi.Fail("You do not have permission to post in this channel.")
+	case "topic":
+		return zulipapi.Fail("You do not have permission to create new topics in this channel.")
+	case "no empty topic":
+		return about("Sending messages to the " + EmptyTopic + " is not allowed in this channel.")
+	}
+	return about("Only the " + EmptyTopic + " topic is allowed in this channel.")
 }
 
 // readPeople reads the people of a request: numbers or addresses in a list, or

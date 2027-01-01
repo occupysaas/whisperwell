@@ -1,0 +1,410 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "name": "Tea",
+        "subscribers": "[{{Ada}},{{Mei}}]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Tea",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Ada",
+      "values": {
+        "client_capabilities": "{\"notification_settings_null\": false, \"stream_typing_notifications\": true}",
+        "event_types": "[\"typing\",\"message\"]",
+        "fetch_event_types": "[]"
+      },
+      "status": 200,
+      "body": {
+        "idle_queue_timeout_secs": 600,
+        "last_event_id": "a place",
+        "msg": "",
+        "queue_id": "secret",
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Ada",
+      "values": {
+        "event_types": "[\"typing\",\"message\"]",
+        "fetch_event_types": "[]"
+      },
+      "status": 200,
+      "body": {
+        "idle_queue_timeout_secs": 600,
+        "last_event_id": "a place",
+        "msg": "",
+        "queue_id": "secret",
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Mei",
+      "values": {
+        "client_capabilities": "{\"notification_settings_null\": false, \"stream_typing_notifications\": true}",
+        "event_types": "[\"typing\",\"message\"]",
+        "fetch_event_types": "[]"
+      },
+      "status": 200,
+      "body": {
+        "idle_queue_timeout_secs": 600,
+        "last_event_id": "a place",
+        "msg": "",
+        "queue_id": "secret",
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "POST /api/v1/typing as Mei",
+      "values": {
+        "op": "start",
+        "to": "[{{Ada}}]"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/typing as Mei",
+      "values": {
+        "op": "start",
+        "stream_id": "{{Tea}}",
+        "topic": "Plan",
+        "type": "stream"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/typing as Mei",
+      "values": {
+        "op": "stop",
+        "to": "[{{Ada}}]"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/typing as Mei",
+      "values": {
+        "op": "stop",
+        "stream_id": "{{Tea}}",
+        "topic": "Plan",
+        "type": "stream"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/typing as Mei",
+      "values": {
+        "op": "start",
+        "stream_id": "{{Tea}}",
+        "topic": "",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Ada",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "message_type": "direct",
+            "op": "start",
+            "recipients": [
+              {
+                "email": "user(Ada)@site-name",
+                "user_id": "person Ada"
+              },
+              {
+                "email": "user(Mei)@site-name",
+                "user_id": "person Mei"
+              }
+            ],
+            "sender": {
+              "email": "user(Mei)@site-name",
+              "user_id": "person Mei"
+            },
+            "type": "typing"
+          },
+          {
+            "id": "a place",
+            "message_type": "stream",
+            "op": "start",
+            "sender": {
+              "email": "user(Mei)@site-name",
+              "user_id": "person Mei"
+            },
+            "stream_id": "channel Tea",
+            "topic": "Plan",
+            "type": "typing"
+          },
+          {
+            "id": "a place",
+            "message_type": "direct",
+            "op": "stop",
+            "recipients": [
+              {
+                "email": "user(Ada)@site-name",
+                "user_id": "person Ada"
+              },
+              {
+                "email": "user(Mei)@site-name",
+                "user_id": "person Mei"
+              }
+            ],
+            "sender": {
+              "email": "user(Mei)@site-name",
+              "user_id": "person Mei"
+            },
+            "type": "typing"
+          },
+          {
+            "id": "a place",
+            "message_type": "stream",
+            "op": "stop",
+            "sender": {
+              "email": "user(Mei)@site-name",
+              "user_id": "person Mei"
+            },
+            "stream_id": "channel Tea",
+            "topic": "Plan",
+            "type": "typing"
+          },
+          {
+            "id": "a place",
+            "message_type": "stream",
+            "op": "start",
+            "sender": {
+              "email": "user(Mei)@site-name",
+              "user_id": "person Mei"
+            },
+            "stream_id": "channel Tea",
+            "topic": "general chat",
+            "type": "typing"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Ada",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "message_type": "direct",
+            "op": "start",
+            "recipients": [
+              {
+                "email": "user(Ada)@site-name",
+                "user_id": "person Ada"
+              },
+              {
+                "email": "user(Mei)@site-name",
+                "user_id": "person Mei"
+              }
+            ],
+            "sender": {
+              "email": "user(Mei)@site-name",
+              "user_id": "person Mei"
+            },
+            "type": "typing"
+          },
+          {
+            "id": "a place",
+            "message_type": "direct",
+            "op": "stop",
+            "recipients": [
+              {
+                "email": "user(Ada)@site-name",
+                "user_id": "person Ada"
+              },
+              {
+                "email": "user(Mei)@site-name",
+                "user_id": "person Mei"
+              }
+            ],
+            "sender": {
+              "email": "user(Mei)@site-name",
+              "user_id": "person Mei"
+            },
+            "type": "typing"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "message_type": "direct",
+            "op": "start",
+            "recipients": [
+              {
+                "email": "user(Ada)@site-name",
+                "user_id": "person Ada"
+              },
+              {
+                "email": "user(Mei)@site-name",
+                "user_id": "person Mei"
+              }
+            ],
+            "sender": {
+              "email": "user(Mei)@site-name",
+              "user_id": "person Mei"
+            },
+            "type": "typing"
+          },
+          {
+            "id": "a place",
+            "message_type": "stream",
+            "op": "start",
+            "sender": {
+              "email": "user(Mei)@site-name",
+              "user_id": "person Mei"
+            },
+            "stream_id": "channel Tea",
+            "topic": "Plan",
+            "type": "typing"
+          },
+          {
+            "id": "a place",
+            "message_type": "direct",
+            "op": "stop",
+            "recipients": [
+              {
+                "email": "user(Ada)@site-name",
+                "user_id": "person Ada"
+              },
+              {
+                "email": "user(Mei)@site-name",
+                "user_id": "person Mei"
+              }
+            ],
+            "sender": {
+              "email": "user(Mei)@site-name",
+              "user_id": "person Mei"
+            },
+            "type": "typing"
+          },
+          {
+            "id": "a place",
+            "message_type": "stream",
+            "op": "stop",
+            "sender": {
+              "email": "user(Mei)@site-name",
+              "user_id": "person Mei"
+            },
+            "stream_id": "channel Tea",
+            "topic": "Plan",
+            "type": "typing"
+          },
+          {
+            "id": "a place",
+            "message_type": "stream",
+            "op": "start",
+            "sender": {
+              "email": "user(Mei)@site-name",
+              "user_id": "person Mei"
+            },
+            "stream_id": "channel Tea",
+            "topic": "general chat",
+            "type": "typing"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/settings as Mei",
+      "values": {
+        "send_private_typing_notifications": "false",
+        "send_stream_typing_notifications": "false"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/typing as Mei",
+      "values": {
+        "op": "start",
+        "to": "[{{Ada}}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "User has disabled typing notifications for direct messages",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/typing as Mei",
+      "values": {
+        "op": "start",
+        "stream_id": "{{Tea}}",
+        "topic": "Plan",
+        "type": "stream"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "User has disabled typing notifications for channel messages",
+        "result": "error"
+      }
+    }
+  ]
+}

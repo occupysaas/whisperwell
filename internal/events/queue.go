@@ -100,6 +100,7 @@ type options struct {
 	EmptyTopic      bool `json:"empty_topic,omitempty"`
 	BulkDeletion    bool `json:"bulk_message_deletion,omitempty"`
 	IndividualEmoji bool `json:"individual_emoji,omitempty"`
+	ChannelTyping   bool `json:"channel_typing,omitempty"`
 	Archived        bool `json:"archived,omitempty"` // it knows archived channels
 	// Deactivated says that it knows groups that are turned off.
 	Deactivated bool   `json:"deactivated,omitempty"`

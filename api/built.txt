@@ -90,6 +90,8 @@ revoke-email-invite
 revoke-invite-link
 send-invites
 send-message
+set-typing-status
+set-typing-status-for-message-edit
 subscribe
 unmute-user
 unsubscribe
