@@ -35,6 +35,27 @@ func init() {
 			q.Read()
 			bulk.Read()
 		},
+	}, Case{
+		Area: "messages", Name: "delete a topic", Shows: "Delete all messages in a topic, as an administrator and as others",
+		From: []string{"test_message_topics.py"}, Waits: []string{"create-channel", "send-message", "delete-topic", "update-user-topic", "get-stream-topics", "register-queue", "get-events"},
+		Run: func(r *Run) {
+			makeChannel(r, "Ada", "Tea", Values{"subscribers": "[{{Ada}},{{Mei}}]"})
+			for _, text := range []string{"one", "two"} {
+				post(r, "Mei", "Tea", "Plan", text)
+			}
+			post(r, "Mei", "Tea", "Other", "stays")
+			r.Send(Request{Who: Key("Mei"), Method: "POST", Path: "/api/v1/user_topics", Values: Values{"stream_id": "{{Tea}}", "topic": "Plan", "visibility_policy": "1"}, Waits: "update-user-topic"})
+			const path = "/api/v1/streams/{Tea}/delete_topic"
+			r.Send(Request{Who: Key("Mei"), Method: "POST", Path: path, Values: Values{"topic_name": "Plan"}, Waits: "delete-topic"})
+			r.Send(Request{Who: Key("Ada"), Method: "POST", Path: path, Waits: "delete-topic"})
+			r.Send(Request{Who: Key("Ada"), Method: "POST", Path: "/api/v1/streams/999999/delete_topic", Values: Values{"topic_name": "Plan"}, Waits: "delete-topic"})
+			r.Send(Request{Who: Key("Ada"), Method: "POST", Path: path, Values: Values{"topic_name": "Nothing"}, Waits: "delete-topic"})
+			q := r.QueueWith("Mei", Values{"client_capabilities": `{"notification_settings_null": false, "bulk_message_deletion": true}`}, "delete_message", "user_topic")
+			r.Send(Request{Who: Key("Ada"), Method: "POST", Path: path, Values: Values{"topic_name": "plan"}, Waits: "delete-topic"})
+			r.Settle()
+			q.Read()
+			r.Send(Request{Who: Key("Mei"), Method: "GET", Path: "/api/v1/users/me/{Tea}/topics", Waits: "get-stream-topics"})
+		},
 	})
 }
 

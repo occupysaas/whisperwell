@@ -3,7 +3,7 @@
 Written by `api/extract.mjs`. Don't edit it: `api/built.txt` says what is built.
 
 Whisperwell follows the API of the Zulip version in [upstream.md](../upstream.md).
-117 of the 120 operations planned for 0.1.0 work. The others, and those left out,
+118 of the 120 operations planned for 0.1.0 work. The others, and those left out,
 answer 404 with the code `NOT_SUPPORTED`.
 
 ## Planned for 0.1.0
@@ -107,7 +107,7 @@ answer 404 with the code `NOT_SUPPORTED`.
 | `GET /streams/{stream_id}` | yes | M1 | `/api/v1` and `/json` |
 | `DELETE /streams/{stream_id}` | yes | M1 | `/api/v1` and `/json` |
 | `PATCH /streams/{stream_id}` | yes | M1 | `/api/v1` and `/json` |
-| `POST /streams/{stream_id}/delete_topic` | not yet | M6 | `/api/v1` and `/json` |
+| `POST /streams/{stream_id}/delete_topic` | yes | M6 | `/api/v1` and `/json` |
 | `POST /typing` | not yet | M4 | `/api/v1` and `/json` |
 | `POST /messages/{message_id}/typing` | not yet | M4 | `/api/v1` and `/json` |
 | `POST /channels/create` | yes | M1 | `/api/v1` and `/json` |

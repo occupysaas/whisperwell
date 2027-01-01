@@ -124,3 +124,64 @@ test('a member without permission gets neither action', async ({ browser, baseUR
     await page.close()
   }
 })
+
+test('an administrator deletes a topic', async ({ page }) => {
+  const gone = [await say(noam, 'Doomed', 'first'), await say(ada, 'Doomed', 'second')]
+  const stays = await say(noam, 'Kept', 'stays')
+  await open(page, topic('Doomed'))
+  await expect(row(page, gone[1]!)).toBeVisible()
+  await page.getByRole('button', { name: 'Topic options' }).click()
+  await page.getByRole('menuitem', { name: 'Delete topic' }).click()
+  await checkPage(page)
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete', exact: true }).click()
+  await expect(page.getByRole('dialog')).toBeHidden()
+  for (const id of gone) await expect(row(page, id)).toBeHidden()
+  await open(page, topic('Kept'))
+  await expect(row(page, stays)).toBeVisible()
+})
+
+test('the question closes when someone else empties the topic', async ({ page }) => {
+  const id = await say(noam, 'Emptied', 'only one')
+  await open(page, topic('Emptied'))
+  await expect(row(page, id)).toBeVisible()
+  await page.getByRole('button', { name: 'Topic options' }).click()
+  await page.getByRole('menuitem', { name: 'Delete topic' }).click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await call(ada, 'delete', `/messages/${id}`, {})
+  await expect(page.getByRole('dialog')).toBeHidden()
+})
+
+test('a deletion that runs out of time asks again', async ({ page }) => {
+  const id = await say(noam, 'Long', 'stays')
+  let asked = 0
+  await page.route('**/delete_topic', async (route) => {
+    asked++
+    await route.fulfill({ json: { result: 'success', msg: '', complete: false } })
+  })
+  await open(page, topic('Long'))
+  await expect(row(page, id)).toBeVisible()
+  await page.getByRole('button', { name: 'Topic options' }).click()
+  await page.getByRole('menuitem', { name: 'Delete topic' }).click()
+  const button = page.getByRole('dialog').getByRole('button', { name: 'Delete', exact: true })
+  const answered = page.waitForResponse('**/delete_topic')
+  await button.click()
+  await answered
+  await expect(button).toBeEnabled()
+  expect(asked).toBe(1)
+})
+
+test('the question closes after a failure if the topic was empty meanwhile', async ({ page }) => {
+  const id = await say(noam, 'Failed', 'only one')
+  await page.route('**/delete_topic', async (route) => {
+    await call(ada, 'delete', `/messages/${id}`, {})
+    await expect(row(page, id)).toBeHidden()
+    await expect(row(page, await say(noam, 'Failed', 'something new'))).toBeVisible()
+    await route.abort()
+  })
+  await open(page, topic('Failed'))
+  await expect(row(page, id)).toBeVisible()
+  await page.getByRole('button', { name: 'Topic options' }).click()
+  await page.getByRole('menuitem', { name: 'Delete topic' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete', exact: true }).click()
+  await expect(page.getByRole('dialog')).toBeHidden()
+})
