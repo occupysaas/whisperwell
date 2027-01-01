@@ -305,6 +305,10 @@ func (i *Import) finish(ctx context.Context, tx pgx.Tx) error {
 			return err
 		}
 	}
+	// Without this, the database expects these tables to be empty, and counts slowly.
+	if _, err := tx.Exec(ctx, "ANALYZE"); err != nil {
+		return err
+	}
 	wrong := 0
 	for what, sql := range counts {
 		var n int64
@@ -319,9 +323,20 @@ func (i *Import) finish(ctx context.Context, tx pgx.Tx) error {
 	if wrong > 0 {
 		return errors.New("not everything is in the database. Please report this")
 	}
-	_, err := tx.Exec(ctx, "ANALYZE")
-	return err
+	return nil
 }
+
+// unreadCount doesn't look at each message for each person: that would be billions for a
+// large organization. It counts the messages up to each end of a range, once for everyone.
+const unreadCount = `WITH inside AS (SELECT user_id, channel_id * 2 AS place FROM subscriptions WHERE active
+		UNION ALL SELECT user_id, conversation_id * 2 + 1 FROM conversation_people),
+	spots AS (SELECT coalesce(channel_id * 2, conversation_id * 2 + 1) AS place, message_id AS at FROM messages),
+	ends AS (SELECT place, first - 1 AS at FROM read_ranges UNION SELECT place, last FROM read_ranges),
+	upto AS MATERIALIZED (SELECT place, at, sum(message) OVER (PARTITION BY place ORDER BY at, message DESC ROWS UNBOUNDED PRECEDING) AS n, message = 0 AS is_end
+		FROM (SELECT place, at, 1 AS message FROM spots UNION ALL SELECT place, at, 0 FROM ends) x)
+	SELECT ((SELECT coalesce(sum(n), 0) FROM inside JOIN (SELECT place, count(*) AS n FROM spots GROUP BY 1) s USING (place))
+		- (SELECT coalesce(sum(l.n - f.n), 0) FROM inside JOIN read_ranges r USING (user_id, place)
+			JOIN upto f ON f.is_end AND f.place = r.place AND f.at = r.first - 1 JOIN upto l ON l.is_end AND l.place = r.place AND l.at = r.last))::bigint`
 
 // counts ask the database for what the steps counted in the export.
 var counts = map[string]string{
@@ -340,5 +355,5 @@ var counts = map[string]string{
 	"starred messages":                     "SELECT count(*) FROM message_flags WHERE 'starred' = ANY(flags)",
 	"reactions":                            "SELECT count(*) FROM reactions",
 	"polls":                                "SELECT count(*) FROM submessages WHERE kind = 'poll'",
-	"unread messages of all people":        "SELECT count(*) FROM (SELECT s.user_id, m.message_id FROM subscriptions s JOIN messages m ON m.channel_id = s.channel_id WHERE s.active AND NOT in_a_range(s.user_id, s.channel_id * 2, m.message_id) UNION ALL SELECT p.user_id, m.message_id FROM conversation_people p JOIN messages m USING (conversation_id) WHERE NOT in_a_range(p.user_id, p.conversation_id * 2 + 1, m.message_id)) x",
+	"unread messages of all people":        unreadCount,
 }

@@ -206,6 +206,27 @@ func TestMakeChannel(t *testing.T) {
 	equal(t, "default", fmt.Sprint(shown.at("streams", 1, "is_default"), shown.at("streams", 2, "is_default")), "false true")
 }
 
+// Someone who can't make channels gets the same answer for a hidden channel as for none.
+func TestHiddenNamesAnswerAlike(t *testing.T) {
+	t.Parallel()
+	s, ada, _, noam, _ := newPeopleSite(t)
+	s.addUser("guest@example.com", "Guest", auth.Guest)
+	s.newChannel(ada, "Secret", "invite_only", "true")
+	s.exec("UPDATE permissions SET can_create_public_channel_group = system_group('role:administrators'), can_create_private_channel_group = system_group('role:administrators')")
+	for who, c := range map[string]*client{"member": noam, "guest": s.signIn("guest@example.com")} {
+		for _, method := range []string{"POST", "DELETE"} {
+			answer := func(name string) string {
+				list := named(name)
+				if method == "DELETE" {
+					list = quoted(name)
+				}
+				return strings.ReplaceAll(fmt.Sprint(c.zulip(400, method, mySubscriptions, form("subscriptions", list)).body), name, "NAME")
+			}
+			equal(t, who+" "+method, answer("Secret"), answer("Nowhere"))
+		}
+	}
+}
+
 func TestJoinAndLeave(t *testing.T) {
 	t.Parallel()
 	s, ada, mei, noam, noamID := newPeopleSite(t)

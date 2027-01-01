@@ -597,3 +597,32 @@ func TestCountsAfterDeleting(t *testing.T) {
 		t.Errorf("%d days, %d messages left, %d days with a wrong count: %v", moved, left, wrong, err)
 	}
 }
+
+// The quick count says the same as looking at each message for each person.
+func TestUnreadCount(t *testing.T) {
+	db := storetest.New(t)
+	if err := newImport(db, folder).Run(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	seen := map[int64]bool{}
+	for _, change := range []string{"SELECT", "DELETE FROM read_ranges WHERE user_id % 2 = 0", "UPDATE read_ranges SET last = last - 1 WHERE last > first",
+		"UPDATE subscriptions SET active = false WHERE user_id % 3 = 0", "DELETE FROM read_ranges"} {
+		if _, err := db.Exec(t.Context(), change); err != nil {
+			t.Fatal(err)
+		}
+		var quick, slow int64
+		err := db.QueryRow(t.Context(), `SELECT (`+unreadCount+`), (SELECT count(*) FROM messages m JOIN (SELECT user_id, channel_id * 2 AS place FROM subscriptions WHERE active
+			UNION ALL SELECT user_id, conversation_id * 2 + 1 FROM conversation_people) i ON i.place = coalesce(m.channel_id * 2, m.conversation_id * 2 + 1)
+			WHERE NOT in_a_range(i.user_id, i.place, m.message_id))`).Scan(&quick, &slow)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if quick != slow {
+			t.Errorf("%s: %d, want %d", change, quick, slow)
+		}
+		seen[slow] = true
+	}
+	if len(seen) != 5 {
+		t.Errorf("the changes don't change enough: %v", seen)
+	}
+}
