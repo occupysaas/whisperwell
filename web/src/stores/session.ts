@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, watch } from 'vue'
 import { api, type Schemas } from '../api/client'
+import { personHeader, sendFor } from '../api/person'
 import { roles } from '../people/roles'
 import { forgetDrafts } from '../writing/drafts'
 import { useLocaleStore } from './locale'
@@ -67,15 +68,24 @@ export const useSessionStore = defineStore('session', () => {
 
   // The session can end while a page is open. Any refused request shows that.
   api.use({
+    onRequest({ request, schemaPath }) {
+      // Asking who is signed in, and signing in, are for anyone.
+      if (schemaPath !== PATH || request.method === 'DELETE') for (const [name, value] of Object.entries(personHeader())) request.headers.set(name, value)
+    },
     onResponse({ response, schemaPath }) {
-      if (response.status === 401 && schemaPath !== PATH) set({ signedIn: false, administrator: false })
+      if (response.status === 401 && schemaPath !== PATH) void load() // someone else can be signed in now
     },
   })
+
+  watch(user, (now) => sendFor(now?.userId), { flush: 'sync' })
 
   async function load() {
     try {
       const { data } = await api.GET(PATH)
-      if (data) set(data)
+      if (data?.user && user.value && data.user.userId !== user.value.userId) {
+        // Nothing of the person before may stay on the screen or in memory.
+        location.reload()
+      } else if (data) set(data)
       else status.value = 'failed'
     } catch {
       status.value = 'failed'
@@ -98,6 +108,12 @@ export const useSessionStore = defineStore('session', () => {
     try {
       const { data, response } = await api.DELETE(PATH)
       const person = user.value?.userId
+      if (response.status === 401 && person) {
+        // They are signed out already, and someone else is signed in.
+        forgetDrafts(person)
+        await load()
+        return { done: true }
+      }
       if (response.ok) set({ signedIn: false, administrator: false })
       if (response.ok && person) forgetDrafts(person)
       return { done: response.ok, url: data?.url }
