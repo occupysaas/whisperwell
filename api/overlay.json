@@ -388,7 +388,7 @@
                   },
                   "interface_type": {
                     "type": "integer",
-                    "description": "1 for Zulip's format, 2 for that of Slack's outgoing webhooks. As in Zulip, it only counts together with service_payload_url, and is 1 if it's missing"
+                    "description": "1 for Zulip's format, 2 for that of Slack's outgoing webhooks"
                   },
                   "command": {
                     "type": "string",
@@ -539,7 +539,7 @@
                   },
                   "service_interface": {
                     "type": "integer",
-                    "description": "1 for Zulip's format, 2 for that of Slack's outgoing webhooks"
+                    "description": "1 for Zulip's format, 2 for that of Slack's outgoing webhooks. As in Zulip, it only counts together with service_payload_url, and is 1 if it's missing"
                   },
                   "command": {
                     "type": "string",
