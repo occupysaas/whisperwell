@@ -1,0 +1,928 @@
+{
+	"about": "Made by api/slack.mjs. Don't edit it.",
+	"sources": {
+		"node-slack-sdk": "1defd526f799281ee221a826ac0b3c72c164b733",
+		"slack-api-specs": "bc08db49625630e3585bf2f1322128ea04f2a7f3"
+	},
+	"methods": {
+		"api.test": {
+			"step": "S2",
+			"source": "node-slack-sdk, slack-api-specs",
+			"scopes": [],
+			"arguments": {
+				"error": {"type":"string"}
+			},
+			"answer": {
+				"args": {"error":"string","foo":"string"}
+			},
+			"errors": []
+		},
+		"apps.connections.open": {
+			"step": "S3",
+			"source": "node-slack-sdk",
+			"scopes": ["connections:write"],
+			"arguments": {},
+			"answer": {
+				"url": "string"
+			},
+			"errors": []
+		},
+		"auth.revoke": {
+			"step": "S2",
+			"source": "node-slack-sdk, slack-api-specs",
+			"scopes": [],
+			"arguments": {
+				"test": {"type":"boolean"}
+			},
+			"answer": {},
+			"errors": ["account_inactive","fatal_error","invalid_arg_name","invalid_array_arg","invalid_auth","invalid_charset","invalid_form_data","invalid_json","invalid_post_type","json_not_object","missing_post_type","no_permission","not_authed","org_login_required","request_timeout","team_added_to_org","token_revoked","upgrade_required"]
+		},
+		"auth.test": {
+			"step": "S2",
+			"source": "node-slack-sdk, slack-api-specs",
+			"scopes": [],
+			"arguments": {},
+			"answer": {
+				"app_id": "string",
+				"app_name": "string",
+				"bot_id": "string",
+				"enterprise_id": "string",
+				"expires_in": "number",
+				"is_enterprise_install": "boolean",
+				"team": "string",
+				"team_id": "string",
+				"url": "string",
+				"user": "string",
+				"user_id": "string"
+			},
+			"errors": ["account_inactive","invalid_arg_name","invalid_array_arg","invalid_auth","invalid_charset","invalid_form_data","invalid_json","invalid_post_type","json_not_object","missing_post_type","not_authed","request_timeout","token_revoked","upgrade_required"]
+		},
+		"bots.info": {
+			"step": "S2",
+			"source": "node-slack-sdk, slack-api-specs",
+			"scopes": ["users:read"],
+			"arguments": {
+				"bot": {"type":"string"},
+				"team_id": {"type":"string"}
+			},
+			"answer": {
+				"bot": {"app_id":"string","deleted":"boolean","icons":{"image_36":"string","image_48":"string","image_72":"string"},"id":"string","is_connector_bot":"boolean","is_legacy_workflow_bot":"boolean","is_workflow_bot":"boolean","name":"string","updated":"number","user_id":"string"}
+			},
+			"errors": ["account_inactive","bot_not_found","fatal_error","invalid_arg_name","invalid_array_arg","invalid_auth","invalid_charset","invalid_form_data","invalid_json","invalid_post_type","json_not_object","missing_post_type","no_permission","not_authed","org_login_required","request_timeout","team_added_to_org","token_revoked","upgrade_required"]
+		},
+		"chat.delete": {
+			"step": "S2",
+			"source": "node-slack-sdk, slack-api-specs",
+			"scopes": ["chat:write"],
+			"arguments": {
+				"as_user": {"type":"boolean"},
+				"channel": {"type":"string","required":true},
+				"ts": {"type":"string","required":true}
+			},
+			"answer": {
+				"channel": "string",
+				"ts": "string"
+			},
+			"errors": ["account_inactive","cant_delete_message","channel_not_found","compliance_exports_prevent_deletion","fatal_error","invalid_arg_name","invalid_array_arg","invalid_auth","invalid_charset","invalid_form_data","invalid_json","invalid_post_type","json_not_object","message_not_found","missing_post_type","no_permission","not_authed","request_timeout","team_added_to_org","token_revoked","upgrade_required"]
+		},
+		"chat.deleteScheduledMessage": {
+			"step": "S2",
+			"source": "node-slack-sdk, slack-api-specs",
+			"scopes": ["chat:write"],
+			"arguments": {
+				"as_user": {"type":"boolean"},
+				"channel": {"type":"string","required":true},
+				"scheduled_message_id": {"type":"string","required":true}
+			},
+			"answer": {},
+			"errors": ["account_inactive","bad_token","channel_not_found","ekm_access_denied","fatal_error","invalid_arg_name","invalid_arguments","invalid_auth","invalid_charset","invalid_form_data","invalid_json","invalid_post_type","invalid_scheduled_message_id","json_not_object","missing_post_type","missing_scope","no_permission","not_authed","org_login_required","request_timeout","team_added_to_org","token_revoked","upgrade_required"]
+		},
+		"chat.getPermalink": {
+			"step": "S2",
+			"source": "node-slack-sdk, slack-api-specs",
+			"scopes": [],
+			"arguments": {
+				"channel": {"type":"string","required":true},
+				"message_ts": {"type":"string","required":true}
+			},
+			"answer": {
+				"channel": "string",
+				"permalink": "string"
+			},
+			"errors": ["account_inactive","channel_not_found","fatal_error","invalid_arg_name","invalid_array_arg","invalid_auth","invalid_charset","invalid_form_data","invalid_json","invalid_post_type","json_not_object","message_not_found","missing_post_type","no_permission","not_authed","org_login_required","request_timeout","team_added_to_org","token_revoked","upgrade_required"]
+		},
+		"chat.meMessage": {
+			"step": "S2",
+			"source": "node-slack-sdk, slack-api-specs",
+			"scopes": ["chat:write"],
+			"arguments": {
+				"channel": {"type":"string","required":true},
+				"text": {"type":"string","required":true}
+			},
+			"answer": {
+				"channel": "string",
+				"ts": "string"
+			},
+			"errors": ["account_inactive","channel_not_found","fatal_error","invalid_arg_name","invalid_array_arg","invalid_auth","invalid_charset","invalid_form_data","invalid_json","invalid_post_type","is_archived","json_not_object","missing_post_type","msg_too_long","no_permission","no_text","not_authed","not_in_channel","org_login_required","rate_limited","request_timeout","team_added_to_org","token_revoked","upgrade_required"]
+		},
+		"chat.postEphemeral": {
+			"step": "S4",
+			"source": "node-slack-sdk, slack-api-specs",
+			"scopes": ["chat:write"],
+			"arguments": {
+				"as_user": {"type":"boolean"},
+				"attachments": {"type":"json"},
+				"blocks": {"type":"json"},
+				"channel": {"type":"string","required":true},
+				"icon_emoji": {"type":"string"},
+				"icon_url": {"type":"string"},
+				"link_names": {"type":"boolean"},
+				"markdown_text": {"type":"string"},
+				"metadata": {"type":"json"},
+				"parse": {"type":"string","values":["full","none"]},
+				"text": {"type":"string"},
+				"thread_ts": {"type":"string"},
+				"user": {"type":"string","required":true},
+				"username": {"type":"string"}
+			},
+			"answer": {
+				"message_ts": "string"
+			},
+			"errors": ["account_inactive","channel_not_found","fatal_error","invalid_arg_name","invalid_array_arg","invalid_auth","invalid_charset","invalid_form_data","invalid_json","invalid_post_type","is_archived","json_not_object","missing_post_type","msg_too_long","no_permission","no_text","not_authed","org_login_required","request_timeout","restricted_action","team_added_to_org","token_revoked","too_many_attachments","upgrade_required","user_not_in_channel"]
+		},
+		"chat.postMessage": {
+			"step": "S2",
+			"source": "node-slack-sdk, slack-api-specs",
+			"scopes": ["chat:write"],
+			"arguments": {
+				"as_user": {"type":"boolean"},
+				"attachments": {"type":"json"},
+				"blocks": {"type":"json"},
+				"channel": {"type":"string","required":true},
+				"current_draft_last_updated_ts": {"type":"string"},
+				"icon_emoji": {"type":"string"},
+				"icon_url": {"type":"string"},
+				"link_names": {"type":"boolean"},
+				"markdown_text": {"type":"string"},
+				"metadata": {"type":"json"},
+				"mrkdwn": {"type":"boolean"},
+				"parse": {"type":"string","values":["full","none"]},
+				"reply_broadcast": {"type":"boolean"},
+				"text": {"type":"string"},
+				"thread_ts": {"type":"string"},
+				"unfurl_app_links": {"type":"boolean"},
+				"unfurl_links": {"type":"boolean"},
+				"unfurl_media": {"type":"boolean"},
+				"username": {"type":"string"}
+			},
+			"answer": {
+				"channel": "string",
+				"deprecated_argument": "string",
+				"errors": ["string"],
+				"message": {"app_id":"string","assistant_app_thread":"any","attachments":"any","blocks":"any","bot_id":"string","bot_profile":{"app_id":"string","deleted":"boolean","icons":{"image_36":"string","image_48":"string","image_72":"string"},"id":"string","name":"string","team_id":"string","updated":"number","user_id":"string"},"icons":{"emoji":"string","image_64":"string"},"language":{"is_reliable":"boolean","locale":"string"},"metadata":{"event_payload":"any","event_type":"string"},"parent_user_id":"string","room":"any","root":"any","subtype":"string","team":"string","text":"string","thread_ts":"string","ts":"string","type":"string","user":"string","username":"string"},
+				"ts": "string"
+			},
+			"errors": ["account_inactive","channel_not_found","invalid_arg_name","invalid_array_arg","invalid_auth","invalid_charset","invalid_form_data","invalid_post_type","is_archived","missing_post_type","msg_too_long","no_text","not_authed","not_in_channel","rate_limited","too_many_attachments"]
+		},
+		"chat.scheduleMessage": {
+			"step": "S2",
+			"source": "node-slack-sdk, slack-api-specs",
+			"scopes": ["chat:write"],
+			"arguments": {
+				"as_user": {"type":"boolean"},
+				"attachments": {"type":"json"},
+				"blocks": {"type":"json"},
+				"channel": {"type":"string","required":true},
+				"link_names": {"type":"boolean"},
+				"markdown_text": {"type":"string"},
+				"metadata": {"type":"json"},
+				"parse": {"type":"string","values":["full","none"]},
+				"post_at": {"type":"number or string","required":true},
+				"reply_broadcast": {"type":"boolean"},
+				"text": {"type":"string"},
+				"thread_ts": {"type":"string"},
+				"unfurl_links": {"type":"boolean"},
+				"unfurl_media": {"type":"boolean"}
+			},
+			"answer": {
+				"channel": "string",
+				"message": {"app_id":"string","assistant_app_thread":"any","blocks":"any","bot_id":"string","bot_profile":{"app_id":"string","deleted":"boolean","icons":{"image_36":"string","image_48":"string","image_72":"string"},"id":"string","name":"string","team_id":"string","updated":"number","user_id":"string"},"metadata":{"event_payload":"any","event_type":"string"},"room":"any","team":"string","text":"string","type":"string","user":"string"},
+				"post_at": "number",
+				"scheduled_message_id": "string"
+			},
+			"errors": ["account_inactive","channel_not_found","ekm_access_denied","fatal_error","invalid_arg_name","invalid_arguments","invalid_auth","invalid_charset","invalid_form_data","invalid_json","invalid_post_type","invalid_time","is_archived","json_not_object","missing_post_type","missing_scope","msg_too_long","no_permission","no_text","not_authed","not_in_channel","org_login_required","rate_limited","request_timeout","restricted_action","restricted_action_non_threadable_channel","restricted_action_read_only_channel","restricted_action_thread_only_channel","team_added_to_org","time_in_past","time_too_far","token_revoked","too_many_attachments","upgrade_required"]
+		},
+		"chat.scheduledMessages.list": {
+			"step": "S2",
+			"source": "node-slack-sdk, slack-api-specs",
+			"scopes": [],
+			"arguments": {
+				"channel": {"type":"string"},
+				"cursor": {"type":"string"},
+				"latest": {"type":"string"},
+				"limit": {"type":"number"},
+				"oldest": {"type":"string"},
+				"team_id": {"type":"string"}
+			},
+			"answer": {
+				"scheduled_messages": [{"channel_id":"string","date_created":"number","id":"string","post_at":"number","text":"string"}]
+			},
+			"errors": ["account_inactive","ekm_access_denied","fatal_error","invalid_arg_name","invalid_arguments","invalid_auth","invalid_channel","invalid_charset","invalid_form_data","invalid_json","invalid_post_type","json_not_object","missing_post_type","missing_scope","no_permission","not_authed","org_login_required","request_timeout","team_added_to_org","token_revoked","upgrade_required"]
+		},
+		"chat.unfurl": {
+			"step": "S4",
+			"source": "node-slack-sdk, slack-api-specs",
+			"scopes": ["links:write"],
+			"arguments": {
+				"channel": {"type":"string"},
+				"metadata": {"type":"json"},
+				"source": {"type":"string","values":["composer","conversations_history"]},
+				"ts": {"type":"string"},
+				"unfurl_id": {"type":"string"},
+				"unfurls": {"type":"json"},
+				"user_auth_blocks": {"type":"json"},
+				"user_auth_message": {"type":"string"},
+				"user_auth_required": {"type":"boolean"},
+				"user_auth_url": {"type":"string"}
+			},
+			"answer": {
+				"callstack": "string"
+			},
+			"errors": ["account_inactive","cannot_find_service","cannot_prompt","cannot_unfurl_url","fatal_error","invalid_arg_name","invalid_array_arg","invalid_auth","invalid_charset","invalid_form_data","invalid_json","invalid_post_type","json_not_object","missing_post_type","missing_unfurls","no_permission","not_authed","org_login_required","request_timeout","team_added_to_org","token_revoked","upgrade_required","user_is_bot"]
+		},
+		"chat.update": {
+			"step": "S2",
+			"source": "node-slack-sdk, slack-api-specs",
+			"scopes": ["chat:write"],
+			"arguments": {
+				"as_user": {"type":"boolean"},
+				"attachments": {"type":"json"},
+				"blocks": {"type":"json"},
+				"channel": {"type":"string","required":true},
+				"file_ids": {"type":"json"},
+				"link_names": {"type":"boolean"},
+				"markdown_text": {"type":"string"},
+				"metadata": {"type":"json"},
+				"parse": {"type":"string","values":["full","none"]},
+				"reply_broadcast": {"type":"boolean"},
+				"text": {"type":"string"},
+				"ts": {"type":"string","required":true},
+				"unfurled_attachments": {"type":"json"}
+			},
+			"answer": {
+				"channel": "string",
+				"message": {"app_id":"string","assistant_app_thread":"any","blocks":"any","bot_id":"string","bot_profile":{"app_id":"string","deleted":"boolean","icons":{"image_36":"string","image_48":"string","image_72":"string"},"id":"string","name":"string","team_id":"string","updated":"number","user_id":"string"},"display_as_bot":"boolean","edited":{"ts":"string","user":"string"},"files":[{"access":"string","ai_skill_example_prompts":["any"],"ai_skill_library_count":"number","ai_skill_mcp_servers":["any"],"ai_skill_share_link_count":"number","ai_skill_usage_count":"number","ai_summary":{"content":"string","id":"string","status":"string","unfurl_enabled":"boolean"},"alt_txt":"string","app_id":"string","app_name":"string","app_provides_file_work_objects":"boolean","attachments":"any","blocks":"any","bot_id":"string","can_toggle_canvas_lock":"boolean","canvas_agent_creator_id":"string","canvas_creator_id":"string","canvas_default_agent_id":"string","canvas_printing_enabled":"boolean","canvas_readtime":"number","canvas_template_mode":"string","cc":[{"address":"string","name":"string","original":"string","slack_user_id":"string"}],"channel_actions_count":"number","channel_actions_ts":"string","channels":["string"],"comments_count":"number","converted_pdf":"string","created":"number","deanimate":"string","deanimate_gif":"string","display_as_bot":"boolean","dm_mpdm_users_with_file_access":[{"access":"string","user_id":"string"}],"duration_ms":"number","edit_link":"string","edit_timestamp":"number","editable":"boolean","editor":"string","editors":["string"],"external_id":"string","external_type":"string","external_url":"string","favorites":[{"collection_id":"string","collection_name":"string","position":"string"}],"file_access":"string","filetype":"string","from":[{"address":"string","name":"string","original":"string","slack_user_id":"string"}],"groups":["string"],"has_more":"boolean","has_more_shares":"boolean","has_rich_preview":"boolean","headers":{"date":"string","in_reply_to":"string","message_id":"string","reply_to":"string"},"hls":"string","hls_embed":"string","id":"string","image_exif_rotation":"number","ims":["string"],"initial_comment":{"channel":"string","comment":"string","created":"number","id":"string","is_intro":"boolean","timestamp":"number","user":"string"},"inline_attachment_count":"number","is_ai_suggested":"boolean","is_channel_space":"boolean","is_external":"boolean","is_modified_by_ai":"boolean","is_public":"boolean","is_restricted_sharing_enabled":"boolean","is_skill":"boolean","is_skill_admin_deactivated":"boolean","is_starred":"boolean","is_transcription_region_supported":"boolean","last_editor":"string","last_read":"number","lines":"number","lines_more":"number","linked_channel_id":"string","list_csv_download_url":"any","list_limits":"any","list_metadata":"any","media_display_type":"string","media_progress":{"duration_ms":"number","max_offset_ms":"number","media_watched":"boolean","offset_ms":"number"},"mimetype":"string","mode":"string","mp4":"string","mp4_low":"string","name":"string","non_owner_editable":"boolean","num_stars":"number","org_or_workspace_access":"string","original_attachment_count":"number","original_h":"string","original_w":"string","permalink":"string","permalink_public":"string","pinned_to":["string"],"pjpeg":"string","plain_text":"string","pretty_type":"string","preview":"string","preview_highlight":"string","preview_is_truncated":"boolean","preview_plain_text":"string","private_channels_with_file_access_count":"number","private_file_with_access_count":"number","public_url_shared":"boolean","quip_thread_id":"string","reactions":[{"count":"number","name":"string","url":"string","users":["string"]}],"saved":{"date_completed":"number","date_due":"number","is_archived":"boolean","state":"string"},"sent_to_self":"boolean","shares":{"private":{"*":["any"]},"public":{"*":["any"]}},"show_badge":"boolean","simplified_html":"string","size":"number","skill_description":"string","skipped_shares":"boolean","source_team":"string","subject":"string","subtype":"string","team_pref_version_history_enabled":"boolean","teams_shared_with":["any"],"template_conversion_ts":"number","template_description":"string","template_icon":"string","template_name":"string","template_title":"string","thumb_1024":"string","thumb_1024_gif":"string","thumb_1024_h":"string","thumb_1024_w":"string","thumb_160":"string","thumb_160_gif":"string","thumb_160_h":"string","thumb_160_w":"string","thumb_360":"string","thumb_360_gif":"string","thumb_360_h":"string","thumb_360_w":"string","thumb_480":"string","thumb_480_gif":"string","thumb_480_h":"string","thumb_480_w":"string","thumb_64":"string","thumb_64_gif":"string","thumb_64_h":"string","thumb_64_w":"string","thumb_720":"string","thumb_720_gif":"string","thumb_720_h":"string","thumb_720_w":"string","thumb_80":"string","thumb_800":"string","thumb_800_gif":"string","thumb_800_h":"string","thumb_800_w":"string","thumb_80_gif":"string","thumb_80_h":"string","thumb_80_w":"string","thumb_960":"string","thumb_960_gif":"string","thumb_960_h":"string","thumb_960_w":"string","thumb_gif":"string","thumb_pdf":"string","thumb_pdf_h":"string","thumb_pdf_w":"string","thumb_tiny":"string","thumb_video":"string","thumb_video_h":"number","thumb_video_w":"number","timestamp":"number","title":"string","title_blocks":"any","to":[{"address":"string","name":"string","original":"string","slack_user_id":"string"}],"transcription":{"display_error":"string","locale":"string","preview":{"content":"string","has_more":"boolean"},"status":"string"},"update_notification":"number","updated":"number","url_private":"string","url_private_download":"string","url_static_preview":"string","user":"string","user_team":"string","username":"string","vtt":"string"}],"language":{"is_reliable":"boolean","locale":"string"},"metadata":{"event_payload":"any","event_type":"string"},"room":"any","team":"string","text":"string","type":"string","upload":"boolean","user":"string","x_files":["string"]},
+				"text": "string",
+				"ts": "string"
+			},
+			"errors": ["account_inactive","cant_update_message","channel_not_found","edit_window_closed","fatal_error","invalid_arg_name","invalid_array_arg","invalid_auth","invalid_charset","invalid_form_data","invalid_json","invalid_post_type","is_inactive","json_not_object","message_not_found","missing_post_type","msg_too_long","no_permission","no_text","not_authed","rate_limited","request_timeout","token_revoked","too_many_attachments","upgrade_required"]
+		},
+		"conversations.archive": {
+			"step": "S2",
+			"source": "node-slack-sdk, slack-api-specs",
+			"scopes": ["KIND:write"],
+			"arguments": {
+				"channel": {"type":"string","required":true}
+			},
+			"answer": {},
+			"errors": ["account_inactive","already_archived","cant_archive_general","channel_not_found","invalid_arg_name","invalid_array_arg","invalid_auth","invalid_charset","invalid_form_data","invalid_json","invalid_post_type","json_not_object","method_not_supported_for_channel_type","missing_charset","missing_post_type","missing_scope","not_authed","not_supported","request_timeout","restricted_action","superfluous_charset","team_added_to_org","upgrade_required","user_is_bot","user_is_restricted","user_is_ultra_restricted"]
+		},
+		"conversations.close": {
+			"step": "S2",
+			"source": "node-slack-sdk, slack-api-specs",
+			"scopes": ["KIND:write"],
+			"arguments": {
+				"channel": {"type":"string","required":true}
+			},
+			"answer": {
+				"already_closed": "boolean",
+				"no_op": "boolean"
+			},
+			"errors": ["account_inactive","channel_not_found","invalid_arg_name","invalid_array_arg","invalid_auth","invalid_charset","invalid_form_data","invalid_json","invalid_post_type","json_not_object","method_not_supported_for_channel_type","missing_post_type","missing_scope","not_authed","request_timeout","team_added_to_org","upgrade_required","user_does_not_own_channel"]
+		},
+		"conversations.create": {
+			"step": "S2",
+			"source": "node-slack-sdk, slack-api-specs",
+			"scopes": ["KIND:write"],
+			"arguments": {
+				"is_private": {"type":"boolean"},
+				"name": {"type":"string","required":true},
+				"team_id": {"type":"string"}
+			},
+			"answer": {
+				"channel": {"context_team_id":"string","created":"number","creator":"string","id":"string","internal_team_ids":["string"],"is_archived":"boolean","is_channel":"boolean","is_ext_shared":"boolean","is_general":"boolean","is_group":"boolean","is_im":"boolean","is_member":"boolean","is_moved":"number","is_mpim":"boolean","is_open":"boolean","is_org_shared":"boolean","is_pending_ext_shared":"boolean","is_private":"boolean","is_shared":"boolean","last_read":"string","name":"string","name_normalized":"string","pending_connected_team_ids":["string"],"pending_shared":["string"],"previous_names":["string"],"priority":"number","properties":{"is_channel_setup_eligible":"boolean"},"purpose":{"creator":"string","last_set":"number","value":"string"},"shared_team_ids":["string"],"topic":{"creator":"string","last_set":"number","value":"string"},"unlinked":"number","updated":"number"},
+				"detail": "string"
+			},
+			"errors": ["account_inactive","invalid_arg_name","invalid_array_arg","invalid_auth","invalid_charset","invalid_form_data","invalid_json","invalid_name","invalid_name_maxlength","invalid_name_punctuation","invalid_name_required","invalid_name_specials","invalid_post_type","json_not_object","method_not_supported_for_channel_type","missing_post_type","missing_scope","name_taken","no_channel","not_authed","request_timeout","restricted_action","team_added_to_org","upgrade_required","user_is_bot","user_is_restricted"]
+		},
+		"conversations.history": {
+			"step": "S2",
+			"source": "node-slack-sdk, slack-api-specs",
+			"scopes": ["KIND:history"],
+			"arguments": {
+				"channel": {"type":"string","required":true},
+				"cursor": {"type":"string"},
+				"include_all_metadata": {"type":"boolean"},
+				"inclusive": {"type":"boolean"},
+				"latest": {"type":"string"},
+				"limit": {"type":"number"},
+				"oldest": {"type":"string"}
+			},
+			"answer": {
+				"channel_actions_count": "number",
+				"channel_actions_ts": "number",
+				"has_more": "boolean",
+				"latest": "string",
+				"messages": [{"agent_session":"any","app_id":"string","assistant_app_thread":"any","attachments":"any","blocks":"any","bot_id":"string","bot_profile":{"app_id":"string","deleted":"boolean","icons":{"image_36":"string","image_48":"string","image_72":"string"},"id":"string","name":"string","team_id":"string","updated":"number","user_id":"string"},"client_msg_id":"string","display_as_bot":"boolean","edited":{"ts":"string","user":"string"},"files":[{"access":"string","ai_skill_example_prompts":["any"],"ai_skill_library_count":"number","ai_skill_mcp_servers":["any"],"ai_skill_share_link_count":"number","ai_skill_usage_count":"number","ai_summary":{"content":"string","id":"string","status":"string","unfurl_enabled":"boolean"},"alt_txt":"string","app_id":"string","app_name":"string","app_provides_file_work_objects":"boolean","attachments":"any","blocks":"any","bot_id":"string","can_toggle_canvas_lock":"boolean","canvas_agent_creator_id":"string","canvas_creator_id":"string","canvas_default_agent_id":"string","canvas_printing_enabled":"boolean","canvas_readtime":"number","canvas_template_mode":"string","cc":[{"address":"string","name":"string","original":"string","slack_user_id":"string"}],"channel_actions_count":"number","channel_actions_ts":"string","channels":["string"],"comments_count":"number","converted_pdf":"string","created":"number","deanimate":"string","deanimate_gif":"string","display_as_bot":"boolean","dm_mpdm_users_with_file_access":[{"access":"string","user_id":"string"}],"duration_ms":"number","edit_link":"string","edit_timestamp":"number","editable":"boolean","editor":"string","editors":["string"],"external_id":"string","external_type":"string","external_url":"string","favorites":[{"collection_id":"string","collection_name":"string","position":"string"}],"file_access":"string","filetype":"string","from":[{"address":"string","name":"string","original":"string","slack_user_id":"string"}],"groups":["string"],"has_more":"boolean","has_more_shares":"boolean","has_rich_preview":"boolean","headers":{"date":"string","in_reply_to":"string","message_id":"string","reply_to":"string"},"hls":"string","hls_embed":"string","id":"string","image_exif_rotation":"number","ims":["string"],"initial_comment":{"channel":"string","comment":"string","created":"number","id":"string","is_intro":"boolean","timestamp":"number","user":"string"},"inline_attachment_count":"number","is_ai_suggested":"boolean","is_channel_space":"boolean","is_external":"boolean","is_modified_by_ai":"boolean","is_public":"boolean","is_restricted_sharing_enabled":"boolean","is_skill":"boolean","is_skill_admin_deactivated":"boolean","is_starred":"boolean","is_transcription_region_supported":"boolean","last_editor":"string","last_read":"number","lines":"number","lines_more":"number","linked_channel_id":"string","list_csv_download_url":"any","list_limits":"any","list_metadata":"any","media_display_type":"string","media_progress":{"duration_ms":"number","max_offset_ms":"number","media_watched":"boolean","offset_ms":"number"},"mimetype":"string","mode":"string","mp4":"string","mp4_low":"string","name":"string","non_owner_editable":"boolean","num_stars":"number","org_or_workspace_access":"string","original_attachment_count":"number","original_h":"string","original_w":"string","permalink":"string","permalink_public":"string","pinned_to":["string"],"pjpeg":"string","plain_text":"string","pretty_type":"string","preview":"string","preview_highlight":"string","preview_is_truncated":"boolean","preview_plain_text":"string","private_channels_with_file_access_count":"number","private_file_with_access_count":"number","public_url_shared":"boolean","quip_thread_id":"string","reactions":[{"count":"number","name":"string","url":"string","users":"any"}],"saved":{"date_completed":"number","date_due":"number","is_archived":"boolean","state":"string"},"sent_to_self":"boolean","shares":{"private":{"*":"any"},"public":{"*":"any"}},"show_badge":"boolean","simplified_html":"string","size":"number","skill_description":"string","skipped_shares":"boolean","source_team":"string","subject":"string","subtype":"string","team_pref_version_history_enabled":"boolean","teams_shared_with":["any"],"template_conversion_ts":"number","template_description":"string","template_icon":"string","template_name":"string","template_title":"string","thumb_1024":"string","thumb_1024_gif":"string","thumb_1024_h":"string","thumb_1024_w":"string","thumb_160":"string","thumb_160_gif":"string","thumb_160_h":"string","thumb_160_w":"string","thumb_360":"string","thumb_360_gif":"string","thumb_360_h":"string","thumb_360_w":"string","thumb_480":"string","thumb_480_gif":"string","thumb_480_h":"string","thumb_480_w":"string","thumb_64":"string","thumb_64_gif":"string","thumb_64_h":"string","thumb_64_w":"string","thumb_720":"string","thumb_720_gif":"string","thumb_720_h":"string","thumb_720_w":"string","thumb_80":"string","thumb_800":"string","thumb_800_gif":"string","thumb_800_h":"string","thumb_800_w":"string","thumb_80_gif":"string","thumb_80_h":"string","thumb_80_w":"string","thumb_960":"string","thumb_960_gif":"string","thumb_960_h":"string","thumb_960_w":"string","thumb_gif":"string","thumb_pdf":"string","thumb_pdf_h":"string","thumb_pdf_w":"string","thumb_tiny":"string","thumb_video":"string","thumb_video_h":"number","thumb_video_w":"number","timestamp":"number","title":"string","title_blocks":"any","to":[{"address":"string","name":"string","original":"string","slack_user_id":"string"}],"transcription":{"display_error":"string","locale":"string","preview":{"content":"string","has_more":"boolean"},"status":"string"},"update_notification":"number","updated":"number","url_private":"string","url_private_download":"string","url_static_preview":"string","user":"string","user_team":"string","username":"string","vtt":"string"}],"hidden":"boolean","icons":{"emoji":"string","image_36":"string","image_48":"string","image_64":"string","image_72":"string"},"inviter":"string","is_locked":"boolean","language":{"is_reliable":"boolean","locale":"string"},"latest_reply":"string","metadata":{"event_payload":"any","event_type":"string"},"parent_user_id":"string","purpose":"string","reactions":[{"count":"number","name":"string","url":"string","users":["string"]}],"reply_count":"number","reply_users":["string"],"reply_users_count":"number","root":"any","subscribed":"boolean","subtype":"string","team":"string","text":"string","thread_ts":"string","topic":"string","ts":"string","type":"string","upload":"boolean","user":"string","username":"string","x_files":["string"]}],
+				"oldest": "string",
+				"pin_count": "number"
+			},
+			"errors": ["account_inactive","channel_not_found","invalid_arg_name","invalid_array_arg","invalid_auth","invalid_charset","invalid_form_data","invalid_json","invalid_post_type","invalid_ts_latest","invalid_ts_oldest","json_not_object","missing_post_type","missing_scope","not_authed","request_timeout","upgrade_required"]
+		},
+		"conversations.info": {
+			"step": "S2",
+			"source": "node-slack-sdk, slack-api-specs",
+			"scopes": ["KIND:read"],
+			"arguments": {
+				"channel": {"type":"string","required":true},
+				"include_locale": {"type":"boolean"},
+				"include_num_members": {"type":"boolean"}
+			},
+			"answer": {
+				"channel": {"connected_limited_team_ids":["string"],"connected_team_ids":["string"],"context_team_id":"string","conversation_host_id":"string","created":"number","creator":"string","id":"string","internal_team_ids":["string"],"is_archived":"boolean","is_channel":"boolean","is_ext_shared":"boolean","is_file":"boolean","is_general":"boolean","is_global_shared":"boolean","is_group":"boolean","is_im":"boolean","is_member":"boolean","is_moved":"number","is_mpim":"boolean","is_non_threadable":"boolean","is_open":"boolean","is_org_default":"boolean","is_org_mandatory":"boolean","is_org_shared":"boolean","is_pending_ext_shared":"boolean","is_private":"boolean","is_read_only":"boolean","is_shared":"boolean","is_thread_only":"boolean","last_read":"string","locale":"string","name":"string","name_normalized":"string","num_members":"number","pending_connected_team_ids":["string"],"pending_shared":["string"],"previous_names":["string"],"properties":{"agent_session":"any","code_channel":{"context_bar_items":[{"bot_user_id":"string","icon":"string","key":"string","label":"string","url":"string"}],"pr_status":"string"},"has_slack_connect_invite_created":"boolean","is_channel_setup_eligible":"boolean","is_dormant":"boolean","record_channel":{"record_id":"string","record_label":"string","record_label_plural":"string","record_type":"string"},"tabs":"any","tabz":[{"type":"string"}]},"purpose":{"creator":"string","last_set":"number","value":"string"},"shared_team_ids":["string"],"topic":{"creator":"string","last_set":"number","value":"string"},"unlinked":"number","updated":"number"}
+			},
+			"errors": ["account_inactive","channel_not_found","invalid_arg_name","invalid_array_arg","invalid_auth","invalid_charset","invalid_form_data","invalid_json","invalid_post_type","json_not_object","missing_post_type","missing_scope","not_authed","request_timeout","team_added_to_org","upgrade_required"]
+		},
+		"conversations.invite": {
+			"step": "S2",
+			"source": "node-slack-sdk, slack-api-specs",
+			"scopes": ["KIND:write"],
+			"arguments": {
+				"channel": {"type":"string","required":true},
+				"force": {"type":"boolean"},
+				"users": {"type":"string","required":true}
+			},
+			"answer": {
+				"channel": {"context_team_id":"string","created":"number","creator":"string","id":"string","internal_team_ids":["string"],"is_archived":"boolean","is_channel":"boolean","is_ext_shared":"boolean","is_general":"boolean","is_group":"boolean","is_im":"boolean","is_member":"boolean","is_moved":"number","is_mpim":"boolean","is_open":"boolean","is_org_shared":"boolean","is_pending_ext_shared":"boolean","is_private":"boolean","is_shared":"boolean","last_read":"string","name":"string","name_normalized":"string","pending_connected_team_ids":["string"],"pending_shared":["string"],"previous_names":["string"],"properties":{"is_channel_setup_eligible":"boolean"},"purpose":{"creator":"string","last_set":"number","value":"string"},"shared_team_ids":["string"],"topic":{"creator":"string","last_set":"number","value":"string"},"unlinked":"number","updated":"number"},
+				"errors": [{"error":"string","ok":"boolean","user":"string"}]
+			},
+			"errors": ["account_inactive","already_in_channel","cant_invite","cant_invite_self","channel_not_found","invalid_arg_name","invalid_array_arg","invalid_auth","invalid_charset","invalid_form_data","invalid_json","invalid_post_type","is_archived","json_not_object","method_not_supported_for_channel_type","missing_charset","missing_post_type","missing_scope","no_user","not_authed","not_in_channel","request_timeout","superfluous_charset","team_added_to_org","too_many_users","upgrade_required","ura_max_channels","user_is_bot","user_is_restricted","user_is_ultra_restricted","user_not_found"]
+		},
+		"conversations.join": {
+			"step": "S2",
+			"source": "node-slack-sdk, slack-api-specs",
+			"scopes": ["channels:join"],
+			"arguments": {
+				"channel": {"type":"string","required":true}
+			},
+			"answer": {
+				"channel": {"context_team_id":"string","created":"number","creator":"string","id":"string","internal_team_ids":["string"],"is_archived":"boolean","is_channel":"boolean","is_ext_shared":"boolean","is_general":"boolean","is_group":"boolean","is_im":"boolean","is_member":"boolean","is_moved":"number","is_mpim":"boolean","is_org_shared":"boolean","is_pending_ext_shared":"boolean","is_private":"boolean","is_shared":"boolean","is_starred":"boolean","last_read":"string","name":"string","name_normalized":"string","pending_connected_team_ids":["string"],"pending_shared":["string"],"previous_names":["string"],"priority":"number","properties":{"canvas":"any","is_channel_setup_eligible":"boolean","meeting_notes":{"file_id":"string"},"tabs":"any","tabz":[{"data":{"file_id":"string","shared_ts":"string"},"id":"string","is_disabled":"boolean","label":"string","type":"string"}],"use_case":"string"},"purpose":{"creator":"string","last_set":"number","value":"string"},"shared_team_ids":["string"],"topic":{"creator":"string","last_set":"number","value":"string"},"unlinked":"number","updated":"number"}
+			},
+			"errors": ["account_inactive","channel_not_found","invalid_arg_name","invalid_array_arg","invalid_auth","invalid_charset","invalid_form_data","invalid_json","invalid_post_type","is_archived","json_not_object","method_not_supported_for_channel_type","missing_charset","missing_post_type","missing_scope","not_authed","request_timeout","superfluous_charset","team_added_to_org","upgrade_required","user_is_bot","user_is_restricted","user_is_ultra_restricted"]
+		},
+		"conversations.kick": {
+			"step": "S2",
+			"source": "node-slack-sdk, slack-api-specs",
+			"scopes": ["KIND:write"],
+			"arguments": {
+				"channel": {"type":"string","required":true},
+				"user": {"type":"string","required":true}
+			},
+			"answer": {
+				"errors": "any"
+			},
+			"errors": ["account_inactive","cant_kick_from_general","cant_kick_self","channel_not_found","invalid_arg_name","invalid_array_arg","invalid_auth","invalid_charset","invalid_form_data","invalid_json","invalid_post_type","json_not_object","method_not_supported_for_channel_type","missing_post_type","missing_scope","not_authed","not_in_channel","request_timeout","restricted_action","upgrade_required","user_is_bot","user_is_restricted","user_not_found"]
+		},
+		"conversations.leave": {
+			"step": "S2",
+			"source": "node-slack-sdk, slack-api-specs",
+			"scopes": ["KIND:write"],
+			"arguments": {
+				"channel": {"type":"string","required":true}
+			},
+			"answer": {},
+			"errors": ["account_inactive","cant_leave_general","channel_not_found","invalid_arg_name","invalid_array_arg","invalid_auth","invalid_charset","invalid_form_data","invalid_json","invalid_post_type","is_archived","json_not_object","last_member","method_not_supported_for_channel_type","missing_charset","missing_post_type","missing_scope","not_authed","request_timeout","superfluous_charset","team_added_to_org","upgrade_required","user_is_bot","user_is_restricted","user_is_ultra_restricted"]
+		},
+		"conversations.list": {
+			"step": "S2",
+			"source": "node-slack-sdk, slack-api-specs",
+			"scopes": ["KIND:read"],
+			"arguments": {
+				"cursor": {"type":"string"},
+				"exclude_archived": {"type":"boolean"},
+				"limit": {"type":"number"},
+				"team_id": {"type":"string"},
+				"types": {"type":"string"}
+			},
+			"answer": {
+				"arg": "string",
+				"callstack": "string",
+				"channels": [{"channel_email_addresses":[{"address":"string","conversation_id":"string","date_created":"number","icons":{"image_36":"string","image_48":"string","image_72":"string"},"name":"string","team_id":"string","user_id":"string"}],"connected_limited_team_ids":["string"],"connected_team_ids":["string"],"context_team_id":"string","conversation_host_id":"string","created":"number","creator":"string","date_connected":"number","enterprise_id":"string","id":"string","internal_team_ids":["string"],"is_archived":"boolean","is_channel":"boolean","is_ext_shared":"boolean","is_file":"boolean","is_general":"boolean","is_global_shared":"boolean","is_group":"boolean","is_im":"boolean","is_member":"boolean","is_moved":"number","is_mpim":"boolean","is_non_threadable":"boolean","is_open":"boolean","is_org_default":"boolean","is_org_mandatory":"boolean","is_org_shared":"boolean","is_pending_ext_shared":"boolean","is_private":"boolean","is_read_only":"boolean","is_shared":"boolean","is_starred":"boolean","is_thread_only":"boolean","is_user_deleted":"boolean","last_read":"string","latest":{"app_id":"string","assistant_app_thread":"any","attachments":"any","blocks":"any","bot_id":"string","bot_link":"string","bot_profile":{"app_id":"string","deleted":"boolean","icons":{"image_36":"string","image_48":"string","image_72":"string"},"id":"string","name":"string","team_id":"string","updated":"number","user_id":"string"},"client_msg_id":"string","display_as_bot":"boolean","edited":{"ts":"string","user":"string"},"files":[{"access":"string","ai_skill_example_prompts":["any"],"ai_skill_library_count":"number","ai_skill_mcp_servers":["any"],"ai_skill_share_link_count":"number","ai_skill_usage_count":"number","ai_summary":{"content":"string","id":"string","status":"string","unfurl_enabled":"boolean"},"alt_txt":"string","app_id":"string","app_name":"string","app_provides_file_work_objects":"boolean","attachments":"any","blocks":"any","bot_id":"string","can_toggle_canvas_lock":"boolean","canvas_agent_creator_id":"string","canvas_creator_id":"string","canvas_default_agent_id":"string","canvas_printing_enabled":"boolean","canvas_readtime":"number","canvas_template_mode":"string","cc":["any"],"channel_actions_count":"number","channel_actions_ts":"string","channels":["string"],"comments_count":"number","converted_pdf":"string","created":"number","deanimate":"string","deanimate_gif":"string","display_as_bot":"boolean","dm_mpdm_users_with_file_access":["any"],"duration_ms":"number","edit_link":"string","edit_timestamp":"number","editable":"boolean","editor":"string","editors":["string"],"external_id":"string","external_type":"string","external_url":"string","favorites":["any"],"file_access":"string","filetype":"string","from":["any"],"groups":["string"],"has_more":"boolean","has_more_shares":"boolean","has_rich_preview":"boolean","headers":{"date":"string","in_reply_to":"string","message_id":"string","reply_to":"string"},"hls":"string","hls_embed":"string","id":"string","image_exif_rotation":"number","ims":["string"],"initial_comment":{"channel":"string","comment":"string","created":"number","id":"string","is_intro":"boolean","timestamp":"number","user":"string"},"inline_attachment_count":"number","is_ai_suggested":"boolean","is_channel_space":"boolean","is_external":"boolean","is_modified_by_ai":"boolean","is_public":"boolean","is_restricted_sharing_enabled":"boolean","is_skill":"boolean","is_skill_admin_deactivated":"boolean","is_starred":"boolean","is_transcription_region_supported":"boolean","last_editor":"string","last_read":"number","lines":"number","lines_more":"number","linked_channel_id":"string","list_csv_download_url":"any","list_limits":"any","list_metadata":"any","media_display_type":"string","media_progress":{"duration_ms":"number","max_offset_ms":"number","media_watched":"boolean","offset_ms":"number"},"mimetype":"string","mode":"string","mp4":"string","mp4_low":"string","name":"string","non_owner_editable":"boolean","num_stars":"number","org_or_workspace_access":"string","original_attachment_count":"number","original_h":"string","original_w":"string","permalink":"string","permalink_public":"string","pinned_to":["string"],"pjpeg":"string","plain_text":"string","pretty_type":"string","preview":"string","preview_highlight":"string","preview_is_truncated":"boolean","preview_plain_text":"string","private_channels_with_file_access_count":"number","private_file_with_access_count":"number","public_url_shared":"boolean","quip_thread_id":"string","reactions":["any"],"saved":{"date_completed":"number","date_due":"number","is_archived":"boolean","state":"string"},"sent_to_self":"boolean","shares":{"private":"any","public":"any"},"show_badge":"boolean","simplified_html":"string","size":"number","skill_description":"string","skipped_shares":"boolean","source_team":"string","subject":"string","subtype":"string","team_pref_version_history_enabled":"boolean","teams_shared_with":["any"],"template_conversion_ts":"number","template_description":"string","template_icon":"string","template_name":"string","template_title":"string","thumb_1024":"string","thumb_1024_gif":"string","thumb_1024_h":"string","thumb_1024_w":"string","thumb_160":"string","thumb_160_gif":"string","thumb_160_h":"string","thumb_160_w":"string","thumb_360":"string","thumb_360_gif":"string","thumb_360_h":"string","thumb_360_w":"string","thumb_480":"string","thumb_480_gif":"string","thumb_480_h":"string","thumb_480_w":"string","thumb_64":"string","thumb_64_gif":"string","thumb_64_h":"string","thumb_64_w":"string","thumb_720":"string","thumb_720_gif":"string","thumb_720_h":"string","thumb_720_w":"string","thumb_80":"string","thumb_800":"string","thumb_800_gif":"string","thumb_800_h":"string","thumb_800_w":"string","thumb_80_gif":"string","thumb_80_h":"string","thumb_80_w":"string","thumb_960":"string","thumb_960_gif":"string","thumb_960_h":"string","thumb_960_w":"string","thumb_gif":"string","thumb_pdf":"string","thumb_pdf_h":"string","thumb_pdf_w":"string","thumb_tiny":"string","thumb_video":"string","thumb_video_h":"number","thumb_video_w":"number","timestamp":"number","title":"string","title_blocks":"any","to":["any"],"transcription":{"display_error":"string","locale":"string","preview":"any","status":"string"},"update_notification":"number","updated":"number","url_private":"string","url_private_download":"string","url_static_preview":"string","user":"string","user_team":"string","username":"string","vtt":"string"}],"icons":{"emoji":"string","image_36":"string","image_48":"string","image_64":"string","image_72":"string"},"metadata":{"event_type":"string"},"parent_user_id":"string","reactions":[{"count":"number","name":"string","url":"string","users":["string"]}],"root":"any","subtype":"string","team":"string","text":"string","thread_ts":"string","topic":"string","ts":"string","type":"string","upload":"boolean","user":"string","username":"string","x_files":["string"]},"locale":"string","name":"string","name_normalized":"string","num_members":"number","parent_conversation":"string","pending_connected_team_ids":["string"],"pending_shared":["string"],"previous_names":["string"],"priority":"number","properties":{"agent_session":"any","at_channel_restricted":"boolean","at_here_restricted":"boolean","canvas":"any","channel_workflows":[{"title":"string","workflow_trigger_id":"string"}],"code_channel":"any","has_slack_connect_invite_created":"boolean","huddles_restricted":"boolean","is_dormant":"boolean","meeting_notes":{"file_id":"string"},"posting_restricted_to":{"type":["string"],"user":["string"]},"record_channel":{"name_override":"boolean","name_sync":"boolean","record_id":"string","record_label":"string","record_label_plural":"string","record_type":"string"},"tabs":"any","tabz":[{"data":{"file_id":"string","folder_bookmark_id":"string","mute_edit_updates":"boolean","shared_ts":"string"},"id":"string","is_disabled":"boolean","label":"string","type":"string"}],"threads_restricted_to":{"type":["string"],"user":["string"]},"use_case":"string"},"purpose":{"creator":"string","last_set":"number","value":"string"},"shared_team_ids":["string"],"topic":{"creator":"string","last_set":"number","value":"string"},"unlinked":"number","unread_count":"number","unread_count_display":"number","updated":"number","user":"string"}]
+			},
+			"errors": ["account_inactive","invalid_arg_name","invalid_array_arg","invalid_auth","invalid_charset","invalid_form_data","invalid_json","invalid_post_type","json_not_object","missing_post_type","missing_scope","not_authed","request_timeout","upgrade_required"]
+		},
+		"conversations.mark": {
+			"step": "S2",
+			"source": "node-slack-sdk, slack-api-specs",
+			"scopes": ["KIND:write"],
+			"arguments": {
+				"channel": {"type":"string","required":true},
+				"ts": {"type":"string","required":true}
+			},
+			"answer": {},
+			"errors": ["account_inactive","channel_not_found","invalid_arg_name","invalid_array_arg","invalid_auth","invalid_charset","invalid_form_data","invalid_json","invalid_post_type","invalid_timestamp","json_not_object","method_not_supported_for_channel_type","missing_post_type","missing_scope","not_allowed_token_type","not_authed","not_in_channel","request_timeout","upgrade_required"]
+		},
+		"conversations.members": {
+			"step": "S2",
+			"source": "node-slack-sdk, slack-api-specs",
+			"scopes": ["KIND:read"],
+			"arguments": {
+				"channel": {"type":"string","required":true},
+				"cursor": {"type":"string"},
+				"limit": {"type":"number"}
+			},
+			"answer": {
+				"members": ["string"]
+			},
+			"errors": ["account_inactive","channel_not_found","fetch_members_failed","invalid_arg_name","invalid_array_arg","invalid_auth","invalid_charset","invalid_cursor","invalid_form_data","invalid_json","invalid_limit","invalid_post_type","json_not_object","missing_post_type","not_authed","request_timeout","team_added_to_org","upgrade_required"]
+		},
+		"conversations.open": {
+			"step": "S2",
+			"source": "node-slack-sdk, slack-api-specs",
+			"scopes": ["KIND:write"],
+			"arguments": {
+				"channel": {"type":"string"},
+				"prevent_creation": {"type":"boolean"},
+				"return_im": {"type":"boolean"},
+				"users": {"type":"string"}
+			},
+			"answer": {
+				"already_open": "boolean",
+				"channel": {"context_team_id":"string","created":"number","id":"string","is_archived":"boolean","is_im":"boolean","is_open":"boolean","is_org_shared":"boolean","last_read":"string","latest":{"app_id":"string","assistant_app_thread":"any","blocks":"any","bot_id":"string","bot_profile":{"app_id":"string","deleted":"boolean","icons":{"image_36":"string","image_48":"string","image_72":"string"},"id":"string","name":"string","team_id":"string","updated":"number"},"client_msg_id":"string","subtype":"string","team":"string","text":"string","ts":"string","type":"string","user":"string"},"priority":"number","unread_count":"number","unread_count_display":"number","updated":"number","user":"string"},
+				"no_op": "boolean"
+			},
+			"errors": ["account_inactive","channel_not_found","invalid_arg_name","invalid_array_arg","invalid_auth","invalid_charset","invalid_form_data","invalid_json","invalid_post_type","invalid_user_combination","json_not_object","method_not_supported_for_channel_type","missing_post_type","not_authed","not_enough_users","request_timeout","team_added_to_org","too_many_users","upgrade_required","user_disabled","user_not_found","user_not_visible","users_list_not_supplied"]
+		},
+		"conversations.rename": {
+			"step": "S2",
+			"source": "node-slack-sdk, slack-api-specs",
+			"scopes": ["KIND:write"],
+			"arguments": {
+				"channel": {"type":"string","required":true},
+				"name": {"type":"string","required":true}
+			},
+			"answer": {
+				"channel": {"context_team_id":"string","created":"number","creator":"string","id":"string","internal_team_ids":["string"],"is_archived":"boolean","is_channel":"boolean","is_ext_shared":"boolean","is_general":"boolean","is_group":"boolean","is_im":"boolean","is_member":"boolean","is_moved":"number","is_mpim":"boolean","is_open":"boolean","is_org_shared":"boolean","is_pending_ext_shared":"boolean","is_private":"boolean","is_shared":"boolean","last_read":"string","name":"string","name_normalized":"string","pending_connected_team_ids":["string"],"pending_shared":["string"],"previous_names":["string"],"properties":{"is_channel_setup_eligible":"boolean"},"purpose":{"creator":"string","last_set":"number","value":"string"},"shared_team_ids":["string"],"topic":{"creator":"string","last_set":"number","value":"string"},"unlinked":"number","updated":"number"}
+			},
+			"errors": ["account_inactive","channel_not_found","invalid_arg_name","invalid_array_arg","invalid_auth","invalid_charset","invalid_form_data","invalid_json","invalid_name","invalid_name_maxlength","invalid_name_punctuation","invalid_name_required","invalid_name_specials","invalid_post_type","json_not_object","method_not_supported_for_channel_type","missing_post_type","missing_scope","name_taken","not_authed","not_authorized","not_in_channel","request_timeout","upgrade_required","user_is_restricted"]
+		},
+		"conversations.replies": {
+			"step": "S2",
+			"source": "node-slack-sdk, slack-api-specs",
+			"scopes": ["KIND:history"],
+			"arguments": {
+				"channel": {"type":"string","required":true},
+				"cursor": {"type":"string"},
+				"include_all_metadata": {"type":"boolean"},
+				"inclusive": {"type":"boolean"},
+				"latest": {"type":"string"},
+				"limit": {"type":"number"},
+				"oldest": {"type":"string"},
+				"ts": {"type":"string","required":true}
+			},
+			"answer": {
+				"has_more": "boolean",
+				"messages": [{"app_id":"string","assistant_app_thread":"any","attachments":"any","blocks":"any","bot_id":"string","bot_profile":{"app_id":"string","deleted":"boolean","icons":{"image_36":"string","image_48":"string","image_72":"string"},"id":"string","name":"string","team_id":"string","updated":"number","user_id":"string"},"display_as_bot":"boolean","edited":{"ts":"string","user":"string"},"files":[{"access":"string","ai_skill_example_prompts":["any"],"ai_skill_library_count":"number","ai_skill_mcp_servers":["any"],"ai_skill_share_link_count":"number","ai_skill_usage_count":"number","ai_summary":{"content":"string","id":"string","status":"string","unfurl_enabled":"boolean"},"alt_txt":"string","app_id":"string","app_name":"string","app_provides_file_work_objects":"boolean","attachments":"any","blocks":"any","bot_id":"string","can_toggle_canvas_lock":"boolean","canvas_agent_creator_id":"string","canvas_creator_id":"string","canvas_default_agent_id":"string","canvas_printing_enabled":"boolean","canvas_readtime":"number","canvas_template_mode":"string","cc":[{"address":"string","name":"string","original":"string","slack_user_id":"string"}],"channel_actions_count":"number","channel_actions_ts":"string","channels":["string"],"comments_count":"number","converted_pdf":"string","created":"number","deanimate":"string","deanimate_gif":"string","display_as_bot":"boolean","dm_mpdm_users_with_file_access":[{"access":"string","user_id":"string"}],"duration_ms":"number","edit_link":"string","edit_timestamp":"number","editable":"boolean","editor":"string","editors":["string"],"external_id":"string","external_type":"string","external_url":"string","favorites":[{"collection_id":"string","collection_name":"string","position":"string"}],"file_access":"string","filetype":"string","from":[{"address":"string","name":"string","original":"string","slack_user_id":"string"}],"groups":["string"],"has_more":"boolean","has_more_shares":"boolean","has_rich_preview":"boolean","headers":{"date":"string","in_reply_to":"string","message_id":"string","reply_to":"string"},"hls":"string","hls_embed":"string","id":"string","image_exif_rotation":"number","ims":["string"],"initial_comment":{"channel":"string","comment":"string","created":"number","id":"string","is_intro":"boolean","timestamp":"number","user":"string"},"inline_attachment_count":"number","is_ai_suggested":"boolean","is_channel_space":"boolean","is_external":"boolean","is_modified_by_ai":"boolean","is_public":"boolean","is_restricted_sharing_enabled":"boolean","is_skill":"boolean","is_skill_admin_deactivated":"boolean","is_starred":"boolean","is_transcription_region_supported":"boolean","last_editor":"string","last_read":"number","lines":"number","lines_more":"number","linked_channel_id":"string","list_csv_download_url":"any","list_limits":"any","list_metadata":"any","media_display_type":"string","media_progress":{"duration_ms":"number","max_offset_ms":"number","media_watched":"boolean","offset_ms":"number"},"mimetype":"string","mode":"string","mp4":"string","mp4_low":"string","name":"string","non_owner_editable":"boolean","num_stars":"number","org_or_workspace_access":"string","original_attachment_count":"number","original_h":"string","original_w":"string","permalink":"string","permalink_public":"string","pinned_to":["string"],"pjpeg":"string","plain_text":"string","pretty_type":"string","preview":"string","preview_highlight":"string","preview_is_truncated":"boolean","preview_plain_text":"string","private_channels_with_file_access_count":"number","private_file_with_access_count":"number","public_url_shared":"boolean","quip_thread_id":"string","reactions":[{"count":"number","name":"string","url":"string","users":"any"}],"saved":{"date_completed":"number","date_due":"number","is_archived":"boolean","state":"string"},"sent_to_self":"boolean","shares":{"private":{"*":"any"},"public":{"*":"any"}},"show_badge":"boolean","simplified_html":"string","size":"number","skill_description":"string","skipped_shares":"boolean","source_team":"string","subject":"string","subtype":"string","team_pref_version_history_enabled":"boolean","teams_shared_with":["any"],"template_conversion_ts":"number","template_description":"string","template_icon":"string","template_name":"string","template_title":"string","thumb_1024":"string","thumb_1024_gif":"string","thumb_1024_h":"string","thumb_1024_w":"string","thumb_160":"string","thumb_160_gif":"string","thumb_160_h":"string","thumb_160_w":"string","thumb_360":"string","thumb_360_gif":"string","thumb_360_h":"string","thumb_360_w":"string","thumb_480":"string","thumb_480_gif":"string","thumb_480_h":"string","thumb_480_w":"string","thumb_64":"string","thumb_64_gif":"string","thumb_64_h":"string","thumb_64_w":"string","thumb_720":"string","thumb_720_gif":"string","thumb_720_h":"string","thumb_720_w":"string","thumb_80":"string","thumb_800":"string","thumb_800_gif":"string","thumb_800_h":"string","thumb_800_w":"string","thumb_80_gif":"string","thumb_80_h":"string","thumb_80_w":"string","thumb_960":"string","thumb_960_gif":"string","thumb_960_h":"string","thumb_960_w":"string","thumb_gif":"string","thumb_pdf":"string","thumb_pdf_h":"string","thumb_pdf_w":"string","thumb_tiny":"string","thumb_video":"string","thumb_video_h":"number","thumb_video_w":"number","timestamp":"number","title":"string","title_blocks":"any","to":[{"address":"string","name":"string","original":"string","slack_user_id":"string"}],"transcription":{"display_error":"string","locale":"string","preview":{"content":"string","has_more":"boolean"},"status":"string"},"update_notification":"number","updated":"number","url_private":"string","url_private_download":"string","url_static_preview":"string","user":"string","user_team":"string","username":"string","vtt":"string"}],"is_locked":"boolean","language":{"is_reliable":"boolean","locale":"string"},"last_read":"string","latest_reply":"string","metadata":{"event_payload":"any","event_type":"string"},"parent_user_id":"string","reactions":[{"count":"number","name":"string","url":"string","users":["string"]}],"reply_count":"number","reply_users":["string"],"reply_users_count":"number","subscribed":"boolean","team":"string","text":"string","thread_ts":"string","ts":"string","type":"string","upload":"boolean","user":"string","x_files":["string"]}]
+			},
+			"errors": ["account_inactive","channel_not_found","invalid_arg_name","invalid_array_arg","invalid_auth","invalid_charset","invalid_form_data","invalid_json","invalid_post_type","json_not_object","missing_post_type","missing_scope","not_authed","request_timeout","team_added_to_org","thread_not_found","upgrade_required"]
+		},
+		"conversations.setPurpose": {
+			"step": "S2",
+			"source": "node-slack-sdk, slack-api-specs",
+			"scopes": ["KIND:write"],
+			"arguments": {
+				"channel": {"type":"string","required":true},
+				"purpose": {"type":"string","required":true}
+			},
+			"answer": {
+				"channel": {"context_team_id":"string","created":"number","creator":"string","id":"string","is_archived":"boolean","is_channel":"boolean","is_ext_shared":"boolean","is_general":"boolean","is_group":"boolean","is_im":"boolean","is_member":"boolean","is_mpim":"boolean","is_org_shared":"boolean","is_pending_ext_shared":"boolean","is_private":"boolean","is_shared":"boolean","last_read":"string","name":"string","name_normalized":"string","pending_connected_team_ids":["string"],"pending_shared":["string"],"previous_names":["string"],"properties":{"is_channel_setup_eligible":"boolean"},"purpose":{"creator":"string","last_set":"number","value":"string"},"shared_team_ids":["string"],"topic":{"creator":"string","last_set":"number","value":"string"},"unlinked":"number","updated":"number"}
+			},
+			"errors": ["account_inactive","channel_not_found","invalid_arg_name","invalid_array_arg","invalid_auth","invalid_charset","invalid_form_data","invalid_json","invalid_post_type","is_archived","json_not_object","method_not_supported_for_channel_type","missing_post_type","missing_scope","not_authed","not_in_channel","request_timeout","team_added_to_org","too_long","upgrade_required","user_is_restricted"]
+		},
+		"conversations.setTopic": {
+			"step": "S2",
+			"source": "node-slack-sdk, slack-api-specs",
+			"scopes": ["KIND:write"],
+			"arguments": {
+				"channel": {"type":"string","required":true},
+				"topic": {"type":"string","required":true}
+			},
+			"answer": {
+				"channel": {"context_team_id":"string","created":"number","creator":"string","id":"string","is_archived":"boolean","is_channel":"boolean","is_ext_shared":"boolean","is_general":"boolean","is_group":"boolean","is_im":"boolean","is_member":"boolean","is_mpim":"boolean","is_org_shared":"boolean","is_pending_ext_shared":"boolean","is_private":"boolean","is_shared":"boolean","last_read":"string","name":"string","name_normalized":"string","pending_connected_team_ids":["string"],"pending_shared":["string"],"previous_names":["string"],"properties":{"is_channel_setup_eligible":"boolean"},"purpose":{"creator":"string","last_set":"number","value":"string"},"shared_team_ids":["string"],"topic":{"creator":"string","last_set":"number","value":"string"},"unlinked":"number","updated":"number"}
+			},
+			"errors": ["account_inactive","channel_not_found","invalid_arg_name","invalid_array_arg","invalid_auth","invalid_charset","invalid_form_data","invalid_json","invalid_post_type","is_archived","json_not_object","method_not_supported_for_channel_type","missing_post_type","missing_scope","not_authed","not_in_channel","request_timeout","team_added_to_org","too_long","upgrade_required","user_is_restricted"]
+		},
+		"conversations.unarchive": {
+			"step": "S2",
+			"source": "node-slack-sdk, slack-api-specs",
+			"scopes": ["KIND:write"],
+			"arguments": {
+				"channel": {"type":"string","required":true}
+			},
+			"answer": {},
+			"errors": ["account_inactive","channel_not_found","invalid_arg_name","invalid_array_arg","invalid_auth","invalid_charset","invalid_form_data","invalid_json","invalid_post_type","json_not_object","method_not_supported_for_channel_type","missing_charset","missing_post_type","missing_scope","not_archived","not_authed","request_timeout","superfluous_charset","team_added_to_org","upgrade_required","user_is_bot","user_is_restricted","user_is_ultra_restricted"]
+		},
+		"emoji.list": {
+			"step": "S2",
+			"source": "node-slack-sdk, slack-api-specs",
+			"scopes": ["emoji:read"],
+			"arguments": {
+				"include_categories": {"type":"boolean"}
+			},
+			"answer": {
+				"cache_ts": "string",
+				"categories": [{"emoji_names":["string"],"name":"string"}],
+				"categories_version": "string",
+				"emoji": {"*":"string"}
+			},
+			"errors": []
+		},
+		"files.completeUploadExternal": {
+			"step": "S2",
+			"source": "node-slack-sdk",
+			"scopes": ["files:write"],
+			"arguments": {
+				"blocks": {"type":"json"},
+				"channel_id": {"type":"string"},
+				"channels": {"type":"string"},
+				"files": {"type":"json","required":true},
+				"icon_emoji": {"type":"string"},
+				"icon_url": {"type":"string"},
+				"initial_comment": {"type":"string"},
+				"thread_ts": {"type":"string"},
+				"username": {"type":"string"}
+			},
+			"answer": {
+				"files": [{"alt_txt":"string","channels":["string"],"comments_count":"number","created":"number","deanimate":"string","deanimate_gif":"string","display_as_bot":"boolean","edit_link":"string","editable":"boolean","external_type":"string","file_access":"string","filetype":"string","groups":["string"],"has_more_shares":"boolean","has_rich_preview":"boolean","id":"string","ims":["string"],"is_external":"boolean","is_modified_by_ai":"boolean","is_public":"boolean","is_starred":"boolean","lines":"number","lines_more":"number","media_display_type":"string","mimetype":"string","mode":"string","name":"string","original_h":"number","original_w":"number","permalink":"string","permalink_public":"string","pretty_type":"string","preview":"string","preview_highlight":"string","preview_is_truncated":"boolean","public_url_shared":"boolean","shares":{"public":{"*":[{"channel_name":"string","is_silent_share":"boolean","latest_reply":"string","reply_count":"number","reply_users":"any","reply_users_count":"number","share_user_id":"string","source":"string","team_id":"string","thread_ts":"string","ts":"string"}]}},"size":"number","thumb_160":"string","thumb_360":"string","thumb_360_gif":"string","thumb_360_h":"number","thumb_360_w":"number","thumb_480":"string","thumb_480_gif":"string","thumb_480_h":"number","thumb_480_w":"number","thumb_64":"string","thumb_80":"string","thumb_tiny":"string","timestamp":"number","title":"string","url_private":"string","url_private_download":"string","user":"string","user_team":"string","username":"string"}]
+			},
+			"errors": []
+		},
+		"files.delete": {
+			"step": "S2",
+			"source": "node-slack-sdk, slack-api-specs",
+			"scopes": ["files:write"],
+			"arguments": {
+				"file": {"type":"string","required":true}
+			},
+			"answer": {},
+			"errors": ["account_inactive","cant_delete_file","file_deleted","file_not_found","invalid_arg_name","invalid_array_arg","invalid_auth","invalid_charset","invalid_form_data","invalid_json","invalid_post_type","json_not_object","missing_post_type","no_permission","not_authed","request_timeout","team_added_to_org","upgrade_required"]
+		},
+		"files.getUploadURLExternal": {
+			"step": "S2",
+			"source": "node-slack-sdk",
+			"scopes": ["files:write"],
+			"arguments": {
+				"alt_text": {"type":"string"},
+				"alt_txt": {"type":"string"},
+				"filename": {"type":"string","required":true},
+				"length": {"type":"number","required":true},
+				"snippet_type": {"type":"string"}
+			},
+			"answer": {
+				"file_id": "string",
+				"upload_url": "string"
+			},
+			"errors": []
+		},
+		"files.info": {
+			"step": "S2",
+			"source": "node-slack-sdk, slack-api-specs",
+			"scopes": ["files:read"],
+			"arguments": {
+				"count": {"type":"number"},
+				"cursor": {"type":"string"},
+				"file": {"type":"string","required":true},
+				"limit": {"type":"number"},
+				"page": {"type":"number"}
+			},
+			"answer": {
+				"comments": [{"channel":"string","comment":"string","created":"number","id":"string","is_intro":"boolean","timestamp":"number","user":"string"}],
+				"content": "string",
+				"content_highlight_css": "string",
+				"content_highlight_html": "string",
+				"content_highlight_html_truncated": "boolean",
+				"content_html": "string",
+				"file": {"access":"string","ai_skill_example_prompts":["any"],"ai_skill_library_count":"number","ai_skill_mcp_servers":["any"],"ai_skill_share_link_count":"number","ai_skill_usage_count":"number","ai_summary":{"content":"string","id":"string","status":"string","unfurl_enabled":"boolean"},"alt_txt":"string","app_id":"string","app_name":"string","app_provides_file_work_objects":"boolean","bot_id":"string","can_toggle_canvas_lock":"boolean","canvas_agent_creator_id":"string","canvas_creator_id":"string","canvas_default_agent_id":"string","canvas_printing_enabled":"boolean","canvas_readtime":"number","canvas_template_mode":"string","cc":[{"address":"string","name":"string","original":"string","slack_user_id":"string"}],"channel_actions_count":"number","channel_actions_ts":"string","channels":["string"],"comments_count":"number","converted_pdf":"string","created":"number","deanimate":"string","deanimate_gif":"string","display_as_bot":"boolean","dm_mpdm_users_with_file_access":[{"access":"string","user_id":"string"}],"duration_ms":"number","edit_link":"string","edit_timestamp":"number","editable":"boolean","editor":"string","editors":["string"],"external_id":"string","external_type":"string","external_url":"string","favorites":[{"collection_id":"string","collection_name":"string","position":"string"}],"file_access":"string","filetype":"string","from":[{"address":"string","name":"string","original":"string","slack_user_id":"string"}],"groups":["string"],"has_more":"boolean","has_more_shares":"boolean","has_rich_preview":"boolean","headers":{"date":"string","in_reply_to":"string","message_id":"string","reply_to":"string"},"hls":"string","hls_embed":"string","id":"string","image_exif_rotation":"number","ims":["string"],"initial_comment":{"channel":"string","comment":"string","created":"number","id":"string","is_intro":"boolean","timestamp":"number","user":"string"},"inline_attachment_count":"number","is_ai_suggested":"boolean","is_channel_space":"boolean","is_external":"boolean","is_modified_by_ai":"boolean","is_public":"boolean","is_restricted_sharing_enabled":"boolean","is_skill":"boolean","is_skill_admin_deactivated":"boolean","is_starred":"boolean","is_transcription_region_supported":"boolean","last_editor":"string","last_read":"number","lines":"number","lines_more":"number","linked_channel_id":"string","list_csv_download_url":"any","list_limits":"any","list_metadata":"any","media_display_type":"string","media_progress":{"duration_ms":"number","max_offset_ms":"number","media_watched":"boolean","offset_ms":"number"},"mimetype":"string","mode":"string","mp4":"string","mp4_low":"string","name":"string","non_owner_editable":"boolean","num_stars":"number","org_or_workspace_access":"string","original_attachment_count":"number","original_h":"string","original_w":"string","permalink":"string","permalink_public":"string","pinned_to":["string"],"pjpeg":"string","plain_text":"string","pretty_type":"string","preview":"string","preview_highlight":"string","preview_is_truncated":"boolean","preview_plain_text":"string","private_channels_with_file_access_count":"number","private_file_with_access_count":"number","public_url_shared":"boolean","quip_thread_id":"string","reactions":[{"count":"number","name":"string","url":"string","users":["string"]}],"saved":{"date_completed":"number","date_due":"number","is_archived":"boolean","state":"string"},"sent_to_self":"boolean","shares":{"private":{"*":[{"access":"string","channel_name":"string","date_last_shared":"number","is_silent_share":"boolean","latest_reply":"string","reply_count":"number","reply_users":["string"],"reply_users_count":"number","share_user_id":"string","source":"string","team_id":"string","thread_ts":"string","ts":"string"}]},"public":{"*":[{"access":"string","channel_name":"string","date_last_shared":"number","is_silent_share":"boolean","latest_reply":"string","reply_count":"number","reply_users":["string"],"reply_users_count":"number","share_user_id":"string","source":"string","team_id":"string","thread_ts":"string","ts":"string"}]}},"show_badge":"boolean","simplified_html":"string","size":"number","skill_description":"string","skipped_shares":"boolean","source_team":"string","subject":"string","subtype":"string","team_pref_version_history_enabled":"boolean","teams_shared_with":["any"],"template_conversion_ts":"number","template_description":"string","template_icon":"string","template_name":"string","template_title":"string","thumb_1024":"string","thumb_1024_gif":"string","thumb_1024_h":"string","thumb_1024_w":"string","thumb_160":"string","thumb_160_gif":"string","thumb_160_h":"string","thumb_160_w":"string","thumb_360":"string","thumb_360_gif":"string","thumb_360_h":"string","thumb_360_w":"string","thumb_480":"string","thumb_480_gif":"string","thumb_480_h":"string","thumb_480_w":"string","thumb_64":"string","thumb_64_gif":"string","thumb_64_h":"string","thumb_64_w":"string","thumb_720":"string","thumb_720_gif":"string","thumb_720_h":"string","thumb_720_w":"string","thumb_80":"string","thumb_800":"string","thumb_800_gif":"string","thumb_800_h":"string","thumb_800_w":"string","thumb_80_gif":"string","thumb_80_h":"string","thumb_80_w":"string","thumb_960":"string","thumb_960_gif":"string","thumb_960_h":"string","thumb_960_w":"string","thumb_gif":"string","thumb_pdf":"string","thumb_pdf_h":"string","thumb_pdf_w":"string","thumb_tiny":"string","thumb_video":"string","thumb_video_h":"number","thumb_video_w":"number","timestamp":"number","title":"string","title_blocks":"any","to":[{"address":"string","name":"string","original":"string","slack_user_id":"string"}],"transcription":{"display_error":"string","locale":"string","preview":{"content":"string","has_more":"boolean"},"status":"string"},"update_notification":"number","updated":"number","url_private":"string","url_private_download":"string","url_static_preview":"string","user":"string","user_team":"string","username":"string","vtt":"string"},
+				"is_truncated": "boolean",
+				"paging": {"count":"number","page":"number","pages":"number","total":"number"}
+			},
+			"errors": ["account_inactive","file_deleted","file_not_found","invalid_arg_name","invalid_array_arg","invalid_auth","invalid_charset","invalid_form_data","invalid_json","invalid_post_type","json_not_object","missing_post_type","no_permission","not_authed","request_timeout","team_added_to_org","timezone_count_failed","upgrade_required"]
+		},
+		"files.list": {
+			"step": "S2",
+			"source": "node-slack-sdk, slack-api-specs",
+			"scopes": ["files:read"],
+			"arguments": {
+				"channel": {"type":"string"},
+				"count": {"type":"number"},
+				"page": {"type":"number"},
+				"show_files_hidden_by_limit": {"type":"boolean"},
+				"team_id": {"type":"string"},
+				"ts_from": {"type":"string"},
+				"ts_to": {"type":"string"},
+				"types": {"type":"string"},
+				"user": {"type":"string"}
+			},
+			"answer": {
+				"files": [{"access":"string","ai_skill_example_prompts":["any"],"ai_skill_library_count":"number","ai_skill_mcp_servers":["any"],"ai_skill_share_link_count":"number","ai_skill_usage_count":"number","ai_summary":{"content":"string","id":"string","status":"string","unfurl_enabled":"boolean"},"alt_txt":"string","app_id":"string","app_name":"string","app_provides_file_work_objects":"boolean","bot_id":"string","can_toggle_canvas_lock":"boolean","canvas_agent_creator_id":"string","canvas_creator_id":"string","canvas_default_agent_id":"string","canvas_printing_enabled":"boolean","canvas_readtime":"number","canvas_template_mode":"string","cc":[{"address":"string","name":"string","original":"string","slack_user_id":"string"}],"channel_actions_count":"number","channel_actions_ts":"string","channels":["string"],"comments_count":"number","converted_pdf":"string","created":"number","deanimate":"string","deanimate_gif":"string","display_as_bot":"boolean","dm_mpdm_users_with_file_access":[{"access":"string","user_id":"string"}],"duration_ms":"number","edit_link":"string","edit_timestamp":"number","editable":"boolean","editor":"string","editors":["string"],"external_id":"string","external_type":"string","external_url":"string","favorites":[{"collection_id":"string","collection_name":"string","position":"string"}],"file_access":"string","filetype":"string","from":[{"address":"string","name":"string","original":"string","slack_user_id":"string"}],"groups":["string"],"has_more":"boolean","has_more_shares":"boolean","has_rich_preview":"boolean","headers":{"date":"string","in_reply_to":"string","message_id":"string","reply_to":"string"},"hls":"string","hls_embed":"string","id":"string","image_exif_rotation":"number","ims":["string"],"initial_comment":{"channel":"string","comment":"string","created":"number","id":"string","is_intro":"boolean","timestamp":"number","user":"string"},"inline_attachment_count":"number","is_ai_suggested":"boolean","is_channel_space":"boolean","is_external":"boolean","is_modified_by_ai":"boolean","is_public":"boolean","is_restricted_sharing_enabled":"boolean","is_skill":"boolean","is_skill_admin_deactivated":"boolean","is_starred":"boolean","is_transcription_region_supported":"boolean","last_editor":"string","last_read":"number","lines":"number","lines_more":"number","linked_channel_id":"string","list_csv_download_url":"any","list_limits":"any","list_metadata":"any","media_display_type":"string","media_progress":{"duration_ms":"number","max_offset_ms":"number","media_watched":"boolean","offset_ms":"number"},"mimetype":"string","mode":"string","mp4":"string","mp4_low":"string","name":"string","non_owner_editable":"boolean","num_stars":"number","org_or_workspace_access":"string","original_attachment_count":"number","original_h":"string","original_w":"string","permalink":"string","permalink_public":"string","pinned_to":["string"],"pjpeg":"string","plain_text":"string","pretty_type":"string","preview":"string","preview_highlight":"string","preview_is_truncated":"boolean","preview_plain_text":"string","private_channels_with_file_access_count":"number","private_file_with_access_count":"number","public_url_shared":"boolean","quip_thread_id":"string","reactions":[{"count":"number","name":"string","url":"string","users":["string"]}],"saved":{"date_completed":"number","date_due":"number","is_archived":"boolean","state":"string"},"sent_to_self":"boolean","shares":{"private":{"*":[{"access":"string","channel_name":"string","date_last_shared":"number","is_silent_share":"boolean","latest_reply":"string","reply_count":"number","reply_users":"any","reply_users_count":"number","share_user_id":"string","source":"string","team_id":"string","thread_ts":"string","ts":"string"}]},"public":{"*":[{"access":"string","channel_name":"string","date_last_shared":"number","is_silent_share":"boolean","latest_reply":"string","reply_count":"number","reply_users":"any","reply_users_count":"number","share_user_id":"string","source":"string","team_id":"string","thread_ts":"string","ts":"string"}]}},"show_badge":"boolean","simplified_html":"string","size":"number","skill_description":"string","skipped_shares":"boolean","source_team":"string","subject":"string","subtype":"string","team_pref_version_history_enabled":"boolean","teams_shared_with":["any"],"template_conversion_ts":"number","template_description":"string","template_icon":"string","template_name":"string","template_title":"string","thumb_1024":"string","thumb_1024_gif":"string","thumb_1024_h":"string","thumb_1024_w":"string","thumb_160":"string","thumb_160_gif":"string","thumb_160_h":"string","thumb_160_w":"string","thumb_360":"string","thumb_360_gif":"string","thumb_360_h":"string","thumb_360_w":"string","thumb_480":"string","thumb_480_gif":"string","thumb_480_h":"string","thumb_480_w":"string","thumb_64":"string","thumb_64_gif":"string","thumb_64_h":"string","thumb_64_w":"string","thumb_720":"string","thumb_720_gif":"string","thumb_720_h":"string","thumb_720_w":"string","thumb_80":"string","thumb_800":"string","thumb_800_gif":"string","thumb_800_h":"string","thumb_800_w":"string","thumb_80_gif":"string","thumb_80_h":"string","thumb_80_w":"string","thumb_960":"string","thumb_960_gif":"string","thumb_960_h":"string","thumb_960_w":"string","thumb_gif":"string","thumb_pdf":"string","thumb_pdf_h":"string","thumb_pdf_w":"string","thumb_tiny":"string","thumb_video":"string","thumb_video_h":"number","thumb_video_w":"number","timestamp":"number","title":"string","title_blocks":"any","to":[{"address":"string","name":"string","original":"string","slack_user_id":"string"}],"transcription":{"display_error":"string","locale":"string","preview":{"content":"string","has_more":"boolean"},"status":"string"},"update_notification":"number","updated":"number","url_private":"string","url_private_download":"string","url_static_preview":"string","user":"string","user_team":"string","username":"string","vtt":"string"}],
+				"paging": {"count":"number","page":"number","pages":"number","total":"number"}
+			},
+			"errors": ["account_inactive","invalid_arg_name","invalid_array_arg","invalid_auth","invalid_charset","invalid_form_data","invalid_json","invalid_post_type","json_not_object","missing_post_type","no_permission","not_authed","request_timeout","team_added_to_org","unknown_type","upgrade_required","user_is_bot","user_not_found"]
+		},
+		"reactions.add": {
+			"step": "S2",
+			"source": "node-slack-sdk, slack-api-specs",
+			"scopes": ["reactions:write"],
+			"arguments": {
+				"channel": {"type":"string","required":true},
+				"name": {"type":"string","required":true},
+				"timestamp": {"type":"string","required":true}
+			},
+			"answer": {},
+			"errors": ["account_inactive","already_reacted","bad_timestamp","invalid_arg_name","invalid_array_arg","invalid_auth","invalid_charset","invalid_form_data","invalid_json","invalid_name","invalid_post_type","json_not_object","message_not_found","missing_post_type","no_item_specified","no_permission","not_authed","request_timeout","team_added_to_org","too_many_emoji","too_many_reactions","upgrade_required"]
+		},
+		"reactions.get": {
+			"step": "S2",
+			"source": "node-slack-sdk, slack-api-specs",
+			"scopes": ["reactions:read"],
+			"arguments": {
+				"channel": {"type":"string"},
+				"file": {"type":"string"},
+				"file_comment": {"type":"string"},
+				"full": {"type":"boolean"},
+				"timestamp": {"type":"string"}
+			},
+			"answer": {
+				"channel": "string",
+				"message": {"app_id":"string","assistant_app_thread":"any","blocks":"any","bot_id":"string","bot_profile":{"app_id":"string","deleted":"boolean","icons":{"image_36":"string","image_48":"string","image_72":"string"},"id":"string","name":"string","team_id":"string","updated":"number","user_id":"string"},"permalink":"string","reactions":[{"count":"number","name":"string","url":"string","users":["string"]}],"room":"any","team":"string","text":"string","ts":"string","type":"string","user":"string"},
+				"type": "string"
+			},
+			"errors": ["account_inactive","bad_timestamp","file_comment_not_found","file_not_found","invalid_array_arg","invalid_auth","invalid_charset","invalid_form_data","invalid_json","invalid_post_type","json_not_object","message_not_found","missing_post_type","no_item_specified","no_permission","not_authed","request_timeout","team_added_to_org","upgrade_required"]
+		},
+		"reactions.list": {
+			"step": "S2",
+			"source": "node-slack-sdk, slack-api-specs",
+			"scopes": ["reactions:read"],
+			"arguments": {
+				"count": {"type":"number"},
+				"cursor": {"type":"string"},
+				"full": {"type":"boolean"},
+				"limit": {"type":"number"},
+				"page": {"type":"number"},
+				"team_id": {"type":"string"},
+				"user": {"type":"string"}
+			},
+			"answer": {
+				"items": [{"channel":"string","message":{"app_id":"string","assistant_app_thread":"any","attachments":"any","blocks":"any","bot_id":"string","bot_profile":{"app_id":"string","deleted":"boolean","icons":{"image_36":"string","image_48":"string","image_72":"string"},"id":"string","name":"string","team_id":"string","updated":"number","user_id":"string"},"channel":"string","client_msg_id":"string","display_as_bot":"boolean","edited":{"ts":"string","user":"string"},"files":[{"access":"string","ai_skill_example_prompts":["any"],"ai_skill_library_count":"number","ai_skill_mcp_servers":["any"],"ai_skill_share_link_count":"number","ai_skill_usage_count":"number","ai_summary":{"content":"string","id":"string","status":"string","unfurl_enabled":"boolean"},"alt_txt":"string","app_id":"string","app_name":"string","app_provides_file_work_objects":"boolean","attachments":"any","blocks":"any","bot_id":"string","can_toggle_canvas_lock":"boolean","canvas_agent_creator_id":"string","canvas_creator_id":"string","canvas_default_agent_id":"string","canvas_printing_enabled":"boolean","canvas_readtime":"number","canvas_template_mode":"string","cc":["any"],"channel_actions_count":"number","channel_actions_ts":"string","channels":["string"],"comments_count":"number","converted_pdf":"string","created":"number","deanimate":"string","deanimate_gif":"string","display_as_bot":"boolean","dm_mpdm_users_with_file_access":["any"],"duration_ms":"number","edit_link":"string","edit_timestamp":"number","editable":"boolean","editor":"string","editors":["string"],"external_id":"string","external_type":"string","external_url":"string","favorites":["any"],"file_access":"string","filetype":"string","from":["any"],"groups":["string"],"has_more":"boolean","has_more_shares":"boolean","has_rich_preview":"boolean","headers":{"date":"string","in_reply_to":"string","message_id":"string","reply_to":"string"},"hls":"string","hls_embed":"string","id":"string","image_exif_rotation":"number","ims":["string"],"initial_comment":{"channel":"string","comment":"string","created":"number","id":"string","is_intro":"boolean","timestamp":"number","user":"string"},"inline_attachment_count":"number","is_ai_suggested":"boolean","is_channel_space":"boolean","is_external":"boolean","is_modified_by_ai":"boolean","is_public":"boolean","is_restricted_sharing_enabled":"boolean","is_skill":"boolean","is_skill_admin_deactivated":"boolean","is_starred":"boolean","is_transcription_region_supported":"boolean","last_editor":"string","last_read":"number","lines":"number","lines_more":"number","linked_channel_id":"string","list_csv_download_url":"any","list_limits":"any","list_metadata":"any","media_display_type":"string","media_progress":{"duration_ms":"number","max_offset_ms":"number","media_watched":"boolean","offset_ms":"number"},"mimetype":"string","mode":"string","mp4":"string","mp4_low":"string","name":"string","non_owner_editable":"boolean","num_stars":"number","org_or_workspace_access":"string","original_attachment_count":"number","original_h":"string","original_w":"string","permalink":"string","permalink_public":"string","pinned_to":["string"],"pjpeg":"string","plain_text":"string","pretty_type":"string","preview":"string","preview_highlight":"string","preview_is_truncated":"boolean","preview_plain_text":"string","private_channels_with_file_access_count":"number","private_file_with_access_count":"number","public_url_shared":"boolean","quip_thread_id":"string","reactions":["any"],"saved":{"date_completed":"number","date_due":"number","is_archived":"boolean","state":"string"},"sent_to_self":"boolean","shares":{"private":"any","public":"any"},"show_badge":"boolean","simplified_html":"string","size":"number","skill_description":"string","skipped_shares":"boolean","source_team":"string","subject":"string","subtype":"string","team_pref_version_history_enabled":"boolean","teams_shared_with":["any"],"template_conversion_ts":"number","template_description":"string","template_icon":"string","template_name":"string","template_title":"string","thumb_1024":"string","thumb_1024_gif":"string","thumb_1024_h":"string","thumb_1024_w":"string","thumb_160":"string","thumb_160_gif":"string","thumb_160_h":"string","thumb_160_w":"string","thumb_360":"string","thumb_360_gif":"string","thumb_360_h":"string","thumb_360_w":"string","thumb_480":"string","thumb_480_gif":"string","thumb_480_h":"string","thumb_480_w":"string","thumb_64":"string","thumb_64_gif":"string","thumb_64_h":"string","thumb_64_w":"string","thumb_720":"string","thumb_720_gif":"string","thumb_720_h":"string","thumb_720_w":"string","thumb_80":"string","thumb_800":"string","thumb_800_gif":"string","thumb_800_h":"string","thumb_800_w":"string","thumb_80_gif":"string","thumb_80_h":"string","thumb_80_w":"string","thumb_960":"string","thumb_960_gif":"string","thumb_960_h":"string","thumb_960_w":"string","thumb_gif":"string","thumb_pdf":"string","thumb_pdf_h":"string","thumb_pdf_w":"string","thumb_tiny":"string","thumb_video":"string","thumb_video_h":"number","thumb_video_w":"number","timestamp":"number","title":"string","title_blocks":"any","to":["any"],"transcription":{"display_error":"string","locale":"string","preview":"any","status":"string"},"update_notification":"number","updated":"number","url_private":"string","url_private_download":"string","url_static_preview":"string","user":"string","user_team":"string","username":"string","vtt":"string"}],"icons":{"image_36":"string","image_48":"string","image_72":"string"},"inviter":"string","is_locked":"boolean","latest_reply":"string","no_notifications":"boolean","parent_user_id":"string","permalink":"string","reactions":[{"count":"number","name":"string","url":"string","users":["string"]}],"reply_count":"number","reply_users":["string"],"reply_users_count":"number","room":"any","subscribed":"boolean","subtype":"string","team":"string","text":"string","thread_ts":"string","ts":"string","type":"string","upload":"boolean","user":"string","username":"string"},"type":"string"}],
+				"paging": {"count":"number","page":"number","pages":"number","total":"number"}
+			},
+			"errors": ["account_inactiv","fatal_error","invalid_arg_name","invalid_array_arg","invalid_auth","invalid_charset","invalid_form_data","invalid_json","invalid_post_type","json_not_object","missing_post_type","no_permission","not_authed","request_timeout","team_added_to_org","upgrade_required","user_not_found"]
+		},
+		"reactions.remove": {
+			"step": "S2",
+			"source": "node-slack-sdk, slack-api-specs",
+			"scopes": ["reactions:write"],
+			"arguments": {
+				"channel": {"type":"string"},
+				"file": {"type":"string"},
+				"file_comment": {"type":"string"},
+				"name": {"type":"string","required":true},
+				"timestamp": {"type":"string"}
+			},
+			"answer": {},
+			"errors": ["account_inactive","bad_timestamp","fatal_error","file_comment_not_found","file_not_found","invalid_arg_name","invalid_array_arg","invalid_auth","invalid_charset","invalid_form_data","invalid_json","invalid_name","invalid_post_type","json_not_object","message_not_found","missing_post_type","no_item_specified","no_permission","no_reaction","not_authed","request_timeout","team_added_to_org","upgrade_required"]
+		},
+		"search.messages": {
+			"step": "S2",
+			"source": "node-slack-sdk, slack-api-specs",
+			"scopes": ["search:read"],
+			"arguments": {
+				"count": {"type":"number"},
+				"cursor": {"type":"string"},
+				"highlight": {"type":"boolean"},
+				"page": {"type":"number"},
+				"query": {"type":"string","required":true},
+				"sort": {"type":"string","values":["score","timestamp"]},
+				"sort_dir": {"type":"string","values":["asc","desc"]},
+				"team_id": {"type":"string"}
+			},
+			"answer": {
+				"messages": {"matches":[{"attachments":"any","blocks":"any","channel":{"id":"string","is_archived":"boolean","is_channel":"boolean","is_ext_shared":"boolean","is_file":"boolean","is_group":"boolean","is_im":"boolean","is_mpim":"boolean","is_org_shared":"boolean","is_pending_ext_shared":"boolean","is_private":"boolean","is_shared":"boolean","name":"string","name_normalized":"string","pending_shared":["string"],"user":"string"},"db_message":"any","files":[{"access":"string","ai_skill_example_prompts":["any"],"ai_skill_library_count":"number","ai_skill_mcp_servers":["any"],"ai_skill_share_link_count":"number","ai_skill_usage_count":"number","ai_summary":{"content":"string","id":"string","status":"string","unfurl_enabled":"boolean"},"alt_txt":"string","app_id":"string","app_name":"string","app_provides_file_work_objects":"boolean","attachments":"any","blocks":"any","bot_id":"string","can_toggle_canvas_lock":"boolean","canvas_agent_creator_id":"string","canvas_creator_id":"string","canvas_default_agent_id":"string","canvas_printing_enabled":"boolean","canvas_readtime":"number","canvas_template_mode":"string","cc":["any"],"channel_actions_count":"number","channel_actions_ts":"string","channels":["string"],"comments_count":"number","converted_pdf":"string","created":"number","deanimate":"string","deanimate_gif":"string","display_as_bot":"boolean","dm_mpdm_users_with_file_access":["any"],"duration_ms":"number","edit_link":"string","edit_timestamp":"number","editable":"boolean","editor":"string","editors":["string"],"external_id":"string","external_type":"string","external_url":"string","favorites":["any"],"file_access":"string","filetype":"string","from":["any"],"groups":["string"],"has_more":"boolean","has_more_shares":"boolean","has_rich_preview":"boolean","headers":{"date":"string","in_reply_to":"string","message_id":"string","reply_to":"string"},"hls":"string","hls_embed":"string","id":"string","image_exif_rotation":"number","ims":["string"],"initial_comment":{"channel":"string","comment":"string","created":"number","id":"string","is_intro":"boolean","timestamp":"number","user":"string"},"inline_attachment_count":"number","is_ai_suggested":"boolean","is_channel_space":"boolean","is_external":"boolean","is_modified_by_ai":"boolean","is_public":"boolean","is_restricted_sharing_enabled":"boolean","is_skill":"boolean","is_skill_admin_deactivated":"boolean","is_starred":"boolean","is_transcription_region_supported":"boolean","last_editor":"string","last_read":"number","lines":"number","lines_more":"number","linked_channel_id":"string","list_csv_download_url":"any","list_limits":"any","list_metadata":"any","media_display_type":"string","media_progress":{"duration_ms":"number","max_offset_ms":"number","media_watched":"boolean","offset_ms":"number"},"mimetype":"string","mode":"string","mp4":"string","mp4_low":"string","name":"string","non_owner_editable":"boolean","num_stars":"number","org_or_workspace_access":"string","original_attachment_count":"number","original_h":"string","original_w":"string","permalink":"string","permalink_public":"string","pinned_to":["string"],"pjpeg":"string","plain_text":"string","pretty_type":"string","preview":"string","preview_highlight":"string","preview_is_truncated":"boolean","preview_plain_text":"string","private_channels_with_file_access_count":"number","private_file_with_access_count":"number","public_url_shared":"boolean","quip_thread_id":"string","reactions":["any"],"saved":{"date_completed":"number","date_due":"number","is_archived":"boolean","state":"string"},"sent_to_self":"boolean","shares":{"private":"any","public":"any"},"show_badge":"boolean","simplified_html":"string","size":"number","skill_description":"string","skipped_shares":"boolean","source_team":"string","subject":"string","subtype":"string","team_pref_version_history_enabled":"boolean","teams_shared_with":["any"],"template_conversion_ts":"number","template_description":"string","template_icon":"string","template_name":"string","template_title":"string","thumb_1024":"string","thumb_1024_gif":"string","thumb_1024_h":"string","thumb_1024_w":"string","thumb_160":"string","thumb_160_gif":"string","thumb_160_h":"string","thumb_160_w":"string","thumb_360":"string","thumb_360_gif":"string","thumb_360_h":"string","thumb_360_w":"string","thumb_480":"string","thumb_480_gif":"string","thumb_480_h":"string","thumb_480_w":"string","thumb_64":"string","thumb_64_gif":"string","thumb_64_h":"string","thumb_64_w":"string","thumb_720":"string","thumb_720_gif":"string","thumb_720_h":"string","thumb_720_w":"string","thumb_80":"string","thumb_800":"string","thumb_800_gif":"string","thumb_800_h":"string","thumb_800_w":"string","thumb_80_gif":"string","thumb_80_h":"string","thumb_80_w":"string","thumb_960":"string","thumb_960_gif":"string","thumb_960_h":"string","thumb_960_w":"string","thumb_gif":"string","thumb_pdf":"string","thumb_pdf_h":"string","thumb_pdf_w":"string","thumb_tiny":"string","thumb_video":"string","thumb_video_h":"number","thumb_video_w":"number","timestamp":"number","title":"string","title_blocks":"any","to":["any"],"transcription":{"display_error":"string","locale":"string","preview":"any","status":"string"},"update_notification":"number","updated":"number","url_private":"string","url_private_download":"string","url_static_preview":"string","user":"string","user_team":"string","username":"string","vtt":"string"}],"iid":"string","is_mpim":"boolean","no_reactions":"boolean","permalink":"string","previous":{"attachments":"any","blocks":"any","iid":"string","permalink":"string","text":"string","ts":"string","type":"string","user":"string","username":"string"},"previous_2":{"attachments":"any","blocks":"any","iid":"string","permalink":"string","text":"string","ts":"string","type":"string","user":"string","username":"string"},"score":"number","team":"string","text":"string","ts":"string","type":"string","user":"string","username":"string"}],"pagination":{"first":"number","last":"number","page":"number","page_count":"number","per_page":"number","total_count":"number"},"paging":{"count":"number","page":"number","pages":"number","total":"number"},"total":"number"},
+				"query": "string"
+			},
+			"errors": []
+		},
+		"team.info": {
+			"step": "S2",
+			"source": "node-slack-sdk, slack-api-specs",
+			"scopes": ["team:read"],
+			"arguments": {
+				"domain": {"type":"string"},
+				"include_slackbot_availability": {"type":"boolean"},
+				"team": {"type":"string"}
+			},
+			"answer": {
+				"team": {"avatar_base_url":"string","discoverable":"string","domain":"string","email_domain":"string","enterprise_domain":"string","enterprise_id":"string","enterprise_name":"string","icon":{"image_102":"string","image_132":"string","image_230":"string","image_34":"string","image_44":"string","image_68":"string","image_88":"string","image_default":"boolean","image_original":"string"},"id":"string","is_sfdc_auto_slack":"boolean","is_verified":"boolean","lob_sales_home_enabled":"boolean","locale":"string","name":"string","pay_prod_cur":"string","slackbot_availability":"string","sso_provider":{"label":"string","name":"string","type":"string"},"url":"string"}
+			},
+			"errors": ["account_inactive","fatal_error","invalid_arg_name","invalid_array_arg","invalid_auth","invalid_charset","invalid_form_data","invalid_json","invalid_post_type","json_not_object","missing_post_type","no_permission","not_authed","request_timeout","team_added_to_org","token_revoked","upgrade_required"]
+		},
+		"usergroups.list": {
+			"step": "S2",
+			"source": "node-slack-sdk, slack-api-specs",
+			"scopes": ["usergroups:read"],
+			"arguments": {
+				"include_count": {"type":"boolean"},
+				"include_disabled": {"type":"boolean"},
+				"include_users": {"type":"boolean"},
+				"team_id": {"type":"string"}
+			},
+			"answer": {
+				"usergroups": [{"auto_provision":"boolean","channel_count":"number","created_by":"string","date_create":"number","date_delete":"number","date_update":"number","deleted_by":"string","description":"string","enterprise_subteam_id":"string","handle":"string","id":"string","is_editing_restricted":"boolean","is_external":"boolean","is_idp_group":"boolean","is_membership_locked":"boolean","is_org_level":"boolean","is_section":"boolean","is_subteam":"boolean","is_usergroup":"boolean","is_visible":"boolean","name":"string","prefs":{"channels":["string"],"groups":["string"]},"team_id":"string","updated_by":"string","user_count":"number","users":["string"]}]
+			},
+			"errors": ["account_inactive","fatal_error","invalid_arg_name","invalid_array_arg","invalid_auth","invalid_charset","invalid_form_data","invalid_json","invalid_post_type","json_not_object","missing_charset","missing_post_type","no_permission","not_authed","org_login_required","request_timeout","superfluous_charset","team_added_to_org","token_revoked","upgrade_require","user_is_bot","user_is_restricted"]
+		},
+		"usergroups.users.list": {
+			"step": "S2",
+			"source": "node-slack-sdk, slack-api-specs",
+			"scopes": ["usergroups:read"],
+			"arguments": {
+				"include_disabled": {"type":"boolean"},
+				"team_id": {"type":"string"},
+				"usergroup": {"type":"string","required":true}
+			},
+			"answer": {
+				"users": ["string"]
+			},
+			"errors": ["account_inactive","fatal_error","invalid_arg_name","invalid_array_arg","invalid_auth","invalid_charset","invalid_form_data","invalid_json","invalid_post_type","json_not_object","missing_charset","missing_post_type","no_permission","not_authed","org_login_required","request_timeout","superfluous_charset","team_added_to_org","token_revoked","upgrade_require","user_is_bot","user_is_restricted"]
+		},
+		"users.conversations": {
+			"step": "S2",
+			"source": "node-slack-sdk, slack-api-specs",
+			"scopes": ["KIND:read"],
+			"arguments": {
+				"cursor": {"type":"string"},
+				"exclude_archived": {"type":"boolean"},
+				"exclude_muted": {"type":"boolean"},
+				"limit": {"type":"number"},
+				"team_id": {"type":"string"},
+				"types": {"type":"string"},
+				"user": {"type":"string"}
+			},
+			"answer": {
+				"arg": "string",
+				"channels": [{"context_team_id":"string","conversation_host_id":"string","created":"number","creator":"string","enterprise_id":"string","id":"string","internal_team_ids":["string"],"is_archived":"boolean","is_channel":"boolean","is_ext_shared":"boolean","is_general":"boolean","is_global_shared":"boolean","is_group":"boolean","is_im":"boolean","is_moved":"number","is_mpim":"boolean","is_open":"boolean","is_org_default":"boolean","is_org_mandatory":"boolean","is_org_shared":"boolean","is_pending_ext_shared":"boolean","is_private":"boolean","is_shared":"boolean","is_user_deleted":"boolean","last_read":"string","name":"string","name_normalized":"string","parent_conversation":"string","pending_connected_team_ids":["string"],"pending_shared":["string"],"previous_names":["string"],"priority":"number","properties":{"agent_session":"any","canvas":"any","code_channel":"any","has_slack_connect_invite_created":"boolean","huddles_restricted":"boolean","is_dormant":"boolean","meeting_notes":{"file_id":"string"},"posting_restricted_to":{"type":["string"],"user":["string"]},"record_channel":{"name_override":"boolean","name_sync":"boolean","record_id":"string","record_label":"string","record_label_plural":"string","record_type":"string"},"tabs":"any","tabz":[{"data":{"file_id":"string","folder_bookmark_id":"string","shared_ts":"string"},"id":"string","is_disabled":"boolean","label":"string","type":"string"}],"threads_restricted_to":{"type":["string"]},"use_case":"string"},"purpose":{"creator":"string","last_set":"number","value":"string"},"shared_team_ids":["string"],"topic":{"creator":"string","last_set":"number","value":"string"},"unlinked":"number","updated":"number","user":"string"}]
+			},
+			"errors": ["account_inactive","fatal_error","invalid_arg_name","invalid_array_arg","invalid_auth","invalid_charset","invalid_cursor","invalid_form_data","invalid_json","invalid_limit","invalid_post_type","invalid_types","json_not_object","method_not_supported_for_channel_type","missing_post_type","missing_scope","no_permission","not_authed","request_timeout","team_added_to_org","token_revoked","upgrade_required"]
+		},
+		"users.getPresence": {
+			"step": "S2",
+			"source": "node-slack-sdk, slack-api-specs",
+			"scopes": ["users:read"],
+			"arguments": {
+				"user": {"type":"string"}
+			},
+			"answer": {
+				"auto_away": "boolean",
+				"connection_count": "number",
+				"last_activity": "number",
+				"manual_away": "boolean",
+				"online": "boolean",
+				"presence": "string"
+			},
+			"errors": []
+		},
+		"users.info": {
+			"step": "S2",
+			"source": "node-slack-sdk, slack-api-specs",
+			"scopes": ["users:read"],
+			"arguments": {
+				"include_locale": {"type":"boolean"},
+				"user": {"type":"string","required":true}
+			},
+			"answer": {
+				"user": {"color":"string","deleted":"boolean","enterprise_id":"string","enterprise_name":"string","enterprise_user":{"enterprise_id":"string","enterprise_name":"string","id":"string","is_admin":"boolean","is_owner":"boolean","is_primary_owner":"boolean","teams":["string"]},"has_2fa":"boolean","id":"string","is_admin":"boolean","is_app_user":"boolean","is_bot":"boolean","is_connector_bot":"boolean","is_email_confirmed":"boolean","is_invited_user":"boolean","is_owner":"boolean","is_primary_owner":"boolean","is_restricted":"boolean","is_stranger":"boolean","is_ultra_restricted":"boolean","is_workflow_bot":"boolean","locale":"string","name":"string","profile":{"always_active":"boolean","api_app_id":"string","avatar_hash":"string","bot_id":"string","display_name":"string","display_name_normalized":"string","email":"string","first_name":"string","guest_expiration_ts":"number","guest_invited_by":"string","huddle_state":"string","huddle_state_expiration_ts":"number","image_1024":"string","image_192":"string","image_24":"string","image_32":"string","image_48":"string","image_512":"string","image_72":"string","image_original":"string","is_custom_image":"boolean","last_name":"string","phone":"string","pronouns":"string","real_name":"string","real_name_normalized":"string","skype":"string","start_date":"string","status_emoji":"string","status_emoji_display_info":[{"display_alias":"string","display_url":"string","emoji_name":"string","unicode":"string"}],"status_emoji_url":"string","status_expiration":"number","status_text":"string","status_text_canonical":"string","team":"string","title":"string"},"real_name":"string","team_id":"string","teams":["string"],"tz":"string","tz_label":"string","tz_offset":"number","updated":"number","who_can_share_contact_card":"string"}
+			},
+			"errors": ["account_inactive","invalid_arg_name","invalid_array_arg","invalid_auth","invalid_charset","invalid_form_data","invalid_json","invalid_post_type","json_not_object","missing_post_type","not_authed","request_timeout","team_added_to_org","upgrade_required","user_not_found","user_not_visible"]
+		},
+		"users.list": {
+			"step": "S2",
+			"source": "node-slack-sdk, slack-api-specs",
+			"scopes": ["users:read"],
+			"arguments": {
+				"cursor": {"type":"string"},
+				"include_locale": {"type":"boolean"},
+				"limit": {"type":"number"},
+				"team_id": {"type":"string"}
+			},
+			"answer": {
+				"cache_ts": "number",
+				"members": [{"color":"string","deleted":"boolean","enterprise_user":{"enterprise_id":"string","enterprise_name":"string","id":"string","is_admin":"boolean","is_owner":"boolean","is_primary_owner":"boolean","teams":["string"]},"has_2fa":"boolean","id":"string","is_admin":"boolean","is_app_user":"boolean","is_bot":"boolean","is_email_confirmed":"boolean","is_invited_user":"boolean","is_owner":"boolean","is_primary_owner":"boolean","is_restricted":"boolean","is_seamless_enabled_app_bot":"boolean","is_ultra_restricted":"boolean","is_workflow_bot":"boolean","locale":"string","name":"string","profile":{"always_active":"boolean","api_app_id":"string","avatar_hash":"string","bot_id":"string","display_name":"string","display_name_normalized":"string","email":"string","fields":"any","first_name":"string","guest_expiration_ts":"number","guest_invited_by":"string","huddle_state":"string","huddle_state_expiration_ts":"number","image_1024":"string","image_192":"string","image_24":"string","image_32":"string","image_48":"string","image_512":"string","image_72":"string","image_original":"string","is_custom_image":"boolean","last_name":"string","phone":"string","pronouns":"string","real_name":"string","real_name_normalized":"string","skype":"string","start_date":"string","status_emoji":"string","status_emoji_display_info":[{"display_alias":"string","display_url":"string","emoji_name":"string","unicode":"string"}],"status_expiration":"number","status_text":"string","status_text_canonical":"string","team":"string","title":"string"},"real_name":"string","team_id":"string","two_factor_type":"string","tz":"string","tz_label":"string","tz_offset":"number","updated":"number","who_can_share_contact_card":"string"}],
+				"offset": "string"
+			},
+			"errors": ["account_inactive","fatal_error","invalid_arg_name","invalid_array_arg","invalid_auth","invalid_charset","invalid_cursor","invalid_form_data","invalid_json","invalid_post_type","json_not_object","limit_required","missing_post_type","no_permission","not_authed","request_timeout","team_added_to_org","upgrade_required"]
+		},
+		"users.lookupByEmail": {
+			"step": "S2",
+			"source": "node-slack-sdk, slack-api-specs",
+			"scopes": ["users:read.email"],
+			"arguments": {
+				"email": {"type":"string","required":true}
+			},
+			"answer": {
+				"user": {"color":"string","deleted":"boolean","has_2fa":"boolean","id":"string","is_admin":"boolean","is_app_user":"boolean","is_bot":"boolean","is_email_confirmed":"boolean","is_invited_user":"boolean","is_owner":"boolean","is_primary_owner":"boolean","is_restricted":"boolean","is_ultra_restricted":"boolean","name":"string","profile":{"avatar_hash":"string","display_name":"string","display_name_normalized":"string","email":"string","first_name":"string","guest_expiration_ts":"number","guest_invited_by":"string","huddle_state":"string","huddle_state_expiration_ts":"number","image_1024":"string","image_192":"string","image_24":"string","image_32":"string","image_48":"string","image_512":"string","image_72":"string","image_original":"string","is_custom_image":"boolean","last_name":"string","phone":"string","pronouns":"string","real_name":"string","real_name_normalized":"string","skype":"string","start_date":"string","status_emoji":"string","status_emoji_display_info":[{"display_alias":"string","display_url":"string","emoji_name":"string","unicode":"string"}],"status_emoji_url":"string","status_expiration":"number","status_text":"string","status_text_canonical":"string","team":"string","title":"string"},"real_name":"string","team_id":"string","two_factor_type":"string","tz":"string","tz_label":"string","tz_offset":"number","updated":"number","who_can_share_contact_card":"string"}
+			},
+			"errors": ["account_inactive","enterprise_is_restricted","fatal_error","invalid_arg_name","invalid_array_arg","invalid_auth","invalid_charset","invalid_form_data","invalid_json","invalid_post_type","json_not_object","missing_post_type","no_permission","not_authed","request_timeout","team_added_to_org","upgrade_required","users_not_found"]
+		},
+		"users.profile.get": {
+			"step": "S2",
+			"source": "node-slack-sdk, slack-api-specs",
+			"scopes": ["users.profile:read"],
+			"arguments": {
+				"include_labels": {"type":"boolean"},
+				"user": {"type":"string"}
+			},
+			"answer": {
+				"external_photo": "any",
+				"profile": {"always_active":"boolean","avatar_hash":"string","display_name":"string","display_name_normalized":"string","email":"string","fields":{"*":{"alt":"string","label":"string","value":"string"}},"first_name":"string","huddle_state":"string","huddle_state_expiration_ts":"number","image_1024":"string","image_192":"string","image_24":"string","image_32":"string","image_48":"string","image_512":"string","image_72":"string","image_original":"string","is_custom_image":"boolean","last_name":"string","phone":"string","pronouns":"string","real_name":"string","real_name_normalized":"string","skype":"string","start_date":"string","status_clear_on_focus_end":"boolean","status_emoji":"string","status_emoji_display_info":[{"display_alias":"string","display_url":"string","emoji_name":"string","unicode":"string"}],"status_emoji_url":"string","status_expiration":"number","status_text":"string","status_text_canonical":"string","title":"string"}
+			},
+			"errors": ["account_inactive","fatal_error","invalid_arg_name","invalid_array_arg","invalid_auth","invalid_charset","invalid_form_data","invalid_json","invalid_post_type","json_not_object","missing_post_type","no_permission","not_authed","org_login_required","request_timeout","team_added_to_org","token_revoked","upgrade_required","user_is_bot","user_not_found"]
+		},
+		"users.setPresence": {
+			"step": "S2",
+			"source": "node-slack-sdk, slack-api-specs",
+			"scopes": ["users:write"],
+			"arguments": {
+				"presence": {"type":"string","required":true,"values":["auto","away"]}
+			},
+			"answer": {},
+			"errors": ["account_inactive","fatal_error","invalid_arg_name","invalid_array_arg","invalid_auth","invalid_charset","invalid_form_data","invalid_json","invalid_post_type","invalid_presence","json_not_object","missing_post_type","no_permission","not_authed","org_login_required","request_timeout","team_added_to_org","token_revoked","upgrade_required"]
+		},
+		"views.open": {
+			"step": "S4",
+			"source": "node-slack-sdk, slack-api-specs",
+			"scopes": [],
+			"arguments": {
+				"interactivity_pointer": {"type":"string"},
+				"trigger_id": {"type":"string"},
+				"view": {"type":"json","required":true}
+			},
+			"answer": {
+				"view": "any"
+			},
+			"errors": []
+		},
+		"views.publish": {
+			"step": "S4",
+			"source": "node-slack-sdk, slack-api-specs",
+			"scopes": [],
+			"arguments": {
+				"hash": {"type":"string"},
+				"user_id": {"type":"string","required":true},
+				"view": {"type":"json","required":true}
+			},
+			"answer": {
+				"view": "any"
+			},
+			"errors": []
+		},
+		"views.push": {
+			"step": "S4",
+			"source": "node-slack-sdk, slack-api-specs",
+			"scopes": [],
+			"arguments": {
+				"interactivity_pointer": {"type":"string"},
+				"trigger_id": {"type":"string"},
+				"view": {"type":"json","required":true}
+			},
+			"answer": {
+				"view": "any"
+			},
+			"errors": []
+		},
+		"views.update": {
+			"step": "S4",
+			"source": "node-slack-sdk, slack-api-specs",
+			"scopes": [],
+			"arguments": {
+				"external_id": {"type":"string"},
+				"hash": {"type":"string"},
+				"view": {"type":"json","required":true},
+				"view_id": {"type":"string"}
+			},
+			"answer": {
+				"view": "any"
+			},
+			"errors": []
+		}
+	}
+}

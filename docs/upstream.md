@@ -12,6 +12,16 @@ until then. Read, translate and compare against this commit, not Zulip's `main`.
 We don't follow Zulip's new features. Moving the pin is the maintainer's
 decision, in a pull request of its own.
 
+## Slack's sources
+
+| Repository | Commit | For |
+|---|---|---|
+| [node-slack-sdk](https://github.com/slackapi/node-slack-sdk) | `1defd526f799281ee221a826ac0b3c72c164b733`, 2027-01-01 | Arguments and answers |
+| [slack-api-specs](https://github.com/slackapi/slack-api-specs) | `bc08db49625630e3585bf2f1322128ea04f2a7f3`, 2021-09-07 | Errors and permissions |
+
+To make `api/slack/contract.json` again, after a change to `choice.json` or to another commit, clone both and run
+`npm run generate:slack -- NODE_SLACK_SDK SLACK_API_SPECS` in `api/`. Only the types and the 2021 file are read.
+
 ## Zulip's security notices
 
 Code that we translate brings Zulip's mistakes with it. When Zulip fixes one, everyone
