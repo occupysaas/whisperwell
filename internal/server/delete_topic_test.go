@@ -29,6 +29,22 @@ func TestDeleteTopic(t *testing.T) {
 	equal(t, "all of a long one", ada.zulip(200, "POST", path, form("topic_name", "Long")).at("complete"), true)
 	equal(t, "nothing left", s.count("SELECT count(*) FROM messages WHERE topic = 'Long'"), 0)
 
+	// What comes between two batches stays: new messages, and older ones that someone moves there.
+	older := s.one("SELECT message_id FROM messages WHERE content = 'stays'")
+	s.exec("INSERT INTO messages (sender_id, channel_id, topic, content) SELECT $1::bigint, $2::bigint, 'Busy', 'x' FROM generate_series(1, 600)", s.mei, ch)
+	s.exec(`CREATE FUNCTION come_between() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN
+		IF EXISTS (SELECT FROM old_rows WHERE topic = 'Busy') AND NOT EXISTS (SELECT FROM messages WHERE content = 'new') THEN
+			UPDATE messages SET topic = 'Busy' WHERE content = 'stays';
+			INSERT INTO messages (sender_id, channel_id, topic, content) SELECT sender_id, channel_id, 'Busy', 'new' FROM old_rows LIMIT 1;
+		END IF;
+		RETURN NULL;
+	END $$`)
+	s.exec("CREATE TRIGGER come_between AFTER DELETE ON messages REFERENCING OLD TABLE AS old_rows FOR EACH STATEMENT EXECUTE FUNCTION come_between()")
+	equal(t, "complete", ada.zulip(200, "POST", path, form("topic_name", "Busy")).at("complete"), true)
+	equal(t, "what came", s.one("SELECT string_agg(content, ', ' ORDER BY message_id) FROM messages WHERE topic = 'Busy'"), "stays, new")
+	equal(t, "the same message", s.one("SELECT message_id FROM messages WHERE content = 'stays'"), older)
+	s.exec("DROP TRIGGER come_between ON messages")
+
 	// An administrator who isn't in the channel can't empty it.
 	secret := s.newChannel(ada, "Secret", "invite_only", "true")
 	s.putIn(secret, noamID)

@@ -34,12 +34,16 @@ func (s *Service) deleteTopic(c *zulipapi.Call) (any, error) {
 	}
 	const most = 500
 	ctx, channel := c.Request.Context(), c.ID("stream_id")
-	// What someone writes there meanwhile stays.
-	var newest *int64
-	for began := time.Now(); time.Since(began) < 40*time.Second; {
-		var gone []int64
+	began := time.Now()
+	// Only what is there at the start. What comes later, also by a move, stays.
+	var doomed []int64
+	for first := true; first || len(doomed) > 0; first = false {
+		if time.Since(began) > 40*time.Second {
+			return map[string]any{"complete": false}, nil
+		}
+		var found []int64
+		var part int
 		err := s.People.Auth.Administer(ctx, c.User, func(tx pgx.Tx, u auth.User) error {
-			// The lock on the channel stops sends and moves.
 			var open bool
 			if err := tx.QueryRow(ctx, "SELECT EXISTS (SELECT FROM channels_for($1) WHERE channel_id = $2 AND can_open)", u.ID, channel).Scan(&open); err != nil {
 				return err
@@ -47,22 +51,26 @@ func (s *Service) deleteTopic(c *zulipapi.Call) (any, error) {
 			if !open {
 				return zulipapi.Fail("Invalid channel ID")
 			}
+			// This stops sends and moves until the batch is done.
 			if _, err := tx.Exec(ctx, "SELECT FROM channels WHERE channel_id = $1 FOR NO KEY UPDATE", channel); err != nil {
 				return err
 			}
-			if newest == nil {
-				if err := tx.QueryRow(ctx, "SELECT coalesce(max(message_id), 0) FROM messages WHERE channel_id = $1 AND lower(topic) = lower($2)", channel, topic).Scan(&newest); err != nil {
+			const readable = ` FROM messages m JOIN readable($1) r USING (channel_id) WHERE m.channel_id = $2 AND lower(m.topic) = lower($3)
+				AND m.arrival > r.after AND (r.until IS NULL OR m.arrival <= r.until)`
+			found = doomed
+			if first {
+				if err := tx.QueryRow(ctx, "SELECT ARRAY(SELECT m.message_id"+readable+" ORDER BY m.message_id DESC)", u.ID, channel, topic).Scan(&found); err != nil {
 					return err
 				}
 			}
-			rows, err := tx.Query(ctx, `SELECT m.message_id FROM messages m WHERE m.message_id IN (
-					SELECT m.message_id FROM messages m JOIN readable($1) r USING (channel_id) WHERE m.channel_id = $2 AND lower(m.topic) = lower($3)
-					AND m.arrival > r.after AND (r.until IS NULL OR m.arrival <= r.until) AND m.message_id <= $5 ORDER BY m.message_id DESC LIMIT $4)
-				ORDER BY m.message_id FOR UPDATE`, u.ID, channel, topic, most, newest)
+			part = min(most, len(found))
+			rows, err := tx.Query(ctx, "SELECT message_id FROM messages WHERE message_id IN (SELECT m.message_id"+readable+" AND m.message_id = ANY($4)) ORDER BY message_id FOR UPDATE",
+				u.ID, channel, topic, found[:part])
 			if err != nil {
 				return err
 			}
-			if gone, err = pgx.CollectRows(rows, pgx.RowTo[int64]); err != nil {
+			gone, err := pgx.CollectRows(rows, pgx.RowTo[int64])
+			if err != nil {
 				return err
 			}
 			batch := &pgx.Batch{}
@@ -73,16 +81,14 @@ func (s *Service) deleteTopic(c *zulipapi.Call) (any, error) {
 			// Nobody keeps a setting for a topic in which they can't read anything any more. With
 			// each batch, because the request can end after any.
 			batch.Queue(`SELECT set_topic(t.user_id, $1, $2, 0::smallint) FROM (SELECT user_id FROM user_topics WHERE channel_id = $1 AND lower(topic) = lower($2) ORDER BY user_id) t
-					WHERE NOT EXISTS (SELECT FROM messages m JOIN readable(t.user_id) r USING (channel_id) WHERE m.channel_id = $1 AND lower(m.topic) = lower($2)
-						AND m.arrival > r.after AND (r.until IS NULL OR m.arrival <= r.until))`, channel, topic)
+				WHERE NOT EXISTS (SELECT FROM messages m JOIN readable(t.user_id) r USING (channel_id) WHERE m.channel_id = $1 AND lower(m.topic) = lower($2)
+					AND m.arrival > r.after AND (r.until IS NULL OR m.arrival <= r.until))`, channel, topic)
 			return tx.SendBatch(ctx, batch).Close()
 		})
 		if err != nil {
 			return nil, err
 		}
-		if len(gone) < most {
-			return map[string]any{"complete": true}, nil
-		}
+		doomed = found[part:]
 	}
-	return map[string]any{"complete": false}, nil
+	return map[string]any{"complete": true}, nil
 }

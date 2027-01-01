@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onUnmounted, ref, watch } from 'vue'
+import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { zulip } from '../api/zulip'
 import AppButton from '../ui/AppButton.vue'
@@ -10,20 +10,18 @@ const emit = defineEmits<{ close: [] }>()
 const { t } = useI18n()
 const deleting = ref(false)
 const failed = ref(false)
-let gone = false
-onUnmounted(() => (gone = true))
-// Someone else emptied it. Whatever comes under this name now is something new.
-watch(() => props.empty, (empty) => { if (empty && !deleting.value) emit('close') })
+// Empty: whatever comes under this name now is something new, so the question is over.
+watch(() => props.empty && !deleting.value, (over) => { if (over) emit('close') })
 
 async function remove() {
   if (deleting.value) return
   deleting.value = true
   failed.value = false
   try {
-    // A long topic takes several requests. Closing the dialog stops before the next one.
-    let done = false
-    while (!done && !gone) done = (await zulip('post', '/streams/{stream_id}/delete_topic', { path: { stream_id: props.channel }, values: { topic_name: props.topic } })).complete
-    emit('close')
+    // False if the server ran out of time. Then this asks again, because others may have
+    // written something meanwhile.
+    const { complete } = await zulip('post', '/streams/{stream_id}/delete_topic', { path: { stream_id: props.channel }, values: { topic_name: props.topic } })
+    if (complete) emit('close')
   } catch {
     failed.value = true
   } finally {

@@ -151,27 +151,36 @@ test('the question closes when someone else empties the topic', async ({ page })
   await expect(page.getByRole('dialog')).toBeHidden()
 })
 
-test('closing the question stops a long deletion', async ({ page }) => {
+test('a deletion that runs out of time asks again', async ({ page }) => {
   const id = await say(noam, 'Long', 'stays')
   let asked = 0
-  let answer = () => {}
-  const held = new Promise<void>((go) => (answer = go))
   await page.route('**/delete_topic', async (route) => {
     asked++
-    await held
     await route.fulfill({ json: { result: 'success', msg: '', complete: false } })
   })
   await open(page, topic('Long'))
   await expect(row(page, id)).toBeVisible()
   await page.getByRole('button', { name: 'Topic options' }).click()
   await page.getByRole('menuitem', { name: 'Delete topic' }).click()
-  await page.getByRole('dialog').getByRole('button', { name: 'Delete', exact: true }).click()
-  await expect.poll(() => asked).toBe(1)
-  await page.keyboard.press('Escape')
-  await expect(page.getByRole('dialog')).toBeHidden()
+  const button = page.getByRole('dialog').getByRole('button', { name: 'Delete', exact: true })
   const answered = page.waitForResponse('**/delete_topic')
-  answer()
+  await button.click()
   await answered
-  await page.evaluate(() => new Promise((done) => setTimeout(done, 300)))
+  await expect(button).toBeEnabled()
   expect(asked).toBe(1)
+})
+
+test('the question closes if the topic is empty after a failure', async ({ page }) => {
+  const id = await say(noam, 'Failed', 'only one')
+  await page.route('**/delete_topic', async (route) => {
+    await call(ada, 'delete', `/messages/${id}`, {})
+    await expect(row(page, id)).toBeHidden()
+    await route.abort()
+  })
+  await open(page, topic('Failed'))
+  await expect(row(page, id)).toBeVisible()
+  await page.getByRole('button', { name: 'Topic options' }).click()
+  await page.getByRole('menuitem', { name: 'Delete topic' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete', exact: true }).click()
+  await expect(page.getByRole('dialog')).toBeHidden()
 })
