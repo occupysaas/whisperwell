@@ -112,7 +112,16 @@ test('mutes and unmutes also when events are late', async ({ page }) => {
     await new Promise((done) => setTimeout(done, 3000))
     await (answer ? route.fulfill({ response: answer }) : route.abort()).catch(() => {}) // the page may be gone
   })
+  // The state comes late too. A key before it does nothing.
+  await page.route('**/json/register', async (route) => {
+    const answer = await route.fetch()
+    await new Promise((done) => setTimeout(done, 1000))
+    await route.fulfill({ response: answer })
+  })
   await open(page, `/channel/${channel}?topic=Late`)
+  await page.keyboard.press('Shift+M')
+  await expect(page.getByText('Quiet', { exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Follow or mute' })).toBeVisible()
   const said = page.locator('[aria-live=polite].sr-only').first()
   await page.keyboard.press('Shift+M')
   await expect(said).toHaveText('This topic is muted now.')
