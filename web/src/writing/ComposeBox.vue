@@ -173,7 +173,7 @@ const target = (): View => (props.view.kind === 'direct' ? { kind: 'direct', peo
 // Others see that someone is writing here, unless this person doesn't want it.
 const typing = tellTyping<View>(() => live.typingTimes, (op, to) => {
   const here = to.kind === 'direct' ? { type: 'direct' as const, to: to.people.length ? to.people : [live.me] } : { type: 'channel' as const, stream_id: to.channel, topic: to.topic ?? '' }
-  zulip('post', '/typing', { values: { op, ...here } }).catch(() => {}) // the next one may arrive
+  return zulip('post', '/typing', { values: { op, ...here }, keepalive: true })
 })
 function sayTyping() {
   const to = target()
@@ -182,8 +182,12 @@ function sayTyping() {
   if (!text.value.trim() || !wanted || alone || needsTopic.value || reason.value) typing.stop()
   else typing.key(placeOf(to, live.me), to)
 }
-watch(place, typing.stop)
-onBeforeUnmount(typing.stop)
+watch([place, () => placeOf(target(), live.me)], typing.stop)
+window.addEventListener('pagehide', typing.stop)
+onBeforeUnmount(() => {
+  window.removeEventListener('pagehide', typing.stop)
+  typing.stop()
+})
 
 function send() {
   if (!ready.value) return

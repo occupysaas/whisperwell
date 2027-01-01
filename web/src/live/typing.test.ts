@@ -22,18 +22,41 @@ it('knows who is writing, until they stop or nothing comes any more', () => {
   expect(all.at('c1')).toEqual([])
 })
 
-it('says it once in a while, and when it is over', () => {
+it('says one thing after another, and again after a failure', async () => {
   const said: string[] = []
-  const typing = tellTyping<string>(() => usualTimes, (op, where) => said.push(`${op} ${where}`))
+  const answers: { ok: () => void; no: (why: Error) => void }[] = []
+  const typing = tellTyping<string>(() => usualTimes, (op, where) => {
+    said.push(`${op} ${where}`)
+    return new Promise<void>((ok, no) => answers.push({ ok, no }))
+  })
+  typing.key('a', 'A')
+  typing.stop()
+  expect(said).toEqual(['start A'])
+  answers[0]!.ok()
+  await vi.advanceTimersByTimeAsync(0)
+  expect(said.splice(0)).toEqual(['start A', 'stop A'])
+  answers[1]!.ok()
+  await vi.advanceTimersByTimeAsync(0)
+  typing.key('a', 'A')
+  answers[2]!.no(new Error('no connection'))
+  await vi.advanceTimersByTimeAsync(0)
+  typing.key('a', 'A')
+  expect(said).toEqual(['start A', 'start A'])
+})
+
+it('says it once in a while, and when it is over', async () => {
+  const said: string[] = []
+  const typing = tellTyping<string>(() => usualTimes, async (op, where) => said.push(`${op} ${where}`))
   typing.key('a', 'A')
   for (let i = 0; i < 3; i++) {
-    vi.advanceTimersByTime(10_000)
+    await vi.advanceTimersByTimeAsync(10_000)
     typing.key('a', 'A')
   }
   expect(said.splice(0)).toEqual(['start A', 'start A'])
   typing.key('b', 'B')
+  await vi.advanceTimersByTimeAsync(0)
   expect(said.splice(0)).toEqual(['stop A', 'start B'])
-  vi.advanceTimersByTime(12_000)
+  await vi.advanceTimersByTimeAsync(12_000)
   expect(said.splice(0)).toEqual(['stop B'])
   typing.stop()
   expect(said).toEqual([])

@@ -21,7 +21,7 @@ maintainer's standing instruction to go ahead; the maintainer hasn't read it yet
 2. Only in memory, or with `NOTIFY` alone. Fewer writes, but a second way for events, with an
    order and a visibility of its own.
 
-A start comes at most every 30 seconds for each person and place, so the rows stay few.
+Someone who goes on writing says so every 30 seconds, so the rows stay few.
 
 ## Who hears it
 

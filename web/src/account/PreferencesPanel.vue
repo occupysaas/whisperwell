@@ -22,6 +22,7 @@ const switches = computed(() => [
   live.realm.presence_disabled === true
     ? { name: 'presence_enabled', label: t('preferences.online'), hint: t('preferences.onlineOff'), disabled: true }
     : { name: 'presence_enabled', label: t('preferences.online') },
+  // Two settings in one. It's on as long as others see any of it.
   { name: 'send_private_typing_notifications', also: 'send_stream_typing_notifications', label: t('preferences.typing') },
   { name: 'receives_typing_notifications', label: t('preferences.seesTyping') },
   { name: 'send_read_receipts', label: t('preferences.receipts') },
@@ -37,7 +38,7 @@ async function save(value: boolean | number, ...names: string[]) {
   <LoadingSpinner v-if="!live.ready" />
   <div v-else class="grid max-w-xl gap-2">
     <div v-for="s in switches" :key="s.name">
-      <CheckBox :model-value="live.settings[s.name] === true && (!s.also || live.settings[s.also] === true) && !s.disabled" :label="s.label" :hint="s.hint" :disabled="s.disabled" @update:model-value="save($event, s.name, ...(s.also ? [s.also] : []))" />
+      <CheckBox :model-value="(live.settings[s.name] === true || !!s.also && live.settings[s.also] === true) && !s.disabled" :label="s.label" :hint="s.hint" :disabled="s.disabled" @update:model-value="save($event, s.name, ...(s.also ? [s.also] : []))" />
     </div>
     <CheckBox v-model="keys.on" :label="t('keys.on')" :hint="t('keys.onHint')" />
     <FormField :label="t('preferences.email')">

@@ -419,16 +419,16 @@ export const useLiveStore = defineStore('live', () => {
     } else if (event.type === 'user_topic') {
       const s = event as unknown as RawTopic
       setPolicy(s.stream_id, s.topic_name, s.visibility_policy)
-    } else if (event.type === 'message') {
-      const message = event.message as Message
-      typists.stop(placeOf(viewOf(message, me.value), me.value), message.sender_id)
-      arrive({ ...(event.message as Message), flags: event.flags as string[] })
-    } else if (event.type === 'update_message_flags') flag(event)
+    } else if (event.type === 'message') arrive({ ...(event.message as Message), flags: event.flags as string[] })
+    else if (event.type === 'update_message_flags') flag(event)
     else if (event.type === 'update_message') move(event)
     else if (event.type === 'delete_message') remove(event)
     else if (kind === 'realm_emoji update') ownEmoji.value = event.realm_emoji as Record<string, OwnEmoji>
     else if (event.type === 'user_group') void refreshGroups()
-    else if (kind === 'user_settings update') own.heard(event.property as string, event.value)
+    else if (kind === 'user_settings update') {
+      own.heard(event.property as string, event.value)
+      if (event.property === 'receives_typing_notifications') typists.clear() // nothing said who stopped meanwhile
+    }
     for (const listener of listeners) listener.event(event)
   }
   let asking = false

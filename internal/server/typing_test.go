@@ -40,11 +40,25 @@ func TestTyping(t *testing.T) {
 	equal(t, "Ada hears", adas(), "typing start;typing_edit_message start;")
 	equal(t, "Noam hears", noams(), "typing stop;")
 
+	// Nor does someone who left before it was sent, even from a public channel.
+	open := s.newChannel(ada, "Open")
+	s.putIn(open, s.ada, s.mei, noamID)
+	public := mei.say(open, "Plan", "hello")
+	mei.zulip(200, "POST", "/messages/"+public+"/typing", form("op", "start"))
+	s.exec("UPDATE subscriptions SET active = false WHERE channel_id = $1::bigint AND user_id = $2::bigint", open, noamID)
+	mei.zulip(200, "POST", "/typing", form("op", "start", "to", "["+noamID+"]"))
+	equal(t, "Noam hears after leaving", noams(), "typing start;")
+	equal(t, "Ada still hears it", adas(), "typing_edit_message start;")
+
+	// Where a message can't go, nobody can be typing one.
+	s.exec("UPDATE channels SET topics_policy = 'disable_empty_topic' WHERE channel_id = $1::bigint", ch)
+	mei.refused("Sending messages to the general chat is not allowed in this channel.", "POST", "/typing", form("op", "start", "type", "channel", "stream_id", ch, "topic", ""))
+
 	// Who doesn't want to hear it doesn't.
 	ada.zulip(200, "PATCH", "/settings", form("receives_typing_notifications", "false"))
 	mei.zulip(200, "POST", "/typing", there("start"))
 	mei.zulip(200, "POST", "/messages/"+m+"/typing", form("op", "stop"))
-	equal(t, "events for Ada", s.count("SELECT count(*) FROM events WHERE kind LIKE 'typing%' AND "+s.ada+" = ANY(people)"), 2)
+	equal(t, "events for Ada", s.count("SELECT count(*) FROM events WHERE kind LIKE 'typing%' AND "+s.ada+" = ANY(people)"), 3)
 
 	// Nor does anyone in a large channel, and the answer doesn't tell.
 	s.exec("UPDATE users SET settings = settings - 'receives_typing_notifications'")

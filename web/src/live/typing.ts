@@ -40,9 +40,18 @@ export function useTypists(times: () => Times) {
 }
 
 /** Says when this person begins and stops to write somewhere. `where` is what `tell` gets. */
-export function tellTyping<T>(times: () => Times, tell: (op: 'start' | 'stop', where: T) => void) {
+export function tellTyping<T>(times: () => Times, send: (op: 'start' | 'stop', where: T) => Promise<unknown>) {
   let now: { place: string; where: T; told: number } | undefined
   let timer: number | undefined
+  let waiting = 0
+  let last: Promise<unknown> = Promise.resolve()
+  /** One after another, so that a start never comes after its stop. */
+  function tell(op: 'start' | 'stop', where: T, mine = now) {
+    const go = () => send(op, where).catch(() => {
+      if (mine) mine.told = -Infinity // the next key tries again
+    })
+    last = (waiting++ ? last.then(go) : go()).finally(() => waiting--)
+  }
   function stop() {
     window.clearTimeout(timer)
     if (now) tell('stop', now.where)

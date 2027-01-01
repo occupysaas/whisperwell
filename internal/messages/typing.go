@@ -50,6 +50,13 @@ func maySayTyping(ctx context.Context, tx pgx.Tx, person int64, channel bool) er
 	return nil
 }
 
+// tooMany says whether a channel has more people than hear about typing.
+func tooMany(ctx context.Context, tx pgx.Tx, channel int64) (many bool, err error) {
+	err = tx.QueryRow(ctx, `SELECT count(*) > $2 FROM (SELECT FROM subscriptions s JOIN users u USING (user_id)
+		WHERE s.channel_id = $1 AND s.active AND u.active LIMIT $2 + 1) AS first`, channel, mostTyping).Scan(&many)
+	return many, err
+}
+
 // typing tells others that someone began or stopped writing a message. Nothing else is saved.
 func (s *Service) typing(c *zulipapi.Call) (any, error) {
 	in := struct {
@@ -124,15 +131,19 @@ func (s *Service) typing(c *zulipapi.Call) (any, error) {
 			return err
 		}
 		switch why {
-		case "post":
-			return zulipapi.Fail("You do not have permission to post in this channel.")
+		case "":
 		case "channel":
 			return zulipapi.Fail("Not authorized to send to channel '" + name + "'")
+		default:
+			return refusal(why)
+		}
+		if quiet, err := tooMany(ctx, tx, *in.Channel); err != nil || quiet {
+			return err
 		}
 		_, err = tx.Exec(ctx, `INSERT INTO events (kind, op, object_id, property, about, note, people)
 			SELECT 'typing', $1, $2, 'stream', ARRAY[$3::bigint], $4, array_agg(u.user_id) FILTER (WHERE `+hearsTyping+`)
 			FROM subscriptions s JOIN users u USING (user_id) WHERE s.channel_id = $3 AND s.active AND u.active
-			HAVING count(*) <= $5 AND count(*) FILTER (WHERE `+hearsTyping+`) > 0`, in.Op, me, *in.Channel, topic, mostTyping)
+			HAVING count(*) FILTER (WHERE `+hearsTyping+`) > 0`, in.Op, me, *in.Channel, topic)
 		return err
 	})
 }
@@ -147,8 +158,9 @@ func (s *Service) typingEdit(c *zulipapi.Call) (any, error) {
 	}
 	ctx, me, id := c.Request.Context(), c.User.ID, c.ID("message_id")
 	return nil, s.People.Auth.Begin(ctx, func(tx pgx.Tx) error {
-		var mine, enabled, late, channel bool
-		err := tx.QueryRow(ctx, `SELECT m.sender_id = $1, allow_message_editing, m.channel_id IS NOT NULL,
+		var mine, enabled, late bool
+		var channel *int64
+		err := tx.QueryRow(ctx, `SELECT m.sender_id = $1, allow_message_editing, m.channel_id,
 			coalesce(extract(epoch FROM clock_timestamp() - m.sent_at) > message_content_edit_limit_seconds, false)
 			FROM may_read($1, ARRAY[$2::bigint]) AS a(id) JOIN messages m ON m.message_id = a.id LEFT JOIN channels c USING (channel_id)
 			CROSS JOIN message_settings WHERE c.archived IS NOT TRUE`, me, id).Scan(&mine, &enabled, &channel, &late)
@@ -164,13 +176,17 @@ func (s *Service) typingEdit(c *zulipapi.Call) (any, error) {
 		case late:
 			return zulipapi.Fail("The time limit for editing this message has passed")
 		}
-		if err := maySayTyping(ctx, tx, me, channel); err != nil {
+		if err := maySayTyping(ctx, tx, me, channel != nil); err != nil {
 			return err
+		}
+		if channel != nil {
+			if quiet, err := tooMany(ctx, tx, *channel); err != nil || quiet {
+				return err
+			}
 		}
 		_, err = tx.Exec(ctx, `INSERT INTO events (kind, op, object_id, about, people)
 			SELECT 'typing_edit_message', $1, $2, ARRAY[$3::bigint], array_agg(u.user_id) FROM audience($2) a(id) JOIN users u ON u.user_id = a.id
-			WHERE u.active AND `+hearsTyping+` AND (SELECT count(*) FROM subscriptions s JOIN users p USING (user_id)
-				WHERE s.channel_id = (SELECT channel_id FROM messages WHERE message_id = $2) AND s.active AND p.active) <= $4 HAVING count(*) > 0`, in.Op, id, me, mostTyping)
+			WHERE `+hearsTyping+` HAVING count(*) > 0`, in.Op, id, me)
 		return err
 	})
 }
@@ -221,7 +237,7 @@ func readTypingEdit(ctx context.Context, tx pgx.Tx, to *events.Reader, c events.
 	var heard []int64
 	err := tx.QueryRow(ctx, `SELECT m.channel_id, m.topic, ARRAY(SELECT p.user_id FROM conversation_people p JOIN users u USING (user_id)
 			WHERE p.conversation_id = m.conversation_id AND u.active AND `+hearsTyping+` ORDER BY p.user_id)
-		FROM may_read($1, ARRAY[$2::bigint]) AS a(id) JOIN messages m ON m.message_id = a.id`, to.ID, c.Object).Scan(&channel, &topic, &heard)
+		FROM messages m WHERE m.message_id = $2 AND $1 IN (SELECT audience($2))`, to.ID, c.Object).Scan(&channel, &topic, &heard)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, nil
 	}
