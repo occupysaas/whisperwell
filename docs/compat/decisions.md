@@ -318,5 +318,8 @@ Zulip's importer turns Slack's export into the format of Zulip's own export, and
 | The first message of a thread | Ends with the name of the topic | Ends with a link to it | So a topic with odd signs can be opened too |
 | Threads whose first message is missing | "No channel message" | "(the first message is missing)" | Says what happened |
 | Text in code | Mentions and marks are changed there too | Stays | It's code |
+| Messages with more than 10,000 characters | Stay as they are | Divided | No message here can be longer |
+| Messages of apps with blocks | Only the text if one of the blocks is formatted text | Always the blocks | Slack shows those too |
+| Previews of links | Added to the message | Left out | The link is there |
 | Bots | Work on | Are turned off | Their keys and programs are Slack's |
 | Files | Fetched during the import, and it stops if one fails | Fetched first. One that fails is named in its message | Old files are often gone |

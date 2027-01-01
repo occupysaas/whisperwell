@@ -7,6 +7,7 @@
 package slackexport
 
 import (
+	"encoding/json"
 	"html"
 	"regexp"
 	"strconv"
@@ -21,9 +22,10 @@ var (
 	code   = regexp.MustCompile("(?s)```.*?```|`[^`\n]+`")
 	hidden = regexp.MustCompile("\x00[0-9]+\x00")
 
-	bullet   = regexp.MustCompile(`(?m)^(\s*)[•◦▪]\s*`)
-	quoteAll = regexp.MustCompile(`(?m)^>>>`)
-	quoteEnd = regexp.MustCompile(`(?m)^(>.*)\n([^>\n])`)
+	emojiName = regexp.MustCompile(`:[a-z0-9_+'-]+:(?::skin-tone-\d:)?`)
+	bullet    = regexp.MustCompile(`(?m)^(\s*)[•◦▪]\s*`)
+	quoteAll  = regexp.MustCompile(`(?m)^>>>`)
+	quoteEnd  = regexp.MustCompile(`(?m)^(>.*)\n([^>\n])`)
 )
 
 // text writes a text in Slack's format as Markdown. mentioned are the people in it.
@@ -79,6 +81,12 @@ func (c *converter) text(slack string) (markdown string, mentioned []int64, ever
 	})
 	slack = html.UnescapeString(slack)
 	slack = marks(marks(marks(slack, '*', "**"), '~', "~~"), '_', "*")
+	slack = emojiName.ReplaceAllStringFunc(slack, func(s string) string {
+		if ours, _, ok := emoji(strings.Trim(s, ":")); ok {
+			return ":" + ours + ":"
+		}
+		return s // such as a custom one, or the minutes of a time
+	})
 	slack = bullet.ReplaceAllString(slack, "$1* ")
 	// ">>>" quotes all that follows, and ">" only its own line.
 	if m := quoteAll.FindStringIndex(slack); m != nil {
@@ -135,36 +143,116 @@ func marks(text string, mark rune, with string) string {
 	return out.String()
 }
 
-// more is what a message has besides its text: the blocks and attachments of apps.
-func (c *converter) more(m *message) string {
+var escape = strings.NewReplacer("&", "&amp;", "<", "&lt;", ">", "&gt;")
+
+// slack writes a formatted text in Slack's older format, which text reads.
+func (r *rich) slack() string {
+	var b strings.Builder
+	for n := range r.Elements {
+		b.WriteString(r.Elements[n].slack())
+	}
+	inner := b.String()
+	switch r.Type {
+	case "text":
+		inner = escape.Replace(r.Text)
+	case "link":
+		inner = "<" + escape.Replace(r.URL) + "|" + escape.Replace(orElse(r.Text, r.URL)) + ">"
+	case "user":
+		return "<@" + r.User + ">"
+	case "channel":
+		return "<#" + r.Channel + ">"
+	case "broadcast":
+		return "<!" + r.Range + ">"
+	case "emoji":
+		return ":" + r.Name + ":"
+	case "rich_text_preformatted":
+		return "```" + inner + "```\n"
+	case "rich_text_quote":
+		return "&gt; " + strings.ReplaceAll(inner, "\n", "\n&gt; ") + "\n"
+	case "rich_text_section":
+		return strings.TrimRight(inner, " ") + "\n"
+	case "rich_text_list":
+		b.Reset()
+		for n := range r.Elements {
+			sign := "* "
+			if r.List == "ordered" {
+				sign = strconv.Itoa(n+1) + ". "
+			}
+			b.WriteString(strings.Repeat("  ", min(max(r.Indent, 0), 10)) + sign + strings.TrimSpace(r.Elements[n].slack()) + "\n")
+		}
+		return b.String()
+	}
+	if strings.TrimSpace(inner) != "" && r.Type != "rich_text" {
+		for _, style := range []struct {
+			on   bool
+			mark string
+		}{{r.Code, "`"}, {r.Strike, "~"}, {r.Italic, "_"}, {r.Bold, "*"}} {
+			if style.on {
+				core := strings.TrimSpace(inner) // Slack's marks stand right beside a text
+				at := strings.Index(inner, core)
+				inner = inner[:at] + style.mark + core + style.mark + inner[at+len(core):]
+			}
+		}
+	}
+	return inner
+}
+
+// blocks are what Slack shows of an app's message. Its text is only for notifications then,
+// and is left out. other says that a block is of a kind that isn't known here.
+func (m *message) blocks() (parts []string, app, other bool) {
+	add := func(s string) { parts = append(parts, s) }
+	for _, b := range m.Blocks {
+		app = app || b.Type != "rich_text"
+		switch b.Type {
+		case "rich_text":
+			r := rich{Type: b.Type}
+			for _, raw := range b.Elements {
+				var one rich
+				if json.Unmarshal(raw, &one) == nil {
+					r.Elements = append(r.Elements, one)
+				}
+			}
+			add(r.slack())
+		case "header":
+			add("*" + b.Text.Text + "*")
+		case "section", "markdown":
+			add(b.Text.Text)
+			for _, f := range b.Fields {
+				add(f.Text)
+			}
+		case "context":
+			for _, e := range b.Elements {
+				var words string
+				if jsonText(e, &words) {
+					add(words)
+				}
+			}
+		case "image":
+			add("<" + b.ImageURL + "|" + escape.Replace(orElse(orElse(b.Text.Text, b.AltText), "picture")) + ">")
+		case "divider", "actions", "input":
+		default:
+			other = true
+		}
+	}
+	return parts, app, other
+}
+
+// whole is a message with its blocks and attachments, in Slack's format.
+func (m *message) whole() string {
 	var parts []string
 	add := func(s string) {
 		if s = strings.TrimSpace(s); s != "" {
 			parts = append(parts, s)
 		}
 	}
-	if m.Text == "" {
-		for _, b := range m.Blocks {
-			switch b.Type {
-			case "header":
-				add("## " + b.Text.Text)
-			case "section":
-				add(b.Text.Text)
-				for _, f := range b.Fields {
-					add(f.Text)
-				}
-			case "context":
-				for _, e := range b.Elements {
-					var words string
-					if jsonText(e, &words) {
-						add(words)
-					}
-				}
-			case "divider":
-				add("----")
-			case "image":
-				add(b.ImageURL)
-			}
+	blocks, app, other := m.blocks()
+	shown := strings.TrimSpace(strings.Join(blocks, "")) != ""
+	if !shown || !app || other {
+		add(m.Text)
+	}
+	if app || m.Text == "" {
+		for _, b := range blocks {
+			add(b)
 		}
 	}
 	for _, a := range m.Attachments {
@@ -183,9 +271,60 @@ func (c *converter) more(m *message) string {
 			add("*" + f.Title + "*\n" + plain(f.Value))
 		}
 		add(a.ImageURL)
+		for _, b := range a.Blocks {
+			inner, _, _ := (&message{Blocks: []block{b}}).blocks()
+			for _, s := range inner {
+				add(s)
+			}
+		}
 		if len(parts) == before {
 			add(a.Fallback)
 		}
 	}
 	return strings.Join(parts, "\n\n")
+}
+
+const maxContent = 10000 // of a message here. Slack's can have four times as much
+
+// pieces divides a text that is too long for one message, at the end of a line if it can.
+// The last one has room for what comes after it.
+func pieces(text string, after int) (all []string) {
+	room := maxContent - after - 20
+	if room < maxContent/2 {
+		room = maxContent / 2
+	}
+	runes := []rune(text)
+	fenced := false
+	for len(runes) > room {
+		end := room
+		for _, sign := range []rune{'\n', ' '} {
+			if at := lastRune(runes[:room], sign); at > room/2 {
+				end = at
+				break
+			}
+		}
+		piece := string(runes[:end])
+		runes = runes[end:]
+		if fenced {
+			piece = "```\n" + strings.TrimLeft(piece, "\n")
+		}
+		if fenced = strings.Count(piece, "```")%2 == 1; fenced {
+			piece += "\n```"
+		}
+		all = append(all, piece)
+	}
+	rest := string(runes)
+	if fenced {
+		rest = "```\n" + strings.TrimLeft(rest, "\n")
+	}
+	return append(all, rest)
+}
+
+func lastRune(in []rune, r rune) int {
+	for n := len(in) - 1; n >= 0; n-- {
+		if in[n] == r {
+			return n
+		}
+	}
+	return -1
 }

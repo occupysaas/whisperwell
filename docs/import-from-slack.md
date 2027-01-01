@@ -52,6 +52,8 @@ Whisperwell doesn't get around these limits. Before it starts, the command says 
 - **Threads** become topics of their own, named after the day and the first words, such as
   "2024-05-22 Who has the keys?". The first message stays in "imported from Slack", with a link to its
   replies. In direct messages there are no topics, so replies are where they were written.
+- **Long messages**, with more than 10,000 characters, become several.
+- **Messages of apps** have what Slack shows of them, without their buttons.
 - **People** keep their name, address, role, job title, phone number and picture. The workspace's first
   owner gets the password in step 3. Guests stay guests.
 - **Accounts that are turned off:** whoever was turned off in Slack, people without an address in the
@@ -62,7 +64,7 @@ Whisperwell doesn't get around these limits. Before it starts, the command says 
 
 ## What doesn't come along
 
-- Custom emoji, and reactions with them. They aren't in an export.
+- Custom emoji, and reactions with them. They aren't in an export. Skin tones, and whether a man or a woman shrugs.
 - Canvases, lists, posts, pins, bookmarks, reminders and user groups. Names of groups stay in the text.
 - That someone joined or left a channel, and what a message said before it was edited.
 - Apps and their webhooks. Make [new ones](integrations/README.md).

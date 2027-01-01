@@ -17,6 +17,9 @@ database. The second is the import that exists. Zulip does it the same way. So e
 does already (formatting, who may read what, going on after a stop) works here too, and
 people can look at what comes along before anything is in a database.
 
+**After the review:** messages that are too long are divided. Slack uses some names for another emoji
+than Zulip (`dog`, `x`, `point_up`), so there is a table of them. A file that was shared several times is fetched once.
+
 ## No key for Slack
 
 Zulip asks for a token of Slack's API, and reads people, emoji and bots from there. Here the export is enough:

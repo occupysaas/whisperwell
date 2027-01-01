@@ -109,6 +109,7 @@ type profile struct {
 	Original    string `json:"image_original"`
 	Large       string `json:"image_512"`
 	Small       string `json:"image_192"`
+	BotID       string `json:"bot_id"`
 }
 
 type channel struct {
@@ -153,6 +154,7 @@ type comment struct {
 }
 
 type file struct {
+	ID      string  `json:"id"`
 	User    string  `json:"user"`
 	Name    string  `json:"name"`
 	Title   string  `json:"title"`
@@ -160,6 +162,8 @@ type file struct {
 	Mode    string  `json:"mode"`
 	Access  string  `json:"file_access"`
 	Address string  `json:"url_private"`
+	Outside string  `json:"external_url"`
+	Page    string  `json:"permalink"`
 	Size    int64   `json:"size"`
 	Created float64 `json:"timestamp"`
 }
@@ -191,21 +195,59 @@ type block struct {
 	Fields   []words           `json:"fields"`
 	Elements []json.RawMessage `json:"elements"`
 	ImageURL string            `json:"image_url"`
+	AltText  string            `json:"alt_text"`
 }
 
 type attachment struct {
-	Fallback  string `json:"fallback"`
-	Pretext   string `json:"pretext"`
-	Title     string `json:"title"`
-	TitleLink string `json:"title_link"`
-	Text      string `json:"text"`
-	FromURL   string `json:"from_url"`
-	Shared    bool   `json:"is_share"` // a message that someone passed on
-	ImageURL  string `json:"image_url"`
+	Fallback  string  `json:"fallback"`
+	Pretext   string  `json:"pretext"`
+	Title     string  `json:"title"`
+	TitleLink string  `json:"title_link"`
+	Text      string  `json:"text"`
+	FromURL   string  `json:"from_url"`
+	Blocks    []block `json:"blocks"`
+	Shared    bool    `json:"is_share"` // a message that someone passed on
+	ImageURL  string  `json:"image_url"`
 	Fields    []struct {
 		Title string          `json:"title"`
 		Value json.RawMessage `json:"value"`
 	} `json:"fields"`
+}
+
+// rich is a part of a formatted text. It nests.
+type rich struct {
+	Type     string `json:"type"`
+	Text     string `json:"text"`
+	URL      string `json:"url"`
+	User     string `json:"user_id"`
+	Channel  string `json:"channel_id"`
+	Name     string `json:"name"`
+	Range    string `json:"range"`
+	List     string `json:"style"` // "ordered", or an object with the style of a text
+	Indent   int    `json:"indent"`
+	Bold     bool
+	Italic   bool
+	Strike   bool
+	Code     bool
+	Elements []rich `json:"elements"`
+}
+
+// UnmarshalJSON reads style, which can be two things.
+func (r *rich) UnmarshalJSON(data []byte) error {
+	type same rich
+	var with struct {
+		*same
+		Style json.RawMessage `json:"style"`
+	}
+	with.same = (*same)(r)
+	if err := json.Unmarshal(data, &with); err != nil {
+		return err
+	}
+	var style struct{ Bold, Italic, Strike, Code bool }
+	if json.Unmarshal(with.Style, &r.List) != nil && json.Unmarshal(with.Style, &style) == nil {
+		r.Bold, r.Italic, r.Strike, r.Code = style.Bold, style.Italic, style.Strike, style.Code
+	}
+	return nil
 }
 
 func jsonText(raw json.RawMessage, into *string) bool {

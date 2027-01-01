@@ -2,6 +2,7 @@ package slackexport
 
 import (
 	"archive/zip"
+	"bufio"
 	"cmp"
 	"context"
 	"crypto/rand"
@@ -10,6 +11,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"iter"
 	"maps"
 	"net/http"
 	"net/url"
@@ -22,6 +24,7 @@ import (
 	"sync"
 	"time"
 	"unicode"
+	"unicode/utf8"
 
 	"github.com/occupysaas/whisperwell/internal/files"
 	"github.com/occupysaas/whisperwell/internal/markup"
@@ -66,6 +69,59 @@ type thread struct {
 	topic   string
 }
 
+// Rows of which there are many are smaller like this.
+type (
+	sent struct {
+		ID        int64       `json:"id"`
+		Realm     int         `json:"realm"`
+		Sender    int64       `json:"sender"`
+		Recipient int64       `json:"recipient"`
+		Type      int         `json:"type"`
+		Program   int         `json:"sending_client"`
+		Subject   string      `json:"subject"`
+		Content   string      `json:"content"`
+		Rendered  *string     `json:"rendered_content"`
+		Time      json.Number `json:"date_sent"`
+		Edited    *float64    `json:"last_edit_time"`
+		History   *string     `json:"edit_history"`
+	}
+	note struct {
+		ID      int64 `json:"id"`
+		Message int64 `json:"message"`
+		Person  int64 `json:"user_profile"`
+		Flags   int   `json:"flags_mask"`
+	}
+	reacted struct {
+		message, person int64
+		name, code      string
+	}
+	attached struct {
+		ID       int     `json:"id"`
+		Realm    int     `json:"realm"`
+		Owner    int64   `json:"owner"`
+		Name     string  `json:"file_name"`
+		Path     string  `json:"path_id"`
+		Kind     string  `json:"content_type"`
+		Created  float64 `json:"create_time"`
+		Size     int64   `json:"size"`
+		Messages []int64 `json:"messages"`
+	}
+	subscribed struct {
+		ID        int    `json:"id"`
+		Recipient int64  `json:"recipient"`
+		Person    int64  `json:"user_profile"`
+		Active    bool   `json:"active"`
+		Color     string `json:"color"`
+		Muted     bool   `json:"is_muted"`
+		Pinned    bool   `json:"pin_to_top"`
+		Desktop   *bool  `json:"desktop_notifications"`
+		Sounds    *bool  `json:"audible_notifications"`
+		Push      *bool  `json:"push_notifications"`
+		Email     *bool  `json:"email_notifications"`
+		Everyone  *bool  `json:"wildcard_mentions_notify"`
+	}
+)
+
 type converter struct {
 	Conversion
 	a        *archive
@@ -78,8 +134,9 @@ type converter struct {
 	spots    []*spot
 
 	tables      map[string][]any // of realm.json
-	attachments []any
-	uploads     []any
+	attachments []*attached
+	uploaded    map[string]*upload // by Slack's ID of the file
+	reactions   []reacted
 	pictures    []any
 	stats       map[string]map[string]int
 	notes       int64
@@ -119,7 +176,7 @@ func (v Conversion) Run(ctx context.Context) (err error) {
 
 func newConverter(v Conversion, a *archive, root *os.Root) *converter {
 	return &converter{Conversion: v, a: a, root: root, http: client(), people: map[string]*someone{}, byID: map[string]*spot{}, byFolder: map[string]*spot{},
-		tables: map[string][]any{}, stats: map[string]map[string]int{}, left: map[string]int{}}
+		tables: map[string][]any{}, stats: map[string]map[string]int{}, left: map[string]int{}, uploaded: map[string]*upload{}}
 }
 
 func (c *converter) say(format string, values ...any) {
@@ -244,6 +301,8 @@ func (c *converter) savePeople(ctx context.Context) error {
 		switch {
 		case u.Deleted || u.Bot:
 			return 3
+		case !strings.Contains(u.Profile.Email, "@"):
+			return 2
 		case u.FirstOwner:
 			return 0
 		case u.Owner:
@@ -252,7 +311,7 @@ func (c *converter) savePeople(ctx context.Context) error {
 		return 2
 	}
 	slices.SortStableFunc(users, func(x, y user) int { return cmp.Compare(rank(x), rank(y)) })
-	if len(users) == 0 || rank(users[0]) > 1 || !strings.Contains(users[0].Profile.Email, "@") {
+	if len(users) == 0 || rank(users[0]) > 1 {
 		return errors.New("no active owner in users.json has an email address, so nobody could sign in. Slack only adds addresses to exports that an owner or administrator makes")
 	}
 	byAddress := map[string]*someone{}
@@ -290,6 +349,9 @@ func (c *converter) savePeople(ctx context.Context) error {
 			continue
 		}
 		p := c.add([]string{u.ID}, u, active, nil)
+		if u.Profile.BotID != "" && c.people[u.Profile.BotID] == nil {
+			c.people[u.Profile.BotID] = p // some of its messages have only this
+		}
 		byAddress[address] = p
 		for field, value := range map[string]string{"Job title": u.Profile.Title, "Phone": u.Profile.Phone} {
 			if value = markup.Cut(strings.TrimSpace(value), 50, "…"); value != "" && !u.Bot {
@@ -393,6 +455,7 @@ func (c *converter) places(like row) error {
 			return err
 		}
 		c.say("%6d %s", len(list), kind.what)
+		marked := slices.ContainsFunc(list, func(one channel) bool { return one.General })
 		for _, one := range list {
 			number++
 			s := &spot{channel: true, id: number, recipient: number * 2, name: markup.Cut(name(one.Name), 55, ""), inside: c.members(one.Members), topics: map[string]int{}, threads: map[string]*thread{}}
@@ -408,7 +471,7 @@ func (c *converter) places(like row) error {
 				r["creator"] = p.id
 			}
 			c.tables["zerver_stream"] = append(c.tables["zerver_stream"], r)
-			if !kind.private && !one.Archived && (one.General || one.Name == "general") {
+			if !kind.private && !one.Archived && (one.General || !marked && one.Name == "general") {
 				c.tables["zerver_defaultstream"] = append(c.tables["zerver_defaultstream"], row{"id": s.id, "realm": 1, "stream": s.id})
 			}
 			c.place(s, 2, one.ID, one.Name)
@@ -455,9 +518,7 @@ func (c *converter) place(s *spot, kind int, folders ...string) {
 	c.tables["zerver_recipient"] = append(c.tables["zerver_recipient"], row{"id": s.recipient, "type": kind, "type_id": s.id})
 	color := colors[int(s.id)%len(colors)]
 	for _, p := range s.inside {
-		c.tables["zerver_subscription"] = append(c.tables["zerver_subscription"], row{"id": len(c.tables["zerver_subscription"]) + 1, "recipient": s.recipient, "user_profile": p, "active": true,
-			"color": color, "is_muted": false, "pin_to_top": false, "desktop_notifications": nil, "audible_notifications": nil, "push_notifications": nil,
-			"email_notifications": nil, "wildcard_mentions_notify": nil})
+		c.tables["zerver_subscription"] = append(c.tables["zerver_subscription"], subscribed{ID: len(c.tables["zerver_subscription"]) + 1, Recipient: s.recipient, Person: p, Active: true, Color: color})
 	}
 }
 
@@ -512,6 +573,13 @@ func (c *converter) look() error {
 			if c.people[m.sender()] == nil {
 				c.stranger(m.sender(), m.User == "", m.UserProfile, &profile{RealName: m.Username}, m.BotProfile)
 			}
+			for _, r := range m.Reactions {
+				for _, who := range r.Users {
+					if who != "" && c.people[who] == nil {
+						c.stranger(who, false)
+					}
+				}
+			}
 			if m.answers() {
 				t := m.in.threads[m.Thread]
 				if t == nil {
@@ -545,7 +613,7 @@ func (c *converter) messages(ctx context.Context) error {
 		file++
 		name := fmt.Sprintf("messages-%06d", file)
 		c.stats[name] = map[string]int{"zerver_message": len(saved), "zerver_usermessage": len(notes)}
-		err := c.write(name+".json", row{"zerver_message": saved, "zerver_usermessage": list(notes)})
+		err := c.write(name+".json", tables{"zerver_message": slices.Values(saved), "zerver_usermessage": slices.Values(notes)})
 		saved, notes = nil, nil
 		return err
 	}
@@ -565,38 +633,53 @@ func (c *converter) messages(ctx context.Context) error {
 			b, _ := strconv.ParseFloat(y.Time, 64)
 			return cmp.Compare(a, b)
 		})
-		links, err := c.files(ctx, all, id)
+		links, err := c.files(ctx, all)
 		if err != nil {
 			return err
 		}
 		for n, m := range all {
-			id++
 			from := c.people[m.sender()]
-			text, mentioned, everyone := c.text(strings.Join(slices.DeleteFunc([]string{m.Text, c.more(m)}, func(s string) bool { return s == "" }), "\n\n"))
+			text, mentioned, everyone := c.text(m.whole())
 			if slices.Contains([]string{"me_message", "bot_add", "sh_room_created"}, m.Subtype) && text != "" {
 				text = "/me " + text
 			}
-			topic := ""
-			whole := strings.Join(slices.DeleteFunc([]string{text, links[n]}, func(s string) bool { return s == "" }), "\n")
+			topic, end := "", ""
+			for _, l := range links[n] {
+				end += "\n" + l.text()
+			}
 			if m.in.channel {
-				var end string
-				topic, end = c.topic(m, text)
-				whole += end
+				var replies string
+				topic, replies = c.topic(m, text)
+				end += replies
 			}
-			saved = append(saved, row{"id": id, "realm": 1, "sender": from.id, "recipient": m.in.recipient, "type": 1, "sending_client": 1, "subject": topic, "content": whole,
-				"rendered_content": nil, "date_sent": json.Number(m.Time), "last_edit_time": nil, "edit_history": nil, "is_channel_message": m.in.channel})
-			for _, p := range m.in.inside {
-				c.notes++
+			parts := pieces(text, utf8.RuneCountInString(end))
+			for at, part := range parts {
+				id++
+				if at == 0 {
+					c.react(id, m)
+				}
+				if at == len(parts)-1 {
+					part = strings.TrimLeft(part+end, "\n")
+					for _, l := range links[n] {
+						if l.upload != nil && l.upload.saved != nil && !slices.Contains(l.upload.saved.Messages, id) {
+							l.upload.saved.Messages = append(l.upload.saved.Messages, id)
+						}
+					}
+				}
+				saved = append(saved, sent{ID: id, Realm: 1, Sender: from.id, Recipient: m.in.recipient, Type: 1, Program: 1, Subject: topic, Content: part, Time: json.Number(m.Time)})
 				flags := 1 // all is read
-				if slices.Contains(mentioned, p) {
-					flags |= 1 << 3
+				for _, p := range m.in.inside {
+					c.notes++
+					own := flags
+					if at == 0 && slices.Contains(mentioned, p) {
+						own |= 1 << 3
+					}
+					if at == 0 && everyone {
+						own |= 1 << 4
+					}
+					notes = append(notes, note{c.notes, id, p, own})
 				}
-				if everyone {
-					flags |= 1 << 4
-				}
-				notes = append(notes, row{"id": c.notes, "message": id, "user_profile": p, "flags_mask": flags})
 			}
-			c.react(id, m)
 			if len(saved) >= 5000 || len(notes) >= 200000 {
 				if err := flush(); err != nil {
 					return err
@@ -609,12 +692,12 @@ func (c *converter) messages(ctx context.Context) error {
 
 // topic is where a message goes, and what the first of a thread says at its end.
 func (c *converter) topic(m *message, text string) (topic, end string) {
-	t := m.in.threads[m.Thread]
-	if m.Thread == "" || t == nil {
+	t := m.in.threads[orElse(m.Thread, m.Time)]
+	if t == nil {
 		return mainTopic, ""
 	}
 	if t.topic == "" {
-		seconds, _ := strconv.ParseFloat(m.Thread, 64)
+		seconds, _ := strconv.ParseFloat(orElse(m.Thread, m.Time), 64)
 		date := time.Unix(int64(seconds), 0).UTC().Format(time.DateOnly)
 		if m.answers() {
 			text = "(the first message is missing)"
@@ -673,83 +756,115 @@ func (c *converter) react(id int64, m *message) {
 				continue // in another color, or from the other of two accounts
 			}
 			seen[key] = true
-			c.tables["zerver_reaction"] = append(c.tables["zerver_reaction"], row{"id": len(c.tables["zerver_reaction"]) + 1, "message": id, "user_profile": p.id,
-				"emoji_name": ours, "emoji_code": code, "reaction_type": "unicode_emoji"})
+			c.reactions = append(c.reactions, reacted{id, p.id, ours, code})
 		}
 	}
 }
 
-// files fetches what was uploaded with these messages. It returns the links for each.
-func (c *converter) files(ctx context.Context, all []*message, before int64) ([]string, error) {
-	type upload struct {
-		message, place int
-		file           file
-		path           string
+// upload is a file at Slack. Several messages can have the same one.
+type upload struct {
+	file  file
+	title string
+	owner int64
+	path  string
+	saved *attached // once it's here
+}
+
+// link is what stands for a file in a message.
+type link struct {
+	words  string
+	upload *upload
+}
+
+func (l link) text() string {
+	if l.upload == nil {
+		return l.words
 	}
-	var wanted []upload
-	links := make([][]string, len(all))
+	if l.upload.saved == nil {
+		return "*(" + l.words + ": this file didn't come along)*"
+	}
+	return "[" + l.words + "](/user_uploads/" + l.upload.path + ")"
+}
+
+// files fetches what was uploaded with these messages. It returns the links for each.
+func (c *converter) files(ctx context.Context, all []*message) ([][]link, error) {
+	var wanted []*upload
+	links := make([][]link, len(all))
 	for n, m := range all {
 		list := m.Files
 		if len(list) == 0 && m.File != nil && m.Subtype == "file_share" {
 			list = []file{*m.File}
 		}
 		for _, f := range list {
+			title := label(orElse(f.Title, orElse(f.Name, "file")))
 			if f.Mode == "tombstone" || f.Mode == "hidden_by_limit" || f.Access == "access_denied" || f.Access == "file_not_found" {
 				c.left["files that were deleted, or that Slack doesn't give out"]++
+				links[n] = append(links[n], link{words: "*(" + title + ": this file was deleted, or Slack doesn't give it out)*"})
 				continue
 			}
-			title := label(orElse(f.Title, orElse(f.Name, "file")))
 			if u, err := url.Parse(f.Address); err != nil || u.Hostname() != "files.slack.com" {
+				links[n] = append(links[n], link{words: "*(" + title + ": this file didn't come along)*"})
 				// One that is elsewhere, such as at Google.
-				if err == nil && (u.Scheme == "https" || u.Scheme == "http") {
-					links[n] = append(links[n], "["+title+"]("+strings.NewReplacer(" ", "%20", "(", "%28", ")", "%29").Replace(f.Address)+")")
+				for _, address := range []string{f.Outside, f.Address, f.Page} {
+					if u, err := url.Parse(address); err == nil && (u.Scheme == "https" || u.Scheme == "http") {
+						links[n][len(links[n])-1].words = "[" + title + "](" + strings.NewReplacer(" ", "%20", "(", "%28", ")", "%29").Replace(address) + ")"
+						break
+					}
 				}
 				continue
 			}
-			links[n] = append(links[n], "*("+title+": this file didn't come along)*")
-			if c.NoFiles {
-				c.left["files"]++
-				continue
-			}
-			short := strings.Trim(safe(orElse(f.Name, "file")), ".-")
-			if len(short) > 100 {
-				end := path.Ext(short)
-				if len(end) > 10 {
-					end = ""
+			up := c.uploaded[f.ID]
+			if up == nil || f.ID == "" {
+				up = &upload{file: f, title: title, owner: c.people[m.sender()].id}
+				if p := c.people[f.User]; p != nil {
+					up.owner = p.id
 				}
-				short = markup.Cut(short, 30, "") + end
+				if f.ID != "" {
+					c.uploaded[f.ID] = up
+				}
+				if c.NoFiles {
+					c.left["files"]++
+				} else {
+					up.path = uploadPath(f, len(c.attachments)+len(wanted))
+					if err := c.root.MkdirAll("uploads/"+path.Dir(up.path), 0o700); err != nil {
+						return nil, err
+					}
+					wanted = append(wanted, up)
+				}
 			}
-			one := upload{n, len(links[n]) - 1, f, fmt.Sprintf("1/%x/%s/", n%256, rand.Text()[:24]) + orElse(short, "file")}
-			if !files.ValidPath(one.path) {
-				one.path = path.Dir(one.path) + "/file"
-			}
-			if err := c.root.MkdirAll("uploads/"+path.Dir(one.path), 0o700); err != nil {
-				return nil, err
-			}
-			wanted = append(wanted, one)
+			links[n] = append(links[n], link{title, up})
 		}
 	}
-	err := atOnce(ctx, wanted, func(one upload) error {
+	return links, atOnce(ctx, wanted, func(one *upload) error {
 		return c.fetch(ctx, one.file.Address, "uploads/"+one.path, strings.HasPrefix(one.file.Kind, "text/html"))
-	}, func(one upload, err error) {
+	}, func(one *upload, err error) {
 		if err != nil {
 			c.left["files that Slack no longer has, or whose address in the export has expired"]++
 			return
 		}
-		links[one.message][one.place] = "[" + label(orElse(one.file.Title, orElse(one.file.Name, "file"))) + "](/user_uploads/" + one.path + ")"
-		owner := c.people[all[one.message].sender()].id
-		c.attachments = append(c.attachments, row{"id": len(c.attachments) + 1, "realm": 1, "owner": owner, "file_name": orElse(one.file.Name, "file"), "path_id": one.path, "content_type": one.file.Kind,
-			"create_time": one.file.Created, "size": one.file.Size, "messages": []int64{before + int64(one.message) + 1}})
-		c.uploads = append(c.uploads, row{"realm_id": 1, "user_profile_id": owner, "path": one.path, "s3_path": one.path, "size": one.file.Size})
+		one.saved = &attached{ID: len(c.attachments) + 1, Realm: 1, Owner: one.owner, Name: orElse(one.file.Name, "file"), Path: one.path, Kind: one.file.Kind, Created: one.file.Created, Size: one.file.Size}
+		c.attachments = append(c.attachments, one.saved)
 		if n := len(c.attachments); n%500 == 0 {
 			c.say("%6d files so far", n)
 		}
 	})
-	out := make([]string, len(all))
-	for n, l := range links {
-		out[n] = strings.Join(l, "\n")
+}
+
+// uploadPath is a new address. Its third part is random, as whoever knows it isn't asked more.
+func uploadPath(f file, n int) string {
+	folder := fmt.Sprintf("1/%x/%s/", n%256, rand.Text()[:24])
+	short := strings.Trim(safe(orElse(f.Name, "file")), ".-")
+	if len(short) > 100 {
+		end := path.Ext(short)
+		if len(end) > 10 {
+			end = ""
+		}
+		short = markup.Cut(short, 30, "") + end
 	}
-	return out, err
+	if short == "" || !files.ValidPath(folder+short) {
+		short = "file"
+	}
+	return folder + short
 }
 
 func label(s string) string {
@@ -770,21 +885,36 @@ var empty = []string{"zerver_userprofile", "zerver_userprofile_mirrordummy", "ze
 
 func (c *converter) finish() error {
 	c.tables["zerver_client"] = []any{row{"id": 1, "name": "Slack"}}
-	realm := row{}
+	realm, counts := tables{}, map[string]int{}
 	for _, table := range empty {
-		realm[table] = []any{}
+		realm[table], counts[table] = slices.Values([]any(nil)), 0
 	}
-	counts := map[string]int{}
 	for table, rows := range c.tables {
-		realm[table] = rows
+		realm[table], counts[table] = slices.Values(rows), len(rows)
 	}
-	for table, rows := range realm {
-		counts[table] = len(rows.([]any))
+	counts["zerver_reaction"] = len(c.reactions)
+	realm["zerver_reaction"] = func(yield func(any) bool) {
+		for n, r := range c.reactions {
+			if !yield(row{"id": n + 1, "message": r.message, "user_profile": r.person, "emoji_name": r.name, "emoji_code": r.code, "reaction_type": "unicode_emoji"}) {
+				return
+			}
+		}
 	}
 	c.stats["realm"], c.stats["attachment"] = counts, map[string]int{"zerver_attachment": len(c.attachments)}
+	attachments := func(yield func(any) bool) {
+		for _, a := range c.attachments {
+			if !yield(a) {
+				return
+			}
+		}
+	}
+	for name, value := range map[string]tables{"realm.json": realm, "attachment.json": {"zerver_attachment": attachments}} {
+		if err := c.write(name, value); err != nil {
+			return err
+		}
+	}
 	for name, value := range map[string]any{
-		"realm.json": realm, "attachment.json": row{"zerver_attachment": list(c.attachments)}, "stats.json": c.stats, "uploads/records.json": list(c.uploads),
-		"avatars/records.json": list(c.pictures), "emoji/records.json": []any{}, "realm_icons/records.json": []any{},
+		"stats.json": c.stats, "uploads/records.json": []any{}, "avatars/records.json": list(c.pictures), "emoji/records.json": []any{}, "realm_icons/records.json": []any{},
 		// People chose nothing here yet, so that an administrator's choice counts.
 		"whisperwell.json": row{"edited_settings": row{}},
 	} {
@@ -802,11 +932,43 @@ func (c *converter) finish() error {
 	return c.write("migration_status.json", row{"zulip_version": "13.5"})
 }
 
+// tables are written one row after the other, so that the text of all of them is never in
+// memory at once.
+type tables map[string]iter.Seq[any]
+
 func (c *converter) write(name string, value any) error {
 	f, err := c.root.OpenFile(name, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
 	if err != nil {
 		return err
 	}
-	err = json.NewEncoder(f).Encode(value)
-	return errors.Join(err, f.Close())
+	w := bufio.NewWriterSize(f, 1<<20)
+	if all, ok := value.(tables); ok {
+		err = all.write(w)
+	} else {
+		err = json.NewEncoder(w).Encode(value)
+	}
+	return errors.Join(err, w.Flush(), f.Close())
+}
+
+func (t tables) write(w *bufio.Writer) error {
+	e := json.NewEncoder(w)
+	sign := "{"
+	for _, name := range slices.Sorted(maps.Keys(t)) {
+		_, _ = fmt.Fprintf(w, "%s%q:", sign, name) // an error stays until Flush
+		sign = ","
+		before := "["
+		for one := range t[name] {
+			_, _ = w.WriteString(before)
+			before = ","
+			if err := e.Encode(one); err != nil {
+				return err
+			}
+		}
+		if before == "[" {
+			_, _ = w.WriteString(before)
+		}
+		_, _ = w.WriteString("]")
+	}
+	_, err := w.WriteString("}\n")
+	return err
 }

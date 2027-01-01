@@ -4,6 +4,7 @@ import (
 	"archive/zip"
 	"bytes"
 	"encoding/base64"
+	"errors"
 	"io"
 	"maps"
 	"net/http"
@@ -17,6 +18,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/occupysaas/whisperwell/internal/files"
 	"github.com/occupysaas/whisperwell/internal/imports"
+	"github.com/occupysaas/whisperwell/internal/markup"
 	"github.com/occupysaas/whisperwell/internal/store/storetest"
 )
 
@@ -187,7 +189,8 @@ See [the list](https://example.com/a?b=1&c=2)
 10|3|1|2024-05-18 (the first message is missing)|Late
 11|2|1|imported from Slack|[The plan](/user_uploads/…/plan-1-.txt)
 *(gone.txt: this file didn't come along)*
-[sheet](https://docs.example.com/sheet)`},
+[sheet](https://docs.example.com/sheet)
+*(file: this file was deleted, or Slack doesn't give it out)*`},
 		"times":     {"SELECT to_char(sent_at AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS.MS') FROM messages WHERE message_id IN (1, 2)", "2024-05-22 09:26:41.000\n2024-05-22 09:26:41.500"},
 		"reactions": {"SELECT concat_ws(' ', message_id, user_id, emoji_name, emoji_code) FROM reactions ORDER BY user_id", "1 2 +1 1f44d\n1 3 +1 1f44d"},
 		"files":     {"SELECT concat_ws(' ', uploaded_by, name, size, (SELECT string_agg(message_id::text, ',') FROM message_files WHERE file_id = f.id)) FROM files f WHERE path IS NOT NULL", "2 plan [1].txt 5 11"},
@@ -304,4 +307,113 @@ func TestEmoji(t *testing.T) {
 			t.Errorf("%s isn't here", name)
 		}
 	}
+	for name, want := range map[string]string{"thumbsup": "1f44d", "+1::skin-tone-3": "1f44d", "dog": "1f436", "dog2": "1f415", "point_up": "261d", "x": "274c", "flag-sg": "1f1f8-1f1ec", "tada": "1f389", "face_with_party_horn_and_party_hat": "1f973",
+		"flag-zz": "", "flag-..": "", "our-logo": "", "": ""} {
+		ours, code, ok := emoji(name)
+		if !ok {
+			code = ""
+		}
+		if code != want || ok && markup.EmojiCode(ours) != want {
+			t.Errorf("%s: %s, %s", name, ours, code)
+		}
+	}
 }
+
+// What a review found, each in a message of its own.
+func TestLessUsual(t *testing.T) {
+	with := maps.Clone(workspace)
+	with["users.json"] = `[
+		{"id":"U1","real_name":"First","is_primary_owner":true,"is_owner":true,"profile":{}},
+		{"id":"U2","real_name":"Ada Bello","is_owner":true,"profile":{"email":"ada@example.com"}},
+		{"id":"U3","real_name":"Mei Tan","profile":{"email":"mei@example.com"}},
+		{"id":"U6","real_name":"Deploys","is_bot":true,"profile":{"bot_id":"B6"}}]`
+	with["channels.json"] = `[{"id":"C1","name":"announcements","is_general":true,"members":["U2","U3"]},{"id":"C2","name":"general","members":["U2"]}]`
+	with["groups.json"], with["mpims.json"] = "[]", "[]"
+	with["dms.json"] = `[{"id":"D1","members":["U2","U3"]}]`
+	maps.DeleteFunc(with, func(name, _ string) bool { return strings.Contains(name, "/") })
+	line := strings.Repeat("word ", 20) + "\\n"
+	with["announcements/2024-05-22.json"] = `[
+		{"user":"U2","text":"` + strings.Repeat(line, 220) + `<@U3>","ts":"1716370001.000000","reactions":[{"name":"eyes","users":["U9"]}],"files":[{"id":"F1","user":"U3","name":"a.txt","url_private":"https://files.slack.com/plan.txt"}]},
+		{"user":"U3","text":"a reply","ts":"1716370002.000000","thread_ts":"1716370001.000000"},
+		{"bot_id":"B6","text":"Deployment failed","ts":"1716370003.000000","blocks":[
+			{"type":"header","text":{"type":"plain_text","text":"Failed :x:"}},
+			{"type":"section","text":{"type":"mrkdwn","text":"On *web-1*"},"fields":[{"type":"mrkdwn","text":"Took 3 s"}]},
+			{"type":"rich_text","elements":[{"type":"rich_text_section","elements":[{"type":"text","text":"Ask "},{"type":"user","user_id":"U3"},{"type":"text","text":" <now> ","style":{"bold":true}}]},
+				{"type":"rich_text_list","style":"ordered","elements":[{"type":"rich_text_section","elements":[{"type":"text","text":"Stop"}]},{"type":"rich_text_section","elements":[{"type":"link","url":"https://example.com","text":"Read"}]}]},
+				{"type":"rich_text_preformatted","elements":[{"type":"text","text":"a *b*"}]}]},
+			{"type":"actions","elements":[{"type":"button","text":{"type":"plain_text","text":"Retry"}}]}]},
+		{"user":"U3","text":"typed","ts":"1716370004.000000","blocks":[{"type":"rich_text","elements":[{"type":"rich_text_section","elements":[{"type":"text","text":"typed"}]}]}]},
+		{"user":"U3","text":"","ts":"1716370005.000000","files":[{"id":"F2","mode":"tombstone"}]},
+		{"user":"U3","text":"","ts":"1716370006.000000","files":[{"id":"F3","title":"Sheet","mode":"external","external_url":"https://docs.example.com/s"}]},
+		{"user":"U2","text":"See","ts":"1716370007.000000","files":[{"id":"F1","user":"U3","name":"a.txt","url_private":"https://files.slack.com/plan.txt"}]}]`
+	with["D1/2024-05-22.json"] = `[{"user":"U2","text":"Between us","ts":"1716370008.000000"}]`
+	folder, _ := converted(t, with, false)
+	db := imported(t, folder)
+	for what, c := range map[string]struct{ sql, want string }{
+		"owner":     {"SELECT email FROM users WHERE password_hash <> ''", "ada@example.com"},
+		"default":   {"SELECT name FROM channels WHERE is_default", "announcements"},
+		"bot":       {"SELECT string_agg(DISTINCT display_name, ',') FROM users JOIN messages ON sender_id = user_id WHERE bot_type IS NOT NULL", "Deploys"},
+		"long":      {"SELECT concat_ws(' ', message_id, length(content) BETWEEN 1000 AND 10000, content LIKE '%a.txt](/user_uploads/%', content LIKE '%1 reply in%', content LIKE '%Mei Tan|%') FROM messages WHERE message_id < 4 ORDER BY 1", "1 t f f f\n2 t f f f\n3 t t t t"},
+		"all words": {"SELECT sum(regexp_count(split_part(content, '*1 reply in*', 1), 'word'))::text FROM messages WHERE message_id < 4", "4400"},
+		"reactions": {"SELECT concat_ws(' ', message_id, display_name) FROM reactions JOIN users USING (user_id)", "1 Slack U9"},
+		"reply":     {"SELECT topic FROM messages WHERE content = 'a reply'", "2024-05-22 word word word word word word word word word wor…"},
+		"app": {"SELECT content FROM messages WHERE message_id = 5", `**Failed :cross_mark:**
+
+On **web-1**
+
+Took 3 s
+
+Ask @**Mei Tan|3** **<now>**
+1. Stop
+2. [Read](https://example.com)
+
+` + "```\na *b*\n```"},
+		"typed":       {"SELECT content FROM messages WHERE message_id = 6", "typed"},
+		"gone":        {"SELECT content FROM messages WHERE message_id = 7", "*(file: this file was deleted, or Slack doesn't give it out)*"},
+		"elsewhere":   {"SELECT content FROM messages WHERE message_id = 8", "[Sheet](https://docs.example.com/s)"},
+		"same file":   {"SELECT concat_ws(' ', display_name, (SELECT string_agg(message_id::text, ',' ORDER BY message_id) FROM message_files WHERE file_id = f.id)) FROM files f JOIN users ON user_id = uploaded_by WHERE path IS NOT NULL", "Mei Tan 3,9"},
+		"all is read": {"SELECT concat_ws(' ', count(*), count(*) FILTER (WHERE in_a_range(user_id, conversation_id * 2 + 1, message_id))) FROM messages JOIN conversation_people USING (conversation_id)", "2 2"},
+	} {
+		if got := lines(t, db, c.sql); got != c.want {
+			t.Errorf("%s:\n%s\nwant\n%s", what, got, c.want)
+		}
+	}
+}
+
+func TestPieces(t *testing.T) {
+	code := "before\n```\n" + strings.Repeat("x y z\n", 3000) + "```"
+	all := pieces(code, 100)
+	for _, p := range all {
+		if n := len([]rune(p)); n > maxContent-100 || strings.Count(p, "```")%2 != 0 {
+			t.Errorf("%d characters, %d fences", n, strings.Count(p, "```"))
+		}
+	}
+	if got := strings.Count(strings.Join(all, ""), "x y z"); len(all) != 2 || got != 3000 {
+		t.Errorf("%d pieces with %d lines", len(all), got)
+	}
+	if all := pieces(strings.Repeat("é", 25000), 0); len(all) != 3 || len([]rune(strings.Join(all, ""))) != 25000 {
+		t.Errorf("%d pieces", len(all))
+	}
+}
+
+// A full disk isn't a file that Slack no longer has.
+func TestFullDisk(t *testing.T) {
+	root, err := os.OpenRoot(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = root.Close() }()
+	c := newConverter(Conversion{}, nil, root)
+	c.http.Transport = slack(func(string) (int, string, string) { return 200, "text/plain", "text" })
+	if err := c.fetch(t.Context(), "https://files.slack.com/a", "missing/a", false); err == nil || errors.Is(err, errGone) {
+		t.Error(err)
+	}
+	w := &written{to: full{}}
+	if _, err := io.Copy(w, strings.NewReader("text")); err == nil || w.err == nil {
+		t.Error(err, w.err)
+	}
+}
+
+type full struct{}
+
+func (full) Write([]byte) (int, error) { return 0, errors.New("no space left") }

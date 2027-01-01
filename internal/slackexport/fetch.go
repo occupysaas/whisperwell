@@ -89,16 +89,32 @@ func (c *converter) fetchOnce(ctx context.Context, address, name string, page bo
 	if err != nil {
 		return 0, err
 	}
-	_, err = io.Copy(f, res.Body)
-	if closed := f.Close(); err == nil {
-		err = closed
+	disk := &written{to: f}
+	_, err = io.Copy(disk, res.Body)
+	if closed := f.Close(); closed != nil {
+		disk.err = errors.Join(disk.err, closed)
 	}
-	if err != nil {
+	if err != nil || disk.err != nil {
 		_ = c.root.Remove(name)
+		if disk.err != nil {
+			return 0, disk.err // such as a full disk, which isn't Slack's fault
+		}
 		if ctx.Err() != nil {
 			return 0, ctx.Err()
 		}
 		return time.Second, errGone
 	}
 	return 0, nil
+}
+
+// written remembers that this computer, and not Slack, had a problem.
+type written struct {
+	to  io.Writer
+	err error
+}
+
+func (w *written) Write(p []byte) (int, error) {
+	n, err := w.to.Write(p)
+	w.err = err
+	return n, err
 }
