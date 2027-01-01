@@ -154,7 +154,7 @@ Not asked:
 
 | Case | State | From |
 |---|---|---|
-| Saving drafts, changing and deleting them, with the events | same | `test_drafts.py: DraftCreationTests, DraftEditTests, DraftDeleteTests, DraftFetchTest` |
+| Saving drafts, changing and deleting them, with the events | differs on purpose in 1 place | `test_drafts.py: DraftCreationTests, DraftEditTests, DraftDeleteTests, DraftFetchTest` |
 | What is refused, and what turning drafts off does | same | `test_drafts.py: DraftCreationTests, DraftEditTests, DraftDeleteTests` |
 
 ## Events
