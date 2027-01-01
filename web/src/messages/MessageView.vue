@@ -212,7 +212,9 @@ live.listen({
     } else if (event.type === 'submessage') {
       const { submessage_id: id, message_id, sender_id, msg_type, content } = event as unknown as Submessage & { submessage_id: number }
       history.submit({ id, message_id, sender_id, msg_type, content })
-    } else if (event.type === 'update_message' && !event.rendering_only) {
+    } else if (event.type === 'update_message' && event.rendering_only) {
+      history.redraw(event.message_id as number, event.rendered_content as string)
+    } else if (event.type === 'update_message') {
       const move = moveOf(event)
       if (move) moved(move)
       if (typeof event.rendered_content === 'string') history.edit(event.message_id as number, event.rendered_content, event.flags as string[], event.edit_timestamp as number)

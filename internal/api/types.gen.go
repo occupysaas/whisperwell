@@ -10659,6 +10659,7 @@ type UpdateRealmFormdataBody struct {
 	CanMoveMessagesBetweenChannelsGroup       *map[string]any                                            `form:"can_move_messages_between_channels_group,omitempty" json:"can_move_messages_between_channels_group,omitempty"`
 	CanMoveMessagesBetweenTopicsGroup         *map[string]any                                            `form:"can_move_messages_between_topics_group,omitempty" json:"can_move_messages_between_topics_group,omitempty"`
 	CanResolveTopicsGroup                     *map[string]any                                            `form:"can_resolve_topics_group,omitempty" json:"can_resolve_topics_group,omitempty"`
+	InlineUrlEmbedPreview                     *bool                                                      `form:"inline_url_embed_preview,omitempty" json:"inline_url_embed_preview,omitempty"`
 	MessageContentAllowedInEmailNotifications *bool                                                      `form:"message_content_allowed_in_email_notifications,omitempty" json:"message_content_allowed_in_email_notifications,omitempty"`
 	MessageContentDeleteLimitSeconds          *int                                                       `form:"message_content_delete_limit_seconds" json:"message_content_delete_limit_seconds"`
 	MessageContentEditLimitSeconds            *int                                                       `form:"message_content_edit_limit_seconds" json:"message_content_edit_limit_seconds"`

@@ -3961,6 +3961,9 @@
                   "message_content_allowed_in_email_notifications": {
                     "type": "boolean"
                   },
+                  "inline_url_embed_preview": {
+                    "type": "boolean"
+                  },
                   "message_edit_history_visibility_policy": {
                     "type": "string",
                     "enum": [

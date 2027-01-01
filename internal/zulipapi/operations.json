@@ -2136,6 +2136,12 @@
           "boolean"
         ]
       },
+      "inline_url_embed_preview": {
+        "in": "form",
+        "types": [
+          "boolean"
+        ]
+      },
       "message_edit_history_visibility_policy": {
         "in": "form",
         "types": [

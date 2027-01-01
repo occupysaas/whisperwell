@@ -242,7 +242,7 @@ func (m message) page() string {
 	if m.HTML == nil || m.Version == nil || *m.Version <= 0 || slices.Contains(markup.Unsafe, *m.Version) {
 		return messages.AsHTML(m.Content)
 	}
-	return *m.HTML
+	return markup.WithoutEmbeds(*m.HTML)
 }
 
 // about is the address of a conversation at its first missed message, and what its

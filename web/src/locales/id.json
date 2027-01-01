@@ -607,6 +607,8 @@
   "messageSettings.versionsMoves": "Hanya tempatnya sebelum dipindahkan",
   "messageSettings.versionsNone": "Tidak ada",
   "messageSettings.within": "Berapa lama pesan dapat dipindahkan di dalam saluran",
+  "messageSettings.links": "Tampilkan pratinjau halaman yang ditautkan",
+  "messageSettings.linksHint": "Server ini membuka setiap halaman yang ditautkan seseorang tanpa masuk ke akun. Situs tersebut dapat melihatnya, dan tautan sekali pakai tidak dapat digunakan lagi.",
   "retention.count": "Jangka waktu baru: {time}. Pesan yang kini lebih lama: {count}",
   "retention.forever": "Selamanya",
   "retention.hint": "Juga berlaku untuk pesan langsung. Setiap saluran dapat memiliki jangka waktu penyimpanan sendiri.",

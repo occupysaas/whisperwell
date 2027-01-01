@@ -607,6 +607,8 @@
   "messageSettings.versionsMoves": "Samo gdje je bila prije premještanja",
   "messageSettings.versionsNone": "Ništa",
   "messageSettings.within": "Koliko dugo se poruke mogu premještati unutar kanala",
+  "messageSettings.links": "Prikaži preglede povezanih stranica",
+  "messageSettings.linksHint": "Ovaj poslužitelj bez prijave otvara svaku stranicu na koju vodi poveznica koju netko podijeli. Web-mjesto to može vidjeti, a jednokratna poveznica time postaje neupotrebljiva.",
   "retention.count": "Novo razdoblje: {time}. Poruke koje su sada starije: {count}",
   "retention.forever": "Zauvijek",
   "retention.hint": "Vrijedi i za izravne poruke. Kanal može imati vlastito razdoblje.",

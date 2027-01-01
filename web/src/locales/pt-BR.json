@@ -607,6 +607,8 @@
   "messageSettings.versionsMoves": "Só onde ela estava antes de ser movida",
   "messageSettings.versionsNone": "Nada",
   "messageSettings.within": "Por quanto tempo é possível mover mensagens dentro de um canal",
+  "messageSettings.links": "Mostrar prévias das páginas vinculadas",
+  "messageSettings.linksHint": "Este servidor abre cada página para a qual alguém envia um link, sem entrar em uma conta. O site pode ver isso, e os links de uso único deixam de funcionar.",
   "retention.count": "Novo prazo: {time}. Mensagens que já são mais antigas: {count}",
   "retention.forever": "Para sempre",
   "retention.hint": "Vale também para as mensagens diretas. Um canal pode ter o próprio prazo.",

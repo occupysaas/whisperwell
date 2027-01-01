@@ -103,7 +103,7 @@ answers differently on purpose. Each roadmap item adds its own differences.
 | Alert words | Any number. A word before a double quote isn't found, nor one between Chinese, Japanese, Korean or Thai letters | At most 100 for each person. Both are found. Longer words with it still aren't, in languages with spaces | Sending looks for everyone's words. Those languages have no spaces between words |
 | Messages saved before formatting | Formatted HTML | Escaped paragraphs and lines | Resolving old names could identify the wrong person |
 | Direct message wildcards | To verify against the pin | Channel wildcards mention all active participants. Topic wildcards mention nobody | Direct conversations have no topics |
-| URL embeds in previews | May include cached embeds | No embeds | The server does not fetch linked pages |
+| URL embeds in previews of a message | May include cached embeds | No embeds | They come after the message was sent |
 | People in one direct message | Any number | At most 100 | More belongs in a channel |
 | Accepting an invitation whose inviter lost the right to make it | Works | Doesn't work | The inviter may not invite any more, or could no longer give the role, the groups or the channels. It works again if they get the right back. A channel that was archived meanwhile is left out |
 | `welcome_message_custom_text` | The Welcome Bot sends it, as a note from the administrators | The Notification Bot sends it, as a note from the administrator who wrote it | People see who welcomes them. There is no other welcome message |
@@ -142,6 +142,10 @@ answers differently on purpose. Each roadmap item adds its own differences.
 | Pictures of more than 40 million pixels, or that would take more than 320 MiB of memory to read, animated WebP, AVIF, HEIC and TIFF | Have a preview up to other limits | A link to the file | The same decoders |
 | A picture in a heading, a table or bold text | Shown at the end of the message | Shown below the heading, table or paragraph | It stays in a closed spoiler |
 | More than 24 pictures in a message | No previews for links | The same. Those written as `![text](address)` are all shown, and load when they come into view | As in Zulip |
+| Previews of linked pages | Only with a picture. Videos play in the message | Without a picture too, if the page describes itself. Its picture's address is then `/external_content/none`. Nothing plays | Issues and documents seldom have a picture, and another site's HTML has no place in messages |
+| More than 24 links in a message | None has a preview | The first 5 have one | Long lists of links stay readable |
+| Links in spoilers, and pages that ask for a password | Can have a preview | None | It would show what is hidden, or only that one has to sign in |
+| `populate_url_embed_data` and the flag `hide_link_previews` | Previews while writing, and hiding them in one message | Not built | Nothing asks for them yet |
 | A picture that the sender may not open | Its preview is in the message, and doesn't open | A plain link, the same as for a file that doesn't exist | Nobody learns from a guessed address that there is a picture |
 | A file address inside code or a quote | Not tied to the message | Tied to it, until M3 | Addresses are found in the text until the formatter says which links are real |
 | The type of plain text | May name a character set | `text/plain`, with no character set | The type comes from the content, and we don't guess a character set |

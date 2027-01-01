@@ -607,6 +607,8 @@
   "messageSettings.versionsMoves": "רק היכן הייתה לפני שהועברה",
   "messageSettings.versionsNone": "שום דבר",
   "messageSettings.within": "כמה זמן אפשר להעביר הודעות בתוך ערוץ",
+  "messageSettings.links": "הצגת תצוגה מקדימה של דפים מקושרים",
+  "messageSettings.linksHint": "השרת הזה פותח כל דף שמישהו מקשר אליו, בלי להתחבר לחשבון. האתר יכול לראות זאת, וקישור שפועל רק פעם אחת כבר לא יפעל שוב.",
   "retention.count": "הזמן החדש: {time}. הודעות שכבר ישנות יותר: {count}",
   "retention.forever": "לתמיד",
   "retention.hint": "גם להודעות ישירות. לכל ערוץ אפשר להגדיר משך שמירה משלו.",

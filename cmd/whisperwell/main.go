@@ -33,6 +33,7 @@ import (
 	"github.com/occupysaas/whisperwell/internal/notifications"
 	"github.com/occupysaas/whisperwell/internal/outbound"
 	"github.com/occupysaas/whisperwell/internal/people"
+	"github.com/occupysaas/whisperwell/internal/previews"
 	"github.com/occupysaas/whisperwell/internal/s3"
 	"github.com/occupysaas/whisperwell/internal/server"
 	"github.com/occupysaas/whisperwell/internal/store"
@@ -71,6 +72,8 @@ Settings, from the environment:
   WHISPERWELL_URL                 the site's public address, needed behind a proxy, for HTTPS or OpenID Connect
   WHISPERWELL_PROXIES             networks of your proxies, such as 172.18.0.0/16. Their X-Forwarded-For
                                   header says where a request comes from, which limits sign-in attempts
+  WHISPERWELL_PREVIEW_SITES       sites in your own network whose links can have previews, such as
+                                  https://issues.example.com. Everyone here sees what they show without signing in
   WHISPERWELL_OIDC_ISSUER         provider URL, paired with WHISPERWELL_OIDC_CLIENT_ID
   WHISPERWELL_OIDC_CLIENT_ID      registered client ID
   WHISPERWELL_OIDC_CLIENT_SECRET  leave empty for a public client
@@ -275,6 +278,10 @@ func run(ctx context.Context, ready func(address string)) error {
 	if err != nil {
 		return fmt.Errorf("WHISPERWELL_PROXIES: %w", err)
 	}
+	sites, err := previews.ReadSites(os.Getenv("WHISPERWELL_PREVIEW_SITES"))
+	if err != nil {
+		return fmt.Errorf("WHISPERWELL_PREVIEW_SITES: %w", err)
+	}
 	addr := os.Getenv("WHISPERWELL_ADDR")
 	if addr == "" {
 		addr = "127.0.0.1:8080"
@@ -336,6 +343,9 @@ func run(ctx context.Context, ready func(address string)) error {
 	posts := &messages.Service{DB: db, People: &people.Service{DB: db, Auth: accounts}, Files: stored}
 	work.Go(func() { posts.Run(working) })
 	work.Go(func() { posts.RunScheduled(working, site) })
+	work.Go(func() {
+		(&previews.Service{DB: db, Auth: accounts, Site: site, Sites: sites, Version: version}).Run(working)
+	})
 	work.Go(func() { (&exports.Service{Auth: accounts, Files: stored, URL: site}).Run(working) })
 	missed := &notifications.Service{DB: db, Mail: sender, Site: site, Mailbox: mailbox, Messages: posts}
 	work.Go(func() { missed.Run(working) })

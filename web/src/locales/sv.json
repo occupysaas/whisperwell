@@ -607,6 +607,8 @@
   "messageSettings.versionsMoves": "Bara var det fanns innan det flyttades",
   "messageSettings.versionsNone": "Ingenting",
   "messageSettings.within": "Hur länge man kan flytta meddelanden inom en kanal",
+  "messageSettings.links": "Visa förhandsgranskningar av länkade sidor",
+  "messageSettings.linksHint": "Den här servern öppnar varje sida som någon länkar till, utan att logga in. Webbplatsen kan se det, och en länk som bara fungerar en gång blir förbrukad.",
   "retention.count": "Ny tid: {time}. Meddelanden som är äldre nu: {count}",
   "retention.forever": "För alltid",
   "retention.hint": "Även för direktmeddelanden. En kanal kan ha en egen tid.",

@@ -607,6 +607,8 @@
   "messageSettings.versionsMoves": "Nur, wo sie vor dem Verschieben war",
   "messageSettings.versionsNone": "Nichts",
   "messageSettings.within": "Wie lange Nachrichten innerhalb eines Kanals verschoben werden können",
+  "messageSettings.links": "Vorschau verlinkter Seiten anzeigen",
+  "messageSettings.linksHint": "Dieser Server öffnet jede Seite, die jemand verlinkt, ohne sich dort anzumelden. Die Website kann das sehen, und ein Link, der nur einmal funktioniert, ist damit verbraucht.",
   "retention.count": "Neue Dauer: {time}. Nachrichten, die jetzt älter sind: {count}",
   "retention.forever": "Für immer",
   "retention.hint": "Gilt auch für Direktnachrichten. Für jeden Kanal kann eine eigene Aufbewahrungsdauer festgelegt werden.",

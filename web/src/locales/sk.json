@@ -607,6 +607,8 @@
   "messageSettings.versionsMoves": "Iba to, kde bola pred presunutím",
   "messageSettings.versionsNone": "Nič",
   "messageSettings.within": "Ako dlho možno presúvať správy v rámci kanála",
+  "messageSettings.links": "Zobrazovať náhľady odkazovaných stránok",
+  "messageSettings.linksHint": "Tento server otvorí každú stránku, na ktorú niekto odkáže, a neprihlasuje sa na nej. Web to môže vidieť a odkaz, ktorý funguje iba raz, sa tým spotrebuje.",
   "retention.count": "Nová doba uchovávania: {time}. Správy, ktoré sú už teraz staršie: {count}",
   "retention.forever": "Navždy",
   "retention.hint": "Platí aj pre priame správy. Kanál môže mať vlastnú dobu uchovávania správ.",

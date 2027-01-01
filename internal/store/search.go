@@ -20,7 +20,7 @@ func IndexMessage(ctx context.Context, tx pgx.Tx, id int64, topic *string, page 
 
 // QueueIndex is IndexMessage for many messages at once.
 func QueueIndex(batch *pgx.Batch, id int64, topic *string, page string) {
-	d := search.Read(page)
+	d := search.Read(markup.WithoutEmbeds(page))
 	subject := ""
 	if topic != nil {
 		subject = *topic

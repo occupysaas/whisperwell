@@ -50,6 +50,7 @@ const saveLimit = (name: string, value: string) => save(name, value ? Number(val
     <FormField :label="t('messageSettings.versions')">
       <SelectInput :model-value="chosen(history)" :options="versions" @update:model-value="save(history, $event)" />
     </FormField>
+    <CheckBox :model-value="live.realm.inline_url_embed_preview === true" :label="t('messageSettings.links')" :hint="t('messageSettings.linksHint')" @update:model-value="save('inline_url_embed_preview', $event)" />
     <CheckBox v-if="session.email" :model-value="live.realm.message_content_allowed_in_email_notifications === true" :label="t('messageSettings.emailText')" @update:model-value="save('message_content_allowed_in_email_notifications', $event)" />
     <KeepMessages :value="Number(live.realm.message_retention_days ?? -1)" />
     <p role="alert" class="font-bold text-accent">{{ failed ? t('error.save') : '' }}</p>

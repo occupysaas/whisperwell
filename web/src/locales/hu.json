@@ -607,6 +607,8 @@
   "messageSettings.versionsMoves": "Csak azt, hogy hol volt az áthelyezés előtt",
   "messageSettings.versionsNone": "Semmit",
   "messageSettings.within": "Meddig helyezhetők át az üzenetek egy csatornán belül",
+  "messageSettings.links": "A hivatkozott oldalak előnézetének megjelenítése",
+  "messageSettings.linksHint": "Ez a szerver bejelentkezés nélkül megnyit minden oldalt, amelyre valaki hivatkozik. A webhely ezt láthatja, és az egyszer használható hivatkozások ezután már nem működnek.",
   "retention.count": "Új időtartam: {time}. A most ennél régebbi üzenetek száma: {count}",
   "retention.forever": "Örökre",
   "retention.hint": "A közvetlen üzenetekre is vonatkozik. Minden csatornához külön megőrzési idő állítható be.",

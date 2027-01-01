@@ -607,6 +607,8 @@
   "messageSettings.versionsMoves": "Samo to, kje je bilo pred premikom",
   "messageSettings.versionsNone": "Nič",
   "messageSettings.within": "Kako dolgo je mogoče premikati sporočila znotraj kanala",
+  "messageSettings.links": "Prikaži predoglede povezanih strani",
+  "messageSettings.linksHint": "Ta strežnik odpre vsako stran, do katere kdo doda povezavo, brez prijave vanjo. Spletno mesto to lahko vidi, povezava, ki deluje le enkrat, pa je s tem porabljena.",
   "retention.count": "Novo obdobje: {time}. Sporočila, ki so zdaj starejša: {count}",
   "retention.forever": "Za vedno",
   "retention.hint": "Velja tudi za neposredna sporočila. Kanal ima lahko svoje obdobje.",

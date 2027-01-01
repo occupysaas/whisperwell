@@ -607,6 +607,8 @@
   "messageSettings.versionsMoves": "केवल यह कि ले जाए जाने से पहले वह कहाँ था",
   "messageSettings.versionsNone": "कुछ नहीं",
   "messageSettings.within": "चैनल के भीतर संदेश कितने समय तक ले जाए जा सकते हैं",
+  "messageSettings.links": "लिंक किए गए पेजों का पूर्वावलोकन दिखाएँ",
+  "messageSettings.linksHint": "यह सर्वर बिना साइन इन किए हर उस पेज को खोलता है जिसका लिंक कोई देता है। साइट को इसका पता चल सकता है और सिर्फ़ एक बार काम करने वाले लिंक का इस्तेमाल हो जाता है।",
   "retention.count": "नया समय: {time}। अभी इससे पुराने संदेश: {count}",
   "retention.forever": "हमेशा",
   "retention.hint": "सीधे संदेशों के लिए भी। किसी चैनल का अपना अलग समय हो सकता है।",
