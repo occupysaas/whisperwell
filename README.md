@@ -9,8 +9,9 @@ Kandra Labs or Slack.
 
 > [!WARNING]
 > **Not ready for production.** 0.1.0 and its previews are for trying Whisperwell out. Use made-up
-> conversations, keep it off the internet, and don't move your team to it yet: its security review is
-> still to come, and we have not tried an upgrade from one release to the next.
+> conversations, keep it off the internet, and don't move your team to it yet: no team uses it, and no
+> person has reviewed its security, only [AI](docs/security/review-0.1.0.md). The
+> [known gaps](docs/known-gaps.md) say what else is missing.
 
 ## Status
 
@@ -29,7 +30,8 @@ The people in the pictures are made up.
 **[The first preview](https://github.com/occupysaas/whisperwell/releases/tag/v0.1.0-rc.1), 0.1.0-rc.1, is out.** You can sign in, manage people, groups and channels, and read,
 write, edit and delete messages with mentions, emoji, files and reactions, in 31 languages. Done
 since, and coming with 0.1.0: search, moving messages, notifications in the browser and by
-email, profiles with pictures, bots, and [moving from Zulip](docs/import-from-zulip.md). **Still missing:** imports from Slack. The [roadmap](docs/paths/README.md) lists what is planned and
+email, profiles with pictures, bots, and [moving from Zulip](docs/import-from-zulip.md). **Still missing:** phone apps, calls,
+imports from Slack and more, in [known gaps](docs/known-gaps.md). The [roadmap](docs/paths/README.md) lists what is planned and
 what you can build, and the [design](docs/superpowers/specs/2026-12-29-whisperwell-roadmap-design.md)
 says why.
 
@@ -65,10 +67,43 @@ Docker Compose, which we recommend, and the program for Linux.
 
 The text of each release has the commands: they fetch its `compose.yaml` into an empty
 folder, write the version into `.env`, start it and add your account. Other settings
-go into `.env` too. For others to reach it, put a proxy with HTTPS in front, and set
-`WHISPERWELL_URL` to the public address and `WHISPERWELL_PROXIES` to the proxy's network.
-Programs wait up to 55 seconds for new messages, so the proxy has to allow requests that
-take a minute.
+go into `.env` too. Only your own computer can reach it at first.
+
+### Let others reach it
+
+That needs a proxy with HTTPS in front. With Docker Compose, Caddy can do it and gets the
+certificate by itself, if the name leads to your server and ports 80 and 443 are open. Put this into
+`compose.override.yaml`, beside `compose.yaml`, with your own name:
+
+```yaml
+services:
+  caddy:
+    image: docker.io/library/caddy:2
+    restart: unless-stopped
+    command: caddy reverse-proxy --from chat.example.com --to whisperwell:8080
+    ports: ["80:80", "443:443"]
+    volumes: ["caddy:/data"]
+
+networks:
+  default:
+    ipam:
+      config: [{subnet: 172.30.80.0/24}]
+
+volumes:
+  caddy:
+```
+
+Add this to `.env`, then run `docker compose down` and `docker compose up -d`. Your data stays:
+
+```bash
+WHISPERWELL_URL=https://chat.example.com
+WHISPERWELL_PROXIES=172.30.80.0/24
+```
+
+With another proxy, set `WHISPERWELL_PROXIES` to the address or network that it connects from, such as
+`127.0.0.1/32`. **Don't leave it out:** without it nobody knows who is guessing passwords, and the limits on that are
+weaker. The proxy has to add the visitor's address to `X-Forwarded-For`, and to allow requests that take a minute, because
+programs wait up to 55 seconds for new messages.
 
 ### Install the program for Linux
 
@@ -126,7 +161,8 @@ sudo systemctl enable --now whisperwell
 sudo sh -c 'set -a; . /etc/whisperwell.env; whisperwell add-user -email you@example.com -name "Your name" -admin'
 ```
 
-It listens on `127.0.0.1:8080`. Put a proxy with HTTPS in front.
+It listens on `127.0.0.1:8080`. Put a proxy with HTTPS in front, and name it in `WHISPERWELL_PROXIES`, as in
+[Let others reach it](#let-others-reach-it).
 
 ## Copy the data
 

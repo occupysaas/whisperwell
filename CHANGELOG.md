@@ -52,6 +52,11 @@ Not released yet. What is new since the preview:
 - A [security review](docs/security/review-0.1.0.md) by AI found four problems, which are fixed. No
   person has reviewed the code yet.
 
+**Before you upgrade** from 0.1.0-rc.1, [copy the data](README.md#upgrade). Who signs in through a provider has to
+sign in once more.
+
+**Not ready for production.** [Known gaps](docs/known-gaps.md) says what is missing and what nobody has tried.
+
 ## 0.1.0-rc.1
 
 A preview, to try the app and tell us what you think of it. Use made-up conversations:
