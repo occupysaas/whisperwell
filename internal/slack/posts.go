@@ -466,25 +466,36 @@ func history(c *call) (answer, error) {
 	if err != nil {
 		return nil, err
 	}
-	sql := "SELECT m.message_id FROM messages m WHERE $1::bigint IS NOT NULL AND m.conversation_id = $2"
-	if p.people == nil {
-		// What stands in the channel: general chat, and the beginning of each topic that isn't
-		// for a message there.
-		sql = "SELECT m.message_id FROM " + readable + ` WHERE m.channel_id = $2 AND (m.topic = '' OR
-			NOT EXISTS (SELECT FROM messages o WHERE o.channel_id = $2 AND lower(o.topic) = lower(m.topic) AND o.message_id < m.message_id AND o.arrival > r.after AND (r.until IS NULL OR o.arrival <= r.until))
-			AND NOT EXISTS (SELECT FROM slack_threads t WHERE t.channel_id = $2 AND lower(t.topic) = lower(m.topic)))`
-	}
-	sql += span
 	if from > 0 {
 		values = append(values, from)
-		sql += fmt.Sprintf(" AND m.message_id < $%d", len(values)+2)
+		span += fmt.Sprintf(" AND m.message_id < $%d", len(values)+2)
 	}
-	out, next, err := c.list1(p, sql+" ORDER BY m.message_id DESC", limit, values)
+	sql := "SELECT m.message_id FROM messages m WHERE $1::bigint IS NOT NULL AND m.conversation_id = $2" + span + " ORDER BY m.message_id DESC"
+	if p.people == nil {
+		sql = fmt.Sprintf(channelSQL, span, limit+1)
+	}
+	out, next, err := c.list1(p, sql, limit, values)
 	if err != nil {
 		return nil, err
 	}
 	return answer{"messages": out, "has_more": next != "", "response_metadata": more(next)}, nil
 }
+
+// channelSQL finds what stands in a channel: general chat, and the beginning of each topic that
+// isn't for a message there. It goes from one topic to the next in the index, as a topic can have
+// a million messages.
+const channelSQL = `WITH RECURSIVE mine AS MATERIALIZED (SELECT * FROM readable($1) WHERE channel_id = $2), topics(name) AS (
+		SELECT ''
+		UNION ALL SELECT (SELECT lower(m.topic) FROM messages m WHERE m.channel_id = $2 AND lower(m.topic) > t.name ORDER BY lower(m.topic) LIMIT 1) FROM topics t WHERE t.name IS NOT NULL
+	)
+	SELECT m.message_id FROM (
+		(SELECT m.message_id, m.sent_at FROM messages m JOIN mine r ON m.arrival > r.after AND (r.until IS NULL OR m.arrival <= r.until)
+			WHERE m.channel_id = $2 AND lower(m.topic) = ''%[1]s ORDER BY m.message_id DESC LIMIT %[2]d)
+		UNION ALL
+		SELECT f.message_id, f.sent_at FROM topics t CROSS JOIN mine r CROSS JOIN LATERAL (SELECT m.message_id, m.sent_at FROM messages m
+			WHERE m.channel_id = $2 AND lower(m.topic) = t.name AND m.arrival > r.after AND (r.until IS NULL OR m.arrival <= r.until) ORDER BY m.message_id LIMIT 1) f
+		WHERE t.name <> '' AND NOT EXISTS (SELECT FROM slack_threads s WHERE s.channel_id = $2 AND lower(s.topic) = t.name)
+	) m WHERE true%[1]s ORDER BY m.message_id DESC`
 
 // list1 shows the messages that a question finds, and says where the next page begins.
 func (c *call) list1(p place, sql string, limit int, values []any) ([]answer, string, error) {

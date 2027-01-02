@@ -10,7 +10,7 @@ Design for [S2](../../paths/s2-slack-methods.md), issue #37. It builds what
 
 - **Address:** `/slack/api/METHOD`, with GET or POST. Arguments come in the address, as a form, as `multipart/form-data`
   or as JSON. In a form, lists and objects are JSON in a text, as the official library sends them.
-- **Token:** the key of a bot, or a person's own API key, as `Authorization: Bearer KEY` or as the argument `token`. A webhook bot's
+- **Token:** the key of a bot, or a person's own API key, as `Authorization: Bearer KEY` or as the argument `token` in the body, but not in the address, which ends up in logs. A webhook bot's
   key doesn't work: `not_allowed_token_type`. Cookies are never read. Wrong keys count towards the same limit as at `/api/v1/`.
 - **Answer:** always status 200 with `ok`, and `error` if it failed, as in Slack. Only too many requests get 429 with `Retry-After`,
   which the library waits for.
@@ -53,6 +53,17 @@ Nothing is ever answered with `ok` if what the program asked for didn't happen.
 The table `slack_threads` has the message in general chat, and the channel and topic of its answers. Sending with
 `thread_ts` looks there while the channel is locked, so two first answers at the same time get one topic. Moving messages changes it
 in the same transaction. The rules are S1's.
+
+A scheduled answer gets its topic when it's scheduled, and doesn't follow after that.
+
+`conversations.history` goes from topic to topic in the index instead of through all messages. So its time depends on the number of
+topics: 77 ms for 500 topics with 100,000 messages.
+
+## Files
+
+`files.getUploadURLExternal` sets the number of a file aside and gives an address with a secret, which works once and for an hour. An account
+can have 100 of them. The bytes go through the same code as uploads in the web app, with its limits. `files.completeUploadExternal`
+sends a message with links to the files. Programs fetch a file from `/slack/files/…` with their key, if their account may open it.
 
 ## Steps
 

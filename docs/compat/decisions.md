@@ -323,3 +323,20 @@ Zulip's importer turns Slack's export into the format of Zulip's own export, and
 | Previews of links | Added to the message | Left out | The link is there |
 | Bots | Work on | Are turned off | Their keys and programs are Slack's |
 | Files | Fetched during the import, and it stops if one fails | Fetched first. One that fails is named in its message | Old files are often gone |
+
+## Slack's methods (S2)
+
+What a program for Slack gets here, where Slack does something else. [The guide](../slack-programs.md) has what matters to users.
+
+| What | Slack | Whisperwell | Why |
+|---|---|---|---|
+| A message outside a thread | Stands in the channel | Is in general chat, or in a topic named after its first words where a channel has no general chat | There is no other place without a topic |
+| The first answer to it | Begins a thread | Begins a topic, with a link to the message | So people find what it's about |
+| An answer in direct messages | Is in a thread | Is an ordinary message with a link | There are no topics |
+| Two messages with the same `ts` | Can't happen | After an import it can. Neither is found | Nothing wrong is changed |
+| Arguments that we can't follow | | It's done without, with a warning | Most only change how a message looks |
+| Status of an error | 200 | 200, but 429 for too many requests | As the libraries expect |
+| `missing_scope` | If the token lacks a permission | Never | Keys have what their account may do |
+| A name for the workspace | Its own | Whisperwell | Organizations have no name here |
+| `is_general` | One channel | Each channel that new people are added to | |
+| The text of a message with files | Without them | With links to them | They are part of the text here |

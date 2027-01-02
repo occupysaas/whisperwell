@@ -12,7 +12,8 @@ another answer than from Zulip is in [decisions](compat/decisions.md).
 - **Desktop:** only the web app, in a browser.
 - **Voice and video calls.**
 - **Slack:** [the import](import-from-slack.md) takes what Slack's own export has, was never tried with a real one, and leaves out
-  custom emoji. Programs made for Slack's API don't work. Only its incoming webhooks do.
+  custom emoji. [Programs made for Slack's Web API](slack-programs.md) work with 51 methods and were only tried with Slack's library for Node.
+  Events, slash commands, buttons and apps from Slack's own directory don't work.
 - **Messages that repeat,** such as one for each Monday.
 - **Previews of links** while you write, and hiding one. An administrator has to turn previews on, and pages that need
   signing in have none.
