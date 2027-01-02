@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Asks a running Whisperwell with Slack's libraries for Node (@slack/web-api and @slack/socket-mode, MIT), unchanged: only
-# the address and the token are ours. CI runs it. Needs go, curl, node and npm. The library is only
-# installed here, without its scripts.
+# Asks a running Whisperwell with Slack's libraries for Node (@slack/web-api, @slack/socket-mode and @slack/bolt, MIT), unchanged: only
+# the address and the token are ours. CI runs it. Needs go, curl, node and npm. The libraries are only
+# installed here, without their scripts.
 #
 # Settings, from the environment:
 #   WHISPERWELL_DATABASE_URL  a database that nobody uses
@@ -22,9 +22,9 @@ finish() {
 trap finish EXIT
 
 password="correct horse battery $RANDOM"
-npm install --prefix "$work" --ignore-scripts --no-audit --no-fund --silent @slack/web-api@8.10.0 @slack/socket-mode@3.2.1
+npm install --prefix "$work" --ignore-scripts --no-audit --no-fund --silent @slack/web-api@8.10.0 @slack/socket-mode@3.2.1 @slack/bolt@5.2.1
 go build -o "$work/whisperwell" ./cmd/whisperwell
-WHISPERWELL_ADDR=$address "$work/whisperwell" >"$work/whisperwell.log" 2>&1 &
+WHISPERWELL_ADDR=$address WHISPERWELL_URL=http://$address "$work/whisperwell" >"$work/whisperwell.log" 2>&1 &
 server=$!
 curl -fsS --retry 30 --retry-delay 1 --retry-connrefused "http://$address/healthz"
 echo
@@ -33,6 +33,7 @@ export password
 
 cat >"$work/check.mjs" <<'NODE'
 import assert from 'node:assert/strict'
+import bolt from '@slack/bolt'
 import { LogLevel, WebClient } from '@slack/web-api'
 import { SocketModeClient } from '@slack/socket-mode'
 
@@ -104,6 +105,77 @@ await socket.start()
 await hear('while away')
 assert.equal(heard.length, 2)
 await socket.disconnect()
+
+// A program made with Bolt: a button opens a form, and what someone enters there changes the message.
+const app = new bolt.App({ token: made.api_key, appToken, socketMode: true, logger, clientOptions: { slackApiUrl: `${site}/slack/api/` }, installerOptions: { clientOptions: { slackApiUrl: `${site}/slack/api/` } } })
+const plain = (text) => ({ type: 'plain_text', text })
+const order = (text) => [
+  { type: 'section', text: { type: 'mrkdwn', text } },
+  { type: 'actions', elements: [{ type: 'button', action_id: 'order', text: plain('Order'), value: 'tea' }] },
+]
+let failed
+app.error(async (error) => { failed = error })
+app.action('order', async ({ ack, body, action, client, respond }) => {
+  await ack()
+  assert.equal(action.value, 'tea')
+  await client.views.open({ trigger_id: body.trigger_id, view: {
+    type: 'modal', callback_id: 'order_form', private_metadata: JSON.stringify([body.channel.id, body.message.ts]), title: plain('Order'), submit: plain('Send'),
+    blocks: [
+      { type: 'input', block_id: 'what', label: plain('What'), element: { type: 'plain_text_input', action_id: 'text' } },
+      { type: 'input', block_id: 'shop', label: plain('Shop'), element: { type: 'external_select', action_id: 'shop', min_query_length: 0 } },
+    ],
+  } })
+  await respond({ response_type: 'ephemeral', replace_original: false, text: 'A form is open' })
+})
+app.options('shop', async ({ ack, payload }) => ack({ options: [{ text: plain(`Shop ${payload.value}`), value: 's1' }] }))
+app.view('order_form', async ({ ack, view, client }) => {
+  const { what, shop } = view.state.values
+  if (what.text.value !== 'tea') return ack({ response_action: 'errors', errors: { what: 'Only tea' } })
+  await ack()
+  const [channel, ts] = JSON.parse(view.private_metadata)
+  await client.chat.update({ channel, ts, text: 'done', blocks: [{ type: 'section', text: { type: 'mrkdwn', text: `Ordered at ${shop.shop.selected_option.text.text}` } }] })
+})
+await app.start()
+await app.client.chat.postMessage({ channel: channel.id, text: 'Tea?', blocks: order('Tea?') })
+
+// A person in the app does this.
+const ours = async (path, body) => {
+  const answer = await fetch(`${site}/whisperwell/1${path}`, { method: 'POST', headers: { Cookie: cookie, 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+  const text = await answer.text()
+  assert.ok(answer.ok, `${path}: ${answer.status} ${text} ${failed ?? ''}`)
+  return text && JSON.parse(text)
+}
+const zulip = async (path, query) => (await fetch(`${site}/api/v1${path}?${new URLSearchParams(query)}`, { headers: { Authorization: 'Basic ' + btoa(`slack@example.com:${key}`) } })).json()
+const queue = await post('/api/v1/register', { event_types: '["whisperwell_slack","update_message"]' })
+let last = queue.last_event_id
+const waiting = []
+const next = async (wanted) => {
+  const end = Date.now() + 20_000
+  while (Date.now() < end) {
+    const found = waiting.findIndex(wanted)
+    if (found >= 0) return waiting.splice(found, 1)[0]
+    const { events = [] } = await zulip('/events', { queue_id: queue.queue_id, last_event_id: last, dont_block: true })
+    for (const event of events) { last = event.id; waiting.push(event) }
+    if (!events.length) await new Promise((wake) => setTimeout(wake, 100))
+  }
+  assert.fail(`no event came. ${failed ?? ''}`)
+}
+const newest = async () => (await zulip('/messages', { anchor: 'newest', num_before: 1, num_after: 0 })).messages[0]
+const offer = await newest()
+const button = offer.whisperwell_parts.flatMap((part) => part.controls ?? [])[0]
+await ours(`/messages/${offer.id}/actions`, { block: button.block, action: button.action, values: [], state: [], window: 'here' })
+const { view } = await next((event) => event.op === 'view')
+assert.equal(view.title, 'Order')
+assert.match((await next((event) => event.op === 'note')).note.html, /A form is open/)
+const { options } = await ours('/slack-options', { viewId: view.id, block: 'shop', action: 'shop', text: 'one' })
+assert.equal(options[0].text, 'Shop one')
+const state = (what) => ({ state: [{ block: 'what', action: 'text', values: [what] }, { block: 'shop', action: 'shop', values: [options[0].value] }] })
+assert.deepEqual(await ours(`/views/${view.id}/submit`, state('coffee')), { next: 'errors', errors: { what: 'Only tea' } })
+assert.equal((await ours(`/views/${view.id}/submit`, state('tea'))).next, 'close')
+await next((event) => event.type === 'update_message' && /Ordered at Shop one/.test(event.rendered_content))
+await app.stop()
+assert.equal(failed, undefined)
+
 console.log("Slack's libraries for Node work with", me.url)
 process.exit(0)
 NODE
