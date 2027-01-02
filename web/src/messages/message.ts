@@ -1,3 +1,5 @@
+import type { Part } from './parts'
+
 export interface Reaction { user_id: number; emoji_name: string; emoji_code: string; reaction_type: string }
 
 /** A poll that starts in a message, or a change to it. The content is JSON. */
@@ -27,6 +29,8 @@ export interface Message {
   reactions?: Reaction[]
   /** The poll and what people did with it, in order. */
   submessages?: readonly Submessage[]
+  /** What a message with buttons shows instead of its content. */
+  whisperwell_parts?: readonly Part[]
 }
 
 export const sameEmoji = (a: Pick<Reaction, 'emoji_code' | 'reaction_type'>, b: typeof a) => a.emoji_code === b.emoji_code && a.reaction_type === b.reaction_type

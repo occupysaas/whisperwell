@@ -217,7 +217,7 @@ live.listen({
     } else if (event.type === 'update_message') {
       const move = moveOf(event)
       if (move) moved(move)
-      if (typeof event.rendered_content === 'string') history.edit(event.message_id as number, event.rendered_content, event.flags as string[], event.edit_timestamp as number)
+      if (typeof event.rendered_content === 'string') history.edit(event.message_id as number, event.rendered_content, event.flags as string[], event.edit_timestamp as number, event.whisperwell_parts as Message['whisperwell_parts'])
     } else if (event.type === 'delete_message') {
       const ids = deletedIn(event)
       if (moving.value && ids.includes(moving.value.message.id)) moving.value = undefined

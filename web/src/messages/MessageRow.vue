@@ -9,6 +9,7 @@ import IconButton from '../ui/IconButton.vue'
 import ReactionList from './ReactionList.vue'
 import type { Reaction } from './message'
 import { pollOf } from './poll'
+import PartsCard from './PartsCard.vue'
 import PollCard from './PollCard.vue'
 import HiddenMessage from './HiddenMessage.vue'
 import MessageContent from './MessageContent.vue'
@@ -65,6 +66,7 @@ const address = computed(() => addressOf(viewOf(m.value, live.me), { near: m.val
     <EditBox v-if="writing.edits[m.id]" :message="m" class="col-start-2" />
     <HiddenMessage v-else-if="hidden" :id="`text-${m.id}`" class="col-start-2" @show="show" />
     <PollCard v-else-if="poll" :id="`text-${m.id}`" :message="m" :poll="poll" :open="!live.channels.get(m.stream_id ?? 0)?.archived" class="col-start-2" @changed="emit('changed')" />
+    <PartsCard v-else-if="m.whisperwell_parts?.length" :id="`text-${m.id}`" :key="m.id" :message="m.id" :parts="m.whisperwell_parts" :me="live.me" :words="m.flags.includes('has_alert_word') ? live.alertWords : undefined" :open="!live.channels.get(m.stream_id ?? 0)?.archived" class="col-start-2" />
     <MessageContent v-else :id="`text-${m.id}`" :me="live.me" :html="m.content" :words="m.flags.includes('has_alert_word') ? live.alertWords : undefined" class="col-start-2" />
     <p v-if="edited && !hidden && !writing.edits[m.id]" class="col-start-2 text-sm text-muted"><time :datetime="edited" :title="formatTime(edited)">{{ t(m.last_edit_timestamp ? 'message.edited' : 'message.moved') }}</time></p>
     <ReactionList v-if="m.reactions?.length && !hidden" :reactions="m.reactions" class="col-start-2 mt-2" @react="emit('react', $event)" />

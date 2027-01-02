@@ -157,8 +157,8 @@ export function useHistory(load: Load) {
     if (messages.value.some((m) => how(m) !== m)) messages.value = messages.value.map(how)
   }
   /** A new text, already as HTML. */
-  function edit(id: number, content: string, flags: string[], time: number) {
-    change((m) => (m.id === id ? { ...m, content, flags, last_edit_timestamp: time } : m))
+  function edit(id: number, content: string, flags: string[], time: number, parts?: Message['whisperwell_parts']) {
+    change((m) => (m.id === id ? { ...m, content, flags, last_edit_timestamp: time, whisperwell_parts: parts } : m))
   }
   /** Shows a message with the previews of its links. Nobody edited it. */
   function redraw(id: number, content: string) {
