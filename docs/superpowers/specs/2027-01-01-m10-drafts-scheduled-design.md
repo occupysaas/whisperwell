@@ -39,6 +39,18 @@ fails as above: what was right at nine can be wrong at noon. Reminders come late
 If something unexpected goes wrong, such as a lost connection to the database, the message waits for the
 next look, five seconds later, and the others go out meanwhile. After the 10 minutes it fails.
 
+## Send later in the web app
+
+- A clock beside **Send** offers this evening at 18:00, tomorrow and Monday at 9:00, and any other
+  time. Times are those of the reader's computer.
+- A page lists what is scheduled, the next first. The sidebar links to it while there is something.
+- The app changes the text and the time of a message there, not its place. For another place, people
+  copy the text. Programs can change the place too.
+- **Send now** is an operation of our own, because Zulip has none: the server sends the message as it
+  is then and takes it off the list, both or neither. A refused one stays in the list.
+- An hour that the clocks skip in spring counts as the one after it, and of one that comes twice in
+  autumn, the first counts. The list shows what was meant.
+
 ## Drafts
 
 The browser still saves each change at once, so nothing waits for the server and writing works

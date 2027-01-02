@@ -13,6 +13,8 @@ export function useDates() {
   const clock = computed(() => new Intl.DateTimeFormat(locale.value, { timeStyle: 'short', ...hours.value }))
   const near = computed(() => new Intl.RelativeTimeFormat(locale.value, { numeric: 'auto' }))
   const long = computed(() => new Intl.DateTimeFormat(locale.value, { weekday: 'long', day: 'numeric', month: 'long' }))
+  const soon = computed(() => new Intl.DateTimeFormat(locale.value, { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', ...hours.value }))
+  const later = computed(() => new Intl.DateTimeFormat(locale.value, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', ...hours.value }))
   const longYear = computed(() => new Intl.DateTimeFormat(locale.value, { dateStyle: 'long' }))
   /** Today, yesterday, or a date with its weekday or year. From seconds. */
   function formatDate(seconds: number, now = new Date()) {
@@ -26,6 +28,8 @@ export function useDates() {
   }
   return {
     formatDate,
+    /** A time to come, with its weekday, and its year if that is another one. From seconds. */
+    formatSoon: (seconds: number) => (new Date(seconds * 1000).getFullYear() === new Date().getFullYear() ? soon : later).value.format(seconds * 1000),
     formatClock: (text: string) => clock.value.format(new Date(text)),
     formatDay: (text: string) => day.value.format(new Date(text)),
     formatTime: (text: string) => time.value.format(new Date(text)),

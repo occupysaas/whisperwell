@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
 import { zulip, ZulipError } from '../api/zulip'
+import { useDates } from '../app/dates'
 import { useLiveStore } from '../live/live'
 import { tellTyping } from '../live/typing'
 import { others, type View } from '../messages/addresses'
@@ -11,15 +13,18 @@ import PollDialog from '../messages/PollDialog.vue'
 import { useNames } from '../navigation/names'
 import { allows } from '../people/groups'
 import { roles } from '../people/roles'
+import { scheduledOf, usualTimes, type RawScheduled } from '../scheduled/scheduled'
+import ScheduleDialog from '../scheduled/ScheduleDialog.vue'
 import AppButton from '../ui/AppButton.vue'
 import CheckBox from '../ui/CheckBox.vue'
+import ChoiceMenu from '../ui/ChoiceMenu.vue'
 import ComboInput from '../ui/ComboInput.vue'
 import FileButton from '../ui/FileButton.vue'
 import FormField from '../ui/FormField.vue'
 import IconButton from '../ui/IconButton.vue'
 import WritingArea from '../ui/WritingArea.vue'
 import { placeOf } from './drafts'
-import { code, inFence, lines, link, paragraph, wrap, type Edit } from './edit'
+import { code, inFence, lines, link, paragraph, tidy, wrap, type Edit } from './edit'
 import type { Emoji } from './emoji'
 import EmojiDialog from './EmojiDialog.vue'
 import { useSuggestions } from './suggestions'
@@ -167,7 +172,9 @@ watch(place, () => {
 
 const length = computed(() => [...text.value.trim()].length)
 const tooLong = computed(() => length.value > live.limits.text)
-const ready = computed(() => length.value > 0 && !tooLong.value && !waiting.value)
+const planning = ref(false)
+const ready = computed(() => length.value > 0 && !tooLong.value && !waiting.value && !planning.value)
+const addressed = (to: View) => (to.kind === 'direct' ? { type: 'direct' as const, to: to.people } : { type: 'channel' as const, to: to.channel, topic: to.topic ?? '' })
 const target = (): View => (props.view.kind === 'direct' ? { kind: 'direct', people: others(props.view.people, live.me) } : { kind: 'channel', channel: props.view.channel, topic: props.view.topic ?? topicMeant(topic.value) })
 
 // Others see that someone is writing here, unless this person doesn't want it.
@@ -200,6 +207,60 @@ function send() {
   void nextTick(() => area.value?.focus())
 }
 
+// Later. The menu always has the way to what is scheduled.
+const router = useRouter()
+const { formatSoon } = useDates()
+const choosingTime = ref(false)
+const planned = ref<number>()
+const planFailed = ref<string>()
+watch([place, text], () => {
+  planFailed.value = undefined
+  if (text.value) planned.value = undefined
+})
+watch(place, () => (planned.value = undefined))
+// As of now, each time the menu opens: the box can stay open for days.
+const times = () => usualTimes().map((at) => ({ value: String(at), label: formatSoon(at) }))
+const opened = ref(0)
+const laterOptions = computed(() => [...(opened.value >= 0 && ready.value ? [...times(), { value: 'other', label: t('schedule.other') }] : []), { value: 'list', label: t('schedule.title') }])
+async function chooseLater(choice: string) {
+  if (choice === 'list') return void router.push('/scheduled')
+  if (needsTopic.value) return void (topicMissing.value = true)
+  if (choice === 'other') return void (choosingTime.value = true)
+  planFailed.value = await plan(Number(choice))
+}
+/** Says what went wrong. */
+async function plan(at: number) {
+  if (!ready.value) return t('error.connection')
+  const [from, draftThen, to, person] = [place.value, { ...draft.value! }, target(), live.me]
+  const content = tidy(draftThen.text)
+  const before = new Set(live.scheduled.map((m) => m.id))
+  planning.value = true
+  try {
+    await zulip('post', '/scheduled_messages', { values: { ...addressed(to), content, scheduled_delivery_timestamp: at, read_by_sender: true } })
+  } catch (error) {
+    if (error instanceof ZulipError && error.status < 500 && error.status !== 401) return `${t('compose.refused')} ${error.message}`
+    // It may be there all the same. A second one would go out twice.
+    const all = await zulip('get', '/scheduled_messages', {}).catch(() => undefined)
+    const there = all?.scheduled_messages?.map((m) => scheduledOf(m as RawScheduled, person)).some((m) => !before.has(m.id) && m.text === content && m.at === at && placeOf(m.view, person) === placeOf(to, person))
+    if (!there) return t('error.connection')
+  } finally {
+    planning.value = false
+  }
+  if (live.me !== person) return
+  typing.stop()
+  delete writing.refusals[from]
+  // Only what was scheduled, and not something newer.
+  const now = writing.drafts[from]
+  if (now?.at === draftThen.at && now.text === draftThen.text && now.topic === draftThen.topic) {
+    writing.write(from, { text: '' })
+    writing.save()
+  }
+  if (place.value !== from) return
+  await nextTick()
+  planned.value = at
+  area.value?.focus()
+}
+
 // A poll goes out from its dialog, so that a refused one stays there and a draft stays here.
 const polling = ref(false)
 function openPoll() {
@@ -212,7 +273,7 @@ async function sendPoll(question: string, options: string) {
   if (over > 0) return t('compose.tooLong', { n: over })
   const to = target()
   try {
-    await zulip('post', '/messages', { values: { ...(to.kind === 'direct' ? { type: 'direct' as const, to: to.people } : { type: 'channel' as const, to: to.channel, topic: to.topic ?? '' }), content, read_by_sender: true } })
+    await zulip('post', '/messages', { values: { ...addressed(to), content, read_by_sender: true } })
   } catch (error) {
     return error instanceof ZulipError && error.status < 500 && error.status !== 401 ? `${t('compose.refused')} ${error.message}` : t('error.connection')
   }
@@ -271,6 +332,8 @@ const guest = computed(() => live.role === roles.guest)
     <WritingArea v-show="preview === undefined" ref="area" v-model="text" :label="t('compose.to', { name: title })" :suggestions="suggestions" :count="suggestions.length ? t('compose.found', { n: suggestions.length }) : ''" @pick="pick" @dismiss="dismissed = token?.from" @cursor="cursor = $event" @key="onKey" @files="add" />
     <p v-if="tooLong" role="alert" class="mt-1 text-sm font-bold text-accent">{{ t('compose.tooLong', { n: length - live.limits.text }) }}</p>
     <p v-if="previewFailed" role="alert" class="mt-1 text-sm font-bold text-accent">{{ t('error.connection') }}</p>
+    <p v-if="planFailed" role="alert" class="mt-1 text-sm font-bold wrap-anywhere text-accent">{{ planFailed }}</p>
+    <div role="status"><p v-if="planned" class="mt-1 text-sm">{{ t('schedule.done', { time: formatSoon(planned) }) }} <RouterLink to="/scheduled" class="underline">{{ t('schedule.title') }}</RouterLink></p></div>
     <div class="mt-1 flex flex-wrap items-center gap-x-1">
       <IconButton class="sm:hidden" icon="format" :label="t('compose.format')" :aria-expanded="formatting" @click="formatting = !formatting" />
       <div role="group" :aria-label="t('compose.format')" class="flex-wrap max-sm:order-last max-sm:w-full sm:flex" :class="formatting ? 'flex' : 'hidden'">
@@ -282,10 +345,14 @@ const guest = computed(() => live.role === roles.guest)
       <IconButton icon="eye" :label="t('compose.preview')" :aria-pressed="preview !== undefined" :disabled="!length" @click="togglePreview" />
       <div class="ms-auto flex items-center gap-3">
         <div class="pointer-coarse:hidden max-sm:hidden"><CheckBox :model-value="writing.enterSends" :label="t('compose.enterSends')" @update:model-value="writing.setEnterSends" /></div>
-        <AppButton variant="primary" :disabled="!ready" @click="send">{{ t('compose.send') }}</AppButton>
+        <div class="flex gap-1" @click.capture="opened++">
+          <AppButton variant="primary" :disabled="!ready" @click="send">{{ t('compose.send') }}</AppButton>
+          <ChoiceMenu icon="clock" :label="t('schedule.menu')" :options="laterOptions" @choose="chooseLater" />
+        </div>
       </div>
     </div>
     <EmojiDialog v-model:open="choosing" @pick="pickEmoji" />
   </form>
+  <ScheduleDialog v-model:open="choosingTime" :save="plan" />
   <PollDialog v-model:open="polling" kind="new" :save="sendPoll" />
 </template>

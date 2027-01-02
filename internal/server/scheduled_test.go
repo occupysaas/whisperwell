@@ -73,6 +73,20 @@ func TestScheduledMessages(t *testing.T) {
 	equal(t, "text", s.one("SELECT content || ' ' || topic FROM messages WHERE sender_id = "+s.mei+" AND channel_id IS NOT NULL ORDER BY message_id DESC LIMIT 1"), "later Plan")
 	mei.zulip(404, "DELETE", "/scheduled_messages/"+direct, "")
 
+	// At once, by the app. Once, only one's own, and a refused one stays.
+	hurry := "/whisperwell/1/scheduled/" + schedule(mei, "type", "channel", "to", tea, "topic", "Plan", "content", "now") + "/send"
+	before = said()
+	ada.want(404, "POST", hurry, "")
+	s.exec("UPDATE subscriptions SET active = false WHERE user_id = " + s.mei + " AND channel_id = " + tea)
+	mei.want(400, "POST", hurry, "")
+	equal(t, "refused", said(), before)
+	equal(t, "stays", planned(mei), 1)
+	s.exec("UPDATE subscriptions SET active = true WHERE user_id = " + s.mei + " AND channel_id = " + tea)
+	mei.want(204, "POST", hurry, "")
+	mei.want(404, "POST", hurry, "")
+	equal(t, "at once", said(), before+1)
+	equal(t, "gone", planned(mei), 0)
+
 	// Someone who lost access sends nothing and is told, and a later one still goes out.
 	notices := func(person string) int {
 		return s.count("SELECT count(*) FROM messages JOIN conversation_people USING (conversation_id) JOIN users u ON u.user_id = sender_id WHERE u.server_bot = 'notices' AND conversation_people.user_id = " + person + " AND content LIKE '%was not sent%'")
