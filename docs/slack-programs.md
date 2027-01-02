@@ -1,8 +1,8 @@
 # Use programs made for Slack
 
 A program that calls Slack's Web API can talk to Whisperwell after two changes: its address and its
-token. The messages, channels, people, files, reactions and search that most programs use are there: 51 methods.
-It can also hear of events. Slash commands and buttons don't arrive yet.
+token. The messages, channels, people, files, reactions and search that most programs use are there: 55 methods.
+It can also hear of events, show buttons and lists, and open forms. Slash commands don't arrive.
 
 ## Set it up
 
@@ -19,6 +19,13 @@ const slack = new WebClient(process.env.TOKEN, { slackApiUrl: 'https://chat.exam
 
 With its library for Python: `WebClient(token=…, base_url='https://chat.example.com/slack/api/')`. We test the one for Node with every change, and not the
 one for Python.
+
+With Bolt for Node, the address stands in two places:
+
+```js
+const clientOptions = { slackApiUrl: 'https://chat.example.com/slack/api/' }
+const app = new App({ token, appToken, socketMode: true, clientOptions, installerOptions: { clientOptions } })
+```
 
 ## Events
 
@@ -49,6 +56,24 @@ What a program hears follows the bot's permissions at the moment of sending. To 
 Identifiers are other ones than at Slack. Where a program has `C0123ABCD` in its settings, give it the name of the channel, or the
 new identifier from `conversations.list`.
 
+## Buttons and forms
+
+They need the connection or the address from [Events](#events), also if the program wants no events.
+
+- **In messages:** buttons, lists of choices, people, channels or what the program offers, checkboxes, radio buttons, dates and times. Whoever can read the
+  message can use them, so the program has to check who may approve something. What is beside them, such as pictures, is shown as text.
+- **Forms** (`views.open`, `views.push`, `views.update`) open in the window where someone clicked. The name of the bot stands above each. They can also have
+  fields for text, numbers, email addresses and web addresses.
+- **Answers:** `response_url` takes 5 within 30 minutes.
+- **Messages for one person** (`chat.postEphemeral`) appear in the windows that they have open, and are gone after a reload. They can't have buttons.
+
+The program has 3 seconds to confirm a click, and there is no second try. The person is told if it doesn't.
+
+A bot can change or delete its message with buttons at any time, also after the time limits for everyone else. **Zulip's phone app** shows only the text, and
+buttons that just open a page as links. So say in the text what the message is about.
+
+Not there: the Home tab, workflows, files and formatted text in forms, and the old buttons in `attachments`.
+
 ## Messages and topics
 
 Here messages have topics. A message without `thread_ts` goes to general chat, and the answers to it get a topic of their own, which is
@@ -58,7 +83,7 @@ as a thread.
 ## What is different
 
 - **What has no effect** is named in `response_metadata.warnings`: a name or picture for one message (`username`, `icon_emoji`),
-  previews (`unfurl_links`), `metadata` and `reply_broadcast`. Buttons and other parts that people would click are left out.
+  previews (`unfurl_links`), `metadata` and `reply_broadcast`. So are blocks and fields that aren't there.
 - **A method that isn't there** answers `unknown_method`.
 - **Changed messages** come without their old text. A text that changes in the same step as the topic isn't announced, and neither is a whole topic
   that is deleted.

@@ -58,17 +58,18 @@ A bot can change and delete its message with controls after the usual time limit
 
 ## Forms
 
-`views.open`, `views.push` and `views.update` work, with up to three on top of each other. A form opens in our dialog, in the window where the click was made, and nowhere else. If that window is gone, the program gets `expired_trigger_id`.
+`views.open`, `views.push` and `views.update` work, with up to three on top of each other. A form opens in our dialog, in the window where the click was made, and nowhere else. If that window is gone, nobody sees the form, and the program isn't told: the server doesn't know which windows are open.
 
 - Above each form stands **the name of the bot**, which the program can't change, so that nobody takes it for a question by Whisperwell. Password fields don't exist in Slack either.
 - Sending asks the program (`view_submission`). It can close, change or add a form, or name errors, which stand at their fields.
-- `view_closed` is sent if the program wants it. Lists that come from the program (`block_suggestion`) ask it after a short pause in typing.
+- `view_closed` is sent if the program wants it. Lists that come from the program (`block_suggestion`) ask it after a short pause in typing. The server remembers what the program offered, and takes only that.
 - Views are kept for a day, then removed.
 
 ## Messages for one person
 
 `chat.postEphemeral` and answers to `response_url` can be for one person only. As in Slack, they aren't saved: they appear in the open windows of that person, marked "Only you can see this", and are gone after a reload. If no window
-is open, nobody sees it. They never count as unread and aren't searched or exported.
+is open, nobody sees it. They have no buttons, since there's no saved message to check a click against, and a warning says so. The server
+keeps them for an hour, only to deliver them. They never count as unread and aren't searched or exported.
 
 ## Left out
 

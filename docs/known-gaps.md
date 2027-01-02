@@ -12,8 +12,8 @@ another answer than from Zulip is in [decisions](compat/decisions.md).
 - **Desktop:** only the web app, in a browser.
 - **Voice and video calls.**
 - **Slack:** [the import](import-from-slack.md) takes what Slack's own export has, was never tried with a real one, and leaves out
-  custom emoji. [Programs made for Slack's Web API](slack-programs.md) work with 51 methods and were only tried with Slack's library for Node.
-  They can hear of [18 kinds of events](slack-programs.md#events). Slash commands, buttons and apps from Slack's own directory don't work.
+  custom emoji. [Programs made for Slack's Web API](slack-programs.md) work with 55 methods and were only tried with Slack's libraries for Node.
+  They can hear of [18 kinds of events](slack-programs.md#events). They can show buttons and forms, which Zulip's phone app doesn't have. Slash commands and apps from Slack's own directory don't work.
 - **Messages that repeat,** such as one for each Monday.
 - **Previews of links** while you write, and hiding one. An administrator has to turn previews on, and pages that need
   signing in have none.
