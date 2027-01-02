@@ -1502,9 +1502,10 @@ export interface paths {
         };
         /** @description Which events a bot hears of as a program for Slack, and where. For its owner and administrators. */
         get: operations["getSlackApp"];
-        /** @description Changes that, or begins it. An address has to answer url_verification first. */
+        /** @description Changes that. A new address has to answer url_verification first. */
         put: operations["setSlackApp"];
-        post?: never;
+        /** @description Begins it, and makes the keys. Without an address, which comes in a second step. */
+        post: operations["beginSlackApp"];
         /** @description Ends it. Its keys stop working. */
         delete: operations["endSlackApp"];
         options?: never;
@@ -10888,6 +10889,59 @@ export interface operations {
         };
     };
     setSlackApp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                botId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SlackAppChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SlackApp"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    beginSlackApp: {
         parameters: {
             query?: never;
             header?: never;

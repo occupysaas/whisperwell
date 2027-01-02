@@ -78,7 +78,7 @@ const made = await post('/api/v1/bots', { short_name: 'socket', full_name: 'Sock
 const bot = new WebClient(made.api_key, { slackApiUrl: `${site}/slack/api/`, logger })
 const signedIn = await fetch(`${site}/whisperwell/1/session`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: 'slack@example.com', password: process.env.password }) })
 const cookie = signedIn.headers.getSetCookie().map((one) => one.split(';')[0]).join('; ')
-const settings = await fetch(`${site}/whisperwell/1/bots/${made.user_id}/slack`, { method: 'PUT', headers: { Cookie: cookie, 'Content-Type': 'application/json' }, body: JSON.stringify({ events: ['message.channels', 'app_mention'] }) })
+const settings = await fetch(`${site}/whisperwell/1/bots/${made.user_id}/slack`, { method: 'POST', headers: { Cookie: cookie, 'Content-Type': 'application/json' }, body: JSON.stringify({ events: ['message.channels', 'app_mention'] }) })
 const { appToken } = await settings.json()
 assert.ok(appToken, String(settings.status))
 await bot.conversations.join({ channel: channel.id })

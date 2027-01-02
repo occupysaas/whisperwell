@@ -140,7 +140,7 @@ func (c *call) showAll(spots []spot, each func(p place, id int64, m answer) erro
 		if err != nil {
 			return err
 		}
-		all, err := c.byID(p, ids)
+		all, err := c.byID(p, ids, true)
 		if err != nil {
 			return err
 		}

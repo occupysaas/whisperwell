@@ -14,7 +14,9 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"slices"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -78,7 +80,7 @@ func (s *Service) Run(ctx context.Context) {
 	for range senders {
 		all.Go(func() { again(time.Second, wake, s.Deliver) })
 	}
-	all.Go(func() { again(time.Minute, nil, s.warnLate) })
+	all.Go(func() { again(time.Minute, nil, s.clean) })
 	<-ctx.Done()
 	s.closeSockets()
 	all.Wait()
@@ -105,7 +107,7 @@ func (s *Service) Deliver(ctx context.Context) error {
 }
 
 // ready are events to send. What someone took a minute ago and didn't finish was lost with its server.
-const ready = "next_at <= statement_timestamp() AND (taken_at IS NULL OR taken_at < statement_timestamp() - interval '1 minute')"
+const ready = "happened_at > statement_timestamp() - interval '1 hour' AND next_at <= statement_timestamp() AND (taken_at IS NULL OR taken_at < statement_timestamp() - interval '1 minute')"
 
 // happened is an event for one program.
 type happened struct {
@@ -117,6 +119,7 @@ type happened struct {
 	tries                                  int
 	reason                                 *string
 	address, secret                        string
+	wanted                                 []string // what the program listens for now
 }
 
 func (s *Service) next(ctx context.Context) (bool, error) {
@@ -250,6 +253,11 @@ func (s *Service) envelope(ctx context.Context, e happened) ([]byte, error) {
 	}
 	r := (&http.Request{Method: http.MethodPost, URL: at, Host: at.Host, Header: http.Header{}, Body: http.NoBody}).WithContext(ctx)
 	c := &call{Service: s, w: nowhere{}, r: r, user: bot, args: map[string]string{}}
+	if err := s.DB.QueryRow(ctx, "SELECT events FROM slack_apps WHERE user_id = $1", bot.ID).Scan(&e.wanted); errors.Is(err, pgx.ErrNoRows) {
+		return nil, nil
+	} else if err != nil {
+		return nil, err
+	}
 	event, err := c.event(e)
 	var gone failure
 	if errors.As(err, &gone) && gone.name != "internal_error" {
@@ -273,6 +281,9 @@ func (nowhere) WriteHeader(int)             {}
 // event writes what happened as the bot may see it now.
 func (c *call) event(e happened) (answer, error) {
 	out := answer{"type": e.kind, "event_ts": TS(e.at, e.id)}
+	if !strings.HasPrefix(e.kind, "message") && !slices.Contains(e.wanted, e.kind) {
+		return nil, nil
+	}
 	if e.channel == nil && e.conversation == nil {
 		p, err := c.person(ID(Person, *e.person))
 		out["user"] = c.show(p)
@@ -298,6 +309,12 @@ func (c *call) event(e happened) (answer, error) {
 		kind = "im"
 	case p.Private:
 		kind = "group"
+	}
+	if strings.HasPrefix(e.kind, "message") {
+		name := map[string]string{"channel": "message.channels", "group": "message.groups", "im": "message.im", "mpim": "message.mpim"}[kind]
+		if !slices.Contains(e.wanted, name) {
+			return nil, nil
+		}
 	}
 	switch e.kind {
 	case "channel_created", "channel_rename", "group_rename":
@@ -329,7 +346,7 @@ func (c *call) event(e happened) (answer, error) {
 		return answer{"type": "message", "subtype": "message_deleted", "hidden": true, "channel": p.id(), "channel_type": kind, "deleted_ts": ts, "ts": out["event_ts"], "event_ts": out["event_ts"],
 			"previous_message": answer{"type": "message", "ts": ts}}, nil
 	}
-	all, err := c.byID(p, []int64{*e.message})
+	all, err := c.byID(p, []int64{*e.message}, false)
 	if err != nil {
 		return nil, err
 	}

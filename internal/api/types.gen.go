@@ -12643,6 +12643,9 @@ type UpdateUserFormdataRequestBody UpdateUserFormdataBody
 // UpdateStatusForUserFormdataRequestBody defines body for UpdateStatusForUser for application/x-www-form-urlencoded ContentType.
 type UpdateStatusForUserFormdataRequestBody UpdateStatusForUserFormdataBody
 
+// BeginSlackAppJSONRequestBody defines body for BeginSlackApp for application/json ContentType.
+type BeginSlackAppJSONRequestBody = SlackAppChange
+
 // SetSlackAppJSONRequestBody defines body for SetSlackApp for application/json ContentType.
 type SetSlackAppJSONRequestBody = SlackAppChange
 

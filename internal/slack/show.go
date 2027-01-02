@@ -30,7 +30,7 @@ type root struct {
 // show1 writes messages of a place in Slack's form, in the order of ids. It leaves out what
 // the user may not read there, or not any more, besides their own.
 func (c *call) show1(p place, ids []int64) ([]answer, error) {
-	all, err := c.byID(p, ids)
+	all, err := c.byID(p, ids, true)
 	out := []answer{}
 	for _, id := range ids {
 		if m := all[id]; m != nil { // or it was just deleted or moved
@@ -40,7 +40,7 @@ func (c *call) show1(p place, ids []int64) ([]answer, error) {
 	return out, err
 }
 
-func (c *call) byID(p place, ids []int64) (map[int64]answer, error) {
+func (c *call) byID(p place, ids []int64, counted bool) (map[int64]answer, error) {
 	ctx, out := c.r.Context(), map[int64]answer{}
 	if len(ids) == 0 {
 		return out, nil
@@ -86,7 +86,11 @@ func (c *call) byID(p place, ids []int64) (map[int64]answer, error) {
 		}
 		texts = append(texts, strings.TrimPrefix(l.content, "/me "))
 	}
-	roots, err := c.roots(tx, p, topics, ids)
+	var counts []int64
+	if counted { // the answers to each, which takes longer the more there are
+		counts = ids
+	}
+	roots, err := c.roots(tx, p, topics, counts)
 	if err != nil {
 		return nil, err
 	}

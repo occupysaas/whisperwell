@@ -351,6 +351,8 @@ What a program for Slack gets here, where Slack does something else. [The guide]
 | Events that wait | | Are dropped after an hour | Old news helps nobody, and the list can't grow without end |
 | What a program may hear | What was so when it happened | What is so when it's sent | Who was removed hears no more |
 | `message_changed` | Has the old text too | Without it | The bot may not be allowed to see old versions |
+| `user_change` | One for each change | One for several changes at almost the same time | It has the person as they are now |
+| A deleted message | | Only programs whose bot could read it hear of it | Its time alone would say that it was there |
 | A message that moves to another topic | Can't happen | No event, also if the text changes in the same step | Slack has no word for it |
 | A topic that is deleted, and deleting old messages by rule | | No events | It can be thousands |
 | `response_url`, `trigger_id` and answers in the confirmation | Used by buttons and commands | Aren't there | S4 |

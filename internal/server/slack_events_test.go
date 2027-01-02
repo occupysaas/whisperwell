@@ -114,12 +114,14 @@ func TestSlackEvents(t *testing.T) {
 	noam.want(404, "PUT", at, `{"events":[]}`)
 	noam.want(404, "GET", at, "")
 	mei.want(404, "GET", at, "")
-	mei.want(400, "PUT", at, with("/"))
+	mei.want(400, "POST", at, with("/"))
+	mei.want(404, "PUT", at, with("/"))
 	mei.want(400, "PUT", at, `{"events":["nonsense"]}`)
-	p.secret = mei.want(200, "PUT", at, `{"events":[]}`).at("signingSecret").(string)
+	p.secret = mei.want(200, "POST", at, `{"events":[]}`).at("signingSecret").(string)
 	if got := mei.notices(); len(got) == 0 || !strings.Contains(got[len(got)-1], "created keys for") {
 		t.Error("Mei doesn't know of the keys", got)
 	}
+	mei.want(409, "POST", at, `{"events":[]}`)
 	mei.want(400, "PUT", at, with("/deaf"))
 	mei.want(400, "PUT", at, `{"address":"http://10.0.0.1/","events":[]}`)
 	if got, _ := mei.want(200, "PUT", at, with("/")).body.(map[string]any); got["signingSecret"] != nil || got["address"] != behind.URL+"/" {
@@ -305,7 +307,7 @@ func TestSlackSocket(t *testing.T) {
 	open := s.newChannel(ada, "Open")
 	s.putIn(open, s.mei, botID)
 	at := "/whisperwell/1/bots/" + botID + "/slack"
-	key := mei.want(200, "PUT", at, `{"events":["message.channels"]}`).at("appToken").(string)
+	key := mei.want(200, "POST", at, `{"events":["message.channels"]}`).at("appToken").(string)
 	app := slackClient{s.anonymous(), key}
 	slackClient{s.anonymous(), made.at("api_key").(string)}.fails("not_allowed_token_type", "apps.connections.open")
 	app.fails("not_allowed_token_type", "auth.test")
@@ -396,4 +398,140 @@ func TestSlackSocket(t *testing.T) {
 	third, _ := connect()
 	stop()
 	equal(t, "stop", fmt.Sprint(read(third)["reason"]), "refresh_requested")
+}
+
+// What happened before the events are read is where mistakes would show.
+func TestSlackEventsLate(t *testing.T) {
+	t.Parallel()
+	s, ada, mei, _, _ := newPeopleSite(t)
+	p := &slackProgram{t: t, came: make(chan *http.Request, 100), bodies: make(chan map[string]any, 100), answer: make(chan int, 10)}
+	behind := httptest.NewServer(p)
+	t.Cleanup(behind.Close)
+	sites, err := outbound.ReadSites(behind.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var run func(context.Context)
+	handler, err := New(Config{App: fstest.MapFS{}, DB: s.db, Live: runLive(t, s.db), WebhookSites: sites, Work: func(r func(context.Context)) { run = r }})
+	if err != nil {
+		t.Fatal(err)
+	}
+	srv := httptest.NewServer(handler)
+	t.Cleanup(srv.Close)
+	s.url = srv.URL
+	made := mei.zulip(200, "POST", botsPath, form("short_name", "robo", "full_name", "Robo"))
+	botID := number(made.at("user_id"))
+	at := "/whisperwell/1/bots/" + botID + "/slack"
+	keys := mei.want(200, "POST", at, `{"events":["message.groups","message.im","member_left_channel"]}`)
+	p.secret = keys.at("signingSecret").(string)
+	latest := func() string { return s.one("SELECT max(message_id)::text FROM messages") }
+
+	// The bot can't read what was before it came, so it doesn't hear that it's deleted.
+	closed := s.newChannel(ada, "Closed", "invite_only", "true", "history_public_to_subscribers", "false", "subscribers", "["+s.ada+","+s.mei+"]")
+	ada.say(closed, "Topic", "before")
+	old := latest()
+	ada.zulip(200, "DELETE", "/users/me/subscriptions", form("subscriptions", `["Closed"]`, "principals", "["+s.mei+"]"))
+	s.putIn(closed, botID)
+	ada.zulip(200, "DELETE", "/messages/"+old, "")
+
+	// One that moved and is then deleted is deleted once.
+	from := s.newChannel(ada, "From", "invite_only", "true", "subscribers", "["+s.ada+","+s.mei+","+botID+"]")
+	to := s.newChannel(ada, "To", "invite_only", "true", "subscribers", "["+s.ada+","+botID+"]")
+	ada.say(from, "Topic", "moves")
+	moved := latest()
+	ada.zulip(200, "PATCH", "/messages/"+moved, form("stream_id", to, "topic", "Topic", "propagate_mode", "change_one", "send_notification_to_old_thread", "false", "send_notification_to_new_thread", "false"))
+	ada.zulip(200, "DELETE", "/messages/"+moved, "")
+
+	app := slackClient{s.anonymous(), keys.at("appToken").(string)}
+	ticket := app.ok("apps.connections.open").at("url").(string)
+	ctx, stop := context.WithCancel(t.Context())
+	done := make(chan struct{})
+	go func() { run(ctx); close(done) }()
+	defer func() { stop(); <-done }()
+	waiting := func(n int) {
+		t.Helper()
+		for range 200 {
+			if s.count("SELECT count(*) FROM slack_events") == n && s.count("SELECT count(*) FROM events WHERE place IS NULL OR place > (SELECT place FROM slack_log)") == 0 {
+				return
+			}
+			time.Sleep(50 * time.Millisecond)
+		}
+		t.Errorf("%d events wait, want %d: %s", s.count("SELECT count(*) FROM slack_events"), n, s.one("SELECT coalesce(string_agg(kind || ' ' || coalesce(channel_id, 0), ', '), '') FROM slack_events"))
+	}
+	waiting(1)
+	equal(t, "deleted", s.one("SELECT string_agg(kind || ' ' || channel_id, ', ') FROM slack_events WHERE kind = 'message_deleted'"), "message_deleted "+to)
+
+	// A connection can confirm only what it got, and ends with its key. So does an address for one.
+	c, _, err := websocket.Dial(t.Context(), ticket, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = c.CloseNow() }()
+	read := func() (out map[string]any) {
+		t.Helper()
+		short, cancel := context.WithTimeout(t.Context(), 15*time.Second)
+		defer cancel()
+		_, data, err := c.Read(short)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_ = json.Unmarshal(data, &out)
+		return out
+	}
+	equal(t, "hello", read()["type"], "hello")
+	gone := read()
+	equal(t, "gone", fmt.Sprint(gone["payload"].(map[string]any)["event"].(map[string]any)["subtype"]), "message_deleted")
+	mei.tell(botID, "waits")
+	waiting(2)
+	next := s.one("SELECT max(event_id)::text FROM slack_events")
+	_ = c.Write(t.Context(), websocket.MessageText, []byte(`{"envelope_id":"event-`+next+`"}`))
+	time.Sleep(300 * time.Millisecond)
+	equal(t, "not confirmed", s.count("SELECT count(*) FROM slack_events WHERE event_id = "+next), 1)
+	ticket = app.ok("apps.connections.open").at("url").(string)
+	p.secret = mei.want(200, "POST", at+"/keys", "").at("signingSecret").(string)
+	if other, _, err := websocket.Dial(t.Context(), ticket, nil); err == nil {
+		_ = other.CloseNow()
+		t.Error("an address of the old key works")
+	}
+	for range 5 { // what was sent before that can still come
+		if e := read(); e["type"] == "disconnect" {
+			equal(t, "why", e["reason"], "link_disabled")
+			break
+		} else if e["envelope_id"] == "event-"+next {
+			t.Error("the old connection got a new event")
+		}
+	}
+
+	// What the program doesn't want any more isn't sent, though it waits.
+	s.exec("DELETE FROM slack_events WHERE event_id <> $1", next)
+	ada.say(to, "Topic", "not wanted")
+	waiting(2)
+	mei.want(200, "PUT", at, `{"address":"`+behind.URL+`/","events":["message.im"]}`)
+	waiting(0)
+	name, body, _ := p.next()
+	equal(t, "wanted", name+fmt.Sprint(body["event"].(map[string]any)["text"]), "messagewaits")
+	if len(p.came) > 0 {
+		t.Error("more came")
+	}
+
+	// After an hour it's lost, and the owner hears of it.
+	mei.want(200, "PUT", at, `{"events":["message.im"]}`)
+	mei.tell(botID, "too old")
+	waiting(1)
+	s.exec("UPDATE slack_events SET happened_at = now() - interval '61 minutes'")
+	s.exec("DELETE FROM bot_warnings")
+	stop()
+	<-done
+	again, end := context.WithCancel(t.Context())
+	ended := make(chan struct{})
+	go func() { run(again); close(ended) }()
+	defer func() { end(); <-ended }()
+	waiting(0)
+	for range 100 {
+		if all := mei.notices(); strings.Contains(all[len(all)-1], "lost events") {
+			return
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+	t.Error("Mei doesn't hear of lost events")
 }

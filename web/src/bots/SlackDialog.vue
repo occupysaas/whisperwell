@@ -87,7 +87,8 @@ async function work(what: () => Promise<boolean>) {
   return ok
 }
 const turnOn = () => work(async () => {
-  const { data } = await api.PUT('/whisperwell/1/bots/{botId}/slack', { ...params(), body: { events: usual } })
+  const { data, response } = await api.POST('/whisperwell/1/bots/{botId}/slack', { ...params(), body: { events: usual } })
+  if (response.status === 409) void look() // someone else turned it on
   if (!data) return false
   take(data)
   keys.value = [

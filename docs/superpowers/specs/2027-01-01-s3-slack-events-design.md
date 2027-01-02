@@ -84,3 +84,7 @@ each retry; a restart. Slack's libraries for Node, unchanged: `@slack/socket-mod
 - Who may change them is the same as for the bot's API key, since the keys let a program read what the bot reads. The owner gets a message about
   new keys, and the audit log has the first 8 characters of the connection key's hash.
 - The owner also hears when events are lost, at most once an hour together with the other warnings about the bot.
+- `POST` turns events on and makes the keys, and `PUT` changes the rest. So an old open page can't overwrite what someone else set up.
+- Which events a program wants is asked again at the moment of sending, like the bot's rights. New keys end each connection and each address for one
+  that an old key got, also while many events wait. A connection can confirm only events that it got.
+- Events older than an hour are dropped once a minute, and that is when the owner hears of it.

@@ -28,12 +28,14 @@ var possible = []string{"message.channels", "message.groups", "message.im", "mes
 func (s *Service) appRoutes(mux *http.ServeMux) {
 	const at = " /whisperwell/1/bots/{botId}/slack"
 	mux.HandleFunc("GET"+at, s.Auth.Require(s.showApp))
+	mux.HandleFunc("POST"+at, s.Auth.Require(s.beginApp))
 	mux.HandleFunc("PUT"+at, s.Auth.Require(s.setApp))
 	mux.HandleFunc("DELETE"+at, s.Auth.Require(s.endApp))
 	mux.HandleFunc("POST"+at+"/keys", s.Auth.Require(s.renewKeys))
 }
 
 type querier interface {
+	Query(ctx context.Context, sql string, args ...any) (pgx.Rows, error)
 	QueryRow(ctx context.Context, sql string, args ...any) pgx.Row
 }
 
@@ -42,8 +44,11 @@ var errNoBot = httpapi.Fail(http.StatusNotFound, "No such bot")
 // appBot finds an ordinary bot that u may change. Whoever has the keys of its program reads
 // what it reads, so the rules are those for its API key.
 func appBot(ctx context.Context, db querier, u auth.User, id int64) (bot auth.User, err error) {
-	err = db.QueryRow(ctx, "SELECT user_id, display_name, coalesce(bot_owner_id, 0), role FROM users WHERE user_id = $1 AND bot_type = 1 AND server_bot IS NULL AND active AND ($3 OR bot_owner_id = $2)",
-		id, u.ID, u.Administrator()).Scan(&bot.ID, &bot.DisplayName, &bot.BotOwner, &bot.Role)
+	rows, err := db.Query(ctx, "SELECT "+auth.Columns+" FROM users u WHERE u.user_id = $1 AND u.bot_type = 1 AND u.server_bot IS NULL AND u.active AND ($3 OR u.bot_owner_id = $2)", id, u.ID, u.Administrator())
+	if err != nil {
+		return bot, err
+	}
+	bot, err = pgx.CollectExactlyOneRow(rows, auth.ScanUser)
 	switch {
 	case errors.Is(err, pgx.ErrNoRows):
 		err = errNoBot
@@ -81,14 +86,13 @@ func newSecret() string {
 	return hex.EncodeToString(random)
 }
 
-func (s *Service) setApp(w http.ResponseWriter, r *http.Request, u auth.User) error {
-	in, err := httpapi.Read[api.SlackAppChange](w, r)
-	if err != nil {
-		return err
+func readChange(w http.ResponseWriter, r *http.Request) (in api.SlackAppChange, err error) {
+	if in, err = httpapi.Read[api.SlackAppChange](w, r); err != nil {
+		return in, err
 	}
 	for _, name := range in.Events {
 		if !slices.Contains(possible, name) {
-			return httpapi.Invalid(map[string]string{"events": "There is no event with this name."})
+			return in, httpapi.Invalid(map[string]string{"events": "There is no event with this name."})
 		}
 	}
 	slices.Sort(in.Events)
@@ -96,54 +100,82 @@ func (s *Service) setApp(w http.ResponseWriter, r *http.Request, u auth.User) er
 	if in.Events == nil {
 		in.Events = []string{}
 	}
+	return in, nil
+}
+
+var errChanged = httpapi.Fail(http.StatusConflict, "Someone else just changed this.")
+
+// beginApp makes the keys. Programs check the signature of the very first request, so they
+// need the secret before they have an address.
+func (s *Service) beginApp(w http.ResponseWriter, r *http.Request, u auth.User) error {
+	in, err := readChange(w, r)
+	if err != nil {
+		return err
+	}
+	if in.Address != nil {
+		return httpapi.Invalid(map[string]string{"address": "Save without an address first, and give the program its secret."})
+	}
+	ctx := r.Context()
+	var out api.SlackApp
+	secret := newSecret()
+	key, hash := newAppKey()
+	err = s.Auth.Change(ctx, u, func(tx pgx.Tx, u auth.User) error {
+		bot, err := appBot(ctx, tx, u, httpapi.ID(r, "botId"))
+		if err != nil {
+			return err
+		}
+		tag, err := tx.Exec(ctx, "INSERT INTO slack_apps (user_id, events, secret, key_hash) VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING", bot.ID, in.Events, secret, hash)
+		if err != nil {
+			return err
+		}
+		if tag.RowsAffected() == 0 {
+			return errChanged
+		}
+		if out, _, err = readApp(ctx, tx, bot.ID); err != nil {
+			return err
+		}
+		return keysMade(ctx, tx, u, bot)
+	})
+	if err != nil {
+		return err
+	}
+	out.SigningSecret, out.AppToken = &secret, &key
+	httpapi.JSON(w, http.StatusOK, out)
+	return nil
+}
+
+func (s *Service) setApp(w http.ResponseWriter, r *http.Request, u auth.User) error {
+	in, err := readChange(w, r)
+	if err != nil {
+		return err
+	}
 	ctx := r.Context()
 	bot, err := appBot(ctx, s.DB, u, httpapi.ID(r, "botId"))
 	if err != nil {
 		return err
 	}
-	// Programs check the signature of the very first request, so they need the secret before.
 	before, secret, err := readApp(ctx, s.DB, bot.ID)
-	var missing *httpapi.Error
-	fresh := errors.As(err, &missing)
-	if err != nil && !fresh {
+	if err != nil {
 		return err
 	}
 	checked := in.Address != nil && (before.Address == nil || *in.Address != *before.Address)
 	if checked {
-		if fresh {
-			return httpapi.Invalid(map[string]string{"address": "Save without an address first, and give the program its secret."})
-		}
 		if why := s.verify(ctx, *in.Address, secret); why != "" {
 			return httpapi.Invalid(map[string]string{"address": why})
 		}
 	}
 	var out api.SlackApp
-	key, hash := newAppKey()
 	err = s.Auth.Change(ctx, u, func(tx pgx.Tx, u auth.User) error {
 		if bot, err = appBot(ctx, tx, u, bot.ID); err != nil {
 			return err
 		}
-		if fresh {
-			secret = newSecret()
-			tag, err := tx.Exec(ctx, "INSERT INTO slack_apps (user_id, events, secret, key_hash) VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING", bot.ID, in.Events, secret, hash)
-			if err != nil {
-				return err
-			}
-			if tag.RowsAffected() == 0 {
-				return httpapi.Fail(http.StatusConflict, "Someone else just changed this.")
-			}
-			if err := keysMade(ctx, tx, u, bot); err != nil {
-				return err
-			}
-		} else {
-			// The address was checked with this secret.
-			tag, err := tx.Exec(ctx, "UPDATE slack_apps SET address = $2, events = $3 WHERE user_id = $1 AND secret = $4", bot.ID, in.Address, in.Events, secret)
-			if err != nil {
-				return err
-			}
-			if tag.RowsAffected() == 0 {
-				return httpapi.Fail(http.StatusConflict, "Someone else just changed this.")
-			}
+		// The address was checked with this secret.
+		tag, err := tx.Exec(ctx, "UPDATE slack_apps SET address = $2, events = $3 WHERE user_id = $1 AND secret = $4", bot.ID, in.Address, in.Events, secret)
+		if err != nil {
+			return err
+		}
+		if tag.RowsAffected() == 0 {
+			return errChanged
 		}
 		if checked && u.ID != bot.BotOwner && bot.BotOwner != 0 {
 			to, _ := s.Sites.Post(*in.Address)
@@ -156,9 +188,6 @@ func (s *Service) setApp(w http.ResponseWriter, r *http.Request, u auth.User) er
 	})
 	if err != nil {
 		return err
-	}
-	if fresh {
-		out.SigningSecret, out.AppToken = &secret, &key
 	}
 	httpapi.JSON(w, http.StatusOK, out)
 	return nil
@@ -197,9 +226,13 @@ func (s *Service) warn(ctx context.Context, id int64) {
 	}
 }
 
-// warnLate tells owners whose programs have taken nothing for almost an hour. After that, events are dropped.
-func (s *Service) warnLate(ctx context.Context) error {
-	rows, err := s.DB.Query(ctx, "SELECT DISTINCT bot_id FROM slack_events WHERE happened_at < clock_timestamp() - interval '55 minutes'")
+// clean drops what nobody took for an hour, and tells the owners.
+func (s *Service) clean(ctx context.Context) error {
+	if _, err := s.DB.Exec(ctx, "DELETE FROM slack_deleted WHERE deleted_at < statement_timestamp() - interval '1 hour'"); err != nil {
+		return err
+	}
+	rows, err := s.DB.Query(ctx, `WITH late AS (DELETE FROM slack_events WHERE happened_at <= statement_timestamp() - interval '1 hour' RETURNING bot_id)
+		SELECT DISTINCT bot_id FROM late`)
 	if err != nil {
 		return err
 	}

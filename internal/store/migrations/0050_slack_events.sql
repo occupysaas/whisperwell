@@ -11,6 +11,7 @@ CREATE TABLE slack_apps (
 CREATE TABLE slack_tickets (
     ticket_hash bytea PRIMARY KEY,
     bot_id      bigint NOT NULL REFERENCES slack_apps ON DELETE CASCADE,
+    key_hash    bytea NOT NULL, -- of the key that asked for it: a new key ends it
     made_at     timestamptz NOT NULL DEFAULT clock_timestamp()
 );
 
@@ -49,6 +50,7 @@ CREATE TABLE slack_deleted (
     channel_id      bigint,
     conversation_id bigint,
     sent_at         timestamptz NOT NULL,
+    told            bigint NOT NULL, -- the event about it: moving a message makes some that look the same
     deleted_at      timestamptz NOT NULL DEFAULT clock_timestamp()
 );
 CREATE INDEX slack_deleted_old ON slack_deleted (deleted_at);
@@ -56,8 +58,11 @@ CREATE INDEX slack_deleted_old ON slack_deleted (deleted_at);
 CREATE FUNCTION note_slack_deleted() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
     IF EXISTS (SELECT FROM slack_apps WHERE events && '{message.channels,message.groups,message.im,message.mpim}') THEN
-        INSERT INTO slack_deleted (message_id, channel_id, conversation_id, sent_at)
-        SELECT message_id, channel_id, conversation_id, sent_at FROM gone ON CONFLICT DO NOTHING;
+        -- The event was saved just before, and has no place yet.
+        INSERT INTO slack_deleted (message_id, channel_id, conversation_id, sent_at, told)
+        SELECT g.message_id, g.channel_id, g.conversation_id, g.sent_at, max(e.row_id)
+        FROM gone g JOIN events e ON e.place IS NULL AND e.kind = 'delete_message' AND e.op IS NULL AND e.object_id = g.message_id
+        GROUP BY g.message_id, g.channel_id, g.conversation_id, g.sent_at ON CONFLICT DO NOTHING;
     END IF;
     RETURN NULL;
 END;
@@ -103,8 +108,6 @@ BEGIN
     IF NOT EXISTS (SELECT FROM slack_apps) OR NOT pg_try_advisory_xact_lock(hashtextextended('slack events', 0)) THEN
         RETURN -1; -- or another server does it
     END IF;
-    DELETE FROM slack_events WHERE happened_at < clock_timestamp() - interval '1 hour';
-    DELETE FROM slack_deleted WHERE deleted_at < clock_timestamp() - interval '1 hour';
     SELECT place INTO since FROM slack_log FOR UPDATE;
     SELECT max(place) INTO upto FROM (SELECT place FROM events WHERE place > since ORDER BY place LIMIT most) e;
     IF upto IS NULL THEN
@@ -112,7 +115,7 @@ BEGIN
     END IF;
 
     WITH fresh AS MATERIALIZED (
-        SELECT * FROM events WHERE place > since AND place <= upto AND saved_at > clock_timestamp() - interval '1 hour'
+        SELECT * FROM events WHERE place > since AND place <= upto
             AND kind IN ('message', 'update_message', 'delete_message', 'reaction', 'subscription', 'stream', 'realm_user')
     ), apps AS MATERIALIZED (
         SELECT a.user_id AS bot, a.events, u.role FROM slack_apps a JOIN users u USING (user_id) WHERE u.active AND a.events <> '{}'
@@ -120,22 +123,22 @@ BEGIN
         SELECT a.bot, a.events, s.channel_id FROM apps a JOIN subscriptions s ON s.user_id = a.bot AND s.active
     ), said AS (
         -- New and changed messages.
-        SELECT e.place, e.saved_at, CASE e.kind WHEN 'message' THEN 'message' ELSE 'message_changed' END AS kind, m.message_id, m.channel_id, m.conversation_id
+        SELECT e.place, e.saved_at, CASE e.kind WHEN 'message' THEN 'message' ELSE 'message_changed' END AS kind, m.message_id, m.channel_id, m.conversation_id, NULL::bigint[] AS people
         FROM fresh e JOIN messages m ON m.message_id = CASE e.kind WHEN 'message' THEN e.message_id ELSE e.object_id END
         WHERE e.kind = 'message' OR e.kind = 'update_message' AND e.op IS NULL
             AND EXISTS (SELECT FROM message_history h WHERE h.message_id = e.object_id AND h.revision = e.about[1] AND h.changed_content)
         UNION ALL
-        -- One that only moved out of reach is still there.
-        SELECT e.place, e.saved_at, 'message_deleted', d.message_id, d.channel_id, d.conversation_id
-        FROM fresh e JOIN slack_deleted d ON d.message_id = e.object_id WHERE e.kind = 'delete_message' AND e.op IS NULL
+        -- Only for those who could read it.
+        SELECT e.place, e.saved_at, 'message_deleted', d.message_id, d.channel_id, d.conversation_id, coalesce(e.people, '{}')
+        FROM fresh e JOIN slack_deleted d ON d.told = e.row_id WHERE e.kind = 'delete_message' AND e.op IS NULL
     ), heard AS (
         SELECT s.place, 0 AS n, s.saved_at, i.bot, s.kind, s.channel_id, s.conversation_id, s.message_id, NULL::bigint AS person, NULL::jsonb AS detail
         FROM said s JOIN channels c USING (channel_id) JOIN inside i USING (channel_id)
-        WHERE CASE WHEN c.private THEN 'message.groups' ELSE 'message.channels' END = ANY (i.events)
+        WHERE CASE WHEN c.private THEN 'message.groups' ELSE 'message.channels' END = ANY (i.events) AND (s.people IS NULL OR i.bot = ANY (s.people))
         UNION ALL
         SELECT s.place, 0, s.saved_at, a.bot, s.kind, NULL, s.conversation_id, s.message_id, NULL, NULL
         FROM said s JOIN conversations o USING (conversation_id) JOIN apps a ON a.bot = ANY (o.people)
-        WHERE CASE WHEN cardinality(o.people) > 2 THEN 'message.mpim' ELSE 'message.im' END = ANY (a.events)
+        WHERE CASE WHEN cardinality(o.people) > 2 THEN 'message.mpim' ELSE 'message.im' END = ANY (a.events) AND (s.people IS NULL OR a.bot = ANY (s.people))
         UNION ALL
         SELECT s.place, 1, s.saved_at, i.bot, 'app_mention', s.channel_id, NULL, s.message_id, NULL, NULL
         FROM said s JOIN inside i USING (channel_id) JOIN message_flags f ON f.message_id = s.message_id AND f.user_id = i.bot
@@ -148,7 +151,7 @@ BEGIN
         -- Others who come and go, and the bot itself when it comes.
         SELECT e.place, 0, e.saved_at, i.bot, CASE e.op WHEN 'peer_remove' THEN 'member_left_channel' ELSE 'member_joined_channel' END, e.object_id, NULL, NULL, p, NULL
         FROM fresh e JOIN inside i ON i.channel_id = e.object_id CROSS JOIN LATERAL unnest(CASE e.op WHEN 'add' THEN ARRAY[i.bot] ELSE e.about END) p
-        WHERE e.kind = 'subscription' AND (e.op IN ('peer_add', 'peer_remove') AND p <> i.bot OR e.op = 'add' AND i.bot = ANY (e.people))
+        WHERE e.kind = 'subscription' AND (e.op IN ('peer_add', 'peer_remove') AND p <> i.bot AND (e.public OR i.bot = ANY (e.people)) AND i.bot <> ALL (coalesce(e.skipped, '{}')) OR e.op = 'add' AND i.bot = ANY (e.people))
             AND CASE e.op WHEN 'peer_remove' THEN 'member_left_channel' ELSE 'member_joined_channel' END = ANY (i.events)
         UNION ALL
         SELECT e.place, 0, e.saved_at, a.bot, w.kind, e.object_id, NULL, NULL, NULL, NULL
@@ -159,9 +162,11 @@ BEGIN
             END AS kind) w JOIN apps a ON w.kind = ANY (a.events)
         WHERE e.kind = 'stream' AND (NOT c.private AND a.role <> 600 OR EXISTS (SELECT FROM inside i WHERE i.bot = a.bot AND i.channel_id = c.channel_id))
         UNION ALL
-        SELECT DISTINCT ON (e.object_id, a.bot, e.op) e.place, 0, e.saved_at, a.bot, CASE e.op WHEN 'add' THEN 'team_join' ELSE 'user_change' END, NULL, NULL, NULL, e.object_id, NULL
+        -- Who changes several things at once is told once, as they are then.
+        SELECT * FROM (SELECT DISTINCT ON (e.object_id, a.bot, e.op) e.place, 0, e.saved_at, a.bot, CASE e.op WHEN 'add' THEN 'team_join' ELSE 'user_change' END, NULL::bigint, NULL::bigint, NULL::bigint, e.object_id, NULL::jsonb
         FROM fresh e JOIN users u ON u.user_id = e.object_id AND u.server_bot IS NULL JOIN apps a ON CASE e.op WHEN 'add' THEN 'team_join' ELSE 'user_change' END = ANY (a.events)
         WHERE e.kind = 'realm_user' AND (e.op = 'add' OR e.op = 'update' AND e.property IN ('full_name', 'role', 'is_active', 'timezone', 'avatar_url', 'avatar_source', 'custom_profile_field'))
+        ORDER BY e.object_id, a.bot, e.op, e.place DESC) changed
     )
     INSERT INTO slack_events (bot_id, kind, channel_id, conversation_id, message_id, person, detail, happened_at)
     SELECT bot, kind, channel_id, conversation_id, message_id, person, detail, saved_at FROM heard ORDER BY place, n, bot, person;

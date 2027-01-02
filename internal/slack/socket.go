@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/coder/websocket"
@@ -35,8 +36,13 @@ func init() {
 		if _, err := c.DB.Exec(ctx, "DELETE FROM slack_tickets WHERE made_at < clock_timestamp() - interval '1 minute'"); err != nil {
 			return nil, err
 		}
-		if _, err := c.DB.Exec(ctx, "INSERT INTO slack_tickets (ticket_hash, bot_id) SELECT $1, user_id FROM slack_apps WHERE user_id = $2", hash[:], c.user.ID); err != nil {
+		key := sha256.Sum256([]byte(c.key))
+		tag, err := c.DB.Exec(ctx, "INSERT INTO slack_tickets (ticket_hash, bot_id, key_hash) SELECT $1, user_id, key_hash FROM slack_apps WHERE key_hash = $2 AND address IS NULL", hash[:], key[:])
+		if err != nil {
 			return nil, err
+		}
+		if tag.RowsAffected() == 0 {
+			return nil, fail("invalid_auth") // it was changed just now
 		}
 		// http becomes ws, and https becomes wss.
 		return answer{"url": "ws" + strings.TrimPrefix(c.site(), "http") + socketAddress + ticket}, nil
@@ -109,6 +115,7 @@ func (s *Service) socket(w http.ResponseWriter, r *http.Request) {
 	var bot int64
 	var key []byte
 	err := s.DB.QueryRow(r.Context(), `DELETE FROM slack_tickets t USING slack_apps a WHERE ticket_hash = $1 AND made_at > clock_timestamp() - interval '1 minute' AND a.user_id = t.bot_id
+			AND a.key_hash = t.key_hash AND a.address IS NULL
 		RETURNING t.bot_id, a.key_hash`, hash[:]).Scan(&bot, &key)
 	if errors.Is(err, pgx.ErrNoRows) {
 		http.Error(w, "This address doesn't work, or not any more.", http.StatusNotFound)
@@ -137,6 +144,7 @@ func (s *Service) socket(w http.ResponseWriter, r *http.Request) {
 
 	// One goroutine reads, as pings need that too.
 	confirmed := make(chan int64, 16)
+	var sent sync.Map // the events that went over this connection: only those can be confirmed here
 	go func() {
 		defer cancel()
 		for {
@@ -152,6 +160,9 @@ func (s *Service) socket(w http.ResponseWriter, r *http.Request) {
 			}
 			id, err := strconv.ParseInt(strings.TrimPrefix(in.Envelope, "event-"), 10, 64)
 			if err != nil {
+				continue
+			}
+			if _, ok := sent.LoadAndDelete(id); !ok {
 				continue
 			}
 			// Also one that comes late.
@@ -192,19 +203,15 @@ func (s *Service) socket(w http.ResponseWriter, r *http.Request) {
 			goodbye("link_disabled")
 			return
 		}
-		for more := true; more; {
-			select {
-			case <-stop:
-				goodbye("refresh_requested")
-				return
-			default:
-			}
-			if more, err = s.over(ctx, bot, say, confirmed); err != nil {
-				if ctx.Err() == nil {
-					slog.Error("a program for Slack wasn't told of an event", "error", err)
-				}
-				break
-			}
+		select {
+		case <-stop:
+			goodbye("refresh_requested")
+			return
+		default:
+		}
+		more, err := s.over(ctx, bot, key, say, &sent, confirmed)
+		if err != nil && ctx.Err() == nil {
+			slog.Error("a program for Slack wasn't told of an event", "error", err)
 		}
 		if time.Since(pinged) >= pingEvery {
 			short, done := context.WithTimeout(ctx, pingEvery)
@@ -214,6 +221,9 @@ func (s *Service) socket(w http.ResponseWriter, r *http.Request) {
 				return // it's gone
 			}
 			pinged = time.Now()
+		}
+		if more && err == nil {
+			continue
 		}
 		select {
 		case <-ctx.Done():
@@ -227,11 +237,12 @@ func (s *Service) socket(w http.ResponseWriter, r *http.Request) {
 }
 
 // over sends one event over a connection and waits until it's confirmed.
-func (s *Service) over(ctx context.Context, bot int64, say func(answer) error, confirmed <-chan int64) (more bool, err error) {
+func (s *Service) over(ctx context.Context, bot int64, key []byte, say func(answer) error, sent *sync.Map, confirmed <-chan int64) (more bool, err error) {
 	var e happened
 	err = s.DB.QueryRow(ctx, `UPDATE slack_events SET taken_at = clock_timestamp(), tries = tries + 1 WHERE event_id = (
 			SELECT event_id FROM slack_events WHERE bot_id = $1 AND `+ready+` ORDER BY next_at, event_id LIMIT 1 FOR UPDATE SKIP LOCKED)
-		RETURNING event_id, bot_id, kind, channel_id, conversation_id, message_id, person, detail, happened_at, tries, reason`, bot).
+			AND EXISTS (SELECT FROM slack_apps WHERE user_id = $1 AND key_hash = $2 AND address IS NULL)
+		RETURNING event_id, bot_id, kind, channel_id, conversation_id, message_id, person, detail, happened_at, tries, reason`, bot, key).
 		Scan(&e.id, &e.bot, &e.kind, &e.channel, &e.conversation, &e.message, &e.person, &e.detail, &e.at, &e.tries, &e.reason)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return false, nil
@@ -253,6 +264,7 @@ func (s *Service) over(ctx context.Context, bot int64, say func(answer) error, c
 	for len(confirmed) > 0 { // late ones
 		<-confirmed
 	}
+	sent.Store(e.id, true)
 	why := "timeout"
 	if say(out) != nil {
 		why = "connection_failed"
