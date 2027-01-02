@@ -67,8 +67,12 @@ test('sets up profile fields', async ({ page, baseURL }) => {
   expect(JSON.parse(team.field_data)).toEqual({ 0: { text: 'Scarlet', order: '1' }, 3: { text: 'Green', order: '2' }, 2: { text: 'Pink', order: '3' } })
   expect(team.required).toBe(true)
 
-  await row('Wiki').getByRole('button', { name: 'Move up' }).click()
-  await expect.poll(async () => (await all()).map((f) => f.name).filter((n) => n.endsWith(tag))).toEqual([`Wiki ${tag}`, `Team ${tag}`])
+  // Another test adds fields too, and one of them can stand between these two.
+  const order = async () => (await all()).map((f) => f.name).filter((n) => n.endsWith(tag))
+  await expect(async () => {
+    if ((await order())[0] !== `Wiki ${tag}`) await row('Wiki').getByRole('button', { name: 'Move up' }).click({ timeout: 2000 })
+    expect(await order()).toEqual([`Wiki ${tag}`, `Team ${tag}`])
+  }).toPass({ timeout: 15_000 })
   await checkPage(page)
   await page.screenshot({ path: test.info().outputPath('list.png') })
   await page.setViewportSize({ width: 390, height: 800 })
