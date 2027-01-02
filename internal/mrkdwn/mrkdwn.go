@@ -304,6 +304,9 @@ func (m *Message) Lost() (all []string) {
 	return all
 }
 
+// Preview says whether this only previews a link in the message's text.
+func (a *Attachment) Preview(text string) bool { return text != "" && a.FromURL != "" && !a.Shared }
+
 // Whole is a message with its blocks and attachments, in Slack's format.
 func (m *Message) Whole() string {
 	var parts []string
@@ -323,8 +326,8 @@ func (m *Message) Whole() string {
 		}
 	}
 	for _, a := range m.Attachments {
-		if m.Text != "" && a.FromURL != "" && !a.Shared {
-			continue // a preview of a link in the text
+		if a.Preview(m.Text) {
+			continue
 		}
 		before := len(parts)
 		add(a.Pretext)

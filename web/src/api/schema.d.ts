@@ -5185,6 +5185,8 @@ export interface components {
              * @description The form below it.
              */
             previous?: number;
+            /** @description Closing it also closes the forms below it. */
+            clears: boolean;
             title: string;
             /** @description Without it, there is nothing to send. */
             submit?: string;

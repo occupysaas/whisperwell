@@ -83,3 +83,23 @@ func TestReadWrongParts(t *testing.T) {
 		}
 	}
 }
+
+func TestReadPartsOdd(t *testing.T) {
+	t.Parallel()
+	for _, form := range []bool{false, true} {
+		if _, _, _, err := readParts(`[null]`, form); err == nil {
+			t.Error("a block that is nothing was taken")
+		}
+	}
+	parts, _, _, err := readParts(`[{"type":"input","label":{"text":"n"},"element":{"type":"number_input","min_value":"5","max_value":"5"}},
+		{"type":"input","label":{"text":"t"},"element":{"type":"datetimepicker","initial_date_time":99999999999999}}]`, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if f := parts[0].Controls[0].Field; f.Least == nil || f.Greatest == nil || *f.Least != 5 || *f.Greatest != 5 {
+		t.Error(f)
+	}
+	if at := parts[1].Controls[0].Chosen; len(at) > 0 {
+		t.Error(at)
+	}
+}

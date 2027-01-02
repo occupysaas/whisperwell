@@ -57,6 +57,7 @@ CREATE TABLE slack_views (
     view             json NOT NULL, -- as the program sent it
     parts            json NOT NULL,
     rendered_version integer NOT NULL,
+    sent_at          timestamptz, -- while its program has it and hasn't answered
     made_at          timestamptz NOT NULL DEFAULT clock_timestamp()
 );
 CREATE INDEX slack_views_old ON slack_views (made_at);
@@ -67,11 +68,13 @@ CREATE UNIQUE INDEX slack_views_external ON slack_views (bot_id, external_id);
 CREATE TABLE slack_offers (
     bot_id  bigint NOT NULL REFERENCES users ON DELETE CASCADE,
     person  bigint NOT NULL REFERENCES users ON DELETE CASCADE,
+    source  text NOT NULL, -- the message or form with the list
+    block   text NOT NULL,
     action  text NOT NULL,
     value   text NOT NULL,
     label   text NOT NULL,
     made_at timestamptz NOT NULL DEFAULT clock_timestamp(),
-    PRIMARY KEY (bot_id, person, action, value)
+    PRIMARY KEY (bot_id, person, source, block, action, value)
 );
 CREATE INDEX slack_offers_old ON slack_offers (made_at);
 

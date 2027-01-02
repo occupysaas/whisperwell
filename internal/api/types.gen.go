@@ -9682,9 +9682,12 @@ type SlackState struct {
 
 // SlackView A form of a program for Slack.
 type SlackView struct {
-	Bot   int64   `json:"bot"`
-	Close *string `json:"close,omitempty"`
-	Id    int64   `json:"id"`
+	Bot int64 `json:"bot"`
+
+	// Clears Closing it also closes the forms below it.
+	Clears bool    `json:"clears"`
+	Close  *string `json:"close,omitempty"`
+	Id     int64   `json:"id"`
 
 	// Parts As whisperwell_parts of messages.
 	Parts []map[string]any `json:"parts"`

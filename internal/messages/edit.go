@@ -84,15 +84,16 @@ func (s *Service) edit(c *zulipapi.Call) (any, error) {
 		var version int32
 		err := tx.QueryRow(ctx, `SELECT m.sender_id, m.channel_id, m.conversation_id, m.topic, m.content,
 			coalesce(m.rendered_content, ''), coalesce(m.rendered_content_version, 0),
-			allow_message_editing OR EXISTS (SELECT FROM message_parts p WHERE p.message_id = m.message_id),
+			allow_message_editing OR p.late,
 			has_permission($2, 'can_delete_any_message_group') OR coalesce(is_in_group($2, c.can_delete_any_message_group), false),
 			(m.sender_id = $2 OR (u.bot_type IS NOT NULL AND u.bot_owner_id IS NOT DISTINCT FROM $2)) AND
 			(has_permission($2, 'can_delete_own_message_group') OR coalesce(is_in_group($2, c.can_delete_own_message_group), false)),
-			-- A program shows what came of a click, which can be much later.
-			coalesce(extract(epoch FROM clock_timestamp() - sent_at) > message_content_edit_limit_seconds::bigint + 20, false) AND NOT EXISTS (SELECT FROM message_parts p WHERE p.message_id = m.message_id),
-			coalesce(extract(epoch FROM clock_timestamp() - sent_at) > message_content_delete_limit_seconds, false) AND NOT (m.sender_id = $2 AND EXISTS (SELECT FROM message_parts p WHERE p.message_id = m.message_id))
+			-- A bot shows what came of a click, which can be much later.
+			coalesce(extract(epoch FROM clock_timestamp() - sent_at) > message_content_edit_limit_seconds::bigint + 20, false) AND NOT p.late,
+			coalesce(extract(epoch FROM clock_timestamp() - sent_at) > message_content_delete_limit_seconds, false) AND NOT p.late
 			FROM messages m JOIN users u ON u.user_id = m.sender_id LEFT JOIN channels c USING(channel_id)
-			CROSS JOIN message_settings WHERE message_id = $1`, id, user).Scan(&m.sender, &m.channel, &m.conversation, &m.topic, &old, &html, &version, &enabled, &anyMessage, &own, &lateEdit, &lateDelete)
+			CROSS JOIN message_settings CROSS JOIN LATERAL (SELECT m.sender_id = $2 AND u.bot_type IS NOT NULL AND EXISTS (SELECT FROM message_parts p WHERE p.message_id = m.message_id) AS late) p
+			WHERE message_id = $1`, id, user).Scan(&m.sender, &m.channel, &m.conversation, &m.topic, &old, &html, &version, &enabled, &anyMessage, &own, &lateEdit, &lateDelete)
 		if err != nil {
 			return err
 		}

@@ -25755,6 +25755,7 @@
           "id",
           "bot",
           "title",
+          "clears",
           "parts"
         ],
         "description": "A form of a program for Slack.",
@@ -25771,6 +25772,10 @@
             "type": "integer",
             "format": "int64",
             "description": "The form below it."
+          },
+          "clears": {
+            "type": "boolean",
+            "description": "Closing it also closes the forms below it."
           },
           "title": {
             "type": "string"

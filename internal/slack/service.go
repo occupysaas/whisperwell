@@ -75,6 +75,7 @@ type call struct {
 	args   map[string]string // lists and objects are JSON
 	warned []string
 	parts  messages.Parts // of the message that it sends
+	from   string         // the message or form that someone uses
 }
 
 type answer = map[string]any

@@ -43,7 +43,7 @@ watch(form, async (now, before) => {
 watch(open, (is) => {
   const gone = form.value
   if (is || !gone) return
-  forms.value = forms.value.filter((f) => f.id !== gone.id)
+  forms.value = forms.value.filter((f) => f.id !== gone.id && !(gone.clears && f.bot === gone.bot))
   void api.POST('/whisperwell/1/views/{viewId}/close', { params: { path: { viewId: gone.id } }, body: { all: false } }).catch(() => undefined)
 })
 
@@ -61,7 +61,7 @@ async function send() {
   })
   const { data, response } = await api.POST('/whisperwell/1/views/{viewId}/submit', { params: { path: { viewId: now.id } }, body: { state } }).catch(() => ({ data: undefined, response: undefined }))
   busy.value = false
-  if (!data) return void (problem.value = t({ 400: 'parts.invalid', 404: 'parts.gone', 409: 'parts.deaf', 504: 'parts.silent' }[response?.status ?? 0] ?? 'error.connection'))
+  if (!data) return void (problem.value = t({ 400: 'parts.invalid', 404: 'parts.gone', 409: 'parts.deaf', 429: 'parts.silent', 504: 'parts.silent' }[response?.status ?? 0] ?? 'error.connection'))
   if (data.next === 'errors') {
     errors.value = data.errors ?? {}
     return void focusError(root.value)

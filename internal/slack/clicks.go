@@ -30,7 +30,8 @@ const (
 	answerAddress = "/slack/actions/"
 	mostAnswers   = 5 // at one address, for half an hour
 	mostChosen    = 100
-	mostClicks    = 3 // of one person that wait for a program, at this server
+	latestMoment  = 9_999_999_999 // in Unix time, as at Slack
+	mostClicks    = 3             // of one person that wait for a program, at this server
 )
 
 var (
@@ -52,6 +53,31 @@ func (s *Service) as(ctx context.Context, id int64) (*call, error) {
 	}
 	r := (&http.Request{Method: http.MethodPost, URL: at, Host: at.Host, Header: http.Header{}, Body: http.NoBody}).WithContext(ctx)
 	return &call{Service: s, w: nowhere{}, r: r, user: user, args: map[string]string{}}, nil
+}
+
+// holds is the place of a message, which is in a channel or in a conversation.
+func (c *call) holds(channel, conversation *int64) (place, error) {
+	if channel != nil {
+		return c.placeAt(Channel, *channel)
+	}
+	p, err := c.placeAt(Direct, *conversation)
+	if errors.Is(err, fail("channel_not_found")) {
+		p, err = c.placeAt(Group, *conversation)
+	}
+	return p, err
+}
+
+// placeOf is where a message of this bot stands, if the bot is still there.
+func (s *Service) placeOf(ctx context.Context, bot int64, channel, conversation *int64) (*call, place, error) {
+	c, err := s.as(ctx, bot)
+	if err != nil {
+		return nil, place{}, err
+	}
+	if c == nil {
+		return nil, place{}, errDeaf
+	}
+	p, err := c.holds(channel, conversation)
+	return c, p, orWrong(err, errDeaf)
 }
 
 // click is when someone uses a control in a message.
@@ -85,31 +111,13 @@ func (s *Service) click(w http.ResponseWriter, r *http.Request, u auth.User) err
 	if archived {
 		return httpapi.Fail(http.StatusForbidden, "This channel is archived.")
 	}
-	who := &call{Service: s, w: nowhere{}, r: r, user: u, args: map[string]string{}}
+	who := &call{Service: s, w: nowhere{}, r: r, user: u, args: map[string]string{}, from: "M" + num(id)}
 	action, state, err := who.used(raw, bot, in)
 	if err != nil {
 		return err
 	}
 
-	program, err := s.as(ctx, bot)
-	if err != nil {
-		return err
-	}
-	if program == nil {
-		return errDeaf
-	}
-	kind, number := Channel, channel
-	if channel == nil {
-		kind, number = Direct, conversation
-	}
-	p, err := program.placeAt(kind, *number)
-	if kind == Direct && errors.Is(err, fail("channel_not_found")) {
-		p, err = program.placeAt(Group, *number)
-	}
-	var gone failure
-	if errors.As(err, &gone) {
-		return errDeaf // it was removed from the channel
-	}
+	program, p, err := s.placeOf(ctx, bot, channel, conversation)
 	if err != nil {
 		return err
 	}
@@ -317,13 +325,13 @@ func (c *call) chose(from messages.Control, bot int64, values []string) (answer,
 			}
 			one = value
 		case "datetimepicker":
-			if n <= 0 || n > 9_999_999_999 {
+			if n <= 0 || n > latestMoment {
 				return nil, wrong
 			}
 			one = n
 		case "external_select":
 			var label string
-			err := c.DB.QueryRow(c.r.Context(), "SELECT label FROM slack_offers WHERE bot_id = $1 AND person = $2 AND action = $3 AND value = $4", bot, c.user.ID, from.Action, value).Scan(&label)
+			err := c.DB.QueryRow(c.r.Context(), "SELECT label FROM slack_offers WHERE bot_id = $1 AND person = $2 AND source = $3 AND block = $4 AND action = $5 AND value = $6", bot, c.user.ID, c.from, from.Block, from.Action, value).Scan(&label)
 			if errors.Is(err, pgx.ErrNoRows) {
 				if j := slices.IndexFunc(from.Options, func(o messages.Option) bool { return o.Value == value }); j >= 0 { // from the start
 					label, err = from.Options[j].Text, nil
@@ -417,7 +425,7 @@ func (s *Service) ask(ctx context.Context, bot int64, what answer) (json.RawMess
 	}
 	var address *string
 	var secret string
-	err = s.DB.QueryRow(ctx, "SELECT address, secret FROM slack_apps WHERE user_id = $1", bot).Scan(&address, &secret)
+	err = s.DB.QueryRow(ctx, "SELECT address, secret FROM slack_apps JOIN users USING (user_id) WHERE user_id = $1 AND users.active", bot).Scan(&address, &secret)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, errDeaf
 	}
@@ -528,14 +536,7 @@ func (s *Service) reply(ctx context.Context, in *call, bot, message, person int6
 	if err := s.DB.QueryRow(ctx, "SELECT sent_at, channel_id, conversation_id FROM messages WHERE message_id = $1", message).Scan(&sent, &channel, &conversation); err != nil {
 		return err
 	}
-	kind, number := Channel, channel
-	if channel == nil {
-		kind, number = Direct, conversation
-	}
-	p, err := c.placeAt(kind, *number)
-	if kind == Direct && errors.Is(err, fail("channel_not_found")) {
-		p, err = c.placeAt(Group, *number)
-	}
+	p, err := c.holds(channel, conversation)
 	if err != nil {
 		return err
 	}

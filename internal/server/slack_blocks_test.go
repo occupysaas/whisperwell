@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"strconv"
 	"strings"
 	"testing"
 	"testing/fstest"
@@ -72,6 +73,34 @@ func TestSlackParts(t *testing.T) {
 	content, parts = shown()
 	if link := "near/"; !strings.Contains(content, link) || !strings.Contains(strings.SplitN(parts, "Deploy", 2)[0], link) {
 		t.Errorf("no link: %s\n%s", content, parts)
+	}
+
+	// Where a button opens a page, apps without buttons have a link. The page itself has the button.
+	bot.ok("chat.postMessage", "channel", place, "blocks", `[{"type":"section","text":{"text":"Read it"},"accessory":{"type":"button","url":"https://example.com/a?b=1&c=2","text":{"text":"Open"}}}]`)
+	if content, parts = shown(); !strings.Contains(content, `href="https://example.com/a?b=1&amp;c=2"`) || !strings.Contains(content, ">Open</a>") || strings.Contains(parts, "</a>") {
+		t.Errorf("%s\n%s", content, parts)
+	}
+	// A preview that the text leaves out isn't in the parts either.
+	bot.ok("chat.postMessage", "channel", place, "text", "x", "blocks", blocks, "attachments", `[{"from_url":"https://example.com","text":"a preview"}]`)
+	if content, parts = shown(); strings.Contains(content+parts, "a preview") {
+		t.Errorf("%s\n%s", content, parts)
+	}
+
+	// Only bots may change such a message later. A person with buttons gets no more time.
+	person := slackClient{s.anonymous(), ada.zulip(200, "POST", "/fetch_api_key", "username=ada@example.com&password="+url.QueryEscape(password)).at("api_key").(string)}
+	for _, c := range []slackClient{bot, person} {
+		ts := c.ok("chat.postMessage", "channel", place, "blocks", blocks).at("ts").(string)
+		id := s.one("SELECT max(message_id) FROM messages")
+		s.exec("UPDATE messages SET sent_at = sent_at - interval '7200 seconds' WHERE message_id = " + id)
+		seconds, _ := strconv.ParseInt(ts[:10], 10, 64)
+		ts = fmt.Sprint(seconds-7200) + ts[10:]
+		if c.key == bot.key {
+			c.ok("chat.update", "channel", place, "ts", ts, "text", "Approved")
+			c.ok("chat.update", "channel", place, "ts", ts, "text", "Approved again")
+			continue
+		}
+		c.fails("edit_window_closed", "chat.update", "channel", place, "ts", ts, "text", "x")
+		ada.refused("The time limit for editing this message has passed", "PATCH", "/messages/"+id, form("content", "x"))
 	}
 
 	// The parts go with their message, and what can't have them says so.
@@ -390,6 +419,18 @@ func TestSlackForms(t *testing.T) {
 	bot.fails("hash_conflict", "views.update", "view_id", opened["id"].(string), "hash", "old", "view", anOrder)
 	bot.ok("views.update", "view_id", opened["id"].(string), "hash", opened["hash"].(string), "view", anOrder)
 
+	// A program that was removed from the channel no longer hears what people look for there.
+	bot.ok("chat.postMessage", "channel", place, "blocks", `[{"type":"section","block_id":"b","text":{"text":"x"},"accessory":{"type":"external_select","action_id":"shop"}}]`)
+	look := fmt.Sprintf(`{"messageId":%s,"block":"b","action":"shop","text":"secret plan"}`, s.one("SELECT max(message_id) FROM messages"))
+	answers <- `{"options":[]}`
+	ada.want(200, "POST", "/whisperwell/1/slack-options", look)
+	equal(t, "where", (<-got)["container"].(map[string]any)["channel_id"], place)
+	s.exec("UPDATE channels SET private = true WHERE channel_id = " + room)
+	s.exec("UPDATE subscriptions SET active = false WHERE channel_id = " + room + " AND user_id = " + botID)
+	ada.want(409, "POST", "/whisperwell/1/slack-options", look)
+	equal(t, "nothing heard", len(got), 0)
+	s.exec("UPDATE subscriptions SET active = true WHERE channel_id = " + room + " AND user_id = " + botID)
+
 	// Options come from the program, and others can't be chosen.
 	shop := func(value string) string {
 		return fmt.Sprintf(`{"block":"b","action":"shop","values":[%q],"state":[],"window":"w1"}`, value)
@@ -405,6 +446,11 @@ func TestSlackForms(t *testing.T) {
 	ada.want(204, "POST", sheet+"/actions", shop("m"))
 	click := <-got
 	equal(t, "private", click["view"].(map[string]any)["private_metadata"], "secret-note")
+
+	// What was offered for one list doesn't count for another one with the same name.
+	again := bot.ok("views.open", "trigger_id", trigger(at), "view", anOrder).at("view").(map[string]any)["id"].(string)
+	ada.want(400, "POST", "/whisperwell/1/views/"+strings.TrimLeft(again, "V0")+"/actions", shop("m"))
+	s.exec("DELETE FROM slack_views WHERE view_id = " + strings.TrimLeft(again, "V0"))
 
 	// Another form above it, as far as that goes.
 	second := bot.ok("views.push", "trigger_id", click["trigger_id"].(string), "view", anOrder).at("view").(map[string]any)
@@ -436,9 +482,19 @@ func TestSlackForms(t *testing.T) {
 		t.Error(out)
 	}
 	<-got
-	answers <- `{"response_action":"dance"}`
-	ada.want(504, "POST", sheet+"/submit", state("tea", ""))
-	<-got
+	for _, odd := range []string{`{"response_action":"dance"}`, "<h1>Internal error</h1>", "[]"} {
+		answers <- odd
+		ada.want(504, "POST", sheet+"/submit", state("tea", ""))
+		<-got
+	}
+	// Twice at once reaches the program once.
+	s.exec("UPDATE slack_views SET sent_at = now()")
+	ada.want(429, "POST", sheet+"/submit", state("tea", ""))
+	s.exec("UPDATE slack_views SET sent_at = NULL")
+	s.exec("UPDATE users SET active = false WHERE user_id = " + botID)
+	ada.want(409, "POST", sheet+"/submit", state("tea", ""))
+	s.exec("UPDATE users SET active = true WHERE user_id = " + botID)
+	equal(t, "nothing sent", len(got), 0)
 	equal(t, "clear", next(`{"response_action":"clear"}`), `{"next":"clear"}`)
 	<-got
 	equal(t, "all gone", s.count("SELECT count(*) FROM slack_views"), 0)
@@ -450,6 +506,9 @@ func TestSlackForms(t *testing.T) {
 	ada.want(204, "POST", sheet+"/close", `{"all":true}`)
 	closed := <-got
 	equal(t, "closed", fmt.Sprint(closed["type"], closed["is_cleared"]), "view_closedtrue")
+	bot.ok("views.open", "trigger_id", trigger(at), "view", strings.Replace(anOrder, `{`, `{"clear_on_close":true,`, 1))
+	ada.want(204, "POST", "/whisperwell/1/views/"+s.one("SELECT max(view_id) FROM slack_views")+"/close", `{"all":false}`)
+	equal(t, "cleared", (<-got)["is_cleared"], true)
 
 	// Something for one person. Nobody else gets it, and it isn't a message.
 	before := s.count("SELECT count(*) FROM messages")
@@ -467,4 +526,7 @@ func TestSlackForms(t *testing.T) {
 	equal(t, "note", s.one("SELECT html FROM slack_notes"), "<p>only <strong>you</strong></p>")
 	equal(t, "for", s.one("SELECT people::text FROM events WHERE kind = 'whisperwell_slack' AND op = 'note'"), "{"+s.ada+"}")
 	equal(t, "no message", s.count("SELECT count(*) FROM messages"), before)
+	// A bot that may not post there can't get around it this way.
+	s.exec("UPDATE channels SET can_send_message_group = (SELECT system_group('role:administrators')) WHERE channel_id = " + room)
+	bot.fails("restricted_action", "chat.postEphemeral", "channel", place, "user", slackID(slack.Person, s.ada), "text", "x")
 }

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { carryOver, clickOf, missing, startOf, windowKey, type Part } from './parts'
+import { carryOver, clickOf, keyOf, missing, startOf, windowKey, type Part } from './parts'
 
 test('a click says what is chosen in the other lists', () => {
   const button = { kind: 'button', block: 'b', action: 'yes' }
@@ -13,7 +13,11 @@ test('a click says what is chosen in the other lists', () => {
 })
 
 test('a new version of a form keeps what someone entered', () => {
-  expect(carryOver({ a: ['1'], b: [] }, { a: ['1'], b: ['mine'], gone: ['x'] }, { a: ['2'], b: [], c: ['new'] })).toEqual({ a: ['2'], b: ['mine'], c: ['new'] })
+  const one = (action: string, chosen: string[], options?: string[]) => ({ kind: options ? 'static_select' : 'plain_text_input', block: 'x', action, chosen, options: options?.map((value) => ({ value, text: value })) })
+  const key = (action: string) => keyOf({ block: 'x', action })
+  const next: Part[] = [{ controls: [one('a', ['2']), one('b', []), one('c', ['new']), one('city', [], ['Paris', 'Rome'])] }]
+  expect(carryOver({ [key('a')]: ['1'], [key('b')]: [] }, { [key('a')]: ['1'], [key('b')]: ['mine'], [key('city')]: ['London'], gone: ['x'] }, next))
+    .toEqual({ [key('a')]: ['2'], [key('b')]: ['mine'], [key('c')]: ['new'], [key('city')]: [] })
 })
 
 test('fields that are needed', () => {

@@ -45,8 +45,16 @@ export function clickOf(c: Control, values: string[], chosen: Chosen): Schemas['
 export const windowKey = Math.random().toString(36).slice(2) + Date.now().toString(36)
 
 /** What to start from in a new version of a form: what someone entered stays. */
-export function carryOver(before: Chosen, entered: Chosen, next: Chosen) {
-  return Object.fromEntries(Object.entries(next).map(([key, start]) => [key, key in entered && String(entered[key]) !== String(before[key] ?? []) ? entered[key]! : start]))
+export function carryOver(before: Chosen, entered: Chosen, next: readonly Part[]) {
+  const all = startOf(next)
+  for (const c of next.flatMap((p) => p.controls ?? [])) {
+    const key = keyOf(c)
+    if (!(key in all) || !(key in entered) || String(entered[key]) === String(before[key] ?? [])) continue
+    // A program can take choices away.
+    const mine = entered[key]!.filter((v) => !c.options || c.kind.endsWith('external_select') || c.options.some((o) => o.value === v))
+    if (mine.length || !entered[key]!.length) all[key] = mine
+  }
+  return all
 }
 
 /** The fields of a form that have to be filled in and aren't, by block. */

@@ -116,7 +116,7 @@ func readParts(blocks string, form bool) (parts []messages.Part, named string, l
 			Tells     bool `json:"dispatch_action"`
 		}
 		var shown mrkdwn.Block
-		if json.Unmarshal(data, &b) != nil || json.Unmarshal(data, &shown) != nil {
+		if string(data) == "null" || json.Unmarshal(data, &b) != nil || json.Unmarshal(data, &shown) != nil {
 			return nil, "", nil, wrongBlock("block %d has parts of the wrong kind", i+1)
 		}
 		if b.ID == "" {
@@ -211,15 +211,18 @@ func (e rawElement) field(c *messages.Control) (*messages.Field, error) {
 		f.Shortest, f.Longest = e.Shortest, e.Longest
 	}
 	if e.Type == "number_input" {
-		for text, into := range map[string]**float64{e.Least: &f.Least, e.Greatest: &f.Greatest} {
-			if text == "" {
+		for _, limit := range []struct {
+			text string
+			into **float64
+		}{{e.Least, &f.Least}, {e.Greatest, &f.Greatest}} {
+			if limit.text == "" {
 				continue
 			}
-			n, err := strconv.ParseFloat(text, 64)
+			n, err := strconv.ParseFloat(limit.text, 64)
 			if err != nil || math.IsNaN(n) || math.IsInf(n, 0) {
 				return f, fmt.Errorf("min_value and max_value have to be numbers")
 			}
-			*into = &n
+			*limit.into = &n
 		}
 	}
 	return f, nil
@@ -353,7 +356,7 @@ func (e rawElement) chosen(c *messages.Control) {
 	case "timepicker":
 		all = []string{e.Time}
 	case "datetimepicker":
-		if e.Moment > 0 {
+		if e.Moment > 0 && e.Moment <= latestMoment {
 			all = []string{num(e.Moment)}
 		}
 	}

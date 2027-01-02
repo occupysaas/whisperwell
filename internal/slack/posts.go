@@ -187,7 +187,9 @@ func (c *call) content() (string, error) {
 	}
 	text := m.Whole()
 	if strings.TrimSpace(text) == "" {
-		text = mrkdwn.Escape(labels(parts))
+		text = labels(parts, false)
+	} else if open := labels(parts, true); open != "" {
+		text += "\n\n" + open
 	}
 	if len([]rune(text)) > mostText {
 		return "", fail("msg_too_long")
@@ -201,13 +203,25 @@ func (c *call) content() (string, error) {
 	return strings.TrimSpace(ours), err
 }
 
-// labels are the texts of controls, for a message that has nothing else to read.
-func labels(parts []messages.Part) string {
+// labels are the texts of controls, in Slack's format: those that open a page, as links, for apps
+// that don't show controls. The others are only for a message that has nothing else to read.
+func labels(parts []messages.Part, links bool) string {
 	var all []string
+	add := func(text, address string) {
+		switch {
+		case address != "":
+			all = append(all, "<"+mrkdwn.Escape(strings.ReplaceAll(address, "|", "%7C"))+"|"+mrkdwn.Escape(text)+">")
+		case text != "" && !links:
+			all = append(all, mrkdwn.Escape(text))
+		}
+	}
 	for _, p := range parts {
 		for _, c := range p.Controls {
-			if text := mrkdwn.OrElse(c.Text, c.Label); text != "" {
-				all = append(all, text)
+			add(mrkdwn.OrElse(c.Text, c.Label), c.URL)
+			for _, o := range c.Options {
+				if o.URL != "" {
+					add(o.Text, o.URL)
+				}
 			}
 		}
 	}
@@ -219,7 +233,8 @@ func (c *call) ourParts(parts []messages.Part, m *mrkdwn.Message) ([]messages.Pa
 	if parts == nil {
 		return nil, nil
 	}
-	if below := (&mrkdwn.Message{Attachments: m.Attachments}).Whole(); below != "" {
+	shown := slices.DeleteFunc(slices.Clone(m.Attachments), func(a mrkdwn.Attachment) bool { return a.Preview(m.Text) })
+	if below := (&mrkdwn.Message{Attachments: shown}).Whole(); below != "" {
 		parts = append(parts, messages.Part{Text: below})
 	}
 	for i := range parts {

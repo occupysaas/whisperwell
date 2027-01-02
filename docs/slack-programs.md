@@ -61,13 +61,15 @@ new identifier from `conversations.list`.
 They need the connection or the address from [Events](#events), also if the program wants no events.
 
 - **In messages:** buttons, lists of choices, people, channels or what the program offers, checkboxes, radio buttons, dates and times. Whoever can read the
-  message can use them, so the program has to check who may approve something. What is beside them, such as pictures, is shown as text.
+  message can use them, except in an archived channel, so the program has to check who may approve something. What is beside them, such as pictures, is shown as text.
 - **Forms** (`views.open`, `views.push`, `views.update`) open in the window where someone clicked. The name of the bot stands above each. They can also have
   fields for text, numbers, email addresses and web addresses.
 - **Answers:** `response_url` takes 5 within 30 minutes.
-- **Messages for one person** (`chat.postEphemeral`) appear in the windows that they have open, and are gone after a reload. They can't have buttons.
+- **Messages for one person** (`chat.postEphemeral`) appear in the windows that they have open, and are gone after a reload. They can't have buttons, and the bot
+  has to be allowed to post there.
 
-The program has 3 seconds to confirm a click, and there is no second try. The person is told if it doesn't.
+The program has 3 seconds to confirm a click, and there is no second try. The person is told if it doesn't, except for
+buttons that open a page.
 
 A bot can change or delete its message with buttons at any time, also after the time limits for everyone else. **Zulip's phone app** shows only the text, and
 buttons that just open a page as links. So say in the text what the message is about.

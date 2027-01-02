@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"slices"
 	"strconv"
@@ -184,14 +185,23 @@ func (c *call) keep(tx pgx.Tx, v *view) error {
 
 // above makes v stand on another form.
 func (c *call) above(tx pgx.Tx, v *view, below int64) error {
+	ctx := c.r.Context()
 	var first, count int64
-	err := tx.QueryRow(c.r.Context(), `SELECT coalesce(b.root_id, b.view_id), (SELECT count(*) FROM slack_views o WHERE coalesce(o.root_id, o.view_id) = coalesce(b.root_id, b.view_id))
-		FROM slack_views b WHERE b.view_id = $1 AND b.bot_id = $2 AND b.person = $3 FOR UPDATE`, below, v.bot, v.person).Scan(&first, &count)
+	err := tx.QueryRow(ctx, `SELECT view_id FROM slack_views WHERE bot_id = $2 AND person = $3
+		AND view_id = (SELECT coalesce(root_id, view_id) FROM slack_views WHERE view_id = $1) FOR UPDATE`, below, v.bot, v.person).Scan(&first)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return fail("not_found")
 	}
 	if err != nil {
 		return err
+	}
+	// Whoever adds another one waits for the lock, so this counts all of them.
+	var there bool
+	if err := tx.QueryRow(ctx, "SELECT count(*), coalesce(bool_or(view_id = $2), false) FROM slack_views WHERE view_id = $1 OR root_id = $1", first, below).Scan(&count, &there); err != nil {
+		return err
+	}
+	if !there {
+		return fail("not_found")
 	}
 	if count >= mostStack {
 		return fail("push_limit_reached")
@@ -325,7 +335,7 @@ func (v *view) forPage() (*api.SlackView, error) {
 	}
 	messages.ForReader(parts, v.version)
 	l := v.look()
-	out := &api.SlackView{Id: v.id, Bot: v.bot, Title: l.Title, Previous: v.previous, Parts: []map[string]any{}}
+	out := &api.SlackView{Id: v.id, Bot: v.bot, Title: l.Title, Previous: v.previous, Clears: l.ClearClose, Parts: []map[string]any{}}
 	if l.Submit != "" {
 		out.Submit = &l.Submit
 	}
@@ -393,6 +403,7 @@ func (s *Service) clickView(w http.ResponseWriter, r *http.Request, u auth.User)
 		return err
 	}
 	who := &call{Service: s, w: nowhere{}, r: r, user: u, args: map[string]string{}}
+	who.from = "V" + num(v.id)
 	action, state, err := who.used(v.parts, v.bot, in)
 	if err != nil {
 		return err
@@ -448,11 +459,27 @@ func (s *Service) submitView(w http.ResponseWriter, r *http.Request, u auth.User
 			}
 		}
 	}
+	who.from = "V" + num(v.id)
 	state, err := who.state(parts, v.bot, in.State)
 	if err != nil {
 		return err
 	}
 	ctx := r.Context()
+	// Sent twice at once, it reaches the program only once: it may be an approval.
+	took, err := s.DB.Exec(ctx, "UPDATE slack_views SET sent_at = clock_timestamp() WHERE view_id = $1 AND hash = $2 AND (sent_at IS NULL OR sent_at < clock_timestamp() - interval '20 seconds')", v.id, v.hash)
+	if err != nil {
+		return err
+	}
+	if took.RowsAffected() == 0 {
+		return errWait
+	}
+	defer func() {
+		short, cancel := context.WithTimeout(context.WithoutCancel(ctx), patience)
+		defer cancel()
+		if _, err := s.DB.Exec(short, "UPDATE slack_views SET sent_at = NULL WHERE view_id = $1", v.id); err != nil {
+			slog.Error("a form can't be sent for a moment", "error", err)
+		}
+	}()
 	trigger, err := s.trigger(ctx, v.bot, u.ID, v.page, nil)
 	if err != nil {
 		return err
@@ -478,8 +505,12 @@ func (s *Service) follow(ctx context.Context, v view, parts []messages.Part, bac
 		Errors map[string]string `json:"errors"`
 		View   json.RawMessage   `json:"view"`
 	}
-	if text := strings.TrimSpace(string(back)); strings.HasPrefix(text, "{") && json.Unmarshal(back, &said) != nil {
-		return out, errSilent
+	switch text := strings.TrimSpace(string(back)); text {
+	case "", "null", `""`: // all is well
+	default: // a page with an error, for example, must not close the form
+		if !strings.HasPrefix(text, "{") || json.Unmarshal(back, &said) != nil {
+			return out, errSilent
+		}
 	}
 	switch said.Action {
 	case "":
@@ -544,13 +575,13 @@ func (s *Service) closeView(w http.ResponseWriter, r *http.Request, u auth.User)
 	if err != nil {
 		return err
 	}
-	ctx := r.Context()
-	if _, err := s.DB.Exec(ctx, "DELETE FROM slack_views WHERE view_id = $1 OR $2 AND (view_id = $3 OR root_id = $3)", v.id, in.All, v.bottom()); err != nil {
+	ctx, all := r.Context(), in.All || v.look().ClearClose
+	if _, err := s.DB.Exec(ctx, "DELETE FROM slack_views WHERE view_id = $1 OR $2 AND (view_id = $3 OR root_id = $3)", v.id, all, v.bottom()); err != nil {
 		return err
 	}
 	if v.look().TellClose {
 		out := about("view_closed", v.bot, u)
-		out["view"], out["is_cleared"] = v.show(nil), in.All
+		out["view"], out["is_cleared"] = v.show(nil), all
 		// Nobody waits for what it says.
 		if _, err := s.ask(ctx, v.bot, out); err != nil && !errors.Is(err, errSilent) && !errors.Is(err, errDeaf) {
 			return err
@@ -573,7 +604,7 @@ func (s *Service) options(w http.ResponseWriter, r *http.Request, u auth.User) e
 	defer done()
 	ctx := r.Context()
 	var bot int64
-	var raw string
+	var raw, from string
 	out := answer{}
 	switch {
 	case in.ViewId != nil:
@@ -582,26 +613,28 @@ func (s *Service) options(w http.ResponseWriter, r *http.Request, u auth.User) e
 		if err != nil {
 			return err
 		}
-		bot, raw = v.bot, v.parts
+		bot, raw, from = v.bot, v.parts, "V"+num(v.id)
 		out["container"], out["view"] = answer{"type": "view", "view_id": nameView(v.id)}, v.show(nil)
 	case in.MessageId != nil:
 		var sent time.Time
 		var channel *int64
 		var conversation *int64
-		err := s.DB.QueryRow(ctx, `SELECT m.sender_id, p.parts::text, m.sent_at, m.channel_id, m.conversation_id FROM messages m JOIN message_parts p USING (message_id)
-			WHERE m.message_id = $1 AND m.message_id IN (SELECT may_read($2, ARRAY[$1::bigint]))`, *in.MessageId, u.ID).Scan(&bot, &raw, &sent, &channel, &conversation)
-		if errors.Is(err, pgx.ErrNoRows) {
+		var archived bool
+		err := s.DB.QueryRow(ctx, `SELECT m.sender_id, p.parts::text, m.sent_at, m.channel_id, m.conversation_id, coalesce(c.archived, false)
+			FROM messages m JOIN message_parts p USING (message_id) LEFT JOIN channels c USING (channel_id)
+			WHERE m.message_id = $1 AND m.message_id IN (SELECT may_read($2, ARRAY[$1::bigint]))`, *in.MessageId, u.ID).Scan(&bot, &raw, &sent, &channel, &conversation, &archived)
+		if errors.Is(err, pgx.ErrNoRows) || archived {
 			return errNoPart
 		}
 		if err != nil {
 			return err
 		}
-		where := answer{"type": "message", "message_ts": TS(sent, *in.MessageId), "is_ephemeral": false}
-		if channel != nil {
-			where["channel_id"] = ID(Channel, *channel)
-		} else {
-			where["channel_id"] = ID(Direct, *conversation)
+		_, p, err := s.placeOf(ctx, bot, channel, conversation)
+		if err != nil {
+			return err
 		}
+		from = "M" + num(*in.MessageId)
+		where := answer{"type": "message", "message_ts": TS(sent, *in.MessageId), "is_ephemeral": false, "channel_id": p.id()}
 		out["container"] = where
 	default:
 		return errNoPart
@@ -649,8 +682,8 @@ func (s *Service) options(w http.ResponseWriter, r *http.Request, u auth.User) e
 		}
 		values, labels = append(values, o.Value), append(labels, o.Text)
 	}
-	if _, err := s.DB.Exec(ctx, `INSERT INTO slack_offers(bot_id, person, action, value, label) SELECT $1, $2, $3, v, l FROM unnest($4::text[], $5::text[]) o(v, l)
-		ON CONFLICT (bot_id, person, action, value) DO UPDATE SET label = excluded.label, made_at = excluded.made_at`, bot, u.ID, control.Action, values, labels); err != nil {
+	if _, err := s.DB.Exec(ctx, `INSERT INTO slack_offers(bot_id, person, source, block, action, value, label) SELECT $1, $2, $3, $4, $5, v, l FROM unnest($6::text[], $7::text[]) o(v, l)
+		ON CONFLICT (bot_id, person, source, block, action, value) DO UPDATE SET label = excluded.label, made_at = excluded.made_at`, bot, u.ID, from, control.Block, control.Action, values, labels); err != nil {
 		return err
 	}
 	httpapi.JSON(w, http.StatusOK, list)
@@ -686,6 +719,16 @@ func (c *call) note(person int64) (answer, error) {
 		}
 		if !inside {
 			return fail("user_not_in_channel")
+		}
+		// Who may not post there can't say something to each person instead. It begins no topic.
+		if p.people == nil {
+			var why string
+			if err := tx.QueryRow(ctx, "SELECT why_not_send($1, $2, 'x')", c.user.ID, p.ID).Scan(&why); err != nil {
+				return err
+			}
+			if !slices.Contains([]string{"", "topic", "no empty topic", "only empty topic"}, why) {
+				return fail("restricted_action")
+			}
 		}
 		all := []messages.Part{{Text: content}}
 		if err := messages.Render(ctx, tx, c.user.ID, all); err != nil {

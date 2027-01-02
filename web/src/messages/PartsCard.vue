@@ -20,9 +20,10 @@ const busy = ref<string>()
 let start = startOf(props.parts)
 watch(() => JSON.stringify(props.parts), () => {
   const next = startOf(props.parts)
-  chosen.value = props.view ? carryOver(start, chosen.value, next) : next
+  chosen.value = props.view ? carryOver(start, chosen.value, props.parts) : next
   start = next
   problem.value = undefined
+  asking.value = false // the question may be about something else now
 })
 
 const asked = ref<{ control: Control; values: string[] }>()
@@ -35,15 +36,25 @@ async function find(control: Control, text: string) {
 }
 const grouped = (c: Control) => c.kind === 'checkboxes' || c.kind === 'multi_static_select' || /(users|channels|conversations|external)_select$/.test(c.kind)
 function use(control: Control, values: string[]) {
-  if (control.field && !control.field.tells) return void (chosen.value[keyOf(control)] = values)
-  if (busy.value !== undefined) return
+  const written = control.kind.endsWith('_input')
+  if (control.field && !control.confirm) chosen.value[keyOf(control)] = values
+  if (control.field && (!control.field.tells || written)) return
+  tell(control, values)
+}
+// What changes in a form while the program is busy is told afterwards.
+let later: (() => void) | undefined
+function tell(control: Control, values: string[]) {
+  if (busy.value !== undefined) return void (later = control.field && !control.confirm ? () => tell(control, chosen.value[keyOf(control)] ?? []) : undefined)
   if (!control.confirm) return void send(control, values)
   asked.value = { control, values }
   asking.value = true
 }
 function accept() {
   asking.value = false
-  void send(asked.value!.control, asked.value!.values)
+  const { control, values } = asked.value!
+  const url = control.url ?? control.options?.find((o) => o.value === values[0])?.url
+  if (url) window.open(url, '_blank', 'noopener,noreferrer')
+  void send(control, values)
 }
 async function send(control: Control, values: string[]) {
   const key = keyOf(control)
@@ -57,10 +68,13 @@ async function send(control: Control, values: string[]) {
     : api.POST('/whisperwell/1/messages/{messageId}/actions', { params: { path: { messageId: props.message! } }, body }))
     .then(({ response }) => response.status, () => 0)
   busy.value = undefined
+  const next = later
+  later = undefined
+  if (next) return next()
   // A link has opened anyway.
   if (status === 204 || control.url) return
-  if (before && !severalIn(control)) chosen.value[key] = before
-  problem.value = t({ 400: 'parts.gone', 403: 'parts.gone', 404: 'parts.gone', 409: 'parts.deaf', 504: 'parts.silent' }[status] ?? 'error.connection')
+  if (before && !control.field && !severalIn(control)) chosen.value[key] = before
+  problem.value = t({ 400: control.field ? 'parts.invalid' : 'parts.gone', 403: 'parts.gone', 404: 'parts.gone', 409: 'parts.deaf', 504: 'parts.silent' }[status] ?? 'error.connection')
 }
 </script>
 
@@ -77,7 +91,7 @@ async function send(control: Control, values: string[]) {
             <p role="alert" class="text-sm font-bold text-accent empty:hidden">{{ errors?.[c.block] }}</p>
           </div>
           <FormField v-else :label="c.field!.optional ? t('parts.optional', { name: c.field!.name }) : c.field!.name" :hint="c.field!.hint" :error="errors?.[c.block]">
-            <ControlView :control="c" :chosen="chosen[keyOf(c)] ?? []" :disabled="!open" :busy="busy === keyOf(c)" :find="(text) => find(c, text)" @use="use(c, $event)" />
+            <ControlView :control="c" :chosen="chosen[keyOf(c)] ?? []" :disabled="!open" :busy="busy === keyOf(c)" :find="(text) => find(c, text)" @use="use(c, $event)" @written="c.field!.tells && tell(c, chosen[keyOf(c)] ?? [])" />
           </FormField>
         </div>
       </template>

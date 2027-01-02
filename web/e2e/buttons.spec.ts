@@ -105,6 +105,37 @@ test('people answer a program with buttons and lists', async ({ page }) => {
   await expect(message.getByRole('button', { name: 'Approve' })).toHaveCount(0)
 })
 
+test('a question before a click is about what stands there', async ({ page, baseURL }) => {
+  const confirm = { title: text('Sure?'), text: text('It goes live.'), confirm: text('Do it'), deny: text('Back') }
+  const blocks = (version: string) => [{ type: 'section', text: { type: 'mrkdwn', text: `Release ${version}` } }, { type: 'actions', block_id: 'b', elements: [
+    { type: 'button', action_id: 'go', text: text('Approve'), value: version, confirm },
+    { type: 'button', action_id: 'see', text: text('See it'), url: `${baseURL!}/healthz`, confirm },
+  ] }]
+  await open(page, `/channel/${channel}`)
+  const sent = await slack(bot, 'chat.postMessage', { channel: place, blocks: blocks('21') })
+  const message = page.getByRole('article').filter({ hasText: /Release 2[12]/ }).last()
+  const question = page.getByRole('dialog', { name: 'Sure?' })
+  const before = clicks.length
+  await message.getByRole('button', { name: 'Approve' }).click()
+  await expect(question).toContainText('It goes live.')
+  await slack(bot, 'chat.update', { channel: place, ts: sent.ts, blocks: blocks('22') })
+  await expect(message).toContainText('Release 22')
+  await expect(question).toBeHidden()
+  expect(clicks).toHaveLength(before)
+
+  // A page opens only after a yes.
+  let opened = 0
+  page.context().on('page', () => opened++)
+  await message.getByRole('link', { name: 'See it' }).click()
+  await question.getByRole('button', { name: 'Back' }).click()
+  await expect(question).toBeHidden()
+  expect(opened).toBe(0)
+  await message.getByRole('link', { name: 'See it' }).click()
+  const next = page.context().waitForEvent('page')
+  await question.getByRole('button', { name: 'Do it' }).click()
+  await (await next).close()
+})
+
 test('a form of a program', async ({ page }) => {
   await slack(bot, 'chat.postMessage', { channel: place, blocks: [{ type: 'section', text: { type: 'mrkdwn', text: 'Order *something*' }, accessory: { type: 'button', action_id: 'order', text: text('Order') } }] })
   const input = (block_id: string, label: string, element: object, more = {}) => ({ type: 'input', block_id, label: text(label), element: { action_id: 'x', ...element }, ...more })
@@ -112,6 +143,7 @@ test('a form of a program', async ({ page }) => {
     { type: 'section', text: { type: 'mrkdwn', text: 'For the *office*' } },
     input('what', 'Thing', { type: 'plain_text_input', max_length: 20 }, { hint: text('Be exact') }),
     input('why', 'Reason', { type: 'plain_text_input', multiline: true }, { optional: true }),
+    input('note', 'Note', { type: 'plain_text_input' }, { optional: true, dispatch_action: true }),
     input('n', 'How many', { type: 'number_input', min_value: '1' }),
     input('when', 'Moment', { type: 'datetimepicker' }, { optional: true }),
     input('shop', 'Shop', { type: 'external_select', placeholder: text('Find a shop') }),
@@ -136,6 +168,12 @@ test('a form of a program', async ({ page }) => {
   await checkPage(page)
   expect(clicks).toHaveLength(before)
   await thing.fill('Tea')
+  // A field that tells the program of changes loses nothing while that is slow.
+  const remark = dialog.getByLabel('Note')
+  await remark.pressSequentially('no sugar', { delay: 20 })
+  expect(clicks).toHaveLength(before)
+  await remark.press('Tab')
+  await expect.poll(() => JSON.stringify(clicks.at(-1))).toContain('"value":"no sugar"')
   await dialog.getByLabel('How many').fill('3')
   await dialog.getByRole('checkbox', { name: 'Sugar' }).check()
   answers.push(() => ({ options: [] }), (said) => ({ options: [{ text: text(`Market ${said.value as string}`), value: 'm' }] }))

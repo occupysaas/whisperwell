@@ -14,7 +14,7 @@ import { severalIn, type Control, type Option } from './parts'
 
 // One thing to click or choose, in our own look. `chosen` is what is chosen now.
 const props = defineProps<{ control: Control; chosen: readonly string[]; disabled?: boolean; busy?: boolean; find: (text: string) => Promise<Option[] | undefined> }>()
-const emit = defineEmits<{ use: [values: string[]] }>()
+const emit = defineEmits<{ use: [values: string[]]; written: [] }>()
 const { t, locale } = useI18n()
 const live = useLiveStore()
 const several = computed(() => severalIn(props.control))
@@ -34,8 +34,14 @@ function toggle(value: string) {
 }
 function useMenu(value: string) {
   const url = props.control.options?.find((o) => o.value === value)?.url
-  if (url) window.open(url, '_blank', 'noopener,noreferrer')
+  if (url && !props.control.confirm) window.open(url, '_blank', 'noopener,noreferrer')
   emit('use', [value])
+}
+
+// A link opens only after the question, if there is one.
+function useLink(event: Event) {
+  if (props.control.confirm) event.preventDefault()
+  emit('use', [])
 }
 
 // People and channels can be very many, so they have a field to search in.
@@ -88,7 +94,7 @@ function pick(key: string) {
 </script>
 
 <template>
-  <AppButton v-if="kind === 'button' && control.url" :href="control.url" target="_blank" rel="noopener noreferrer" :aria-label="control.label" @click="emit('use', [])"><bdi>{{ control.text }}</bdi></AppButton>
+  <AppButton v-if="kind === 'button' && control.url" :href="control.url" target="_blank" rel="noopener noreferrer" :aria-label="control.label" @click="useLink"><bdi>{{ control.text }}</bdi></AppButton>
   <AppButton v-else-if="kind === 'button'" :variant="style" :disabled="disabled" :busy="busy" :aria-label="control.label" @click="emit('use', [])"><bdi>{{ control.text }}</bdi></AppButton>
   <ChoiceMenu v-else-if="kind === 'overflow'" icon="more" :label="label" :options="options" @choose="useMenu" />
   <fieldset v-else-if="kind === 'checkboxes' || kind === 'static_select' && several" :disabled="disabled" class="max-h-72 min-w-0 basis-full overflow-y-auto">
@@ -98,8 +104,8 @@ function pick(key: string) {
   <SelectInput v-else-if="kind === 'static_select' || kind === 'radio_buttons'" :model-value="chosen[0] ?? ''" :options="[{ value: '', label, disabled: true }, ...options]" :aria-label="label" :disabled="disabled" class="max-w-full sm:w-auto" @update:model-value="emit('use', [$event])" />
   <TextInput v-else-if="kind === 'datepicker' || kind === 'timepicker'" :key="chosen[0]" :model-value="chosen[0] ?? ''" :type="kind === 'datepicker' ? 'date' : 'time'" :aria-label="label" :title="label" :disabled="disabled" class="max-w-full sm:w-auto" @change="emit('use', ($event.target as HTMLInputElement).value ? [($event.target as HTMLInputElement).value] : [])" />
   <TextInput v-else-if="kind === 'datetimepicker'" :key="chosen[0]" :model-value="localTime(chosen[0])" type="datetime-local" :aria-label="label" :title="label" :disabled="disabled" class="max-w-full sm:w-auto" @change="emit('use', unixTime(($event.target as HTMLInputElement).value))" />
-  <TextArea v-else-if="input === 'text' && control.field?.lines" :model-value="chosen[0] ?? ''" :placeholder="control.text" :maxlength="control.field.longest || 3000" :disabled="disabled" @update:model-value="emit('use', $event ? [$event] : [])" />
-  <TextInput v-else-if="input" :model-value="chosen[0] ?? ''" :type="input" :placeholder="control.text" :maxlength="control.field?.longest || 3000" :min="control.field?.least" :max="control.field?.greatest" :step="control.field?.decimal ? 'any' : undefined" :disabled="disabled" @update:model-value="emit('use', String($event) ? [String($event)] : [])" />
+  <TextArea v-else-if="input === 'text' && control.field?.lines" :model-value="chosen[0] ?? ''" :placeholder="control.text" :maxlength="control.field.longest || 3000" :disabled="disabled" @update:model-value="emit('use', $event ? [$event] : [])" @change="emit('written')" />
+  <TextInput v-else-if="input" :model-value="chosen[0] ?? ''" :type="input" :placeholder="control.text" :maxlength="control.field?.longest || 3000" :min="control.field?.least" :max="control.field?.greatest" :step="control.field?.decimal ? 'any' : undefined" :disabled="disabled" @update:model-value="emit('use', String($event) ? [String($event)] : [])" @change="emit('written')" />
   <div v-else-if="outside || people || kind === 'channels_select' || kind === 'conversations_select'" role="group" :aria-label="label" class="flex min-w-0 flex-wrap gap-2">
     <template v-if="several">
       <AppButton v-for="id in chosen" :key="id" :disabled="disabled" :aria-label="t('parts.remove', { name: nameOf(id) })" @click="toggle(id)"><bdi>{{ nameOf(id) }}</bdi><span aria-hidden="true">×</span></AppButton>
