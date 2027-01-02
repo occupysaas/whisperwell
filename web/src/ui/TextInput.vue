@@ -2,7 +2,7 @@
 import { inject } from 'vue'
 import { controlClass, fieldKey } from './field'
 
-withDefaults(defineProps<{ type?: 'text' | 'url' | 'email' | 'password' | 'search' | 'date' | 'time' | 'number' }>(), { type: 'text' })
+withDefaults(defineProps<{ type?: 'text' | 'url' | 'email' | 'password' | 'search' | 'date' | 'time' | 'datetime-local' | 'number' }>(), { type: 'text' })
 const model = defineModel<string>({ default: '' })
 const field = inject(fieldKey)
 </script>

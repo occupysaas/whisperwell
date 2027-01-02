@@ -342,6 +342,31 @@ func TestSlackForms(t *testing.T) {
 		return (<-got)["trigger_id"].(string)
 	}
 
+	// Only the person who clicked hears of forms and notes.
+	queue := func(c *client) func() []any {
+		reg := c.zulip(200, "POST", "/register", form("event_types", `["whisperwell_slack"]`))
+		last := number(reg.at("last_event_id"))
+		return func() []any {
+			all := c.zulip(200, "GET", "/events?dont_block=true&queue_id="+reg.at("queue_id").(string)+"&last_event_id="+last, "").at("events").([]any)
+			if len(all) > 0 {
+				last = number(all[len(all)-1].(map[string]any)["id"])
+			}
+			return all
+		}
+	}
+	mine, others := queue(ada), queue(mei)
+	hear := func() map[string]any {
+		t.Helper()
+		for range 100 {
+			if all := mine(); len(all) > 0 {
+				return all[len(all)-1].(map[string]any)
+			}
+			time.Sleep(50 * time.Millisecond)
+		}
+		t.Fatal("no event came")
+		return nil
+	}
+
 	// A form opens once for each click, and only its program can use it.
 	key := trigger(at)
 	bot.fails("invalid_arguments", "views.open", "trigger_id", key, "view", `{"type":"home","blocks":[]}`)
@@ -349,13 +374,17 @@ func TestSlackForms(t *testing.T) {
 	other := slackClient{s.anonymous(), mei.zulip(200, "POST", botsPath, form("short_name", "other", "full_name", "Other")).at("api_key").(string)}
 	other.fails("expired_trigger_id", "views.open", "trigger_id", key, "view", anOrder)
 	opened := bot.ok("views.open", "trigger_id", key, "view", anOrder).at("view").(map[string]any)
+	heard := hear()
+	if data, _ := json.Marshal(heard); heard["window"] != "w1" || heard["view"].(map[string]any)["title"] != "Order" || strings.Contains(string(data), "secret-note") {
+		t.Errorf("%s", data)
+	}
 	bot.fails("expired_trigger_id", "views.open", "trigger_id", key, "view", anOrder)
 	if late := trigger(at); late != "" {
 		s.exec("UPDATE slack_triggers SET made_at = made_at - interval '11 seconds'")
 		bot.fails("expired_trigger_id", "views.open", "trigger_id", late, "view", anOrder)
 	}
 	id := s.one("SELECT max(view_id) FROM slack_views")
-	form := "/whisperwell/1/views/" + id
+	sheet := "/whisperwell/1/views/" + id
 	equal(t, "window", s.one("SELECT page FROM slack_views WHERE view_id = "+id), "w1")
 	other.fails("not_found", "views.update", "view_id", opened["id"].(string), "view", anOrder)
 	bot.fails("hash_conflict", "views.update", "view_id", opened["id"].(string), "hash", "old", "view", anOrder)
@@ -366,14 +395,14 @@ func TestSlackForms(t *testing.T) {
 		return fmt.Sprintf(`{"block":"b","action":"shop","values":[%q],"state":[],"window":"w1"}`, value)
 	}
 	search := fmt.Sprintf(`{"viewId":%s,"block":"b","action":"shop","text":"mar"}`, id)
-	ada.want(400, "POST", form+"/actions", shop("m"))
+	ada.want(400, "POST", sheet+"/actions", shop("m"))
 	answers <- `{"options":[{"text":{"type":"plain_text","text":"Market"},"value":"m"}]}`
 	if out, _ := json.Marshal(ada.want(200, "POST", "/whisperwell/1/slack-options", search).at("options")); string(out) != `[{"text":"Market","value":"m"}]` {
 		t.Errorf("%s", out)
 	}
 	equal(t, "search", fmt.Sprint((<-got)["value"]), "mar")
 	mei.want(404, "POST", "/whisperwell/1/slack-options", search)
-	ada.want(204, "POST", form+"/actions", shop("m"))
+	ada.want(204, "POST", sheet+"/actions", shop("m"))
 	click := <-got
 	equal(t, "private", click["view"].(map[string]any)["private_metadata"], "secret-note")
 
@@ -387,15 +416,15 @@ func TestSlackForms(t *testing.T) {
 		return fmt.Sprintf(`{"state":[{"block":"what","action":"t","values":[%q]},{"block":"n","action":"t","values":[%q]},{"block":"b","action":"shop","values":["m"]}]}`, what, n)
 	}
 	for _, wrong := range []string{`{"state":[]}`, state(" ", ""), state("too long", ""), state("tea", "10"), state("tea", "1.5"), state("tea", "x")} {
-		ada.want(400, "POST", form+"/submit", wrong)
+		ada.want(400, "POST", sheet+"/submit", wrong)
 	}
-	mei.want(404, "POST", form+"/submit", state("tea", ""))
-	mei.want(404, "POST", form+"/close", `{"all":false}`)
+	mei.want(404, "POST", sheet+"/submit", state("tea", ""))
+	mei.want(404, "POST", sheet+"/close", `{"all":false}`)
 	equal(t, "nothing sent", len(got), 0)
 	next := func(says string) string {
 		t.Helper()
 		answers <- says
-		out := ada.want(200, "POST", form+"/submit", state("tea", "3"))
+		out := ada.want(200, "POST", sheet+"/submit", state("tea", "3"))
 		data, _ := json.Marshal(out.body)
 		return string(data)
 	}
@@ -408,23 +437,32 @@ func TestSlackForms(t *testing.T) {
 	}
 	<-got
 	answers <- `{"response_action":"dance"}`
-	ada.want(504, "POST", form+"/submit", state("tea", ""))
+	ada.want(504, "POST", sheet+"/submit", state("tea", ""))
 	<-got
 	equal(t, "clear", next(`{"response_action":"clear"}`), `{"next":"clear"}`)
 	<-got
 	equal(t, "all gone", s.count("SELECT count(*) FROM slack_views"), 0)
-	ada.want(404, "POST", form+"/submit", state("tea", ""))
+	ada.want(404, "POST", sheet+"/submit", state("tea", ""))
 
 	// Closing it is told if the program wants that.
 	bot.ok("views.open", "trigger_id", trigger(at), "view", anOrder)
-	form = "/whisperwell/1/views/" + s.one("SELECT max(view_id) FROM slack_views")
-	ada.want(204, "POST", form+"/close", `{"all":true}`)
+	sheet = "/whisperwell/1/views/" + s.one("SELECT max(view_id) FROM slack_views")
+	ada.want(204, "POST", sheet+"/close", `{"all":true}`)
 	closed := <-got
 	equal(t, "closed", fmt.Sprint(closed["type"], closed["is_cleared"]), "view_closedtrue")
 
 	// Something for one person. Nobody else gets it, and it isn't a message.
 	before := s.count("SELECT count(*) FROM messages")
 	bot.ok("chat.postEphemeral", "channel", place, "user", slackID(slack.Person, s.ada), "text", "only *you*")
+	said := ""
+	for range 20 { // after those of the forms
+		if one, ok := hear()["note"].(map[string]any); ok {
+			said = fmt.Sprint(one["html"], number(one["channel"]))
+			break
+		}
+	}
+	equal(t, "heard", said, "<p>only <strong>you</strong></p>"+room)
+	equal(t, "nobody else", len(others()), 0)
 	bot.fails("user_not_in_channel", "chat.postEphemeral", "channel", place, "user", "U999999999", "text", "x")
 	equal(t, "note", s.one("SELECT html FROM slack_notes"), "<p>only <strong>you</strong></p>")
 	equal(t, "for", s.one("SELECT people::text FROM events WHERE kind = 'whisperwell_slack' AND op = 'note'"), "{"+s.ada+"}")

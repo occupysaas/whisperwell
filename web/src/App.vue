@@ -2,6 +2,7 @@
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
+import { forms } from './messages/programs'
 import { announcement } from './app/announce'
 import AppSidebar from './app/AppSidebar.vue'
 import { keyOf, press, useShortcuts, useShortcutStore } from './app/shortcuts'
@@ -24,6 +25,7 @@ import ChoiceMenu from './ui/ChoiceMenu.vue'
 import EmptyState from './ui/EmptyState.vue'
 import IconButton from './ui/IconButton.vue'
 
+const FormDialog = defineAsyncComponent(() => import('./messages/FormDialog.vue'))
 const AccountDialog = defineAsyncComponent(() => import('./account/AccountDialog.vue'))
 const ChannelsDialog = defineAsyncComponent(() => import('./channels/ChannelsDialog.vue'))
 const AdminDialog = defineAsyncComponent(() => import('./admin/AdminDialog.vue'))
@@ -132,6 +134,8 @@ let below = '/'
 // It stays afterwards, so that it can give the focus back.
 const pictured = ref(false)
 const asked = ref(false) // about a person
+const formed = ref(false) // a form of a program
+watch(forms, (all) => (formed.value ||= all.length > 0))
 watch(shownPerson, (one) => (asked.value ||= !!one))
 watch(picture, (one) => (pictured.value ||= !!one))
 watch(() => route.fullPath, () => (picture.value = undefined))
@@ -204,6 +208,7 @@ router.afterEach(async (to, from, failure) => {
       <StatusDialog v-if="said" v-model:open="saying" />
       <PictureDialog v-if="pictured" />
       <PersonCard v-if="asked" />
+      <FormDialog v-if="formed" />
       <NewMessageDialog v-model:open="writingNew" />
       <AccountDialog v-if="route.meta.dialog === 'account'" @close="closeDialog" />
       <ChannelsDialog v-if="route.meta.dialog === 'channels'" @close="closeDialog" />

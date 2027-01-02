@@ -341,14 +341,15 @@ func (v *view) forPage() (*api.SlackView, error) {
 
 // Live tells the windows of a person about forms and messages that only they see.
 func (s *Service) Live(live *events.Service) {
-	live.Kind(eventKind, func(ctx context.Context, tx pgx.Tx, to *events.Reader, c events.Change) ([]map[string]any, error) {
+	// Each event has one person, and goes to nobody else.
+	live.Kind(eventKind, func(ctx context.Context, tx pgx.Tx, _ *events.Reader, c events.Change) ([]map[string]any, error) {
 		if c.Op == "note" {
 			var bot int64
 			var channel *int64
 			var people []int64
 			var topic *string
 			var html string
-			err := tx.QueryRow(ctx, `SELECT bot_id, channel_id, (SELECT people FROM conversations c WHERE c.conversation_id = n.conversation_id), topic, html FROM slack_notes n WHERE note_id = $1 AND person = $2`, c.Object, to.ID).
+			err := tx.QueryRow(ctx, `SELECT bot_id, channel_id, (SELECT people FROM conversations c WHERE c.conversation_id = n.conversation_id), topic, html FROM slack_notes n WHERE note_id = $1`, c.Object).
 				Scan(&bot, &channel, &people, &topic, &html)
 			if errors.Is(err, pgx.ErrNoRows) {
 				return nil, nil
@@ -356,7 +357,7 @@ func (s *Service) Live(live *events.Service) {
 			return []map[string]any{{"op": "note", "note": map[string]any{"id": c.Object, "bot": bot, "channel": channel, "people": people, "topic": topic, "html": html}}}, err
 		}
 		var v view
-		err := tx.QueryRow(ctx, viewSQL+"view_id = $1 AND person = $2", c.Object, to.ID).Scan(v.fields()...)
+		err := tx.QueryRow(ctx, viewSQL+"view_id = $1", c.Object).Scan(v.fields()...)
 		if errors.Is(err, pgx.ErrNoRows) { // it was closed since
 			return nil, nil
 		}
