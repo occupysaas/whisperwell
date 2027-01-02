@@ -153,6 +153,8 @@ for (const [name, entry] of Object.entries(wanted)) {
   const body = resolve(op.requestBody)?.content ?? {}
   const kinds = Object.keys(body)
   if (kinds.some((k) => !['application/x-www-form-urlencoded', 'multipart/form-data'].includes(k))) throw new Error(`${name}: new kind of body ${kinds}`)
+  // Zulip's code requires these, and its description doesn't say so.
+  for (const { schema } of overlay.required[entry.id] ? Object.values(body) : []) resolve(schema).required = overlay.required[entry.id]
   const fields = {}
   for (const p of parameters.filter((p) => p.in === 'query')) {
     const schema = resolve(p.schema ?? Object.values(p.content)[0].schema)

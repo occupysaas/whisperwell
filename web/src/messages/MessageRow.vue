@@ -22,19 +22,20 @@ import EditBox from '../writing/EditBox.vue'
 import { useWritingStore } from '../writing/writing'
 
 const props = defineProps<{ row: Row; chosen: boolean; quotable?: boolean; editable?: boolean; movable?: boolean; deletable?: boolean }>()
-const emit = defineEmits<{ quote: []; copy: []; pick: []; edit: []; move: []; remove: []; react: [reaction: Reaction]; changed: [] }>()
+const emit = defineEmits<{ quote: []; copy: []; pick: []; edit: []; move: []; remind: []; remove: []; react: [reaction: Reaction]; changed: [] }>()
 const { t } = useI18n()
 const live = useLiveStore()
 const writing = useWritingStore()
-const actions = computed(() => [{ value: 'react' as const, label: t('message.react') }, ...(props.quotable && !hidden.value ? [{ value: 'quote' as const, label: t('message.quote') }] : []), { value: 'copy' as const, label: t('message.copyLink') },
+const actions = computed(() => [{ value: 'react' as const, label: t('message.react') }, ...(props.quotable && !hidden.value ? [{ value: 'quote' as const, label: t('message.quote') }] : []), { value: 'copy' as const, label: t('message.copyLink') }, { value: 'remind' as const, label: t('reminder.action') },
   ...(props.editable ? [{ value: 'edit' as const, label: t('message.edit') }] : []),
   ...(props.movable ? [{ value: 'move' as const, label: t('move.action') }] : []), ...(props.deletable ? [{ value: 'remove' as const, label: t('action.delete') }] : [])])
-function use(action: 'react' | 'quote' | 'copy' | 'edit' | 'move' | 'remove') {
+function use(action: 'react' | 'quote' | 'copy' | 'edit' | 'move' | 'remind' | 'remove') {
   if (action === 'react') emit('pick')
   else if (action === 'quote') emit('quote')
   else if (action === 'copy') emit('copy')
   else if (action === 'edit') emit('edit')
   else if (action === 'move') emit('move')
+  else if (action === 'remind') emit('remind')
   else emit('remove')
 }
 const { formatClock, formatTime } = useDates()

@@ -32,8 +32,20 @@ const latest = 10 * 60
 
 var (
 	errNotLater     = zulipapi.Fail("Scheduled delivery time must be in the future.")
+	errTooFar       = zulipapi.Fail("Scheduled delivery time is too far in the future.")
 	errNotScheduled = &zulipapi.Error{Status: http.StatusNotFound, Code: "BAD_REQUEST", Message: "Scheduled message does not exist"}
 )
+
+// ahead says whether a time, in seconds, is still to come, and one that programs can show.
+func ahead(at int64) error {
+	if at <= time.Now().Unix() {
+		return errNotLater
+	}
+	if at > 253402300799 { // the end of the year 9999
+		return errTooFar
+	}
+	return nil
+}
 
 // scheduled is a message that someone wants to send later.
 type scheduled struct {
@@ -128,8 +140,8 @@ func (s *Service) schedule(c *zulipapi.Call) (any, error) {
 	if err := c.Read(&in); err != nil {
 		return nil, err
 	}
-	if in.At <= time.Now().Unix() {
-		return nil, errNotLater
+	if err := ahead(in.At); err != nil {
+		return nil, err
 	}
 	m := scheduled{Person: c.User.ID, Topic: in.Topic, Content: in.Content, Client: c.Client(), At: in.At}
 	if err := m.to(isChannel(in.Type), in.To); err != nil {
@@ -177,8 +189,8 @@ func (s *Service) reschedule(c *zulipapi.Call) (any, error) {
 		return nil, zulipapi.Fail("Recipient required when updating type of scheduled message.")
 	case in.Type != nil && isChannel(*in.Type) && in.Topic == nil:
 		return nil, zulipapi.Fail("Topic required when updating scheduled message type to channel.")
-	case in.At != nil && *in.At <= time.Now().Unix():
-		return nil, errNotLater
+	case in.At != nil && ahead(*in.At) != nil:
+		return nil, ahead(*in.At)
 	}
 	ctx := c.Request.Context()
 	return nil, s.People.Auth.Begin(ctx, func(tx pgx.Tx) error {
@@ -295,15 +307,8 @@ func scheduledOf(ctx context.Context, tx pgx.Tx, person, id int64) ([]map[string
 	list := []map[string]any{}
 	for _, m := range all {
 		// As it looks now. What it names can have changed.
-		html := ""
-		r, err := render(ctx, tx, m.Person, m.Content)
-		var refused *zulipapi.Error
-		switch {
-		case err == nil:
-			html = r.HTML
-		case errors.As(err, &refused):
-			html = AsHTML(m.Content)
-		default:
+		html, err := preview(ctx, tx, m.Person, m.Content)
+		if err != nil {
 			return nil, err
 		}
 		one := map[string]any{"scheduled_message_id": m.ID, "type": "private", "to": m.People, "content": m.Content, "rendered_content": html,
@@ -314,6 +319,15 @@ func scheduledOf(ctx context.Context, tx pgx.Tx, person, id int64) ([]map[string
 		list = append(list, one)
 	}
 	return list, err
+}
+
+// preview renders a text for its author. One that is too much to render is shown as written.
+func preview(ctx context.Context, tx pgx.Tx, person int64, text string) (string, error) {
+	r, err := render(ctx, tx, person, text)
+	if refused := (*zulipapi.Error)(nil); errors.As(err, &refused) {
+		return AsHTML(text), nil
+	}
+	return r.HTML, err
 }
 
 func (s *Service) listScheduled(c *zulipapi.Call) (any, error) {
@@ -345,7 +359,7 @@ func liveScheduled(live *events.Service) {
 	})
 }
 
-// RunScheduled sends messages when their time comes, until ctx ends. site is the address
+// RunScheduled sends messages and reminders when their time comes, until ctx ends. site is the address
 // of this server.
 func (s *Service) RunScheduled(ctx context.Context, site string) {
 	ticker := time.NewTicker(5 * time.Second)
@@ -362,14 +376,22 @@ func (s *Service) RunScheduled(ctx context.Context, site string) {
 	}
 }
 
-// SendDue sends the messages whose time has come. Several servers can do it at once.
+// SendDue sends the messages and reminders whose time has come. Several servers can do it
+// at once.
 func (s *Service) SendDue(ctx context.Context, site string) error {
+	return errors.Join(
+		sendAll(ctx, "a scheduled message", func(skip []int64) (int64, error) { return s.sendOne(ctx, site, skip) }),
+		sendAll(ctx, "a reminder", func(skip []int64) (int64, error) { return s.remindOne(ctx, skip) }))
+}
+
+func sendAll(ctx context.Context, what string, next func(skip []int64) (int64, error)) error {
 	skip := []int64{}
 	for {
-		id, err := s.sendOne(ctx, site, skip)
+		id, err := next(skip)
 		if err != nil && id != 0 && ctx.Err() == nil {
-			// Others don't wait for this one. It's tried again next time, until it's too late.
-			slog.Error("a scheduled message was not sent", "id", id, "error", err)
+			// Others don't wait for this one. It's tried again next time, and a message
+			// only until it's too late.
+			slog.Error(what+" was not sent", "id", id, "error", err)
 			skip = append(skip, id)
 			continue
 		}

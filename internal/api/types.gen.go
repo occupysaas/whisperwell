@@ -4658,6 +4658,14 @@ type CreateInviteLinkResponse struct {
 	Result                       any                           `json:"result"`
 }
 
+// CreateMessageReminderResponse defines model for CreateMessageReminderResponse.
+type CreateMessageReminderResponse struct {
+	IgnoredParametersUnsupported *IgnoredParametersUnsupported `json:"ignored_parameters_unsupported,omitempty"`
+	Msg                          string                        `json:"msg"`
+	ReminderId                   *int                          `json:"reminder_id,omitempty"`
+	Result                       any                           `json:"result"`
+}
+
 // CreateScheduledMessageResponse defines model for CreateScheduledMessageResponse.
 type CreateScheduledMessageResponse struct {
 	IgnoredParametersUnsupported *IgnoredParametersUnsupported `json:"ignored_parameters_unsupported,omitempty"`
@@ -4801,6 +4809,13 @@ type DeleteQueueResponse struct {
 
 // DeleteRealmExportResponse defines model for DeleteRealmExportResponse.
 type DeleteRealmExportResponse struct {
+	IgnoredParametersUnsupported *IgnoredParametersUnsupported `json:"ignored_parameters_unsupported,omitempty"`
+	Msg                          string                        `json:"msg"`
+	Result                       any                           `json:"result"`
+}
+
+// DeleteReminderResponse defines model for DeleteReminderResponse.
+type DeleteReminderResponse struct {
 	IgnoredParametersUnsupported *IgnoredParametersUnsupported `json:"ignored_parameters_unsupported,omitempty"`
 	Msg                          string                        `json:"msg"`
 	Result                       any                           `json:"result"`
@@ -7298,6 +7313,14 @@ type GetRealmExportsResponse struct {
 	Exports                      *[]RealmExport                `json:"exports,omitempty"`
 	IgnoredParametersUnsupported *IgnoredParametersUnsupported `json:"ignored_parameters_unsupported,omitempty"`
 	Msg                          string                        `json:"msg"`
+	Result                       any                           `json:"result"`
+}
+
+// GetRemindersResponse defines model for GetRemindersResponse.
+type GetRemindersResponse struct {
+	IgnoredParametersUnsupported *IgnoredParametersUnsupported `json:"ignored_parameters_unsupported,omitempty"`
+	Msg                          string                        `json:"msg"`
+	Reminders                    *[]Reminder                   `json:"reminders,omitempty"`
 	Result                       any                           `json:"result"`
 }
 
@@ -10796,6 +10819,13 @@ type RegisterQueueFormdataBody_IdleQueueTimeout struct {
 // RegisterQueueFormdataBodyIncludeSubscribers defines model for RegisterQueueFormdataBody.IncludeSubscribers.
 type RegisterQueueFormdataBodyIncludeSubscribers string
 
+// CreateMessageReminderFormdataBody defines body for CreateMessageReminder for application/x-www-form-urlencoded ContentType.
+type CreateMessageReminderFormdataBody struct {
+	MessageId                  int     `form:"message_id" json:"message_id"`
+	Note                       *string `form:"note,omitempty" json:"note,omitempty"`
+	ScheduledDeliveryTimestamp int     `form:"scheduled_delivery_timestamp" json:"scheduled_delivery_timestamp"`
+}
+
 // CreateScheduledMessageFormdataBody defines body for CreateScheduledMessage for application/x-www-form-urlencoded ContentType.
 type CreateScheduledMessageFormdataBody struct {
 	Content                    RequiredContent                        `form:"content" json:"content"`
@@ -12377,6 +12407,9 @@ type UpdateRealmUserSettingsDefaultsFormdataRequestBody UpdateRealmUserSettingsD
 
 // RegisterQueueFormdataRequestBody defines body for RegisterQueue for application/x-www-form-urlencoded ContentType.
 type RegisterQueueFormdataRequestBody RegisterQueueFormdataBody
+
+// CreateMessageReminderFormdataRequestBody defines body for CreateMessageReminder for application/x-www-form-urlencoded ContentType.
+type CreateMessageReminderFormdataRequestBody CreateMessageReminderFormdataBody
 
 // CreateScheduledMessageFormdataRequestBody defines body for CreateScheduledMessage for application/x-www-form-urlencoded ContentType.
 type CreateScheduledMessageFormdataRequestBody CreateScheduledMessageFormdataBody

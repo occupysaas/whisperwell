@@ -1,9 +1,12 @@
-// Adapted from Zulip: zerver/tests/test_scheduled_messages.py, commit 64fa112d55f151116fdddbfc2d11c62925195c46.
+// Adapted from Zulip: zerver/tests/test_scheduled_messages.py and
+// zerver/tests/test_reminders.py, commit 64fa112d55f151116fdddbfc2d11c62925195c46.
 // Copyright 2012-2015 Dropbox, Inc., 2015-2021 Kandra Labs, Inc., and contributors.
 // Licensed under the Apache License, Version 2.0.
 // Changed for Whisperwell: HTTP cases.
 
 package parity
+
+import "strings"
 
 func init() {
 	const path, at, later = "/api/v1/scheduled_messages", "4102444800", "4102448400"
@@ -75,6 +78,43 @@ func init() {
 			change(r, "Mei", "one", Values{"scheduled_delivery_timestamp": "1000"})
 			change(r, "Ada", "one", Values{"content": "y"})
 			r.Send(Request{Who: Key("Ada"), Method: "DELETE", Path: path + "/{one}", Waits: "delete-scheduled-message"})
+		},
+	}, Case{
+		Area: "scheduled", Name: "reminders", Shows: "Reminders of messages, with the events and what is refused",
+		From:  []string{"test_reminders.py: RemindersTest"},
+		Waits: []string{"create-channel", "send-message", "create-message-reminder", "delete-reminder", "get-reminders", "register-queue", "get-events"},
+		Run: func(r *Run) {
+			const path = "/api/v1/reminders"
+			makeChannel(r, "Ada", "Tea", Values{"subscribers": "[{{Ada}},{{Mei}}]"})
+			post(r, "Ada", "Tea", "Plan", "Hello")
+			write(r, "Ada", "Noam", "Psst")
+			q := r.Queue("Mei", "reminders")
+			remind := func(name string, v Values) {
+				r.Send(Request{Who: Key("Mei"), Method: "POST", Path: path, Values: v, Waits: "create-message-reminder"}).Name("reminder", "reminder_id", name)
+			}
+			list := func() {
+				r.Send(Request{Who: Key("Mei"), Method: "GET", Path: path, Waits: "get-reminders"})
+			}
+			remind("one", Values{"message_id": "{{Hello}}", "scheduled_delivery_timestamp": at})
+			r.Settle()
+			q.Read()
+			remind("two", Values{"message_id": "{{Hello}}", "scheduled_delivery_timestamp": later, "note": "Milk"})
+			r.Settle()
+			q.Read()
+			list()
+			getState(r, "Mei", "reminders", "reminders", nil)
+			for _, v := range []Values{
+				{"message_id": "{{Psst}}", "scheduled_delivery_timestamp": at}, {"message_id": "999999999", "scheduled_delivery_timestamp": at},
+				{"message_id": "{{Hello}}", "scheduled_delivery_timestamp": "1000"}, {"message_id": "{{Hello}}"}, {"scheduled_delivery_timestamp": at},
+				{"message_id": "{{Hello}}", "scheduled_delivery_timestamp": at, "note": strings.Repeat("x", 1001)},
+			} {
+				r.Send(Request{Who: Key("Mei"), Method: "POST", Path: path, Values: v, Waits: "create-message-reminder"})
+			}
+			r.Send(Request{Who: Key("Ada"), Method: "DELETE", Path: path + "/{one}", Waits: "delete-reminder"})
+			r.Send(Request{Who: Key("Mei"), Method: "DELETE", Path: path + "/{one}", Waits: "delete-reminder"})
+			r.Settle()
+			q.Read()
+			list()
 		},
 	})
 }

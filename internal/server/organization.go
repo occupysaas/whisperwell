@@ -41,7 +41,6 @@ var absent = map[string]object{
 	"realm_filters":               {"realm_filters": []any{}},
 	"realm_incoming_webhook_bots": {"realm_incoming_webhook_bots": []any{}},
 	"realm_playgrounds":           {"realm_playgrounds": []any{}},
-	"reminders":                   {"reminders": []any{}},
 	"saved_snippets":              {"saved_snippets": []any{}},
 	"stop_words":                  {"stop_words": []any{}}, // search leaves none out
 	"tenor":                       {"tenor_api_key": ""},
@@ -253,6 +252,7 @@ func realm(ctx context.Context, tx pgx.Tx, accounts *auth.Service, c *zulipapi.C
 	path, _ := emojiData()
 	state["server_emoji_data_url"] = site + path
 	state["max_message_length"], state["max_topic_length"] = markup.MaxContent, messages.MaxTopic
+	state["max_reminder_note_length"] = messages.MaxNote
 	state["max_stream_name_length"], state["max_channel_folder_name_length"] = channels.MaxName, channels.MaxName
 	state["max_stream_description_length"], state["max_channel_folder_description_length"] = channels.MaxDescription, channels.MaxDescription
 	state["password_min_length"], state["password_max_length"], state["password_min_guesses"] = auth.MinPassword, auth.MaxPassword, 0

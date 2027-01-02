@@ -8,6 +8,7 @@ package server
 import (
 	"fmt"
 	"net/http"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -136,4 +137,81 @@ func TestScheduledMessages(t *testing.T) {
 	s.exec("DROP TRIGGER refuse ON messages")
 	send()
 	equal(t, "in the end", planned(ada), 0)
+}
+
+func TestReminders(t *testing.T) {
+	t.Parallel()
+	s, ada, mei, noam, noamID := newPeopleSite(t)
+	const site = "https://chat.example.com"
+	posts := &messages.Service{DB: s.db, People: &people.Service{DB: s.db, Auth: &auth.Service{DB: s.db, Origin: func(*http.Request) string { return site }}}}
+	send := func() {
+		t.Helper()
+		if err := posts.SendDue(t.Context(), site); err != nil {
+			t.Fatal(err)
+		}
+	}
+	tea := s.newChannel(ada, "Tea", "invite_only", "true")
+	s.putIn(tea, s.ada, s.mei)
+	plan := ada.say(tea, "Plan", "```\nbiscuits\n```")
+	psst := ada.tell(noamID, "psst")
+	soon := fmt.Sprint(time.Now().Unix() + 3600)
+	remind := func(c *client, message any, more ...string) string {
+		t.Helper()
+		return fmt.Sprint(c.zulip(200, "POST", "/reminders", form(append(more, "message_id", fmt.Sprint(message), "scheduled_delivery_timestamp", soon)...)).at("reminder_id"))
+	}
+	due := func() { s.exec("UPDATE reminders SET send_at = 1000") }
+	heard := func(person string) []string {
+		t.Helper()
+		return strings.Split(s.one("SELECT coalesce(string_agg(content, '~' ORDER BY message_id), '') FROM messages JOIN conversation_people USING (conversation_id) JOIN users u ON u.user_id = sender_id WHERE u.server_bot = 'notices' AND conversation_people.user_id = "+person+" AND content LIKE '%reminded%'"), "~")
+	}
+
+	// Only of messages that someone may read, and only their own.
+	mei.refused("Invalid message(s)", "POST", "/reminders", form("message_id", fmt.Sprint(psst), "scheduled_delivery_timestamp", soon))
+	mei.refused("Maximum reminder note length: 1000 characters", "POST", "/reminders", form("message_id", fmt.Sprint(plan), "scheduled_delivery_timestamp", soon, "note", strings.Repeat("é", 1001)))
+	mei.refused("Scheduled delivery time is too far in the future.", "POST", "/reminders", form("message_id", fmt.Sprint(plan), "scheduled_delivery_timestamp", "9000000000000"))
+	first := remind(mei, plan, "note", "  buy milk\n")
+	equal(t, "of others", fmt.Sprint(noam.zulip(200, "GET", "/reminders", "").at("reminders")), "[]")
+	noam.zulip(404, "DELETE", "/reminders/"+first, "")
+	send()
+	equal(t, "before the time", heard(s.mei)[0], "")
+
+	// It comes late rather than never, once, with the note and the message.
+	due()
+	var all sync.WaitGroup
+	for range 4 {
+		all.Go(send)
+	}
+	all.Wait()
+	got := heard(s.mei)
+	equal(t, "reminders", len(got), 1)
+	for _, want := range []string{"from @_**Ada", fmt.Sprintf("/topic/Plan/near/%v)", plan), "Your note:\n```quote\n  buy milk\n```", "The message:\n````quote\n```\nbiscuits\n```\n````"} {
+		if !strings.Contains(got[0], want) {
+			t.Errorf("no %q in %q", want, got[0])
+		}
+	}
+
+	// Without access any more, it says nothing of the message, also in the list.
+	remind(mei, plan, "note", "milk")
+	s.exec("UPDATE subscriptions SET active = false WHERE user_id = " + s.mei + " AND channel_id = " + tea)
+	if list := fmt.Sprint(mei.zulip(200, "GET", "/reminders", "").at("reminders")); strings.Contains(list, "biscuits") || strings.Contains(list, "Ada") {
+		t.Error(list)
+	}
+	due()
+	// An account that is off waits for it.
+	s.exec("UPDATE users SET active = false WHERE user_id = " + s.mei)
+	send()
+	equal(t, "while it's off", len(heard(s.mei)), 1)
+	s.exec("UPDATE users SET active = true WHERE user_id = " + s.mei)
+	send()
+	got = heard(s.mei)
+	equal(t, "without access", got[len(got)-1], "You wanted to be reminded of a message that you can’t open any more.\n\nYour note:\n```quote\nmilk\n```")
+
+	// A very long message leaves the quotation whole.
+	long := ada.tell(noamID, strings.Repeat("x", 10000))
+	remind(noam, long)
+	due()
+	send()
+	if text := heard(noamID)[0]; len([]rune(text)) > 10000 || !strings.HasSuffix(text, "x\n[message truncated]\n```") {
+		t.Errorf("%d characters, and the end is %q", len([]rune(text)), text[len(text)-40:])
+	}
 }

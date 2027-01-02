@@ -88,6 +88,29 @@
     ],
     "upload_space_used": 571946
   },
+  "get-reminders": {
+    "result": "success",
+    "msg": "",
+    "reminders": [
+      {
+        "reminder_id": 27,
+        "to": [
+          6
+        ],
+        "type": "private",
+        "content": "Hi",
+        "rendered_content": "<p>Hi</p>",
+        "scheduled_delivery_timestamp": 1681662420,
+        "failed": false,
+        "reminder_target_message_id": 42
+      }
+    ]
+  },
+  "create-message-reminder": {
+    "msg": "",
+    "reminder_id": 42,
+    "result": "success"
+  },
   "get-scheduled-messages": {
     "result": "success",
     "msg": "",

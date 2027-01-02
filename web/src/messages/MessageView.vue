@@ -32,6 +32,7 @@ import EmojiDialog from '../writing/EmojiDialog.vue'
 import type { Emoji } from '../writing/emoji'
 import { isRead, sameEmoji, type Message, type Reaction, type Submessage } from './message'
 import IconButton from '../ui/IconButton.vue'
+import ScheduleDialog from '../scheduled/ScheduleDialog.vue'
 import DeleteTopicDialog from './DeleteTopicDialog.vue'
 import MoveDialog from './MoveDialog.vue'
 import { moveOf } from './move'
@@ -41,7 +42,7 @@ import { useReading } from './reading'
 import { rowsOf } from './rows'
 
 const { t, locale } = useI18n()
-const { formatDate } = useDates()
+const { formatDate, formatSoon } = useDates()
 const route = useRoute()
 const router = useRouter()
 const live = useLiveStore()
@@ -312,6 +313,25 @@ const nothing = computed(() => empty.value && !onTheWay.value.length)
 watch(() => onTheWay.value.length, (now, before) => now > before && newest.value && go(), { flush: 'post' })
 const actionProblem = ref<'error.connection' | 'message.copyFailed' | 'move.denied'>()
 watch(key, () => (actionProblem.value = undefined))
+// Reminders.
+const remembering = ref<number>()
+const choosingTime = ref(false)
+const reminded = ref<number>()
+watch(key, () => (reminded.value = undefined))
+function askWhen(m: Message) {
+  remembering.value = m.id
+  reminded.value = undefined
+  choosingTime.value = true
+}
+async function remind(at: number, note: string) {
+  const mine = key.value
+  try {
+    await zulip('post', '/reminders', { values: { message_id: remembering.value!, scheduled_delivery_timestamp: at, note } })
+  } catch (error) {
+    return error instanceof ZulipError && error.status < 500 && error.status !== 401 ? error.message : t('error.connection')
+  }
+  if (mine === key.value) reminded.value = at
+}
 async function quote(m: Message) {
   actionProblem.value = undefined
   const mine = key.value
@@ -606,7 +626,7 @@ const again = () => {
             <h2 v-if="row.place && whole" class="sticky top-0 z-1 mt-3 truncate border-y border-hair bg-tag px-4 text-base normal-case tracking-normal sm:px-6"><RouterLink :to="topicAddress(row.message)" class="inline-flex min-h-9 max-w-full items-center hover:underline"><bdi class="truncate">{{ topicName(row.message.subject) }}</bdi></RouterLink></h2>
             <p v-if="row.day" class="mt-3 text-center text-sm text-muted">{{ formatDate(row.message.timestamp) }}</p>
             <p v-if="row.line" class="mx-4 mt-3 border-t-2 border-accent pt-1 text-sm font-bold text-accent sm:mx-6">{{ t('messages.new') }}</p>
-            <MessageRow :row="row" :chosen="row.message.id === at?.near" :quotable="compose?.can" :movable="moveRights(live, row.message, now).move" @move="moving = { message: row.message, whole: false }" :editable="mayEdit(live, row.message, now)" :deletable="mayDelete(live, row.message, now)" @edit="edit(row.message)" @remove="askToDelete(row.message)" @quote="quote(row.message)" @copy="copy(row.message)" @pick="openPicker(row.message)" @changed="askAgain(row.message.id)" @react="react(row.message.id, $event)" />
+            <MessageRow :row="row" :chosen="row.message.id === at?.near" :quotable="compose?.can" :movable="moveRights(live, row.message, now).move" @move="moving = { message: row.message, whole: false }" :editable="mayEdit(live, row.message, now)" :deletable="mayDelete(live, row.message, now)" @edit="edit(row.message)" @remove="askToDelete(row.message)" @quote="quote(row.message)" @copy="copy(row.message)" @remind="askWhen(row.message)" @pick="openPicker(row.message)" @changed="askAgain(row.message.id)" @react="react(row.message.id, $event)" />
           </template>
           <template v-if="newest"><SendingRow v-for="one in onTheWay" :key="one.local" :one="one" /></template>
         </div>
@@ -618,6 +638,7 @@ const again = () => {
     </div>
     <p v-if="!live.connected" role="status" class="border-t border-hair px-4 py-2 text-muted sm:px-6">{{ t('messages.offline') }}</p>
     <p v-if="actionProblem" role="alert" class="px-4 py-2 font-bold text-accent sm:px-6">{{ t(actionProblem) }}</p>
+    <div role="status"><p v-if="reminded" class="px-4 py-2 text-sm sm:px-6">{{ t('reminder.done', { time: formatSoon(reminded) }) }} <RouterLink to="/scheduled" class="underline">{{ t('reminder.title') }}</RouterLink></p></div>
     <TypingLine v-if="view && live.ready && !missing" :view="view" />
     <ComposeBox v-if="view && live.ready && !missing && status !== 'failed'" ref="compose" :view="view" :title="title" @sent="toEnd" @last="editLast" @leave="leaveWriting" />
     <AppDialog :open="doomed !== undefined" :title="t('message.deleteTitle')" @update:open="doomed = undefined">
@@ -628,6 +649,7 @@ const again = () => {
         <AppButton variant="danger" :disabled="deleting" @click="remove">{{ t('action.delete') }}</AppButton>
       </template>
     </AppDialog>
+    <ScheduleDialog v-model:open="choosingTime" reminder :save="remind" />
     <DeleteTopicDialog v-if="doomedTopic" v-bind="doomedTopic" :empty="!last" @close="doomedTopic = undefined" />
     <MoveDialog v-if="moving" :message="moving.message" :whole="moving.whole" :now="now" @close="moving = undefined" />
     <EmojiDialog v-model:open="picking" @pick="pickReaction" />

@@ -9,7 +9,11 @@ export const scheduledOf = (m: RawScheduled, me: number): Scheduled => ({
   id: m.scheduled_message_id, text: m.content, html: m.rendered_content, at: m.scheduled_delivery_timestamp, failed: m.failed,
   view: typeof m.to === 'number' ? { kind: 'channel', channel: m.to, topic: m.topic ?? '' } : { kind: 'direct', people: others(m.to, me) },
 })
-export const inOrder = (list: Scheduled[]) => [...list].sort((a, b) => a.at - b.at || a.id - b.id)
+export interface RawReminder { reminder_id: number; reminder_target_message_id: number; rendered_content: string; scheduled_delivery_timestamp: number }
+/** What someone wants to be reminded of. `html` is what the server's bot will say. */
+export interface Reminder { id: number; message: number; html: string; /** In seconds. */ at: number }
+export const reminderOf = (r: RawReminder): Reminder => ({ id: r.reminder_id, message: r.reminder_target_message_id, html: r.rendered_content, at: r.scheduled_delivery_timestamp })
+export const inOrder = <T extends { id: number; at: number }>(list: T[]) => [...list].sort((a, b) => a.at - b.at || a.id - b.id)
 
 /** Times that people often want: this evening, tomorrow morning and Monday morning. In seconds. */
 export function usualTimes(now = new Date()) {

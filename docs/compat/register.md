@@ -60,7 +60,7 @@ Without either, all come. An empty list asks for none of them.
 | `max_logo_file_size_mib` | `realm` | Left out: nobody can change the picture of the organization |
 | `max_message_id` | `message` | The value |
 | `max_message_length` | `realm` | The value |
-| `max_reminder_note_length` | `realm` | Missing until M10 |
+| `max_reminder_note_length` | `realm` | The value |
 | `max_stream_description_length` | `realm` | The value |
 | `max_stream_name_length` | `realm` | The value |
 | `max_topic_length` | `realm` | The value |
@@ -191,7 +191,7 @@ Without either, all come. An empty list asks for none of them.
 | `realm_zulip_update_announcements_stream_id` | `realm` | None: `-1` |
 | `receives_typing_notifications` | - | Left out: Zulip doesn't send it either |
 | `recent_private_conversations` | `recent_private_conversations` | The value |
-| `reminders` | `reminders` | None: `[]` |
+| `reminders` | `reminders` | The value |
 | `saved_snippets` | `saved_snippets` | None: `[]` |
 | `scheduled_messages` | `scheduled_messages` | The value |
 | `server_avatar_changes_disabled` | `realm` | The value |

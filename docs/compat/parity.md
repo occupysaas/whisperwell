@@ -242,6 +242,7 @@ Not asked:
 |---|---|---|
 | Planning a message, changing it and deleting it, with the events | same | `test_scheduled_messages.py: ScheduledMessageTest` |
 | What is refused | differs on purpose in 3 places | `test_scheduled_messages.py: ScheduledMessageTest` |
+| Reminders of messages, with the events and what is refused | differs on purpose in 8 places | `test_reminders.py: RemindersTest` |
 
 ## Settings
 
