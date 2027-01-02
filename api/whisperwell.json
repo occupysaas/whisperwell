@@ -3482,6 +3482,10 @@
           "signingSecret": {
             "type": "string",
             "description": "Only when it's new. It isn't shown again."
+          },
+          "appToken": {
+            "type": "string",
+            "description": "Opens connections, and nothing else. Only when it's new."
           }
         }
       },

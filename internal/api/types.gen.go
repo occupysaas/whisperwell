@@ -9548,6 +9548,9 @@ type SlackApp struct {
 	// Address Without one, the program opens a connection.
 	Address *string `json:"address,omitempty"`
 
+	// AppToken Opens connections, and nothing else. Only when it's new.
+	AppToken *string `json:"appToken,omitempty"`
+
 	// Events Slack's names, such as message.channels.
 	Events []string `json:"events"`
 

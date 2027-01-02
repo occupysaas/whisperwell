@@ -41,6 +41,12 @@ type Service struct {
 
 	once   sync.Once
 	client *http.Client
+
+	mu      sync.Mutex
+	sockets map[int64]int // open connections of each program
+	open    sync.WaitGroup
+	stop    chan struct{}
+	stopped bool
 }
 
 // Address is where the methods are.
@@ -82,6 +88,7 @@ func (s *Service) Routes(mux *http.ServeMux) {
 	mux.HandleFunc(Address+"{method}", s.serve)
 	mux.HandleFunc("POST "+uploads+"{token}", s.receive)
 	mux.HandleFunc("GET /slack/files/{file}/{name}", s.download)
+	mux.HandleFunc("GET "+socketAddress+"{ticket}", s.socket)
 	s.appRoutes(mux)
 }
 
@@ -133,9 +140,13 @@ func (c *call) run(name string) (answer, error) {
 		return nil, err
 	}
 	about := slackapi.Methods()[name]
+	connects := name == "apps.connections.open"
 	if name != "api.test" {
 		if err := c.signIn(); err != nil {
 			return nil, err
+		}
+		if strings.HasPrefix(c.key, appPrefix) && !connects {
+			return nil, fail("not_allowed_token_type")
 		}
 		c.w.Header().Set("X-OAuth-Scopes", strings.Join(scopes, ","))
 		c.w.Header().Set("X-Accepted-OAuth-Scopes", strings.Join(spelled(about.Scopes), ","))
@@ -193,6 +204,15 @@ func (c *call) signIn() error {
 	delete(c.args, "token")
 	if c.key == "" {
 		return fail("not_authed")
+	}
+	// A key for connections is good for nothing else.
+	if strings.HasPrefix(c.key, appPrefix) {
+		user, ok, err := c.appByKey(c.r.Context(), c.key)
+		if err == nil && !ok {
+			err = fail("invalid_auth")
+		}
+		c.user = user
+		return err
 	}
 	user, ok, err := c.Auth.BearerUser(c.w, c.r, c.key)
 	switch {

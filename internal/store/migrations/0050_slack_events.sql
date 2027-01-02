@@ -1,9 +1,17 @@
 -- Bots that hear of events as programs for Slack do. We sign with the secret, so it's here as it is.
 CREATE TABLE slack_apps (
-    user_id bigint PRIMARY KEY REFERENCES users ON DELETE CASCADE,
-    address text, -- where events go. Without one, the program opens a connection
-    events  text[] NOT NULL DEFAULT '{}',
-    secret  text NOT NULL
+    user_id  bigint PRIMARY KEY REFERENCES users ON DELETE CASCADE,
+    address  text, -- where events go. Without one, the program opens a connection
+    events   text[] NOT NULL DEFAULT '{}',
+    secret   text NOT NULL,
+    key_hash bytea NOT NULL UNIQUE -- of the key that opens connections
+);
+
+-- Addresses for a connection. Each works once, for a minute.
+CREATE TABLE slack_tickets (
+    ticket_hash bytea PRIMARY KEY,
+    bot_id      bigint NOT NULL REFERENCES slack_apps ON DELETE CASCADE,
+    made_at     timestamptz NOT NULL DEFAULT clock_timestamp()
 );
 
 -- How far the log of events was read for them.

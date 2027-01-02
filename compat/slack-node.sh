@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Asks a running Whisperwell with Slack's library for Node (@slack/web-api, MIT), unchanged: only
+# Asks a running Whisperwell with Slack's libraries for Node (@slack/web-api and @slack/socket-mode, MIT), unchanged: only
 # the address and the token are ours. CI runs it. Needs go, curl, node and npm. The library is only
 # installed here, without its scripts.
 #
@@ -22,7 +22,7 @@ finish() {
 trap finish EXIT
 
 password="correct horse battery $RANDOM"
-npm install --prefix "$work" --ignore-scripts --no-audit --no-fund --silent @slack/web-api@8.10.0
+npm install --prefix "$work" --ignore-scripts --no-audit --no-fund --silent @slack/web-api@8.10.0 @slack/socket-mode@3.2.1
 go build -o "$work/whisperwell" ./cmd/whisperwell
 WHISPERWELL_ADDR=$address "$work/whisperwell" >"$work/whisperwell.log" 2>&1 &
 server=$!
@@ -34,6 +34,7 @@ export password
 cat >"$work/check.mjs" <<'NODE'
 import assert from 'node:assert/strict'
 import { LogLevel, WebClient } from '@slack/web-api'
+import { SocketModeClient } from '@slack/socket-mode'
 
 const site = process.argv[2]
 const signIn = await fetch(`${site}/api/v1/fetch_api_key`, { method: 'POST', body: new URLSearchParams({ username: 'slack@example.com', password: process.env.password }) })
@@ -67,6 +68,43 @@ assert.equal(await body.text(), 'one')
 await assert.rejects(slack.chat.postMessage({ channel: 'C00000ZZZZ', text: 'x' }), (error) => error.data.error === 'channel_not_found')
 await assert.rejects(slack.apiCall('admin.users.list'), (error) => error.data.error === 'unknown_method')
 await assert.rejects(new WebClient('xoxb-wrong', { slackApiUrl: `${site}/slack/api/`, logger }).auth.test(), (error) => error.data.error === 'invalid_auth')
-console.log("Slack's library for Node works with", me.url)
+
+// A bot hears of messages over a connection, also after that was interrupted.
+const post = async (path, body) => {
+  const answer = await fetch(site + path, { method: 'POST', headers: { Authorization: 'Basic ' + btoa(`slack@example.com:${key}`) }, body: new URLSearchParams(body) })
+  return answer.json()
+}
+const made = await post('/api/v1/bots', { short_name: 'socket', full_name: 'Socket' })
+const bot = new WebClient(made.api_key, { slackApiUrl: `${site}/slack/api/`, logger })
+const signedIn = await fetch(`${site}/whisperwell/1/session`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: 'slack@example.com', password: process.env.password }) })
+const cookie = signedIn.headers.getSetCookie().map((one) => one.split(';')[0]).join('; ')
+const settings = await fetch(`${site}/whisperwell/1/bots/${made.user_id}/slack`, { method: 'PUT', headers: { Cookie: cookie, 'Content-Type': 'application/json' }, body: JSON.stringify({ events: ['message.channels', 'app_mention'] }) })
+const { appToken } = await settings.json()
+assert.ok(appToken, String(settings.status))
+await bot.conversations.join({ channel: channel.id })
+const socket = new SocketModeClient({ appToken, logger, clientOptions: { slackApiUrl: `${site}/slack/api/` } })
+const heard = []
+const wakers = []
+socket.on('message', async ({ event, ack }) => {
+  await ack()
+  heard.push(event.text)
+  wakers.splice(0).forEach((wake) => wake())
+})
+const hear = async (text) => {
+  const late = setTimeout(() => { console.error('not heard:', text, heard); process.exit(1) }, 20_000)
+  while (!heard.includes(text)) await new Promise((wake) => wakers.push(wake))
+  clearTimeout(late)
+}
+await socket.start()
+await slack.chat.postMessage({ channel: channel.id, text: 'over the socket' })
+await hear('over the socket')
+await socket.disconnect()
+await slack.chat.postMessage({ channel: channel.id, text: 'while away' })
+await socket.start()
+await hear('while away')
+assert.equal(heard.length, 2)
+await socket.disconnect()
+console.log("Slack's libraries for Node work with", me.url)
+process.exit(0)
 NODE
 node "$work/check.mjs" "http://$address"

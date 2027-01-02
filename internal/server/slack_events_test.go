@@ -14,6 +14,7 @@ import (
 	"testing/fstest"
 	"time"
 
+	"github.com/coder/websocket"
 	"github.com/occupysaas/whisperwell/internal/outbound"
 	"github.com/occupysaas/whisperwell/internal/slack"
 )
@@ -239,4 +240,113 @@ func TestSlackEvents(t *testing.T) {
 		name, body, _ := p.next()
 		t.Error(name, body)
 	}
+}
+
+func TestSlackSocket(t *testing.T) {
+	t.Parallel()
+	s, ada, mei, _, _ := newPeopleSite(t)
+	var run func(context.Context)
+	handler, err := New(Config{App: fstest.MapFS{}, DB: s.db, Live: runLive(t, s.db), Work: func(r func(context.Context)) { run = r }})
+	if err != nil {
+		t.Fatal(err)
+	}
+	srv := httptest.NewServer(handler)
+	t.Cleanup(srv.Close)
+	s.url = srv.URL
+	made := mei.zulip(200, "POST", botsPath, form("short_name", "robo", "full_name", "Robo"))
+	botID := number(made.at("user_id"))
+	open := s.newChannel(ada, "Open")
+	s.putIn(open, s.mei, botID)
+	at := "/whisperwell/1/bots/" + botID + "/slack"
+	key := mei.want(200, "PUT", at, `{"events":["message.channels"]}`).at("appToken").(string)
+	app := slackClient{s.anonymous(), key}
+	slackClient{s.anonymous(), made.at("api_key").(string)}.fails("not_allowed_token_type", "apps.connections.open")
+	app.fails("not_allowed_token_type", "auth.test")
+
+	ctx, stop := context.WithCancel(t.Context())
+	done := make(chan struct{})
+	go func() { run(ctx); close(done) }()
+	defer func() { stop(); <-done }()
+
+	read := func(c *websocket.Conn) (out map[string]any) {
+		t.Helper()
+		short, cancel := context.WithTimeout(t.Context(), 10*time.Second)
+		defer cancel()
+		_, data, err := c.Read(short)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_ = json.Unmarshal(data, &out)
+		return out
+	}
+	connect := func() (*websocket.Conn, string) {
+		t.Helper()
+		address := app.ok("apps.connections.open").at("url").(string)
+		c, _, err := websocket.Dial(t.Context(), address, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _ = c.CloseNow() })
+		equal(t, "hello", read(c)["type"], "hello")
+		return c, address
+	}
+	text := func(e map[string]any) any {
+		payload, _ := e["payload"].(map[string]any)
+		event, _ := payload["event"].(map[string]any)
+		return event["text"]
+	}
+	confirm := func(c *websocket.Conn, e map[string]any) {
+		t.Helper()
+		data, _ := json.Marshal(map[string]any{"envelope_id": e["envelope_id"], "payload": map[string]any{}})
+		if err := c.Write(t.Context(), websocket.MessageText, data); err != nil {
+			t.Fatal(err)
+		}
+	}
+	empty := func() {
+		t.Helper()
+		for range 100 {
+			if s.count("SELECT count(*) FROM slack_events") == 0 {
+				return
+			}
+			time.Sleep(50 * time.Millisecond)
+		}
+		t.Error("events still wait")
+	}
+
+	first, address := connect()
+	if c, _, err := websocket.Dial(t.Context(), address, nil); err == nil {
+		_ = c.CloseNow()
+		t.Error("the address works twice")
+	}
+	mei.say(open, "Topic", "one")
+	e := read(first)
+	equal(t, "event", fmt.Sprint(e["type"], text(e), e["retry_attempt"]), "events_apione0")
+	confirm(first, e)
+	empty()
+
+	// What isn't confirmed comes again, with the same number.
+	mei.say(open, "Topic", "two")
+	e = read(first)
+	again := read(first)
+	equal(t, "again", fmt.Sprint(text(again), again["retry_attempt"], again["retry_reason"], again["envelope_id"]), fmt.Sprint("two1timeout", e["envelope_id"]))
+	confirm(first, again)
+	empty()
+
+	// What happens while nobody is connected waits.
+	_ = first.Close(websocket.StatusNormalClosure, "")
+	mei.say(open, "Topic", "three")
+	second, _ := connect()
+	e = read(second)
+	equal(t, "waited", text(e), "three")
+	confirm(second, e)
+	empty()
+
+	// A new key ends connections, and so does the end of the server.
+	key = mei.want(200, "POST", at+"/keys", "").at("appToken").(string)
+	equal(t, "key", fmt.Sprint(read(second)["reason"]), "link_disabled")
+	app.fails("invalid_auth", "apps.connections.open")
+	app.key = key
+	third, _ := connect()
+	stop()
+	equal(t, "stop", fmt.Sprint(read(third)["reason"]), "refresh_requested")
 }

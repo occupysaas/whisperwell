@@ -7,6 +7,7 @@ toolchain go1.27.5
 
 require (
 	github.com/alecthomas/chroma/v2 v2.27.0
+	github.com/coder/websocket v1.8.17
 	github.com/coreos/go-oidc/v3 v3.22.0
 	github.com/dop251/goja v0.0.0-20261231123138-920737dd7ef2
 	github.com/emersion/go-imap v1.2.1

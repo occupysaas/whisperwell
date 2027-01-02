@@ -113,13 +113,14 @@ func (s *Service) setApp(w http.ResponseWriter, r *http.Request, u auth.User) er
 		}
 	}
 	var out api.SlackApp
+	key, hash := newAppKey()
 	err = s.Auth.Change(ctx, u, func(tx pgx.Tx, u auth.User) error {
 		if bot, err = appBot(ctx, tx, u, bot.ID); err != nil {
 			return err
 		}
 		if fresh {
 			secret = newSecret()
-			tag, err := tx.Exec(ctx, "INSERT INTO slack_apps (user_id, events, secret) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING", bot.ID, in.Events, secret)
+			tag, err := tx.Exec(ctx, "INSERT INTO slack_apps (user_id, events, secret, key_hash) VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING", bot.ID, in.Events, secret, hash)
 			if err != nil {
 				return err
 			}
@@ -149,7 +150,7 @@ func (s *Service) setApp(w http.ResponseWriter, r *http.Request, u auth.User) er
 		return err
 	}
 	if fresh {
-		out.SigningSecret = &secret
+		out.SigningSecret, out.AppToken = &secret, &key
 	}
 	httpapi.JSON(w, http.StatusOK, out)
 	return nil
@@ -175,12 +176,13 @@ func (s *Service) renewKeys(w http.ResponseWriter, r *http.Request, u auth.User)
 	ctx := r.Context()
 	var out api.SlackApp
 	secret := newSecret()
+	key, hash := newAppKey()
 	err := s.Auth.Change(ctx, u, func(tx pgx.Tx, u auth.User) error {
 		bot, err := appBot(ctx, tx, u, httpapi.ID(r, "botId"))
 		if err != nil {
 			return err
 		}
-		if _, err := tx.Exec(ctx, "UPDATE slack_apps SET secret = $2 WHERE user_id = $1", bot.ID, secret); err != nil {
+		if _, err := tx.Exec(ctx, "UPDATE slack_apps SET secret = $2, key_hash = $3 WHERE user_id = $1", bot.ID, secret, hash); err != nil {
 			return err
 		}
 		out, _, err = readApp(ctx, tx, bot.ID)
@@ -189,7 +191,7 @@ func (s *Service) renewKeys(w http.ResponseWriter, r *http.Request, u auth.User)
 	if err != nil {
 		return err
 	}
-	out.SigningSecret = &secret
+	out.SigningSecret, out.AppToken = &secret, &key
 	httpapi.JSON(w, http.StatusOK, out)
 	return nil
 }

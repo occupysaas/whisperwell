@@ -473,9 +473,9 @@ func TestSlackOthers(t *testing.T) {
 	bot.ok("chat.deleteScheduledMessage", "channel", place, "scheduled_message_id", one.at("scheduled_message_id").(string))
 	bot.fails("invalid_scheduled_message_id", "chat.deleteScheduledMessage", "channel", place, "scheduled_message_id", one.at("scheduled_message_id").(string))
 
-	// Everything that S2 promises is there.
+	// Everything that S2 and S3 promise is there.
 	for name, m := range slackapi.Methods() {
-		if built := slices.Contains(slack.Built(), name); built != (m.Step == "S2") {
+		if built := slices.Contains(slack.Built(), name); built != (m.Step == "S2" || m.Step == "S3") {
 			t.Errorf("%s is in %s: built is %v", name, m.Step, built)
 		}
 	}

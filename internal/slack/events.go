@@ -78,6 +78,8 @@ func (s *Service) Run(ctx context.Context) {
 	for range senders {
 		all.Go(func() { again(time.Second, s.Deliver) })
 	}
+	<-ctx.Done()
+	s.closeSockets()
 	all.Wait()
 }
 
@@ -101,6 +103,9 @@ func (s *Service) Deliver(ctx context.Context) error {
 	}
 }
 
+// ready are events to send. What someone took a minute ago and didn't finish was lost with its server.
+const ready = "next_at <= statement_timestamp() AND (taken_at IS NULL OR taken_at < statement_timestamp() - interval '1 minute')"
+
 // happened is an event for one program.
 type happened struct {
 	id, bot                                int64
@@ -116,8 +121,6 @@ type happened struct {
 func (s *Service) next(ctx context.Context) (bool, error) {
 	var e happened
 	err := pgx.BeginFunc(ctx, s.DB, func(tx pgx.Tx) error {
-		// What someone took a minute ago and didn't finish was lost with its server.
-		const ready = "next_at <= statement_timestamp() AND (taken_at IS NULL OR taken_at < statement_timestamp() - interval '1 minute')"
 		var waiting bool
 		if err := tx.QueryRow(ctx, "SELECT EXISTS (SELECT FROM slack_apps a WHERE address IS NOT NULL AND EXISTS (SELECT FROM slack_events WHERE bot_id = a.user_id AND "+ready+"))").Scan(&waiting); err != nil {
 			return err
@@ -181,10 +184,18 @@ func (s *Service) tell(ctx context.Context, e happened) error {
 		}
 		why = "http_error"
 	}
-	if errors.Is(err, outbound.ErrClosed) || e.tries > len(pauses) {
+	if errors.Is(err, outbound.ErrClosed) {
 		return s.told(ctx, e)
 	}
-	_, err = s.DB.Exec(ctx, "UPDATE slack_events SET taken_at = NULL, reason = $3, next_at = clock_timestamp() + make_interval(secs => $4) WHERE event_id = $1 AND tries = $2",
+	return s.later(ctx, e, why)
+}
+
+// later tries an event again, if it wasn't tried often enough.
+func (s *Service) later(ctx context.Context, e happened, why string) error {
+	if e.tries > len(pauses) {
+		return s.told(ctx, e)
+	}
+	_, err := s.DB.Exec(ctx, "UPDATE slack_events SET taken_at = NULL, reason = $3, next_at = clock_timestamp() + make_interval(secs => $4) WHERE event_id = $1 AND tries = $2",
 		e.id, e.tries, why, pauses[e.tries-1].Seconds())
 	return err
 }

@@ -392,6 +392,9 @@ func fileList(c *call) (answer, error) {
 func (s *Service) download(w http.ResponseWriter, r *http.Request) {
 	c := &call{Service: s, w: w, r: r, args: map[string]string{}}
 	err := c.signIn()
+	if err == nil && strings.HasPrefix(c.key, appPrefix) {
+		err = fail("not_allowed_token_type")
+	}
 	var f file
 	if err == nil {
 		f, err = c.file(r.PathValue("file"))

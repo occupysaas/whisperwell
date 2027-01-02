@@ -54,7 +54,7 @@ more than an hour old is dropped. The owner hears of failures at most once an ho
 - A second key, which begins with `xapp-`, is only for `apps.connections.open`. We save its hash.
 - The answer has an address that works once and for a minute. It carries a secret, so it isn't written to logs.
 - After `hello`, each event comes in an envelope, and the program confirms its `envelope_id`. Without that within 3 seconds, the event is tried again by the same rules, with `retry_attempt` and `retry_reason`.
-- A bot can have 10 connections, and each event goes to one of them. While there's none, events wait, up to an hour.
+- A bot can have 10 connections at each server, and each event goes to one of them. A connection sends the next event when the last one is confirmed. While there's none, events wait, up to an hour.
 - We ping every 10 seconds, as the library gives up after 30. Before a server stops, it sends `disconnect`, and the library opens a new connection.
 - A connection ends when its key does, or the bot is turned off or changes to web requests.
 - New package: [coder/websocket](https://github.com/coder/websocket) (ISC licence, no dependencies of its own).

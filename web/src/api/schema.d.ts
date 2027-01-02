@@ -5025,6 +5025,8 @@ export interface components {
             possible: string[];
             /** @description Only when it's new. It isn't shown again. */
             signingSecret?: string;
+            /** @description Opens connections, and nothing else. Only when it's new. */
+            appToken?: string;
         };
         SlackAppChange: {
             address?: string;
