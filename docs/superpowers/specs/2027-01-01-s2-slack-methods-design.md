@@ -55,7 +55,7 @@ The table `slack_threads` has the message in general chat, and the channel and t
 in the same transaction. The rules are S1's.
 
 A scheduled answer remembers its message, and its topic is settled when it's sent. So taking it back leaves nothing behind. If the message is
-gone by then, the answer goes to the topic that it would have begun. If the sender chooses another topic in the app, it goes there.
+gone by then, the answer goes to the topic that it would have begun. If another thread has that name by then, it gets a topic of its own. If the sender chooses another topic in the app, it goes there.
 
 Messages are read again in one snapshot before they're shown, with the check of who may read them, so one that moves to a private channel meanwhile isn't shown.
 
@@ -78,3 +78,8 @@ sends a message with links to the files. Programs fetch a file from `/slack/file
 
 Tests in `internal/server` call each method and compare each answer with the contract (`slackapi.Fits`). Who may not see something
 gets the same answer as if it weren't there. A check in CI with the official library (MIT) shows that it accepts address, token, errors and pages.
+
+## Found in review
+
+- Opening a conversation needs the same permission as a first message, because guests see more of people they have a conversation with.
+- Joining, leaving, inviting and removing go through operations that take the name of a channel. They refuse if the name belongs to another channel by then.

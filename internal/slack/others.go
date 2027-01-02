@@ -253,6 +253,9 @@ func (c *call) narrow(query string) ([]answer, error) {
 				kind = Person
 			}
 			if !isID || kind != Person {
+				if m[1] == "-" {
+					continue // nothing is from nobody
+				}
 				return nil, nil
 			}
 			add(m[1], map[string]string{"from": "sender", "to": "dm-including", "with": "dm-including"}[m[2]], n)
@@ -269,7 +272,7 @@ func (c *call) narrow(query string) ([]answer, error) {
 				add(m[1], "channel", n)
 			} else if n, ok := found.byPerson[strings.ToLower(name)]; ok {
 				add(m[1], "dm", []int64{n})
-			} else {
+			} else if m[1] != "-" {
 				return nil, nil
 			}
 		case "has":
@@ -297,7 +300,7 @@ func search(c *call) (answer, error) {
 	}
 	if text := c.args["cursor"]; text != "" && text != "*" {
 		after, ok := strings.CutPrefix(text, "next:")
-		if page, err = strconv.Atoi(after); err != nil || !ok || page < 1 {
+		if page, err = strconv.Atoi(after); err != nil || !ok || page < 1 || page > mostFound {
 			return nil, fail("invalid_cursor")
 		}
 	}
@@ -495,12 +498,21 @@ func scheduledList(c *call) (answer, error) {
 }
 
 func unschedule(c *call) (answer, error) {
-	if _, err := c.place("channel"); err != nil {
+	p, err := c.place("channel")
+	if err != nil {
 		return nil, err
 	}
 	text := c.args["scheduled_message_id"]
 	id, err := strconv.ParseInt(strings.TrimPrefix(text, "Q"), 36, 64)
 	if err != nil || scheduledID(id) != text {
+		return nil, fail("invalid_scheduled_message_id")
+	}
+	var there bool
+	if err := c.DB.QueryRow(c.r.Context(), `SELECT EXISTS (SELECT FROM scheduled_messages s WHERE scheduled_id = $1 AND user_id = $2 AND CASE WHEN $4::bigint[] IS NULL
+		THEN channel_id = $3 ELSE ARRAY(SELECT DISTINCT id FROM unnest(s.people || s.user_id) AS id ORDER BY id) = $4 END)`, id, c.user.ID, p.ID, p.people).Scan(&there); err != nil {
+		return nil, err
+	}
+	if !there {
 		return nil, fail("invalid_scheduled_message_id")
 	}
 	err = c.do("delete-scheduled-message", map[string]string{"scheduled_message_id": num(id)}, nil, nil)

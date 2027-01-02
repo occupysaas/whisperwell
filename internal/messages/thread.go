@@ -91,6 +91,19 @@ func (in Post) direct(ctx context.Context, tx pgx.Tx, text string) (string, erro
 	return mrkdwn.AnswerTo("dm/"+strings.ReplaceAll(strings.Trim(fmt.Sprint(to), "[]"), " ", ","), in.Answers) + text, err
 }
 
+// MayStart checks whether user may begin a conversation with these people, as a first message
+// does. Once there is one, guests in it see more of each other.
+func MayStart(ctx context.Context, tx pgx.Tx, user auth.User, all []int64) error {
+	var others bool
+	if err := tx.QueryRow(ctx, "SELECT EXISTS (SELECT FROM users WHERE user_id = ANY($1) AND user_id <> $2 AND bot_type IS NULL)", all, user.ID).Scan(&others); err != nil {
+		return err
+	}
+	if user.BotType != 0 || !others {
+		return nil
+	}
+	return mayWrite(ctx, tx, user.ID, all)
+}
+
 // PostLater sends one at a time in seconds, and returns the number of the scheduled message.
 func (s *Service) PostLater(r *http.Request, user auth.User, in Post, at int64) (id int64, err error) {
 	if err := ahead(at); err != nil {
@@ -102,7 +115,11 @@ func (s *Service) PostLater(r *http.Request, user auth.User, in Post, at int64) 
 		if in.Channel != 0 {
 			m.Channel, m.slack = &in.Channel, true
 			if in.Answers != 0 {
-				m.Answers = &in.Answers
+				// The message that began the thread, as only that keeps its topic.
+				if err := tx.QueryRow(ctx, `SELECT coalesce((SELECT t.message_id FROM messages m JOIN slack_threads t ON t.channel_id = m.channel_id AND lower(t.topic) = lower(m.topic)
+					WHERE m.message_id = $1), $1)`, in.Answers).Scan(&m.Answers); err != nil {
+					return err
+				}
 			}
 		} else {
 			to, err := json.Marshal(in.People)
@@ -143,7 +160,14 @@ func (t *thread) place(ctx context.Context, tx pgx.Tx, m *message, channel int64
 	}
 	topic, link, err := t.find(ctx, tx, channel)
 	if errors.Is(err, ErrNoThread) && t.instead != nil {
-		topic, link, err = *t.instead, false, nil
+		// Another thread may have that name by now.
+		var taken bool
+		if err := tx.QueryRow(ctx, "SELECT EXISTS (SELECT FROM slack_threads WHERE channel_id = $1 AND lower(topic) = lower($2))", channel, *t.instead).Scan(&taken); err != nil {
+			return "", err
+		}
+		if topic, link, err = *t.instead, false, nil; taken {
+			topic, _, err = t.named(ctx, tx, channel, topic)
+		}
 	}
 	if err != nil {
 		return "", err

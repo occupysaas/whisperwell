@@ -147,18 +147,23 @@ type file struct {
 	public                   bool
 }
 
-// filesSQL finds files that $1 may open.
+// filesSQL finds files that $1 may open: those that they sent, and those in messages that they
+// may read. It has places for a condition on the messages, one on the files, and for which of them.
 const filesSQL = `WITH mine AS MATERIALIZED (SELECT * FROM readable($1)),
-	there AS (SELECT mf.file_id, m.channel_id, m.conversation_id, m.sent_at FROM message_files mf JOIN messages m USING (message_id)
-		WHERE EXISTS (SELECT FROM mine r WHERE r.channel_id = m.channel_id AND m.arrival > r.after AND (r.until IS NULL OR m.arrival <= r.until) OR r.conversation_id = m.conversation_id))
+	there AS MATERIALIZED (SELECT mf.file_id FROM message_files mf JOIN messages m USING (message_id) WHERE ` + inMine + `%[1]s),
+	hits AS MATERIALIZED (SELECT f.id, count(*) OVER () AS total FROM files f
+		WHERE f.path IS NOT NULL AND f.created_at IS NOT NULL AND (f.uploaded_by = $1 OR f.id IN (SELECT file_id FROM there))%[2]s ORDER BY f.id DESC%[3]s)
 	SELECT f.id, f.uploaded_by, f.size, extract(epoch FROM f.created_at)::bigint, f.name, f.mime_type, f.path,
-		ARRAY(SELECT DISTINCT 'C' || t.channel_id FROM there t WHERE t.file_id = f.id AND t.channel_id IS NOT NULL
-			UNION SELECT DISTINCT CASE WHEN cardinality(o.people) > 2 THEN 'G' ELSE 'D' END || o.conversation_id FROM there t JOIN conversations o USING (conversation_id) WHERE t.file_id = f.id ORDER BY 1),
-		EXISTS (SELECT FROM there t JOIN channels c USING (channel_id) WHERE t.file_id = f.id AND NOT c.private), count(*) OVER ()
-	FROM files f WHERE f.path IS NOT NULL AND f.created_at IS NOT NULL AND (f.uploaded_by = $1 OR f.id IN (SELECT file_id FROM there))`
+		coalesce(x.places, '{}'), coalesce(x.public, false), s.total
+	FROM hits s JOIN files f USING (id) CROSS JOIN LATERAL (
+		SELECT array_agg(DISTINCT CASE WHEN m.channel_id IS NOT NULL THEN 'C' || m.channel_id WHEN cardinality(o.people) > 2 THEN 'G' || m.conversation_id ELSE 'D' || m.conversation_id END) AS places, bool_or(NOT c.private) AS public
+		FROM message_files mf JOIN messages m USING (message_id) LEFT JOIN channels c USING (channel_id) LEFT JOIN conversations o USING (conversation_id)
+		WHERE mf.file_id = f.id AND ` + inMine + `) x ORDER BY f.id DESC`
 
-func (c *call) files(where string, args ...any) (all []file, total int, err error) {
-	rows, err := c.DB.Query(c.r.Context(), filesSQL+where, append([]any{c.user.ID}, args...)...)
+const inMine = `EXISTS (SELECT FROM mine r WHERE r.channel_id = m.channel_id AND m.arrival > r.after AND (r.until IS NULL OR m.arrival <= r.until) OR r.conversation_id = m.conversation_id)`
+
+func (c *call) files(there, where, which string, args ...any) (all []file, total int, err error) {
+	rows, err := c.DB.Query(c.r.Context(), fmt.Sprintf(filesSQL, there, where, which), append([]any{c.user.ID}, args...)...)
 	if err != nil {
 		return nil, 0, err
 	}
@@ -178,7 +183,7 @@ func (c *call) file(id string) (file, error) {
 	if !ok || kind != File {
 		return file{}, fail("file_not_found")
 	}
-	all, _, err := c.files(" AND f.id = $2 AND may_open($1, f.id)", n)
+	all, _, err := c.files(" AND mf.file_id = $2", " AND f.id = $2 AND may_open($1, f.id)", "", n)
 	if err == nil && len(all) == 0 {
 		err = fail("file_not_found")
 	}
@@ -312,6 +317,7 @@ func fileList(c *call) (answer, error) {
 		return nil, err
 	}
 	var where []string
+	there := ""
 	args := []any{count, (page - 1) * count}
 	also := func(sql string, value any) {
 		args = append(args, value)
@@ -329,11 +335,9 @@ func fileList(c *call) (answer, error) {
 		if err != nil {
 			return nil, err
 		}
-		if p.people == nil {
-			also("f.id IN (SELECT file_id FROM there WHERE channel_id = ?)", p.ID)
-		} else {
-			also("f.id IN (SELECT file_id FROM there WHERE conversation_id = ?)", p.ID)
-		}
+		args = append(args, p.ID)
+		there = fmt.Sprintf(" AND %s = $%d", map[bool]string{true: "m.channel_id", false: "m.conversation_id"}[p.people == nil], len(args)+1)
+		where = append(where, "f.id IN (SELECT file_id FROM there)")
 	}
 	for name, sign := range map[string]string{"ts_from": ">=", "ts_to": "<="} {
 		if text := c.args[name]; text != "" {
@@ -368,7 +372,12 @@ func fileList(c *call) (answer, error) {
 	if len(where) > 0 {
 		sql = " AND " + strings.Join(where, " AND ")
 	}
-	all, total, err := c.files(sql+" ORDER BY f.id DESC LIMIT $2 OFFSET $3", args...)
+	all, total, err := c.files(there, sql, " LIMIT $2 OFFSET $3", args...)
+	if err == nil && len(all) == 0 && page > 1 {
+		// After the last page. The number of files comes with the first one.
+		args[1] = 0
+		_, total, err = c.files(there, sql, " LIMIT $2 OFFSET $3", args...)
+	}
 	if err != nil {
 		return nil, err
 	}

@@ -159,9 +159,9 @@ func (c *call) roots(tx pgx.Tx, p place, topics []string, shown []int64) (map[st
 		SELECT w.topic, f.message_id, f.sent_at, f.sender_id, coalesce(s.n, x.answered::int), coalesce(s.last, 0), coalesce(l.sent_at, f.sent_at), coalesce(s.writers, '{}')
 		FROM (SELECT DISTINCT unnest($3::text[]) AS topic) w
 		LEFT JOIN LATERAL (SELECT m.message_id FROM slack_threads t JOIN messages m USING (message_id) WHERE t.channel_id = $2 AND lower(t.topic) = w.topic AND `+may+`) t ON true
-		LEFT JOIN LATERAL (SELECT m.message_id FROM messages m WHERE t.message_id IS NULL AND m.channel_id = $2 AND lower(m.topic) = w.topic AND `+may+` ORDER BY m.message_id LIMIT 1) a ON true
-		JOIN messages f ON f.message_id = coalesce(t.message_id, a.message_id)
-		CROSS JOIN LATERAL (SELECT EXISTS (SELECT FROM messages m WHERE m.channel_id = $2 AND lower(m.topic) = w.topic AND m.message_id <> f.message_id AND `+may+`) AS answered) x
+		CROSS JOIN LATERAL (SELECT (`+firstAfter+`) AS id FROM (SELECT w.topic AS name, 0::bigint AS past) t) a
+		JOIN messages f ON f.message_id = coalesce(t.message_id, a.id)
+		CROSS JOIN LATERAL (SELECT (`+firstAfter+`) IS NOT NULL AS answered FROM (SELECT w.topic AS name, CASE WHEN t.message_id IS NULL THEN a.id ELSE 0 END AS past) t) x
 		CROSS JOIN LATERAL (SELECT sum(g.n)::bigint AS n, max(g.last) AS last, array_agg(g.sender_id ORDER BY g.first) AS writers
 			FROM (SELECT m.sender_id, count(*) AS n, min(m.message_id) AS first, max(m.message_id) AS last FROM messages m
 				WHERE f.message_id = ANY($4) AND m.channel_id = $2 AND lower(m.topic) = w.topic AND m.message_id <> f.message_id AND `+may+` GROUP BY m.sender_id) g) s

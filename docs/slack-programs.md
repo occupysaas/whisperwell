@@ -37,7 +37,8 @@ as a thread.
 - **Permissions** are those of the bot's account. A key has no scopes of its own.
 - **Topic and purpose** of a channel are both its description. The last one that is set stays.
 - **More than 10,000 characters** become several messages. An answer has room for 8,500, because it may get a link to its message.
-- **Search** knows `from:`, `in:`, `to:`, `with:` and `has:`, and no dates. It finds the newest 1,000 messages at most, and sorts by time.
+- **Search** knows `from:`, `in:`, `to:`, `with:` and `has:`, and no dates. It sorts by time and finds 1,000 messages at most: the newest ones, or the oldest with `sort_dir=asc`.
 - **Files** go through `files.getUploadURLExternal`, as the libraries' `filesUploadV2` does. The old `files.upload` isn't there, as at Slack.
 - **`auth.revoke`** ends the key. A bot then needs a new one from its owner.
+- **Direct messages** can't be closed. `conversations.close` does nothing and says so in its warnings.
 - **Presence** of bots doesn't exist. Setting it does nothing.

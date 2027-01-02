@@ -370,6 +370,7 @@ func TestSlackFiles(t *testing.T) {
 	equal(t, "where", fmt.Sprint(info["channels"], info["is_public"], info["size"]), "["+place+"] true 8")
 	equal(t, "list", eachOf(bot.ok("files.list", "channel", place, "types", "all").at("files"), "id"), note+" | "+plan)
 	equal(t, "page", fmt.Sprint(bot.ok("files.list", "count", "1", "page", "2").at("paging")), "map[count:1 page:2 pages:2 total:2]")
+	equal(t, "after the last", fmt.Sprint(bot.ok("files.list", "count", "1", "page", "9").at("paging")), "map[count:1 page:9 pages:2 total:2]")
 	equal(t, "no pictures", len(bot.ok("files.list", "types", "images").at("files").([]any)), 0)
 
 	get := func(key, address string) (int, string) {
@@ -558,5 +559,43 @@ func TestSlackCareful(t *testing.T) {
 		}
 	}
 	equal(t, "history", strings.Join(texts, " | "), "a1 1 | answer <nil>")
+
+	// A guest who may not begin conversations can't get nearer to someone by opening one.
+	gusID := s.addUser("gus@example.com", "Gus Guest", auth.Guest)
+	s.exec("UPDATE permissions SET direct_message_initiator_group = system_group('role:members')")
+	key := "whisperwell_" + strings.Repeat("B", 52)
+	s.exec("INSERT INTO api_tokens (user_id, name, token_hash) VALUES ($1, 'app', sha256($2::text::bytea))", gusID, key)
+	gus := slackClient{s.anonymous(), key}
+	talks := s.count("SELECT count(*) FROM conversations")
+	to := slackID(slack.Person, s.mei)
+	gus.fails("restricted_action", "conversations.open", "users", to)
+	gus.fails("restricted_action", "chat.postMessage", "channel", to, "text", "hi")
+	equal(t, "conversations", s.count("SELECT count(*) FROM conversations"), talks)
+	direct := bot.ok("conversations.open", "users", to).at("channel", "id").(string)
+	if got := fmt.Sprint(bot.ok("conversations.close", "channel", direct).at("response_metadata", "warnings")); !strings.Contains(got, "stay open") {
+		t.Error(got)
+	}
+
+	// The channel has to be the one where the message goes.
+	plan = bot.ok("chat.scheduleMessage", "channel", direct, "text", "x", "post_at", later)
+	planned := plan.at("scheduled_message_id").(string)
+	bot.fails("invalid_scheduled_message_id", "chat.deleteScheduledMessage", "channel", place, "scheduled_message_id", planned)
+	bot.ok("chat.deleteScheduledMessage", "channel", direct, "scheduled_message_id", planned)
+
+	// Another thread took the name that an answer would have had.
+	twins := []string{post("text", "twin"), post("text", "twin")}
+	bot.ok("chat.scheduleMessage", "channel", place, "text", "for the first", "post_at", later, "thread_ts", twins[0])
+	post("text", "for the second", "thread_ts", twins[1])
+	// Its text is changed in the app, which sends the channel and topic along.
+	id, topic := s.one("SELECT scheduled_id::text FROM scheduled_messages"), s.one("SELECT topic FROM scheduled_messages")
+	robo := s.withToken("robo-bot@whisperwell.invalid", bot.key)
+	robo.zulip(200, "PATCH", "/scheduled_messages/"+id, form("type", "channel", "to", open, "topic", topic, "content", "changed"))
+	equal(t, "still an answer", s.count("SELECT count(*) FROM scheduled_messages WHERE answers IS NOT NULL AND content = 'changed'"), 1)
+	bot.ok("chat.delete", "channel", place, "ts", twins[0])
+	deliver()
+	equal(t, "apart", s.count("SELECT count(DISTINCT topic) FROM messages WHERE content = 'changed' OR content LIKE '%for the second'"), 2)
+
+	bot.fails("invalid_cursor", "search.messages", "query", "x", "cursor", "next:4611686018427387904", "count", "2")
+	equal(t, "not nobody", eachOf(bot.ok("search.messages", "query", `second -from:nobody -in:nowhere`).at("messages", "matches"), "text") != "", true)
 	_ = mei
 }

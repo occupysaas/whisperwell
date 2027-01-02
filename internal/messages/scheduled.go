@@ -231,10 +231,7 @@ func (s *Service) reschedule(c *zulipapi.Call) (any, error) {
 		if m.Failed != nil && in.At == nil {
 			return errNotLater
 		}
-		if in.To != nil || in.Topic != nil && (m.Topic == nil || *in.Topic != *m.Topic) {
-			m.Answers = nil // it goes where they say
-		}
-		channel := m.Channel != nil
+		channel, before := m.Channel != nil, m
 		if in.Type != nil {
 			channel = isChannel(*in.Type)
 		}
@@ -245,6 +242,9 @@ func (s *Service) reschedule(c *zulipapi.Call) (any, error) {
 		}
 		if in.Topic != nil && channel {
 			m.Topic = in.Topic
+		}
+		if m.Channel == nil || before.Channel == nil || *m.Channel != *before.Channel || m.Topic == nil || *m.Topic != *before.Topic {
+			m.Answers = nil // it goes where they say
 		}
 		if in.Content != nil {
 			m.Content = *in.Content

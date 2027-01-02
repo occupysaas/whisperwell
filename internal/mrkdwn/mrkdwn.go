@@ -259,10 +259,10 @@ func (m *Message) blocks() (parts []string, app, other bool) {
 	return parts, app, other
 }
 
-// Lost names what Whole leaves out, each kind once.
+// Lost names what Whole leaves out, each kind once, and not more than twenty.
 func (m *Message) Lost() (all []string) {
 	add := func(what string) {
-		if !slices.Contains(all, what) {
+		if len(all) < 20 && !slices.Contains(all, what) {
 			all = append(all, what)
 		}
 	}

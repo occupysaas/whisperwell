@@ -478,19 +478,28 @@ func history(c *call) (answer, error) {
 	return answer{"messages": out, "has_more": next != "", "response_metadata": more(next)}, nil
 }
 
+// firstAfter finds the first message of the topic t.name after t.past that someone may read. A
+// message that wasn't moved arrived with its own number, so most of what they may not read
+// is skipped in the index.
+const firstAfter = `SELECT min(x.message_id) FROM mine r CROSS JOIN LATERAL (
+		(SELECT m.message_id FROM messages m WHERE m.channel_id = $2 AND lower(m.topic) = t.name AND m.message_id > greatest(r.after, t.past) AND m.message_id <= coalesce(r.until, 9223372036854775807)
+			AND (r.until IS NULL OR m.arrival <= r.until) ORDER BY m.message_id LIMIT 1)
+		UNION ALL
+		(SELECT m.message_id FROM messages m WHERE m.channel_id = $2 AND lower(m.topic) = t.name AND m.arrival > m.message_id AND m.message_id > t.past AND m.message_id <= r.after
+			AND m.arrival > r.after AND (r.until IS NULL OR m.arrival <= r.until) ORDER BY m.message_id LIMIT 1)) x`
+
 // channelSQL finds what stands in a channel: general chat, and the beginning of each topic that
 // isn't for a message there that they may read. It goes from one topic to the next in the index, as a topic can have
 // a million messages.
-const channelSQL = `WITH RECURSIVE mine AS MATERIALIZED (SELECT * FROM readable($1) WHERE channel_id = $2), topics(name) AS (
-		SELECT ''
-		UNION ALL SELECT (SELECT lower(m.topic) FROM messages m WHERE m.channel_id = $2 AND lower(m.topic) > t.name ORDER BY lower(m.topic) LIMIT 1) FROM topics t WHERE t.name IS NOT NULL
+const channelSQL = `WITH RECURSIVE mine AS MATERIALIZED (SELECT * FROM readable($1) WHERE channel_id = $2), topics(name, past) AS (
+		SELECT '', 0::bigint
+		UNION ALL SELECT (SELECT lower(m.topic) FROM messages m WHERE m.channel_id = $2 AND lower(m.topic) > t.name ORDER BY lower(m.topic) LIMIT 1), 0 FROM topics t WHERE t.name IS NOT NULL
 	)
 	SELECT m.message_id FROM (
 		(SELECT m.message_id, m.sent_at FROM messages m JOIN mine r ON m.arrival > r.after AND (r.until IS NULL OR m.arrival <= r.until)
 			WHERE m.channel_id = $2 AND lower(m.topic) = ''%[1]s ORDER BY m.message_id DESC LIMIT %[2]d)
 		UNION ALL
-		SELECT f.message_id, f.sent_at FROM topics t CROSS JOIN LATERAL (SELECT m.message_id, m.sent_at FROM messages m
-			WHERE m.channel_id = $2 AND lower(m.topic) = t.name AND EXISTS (SELECT FROM mine r WHERE m.arrival > r.after AND (r.until IS NULL OR m.arrival <= r.until)) ORDER BY m.message_id LIMIT 1) f
+		SELECT f.message_id, f.sent_at FROM topics t JOIN messages f ON f.message_id = (` + firstAfter + `)
 		WHERE t.name <> '' AND NOT EXISTS (SELECT FROM slack_threads s JOIN messages m USING (message_id) JOIN mine r ON m.arrival > r.after AND (r.until IS NULL OR m.arrival <= r.until)
 			WHERE s.channel_id = $2 AND lower(s.topic) = t.name)
 	) m WHERE true%[1]s ORDER BY m.message_id DESC`

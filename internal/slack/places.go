@@ -3,6 +3,9 @@ package slack
 import (
 	"context"
 	"errors"
+	"github.com/occupysaas/whisperwell/internal/channels"
+	"github.com/occupysaas/whisperwell/internal/messages"
+	"github.com/occupysaas/whisperwell/internal/zulipapi"
 	"slices"
 	"strings"
 
@@ -30,7 +33,8 @@ func init() {
 		if err == nil && p.people == nil {
 			err = fail("method_not_supported_for_channel_type")
 		}
-		return answer{"no_op": true, "already_closed": true}, err
+		c.warned = append(c.warned, "conversations stay open on this server")
+		return answer{"no_op": true}, err
 	}
 	methods["conversations.create"] = createChannel
 	methods["conversations.join"] = joinChannel
@@ -364,6 +368,13 @@ func (c *call) direct(ids []int64) (p place, fresh bool, err error) {
 			if active < len(ids) {
 				return fail("user_disabled")
 			}
+			if err := messages.MayStart(ctx, tx, c.user, ids); err != nil {
+				var refused *zulipapi.Error
+				if errors.As(err, &refused) {
+					err = failure{"restricted_action", refused.Message}
+				}
+				return err
+			}
 			err = tx.QueryRow(ctx, "SELECT conversation_of($1)", ids).Scan(&p.ID)
 		}
 		p.people, p.Inside = ids, true
@@ -432,13 +443,20 @@ func createChannel(c *call) (answer, error) {
 	return c.shown(out.ID)
 }
 
+// named is c for operations that take the name of a channel. They refuse if it isn't p's any more.
+func (c *call) named(p place) *call {
+	one := *c
+	one.r = c.r.WithContext(channels.Only(c.r.Context(), p.ID))
+	return &one
+}
+
 // join takes people into a channel.
 func (c *call) join(p place, ids []int64) error {
 	values := map[string]string{"subscriptions": text([]answer{{"name": p.Name}})}
 	if ids != nil {
 		values["principals"] = text(ids)
 	}
-	return c.do("subscribe", nil, values, nil)
+	return c.named(p).do("subscribe", nil, values, nil)
 }
 
 func joinChannel(c *call) (answer, error) {
@@ -469,7 +487,7 @@ func leaveChannel(c *call) (answer, error) {
 	if !p.Inside {
 		return answer{}, nil
 	}
-	return answer{}, c.do("unsubscribe", nil, map[string]string{"subscriptions": text([]string{p.Name})}, nil)
+	return answer{}, c.named(p).do("unsubscribe", nil, map[string]string{"subscriptions": text([]string{p.Name})}, nil)
 }
 
 func invite(c *call) (answer, error) {
@@ -514,7 +532,7 @@ func kick(c *call) (answer, error) {
 	var out struct {
 		Removed []string
 	}
-	if err := c.do("unsubscribe", nil, map[string]string{"subscriptions": text([]string{p.Name}), "principals": text(ids)}, &out); err != nil {
+	if err := c.named(p).do("unsubscribe", nil, map[string]string{"subscriptions": text([]string{p.Name}), "principals": text(ids)}, &out); err != nil {
 		return nil, err
 	}
 	if len(out.Removed) == 0 {

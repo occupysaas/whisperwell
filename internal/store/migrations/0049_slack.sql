@@ -18,6 +18,6 @@ CREATE TABLE slack_uploads (
 );
 CREATE INDEX slack_uploads_user ON slack_uploads (user_id);
 
--- The message that a scheduled one answers. Where that goes is settled when it is sent.
-ALTER TABLE scheduled_messages ADD COLUMN answers bigint REFERENCES messages ON DELETE SET NULL;
-CREATE INDEX scheduled_messages_answers ON scheduled_messages (answers) WHERE answers IS NOT NULL;
+-- The message that a scheduled one answers. Where that goes is settled when it is sent. The
+-- message may be gone by then, and that matters, so this isn't a reference.
+ALTER TABLE scheduled_messages ADD COLUMN answers bigint;
