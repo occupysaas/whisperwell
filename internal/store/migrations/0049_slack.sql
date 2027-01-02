@@ -6,3 +6,14 @@ CREATE TABLE slack_threads (
     topic      text NOT NULL CHECK (topic <> '' AND length(topic) <= 60)
 );
 CREATE UNIQUE INDEX slack_threads_topic ON slack_threads (channel_id, lower(topic));
+
+-- A program for Slack asks for an address first, and sends the file there. The number of the
+-- file is set aside for it. Each address works once, for an hour.
+CREATE TABLE slack_uploads (
+    token_hash bytea PRIMARY KEY,
+    user_id    bigint NOT NULL REFERENCES users ON DELETE CASCADE,
+    file_id    bigint NOT NULL UNIQUE,
+    name       text NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX slack_uploads_user ON slack_uploads (user_id);

@@ -12,6 +12,7 @@ import (
 
 // codes are what Slack calls otherwise than Zulip, or uses for another emoji.
 var codes = map[string]string{
+	"+1": "1f44d", "-1": "1f44e",
 	"8ball": "1f3b1", "adult": "1f9d1", "arrow_backward": "25c0", "arrow_double_down": "23ec", "arrow_double_up": "23eb", "arrow_down": "2b07",
 	"arrow_down_small": "1f53d", "arrow_forward": "25b6", "arrow_heading_down": "2935", "arrow_heading_up": "2934", "arrow_left": "2b05",
 	"arrow_lower_left": "2199", "arrow_lower_right": "2198", "arrow_right": "27a1", "arrow_right_hook": "21aa", "arrow_up": "2b06",
@@ -74,11 +75,14 @@ var names = func() map[string]string {
 			all[code] = list[0]
 		}
 	}
+	return all
+}()
+
+var standard = func() map[string]string {
+	all := map[string]string{}
 	for line := range strings.Lines(unicodeNames) {
 		name, code, _ := strings.Cut(strings.TrimSpace(line), " ")
-		if codes[name] == "" {
-			codes[name] = code
-		}
+		all[name] = code
 	}
 	return all
 }()
@@ -86,7 +90,9 @@ var names = func() map[string]string {
 // Emoji finds the one that Slack calls name. A skin tone is left out.
 func Emoji(name string) (ours, code string, ok bool) {
 	name, _, _ = strings.Cut(name, "::")
-	code = codes[name]
+	if code = codes[name]; code == "" {
+		code = standard[name]
+	}
 	if country, isFlag := strings.CutPrefix(name, "flag-"); isFlag && len(country) == 2 {
 		code = flag(country)
 	}
@@ -106,12 +112,14 @@ func flag(country string) string {
 	return strings.Join(parts, "-")
 }
 
-// slackNames are names of Slack's for the emoji that are called otherwise here.
+// slackNames are what Slack calls an emoji, if that isn't what Zulip does.
 var slackNames = func() map[string]string {
 	all := map[string]string{}
 	for _, name := range slices.Sorted(maps.Keys(codes)) {
-		// The shortest, and Slack's own "+1" rather than "thumbsup".
-		if code := codes[name]; names[code] != "" && (all[code] == "" || len(name) < len(all[code])) {
+		if strings.Contains(name, "man-") || strings.HasPrefix(name, "thumbs") || name == "simple_smile" {
+			continue // Slack has a more usual one
+		}
+		if code := codes[name]; all[code] == "" || len(name) < len(all[code]) {
 			all[code] = name
 		}
 	}
@@ -120,11 +128,19 @@ var slackNames = func() map[string]string {
 
 // EmojiName is what Slack calls one of ours, so that Emoji finds it again.
 func EmojiName(ours, code string) string {
-	if _, same, ok := Emoji(ours); ok && same == code {
+	if codes[ours] == code {
 		return ours
 	}
 	if name := slackNames[code]; name != "" {
 		return name
+	}
+	if _, same, _ := Emoji(ours); same == code {
+		return ours
+	}
+	for name, one := range standard {
+		if one == code {
+			return name
+		}
 	}
 	return ours
 }

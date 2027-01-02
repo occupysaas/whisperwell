@@ -275,30 +275,41 @@ func meMessage(c *call) (answer, error) {
 	return out, err
 }
 
-func (c *call) post(content string) (answer, error) {
+// draft is a message with its place, before it's sent.
+func (c *call) draft(content string) (place, messages.Post, error) {
+	in := messages.Post{Client: "Slack API", Text: content}
 	if content == "" {
-		return nil, fail("no_text")
+		return place{}, in, fail("no_text")
 	}
 	p, err := c.target()
 	if err != nil {
-		return nil, err
+		return p, in, err
 	}
-	in := messages.Post{Client: "Slack API", People: p.people, Text: content}
-	if p.people == nil {
+	if in.People = p.people; p.people == nil {
 		in.Channel = p.ID
 	}
 	if ts := c.args["thread_ts"]; ts != "" {
-		if in.Answers, err = c.find(p, ts, "thread_not_found"); err != nil {
-			return nil, err
-		}
+		in.Answers, err = c.find(p, ts, "thread_not_found")
+	}
+	return p, in, err
+}
+
+func unsent(err error) error {
+	var refused *zulipapi.Error
+	if errors.As(err, &refused) && strings.HasPrefix(refused.Message, "Not authorized to send") {
+		return failure{"not_in_channel", refused.Message}
+	}
+	return err
+}
+
+func (c *call) post(content string) (answer, error) {
+	p, in, err := c.draft(content)
+	if err != nil {
+		return nil, err
 	}
 	id, err := c.Posts.Post(c.r, c.user, in)
 	if err != nil {
-		var refused *zulipapi.Error
-		if errors.As(err, &refused) && strings.HasPrefix(refused.Message, "Not authorized to send") {
-			err = failure{"not_in_channel", refused.Message}
-		}
-		return nil, err
+		return nil, unsent(err)
 	}
 	m, err := c.message(p, id)
 	if err != nil {
@@ -388,9 +399,15 @@ func permalink(c *call) (answer, error) {
 	if err != nil {
 		return nil, err
 	}
+	link, err := c.link(p, id)
+	return answer{"channel": p.id(), "permalink": link}, err
+}
+
+// link is the address of a message in the web app.
+func (c *call) link(p place, id int64) (string, error) {
 	var topic *string
 	if err := c.DB.QueryRow(c.r.Context(), "SELECT topic FROM messages WHERE message_id = $1", id).Scan(&topic); err != nil {
-		return nil, err
+		return "", err
 	}
 	where := ""
 	if topic != nil {
@@ -398,7 +415,7 @@ func permalink(c *call) (answer, error) {
 	} else {
 		where = "dm/" + strings.ReplaceAll(strings.Trim(fmt.Sprint(p.people), "[]"), " ", ",") + map[bool]string{true: "-group", false: "-dm"}[len(p.people) > 2]
 	}
-	return answer{"channel": p.id(), "permalink": fmt.Sprintf("%s/#narrow/%s/near/%d", c.site(), where, id)}, nil
+	return fmt.Sprintf("%s/#narrow/%s/near/%d", c.site(), where, id), nil
 }
 
 // readable joins the messages m that $1 may read in the channel $2.

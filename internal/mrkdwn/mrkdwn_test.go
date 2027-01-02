@@ -60,8 +60,10 @@ func TestEmoji(t *testing.T) {
 	if got := EmojiName("working_on_it", "1f6e0"); got == "" {
 		t.Error("no name")
 	}
-	if got := EmojiName("+1", "1f44d"); got != "+1" {
-		t.Error(got)
+	for ours, want := range map[string]string{"+1": "+1", "puppy": "dog", "tada": "tada", "shrug": "shrug", "dog": "dog2"} {
+		if got := EmojiName(ours, markup.EmojiCode(ours)); got != want {
+			t.Errorf("%s is called %s, want %s", ours, got, want)
+		}
 	}
 }
 

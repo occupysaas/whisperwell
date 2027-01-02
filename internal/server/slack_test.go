@@ -3,10 +3,13 @@ package server
 import (
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	slackapi "github.com/occupysaas/whisperwell/api/slack"
 	"github.com/occupysaas/whisperwell/internal/slack"
@@ -319,4 +322,158 @@ func TestSlackPeople(t *testing.T) {
 		}
 	}
 	equal(t, "people", all, s.count("SELECT count(*) FROM users WHERE server_bot IS NULL"))
+}
+
+func TestSlackFiles(t *testing.T) {
+	t.Parallel()
+	s, ada, mei, bot, botID := newSlack(t)
+	open := s.newChannel(ada, "Open")
+	s.putIn(open, s.ada, botID)
+	place := slackID(slack.Channel, open)
+	upload := func(name, kind, body string) string {
+		t.Helper()
+		started := bot.ok("files.getUploadURLExternal", "filename", name, "length", fmt.Sprint(len(body)))
+		address := strings.TrimPrefix(started.at("upload_url").(string), s.url)
+		send := func() (int, string) {
+			r, _ := http.NewRequest("POST", s.url+address, strings.NewReader(body))
+			r.Header.Set("Content-Type", kind)
+			res, err := http.DefaultClient.Do(r)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer func() { _ = res.Body.Close() }()
+			text, _ := io.ReadAll(res.Body)
+			return res.StatusCode, string(text)
+		}
+		if status, text := send(); status != 200 || !strings.HasPrefix(text, "OK - ") {
+			t.Fatal(status, text)
+		}
+		if status, _ := send(); status != 404 {
+			t.Error("the address works twice", status)
+		}
+		return started.at("file_id").(string)
+	}
+	plan := upload("plan.txt", "application/octet-stream", "the plan")
+	note := upload("note.txt", "multipart/form-data; boundary=x", "--x\r\nContent-Disposition: form-data; name=\"file\"; filename=\"other.txt\"\r\nContent-Type: text/plain\r\n\r\na note\r\n--x--\r\n")
+	done := bot.ok("files.completeUploadExternal", "files", `[{"id":"`+plan+`","title":"The [plan]"},{"id":"`+note+`"}]`, "channel_id", place, "initial_comment", "*Here*")
+	equal(t, "files", eachOf(done.at("files"), "id"), plan+" | "+note)
+	text := s.one("SELECT content FROM messages ORDER BY message_id DESC LIMIT 1")
+	if !strings.HasPrefix(text, "**Here**\n[The ") || !strings.Contains(text, "/plan.txt)\n[note.txt](/user_uploads/") {
+		t.Error(text)
+	}
+	message := bot.ok("conversations.history", "channel", place).at("messages", 0)
+	equal(t, "in the message", eachOf(message.(map[string]any)["files"], "name"), "plan.txt | note.txt")
+	info := bot.ok("files.info", "file", plan).at("file").(map[string]any)
+	equal(t, "where", fmt.Sprint(info["channels"], info["is_public"], info["size"]), "["+place+"] true 8")
+	equal(t, "list", eachOf(bot.ok("files.list", "channel", place, "types", "all").at("files"), "id"), note+" | "+plan)
+	equal(t, "page", fmt.Sprint(bot.ok("files.list", "count", "1", "page", "2").at("paging")), "map[count:1 page:2 pages:2 total:2]")
+	equal(t, "no pictures", len(bot.ok("files.list", "types", "images").at("files").([]any)), 0)
+
+	get := func(key, address string) (int, string) {
+		r, _ := http.NewRequest("GET", address, nil)
+		if key != "" {
+			r.Header.Set("Authorization", "Bearer "+key)
+		}
+		res, err := http.DefaultClient.Do(r)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer func() { _ = res.Body.Close() }()
+		body, _ := io.ReadAll(res.Body)
+		return res.StatusCode, strings.TrimSpace(string(body))
+	}
+	address := info["url_private"].(string)
+	status, body := get(bot.key, address)
+	equal(t, "download", fmt.Sprint(status, body), "200the plan")
+	status, body = get("", address)
+	equal(t, "without a key", fmt.Sprint(status, body), "401not_authed")
+
+	// Someone else's bot doesn't see a file that is in no message, or in a hidden channel.
+	_, other := ada.newBot("other")
+	_, key, _ := (&http.Request{Header: other.header}).BasicAuth()
+	stranger := slackClient{s.anonymous(), key}
+	own := upload("own.txt", "text/plain", "mine")
+	stranger.fails("file_not_found", "files.info", "file", own)
+	stranger.fails("file_not_found", "files.completeUploadExternal", "files", `[{"id":"`+own+`"}]`, "channel_id", place)
+	address = bot.ok("files.info", "file", own).at("file", "url_private").(string)
+	status, _ = get(key, address)
+	equal(t, "not theirs", status, 404)
+	stranger.ok("files.info", "file", plan)
+	stranger.fails("cant_delete_file", "files.delete", "file", plan)
+	bot.ok("files.delete", "file", plan)
+	bot.fails("file_not_found", "files.info", "file", plan)
+	bot.fails("file_upload_size_restricted", "files.getUploadURLExternal", "filename", "x", "length", "99999999999")
+	_ = mei
+}
+
+func TestSlackOthers(t *testing.T) {
+	t.Parallel()
+	s, ada, mei, bot, botID := newSlack(t)
+	open := s.newChannel(ada, "Open")
+	s.putIn(open, s.ada, s.mei, botID)
+	hidden := s.newChannel(ada, "Hidden", "invite_only", "true", "subscribers", "["+s.ada+"]")
+	ada.say(hidden, "t", "needle in secret")
+	place := slackID(slack.Channel, open)
+	ts := bot.ok("chat.postMessage", "channel", place, "text", "needle one").at("ts").(string)
+	at := []string{"channel", place, "timestamp", ts}
+	with := func(more ...string) []string { return append(append([]string{}, at...), more...) }
+
+	bot.ok("reactions.add", with("name", "thumbsup")...)
+	bot.fails("already_reacted", "reactions.add", with("name", "+1")...)
+	bot.ok("reactions.add", with("name", "dog")...)
+	bot.fails("invalid_name", "reactions.add", with("name", "no_such_thing")...)
+	bot.fails("bad_timestamp", "reactions.add", "channel", place, "timestamp", "x", "name", "+1")
+	equal(t, "names", eachOf(bot.ok("reactions.get", at...).at("message", "reactions"), "name"), "+1 | dog")
+	equal(t, "list", len(bot.ok("reactions.list").at("items").([]any)), 1)
+	bot.ok("reactions.remove", with("name", "+1")...)
+	bot.fails("no_reaction", "reactions.remove", with("name", "+1")...)
+	bot.fails("no_item_specified", "reactions.remove", "name", "+1")
+
+	mei.say(open, "Topic", "another needle")
+	found := bot.ok("search.messages", "query", "needle").at("messages")
+	equal(t, "search", eachOf(found.(map[string]any)["matches"], "text"), "another needle | needle one")
+	search := func(query string, more ...string) any {
+		t.Helper()
+		out := bot.ok("search.messages", append([]string{"query", query}, more...)...)
+		return eachOf(out.at("messages", "matches"), "text")
+	}
+	equal(t, "from", search("needle from:<@"+slackID(slack.Person, s.mei)+">"), "another needle")
+	equal(t, "from me", search("from:me in:#open"), "needle one")
+	equal(t, "not", search(`needle -from:"Mei Tanaka"`), "needle one")
+	equal(t, "nobody", search("needle from:nobody"), "")
+	equal(t, "hidden", search("needle in:hidden"), "")
+	equal(t, "pages", search("needle", "count", "1", "page", "2", "sort", "timestamp"), "needle one")
+	equal(t, "oldest first", search("needle", "sort_dir", "asc"), "needle one | another needle")
+	bot.fails("invalid_arguments", "search.messages", "query", "needle before:2027-01-01")
+
+	group := mei.zulip(200, "POST", "/user_groups/create", form("name", "Ops Team", "description", "On call", "members", "["+s.mei+"]"))
+	_ = group
+	groups := bot.ok("usergroups.list", "include_users", "true", "include_count", "true").at("usergroups")
+	equal(t, "groups", eachOf(groups, "handle")+eachOf(groups, "users"), "ops.team["+slackID(slack.Person, s.mei)+"]")
+	id := groups.([]any)[0].(map[string]any)["id"].(string)
+	equal(t, "in it", fmt.Sprint(bot.ok("usergroups.users.list", "usergroup", id).at("users")), "["+slackID(slack.Person, s.mei)+"]")
+	bot.fails("no_such_subteam", "usergroups.users.list", "usergroup", "S000ZZZZZZ")
+	bot.ok("emoji.list")
+
+	later := fmt.Sprint(time.Now().Add(time.Hour).Unix())
+	one := bot.ok("chat.scheduleMessage", "channel", place, "text", "*later*", "post_at", later)
+	bot.ok("chat.scheduleMessage", "channel", place, "text", "answer", "post_at", later, "thread_ts", ts)
+	bot.ok("chat.scheduleMessage", "channel", slackID(slack.Person, s.mei), "text", "direct", "post_at", later)
+	bot.fails("time_in_past", "chat.scheduleMessage", "channel", place, "text", "x", "post_at", "5")
+	bot.fails("invalid_time", "chat.scheduleMessage", "channel", place, "text", "x", "post_at", "soon")
+	equal(t, "scheduled", eachOf(bot.ok("chat.scheduledMessages.list").at("scheduled_messages"), "text"), "*later* | answer | direct")
+	equal(t, "in one channel", eachOf(bot.ok("chat.scheduledMessages.list", "channel", place, "limit", "1").at("scheduled_messages"), "text"), "*later*")
+	equal(t, "topic", s.one("SELECT topic FROM scheduled_messages WHERE content LIKE '%answer'"), s.one("SELECT topic FROM slack_threads"))
+	bot.ok("chat.deleteScheduledMessage", "channel", place, "scheduled_message_id", one.at("scheduled_message_id").(string))
+	bot.fails("invalid_scheduled_message_id", "chat.deleteScheduledMessage", "channel", place, "scheduled_message_id", one.at("scheduled_message_id").(string))
+
+	// Everything that S2 promises is there.
+	for name, m := range slackapi.Methods() {
+		if built := slices.Contains(slack.Built(), name); built != (m.Step == "S2") {
+			t.Errorf("%s is in %s: built is %v", name, m.Step, built)
+		}
+	}
+	equal(t, "not yet", bot.ok("auth.revoke", "test", "1").at("revoked"), false)
+	equal(t, "revoked", bot.ok("auth.revoke").at("revoked"), true)
+	bot.fails("invalid_auth", "auth.test")
 }

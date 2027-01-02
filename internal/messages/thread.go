@@ -42,7 +42,6 @@ func (s *Service) Post(r *http.Request, user auth.User, in Post) (first int64, e
 		t := &thread{about: in.Answers}
 		for i, text := range texts {
 			m := message{sender: user.ID, client: in.Client, read: readBySender(in.Client)}
-			var err error
 			if in.Channel != 0 {
 				if i == 0 {
 					t.text = text
@@ -51,14 +50,10 @@ func (s *Service) Post(r *http.Request, user auth.User, in Post) (first int64, e
 				m.thread = t
 				_, _, err = s.toChannel(c, tx, &m, to, &topic, text)
 			} else {
-				if in.Answers != 0 && i == 0 {
-					var to []int64
-					if err := tx.QueryRow(r.Context(), `SELECT people FROM messages JOIN conversations USING (conversation_id) WHERE message_id = $1`, in.Answers).Scan(&to); errors.Is(err, pgx.ErrNoRows) {
-						return ErrNoThread
-					} else if err != nil {
+				if i == 0 {
+					if text, err = in.direct(r.Context(), tx, text); err != nil {
 						return err
 					}
-					text = mrkdwn.AnswerTo("dm/"+strings.ReplaceAll(strings.Trim(fmt.Sprint(to), "[]"), " ", ","), in.Answers) + text
 				}
 				to, _ := json.Marshal(in.People)
 				_, err = s.toPeople(c, tx, &m, to, text)
@@ -73,6 +68,65 @@ func (s *Service) Post(r *http.Request, user auth.User, in Post) (first int64, e
 		return nil
 	})
 	return first, err
+}
+
+// direct is the text of an answer in a conversation.
+func (in Post) direct(ctx context.Context, tx pgx.Tx, text string) (string, error) {
+	if in.Answers == 0 {
+		return text, nil
+	}
+	var to []int64
+	err := tx.QueryRow(ctx, `SELECT people FROM messages JOIN conversations USING (conversation_id) WHERE message_id = $1`, in.Answers).Scan(&to)
+	if errors.Is(err, pgx.ErrNoRows) {
+		err = ErrNoThread
+	}
+	return mrkdwn.AnswerTo("dm/"+strings.ReplaceAll(strings.Trim(fmt.Sprint(to), "[]"), " ", ","), in.Answers) + text, err
+}
+
+// PostLater sends one at a time in seconds, and returns the number of the scheduled message. What
+// it answers gets its topic now.
+func (s *Service) PostLater(r *http.Request, user auth.User, in Post, at int64) (id int64, err error) {
+	if err := ahead(at); err != nil {
+		return 0, err
+	}
+	c, ctx := &zulipapi.Call{Request: r, User: user}, r.Context()
+	err = s.People.Auth.Begin(ctx, func(tx pgx.Tx) error {
+		m := scheduled{Person: user.ID, Content: in.Text, Client: in.Client, Read: readBySender(in.Client), At: at, People: in.People}
+		if in.Channel != 0 {
+			// In the order of toChannel, which check calls.
+			if _, err := tx.Exec(ctx, `SELECT FROM users WHERE user_id = $1 OR user_id = (SELECT bot_owner_id FROM users WHERE user_id = $1)
+				ORDER BY user_id FOR SHARE`, user.ID); err != nil {
+				return err
+			}
+			if _, err := tx.Exec(ctx, "SELECT FROM channels WHERE channel_id = $1 FOR SHARE", in.Channel); err != nil {
+				return err
+			}
+			one := message{content: in.Text}
+			topic, err := (&thread{about: in.Answers, text: in.Text}).place(ctx, tx, &one, in.Channel)
+			if err != nil {
+				return err
+			}
+			m.Channel, m.Topic, m.Content = &in.Channel, &topic, one.content
+		} else {
+			to, err := json.Marshal(in.People)
+			if err != nil {
+				return err
+			}
+			if err := m.to(false, to); err != nil {
+				return err
+			}
+			if m.Content, err = in.direct(ctx, tx, in.Text); err != nil {
+				return err
+			}
+		}
+		if err := s.check(c, tx, &m); err != nil {
+			return err
+		}
+		err := m.save(ctx, tx)
+		id = m.ID
+		return err
+	})
+	return id, err
 }
 
 // thread is where messages of one Post go.

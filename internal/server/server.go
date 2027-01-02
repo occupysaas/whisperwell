@@ -94,7 +94,7 @@ func New(c Config) (http.Handler, error) {
 	}))
 	// Nothing there uses the cookie, and programs may send any origin.
 	crossOrigin.AddInsecureBypassPattern("/api/v1/")
-	crossOrigin.AddInsecureBypassPattern(slack.Address)
+	crossOrigin.AddInsecureBypassPattern("/slack/")
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
@@ -154,7 +154,7 @@ func New(c Config) (http.Handler, error) {
 	(&previews.Service{DB: c.DB, Auth: accounts}).Routes(mux)
 	exporting.Routes(mux)
 	(&webhooks.Service{People: everyone, Posts: posts}).Routes(mux)
-	(&slack.Service{DB: c.DB, Auth: accounts, API: zulip, Posts: posts}).Routes(mux)
+	(&slack.Service{DB: c.DB, Auth: accounts, API: zulip, Posts: posts, Files: stored}).Routes(mux)
 	serveEmoji(mux)
 	mux.Handle("/api/", zulip)
 	mux.Handle("/json/", zulip)

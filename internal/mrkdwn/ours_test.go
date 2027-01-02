@@ -18,7 +18,7 @@ func TestOurs(t *testing.T) {
 		"# Title **x**\n* one\n- two":                       "*Title x*\n• one\n• two",
 		"2 * 3 * 4 and a*b*c":                               "2 * 3 * 4 and a*b*c",
 		"***both***":                                        "_*both*_",
-		":dog: :nope:":                                      ":dog2: :nope:",
+		":dog: :no_such:":                                   ":dog2: :no_such:",
 		AnswerTo("channel/1/topic/", 5) + "yes":             "yes",
 		"[broken](":                                         "[broken](",
 	} {

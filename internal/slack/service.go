@@ -18,6 +18,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	slackapi "github.com/occupysaas/whisperwell/api/slack"
 	"github.com/occupysaas/whisperwell/internal/auth"
+	"github.com/occupysaas/whisperwell/internal/files"
 	"github.com/occupysaas/whisperwell/internal/httpapi"
 	"github.com/occupysaas/whisperwell/internal/messages"
 	"github.com/occupysaas/whisperwell/internal/zulipapi"
@@ -29,6 +30,7 @@ type Service struct {
 	Auth  *auth.Service
 	API   *zulipapi.API // whose operations do the work, with its checks
 	Posts *messages.Service
+	Files *files.Service
 }
 
 // Address is where the methods are.
@@ -68,6 +70,8 @@ func Built() []string { return slices.Sorted(maps.Keys(methods)) }
 // Routes adds the address of the methods.
 func (s *Service) Routes(mux *http.ServeMux) {
 	mux.HandleFunc(Address+"{method}", s.serve)
+	mux.HandleFunc("POST "+uploads+"{token}", s.receive)
+	mux.HandleFunc("GET /slack/files/{file}/{name}", s.download)
 }
 
 func (s *Service) serve(w http.ResponseWriter, r *http.Request) {

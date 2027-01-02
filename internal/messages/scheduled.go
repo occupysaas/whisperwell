@@ -160,13 +160,19 @@ func (s *Service) schedule(c *zulipapi.Call) (any, error) {
 		if err := s.check(c, tx, &one); err != nil {
 			return err
 		}
-		if err := tx.QueryRow(ctx, `INSERT INTO scheduled_messages (user_id, channel_id, topic, people, content, client, read_by_sender, send_at)
-			VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING scheduled_id`, one.Person, one.Channel, one.Topic, one.People, one.Content, one.Client, one.Read, one.At).Scan(&m.ID); err != nil {
-			return err
-		}
-		return noteScheduled(ctx, tx, "add", m.ID, m.Person)
+		err := one.save(ctx, tx)
+		m.ID = one.ID
+		return err
 	})
 	return map[string]any{"scheduled_message_id": m.ID}, err
+}
+
+func (m *scheduled) save(ctx context.Context, tx pgx.Tx) error {
+	if err := tx.QueryRow(ctx, `INSERT INTO scheduled_messages (user_id, channel_id, topic, people, content, client, read_by_sender, send_at)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING scheduled_id`, m.Person, m.Channel, m.Topic, m.People, m.Content, m.Client, m.Read, m.At).Scan(&m.ID); err != nil {
+		return err
+	}
+	return noteScheduled(ctx, tx, "add", m.ID, m.Person)
 }
 
 func noteScheduled(ctx context.Context, tx pgx.Tx, op string, id, person int64) error {

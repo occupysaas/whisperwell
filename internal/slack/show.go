@@ -27,18 +27,29 @@ type root struct {
 	writers []int64
 }
 
-// show1 writes messages in Slack's form, in the order of ids. Whoever calls it knows that the
-// user may read them.
+// show1 writes messages of a place in Slack's form, in the order of ids. Whoever calls it knows
+// that the user may read them.
 func (c *call) show1(p place, ids []int64) ([]answer, error) {
-	ctx := c.r.Context()
+	all, err := c.byID(p, ids)
+	out := []answer{}
+	for _, id := range ids {
+		if m := all[id]; m != nil { // or it was just deleted
+			out = append(out, m)
+		}
+	}
+	return out, err
+}
+
+func (c *call) byID(p place, ids []int64) (map[int64]answer, error) {
+	ctx, out := c.r.Context(), map[int64]answer{}
 	if len(ids) == 0 {
-		return []answer{}, nil
+		return out, nil
 	}
 	rows, err := c.DB.Query(ctx, `SELECT m.message_id, m.sender_id, u.bot_type IS NOT NULL, u.display_name, m.sent_at, m.content, coalesce(m.topic, ''),
 			(SELECT t.topic FROM slack_threads t WHERE t.message_id = m.message_id), h.editor, h.edited
 		FROM messages m JOIN users u ON u.user_id = m.sender_id
 		LEFT JOIN LATERAL (SELECT editor, edited FROM message_history h WHERE h.message_id = m.message_id AND h.changed_content ORDER BY revision DESC LIMIT 1) h ON true
-		WHERE m.message_id = ANY($1) ORDER BY array_position($1, m.message_id)`, ids)
+		WHERE m.message_id = ANY($1)`, ids)
 	if err != nil {
 		return nil, err
 	}
@@ -77,7 +88,10 @@ func (c *call) show1(p place, ids []int64) ([]answer, error) {
 	if err != nil {
 		return nil, err
 	}
-	out := []answer{}
+	attached, err := c.attached(ids)
+	if err != nil {
+		return nil, err
+	}
 	for i, l := range lines {
 		one := answer{"type": "message", "user": ID(Person, l.sender), "text": texts[i], "ts": TS(l.sent, l.id), "team": teamID}
 		if l.bot {
@@ -88,6 +102,9 @@ func (c *call) show1(p place, ids []int64) ([]answer, error) {
 		}
 		if l.edited != nil {
 			one["edited"] = answer{"user": ID(Person, *l.editor), "ts": TS(time.Unix(*l.edited, 0), 0)}
+		}
+		if all := attached[l.id]; all != nil {
+			one["files"] = all
 		}
 		if all := reactions[l.id]; all != nil {
 			one["reactions"] = all
@@ -109,7 +126,7 @@ func (c *call) show1(p place, ids []int64) ([]answer, error) {
 				one["parent_user_id"] = ID(Person, r.sender)
 			}
 		}
-		out = append(out, one)
+		out[l.id] = one
 	}
 	return out, nil
 }

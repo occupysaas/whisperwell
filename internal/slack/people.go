@@ -18,7 +18,16 @@ func init() {
 		return answer{"args": c.args}, nil
 	}
 	methods["auth.test"] = authTest
+	methods["auth.revoke"] = func(c *call) (answer, error) {
+		if c.on("test") {
+			return answer{"revoked": false}, nil
+		}
+		return answer{"revoked": true}, c.Auth.EndKey(c.r.Context(), c.user)
+	}
 	methods["team.info"] = teamInfo
+	methods["usergroups.list"] = groupList
+	methods["usergroups.users.list"] = groupUsers
+	methods["emoji.list"] = emojiList
 	methods["bots.info"] = botInfo
 	methods["users.info"] = userInfo
 	methods["users.list"] = userList
@@ -261,4 +270,87 @@ func setPresence(c *call) (answer, error) {
 		return answer{}, nil
 	}
 	return answer{}, c.do("update-settings", nil, map[string]string{"presence_enabled": text(on)}, nil)
+}
+
+func groupList(c *call) (answer, error) {
+	var out struct {
+		Groups []struct {
+			ID          int64
+			Name        string
+			Description string
+			Creator     *int64 `json:"creator_id"`
+			Created     *int64 `json:"date_created"`
+			System      bool   `json:"is_system_group"`
+			Off         bool   `json:"deactivated"`
+		} `json:"user_groups"`
+	}
+	if err := c.do("get-user-groups", nil, map[string]string{"include_deactivated_groups": text(c.on("include_disabled"))}, &out); err != nil {
+		return nil, err
+	}
+	groups := []answer{}
+	for _, g := range out.Groups {
+		if g.System {
+			continue // such as all administrators, which Slack doesn't have
+		}
+		one := answer{"id": ID(Usergroup, g.ID), "team_id": teamID, "is_usergroup": true, "is_external": false, "name": g.Name, "handle": handle(g.Name), "description": g.Description, "date_delete": 0}
+		if g.Creator != nil {
+			one["created_by"] = ID(Person, *g.Creator)
+		}
+		if g.Created != nil {
+			one["date_create"], one["date_update"] = *g.Created, *g.Created
+		}
+		if g.Off {
+			one["date_delete"] = one["date_update"] // when isn't known here
+		}
+		if !g.Off && (c.on("include_users") || c.on("include_count")) {
+			users, err := c.groupPeople(g.ID)
+			if err != nil {
+				return nil, err
+			}
+			if one["user_count"] = len(users); c.on("include_users") {
+				one["users"] = users
+			}
+		}
+		groups = append(groups, one)
+	}
+	return answer{"usergroups": groups}, nil
+}
+
+func (c *call) groupPeople(id int64) ([]string, error) {
+	var out struct{ Members []int64 }
+	err := c.do("get-user-group-members", map[string]string{"user_group_id": num(id)}, nil, &out)
+	users := []string{}
+	for _, one := range out.Members {
+		users = append(users, ID(Person, one))
+	}
+	return users, err
+}
+
+func groupUsers(c *call) (answer, error) {
+	kind, n, ok := ReadID(c.args["usergroup"])
+	if !ok || kind != Usergroup {
+		return nil, fail("no_such_subteam")
+	}
+	users, err := c.groupPeople(n)
+	return answer{"users": users}, instead(err, "no_such_subteam")
+}
+
+func emojiList(c *call) (answer, error) {
+	var out struct {
+		Emoji map[string]struct {
+			Name string
+			URL  string `json:"source_url"`
+			Off  bool   `json:"deactivated"`
+		}
+	}
+	if err := c.do("get-custom-emoji", nil, nil, &out); err != nil {
+		return nil, err
+	}
+	all := map[string]string{}
+	for _, one := range out.Emoji {
+		if !one.Off {
+			all[one.Name] = c.address(one.URL)
+		}
+	}
+	return answer{"emoji": all, "cache_ts": num(time.Now().Unix())}, nil
 }

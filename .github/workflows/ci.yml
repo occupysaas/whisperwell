@@ -63,6 +63,10 @@ jobs:
         env:
           WHISPERWELL_DATABASE_URL: ${{ env.WHISPERWELL_TEST_DATABASE_URL }}
         run: ./compat/zulip-python.sh
+      - name: Slack's library for Node works
+        env:
+          WHISPERWELL_DATABASE_URL: ${{ env.WHISPERWELL_TEST_DATABASE_URL }}
+        run: ./compat/slack-node.sh
       - name: Dependency licences
         run: ./scripts/licences.sh
 
