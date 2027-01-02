@@ -39,7 +39,7 @@ another answer than from Zulip is in [decisions](compat/decisions.md).
 ## Not tried
 
 - A real team, and a server with many people at once.
-- A security test by a person. [What AI found and didn't look at](security/review-0.1.0.md) is written down.
+- A security test by a person. AI hasn't reviewed the security of the newest features either. [What AI found and didn't look at](security/review-0.1.0.md) is written down.
 - Screen readers, with a person who uses one. Real phones, for signing in.
 - Email and answers with a real mail provider.
 - Our exports in a real Zulip.
