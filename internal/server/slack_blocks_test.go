@@ -97,7 +97,7 @@ const decision = `[{"type":"section","text":{"type":"mrkdwn","text":"Deploy?"}},
 		{"type":"datepicker","action_id":"day"}]}]`
 
 func press(action, values, state string) string {
-	return fmt.Sprintf(`{"block":"b","action":%q,"values":[%s],"state":[%s]}`, action, values, state)
+	return fmt.Sprintf(`{"block":"b","action":%q,"values":[%s],"state":[%s],"window":"w1"}`, action, values, state)
 }
 
 func TestSlackClicks(t *testing.T) {
@@ -284,4 +284,149 @@ func TestSlackClicksBySocket(t *testing.T) {
 		t.Error("a click waited for an event:", took)
 	}
 	equal(t, "nothing stays", s.count("SELECT count(*) FROM slack_asks"), 0)
+}
+
+const anOrder = `{"type":"modal","callback_id":"order","private_metadata":"secret-note","notify_on_close":true,"title":{"type":"plain_text","text":"Order"},"submit":{"type":"plain_text","text":"Send"},"blocks":[
+	{"type":"section","text":{"type":"mrkdwn","text":"What do you *need*?"}},
+	{"type":"input","block_id":"what","label":{"type":"plain_text","text":"Thing"},"element":{"type":"plain_text_input","action_id":"t","max_length":5}},
+	{"type":"input","block_id":"n","optional":true,"label":{"type":"plain_text","text":"How many"},"element":{"type":"number_input","action_id":"t","min_value":"1","max_value":"9"}},
+	{"type":"section","block_id":"b","text":{"type":"mrkdwn","text":"From"},"accessory":{"type":"external_select","action_id":"shop"}}]}`
+
+func TestSlackForms(t *testing.T) {
+	t.Parallel()
+	s, ada, mei, _, _ := newPeopleSite(t)
+	got := make(chan map[string]any, 10)
+	answers := make(chan string, 10)
+	behind := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		data, _ := io.ReadAll(r.Body)
+		var body map[string]any
+		if json.Unmarshal(data, &body) == nil {
+			_, _ = io.WriteString(w, body["challenge"].(string))
+			return
+		}
+		form, _ := url.ParseQuery(string(data))
+		_ = json.Unmarshal([]byte(form.Get("payload")), &body)
+		got <- body
+		select {
+		case text := <-answers:
+			_, _ = io.WriteString(w, text)
+		default:
+		}
+	}))
+	t.Cleanup(behind.Close)
+	sites, err := outbound.ReadSites(behind.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	handler, err := New(Config{App: fstest.MapFS{}, DB: s.db, Live: runLive(t, s.db), WebhookSites: sites, Work: func(func(context.Context)) {}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	srv := httptest.NewServer(handler)
+	t.Cleanup(srv.Close)
+	s.url = srv.URL
+	made := mei.zulip(200, "POST", botsPath, form("short_name", "robo", "full_name", "Robo"))
+	botID := number(made.at("user_id"))
+	bot := slackClient{s.anonymous(), made.at("api_key").(string)}
+	room := s.newChannel(ada, "Room")
+	s.putIn(room, s.ada, s.mei, botID)
+	place := slackID(slack.Channel, room)
+	settings := "/whisperwell/1/bots/" + botID + "/slack"
+	mei.want(200, "POST", settings, `{"events":[]}`)
+	mei.want(200, "PUT", settings, fmt.Sprintf(`{"address":%q,"events":[]}`, behind.URL))
+	bot.ok("chat.postMessage", "channel", place, "blocks", decision)
+	at := "/whisperwell/1/messages/" + s.one("SELECT max(message_id) FROM messages") + "/actions"
+	trigger := func(at string) string {
+		t.Helper()
+		ada.want(204, "POST", at, press("yes", "", ""))
+		return (<-got)["trigger_id"].(string)
+	}
+
+	// A form opens once for each click, and only its program can use it.
+	key := trigger(at)
+	bot.fails("invalid_arguments", "views.open", "trigger_id", key, "view", `{"type":"home","blocks":[]}`)
+	bot.fails("invalid_arguments", "views.open", "trigger_id", key, "view", `{"type":"modal","title":{"text":"x"},"blocks":[{"type":"input","label":{"text":"x"},"element":{"type":"plain_text_input"}}]}`)
+	other := slackClient{s.anonymous(), mei.zulip(200, "POST", botsPath, form("short_name", "other", "full_name", "Other")).at("api_key").(string)}
+	other.fails("expired_trigger_id", "views.open", "trigger_id", key, "view", anOrder)
+	opened := bot.ok("views.open", "trigger_id", key, "view", anOrder).at("view").(map[string]any)
+	bot.fails("expired_trigger_id", "views.open", "trigger_id", key, "view", anOrder)
+	if late := trigger(at); late != "" {
+		s.exec("UPDATE slack_triggers SET made_at = made_at - interval '11 seconds'")
+		bot.fails("expired_trigger_id", "views.open", "trigger_id", late, "view", anOrder)
+	}
+	id := s.one("SELECT max(view_id) FROM slack_views")
+	form := "/whisperwell/1/views/" + id
+	equal(t, "window", s.one("SELECT page FROM slack_views WHERE view_id = "+id), "w1")
+	other.fails("not_found", "views.update", "view_id", opened["id"].(string), "view", anOrder)
+	bot.fails("hash_conflict", "views.update", "view_id", opened["id"].(string), "hash", "old", "view", anOrder)
+	bot.ok("views.update", "view_id", opened["id"].(string), "hash", opened["hash"].(string), "view", anOrder)
+
+	// Options come from the program, and others can't be chosen.
+	shop := func(value string) string {
+		return fmt.Sprintf(`{"block":"b","action":"shop","values":[%q],"state":[],"window":"w1"}`, value)
+	}
+	search := fmt.Sprintf(`{"viewId":%s,"block":"b","action":"shop","text":"mar"}`, id)
+	ada.want(400, "POST", form+"/actions", shop("m"))
+	answers <- `{"options":[{"text":{"type":"plain_text","text":"Market"},"value":"m"}]}`
+	if out, _ := json.Marshal(ada.want(200, "POST", "/whisperwell/1/slack-options", search).at("options")); string(out) != `[{"text":"Market","value":"m"}]` {
+		t.Errorf("%s", out)
+	}
+	equal(t, "search", fmt.Sprint((<-got)["value"]), "mar")
+	mei.want(404, "POST", "/whisperwell/1/slack-options", search)
+	ada.want(204, "POST", form+"/actions", shop("m"))
+	click := <-got
+	equal(t, "private", click["view"].(map[string]any)["private_metadata"], "secret-note")
+
+	// Another form above it, as far as that goes.
+	second := bot.ok("views.push", "trigger_id", click["trigger_id"].(string), "view", anOrder).at("view").(map[string]any)
+	equal(t, "below", second["previous_view_id"], opened["id"])
+	bot.fails("invalid_arguments", "views.push", "trigger_id", trigger(at), "view", anOrder)
+
+	// What is wrong doesn't reach the program, and nobody sends a form of someone else.
+	state := func(what, n string) string {
+		return fmt.Sprintf(`{"state":[{"block":"what","action":"t","values":[%q]},{"block":"n","action":"t","values":[%q]},{"block":"b","action":"shop","values":["m"]}]}`, what, n)
+	}
+	for _, wrong := range []string{`{"state":[]}`, state(" ", ""), state("too long", ""), state("tea", "10"), state("tea", "1.5"), state("tea", "x")} {
+		ada.want(400, "POST", form+"/submit", wrong)
+	}
+	mei.want(404, "POST", form+"/submit", state("tea", ""))
+	mei.want(404, "POST", form+"/close", `{"all":false}`)
+	equal(t, "nothing sent", len(got), 0)
+	next := func(says string) string {
+		t.Helper()
+		answers <- says
+		out := ada.want(200, "POST", form+"/submit", state("tea", "3"))
+		data, _ := json.Marshal(out.body)
+		return string(data)
+	}
+	equal(t, "errors", next(`{"response_action":"errors","errors":{"what":"Sold out","x":"y"}}`), `{"errors":{"what":"Sold out"},"next":"errors"}`)
+	sent := <-got
+	values, _ := json.Marshal(sent["view"].(map[string]any)["state"])
+	equal(t, "values", string(values), `{"values":{"b":{"shop":{"selected_option":{"text":{"emoji":true,"text":"Market","type":"plain_text"},"value":"m"},"type":"external_select"}},"n":{"t":{"type":"number_input","value":"3"}},"what":{"t":{"type":"plain_text_input","value":"tea"}}}}`)
+	if out := next(`{"response_action":"update","view":` + anOrder + `}`); !strings.Contains(out, `"next":"update"`) || !strings.Contains(out, `"id":`+id) || strings.Contains(out, "secret-note") {
+		t.Error(out)
+	}
+	<-got
+	answers <- `{"response_action":"dance"}`
+	ada.want(504, "POST", form+"/submit", state("tea", ""))
+	<-got
+	equal(t, "clear", next(`{"response_action":"clear"}`), `{"next":"clear"}`)
+	<-got
+	equal(t, "all gone", s.count("SELECT count(*) FROM slack_views"), 0)
+	ada.want(404, "POST", form+"/submit", state("tea", ""))
+
+	// Closing it is told if the program wants that.
+	bot.ok("views.open", "trigger_id", trigger(at), "view", anOrder)
+	form = "/whisperwell/1/views/" + s.one("SELECT max(view_id) FROM slack_views")
+	ada.want(204, "POST", form+"/close", `{"all":true}`)
+	closed := <-got
+	equal(t, "closed", fmt.Sprint(closed["type"], closed["is_cleared"]), "view_closedtrue")
+
+	// Something for one person. Nobody else gets it, and it isn't a message.
+	before := s.count("SELECT count(*) FROM messages")
+	bot.ok("chat.postEphemeral", "channel", place, "user", slackID(slack.Person, s.ada), "text", "only *you*")
+	bot.fails("user_not_in_channel", "chat.postEphemeral", "channel", place, "user", "U999999999", "text", "x")
+	equal(t, "note", s.one("SELECT html FROM slack_notes"), "<p>only <strong>you</strong></p>")
+	equal(t, "for", s.one("SELECT people::text FROM events WHERE kind = 'whisperwell_slack' AND op = 'note'"), "{"+s.ada+"}")
+	equal(t, "no message", s.count("SELECT count(*) FROM messages"), before)
 }

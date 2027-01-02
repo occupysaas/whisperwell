@@ -4,8 +4,10 @@ import (
 	"crypto/rand"
 	"encoding/json"
 	"fmt"
+	"math"
 	"net/url"
 	"slices"
+	"strconv"
 	"strings"
 	"unicode/utf8"
 
@@ -14,10 +16,11 @@ import (
 )
 
 const (
-	mostBlocks   = 50  // in a message
+	mostBlocks   = 50  // in a message, and twice as many in a form
 	mostElements = 25  // in one block of controls
 	mostOptions  = 100 // in a list, and fewer where all of them are in view
 	mostInView   = 10
+	mostField    = 3000 // characters in a field of a form
 )
 
 type words struct{ Text string }
@@ -53,6 +56,14 @@ type rawElement struct {
 	Conversations []string    `json:"initial_conversations"`
 	Date          string      `json:"initial_date"`
 	Time          string      `json:"initial_time"`
+	Moment        int64       `json:"initial_date_time"`
+	Initial       string      `json:"initial_value"`
+	Lines         bool        `json:"multiline"`
+	Shortest      int         `json:"min_length"`
+	Longest       int         `json:"max_length"`
+	Decimal       bool        `json:"is_decimal_allowed"`
+	Least         string      `json:"min_value"`
+	Greatest      string      `json:"max_value"`
 	Most          int         `json:"max_selected_items"`
 	Confirm       *struct {
 		Title, Text, Confirm, Deny words
@@ -64,8 +75,11 @@ type rawElement struct {
 var controlKinds = map[string]int{
 	"button": 0, "overflow": 5, "static_select": mostOptions, "multi_static_select": mostOptions, "checkboxes": mostInView, "radio_buttons": mostInView,
 	"users_select": 0, "multi_users_select": 0, "channels_select": 0, "multi_channels_select": 0, "conversations_select": 0, "multi_conversations_select": 0,
-	"external_select": 0, "multi_external_select": 0, "datepicker": 0, "timepicker": 0,
+	"external_select": 0, "multi_external_select": 0, "datepicker": 0, "timepicker": 0, "datetimepicker": 0,
 }
+
+// fields are the controls that only forms have.
+var fields = []string{"plain_text_input", "number_input", "email_text_input", "url_text_input"}
 
 func wrongBlock(format string, args ...any) error {
 	return failure{"invalid_blocks", fmt.Sprintf(format, args...)}
@@ -73,7 +87,7 @@ func wrongBlock(format string, args ...any) error {
 
 // readParts reads the blocks of a message, with texts in Slack's format. Without controls there are no parts, as the text
 // says it all. Kinds of controls that aren't there are in lost.
-func readParts(blocks string) (parts []messages.Part, named string, lost []string, err error) {
+func readParts(blocks string, form bool) (parts []messages.Part, named string, lost []string, err error) {
 	var raw []json.RawMessage
 	if blocks == "" {
 		return nil, "", nil, nil
@@ -81,8 +95,12 @@ func readParts(blocks string) (parts []messages.Part, named string, lost []strin
 	if json.Unmarshal([]byte(blocks), &raw) != nil {
 		return nil, "", nil, wrongBlock("blocks isn't a list")
 	}
-	if len(raw) > mostBlocks {
-		return nil, "", nil, wrongBlock("there are more than %d blocks", mostBlocks)
+	most := mostBlocks
+	if form {
+		most *= 2
+	}
+	if len(raw) > most {
+		return nil, "", nil, wrongBlock("there are more than %d blocks", most)
 	}
 	seen, any := map[string]bool{}, false
 	for i, data := range raw {
@@ -91,6 +109,11 @@ func readParts(blocks string) (parts []messages.Part, named string, lost []strin
 			ID        string `json:"block_id"`
 			Elements  []json.RawMessage
 			Accessory json.RawMessage
+			Element   json.RawMessage
+			Label     words
+			Hint      words
+			Optional  bool
+			Tells     bool `json:"dispatch_action"`
 		}
 		var shown mrkdwn.Block
 		if json.Unmarshal(data, &b) != nil || json.Unmarshal(data, &shown) != nil {
@@ -122,6 +145,11 @@ func readParts(blocks string) (parts []messages.Part, named string, lost []strin
 			}
 		case b.Type == "section" && len(b.Accessory) > 0 && string(b.Accessory) != "null":
 			elements = []json.RawMessage{b.Accessory}
+		case b.Type == "input" && form:
+			if strings.TrimSpace(b.Label.Text) == "" || utf8.RuneCountInString(b.Label.Text) > 2000 || utf8.RuneCountInString(b.Hint.Text) > 2000 || len(b.Element) == 0 {
+				return nil, "", nil, wrongBlock("block %d needs a label and an element", i+1)
+			}
+			elements = []json.RawMessage{b.Element}
 		}
 		var controls []messages.Control
 		actions := map[string]bool{}
@@ -130,7 +158,9 @@ func readParts(blocks string) (parts []messages.Part, named string, lost []strin
 			if json.Unmarshal(data, &e) != nil {
 				return nil, "", nil, wrongBlock("block %d has an element with parts of the wrong kind", i+1)
 			}
-			if _, ok := controlKinds[e.Type]; !ok {
+			_, known := controlKinds[e.Type]
+			input := b.Type == "input" && form
+			if input && (e.Type == "button" || e.Type == "overflow") || !known && !(input && slices.Contains(fields, e.Type)) {
 				if !slices.Contains(lost, e.Type) && len(lost) < 20 {
 					lost = append(lost, e.Type)
 				}
@@ -139,6 +169,12 @@ func readParts(blocks string) (parts []messages.Part, named string, lost []strin
 			one, err := e.control(b.ID)
 			if err != nil {
 				return nil, "", nil, wrongBlock("block %d: %s", i+1, err)
+			}
+			if input {
+				if one.Field, err = e.field(&one); err != nil {
+					return nil, "", nil, wrongBlock("block %d: %s", i+1, err)
+				}
+				one.Field.Name, one.Field.Hint, one.Field.Optional, one.Field.Tells = b.Label.Text, b.Hint.Text, b.Optional, b.Tells
 			}
 			if actions[one.Action] {
 				return nil, "", nil, wrongBlock("block %d has the action_id %q twice", i+1, one.Action)
@@ -151,11 +187,42 @@ func readParts(blocks string) (parts []messages.Part, named string, lost []strin
 			parts = append(parts, messages.Part{Controls: controls})
 		}
 	}
-	if !any {
+	if !any && !form {
 		return nil, "", lost, nil
 	}
 	whole, err := json.Marshal(raw)
 	return parts, string(whole), lost, err
+}
+
+// field reads how a control of a form can be filled in.
+func (e rawElement) field(c *messages.Control) (*messages.Field, error) {
+	f := &messages.Field{Lines: e.Lines, Decimal: e.Decimal}
+	if !slices.Contains(fields, e.Type) {
+		return f, nil
+	}
+	c.Value = ""
+	if e.Initial != "" {
+		c.Chosen = []string{e.Initial}
+	}
+	if e.Type == "plain_text_input" {
+		if e.Shortest < 0 || e.Longest < 0 || e.Longest > mostField || e.Longest > 0 && e.Shortest > e.Longest {
+			return f, fmt.Errorf("min_length and max_length have to be from 0 to %d", mostField)
+		}
+		f.Shortest, f.Longest = e.Shortest, e.Longest
+	}
+	if e.Type == "number_input" {
+		for text, into := range map[string]**float64{e.Least: &f.Least, e.Greatest: &f.Greatest} {
+			if text == "" {
+				continue
+			}
+			n, err := strconv.ParseFloat(text, 64)
+			if err != nil || math.IsNaN(n) || math.IsInf(n, 0) {
+				return f, fmt.Errorf("min_value and max_value have to be numbers")
+			}
+			*into = &n
+		}
+	}
+	return f, nil
 }
 
 // webAddress says whether a button may open this. Others, such as javascript:, could do harm.
@@ -196,6 +263,15 @@ func (e rawElement) control(block string) (messages.Control, error) {
 	if most := controlKinds[c.Kind]; most > 0 {
 		if err := e.options(&c, most); err != nil {
 			return c, err
+		}
+	}
+	if strings.HasSuffix(c.Kind, "external_select") { // only what is chosen from the start is known
+		first := e.Chosen
+		if e.Option != nil {
+			first = append(first, *e.Option)
+		}
+		for _, o := range first {
+			c.Options = append(c.Options, messages.Option{Text: o.Text.Text, Value: o.Value})
 		}
 	}
 	e.chosen(&c)
@@ -276,6 +352,10 @@ func (e rawElement) chosen(c *messages.Control) {
 		all = []string{e.Date}
 	case "timepicker":
 		all = []string{e.Time}
+	case "datetimepicker":
+		if e.Moment > 0 {
+			all = []string{num(e.Moment)}
+		}
 	}
 	for _, one := range all {
 		if kind != 0 {

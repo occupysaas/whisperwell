@@ -19,7 +19,7 @@ func TestReadParts(t *testing.T) {
 			{"type":"workflow_button","text":{"text":"x"}}]},
 		{"type":"section","block_id":"who","text":{"type":"mrkdwn","text":"*Reviewer*"},"accessory":{"type":"static_select","action_id":"pick","placeholder":{"text":"Choose"},
 			"option_groups":[{"label":{"text":"Team"},"options":[{"text":{"text":"Ada"},"value":"a"},{"text":{"text":"Mei"},"value":"m"}]}],"initial_option":{"text":{"text":"Mei"},"value":"m"}}},
-		{"type":"section","text":{"type":"mrkdwn","text":"End"}}]`)
+		{"type":"section","text":{"type":"mrkdwn","text":"End"}}]`, false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -35,12 +35,12 @@ func TestReadParts(t *testing.T) {
 	}
 	// Text alone has no parts, and a picture beside it isn't a control.
 	for _, blocks := range []string{"", "[]", `[{"type":"section","text":{"text":"x"},"accessory":null}]`, `[{"type":"section","text":{"text":"x"},"accessory":{"type":"image","image_url":"https://example.com/a.png"}}]`} {
-		if parts, _, _, err := readParts(blocks); parts != nil || err != nil {
+		if parts, _, _, err := readParts(blocks, false); parts != nil || err != nil {
 			t.Error(blocks, parts, err)
 		}
 	}
 	// What has no names gets some that differ.
-	parts, named, _, err := readParts(`[{"type":"actions","elements":[{"type":"button","text":{"text":"a"}},{"type":"datepicker","initial_date":"2027-01-02"}]}]`)
+	parts, named, _, err := readParts(`[{"type":"actions","elements":[{"type":"button","text":{"text":"a"}},{"type":"datepicker","initial_date":"2027-01-02"}]}]`, false)
 	if err != nil || len(parts) != 1 {
 		t.Fatal(parts, err)
 	}
@@ -76,7 +76,7 @@ func TestReadWrongParts(t *testing.T) {
 		"script in options": choice("overflow", `{"text":{"text":"a"},"value":"1","url":"data:text/html,x"}`),
 		"many in view":      choice("radio_buttons", strings.TrimSuffix(strings.Repeat(one+",", 11), ",")),
 	} {
-		_, _, _, err := readParts(blocks)
+		_, _, _, err := readParts(blocks, false)
 		var f failure
 		if !errors.As(err, &f) || f.name != "invalid_blocks" {
 			t.Errorf("%s: %v", name, err)

@@ -31,6 +31,21 @@ type Control struct {
 	Chosen  []string `json:"chosen,omitempty"` // values, identifiers, a date or a time
 	Most    int      `json:"most,omitempty"`   // that can be chosen
 	Confirm *Confirm `json:"confirm,omitempty"`
+	Field   *Field   `json:"field,omitempty"` // only in forms
+}
+
+// Field is what a form says about a control, and how it can be filled in.
+type Field struct {
+	Name     string   `json:"name"`
+	Hint     string   `json:"hint,omitempty"`
+	Optional bool     `json:"optional,omitempty"`
+	Tells    bool     `json:"tells,omitempty"` // each change is a click
+	Lines    bool     `json:"lines,omitempty"` // several
+	Decimal  bool     `json:"decimal,omitempty"`
+	Shortest int      `json:"shortest,omitempty"`
+	Longest  int      `json:"longest,omitempty"`
+	Least    *float64 `json:"least,omitempty"`
+	Greatest *float64 `json:"greatest,omitempty"`
 }
 
 // Option is one of a list.
@@ -77,6 +92,20 @@ func (p Parts) save(ctx context.Context, tx pgx.Tx, id, sender int64, content st
 	if link, ok := strings.CutSuffix(content, p.Text); ok && strings.TrimSpace(link) != "" {
 		all = slices.Insert(all, 0, Part{Text: strings.TrimSpace(link)})
 	}
+	if err := Render(ctx, tx, sender, all); err != nil {
+		return err
+	}
+	data, err := json.Marshal(all)
+	if err != nil {
+		return err
+	}
+	_, err = tx.Exec(ctx, `INSERT INTO message_parts(message_id, parts, blocks, rendered_version) VALUES($1, $2, $3, $4)
+		ON CONFLICT (message_id) DO UPDATE SET parts = excluded.parts, blocks = excluded.blocks, rendered_version = excluded.rendered_version`, id, string(data), p.Blocks, markup.Version)
+	return err
+}
+
+// Render fills in the HTML of texts.
+func Render(ctx context.Context, tx pgx.Tx, sender int64, all []Part) error {
 	for i := range all {
 		if all[i].Text == "" {
 			continue
@@ -87,13 +116,22 @@ func (p Parts) save(ctx context.Context, tx pgx.Tx, id, sender int64, content st
 		}
 		all[i].HTML = r.HTML
 	}
-	data, err := json.Marshal(all)
-	if err != nil {
-		return err
+	return nil
+}
+
+// ForReader leaves out what only the program may know.
+func ForReader(all []Part, version int32) {
+	for i := range all {
+		if all[i].Text != "" && slices.Contains(markup.Unsafe, version) {
+			all[i].HTML = AsHTML(all[i].Text)
+		}
+		all[i].Text = ""
+		for j := range all[i].Controls {
+			if all[i].Controls[j].Kind == "button" {
+				all[i].Controls[j].Value = ""
+			}
+		}
 	}
-	_, err = tx.Exec(ctx, `INSERT INTO message_parts(message_id, parts, blocks, rendered_version) VALUES($1, $2, $3, $4)
-		ON CONFLICT (message_id) DO UPDATE SET parts = excluded.parts, blocks = excluded.blocks, rendered_version = excluded.rendered_version`, id, string(data), p.Blocks, markup.Version)
-	return err
 }
 
 // loadParts returns the parts of messages as readers get them: without the values of buttons.
@@ -111,15 +149,7 @@ func loadParts(ctx context.Context, tx pgx.Tx, ids []int64) (map[int64][]Part, e
 		if err := json.Unmarshal([]byte(data), &all); err != nil {
 			return err
 		}
-		for i := range all {
-			if all[i].Text != "" && slices.Contains(markup.Unsafe, version) {
-				all[i].HTML = AsHTML(all[i].Text)
-			}
-			all[i].Text = ""
-			for j := range all[i].Controls {
-				all[i].Controls[j].Value = ""
-			}
-		}
+		ForReader(all, version)
 		if len(all) > 0 {
 			found[id] = all
 		}

@@ -32,3 +32,58 @@ CREATE TABLE slack_answers (
 );
 CREATE INDEX slack_answers_old ON slack_answers (made_at);
 CREATE INDEX slack_answers_message ON slack_answers (message_id);
+
+-- What a program gets with a click, to open one form with it.
+CREATE TABLE slack_triggers (
+    trigger_hash bytea PRIMARY KEY,
+    bot_id       bigint NOT NULL REFERENCES users ON DELETE CASCADE,
+    person       bigint NOT NULL REFERENCES users ON DELETE CASCADE,
+    page         text NOT NULL, -- the window of the click
+    view_id      bigint, -- if it was in a form
+    made_at      timestamptz NOT NULL DEFAULT clock_timestamp()
+);
+CREATE INDEX slack_triggers_old ON slack_triggers (made_at);
+
+-- Forms that programs opened. Only the person who clicked sees them.
+CREATE TABLE slack_views (
+    view_id          bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    bot_id           bigint NOT NULL REFERENCES users ON DELETE CASCADE,
+    person           bigint NOT NULL REFERENCES users ON DELETE CASCADE,
+    page             text NOT NULL,
+    root_id          bigint, -- the first of a stack, and none for that one
+    previous_id      bigint, -- the one below it
+    external_id      text,
+    hash             text NOT NULL, -- changes with each version
+    view             json NOT NULL, -- as the program sent it
+    parts            json NOT NULL,
+    rendered_version integer NOT NULL,
+    made_at          timestamptz NOT NULL DEFAULT clock_timestamp()
+);
+CREATE INDEX slack_views_old ON slack_views (made_at);
+CREATE INDEX slack_views_root ON slack_views (root_id);
+CREATE UNIQUE INDEX slack_views_external ON slack_views (bot_id, external_id);
+
+-- Options that a program offered someone for a list, so that they can't choose others.
+CREATE TABLE slack_offers (
+    bot_id  bigint NOT NULL REFERENCES users ON DELETE CASCADE,
+    person  bigint NOT NULL REFERENCES users ON DELETE CASCADE,
+    action  text NOT NULL,
+    value   text NOT NULL,
+    label   text NOT NULL,
+    made_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+    PRIMARY KEY (bot_id, person, action, value)
+);
+CREATE INDEX slack_offers_old ON slack_offers (made_at);
+
+-- Messages for one person. They appear in the open windows and aren't kept.
+CREATE TABLE slack_notes (
+    note_id         bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    bot_id          bigint NOT NULL REFERENCES users ON DELETE CASCADE,
+    person          bigint NOT NULL REFERENCES users ON DELETE CASCADE,
+    channel_id      bigint REFERENCES channels ON DELETE CASCADE,
+    conversation_id bigint,
+    topic           text,
+    html            text NOT NULL,
+    made_at         timestamptz NOT NULL DEFAULT clock_timestamp()
+);
+CREATE INDEX slack_notes_old ON slack_notes (made_at);

@@ -93,6 +93,10 @@ func (s *Service) Routes(mux *http.ServeMux) {
 	mux.HandleFunc("GET "+socketAddress+"{ticket}", s.socket)
 	mux.HandleFunc("POST "+answerAddress+"{token}", s.answered)
 	mux.HandleFunc("POST /whisperwell/1/messages/{messageId}/actions", s.Auth.Require(s.click))
+	mux.HandleFunc("POST /whisperwell/1/views/{viewId}/actions", s.Auth.Require(s.clickView))
+	mux.HandleFunc("POST /whisperwell/1/views/{viewId}/submit", s.Auth.Require(s.submitView))
+	mux.HandleFunc("POST /whisperwell/1/views/{viewId}/close", s.Auth.Require(s.closeView))
+	mux.HandleFunc("POST /whisperwell/1/slack-options", s.Auth.Require(s.options))
 	s.appRoutes(mux)
 }
 

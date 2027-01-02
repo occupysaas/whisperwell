@@ -3114,6 +3114,33 @@ func (e SendMessageResponseAutomaticNewVisibilityPolicy) Valid() bool {
 	}
 }
 
+// Defines values for SlackNextNext.
+const (
+	SlackNextNextClear  SlackNextNext = "clear"
+	SlackNextNextClose  SlackNextNext = "close"
+	SlackNextNextErrors SlackNextNext = "errors"
+	SlackNextNextPush   SlackNextNext = "push"
+	SlackNextNextUpdate SlackNextNext = "update"
+)
+
+// Valid indicates whether the value is a known member of the SlackNextNext enum.
+func (e SlackNextNext) Valid() bool {
+	switch e {
+	case SlackNextNextClear:
+		return true
+	case SlackNextNextClose:
+		return true
+	case SlackNextNextErrors:
+		return true
+	case SlackNextNextPush:
+		return true
+	case SlackNextNextUpdate:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for SubscriptionProperty.
 const (
 	SubscriptionPropertyAudibleNotifications   SubscriptionProperty = "audible_notifications"
@@ -9604,6 +9631,70 @@ type SlackClick struct {
 
 	// Values The values of options, numbers of people or channels, a date, or a time. Empty for a button.
 	Values []string `json:"values"`
+
+	// Window Made up by each window of the app. A form that the program opens comes with it in an event, and belongs to that window.
+	Window string `json:"window"`
+}
+
+// SlackClose defines model for SlackClose.
+type SlackClose struct {
+	All bool `json:"all"`
+}
+
+// SlackNext defines model for SlackNext.
+type SlackNext struct {
+	// Errors By block.
+	Errors *map[string]string `json:"errors,omitempty"`
+
+	// Next Close this form or all of them, show errors, or show view instead of it or above it.
+	Next SlackNextNext `json:"next"`
+
+	// View A form of a program for Slack.
+	View *SlackView `json:"view,omitempty"`
+}
+
+// SlackNextNext Close this form or all of them, show errors, or show view instead of it or above it.
+type SlackNextNext string
+
+// SlackOptions defines model for SlackOptions.
+type SlackOptions struct {
+	Options []struct {
+		Group *string `json:"group,omitempty"`
+		Text  string  `json:"text"`
+		Value string  `json:"value"`
+	} `json:"options"`
+}
+
+// SlackSearch defines model for SlackSearch.
+type SlackSearch struct {
+	Action    string `json:"action"`
+	Block     string `json:"block"`
+	MessageId *int64 `json:"messageId,omitempty"`
+	Text      string `json:"text"`
+	ViewId    *int64 `json:"viewId,omitempty"`
+}
+
+// SlackState defines model for SlackState.
+type SlackState struct {
+	// State What is chosen in the other lists of the message now.
+	State []SlackChoice `json:"state"`
+}
+
+// SlackView A form of a program for Slack.
+type SlackView struct {
+	Bot   int64   `json:"bot"`
+	Close *string `json:"close,omitempty"`
+	Id    int64   `json:"id"`
+
+	// Parts As whisperwell_parts of messages.
+	Parts []map[string]any `json:"parts"`
+
+	// Previous The form below it.
+	Previous *int64 `json:"previous,omitempty"`
+
+	// Submit Without it, there is nothing to send.
+	Submit *string `json:"submit,omitempty"`
+	Title  string  `json:"title"`
 }
 
 // SubscribeResponse defines model for SubscribeResponse.
@@ -12740,8 +12831,20 @@ type SignInJSONRequestBody = SignInDetails
 // ChangeSignInSettingsJSONRequestBody defines body for ChangeSignInSettings for application/json ContentType.
 type ChangeSignInSettingsJSONRequestBody = SignInChange
 
+// FindSlackOptionsJSONRequestBody defines body for FindSlackOptions for application/json ContentType.
+type FindSlackOptionsJSONRequestBody = SlackSearch
+
 // CreateApiTokenJSONRequestBody defines body for CreateApiToken for application/json ContentType.
 type CreateApiTokenJSONRequestBody = NewApiToken
+
+// ClickViewJSONRequestBody defines body for ClickView for application/json ContentType.
+type ClickViewJSONRequestBody = SlackClick
+
+// CloseViewJSONRequestBody defines body for CloseView for application/json ContentType.
+type CloseViewJSONRequestBody = SlackClose
+
+// SubmitViewJSONRequestBody defines body for SubmitView for application/json ContentType.
+type SubmitViewJSONRequestBody = SlackState
 
 // AsBasicBotBaseServices0 returns the union data inside the BasicBotBase_Services_Item as a BasicBotBaseServices0
 func (t BasicBotBase_Services_Item) AsBasicBotBaseServices0() (BasicBotBaseServices0, error) {

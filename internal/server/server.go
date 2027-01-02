@@ -158,6 +158,7 @@ func New(c Config) (http.Handler, error) {
 	(&webhooks.Service{People: everyone, Posts: posts}).Routes(mux)
 	programs := &slack.Service{DB: c.DB, Auth: accounts, API: zulip, Posts: posts, Files: stored, Sites: c.WebhookSites, Site: c.URL, Version: c.Version}
 	programs.Routes(mux)
+	programs.Live(live)
 	if c.Work != nil {
 		c.Work(programs.Run)
 	}

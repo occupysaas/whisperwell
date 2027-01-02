@@ -9,12 +9,15 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"math"
 	"net/http"
+	"net/mail"
 	"net/url"
 	"slices"
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/occupysaas/whisperwell/internal/api"
@@ -33,6 +36,7 @@ const (
 var (
 	errDeaf   = httpapi.Fail(http.StatusConflict, "The program of this bot isn't set up to get answers.")
 	errSilent = httpapi.Fail(http.StatusGatewayTimeout, "The program of this bot didn't answer.")
+	errWait   = httpapi.Fail(http.StatusTooManyRequests, "Wait until the program answers.")
 	errNoPart = httpapi.Fail(http.StatusNotFound, "There is nothing to click here any more.")
 )
 
@@ -61,7 +65,7 @@ func (s *Service) click(w http.ResponseWriter, r *http.Request, u auth.User) err
 	}
 	done, ok := s.waits(u.ID)
 	if !ok {
-		return httpapi.Fail(http.StatusTooManyRequests, "Wait until the program answers.")
+		return errWait
 	}
 	defer done()
 	ctx, id := r.Context(), httpapi.ID(r, "messageId")
@@ -81,49 +85,9 @@ func (s *Service) click(w http.ResponseWriter, r *http.Request, u auth.User) err
 	if archived {
 		return httpapi.Fail(http.StatusForbidden, "This channel is archived.")
 	}
-	var parts []messages.Part
-	if err := json.Unmarshal([]byte(raw), &parts); err != nil {
-		return err
-	}
 	who := &call{Service: s, w: nowhere{}, r: r, user: u, args: map[string]string{}}
-	control := find(parts, in.Block, in.Action)
-	if control == nil {
-		return errNoPart
-	}
-	action, err := who.chose(*control, in.Values)
+	action, state, err := who.used(raw, bot, in)
 	if err != nil {
-		return err
-	}
-	now := time.Now()
-	action["block_id"], action["action_id"], action["action_ts"] = control.Block, control.Action, fmt.Sprintf("%d.%06d", now.Unix(), now.Nanosecond()/1000)
-	state := map[string]answer{}
-	note := func(c *messages.Control, values []string) error {
-		if c == nil || c.Kind == "button" || c.Kind == "overflow" {
-			return nil
-		}
-		value, err := who.chose(*c, values)
-		if err != nil {
-			return err
-		}
-		if state[c.Block] == nil {
-			state[c.Block] = answer{}
-		}
-		state[c.Block][c.Action] = value
-		return nil
-	}
-	for _, p := range parts { // what was chosen from the start
-		for _, c := range p.Controls {
-			if note(&c, c.Chosen) != nil { // perhaps of someone who isn't there any more
-				_ = note(&c, nil)
-			}
-		}
-	}
-	for _, one := range in.State {
-		if err := note(find(parts, one.Block, one.Action), one.Values); err != nil {
-			return err
-		}
-	}
-	if err := note(control, in.Values); err != nil {
 		return err
 	}
 
@@ -163,17 +127,88 @@ func (s *Service) click(w http.ResponseWriter, r *http.Request, u auth.User) err
 	if p.people != nil {
 		place["name"] = "directmessage"
 	}
-	_, err = s.ask(ctx, bot, answer{"type": "block_actions", "team": answer{"id": teamID, "domain": "whisperwell"},
-		"user":       answer{"id": ID(Person, u.ID), "username": handle(u.DisplayName), "name": handle(u.DisplayName), "team_id": teamID},
-		"api_app_id": ID(App, bot), "token": "", "enterprise": nil, "is_enterprise_install": false,
-		"container": answer{"type": "message", "message_ts": m["ts"], "channel_id": p.id(), "is_ephemeral": false},
-		"channel":   place, "message": m, "state": answer{"values": state}, "actions": []answer{action},
-		"response_url": program.site() + answerAddress + token})
+	trigger, err := s.trigger(ctx, bot, u.ID, in.Window, nil)
+	if err != nil {
+		return err
+	}
+	out := about("block_actions", bot, u)
+	out["container"] = answer{"type": "message", "message_ts": m["ts"], "channel_id": p.id(), "is_ephemeral": false}
+	out["channel"], out["message"], out["state"], out["actions"] = place, m, answer{"values": state}, []answer{action}
+	out["response_url"], out["trigger_id"] = program.site()+answerAddress+token, trigger
+	_, err = s.ask(ctx, bot, out)
 	if err != nil {
 		return err
 	}
 	w.WriteHeader(http.StatusNoContent)
 	return nil
+}
+
+// used checks a click against the parts that the server saved, and writes what was used and
+// what is chosen in all of them as Slack does.
+func (c *call) used(raw string, bot int64, in api.SlackClick) (action, state answer, err error) {
+	var parts []messages.Part
+	if err := json.Unmarshal([]byte(raw), &parts); err != nil {
+		return nil, nil, err
+	}
+	control := find(parts, in.Block, in.Action)
+	if control == nil {
+		return nil, nil, errNoPart
+	}
+	if action, err = c.chose(*control, bot, in.Values); err != nil {
+		return nil, nil, err
+	}
+	now := time.Now()
+	action["block_id"], action["action_id"], action["action_ts"] = control.Block, control.Action, fmt.Sprintf("%d.%06d", now.Unix(), now.Nanosecond()/1000)
+	state, err = c.state(parts, bot, append(in.State, api.SlackChoice{Block: in.Block, Action: in.Action, Values: in.Values}))
+	return action, state, err
+}
+
+// state is what is chosen everywhere: the last of each control, or else what was from the start.
+func (c *call) state(parts []messages.Part, bot int64, all []api.SlackChoice) (answer, error) {
+	state := answer{}
+	note := func(from *messages.Control, values []string) error {
+		if from == nil || from.Kind == "button" || from.Kind == "overflow" {
+			return nil
+		}
+		value, err := c.chose(*from, bot, values)
+		if err != nil {
+			return err
+		}
+		if state[from.Block] == nil {
+			state[from.Block] = answer{}
+		}
+		state[from.Block].(answer)[from.Action] = value
+		return nil
+	}
+	said := map[*messages.Control]bool{}
+	for _, one := range all {
+		from := find(parts, one.Block, one.Action)
+		if err := note(from, one.Values); err != nil {
+			return nil, err
+		}
+		said[from] = true
+	}
+	for _, p := range parts {
+		for i := range p.Controls {
+			from := &p.Controls[i]
+			if !said[from] && note(from, from.Chosen) != nil { // perhaps of someone who isn't there any more
+				if err := note(from, nil); err != nil {
+					return nil, err
+				}
+			}
+		}
+	}
+	return state, nil
+}
+
+// whoever is a person as programs learn of them.
+func whoever(u auth.User) answer {
+	return answer{"id": ID(Person, u.ID), "username": handle(u.DisplayName), "name": handle(u.DisplayName), "team_id": teamID}
+}
+
+// about is what every question to a program has.
+func about(kind string, bot int64, u auth.User) answer {
+	return answer{"type": kind, "team": answer{"id": teamID, "domain": "whisperwell"}, "user": whoever(u), "api_app_id": ID(App, bot), "token": "", "enterprise": nil, "is_enterprise_install": false}
 }
 
 // waits counts the clicks of someone that wait for an answer.
@@ -211,7 +246,7 @@ func plainText(s string) answer { return answer{"type": "plain_text", "text": s,
 
 // chose checks what someone chose in a control, and writes it as Slack does. What the page
 // says about the control itself doesn't count.
-func (c *call) chose(from messages.Control, values []string) (answer, error) {
+func (c *call) chose(from messages.Control, bot int64, values []string) (answer, error) {
 	wrong := httpapi.Fail(http.StatusBadRequest, "This can't be chosen.")
 	out := answer{"type": from.Kind}
 	if from.Kind == "button" {
@@ -233,6 +268,14 @@ func (c *call) chose(from messages.Control, values []string) (answer, error) {
 	}
 	if len(values) > most {
 		return nil, wrong
+	}
+	if slices.Contains(fields, from.Kind) {
+		text, err := written(from, values)
+		if err != nil {
+			return nil, err
+		}
+		out["value"] = text
+		return out, nil
 	}
 	all := []any{}
 	var name string
@@ -273,6 +316,25 @@ func (c *call) chose(from messages.Control, values []string) (answer, error) {
 				return nil, wrong
 			}
 			one = value
+		case "datetimepicker":
+			if n <= 0 || n > 9_999_999_999 {
+				return nil, wrong
+			}
+			one = n
+		case "external_select":
+			var label string
+			err := c.DB.QueryRow(c.r.Context(), "SELECT label FROM slack_offers WHERE bot_id = $1 AND person = $2 AND action = $3 AND value = $4", bot, c.user.ID, from.Action, value).Scan(&label)
+			if errors.Is(err, pgx.ErrNoRows) {
+				if j := slices.IndexFunc(from.Options, func(o messages.Option) bool { return o.Value == value }); j >= 0 { // from the start
+					label, err = from.Options[j].Text, nil
+				} else {
+					return nil, wrong
+				}
+			}
+			if err != nil {
+				return nil, err
+			}
+			one = answer{"text": plainText(label), "value": value}
 		default:
 			return nil, wrong
 		}
@@ -289,6 +351,8 @@ func (c *call) chose(from messages.Control, values []string) (answer, error) {
 		name = "selected_date"
 	case "timepicker":
 		name = "selected_time"
+	case "datetimepicker":
+		name = "selected_date_time"
 	default:
 		name = "selected_option"
 	}
@@ -301,6 +365,38 @@ func (c *call) chose(from messages.Control, values []string) (answer, error) {
 		out[name] = nil
 	}
 	return out, nil
+}
+
+// written checks a text in a form. Nothing is nil, as at Slack.
+func written(from messages.Control, values []string) (any, error) {
+	wrong := httpapi.Fail(http.StatusBadRequest, "This can't be entered here.")
+	if len(values) == 0 || len(values) == 1 && values[0] == "" {
+		return nil, nil
+	}
+	f := from.Field
+	if len(values) > 1 || f == nil {
+		return nil, wrong
+	}
+	text, n := values[0], utf8.RuneCountInString(values[0])
+	if n > mostField || f.Longest > 0 && n > f.Longest || n < f.Shortest {
+		return nil, wrong
+	}
+	switch from.Kind {
+	case "number_input":
+		n, err := strconv.ParseFloat(text, 64)
+		if err != nil || math.IsNaN(n) || math.IsInf(n, 0) || !f.Decimal && n != math.Trunc(n) || f.Least != nil && n < *f.Least || f.Greatest != nil && n > *f.Greatest {
+			return nil, wrong
+		}
+	case "email_text_input":
+		if a, err := mail.ParseAddress(text); err != nil || a.Address != text {
+			return nil, wrong
+		}
+	case "url_text_input":
+		if !webAddress(text) {
+			return nil, wrong
+		}
+	}
+	return text, nil
 }
 
 // orWrong keeps errors that aren't about the value.
@@ -396,15 +492,15 @@ func (s *Service) answered(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	hash := sha256.Sum256([]byte(r.PathValue("token")))
-	var bot, message int64
+	var bot, message, person int64
 	err := s.DB.QueryRow(r.Context(), `UPDATE slack_answers SET uses = uses + 1 WHERE answer_hash = $1 AND uses < $2 AND made_at > clock_timestamp() - interval '30 minutes'
-		RETURNING bot_id, message_id`, hash[:], mostAnswers).Scan(&bot, &message)
+		RETURNING bot_id, message_id, person`, hash[:], mostAnswers).Scan(&bot, &message, &person)
 	if errors.Is(err, pgx.ErrNoRows) {
 		refuse(http.StatusNotFound, "expired_url")
 		return
 	}
 	if err == nil {
-		err = s.reply(r.Context(), c, bot, message)
+		err = s.reply(r.Context(), c, bot, message, person)
 	}
 	if err != nil {
 		f := c.known(err)
@@ -418,7 +514,7 @@ func (s *Service) answered(w http.ResponseWriter, r *http.Request) {
 	httpapi.JSON(w, http.StatusOK, answer{"ok": true})
 }
 
-func (s *Service) reply(ctx context.Context, in *call, bot, message int64) error {
+func (s *Service) reply(ctx context.Context, in *call, bot, message, person int64) error {
 	c, err := s.as(ctx, bot)
 	if err != nil {
 		return err
@@ -452,7 +548,7 @@ func (s *Service) reply(ctx context.Context, in *call, bot, message int64) error
 	case c.args["response_type"] == "in_channel":
 		_, err = methods["chat.postMessage"](c)
 	default:
-		err = fail("unsupported_response_type") // for one person
+		_, err = c.note(person)
 	}
 	return err
 }

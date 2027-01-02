@@ -154,7 +154,7 @@ func (c *call) content() (string, error) {
 			return "", fail("invalid_" + arg.name)
 		}
 	}
-	parts, blocks, lost, err := readParts(c.args["blocks"])
+	parts, blocks, lost, err := readParts(c.args["blocks"], false)
 	if err != nil {
 		return "", err
 	}
