@@ -47,6 +47,7 @@ type Service struct {
 	open    sync.WaitGroup
 	stop    chan struct{}
 	stopped bool
+	clicks  map[int64]int // of each person that wait
 }
 
 // Address is where the methods are.
@@ -73,7 +74,7 @@ type call struct {
 	key    string
 	args   map[string]string // lists and objects are JSON
 	warned []string
-	parts  []messages.Part // of the message that it sends
+	parts  messages.Parts // of the message that it sends
 }
 
 type answer = map[string]any
@@ -90,6 +91,8 @@ func (s *Service) Routes(mux *http.ServeMux) {
 	mux.HandleFunc("POST "+uploads+"{token}", s.receive)
 	mux.HandleFunc("GET /slack/files/{file}/{name}", s.download)
 	mux.HandleFunc("GET "+socketAddress+"{ticket}", s.socket)
+	mux.HandleFunc("POST "+answerAddress+"{token}", s.answered)
+	mux.HandleFunc("POST /whisperwell/1/messages/{messageId}/actions", s.Auth.Require(s.click))
 	s.appRoutes(mux)
 }
 

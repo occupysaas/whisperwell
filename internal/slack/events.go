@@ -13,7 +13,6 @@ import (
 	"log/slog"
 	"net"
 	"net/http"
-	"net/url"
 	"slices"
 	"strconv"
 	"strings"
@@ -21,7 +20,6 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
-	"github.com/occupysaas/whisperwell/internal/auth"
 	"github.com/occupysaas/whisperwell/internal/outbound"
 )
 
@@ -226,7 +224,9 @@ func (s *Service) send(ctx context.Context, address, secret string, body []byte,
 	now := strconv.FormatInt(time.Now().Unix(), 10)
 	h := hmac.New(sha256.New, []byte(secret))
 	_, _ = fmt.Fprintf(h, "v0:%s:%s", now, body)
-	r.Header.Set("Content-Type", "application/json")
+	if r.Header.Get("Content-Type") == "" {
+		r.Header.Set("Content-Type", "application/json")
+	}
 	r.Header.Set("User-Agent", "WhisperwellSlackEvents/"+s.Version)
 	r.Header.Set("X-Slack-Request-Timestamp", now)
 	r.Header.Set("X-Slack-Signature", "v0="+hex.EncodeToString(h.Sum(nil)))
@@ -236,23 +236,11 @@ func (s *Service) send(ctx context.Context, address, secret string, body []byte,
 
 // envelope is an event with what goes around it, or nil if the program may not know of it.
 func (s *Service) envelope(ctx context.Context, e happened) ([]byte, error) {
-	rows, err := s.DB.Query(ctx, "SELECT "+auth.Columns+" FROM users u WHERE u.user_id = $1 AND u.active", e.bot)
-	if err != nil {
+	c, err := s.as(ctx, e.bot)
+	if c == nil || err != nil {
 		return nil, err
 	}
-	bot, err := pgx.CollectExactlyOneRow(rows, auth.ScanUser)
-	if errors.Is(err, pgx.ErrNoRows) {
-		return nil, nil
-	}
-	if err != nil {
-		return nil, err
-	}
-	at, err := url.Parse(s.Site)
-	if err != nil {
-		return nil, err
-	}
-	r := (&http.Request{Method: http.MethodPost, URL: at, Host: at.Host, Header: http.Header{}, Body: http.NoBody}).WithContext(ctx)
-	c := &call{Service: s, w: nowhere{}, r: r, user: bot, args: map[string]string{}}
+	bot := c.user
 	if err := s.DB.QueryRow(ctx, "SELECT events FROM slack_apps WHERE user_id = $1", bot.ID).Scan(&e.wanted); errors.Is(err, pgx.ErrNoRows) {
 		return nil, nil
 	} else if err != nil {

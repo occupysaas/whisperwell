@@ -141,10 +141,13 @@ func (s *Service) socket(w http.ResponseWriter, r *http.Request) {
 	conn.SetReadLimit(1 << 20)
 	ctx, cancel := context.WithCancel(context.WithoutCancel(r.Context()))
 	defer cancel()
+	var asking sync.WaitGroup
+	defer func() { cancel(); asking.Wait() }()
 
 	// One goroutine reads, as pings need that too.
 	confirmed := make(chan int64, 16)
 	var sent sync.Map // the events that went over this connection: only those can be confirmed here
+	var asked sync.Map
 	go func() {
 		defer cancel()
 		for {
@@ -153,9 +156,23 @@ func (s *Service) socket(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 			var in struct {
-				Envelope string `json:"envelope_id"`
+				Envelope string          `json:"envelope_id"`
+				Payload  json.RawMessage `json:"payload"`
 			}
 			if json.Unmarshal(data, &in) != nil {
+				continue
+			}
+			if text, ok := strings.CutPrefix(in.Envelope, "ask-"); ok {
+				id, err := strconv.ParseInt(text, 10, 64)
+				if err != nil {
+					continue
+				}
+				if _, ok := asked.LoadAndDelete(id); !ok {
+					continue
+				}
+				if _, err := s.DB.Exec(ctx, "UPDATE slack_asks SET answered = true, answer = $3 WHERE ask_id = $1 AND bot_id = $2", id, bot, in.Payload); err != nil && ctx.Err() == nil {
+					slog.Error("the answer of a program for Slack got lost", "error", err)
+				}
 				continue
 			}
 			id, err := strconv.ParseInt(strings.TrimPrefix(in.Envelope, "event-"), 10, 64)
@@ -192,6 +209,26 @@ func (s *Service) socket(w http.ResponseWriter, r *http.Request) {
 	if say(answer{"type": "hello", "num_connections": count, "connection_info": answer{"app_id": ID(App, bot)}, "debug_info": answer{"host": "whisperwell"}}) != nil {
 		return
 	}
+
+	// Someone waits for the answer, so this doesn't wait for events.
+	asking.Go(func() {
+		look := time.NewTicker(100 * time.Millisecond)
+		defer look.Stop()
+		for {
+			more, err := s.question(ctx, bot, key, say, &asked)
+			if err != nil && ctx.Err() == nil {
+				slog.Error("a program for Slack wasn't told of a click", "error", err)
+			}
+			if more && err == nil {
+				continue
+			}
+			select {
+			case <-ctx.Done():
+				return
+			case <-look.C:
+			}
+		}
+	})
 
 	look := time.NewTicker(250 * time.Millisecond)
 	defer look.Stop()
@@ -234,6 +271,25 @@ func (s *Service) socket(w http.ResponseWriter, r *http.Request) {
 		case <-look.C:
 		}
 	}
+}
+
+// question sends what someone waits for over a connection. The answer comes to its reader.
+func (s *Service) question(ctx context.Context, bot int64, key []byte, say func(answer) error, asked *sync.Map) (more bool, err error) {
+	var id int64
+	var body string
+	err = s.DB.QueryRow(ctx, `UPDATE slack_asks SET taken = true WHERE ask_id = (
+			SELECT ask_id FROM slack_asks WHERE bot_id = $1 AND NOT taken AND made_at > statement_timestamp() - interval '3 seconds' ORDER BY ask_id LIMIT 1 FOR UPDATE SKIP LOCKED)
+			AND EXISTS (SELECT FROM slack_apps WHERE user_id = $1 AND key_hash = $2 AND address IS NULL)
+		RETURNING ask_id, body::text`, bot, key).Scan(&id, &body)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	asked.Store(id, true)
+	time.AfterFunc(2*patience, func() { asked.Delete(id) })
+	return true, say(answer{"type": "interactive", "envelope_id": "ask-" + num(id), "payload": json.RawMessage(body), "accepts_response_payload": true})
 }
 
 // over sends one event over a connection and waits until it's confirmed.

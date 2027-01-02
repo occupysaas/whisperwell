@@ -45,9 +45,11 @@ Zulip's app doesn't know these controls. It shows the text, and a button that on
 2. The program gets `block_actions` at the address or over the connection of S3, which has the signing and the rules for addresses already. By web request it's a form with the field `payload`, as Slack's libraries expect.
 3. The program has 3 seconds. Nobody waits longer in front of a button, so there's **no second try**, unlike with events. The person reads that the program didn't answer.
 
-The request can arrive at one server while the program's connection is at another. So a click is a row in `slack_events`, too, with a column for the answer, and the first server waits for that. Clicks go before waiting events.
+The request can arrive at one server while the program's connection is at another. So for a connection, a click is a row in a table of its own, `slack_asks`, and the first server waits for the answer there. Clicks don't wait for events, not even for one that the program is still busy with. By web request, the server that got the click sends it itself.
 
-If the bot listens for nothing, its controls are shown but off, with the reason.
+If the bot listens for nothing, a click says so. The controls aren't turned off before, as the page would have to follow each change of the bot's settings.
+
+A bot can change and delete its message with controls after the usual time limits, and also later when the controls are gone: an approval can come after days, and the message has to show it. Nobody else gets more time.
 
 **What the program learns:** who clicked (number and name), where, the message, and the value. No email address. That is what it can already ask for with its key.
 

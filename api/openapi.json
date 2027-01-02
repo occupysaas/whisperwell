@@ -12206,6 +12206,108 @@
         "x-source": "Whisperwell's own operation, from Gidora"
       }
     },
+    "/whisperwell/1/messages/{messageId}/actions": {
+      "post": {
+        "operationId": "clickMessage",
+        "description": "Uses a button or list in a message from a program for Slack. Returns when the program has confirmed it: 409 if it isn't set up for that, 504 if it doesn't answer within 3 seconds.",
+        "parameters": [
+          {
+            "name": "messageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SlackClick"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Gateway Timeout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/whisperwell/1/oidc": {
       "get": {
         "operationId": "getOidc",
@@ -25063,6 +25165,60 @@
               "type": "string"
             },
             "description": "Slack's names, such as message.channels."
+          }
+        }
+      },
+      "SlackChoice": {
+        "type": "object",
+        "required": [
+          "block",
+          "action",
+          "values"
+        ],
+        "properties": {
+          "block": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The values of options, numbers of people or channels, a date, or a time. Empty for a button."
+          }
+        }
+      },
+      "SlackClick": {
+        "type": "object",
+        "required": [
+          "block",
+          "action",
+          "values",
+          "state"
+        ],
+        "properties": {
+          "block": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The values of options, numbers of people or channels, a date, or a time. Empty for a button."
+          },
+          "state": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SlackChoice"
+            },
+            "description": "What is chosen in the other lists of the message now."
           }
         }
       },

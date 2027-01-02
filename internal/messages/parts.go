@@ -53,8 +53,9 @@ type Confirm struct {
 
 // Parts are those of one message, whose whole text is Text.
 type Parts struct {
-	Text string
-	All  []Part
+	Text   string
+	All    []Part
+	Blocks string // what the program sent
 }
 
 type partsKey struct{}
@@ -64,11 +65,12 @@ func WithParts(ctx context.Context, p Parts) context.Context {
 	return context.WithValue(ctx, partsKey{}, p)
 }
 
-// save replaces the parts of a message. A new text without any removes them. What stands
+// save replaces the parts of a message. A new text without any empties them, and the row stays:
+// its program may go on changing the message, however old it is. What stands
 // before the text in content is the link to what the message answers.
 func (p Parts) save(ctx context.Context, tx pgx.Tx, id, sender int64, content string) error {
 	if len(p.All) == 0 {
-		_, err := tx.Exec(ctx, "DELETE FROM message_parts WHERE message_id = $1", id)
+		_, err := tx.Exec(ctx, "UPDATE message_parts SET parts = '[]', blocks = '[]' WHERE message_id = $1", id)
 		return err
 	}
 	all := slices.Clone(p.All)
@@ -89,8 +91,8 @@ func (p Parts) save(ctx context.Context, tx pgx.Tx, id, sender int64, content st
 	if err != nil {
 		return err
 	}
-	_, err = tx.Exec(ctx, `INSERT INTO message_parts(message_id, parts, rendered_version) VALUES($1, $2, $3)
-		ON CONFLICT (message_id) DO UPDATE SET parts = excluded.parts, rendered_version = excluded.rendered_version`, id, string(data), markup.Version)
+	_, err = tx.Exec(ctx, `INSERT INTO message_parts(message_id, parts, blocks, rendered_version) VALUES($1, $2, $3, $4)
+		ON CONFLICT (message_id) DO UPDATE SET parts = excluded.parts, blocks = excluded.blocks, rendered_version = excluded.rendered_version`, id, string(data), p.Blocks, markup.Version)
 	return err
 }
 
@@ -118,7 +120,9 @@ func loadParts(ctx context.Context, tx pgx.Tx, ids []int64) (map[int64][]Part, e
 				all[i].Controls[j].Value = ""
 			}
 		}
-		found[id] = all
+		if len(all) > 0 {
+			found[id] = all
+		}
 		return nil
 	})
 	return found, err

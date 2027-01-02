@@ -73,16 +73,16 @@ func wrongBlock(format string, args ...any) error {
 
 // readParts reads the blocks of a message, with texts in Slack's format. Without controls there are no parts, as the text
 // says it all. Kinds of controls that aren't there are in lost.
-func readParts(blocks string) (parts []messages.Part, lost []string, err error) {
+func readParts(blocks string) (parts []messages.Part, named string, lost []string, err error) {
 	var raw []json.RawMessage
 	if blocks == "" {
-		return nil, nil, nil
+		return nil, "", nil, nil
 	}
 	if json.Unmarshal([]byte(blocks), &raw) != nil {
-		return nil, nil, wrongBlock("blocks isn't a list")
+		return nil, "", nil, wrongBlock("blocks isn't a list")
 	}
 	if len(raw) > mostBlocks {
-		return nil, nil, wrongBlock("there are more than %d blocks", mostBlocks)
+		return nil, "", nil, wrongBlock("there are more than %d blocks", mostBlocks)
 	}
 	seen, any := map[string]bool{}, false
 	for i, data := range raw {
@@ -94,13 +94,17 @@ func readParts(blocks string) (parts []messages.Part, lost []string, err error) 
 		}
 		var shown mrkdwn.Block
 		if json.Unmarshal(data, &b) != nil || json.Unmarshal(data, &shown) != nil {
-			return nil, nil, wrongBlock("block %d has parts of the wrong kind", i+1)
+			return nil, "", nil, wrongBlock("block %d has parts of the wrong kind", i+1)
 		}
 		if b.ID == "" {
 			b.ID = rand.Text()[:8]
+			whole := map[string]json.RawMessage{}
+			_ = json.Unmarshal(data, &whole) // it just was an object
+			whole["block_id"], _ = json.Marshal(b.ID)
+			raw[i], _ = json.Marshal(whole)
 		}
 		if utf8.RuneCountInString(b.ID) > 255 || seen[b.ID] {
-			return nil, nil, wrongBlock("the block_id of block %d is too long or not the only one", i+1)
+			return nil, "", nil, wrongBlock("the block_id of block %d is too long or not the only one", i+1)
 		}
 		seen[b.ID] = true
 		if text := (&mrkdwn.Message{Blocks: []mrkdwn.Block{shown}}).Whole(); text != "" {
@@ -114,7 +118,7 @@ func readParts(blocks string) (parts []messages.Part, lost []string, err error) 
 		switch {
 		case b.Type == "actions":
 			if elements = b.Elements; len(elements) == 0 || len(elements) > mostElements {
-				return nil, nil, wrongBlock("block %d needs 1 to %d elements", i+1, mostElements)
+				return nil, "", nil, wrongBlock("block %d needs 1 to %d elements", i+1, mostElements)
 			}
 		case b.Type == "section" && len(b.Accessory) > 0 && string(b.Accessory) != "null":
 			elements = []json.RawMessage{b.Accessory}
@@ -124,7 +128,7 @@ func readParts(blocks string) (parts []messages.Part, lost []string, err error) 
 		for _, data := range elements {
 			var e rawElement
 			if json.Unmarshal(data, &e) != nil {
-				return nil, nil, wrongBlock("block %d has an element with parts of the wrong kind", i+1)
+				return nil, "", nil, wrongBlock("block %d has an element with parts of the wrong kind", i+1)
 			}
 			if _, ok := controlKinds[e.Type]; !ok {
 				if !slices.Contains(lost, e.Type) && len(lost) < 20 {
@@ -134,10 +138,10 @@ func readParts(blocks string) (parts []messages.Part, lost []string, err error) 
 			}
 			one, err := e.control(b.ID)
 			if err != nil {
-				return nil, nil, wrongBlock("block %d: %s", i+1, err)
+				return nil, "", nil, wrongBlock("block %d: %s", i+1, err)
 			}
 			if actions[one.Action] {
-				return nil, nil, wrongBlock("block %d has the action_id %q twice", i+1, one.Action)
+				return nil, "", nil, wrongBlock("block %d has the action_id %q twice", i+1, one.Action)
 			}
 			actions[one.Action] = true
 			controls = append(controls, one)
@@ -148,9 +152,10 @@ func readParts(blocks string) (parts []messages.Part, lost []string, err error) 
 		}
 	}
 	if !any {
-		return nil, lost, nil
+		return nil, "", lost, nil
 	}
-	return parts, lost, nil
+	whole, err := json.Marshal(raw)
+	return parts, string(whole), lost, err
 }
 
 // webAddress says whether a button may open this. Others, such as javascript:, could do harm.
@@ -245,6 +250,7 @@ func (e rawElement) options(c *messages.Control, most int) error {
 // chosen takes what is chosen from the start, if it can be.
 func (e rawElement) chosen(c *messages.Control) {
 	var all []string
+	kind := Kind(0)
 	switch c.Kind {
 	case "static_select", "radio_buttons", "external_select":
 		if e.Option != nil {
@@ -255,23 +261,30 @@ func (e rawElement) chosen(c *messages.Control) {
 			all = append(all, o.Value)
 		}
 	case "users_select":
-		all = []string{e.User}
+		kind, all = Person, []string{e.User}
 	case "multi_users_select":
-		all = e.Users
+		kind, all = Person, e.Users
 	case "channels_select":
-		all = []string{e.Channel}
+		kind, all = Channel, []string{e.Channel}
 	case "multi_channels_select":
-		all = e.Channels
+		kind, all = Channel, e.Channels
 	case "conversations_select":
-		all = []string{e.Conversation}
+		kind, all = Channel, []string{e.Conversation}
 	case "multi_conversations_select":
-		all = e.Conversations
+		kind, all = Channel, e.Conversations
 	case "datepicker":
 		all = []string{e.Date}
 	case "timepicker":
 		all = []string{e.Time}
 	}
 	for _, one := range all {
+		if kind != 0 {
+			if k, n, ok := ReadID(one); ok && k == kind {
+				one = num(n) // the page knows them by our numbers
+			} else {
+				continue
+			}
+		}
 		known := c.Options == nil || slices.ContainsFunc(c.Options, func(o messages.Option) bool { return o.Value == one })
 		if one != "" && known && !slices.Contains(c.Chosen, one) {
 			c.Chosen = append(c.Chosen, one)

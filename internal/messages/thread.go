@@ -25,7 +25,7 @@ type Post struct {
 	// Answers is the message that it answers, or 0. The caller checks that the sender may read it.
 	Answers int64
 	Text    string // one that is too long becomes several, unless it has parts
-	Parts   []Part
+	Parts   Parts
 }
 
 // ErrNoThread means that the message to answer isn't in that place (any more).
@@ -52,7 +52,7 @@ func (s *Service) Post(r *http.Request, user auth.User, in Post) (first int64, e
 		for i, text := range texts {
 			m := message{sender: user.ID, client: in.Client, read: readBySender(in.Client)}
 			if i == 0 {
-				m.parts = Parts{Text: text, All: in.Parts}
+				m.parts = Parts{Text: text, All: in.Parts.All, Blocks: in.Parts.Blocks}
 			}
 			if in.Channel != 0 {
 				if i == 0 {

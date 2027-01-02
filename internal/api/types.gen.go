@@ -9585,6 +9585,27 @@ type SlackAppChange struct {
 	Events []string `json:"events"`
 }
 
+// SlackChoice defines model for SlackChoice.
+type SlackChoice struct {
+	Action string `json:"action"`
+	Block  string `json:"block"`
+
+	// Values The values of options, numbers of people or channels, a date, or a time. Empty for a button.
+	Values []string `json:"values"`
+}
+
+// SlackClick defines model for SlackClick.
+type SlackClick struct {
+	Action string `json:"action"`
+	Block  string `json:"block"`
+
+	// State What is chosen in the other lists of the message now.
+	State []SlackChoice `json:"state"`
+
+	// Values The values of options, numbers of people or channels, a date, or a time. Empty for a button.
+	Values []string `json:"values"`
+}
+
 // SubscribeResponse defines model for SubscribeResponse.
 type SubscribeResponse struct {
 	AlreadySubscribed            *map[string][]string          `json:"already_subscribed,omitempty"`
@@ -12682,6 +12703,9 @@ type JoinThroughProviderJSONRequestBody = JoinProvider
 
 // SetLanguageJSONRequestBody defines body for SetLanguage for application/json ContentType.
 type SetLanguageJSONRequestBody = SetLanguageJSONBody
+
+// ClickMessageJSONRequestBody defines body for ClickMessage for application/json ContentType.
+type ClickMessageJSONRequestBody = SlackClick
 
 // UnlinkOidcJSONRequestBody defines body for UnlinkOidc for application/json ContentType.
 type UnlinkOidcJSONRequestBody UnlinkOidcJSONBody

@@ -10,7 +10,7 @@ import (
 
 func TestReadParts(t *testing.T) {
 	t.Parallel()
-	parts, lost, err := readParts(`[
+	parts, _, lost, err := readParts(`[
 		{"type":"header","text":{"type":"plain_text","text":"Release 12"}},
 		{"type":"section","text":{"type":"mrkdwn","text":"Ready?"}},
 		{"type":"actions","block_id":"decide","elements":[
@@ -35,16 +35,16 @@ func TestReadParts(t *testing.T) {
 	}
 	// Text alone has no parts, and a picture beside it isn't a control.
 	for _, blocks := range []string{"", "[]", `[{"type":"section","text":{"text":"x"},"accessory":null}]`, `[{"type":"section","text":{"text":"x"},"accessory":{"type":"image","image_url":"https://example.com/a.png"}}]`} {
-		if parts, _, err := readParts(blocks); parts != nil || err != nil {
+		if parts, _, _, err := readParts(blocks); parts != nil || err != nil {
 			t.Error(blocks, parts, err)
 		}
 	}
 	// What has no names gets some that differ.
-	parts, _, err = readParts(`[{"type":"actions","elements":[{"type":"button","text":{"text":"a"}},{"type":"datepicker","initial_date":"2027-01-02"}]}]`)
+	parts, named, _, err := readParts(`[{"type":"actions","elements":[{"type":"button","text":{"text":"a"}},{"type":"datepicker","initial_date":"2027-01-02"}]}]`)
 	if err != nil || len(parts) != 1 {
 		t.Fatal(parts, err)
 	}
-	if a, b := parts[0].Controls[0], parts[0].Controls[1]; a.Block == "" || a.Action == "" || a.Block != b.Block || a.Action == b.Action || fmt.Sprint(b.Chosen) != "[2027-01-02]" {
+	if a, b := parts[0].Controls[0], parts[0].Controls[1]; a.Block == "" || a.Action == "" || a.Block != b.Block || a.Action == b.Action || !strings.Contains(named, `"block_id":"`+a.Block+`"`) || fmt.Sprint(b.Chosen) != "[2027-01-02]" {
 		t.Error(a, b)
 	}
 }
@@ -76,7 +76,7 @@ func TestReadWrongParts(t *testing.T) {
 		"script in options": choice("overflow", `{"text":{"text":"a"},"value":"1","url":"data:text/html,x"}`),
 		"many in view":      choice("radio_buttons", strings.TrimSuffix(strings.Repeat(one+",", 11), ",")),
 	} {
-		_, _, err := readParts(blocks)
+		_, _, _, err := readParts(blocks)
 		var f failure
 		if !errors.As(err, &f) || f.name != "invalid_blocks" {
 			t.Errorf("%s: %v", name, err)

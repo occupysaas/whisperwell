@@ -154,7 +154,7 @@ func (c *call) content() (string, error) {
 			return "", fail("invalid_" + arg.name)
 		}
 	}
-	parts, lost, err := readParts(c.args["blocks"])
+	parts, blocks, lost, err := readParts(c.args["blocks"])
 	if err != nil {
 		return "", err
 	}
@@ -196,7 +196,8 @@ func (c *call) content() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	c.parts, err = c.ourParts(parts, &m)
+	c.parts.Blocks = blocks
+	c.parts.All, err = c.ourParts(parts, &m)
 	return strings.TrimSpace(ours), err
 }
 
@@ -235,8 +236,8 @@ func (c *call) ourParts(parts []messages.Part, m *mrkdwn.Message) ([]messages.Pa
 
 // withoutParts drops them where only a text can go.
 func (c *call) withoutParts() {
-	if c.parts != nil {
-		c.parts = nil
+	if c.parts.All != nil {
+		c.parts = messages.Parts{}
 		c.warned = append(c.warned, "buttons and lists aren't shown with files or in scheduled messages on this server")
 	}
 }
@@ -365,7 +366,7 @@ func (c *call) post(content string) (answer, error) {
 	if err != nil {
 		return nil, err
 	}
-	if in.Parts = c.parts; in.Parts != nil && len([]rune(content)) > in.Most() {
+	if in.Parts = c.parts; in.Parts.All != nil && len([]rune(content)) > in.Most() {
 		return nil, fail("msg_too_long") // the parts can't be divided
 	}
 	id, err := c.Posts.Post(c.r, c.user, in)
@@ -413,7 +414,7 @@ func updateMessage(c *call) (answer, error) {
 	if err := c.DB.QueryRow(c.r.Context(), "SELECT content FROM messages WHERE message_id = $1", id).Scan(&before); err != nil {
 		return nil, err
 	}
-	r := c.r.WithContext(messages.WithParts(c.r.Context(), messages.Parts{Text: content, All: c.parts}))
+	r := c.r.WithContext(messages.WithParts(c.r.Context(), messages.Parts{Text: content, All: c.parts.All, Blocks: c.parts.Blocks}))
 	content = mrkdwn.Answering(before) + content
 	if len([]rune(content)) > markup.MaxContent {
 		return nil, fail("msg_too_long")
