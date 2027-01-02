@@ -50,8 +50,8 @@ gh issue list -R occupysaas/whisperwell --label path --state open --limit 100
 | [M6 Edit, move and delete](m6-edit-move-delete.md) | Large | M4, M3 | yes | [#17](https://github.com/occupysaas/whisperwell/issues/17) |
 | [M7 Search and filters](m7-search.md) | Large | M2, M3 | yes | [#18](https://github.com/occupysaas/whisperwell/issues/18) |
 | [M8 Reactions, emoji and files](m8-reactions-files.md) | Medium | M4 | yes | [#19](https://github.com/occupysaas/whisperwell/issues/19) |
-| [M9 Link previews](m9-link-previews.md) | Medium | M3 | later | [#20](https://github.com/occupysaas/whisperwell/issues/20) |
-| [M10 Drafts, scheduled messages and reminders](m10-drafts-scheduled.md) | Medium | M4 | later | [#21](https://github.com/occupysaas/whisperwell/issues/21) |
+| [M9 Link previews](m9-link-previews.md) | Medium | M3 | yes | [#20](https://github.com/occupysaas/whisperwell/issues/20) |
+| [M10 Drafts, scheduled messages and reminders](m10-drafts-scheduled.md) | Medium | M4 | yes | [#21](https://github.com/occupysaas/whisperwell/issues/21) |
 
 ### Web app
 
@@ -78,7 +78,7 @@ gh issue list -R occupysaas/whisperwell --label path --state open --limit 100
 | Item | Size | Needs | 0.1.0 | Issue |
 |---|---|---|---|---|
 | [B1 Bots and incoming webhooks](b1-bots-webhooks.md) | Medium | M3, U2 | yes | [#32](https://github.com/occupysaas/whisperwell/issues/32) |
-| [B2 Outgoing webhooks and commands](b2-outgoing-webhooks.md) | Medium | B1 | later | [#33](https://github.com/occupysaas/whisperwell/issues/33) |
+| [B2 Outgoing webhooks and commands](b2-outgoing-webhooks.md) | Medium | B1 | yes | [#33](https://github.com/occupysaas/whisperwell/issues/33) |
 | [B3 Messages from the rest of the suite](b3-suite-messages.md) | Medium | B1 | later | [#34](https://github.com/occupysaas/whisperwell/issues/34) |
 | [B4 Voice and video calls](b4-calls.md) | Medium | W2 | later | [#35](https://github.com/occupysaas/whisperwell/issues/35) |
 
@@ -86,9 +86,9 @@ gh issue list -R occupysaas/whisperwell --label path --state open --limit 100
 
 | Item | Size | Needs | 0.1.0 | Issue |
 |---|---|---|---|---|
-| [S1 Slack API contract](s1-slack-contract.md) | Large | B1 | later | [#36](https://github.com/occupysaas/whisperwell/issues/36) |
-| [S2 Slack's main methods](s2-slack-methods.md) | Large | S1, M6, M8 | later | [#37](https://github.com/occupysaas/whisperwell/issues/37) |
-| [S3 Slack events and socket mode](s3-slack-events.md) | Large | S2 | later | [#38](https://github.com/occupysaas/whisperwell/issues/38) |
+| [S1 Slack API contract](s1-slack-contract.md) | Large | B1 | yes | [#36](https://github.com/occupysaas/whisperwell/issues/36) |
+| [S2 Slack's main methods](s2-slack-methods.md) | Large | S1, M6, M8 | yes | [#37](https://github.com/occupysaas/whisperwell/issues/37) |
+| [S3 Slack events and socket mode](s3-slack-events.md) | Large | S2 | yes | [#38](https://github.com/occupysaas/whisperwell/issues/38) |
 | [S4 Slack's buttons and forms](s4-slack-blocks.md) | Large | S3 | later | [#39](https://github.com/occupysaas/whisperwell/issues/39) |
 
 ### Moving in
@@ -96,7 +96,7 @@ gh issue list -R occupysaas/whisperwell --label path --state open --limit 100
 | Item | Size | Needs | 0.1.0 | Issue |
 |---|---|---|---|---|
 | [I1 Import from Zulip](i1-import-zulip.md) | Large | M6, M8 | yes | [#40](https://github.com/occupysaas/whisperwell/issues/40) |
-| [I2 Import from Slack](i2-import-slack.md) | Large | I1 | later | [#41](https://github.com/occupysaas/whisperwell/issues/41) |
+| [I2 Import from Slack](i2-import-slack.md) | Large | I1 | yes | [#41](https://github.com/occupysaas/whisperwell/issues/41) |
 | [I3 Move OccupySaaS from Zulip, and a guide](i3-move-ourselves.md) (maintainer-only) | Medium | I1, F2, W4, W5 | later | [#42](https://github.com/occupysaas/whisperwell/issues/42) |
 
 ### Administration
