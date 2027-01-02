@@ -1,5 +1,6 @@
 # Only what the Dockerfile needs.
 *
+!api/slack/
 !cmd/
 !internal/
 !web/
