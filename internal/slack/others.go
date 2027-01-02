@@ -507,15 +507,11 @@ func unschedule(c *call) (answer, error) {
 	if err != nil || scheduledID(id) != text {
 		return nil, fail("invalid_scheduled_message_id")
 	}
-	var there bool
-	if err := c.DB.QueryRow(c.r.Context(), `SELECT EXISTS (SELECT FROM scheduled_messages s WHERE scheduled_id = $1 AND user_id = $2 AND CASE WHEN $4::bigint[] IS NULL
-		THEN channel_id = $3 ELSE ARRAY(SELECT DISTINCT id FROM unnest(s.people || s.user_id) AS id ORDER BY id) = $4 END)`, id, c.user.ID, p.ID, p.people).Scan(&there); err != nil {
-		return nil, err
+	channel := p.ID
+	if p.people != nil {
+		channel = 0
 	}
-	if !there {
-		return nil, fail("invalid_scheduled_message_id")
-	}
-	err = c.do("delete-scheduled-message", map[string]string{"scheduled_message_id": num(id)}, nil, nil)
+	err = c.Posts.Unschedule(c.r.Context(), c.user, id, channel, p.people)
 	var refused *zulipapi.Error
 	if errors.As(err, &refused) && refused.Status == http.StatusNotFound {
 		err = fail("invalid_scheduled_message_id")

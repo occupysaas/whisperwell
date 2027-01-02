@@ -582,6 +582,13 @@ func TestSlackCareful(t *testing.T) {
 	bot.fails("invalid_scheduled_message_id", "chat.deleteScheduledMessage", "channel", place, "scheduled_message_id", planned)
 	bot.ok("chat.deleteScheduledMessage", "channel", direct, "scheduled_message_id", planned)
 
+	// Nor does a conversation with oneself stand for a channel.
+	plan = bot.ok("chat.scheduleMessage", "channel", place, "text", "x", "post_at", later)
+	planned = plan.at("scheduled_message_id").(string)
+	self := bot.ok("conversations.open", "users", slackID(slack.Person, botID)).at("channel", "id").(string)
+	bot.fails("invalid_scheduled_message_id", "chat.deleteScheduledMessage", "channel", self, "scheduled_message_id", planned)
+	bot.ok("chat.deleteScheduledMessage", "channel", place, "scheduled_message_id", planned)
+
 	// Another thread took the name that an answer would have had.
 	twins := []string{post("text", "twin"), post("text", "twin")}
 	bot.ok("chat.scheduleMessage", "channel", place, "text", "for the first", "post_at", later, "thread_ts", twins[0])

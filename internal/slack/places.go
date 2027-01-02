@@ -354,7 +354,8 @@ func (c *call) direct(ids []int64) (p place, fresh bool, err error) {
 	err = c.Auth.Begin(c.r.Context(), func(tx pgx.Tx) error {
 		ctx := context.WithoutCancel(c.r.Context())
 		var known, active int
-		if err := tx.QueryRow(ctx, "SELECT count(*), count(*) FILTER (WHERE active) FROM users WHERE user_id = ANY($1) AND server_bot IS NULL", ids).Scan(&known, &active); err != nil {
+		if err := tx.QueryRow(ctx, `SELECT count(*), count(*) FILTER (WHERE active)
+			FROM (SELECT active FROM users WHERE user_id = ANY($1) AND server_bot IS NULL ORDER BY user_id FOR SHARE) u`, ids).Scan(&known, &active); err != nil {
 			return err
 		}
 		if known < len(ids) {

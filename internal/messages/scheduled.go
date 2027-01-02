@@ -310,16 +310,23 @@ func sentScheduled(ctx context.Context, tx pgx.Tx, m *scheduled) error {
 }
 
 func (s *Service) unschedule(c *zulipapi.Call) (any, error) {
-	ctx, id := c.Request.Context(), c.ID("scheduled_message_id")
-	return nil, s.People.Auth.Begin(ctx, func(tx pgx.Tx) error {
-		done, err := tx.Exec(ctx, "DELETE FROM scheduled_messages WHERE scheduled_id = $1 AND user_id = $2", id, c.User.ID)
+	return nil, s.Unschedule(c.Request.Context(), c.User, c.ID("scheduled_message_id"), 0, nil)
+}
+
+// Unschedule deletes one. With a channel, or the people of a conversation, it has to go there.
+func (s *Service) Unschedule(ctx context.Context, user auth.User, id, channel int64, people []int64) error {
+	return s.People.Auth.Begin(ctx, func(tx pgx.Tx) error {
+		done, err := tx.Exec(ctx, `DELETE FROM scheduled_messages s WHERE scheduled_id = $1 AND user_id = $2 AND CASE
+			WHEN $3::bigint <> 0 THEN channel_id IS NOT DISTINCT FROM $3
+			WHEN $4::bigint[] IS NOT NULL THEN channel_id IS NULL AND ARRAY(SELECT DISTINCT one FROM unnest(s.people || s.user_id) AS one ORDER BY one) = $4
+			ELSE true END`, id, user.ID, channel, people)
 		if err != nil {
 			return err
 		}
 		if done.RowsAffected() == 0 {
 			return errNotScheduled
 		}
-		return noteScheduled(ctx, tx, "remove", id, c.User.ID)
+		return noteScheduled(ctx, tx, "remove", id, user.ID)
 	})
 }
 

@@ -160,7 +160,10 @@ func (t *thread) place(ctx context.Context, tx pgx.Tx, m *message, channel int64
 	}
 	topic, link, err := t.find(ctx, tx, channel)
 	if errors.Is(err, ErrNoThread) && t.instead != nil {
-		// Another thread may have that name by now.
+		// Another thread may have that name by now, and none takes it until this is saved.
+		if _, err := tx.Exec(ctx, "SELECT pg_advisory_xact_lock(hashtextextended('new topics of ' || $1::bigint, 0))", channel); err != nil {
+			return "", err
+		}
 		var taken bool
 		if err := tx.QueryRow(ctx, "SELECT EXISTS (SELECT FROM slack_threads WHERE channel_id = $1 AND lower(topic) = lower($2))", channel, *t.instead).Scan(&taken); err != nil {
 			return "", err
