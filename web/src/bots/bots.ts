@@ -14,7 +14,7 @@ export interface Secrets { api_key: string; token?: string; signing_secret?: str
 export const formats = [{ value: '1', label: 'Zulip' }, { value: '2', label: 'Slack' }] as const
 
 /** The tools whose messages have an address of their own. */
-export const tools = [{ value: 'slack_incoming', label: 'bots.slackTool' }, { value: 'github', label: 'GitHub' }] as const
+export const tools = [{ value: 'slack_incoming', label: 'bots.slackTool' }, { value: 'github', label: 'GitHub' }, { value: 'gidora', label: 'Gidora' }, { value: 'jira', label: 'Jira' }] as const
 
 /** The kinds of bots that someone may make. Guests can't, whatever the setting says. */
 export function mayMake(live: ReturnType<typeof useLiveStore>): number[] {

@@ -11,7 +11,8 @@ import AppDialog from '../ui/AppDialog.vue'
 import EmptyState from '../ui/EmptyState.vue'
 import LoadingSpinner from '../ui/LoadingSpinner.vue'
 import BotDialog from './BotDialog.vue'
-import { kindName, mayMake, type Bot } from './bots'
+import SlackDialog from './SlackDialog.vue'
+import { kindName, kinds, mayMake, type Bot } from './bots'
 
 // The bots of the person who is signed in. With `all`, those of everybody, for administrators.
 const props = defineProps<{ all?: boolean }>()
@@ -23,6 +24,7 @@ const problem = ref('')
 const busy = ref(false)
 const doomed = ref<Bot>()
 const dialog = useTemplateRef('dialog')
+const slack = useTemplateRef('slack')
 const root = useTemplateRef<HTMLElement>('root')
 let latest = 0
 async function load() {
@@ -88,6 +90,7 @@ const back = () => void catchFocus(() => root.value?.querySelector('button'))
           <AppButton v-if="live.role !== roles.guest && mine(b)" :disabled="busy" :aria-describedby="`bot-${b.user_id}`" @click="dialog?.begin('edit', b)">{{ t('bots.edit') }}</AppButton>
           <template v-if="b.is_active && mine(b)">
             <AppButton v-if="live.role !== roles.guest" :disabled="busy" :aria-describedby="`bot-${b.user_id}`" @click="dialog?.begin('key', b)">{{ t('bots.newKey') }}</AppButton>
+            <AppButton v-if="live.role !== roles.guest && b.bot_type === kinds.general" :disabled="busy" :aria-describedby="`bot-${b.user_id}`" @click="slack?.begin(b)">{{ t('bots.slack') }}</AppButton>
             <AppButton :disabled="busy" :aria-describedby="`bot-${b.user_id}`" @click="problem = ''; doomed = b">{{ t('people.deactivate') }}</AppButton>
           </template>
           <AppButton v-else-if="!b.is_active && mine(b) && mayMake(live).includes(b.bot_type)" :disabled="busy" :aria-describedby="`bot-${b.user_id}`" @click="activate(b)">{{ t('people.activate') }}</AppButton>
@@ -95,6 +98,7 @@ const back = () => void catchFocus(() => root.value?.querySelector('button'))
       </li>
     </ul>
     <BotDialog ref="dialog" :bots="found" @saved="load" @closed="back" />
+    <SlackDialog ref="slack" @closed="back" />
     <AppDialog :open="!!doomed" :title="t('people.deactivate')" @close="back" @update:open="doomed = undefined">
       <p class="wrap-anywhere"><bdi class="font-bold">{{ doomed?.full_name }}</bdi></p>
       <p class="mt-3">{{ t('bots.deactivateText') }}</p>

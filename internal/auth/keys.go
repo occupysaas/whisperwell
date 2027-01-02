@@ -2,6 +2,7 @@ package auth
 
 import (
 	"context"
+	"github.com/occupysaas/whisperwell/internal/audit"
 	"net/http"
 	"strings"
 	"time"
@@ -201,6 +202,20 @@ func (s *Service) deleteToken(w http.ResponseWriter, r *http.Request, u User) er
 }
 
 var errToken = httpapi.Fail(http.StatusNotFound, "The API token was not found.")
+
+// EndKey ends the key that u used for this request.
+func (s *Service) EndKey(ctx context.Context, u User) error {
+	return s.Begin(ctx, func(tx pgx.Tx) error {
+		if err := audit.Record(ctx, tx, u.ID, "api"); err != nil {
+			return err
+		}
+		if err := lockActive(ctx, tx, u); err != nil {
+			return err
+		}
+		_, err := tx.Exec(ctx, "DELETE FROM api_tokens WHERE user_id = $1 AND token_hash = $2", u.ID, u.key)
+		return err
+	})
+}
 
 // Take the same lock as replacement before looking up the token by id.
 func (s *Service) endTokens(w http.ResponseWriter, r *http.Request, u User, id int64) error {

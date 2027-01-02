@@ -109,6 +109,43 @@ func init() {
 				send("github", "pull_request", all[5].body, chosen)
 				read(r, "with title", 3)
 			}},
+		Case{Area: "webhooks", Name: "jira", Shows: "Events of Jira: issues, changes and comments",
+			From: []string{"jira/tests.py: JiraHookTests"}, Waits: waits,
+			Run: func(r *Run) {
+				send := start(r)
+				const user = `"user":{"accountId":"5b10","displayName":"Kim Park"}`
+				const author = `"author":{"accountId":"5b10","displayName":"Kim Park"}`
+				issue := func(title, more string) string {
+					return `"issue":{"id":"7","key":"DEMO-1","self":"https://issues.example.com/rest/api/2/issue/7","fields":{"summary":"` + title + `","priority":{"name":"High"}` + more + `}}`
+				}
+				event := func(name, more string) string { return `{"webhookEvent":"` + name + `",` + user + "," + more + "}" }
+				changed := func(items string) string {
+					return event("jira:issue_updated", issue("Slow page", `,"assignee":{"accountId":"5b11","displayName":"Noor Ali"}`)+`,"changelog":{"items":[`+items+`]}`)
+				}
+				comment := func(name, text string) string {
+					return event(name, issue("Slow page", "")+`,"comment":{`+author+`,"body":"`+text+`"}`)
+				}
+				all := []string{
+					event("jira:issue_created", issue("Slow page", `,"assignee":null`)),
+					event("jira:issue_created", issue("Slow page", `,"assignee":{"accountId":"5b11","displayName":"Noor Ali"}`)),
+					changed(`{"field":"status","fromString":"To Do","toString":"In Progress"}`),
+					changed(`{"field":"assignee","fromString":null,"toString":"Noor Ali"},{"field":"labels","fromString":"","toString":"web"}`),
+					comment("comment_created", `*Bold* {{code}} [a link|https://example.com/a] [https://example.com/b] [~nobody]\n{quote}said{quote}\n{code:go}x := 1{code}\n{noformat}y{noformat}\nbq. one line`),
+					comment("comment_updated", `Better now\\!`),
+					comment("comment_deleted", `Gone`),
+					event("jira:issue_deleted", issue("Slow page", "")),
+					`{"webhookEvent":"comment_created","comment":{"self":"https://issues.example.com/rest/api/2/issue/10000/comment/1",` + author + `,"body":"Old"}}`,
+				}
+				for _, body := range all {
+					send("jira", "", body, Values{"stream": "Tools"})
+				}
+				send("jira", "", event("jira:issue_deleted", issue("Why?", "")), Values{"stream": "Tools", "topic": "Issues"})
+				read(r, "event", len(all)+1)
+				send("jira", "", event("worklog_created", `"worklog":{}`), Values{"stream": "Tools"})
+				send("jira", "", event("something_new", `"x":1`), Values{"stream": "Tools"})
+				send("jira", "", all[0], Values{"stream": "Tools", "only_events": `["comment_*"]`})
+				send("jira", "", `{"x":1}`, Values{"stream": "Tools"})
+			}},
 		Case{Area: "webhooks", Name: "refused", Shows: "What a tool hears when its address or its request is wrong",
 			From: []string{"test_webhooks_common.py: WebhooksCommonTestCase", "test_decorators.py: DecoratorTestCase.test_webhook_http_401"}, Waits: waits,
 			Run: func(r *Run) {

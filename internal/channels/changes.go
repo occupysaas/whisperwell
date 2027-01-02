@@ -354,6 +354,9 @@ func (s *Service) subscribe(c *zulipapi.Call) (any, error) {
 		if err != nil {
 			return err
 		}
+		if err := onlyOne(ctx, there); err != nil {
+			return err
+		}
 		// Only what this very request makes is new. Everything else needs the
 		// rights for a channel that exists.
 		var channels []*found
@@ -525,6 +528,9 @@ func (s *Service) unsubscribe(c *zulipapi.Call) (any, error) {
 		if err != nil {
 			return err
 		}
+		if err := onlyOne(ctx, there); err != nil {
+			return err
+		}
 		for _, one := range there {
 			if others && one.known && !one.canRemove {
 				return people.ErrNotAllowed
@@ -595,4 +601,25 @@ func (s *Service) unsubscribe(c *zulipapi.Call) (any, error) {
 		answer["messages_sent_to_removed_subscribers"] = told
 	}
 	return answer, nil
+}
+
+type onlyKey struct{}
+
+// Only makes subscribing and unsubscribing refuse every channel but this one. A program may
+// name a channel by its number, and the name can belong to another one a moment later.
+func Only(ctx context.Context, channel int64) context.Context {
+	return context.WithValue(ctx, onlyKey{}, channel)
+}
+
+func onlyOne(ctx context.Context, there map[string]*found) error {
+	channel, ok := ctx.Value(onlyKey{}).(int64)
+	if !ok {
+		return nil
+	}
+	for _, one := range there {
+		if one.id == channel {
+			return nil
+		}
+	}
+	return zulipapi.Fail("The channel was just renamed.")
 }

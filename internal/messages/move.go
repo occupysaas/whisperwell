@@ -58,6 +58,9 @@ func (s *Service) move(ctx context.Context, tx pgx.Tx, in editRequest, user int6
 	if err := x.save(ctx, tx, rev); err != nil {
 		return err
 	}
+	if err := x.threads(ctx, tx); err != nil {
+		return err
+	}
 	if x.from == x.to && strings.EqualFold(x.oldTopic, x.topic) {
 		return nil
 	}

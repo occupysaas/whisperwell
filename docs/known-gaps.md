@@ -11,13 +11,16 @@ another answer than from Zulip is in [decisions](compat/decisions.md).
   browser, but a phone gets no notifications while it's closed.
 - **Desktop:** only the web app, in a browser.
 - **Voice and video calls.**
-- **Slack:** no import, and programs made for Slack's API don't work. Only its incoming webhooks do.
+- **Slack:** [the import](import-from-slack.md) takes what Slack's own export has, was never tried with a real one, and leaves out
+  custom emoji. [Programs made for Slack's Web API](slack-programs.md) work with 51 methods and were only tried with Slack's library for Node.
+  They can hear of [18 kinds of events](slack-programs.md#events). Slash commands, buttons and apps from Slack's own directory don't work.
 - **Messages that repeat,** such as one for each Monday.
 - **Previews of links** while you write, and hiding one. An administrator has to turn previews on, and pages that need
   signing in have none.
 - **Bots that hear every message** of a channel at an address of theirs. [They get those that mention them](outgoing-webhooks.md)
   or begin with their command, and can ask for all others through the API.
-- **Webhooks** other than GitHub's and Slack's format. GitHub's signature isn't checked, so keep the address secret.
+- **Webhooks** other than GitHub's, Jira's, Gidora's and Slack's format. Signatures aren't checked, so keep the address secret.
+- **Other apps of the suite:** only Gidora can send messages so far ([guide](integrations/README.md)). Comments that only some people can read there never arrive, not even in a private channel.
 
 ## Good to know
 

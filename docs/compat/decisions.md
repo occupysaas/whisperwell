@@ -188,8 +188,10 @@ place where an answer may differ.
 
 ### Incoming webhooks
 
-Two of Zulip's: `/api/v1/external/slack_incoming` and `/api/v1/external/github`, with the
-same options and the same texts.
+Three of Zulip's: `/api/v1/external/slack_incoming`, `/api/v1/external/github` and
+`/api/v1/external/jira`, with the same options and the same texts. `/api/v1/external/gidora` is our
+own: Jira's format, with fewer events unless the address asks for more
+([guide](../integrations/gidora.md)).
 
 | What | Zulip | Whisperwell | Why |
 |---|---|---|---|
@@ -204,6 +206,16 @@ same options and the same texts.
 | GitHub's reviews that someone changed or dismissed | "submitted" | "edited", "dismissed" | |
 | Sponsors on GitHub, and reviews that a team is asked for | Refused, because the requests aren't what it expects | Work | |
 | Tags on GitHub that now stand elsewhere | "removed" | "moved" | |
+| The topic of an issue in Jira | Its key and title, so a new title starts a second topic | The topic where the bot's last message about it is now | So all about an issue stays together, also after the topic was renamed or resolved |
+| Jira's comments that only some people can read, internal ones of a service desk, and issues with a security level | Everyone in the channel can read them | Left out | A webhook sees more than the people in the channel |
+| Jira's comments as documents | Refused | Become Markdown | Gidora sends them, as version 3 of Jira's API has them |
+| A delivery from Jira that comes again | A second message | Nothing, if it's the last one about that issue | The answer to the first got lost |
+| People in Jira's comments (`[~name]`) | The first one whose name fits, or whose address begins that way | Only one with exactly that name | A wrong person is worse than none |
+| Someone who changed or deleted another person's comment in Jira | Its author "updated their comment" | "updated a comment by" its author | |
+| Code in Jira's comments | Signs such as `*` and `[` in it are changed too | Stays as it is | |
+| Events of Jira without a person, or issues without a priority | Refused | Work | |
+| Fields that were emptied in Jira | "to **None**" | "to nothing" | |
+| Long texts and those of several lines that changed in Jira | In the message | Only that they changed | |
 | When something is wrong | The bot's owner hears of channels that don't exist, and of requests that aren't JSON | Also of channels that the bot can't write in, and of requests from the wrong tool. At most once an hour for each bot | |
 | The largest request | 25 MB | 5 MiB | |
 
@@ -294,3 +306,54 @@ All other settings round-trip through state and events. Their effects belong to 
 | Saving an empty list of drafts | An event that adds none | No event | Nothing changed |
 | The number of drafts on the server | No limit | 1,000 for each person | One person can't fill the database |
 | A reminder of a message that the person can't read any more | It has the text as it was when the reminder was made | It says so, with the note, and nothing of the message | Someone who lost access or whose message was deleted shouldn't get it again |
+
+## Import from Slack (I2)
+
+Zulip's importer turns Slack's export into the format of Zulip's own export, and so does ours. What differs:
+
+| What | Zulip | Whisperwell | Why |
+|---|---|---|---|
+| A token of Slack's API | Needed | Not used | An export has all but custom emoji, and nobody has to make an app in Slack |
+| Threads | Topics only if asked for | Always topics | That is what topics are for |
+| The first message of a thread | Ends with the name of the topic | Ends with a link to it | So a topic with odd signs can be opened too |
+| Threads whose first message is missing | "No channel message" | "(the first message is missing)" | Says what happened |
+| Text in code | Mentions and marks are changed there too | Stays | It's code |
+| Messages with more than 10,000 characters | Stay as they are | Divided | No message here can be longer |
+| Messages of apps with blocks | Only the text if one of the blocks is formatted text | Always the blocks | Slack shows those too |
+| Previews of links | Added to the message | Left out | The link is there |
+| Bots | Work on | Are turned off | Their keys and programs are Slack's |
+| Files | Fetched during the import, and it stops if one fails | Fetched first. One that fails is named in its message | Old files are often gone |
+
+## Slack's methods (S2)
+
+What a program for Slack gets here, where Slack does something else. [The guide](../slack-programs.md) has what matters to users.
+
+| What | Slack | Whisperwell | Why |
+|---|---|---|---|
+| A message outside a thread | Stands in the channel | Is in general chat, or in a topic named after its first words where a channel has no general chat | There is no other place without a topic |
+| The first answer to it | Begins a thread | Begins a topic, with a link to the message | So people find what it's about |
+| An answer in direct messages | Is in a thread | Is an ordinary message with a link | There are no topics |
+| Two messages with the same `ts` | Can't happen | After an import it can. Neither is found | Nothing wrong is changed |
+| Arguments that we can't follow | | It's done without, with a warning | Most only change how a message looks |
+| Status of an error | 200 | 200, but 429 for too many requests | As the libraries expect |
+| `missing_scope` | If the token lacks a permission | Never | Keys have what their account may do |
+| A name for the workspace | Its own | Whisperwell | Organizations have no name here |
+| `is_general` | One channel | Each channel that new people are added to | |
+| The text of a message with files | Without them | With links to them | They are part of the text here |
+
+## Slack's events (S3)
+
+| What | Slack | Whisperwell | Why |
+|---|---|---|---|
+| Who sets it up | The app's settings at Slack | The bot's owner and administrators, in the bot's settings | There are no apps here |
+| Tries | After a moment, a minute and 5 minutes | After a second, a minute and 5 minutes | The same |
+| A program that often fails | Is turned off | Stays on. Its bot's owner gets a message | Nobody has to turn it on again after an outage |
+| Events that wait | | Are dropped after an hour | Old news helps nobody, and the list can't grow without end |
+| What a program may hear | What was so when it happened | What is so when it's sent | Who was removed hears no more |
+| `message_changed` | Has the old text too | Without it | The bot may not be allowed to see old versions |
+| `user_change` | One for each change | One for several changes at almost the same time | It has the person as they are now |
+| A deleted message | | Only programs whose bot could read it hear of it | Its time alone would say that it was there |
+| A message that moves to another topic | Can't happen | No event, also if the text changes in the same step | Slack has no word for it |
+| A topic that is deleted, and deleting old messages by rule | | No events | It can be thousands |
+| `response_url`, `trigger_id` and answers in the confirmation | Used by buttons and commands | Aren't there | S4 |
+| A connection | Renewed every few hours | Lasts until the server stops or the keys change | No need |

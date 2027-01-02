@@ -17,6 +17,7 @@ import (
 	"net/url"
 	"slices"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -62,9 +63,11 @@ type scheduled struct {
 	Read    bool
 	At      int64
 	Failed  *string
+	Answers *int64 // what it answers, if it comes from a program for Slack
+	slack   bool   // it's checked for such a program, and has no topic yet
 }
 
-const scheduledColumns = "scheduled_id, user_id, channel_id, topic, people, content, client, read_by_sender, send_at, failed"
+const scheduledColumns = "scheduled_id, user_id, channel_id, topic, people, content, client, read_by_sender, send_at, failed, answers"
 
 // to says where it goes, as in a request.
 func (m *scheduled) to(channel bool, raw json.RawMessage) error {
@@ -100,7 +103,15 @@ func (s *Service) sendNow(c *zulipapi.Call, tx pgx.Tx, m *scheduled) (message, e
 		if err != nil {
 			return one, err
 		}
-		_, _, err = s.toChannel(c, tx, &one, raw, m.Topic, m.Content)
+		topic := m.Topic
+		if m.Answers != nil || m.slack {
+			one.thread = &thread{text: m.Content, instead: m.Topic}
+			if m.Answers != nil {
+				one.thread.about = *m.Answers
+			}
+			topic = new(string)
+		}
+		_, _, err = s.toChannel(c, tx, &one, raw, topic, m.Content)
 		return one, err
 	}
 	raw, err := json.Marshal(m.People)
@@ -125,6 +136,9 @@ func (s *Service) check(c *zulipapi.Call, tx pgx.Tx, m *scheduled) error {
 	}
 	if refused == nil {
 		m.Topic, m.Content = sent.topic, sent.content
+		if sent.thread != nil {
+			m.Content = strings.TrimPrefix(m.Content, sent.thread.link) // it gets that when it's sent
+		}
 	}
 	return refused
 }
@@ -160,13 +174,19 @@ func (s *Service) schedule(c *zulipapi.Call) (any, error) {
 		if err := s.check(c, tx, &one); err != nil {
 			return err
 		}
-		if err := tx.QueryRow(ctx, `INSERT INTO scheduled_messages (user_id, channel_id, topic, people, content, client, read_by_sender, send_at)
-			VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING scheduled_id`, one.Person, one.Channel, one.Topic, one.People, one.Content, one.Client, one.Read, one.At).Scan(&m.ID); err != nil {
-			return err
-		}
-		return noteScheduled(ctx, tx, "add", m.ID, m.Person)
+		err := one.save(ctx, tx)
+		m.ID = one.ID
+		return err
 	})
 	return map[string]any{"scheduled_message_id": m.ID}, err
+}
+
+func (m *scheduled) save(ctx context.Context, tx pgx.Tx) error {
+	if err := tx.QueryRow(ctx, `INSERT INTO scheduled_messages (user_id, channel_id, topic, people, content, client, read_by_sender, send_at, answers)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING scheduled_id`, m.Person, m.Channel, m.Topic, m.People, m.Content, m.Client, m.Read, m.At, m.Answers).Scan(&m.ID); err != nil {
+		return err
+	}
+	return noteScheduled(ctx, tx, "add", m.ID, m.Person)
 }
 
 func noteScheduled(ctx context.Context, tx pgx.Tx, op string, id, person int64) error {
@@ -211,7 +231,7 @@ func (s *Service) reschedule(c *zulipapi.Call) (any, error) {
 		if m.Failed != nil && in.At == nil {
 			return errNotLater
 		}
-		channel := m.Channel != nil
+		channel, before := m.Channel != nil, m
 		if in.Type != nil {
 			channel = isChannel(*in.Type)
 		}
@@ -222,6 +242,9 @@ func (s *Service) reschedule(c *zulipapi.Call) (any, error) {
 		}
 		if in.Topic != nil && channel {
 			m.Topic = in.Topic
+		}
+		if m.Channel == nil || before.Channel == nil || *m.Channel != *before.Channel || m.Topic == nil || *m.Topic != *before.Topic {
+			m.Answers = nil // it goes where they say
 		}
 		if in.Content != nil {
 			m.Content = *in.Content
@@ -235,8 +258,8 @@ func (s *Service) reschedule(c *zulipapi.Call) (any, error) {
 				return err
 			}
 		}
-		if _, err := tx.Exec(ctx, `UPDATE scheduled_messages SET channel_id = $2, topic = $3, people = $4, content = $5, client = $6, send_at = $7, failed = NULL
-			WHERE scheduled_id = $1`, m.ID, m.Channel, m.Topic, m.People, m.Content, m.Client, m.At); err != nil {
+		if _, err := tx.Exec(ctx, `UPDATE scheduled_messages SET channel_id = $2, topic = $3, people = $4, content = $5, client = $6, send_at = $7, answers = $8, failed = NULL
+			WHERE scheduled_id = $1`, m.ID, m.Channel, m.Topic, m.People, m.Content, m.Client, m.At, m.Answers); err != nil {
 			return err
 		}
 		return noteScheduled(ctx, tx, "update", m.ID, m.Person)
@@ -287,16 +310,23 @@ func sentScheduled(ctx context.Context, tx pgx.Tx, m *scheduled) error {
 }
 
 func (s *Service) unschedule(c *zulipapi.Call) (any, error) {
-	ctx, id := c.Request.Context(), c.ID("scheduled_message_id")
-	return nil, s.People.Auth.Begin(ctx, func(tx pgx.Tx) error {
-		done, err := tx.Exec(ctx, "DELETE FROM scheduled_messages WHERE scheduled_id = $1 AND user_id = $2", id, c.User.ID)
+	return nil, s.Unschedule(c.Request.Context(), c.User, c.ID("scheduled_message_id"), 0, nil)
+}
+
+// Unschedule deletes one. With a channel, or the people of a conversation, it has to go there.
+func (s *Service) Unschedule(ctx context.Context, user auth.User, id, channel int64, people []int64) error {
+	return s.People.Auth.Begin(ctx, func(tx pgx.Tx) error {
+		done, err := tx.Exec(ctx, `DELETE FROM scheduled_messages s WHERE scheduled_id = $1 AND user_id = $2 AND CASE
+			WHEN $3::bigint <> 0 THEN channel_id IS NOT DISTINCT FROM $3
+			WHEN $4::bigint[] IS NOT NULL THEN channel_id IS NULL AND ARRAY(SELECT DISTINCT one FROM unnest(s.people || s.user_id) AS one ORDER BY one) = $4
+			ELSE true END`, id, user.ID, channel, people)
 		if err != nil {
 			return err
 		}
 		if done.RowsAffected() == 0 {
 			return errNotScheduled
 		}
-		return noteScheduled(ctx, tx, "remove", id, c.User.ID)
+		return noteScheduled(ctx, tx, "remove", id, user.ID)
 	})
 }
 

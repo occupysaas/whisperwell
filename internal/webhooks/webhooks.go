@@ -83,7 +83,15 @@ type tool struct {
 }
 
 // report is what a tool has to say. Without a text there's nothing to send.
-type report struct{ event, topic, text string }
+type report struct {
+	event, topic, text string
+	// record is what it's about, such as the key of an issue. All about it is in one topic.
+	record string
+	// delivery is the tool's number for what it sent. It's the same if it comes again.
+	delivery string
+	// quiet is one that an address has to ask for with only_events.
+	quiet bool
+}
 
 var tools = []tool{
 	{path: "slack_incoming", name: "Slack", client: "ZulipSlackIncomingWebhook", answer: map[string]any{"ok": true}, fail: slackError,
@@ -92,6 +100,8 @@ var tools = []tool{
 			return report{topic: topic, text: text}, err
 		}},
 	{path: "github", name: "GitHub", client: "ZulipGitHubWebhook", fail: zulipapi.WriteError, read: (*Service).gitHub},
+	{path: "jira", name: "Jira", client: "ZulipJiraWebhook", fail: zulipapi.WriteError, read: (*Service).jira},
+	{path: "gidora", name: "Gidora", client: "WhisperwellGidoraWebhook", fail: zulipapi.WriteError, read: (*Service).gidora},
 }
 
 // slackError is an error as programs for Slack expect it.
@@ -148,7 +158,7 @@ func (s *Service) receive(w http.ResponseWriter, r *http.Request, t tool, bot au
 	case err != nil:
 		return err
 	}
-	if said.text == "" {
+	if said.text == "" || said.quiet && !query.Has("only_events") {
 		return nil
 	}
 	if wanted, err := wants(query, said.event); err != nil || !wanted {
@@ -164,7 +174,7 @@ func (s *Service) receive(w http.ResponseWriter, r *http.Request, t tool, bot au
 		topic = query.Get("topic")
 	}
 	channel := query.Get("stream")
-	err = s.Posts.Report(r, bot, t.client, channel, topic, said.text)
+	err = s.Posts.Report(r, bot, messages.Report{Client: t.client, Channel: channel, Topic: topic, Text: said.text, Record: said.record, Fixed: query.Has("topic"), Delivery: said.delivery})
 	var refused *zulipapi.Error
 	if channel != "" && errors.As(err, &refused) {
 		s.warn(r.Context(), bot, func(ctx context.Context, tx pgx.Tx) error {
@@ -242,9 +252,7 @@ func (s *Service) warn(ctx context.Context, bot auth.User, text notice) {
 		if err := auth.LockAdministration(ctx, tx); err != nil {
 			return err
 		}
-		tag, err := tx.Exec(ctx, `INSERT INTO bot_warnings AS w (user_id, warned_at) SELECT user_id, clock_timestamp() FROM users WHERE user_id = $1 AND active AND bot_owner_id = $2
-			ON CONFLICT (user_id) DO UPDATE SET warned_at = clock_timestamp() WHERE w.warned_at <= clock_timestamp() - interval '1 hour'`, bot.ID, bot.BotOwner)
-		if err != nil || tag.RowsAffected() == 0 {
+		if due, err := notices.Due(ctx, tx, bot.ID, bot.BotOwner); err != nil || !due {
 			return err
 		}
 		return text(ctx, tx)
@@ -278,15 +286,15 @@ func (s *Service) gitHub(r *http.Request, query url.Values, p value) (report, er
 			}
 		}
 	}
-	event, topic, text, err := gitHub(kind, p, options, func(login string) (string, error) { return s.onGitHub(r.Context(), login) })
-	return report{event, topic, text}, err
+	event, topic, text, err := gitHub(kind, p, options, func(login string) (string, error) { return s.named(r.Context(), "github", login) })
+	return report{event: event, topic: topic, text: text}, err
 }
 
-// onGitHub is a mention of the only person whose profile has this name on GitHub. It
-// doesn't notify them.
-func (s *Service) onGitHub(ctx context.Context, login string) (string, error) {
+// named is a mention of the only person whose profile has this name on another site, such as
+// github. It doesn't notify them.
+func (s *Service) named(ctx context.Context, site, login string) (string, error) {
 	rows, err := s.People.DB.Query(ctx, `SELECT u.user_id, u.display_name FROM profile_values v JOIN profile_fields f ON f.id = v.field_id JOIN users u USING (user_id)
-		WHERE f.kind = 7 AND f.data::jsonb->>'subtype' = 'github' AND lower(v.value) = lower($1) AND u.active LIMIT 2`, login)
+		WHERE f.kind = 7 AND f.data::jsonb->>'subtype' = $2 AND lower(v.value) = lower($1) AND u.active LIMIT 2`, login, site)
 	if err != nil {
 		return "", err
 	}

@@ -381,7 +381,7 @@ func TestTemporaryAddress(t *testing.T) {
 // arrive stores one finished upload and returns its id and path.
 func (s *site) arrive(name, body string) (int64, string) {
 	s.t.Helper()
-	got, err := s.accept(s.t.Context(), s.user, name, "text/plain", strings.NewReader(body))
+	got, err := s.accept(s.t.Context(), s.user, 0, name, "text/plain", strings.NewReader(body))
 	if err != nil {
 		s.t.Fatal(err)
 	}

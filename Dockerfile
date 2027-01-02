@@ -11,6 +11,7 @@ FROM --platform=$BUILDPLATFORM docker.io/library/golang:1.27.5-trixie@sha256:9e9
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
+COPY api/slack/ api/slack/
 COPY cmd/ cmd/
 COPY internal/ internal/
 COPY web/embed.go web/

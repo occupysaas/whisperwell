@@ -6,6 +6,7 @@
   "scripts": {
     "extract": "node extract.mjs",
     "generate:ts": "node types.mjs",
+    "generate:slack": "node slack.mjs",
     "generate": "npm run extract && npm run generate:ts && cd .. && go generate ./internal/api"
   },
   "devDependencies": {

@@ -1,3 +1,4 @@
+import { createHmac } from 'node:crypto'
 import { createServer } from 'node:http'
 import { expect, request, test } from '@playwright/test'
 import { call, checkPage, invite, open, unique } from './helpers'
@@ -189,4 +190,77 @@ test('makes a bot that answers from another server', async ({ page, baseURL }) =
   await page.screenshot({ path: test.info().outputPath('card.png') })
   await ada.dispose()
   await new Promise((done) => { service.close(done); service.closeAllConnections() })
+})
+
+test('lets a program made for Slack hear what happens', async ({ page, baseURL }) => {
+  const tag = unique()
+  const site = process.env.ANSWERING_SITE!
+  const ada = await request.newContext({ baseURL, storageState: 'e2e/.session.json' })
+  const { user_id: id } = await call(ada, 'post', '/bots', { full_name: `Helper ${tag}`, short_name: `helper-${tag}` })
+  await open(page, '/account')
+  await page.getByRole('tab', { name: 'Bots' }).click()
+  const row = page.getByRole('listitem').filter({ hasText: `Helper ${tag}` })
+  await row.getByRole('button', { name: 'Slack events' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Slack events' })
+  await expect(dialog).toContainText('A program made for Slack')
+  await checkPage(page)
+  await page.screenshot({ path: test.info().outputPath('off.png') })
+  await dialog.getByRole('button', { name: 'Turn on' }).click()
+  const secret = dialog.getByLabel('Signing secret', { exact: true })
+  await expect(secret).toBeFocused()
+  await expect(secret).toHaveValue(/^\w{32}$/)
+  await expect(dialog.getByLabel('App-level token', { exact: true })).toHaveValue(/^xapp-/)
+  await expect(dialog.getByRole('checkbox', { name: 'app_mention' })).toBeChecked()
+  await checkPage(page)
+  await page.screenshot({ path: test.info().outputPath('on.png') })
+
+  // The program has to answer before its address is saved.
+  const key = await secret.inputValue()
+  const heard: string[] = []
+  const program = createServer((req, res) => {
+    let body = ''
+    req.on('data', (part: Buffer) => { body += part.toString() })
+    req.on('end', () => {
+      const sign = createHmac('sha256', key).update(`v0:${req.headers['x-slack-request-timestamp'] as string}:${body}`).digest('hex')
+      if (req.headers['x-slack-signature'] !== `v0=${sign}`) return void res.writeHead(401).end()
+      const said = JSON.parse(body) as { type: string; challenge?: string; event?: { text: string } }
+      if (said.event) heard.push(said.event.text)
+      res.end(said.challenge)
+    })
+  })
+  const address = dialog.getByLabel('Address for events')
+  await address.fill('http://tools.example.com/')
+  await dialog.getByRole('button', { name: 'Save' }).click()
+  await expect(dialog.getByText('Enter an address that begins with https://')).toBeVisible()
+  await expect(address).toBeFocused()
+  await address.fill(`${site}/events`)
+  await dialog.getByRole('button', { name: 'Save' }).click()
+  await expect(dialog.getByText('didn’t confirm it')).toBeVisible()
+  await checkPage(page)
+  await new Promise<void>((done) => { program.listen(Number(new URL(site).port), '127.0.0.1', done) })
+  await dialog.getByRole('checkbox', { name: 'reaction_added' }).check()
+  await dialog.getByRole('button', { name: 'Save' }).click()
+  await expect(dialog).toBeHidden()
+  await call(ada, 'post', '/messages', { type: 'direct', to: JSON.stringify([id]), content: `Hello **${tag}**` })
+  await expect.poll(() => heard).toEqual([`Hello *${tag}*`])
+
+  // The keys aren't shown again, and it can be turned off.
+  await row.getByRole('button', { name: 'Slack events' }).click()
+  await expect(address).toHaveValue(`${site}/events`)
+  await expect(dialog.getByRole('checkbox', { name: 'reaction_added' })).toBeChecked()
+  await expect(secret).toHaveCount(0)
+  await dialog.getByRole('button', { name: 'Turn off' }).click()
+  await expect(dialog).toContainText('will stop working')
+  await checkPage(page)
+  await dialog.getByRole('button', { name: 'Turn off' }).click()
+  await expect(dialog).toBeHidden()
+  await open(page, '/account', 'he', 'dark')
+  await page.getByRole('tab', { name: 'בוטים' }).click()
+  await page.getByRole('listitem').filter({ hasText: `Helper ${tag}` }).getByRole('button', { name: 'אירועי Slack' }).click()
+  await page.getByRole('button', { name: 'הפעלה' }).click()
+  await expect(page.getByRole('checkbox', { name: 'app_mention' })).toBeVisible()
+  await checkPage(page)
+  await page.screenshot({ path: test.info().outputPath('on-he.png') })
+  await ada.dispose()
+  await new Promise((done) => { program.close(done); program.closeAllConnections() })
 })

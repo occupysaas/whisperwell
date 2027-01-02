@@ -86,10 +86,10 @@ type arrived struct {
 }
 
 // accept stores one upload without finishing it. The caller finishes it only
-// after it knows this was the only file in the request.
-func (s *Service) accept(ctx context.Context, user int64, name, declared string, body io.Reader) (*arrived, error) {
+// after it knows this was the only file in the request. number is one that was set aside, or 0.
+func (s *Service) accept(ctx context.Context, user, number int64, name, declared string, body io.Reader) (*arrived, error) {
 	display := cleanName(name)
-	id, path, err := s.reserve(ctx, user, display, sanitize(name))
+	id, path, err := s.reserve(ctx, user, number, display, sanitize(name))
 	if err != nil {
 		return nil, err
 	}
@@ -114,7 +114,7 @@ func (s *Service) accept(ctx context.Context, user int64, name, declared string,
 
 // reserve takes a slot and a path. The quota and the count of uploads in progress
 // are checked in the same transaction, so two requests can't both pass.
-func (s *Service) reserve(ctx context.Context, user int64, display, urlName string) (id int64, path string, err error) {
+func (s *Service) reserve(ctx context.Context, user, number int64, display, urlName string) (id int64, path string, err error) {
 	err = s.tx(ctx, func(tx pgx.Tx) error {
 		if _, err := tx.Exec(ctx, "SELECT pg_advisory_xact_lock($1)", uploadLock); err != nil {
 			return err
@@ -148,7 +148,8 @@ func (s *Service) reserve(ctx context.Context, user int64, display, urlName stri
 			if _, err := tx.Exec(ctx, "SAVEPOINT file_path"); err != nil {
 				return err
 			}
-			err = tx.QueryRow(ctx, "INSERT INTO files (uploaded_by, name, path) VALUES ($1, $2, $3) RETURNING id", user, display, path).Scan(&id)
+			err = tx.QueryRow(ctx, `INSERT INTO files (id, uploaded_by, name, path) OVERRIDING SYSTEM VALUE
+				VALUES (coalesce(nullif($4::bigint, 0), nextval(pg_get_serial_sequence('files', 'id'))), $1, $2, $3) RETURNING id`, user, display, path, number).Scan(&id)
 			var pg *pgconn.PgError
 			if errors.As(err, &pg) && pg.Code == "23505" {
 				if _, err := tx.Exec(ctx, "ROLLBACK TO SAVEPOINT file_path"); err != nil {
@@ -212,6 +213,30 @@ func (s *Service) finish(ctx context.Context, a *arrived) (any, error) {
 	address := publicURL(a.path)
 	return map[string]any{"uri": address, "url": address, "filename": a.display}, nil
 }
+
+// SetAside is the number for a file that arrives later.
+func SetAside(ctx context.Context, tx pgx.Tx) (number int64, err error) {
+	err = tx.QueryRow(ctx, "SELECT nextval(pg_get_serial_sequence('files', 'id'))").Scan(&number)
+	return number, err
+}
+
+// Receive stores a file with a number that was set aside, and returns its size.
+func (s *Service) Receive(ctx context.Context, user, number int64, name, declared string, body io.Reader) (int64, error) {
+	if s.FileMiB() == 0 {
+		return 0, tooBig(0)
+	}
+	got, err := s.accept(ctx, user, number, name, declared, body)
+	if err == nil {
+		_, err = s.finish(ctx, got)
+	}
+	if err != nil {
+		return 0, err
+	}
+	return got.size, nil
+}
+
+// Address is where the web app shows a file.
+func Address(path string) string { return publicURL(path) }
 
 func (s *Service) drop(ctx context.Context, id int64) {
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 10*time.Second)
@@ -536,7 +561,7 @@ func (s *Service) upload(c *zulipapi.Call) (any, error) {
 	var got *arrived
 	err := c.ReadFile(func(name, declared string, body io.Reader) error {
 		var err error
-		got, err = s.accept(c.Request.Context(), c.User.ID, name, declared, body)
+		got, err = s.accept(c.Request.Context(), c.User.ID, 0, name, declared, body)
 		return err
 	})
 	if err != nil && got != nil {
