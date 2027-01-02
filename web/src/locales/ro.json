@@ -692,6 +692,8 @@
   "typing.many": "Mai multe persoane scriu",
   "preferences.seesTyping": "Afișează când scriu ceilalți",
   "preferences.typing": "Arată celorlalți când scrieți",
+  "preferences.drafts": "Afișează ce am început să scriu pe toate dispozitivele mele",
+  "preferences.draftsHint": "Altfel, ciornele rămân în browserul în care le-ați scris.",
   "profile.badLink": "Introduceți o adresă completă, de exemplu https://example.com.",
   "profile.change": "Modificare profil",
   "profile.closed": "Numai administratorii pot modifica acest lucru.",

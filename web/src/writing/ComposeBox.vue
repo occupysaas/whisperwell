@@ -41,7 +41,7 @@ const form = useTemplateRef<HTMLElement>('form')
 
 const place = computed(() => placeOf(props.view, live.me))
 const draft = computed(() => writing.drafts[place.value])
-const text = computed({ get: () => draft.value?.text ?? '', set: (text) => { writing.write(place.value, { text }); sayTyping() } })
+const text = computed({ get: () => draft.value?.text ?? '', set: (text) => { writing.write(place.value, { text, ...(props.view.kind === 'channel' && { name: props.view.topic }) }); sayTyping() } })
 const channel = computed(() => (props.view.kind === 'channel' ? live.channels.get(props.view.channel) : undefined))
 
 // Why someone can't write here. The server checks it again.

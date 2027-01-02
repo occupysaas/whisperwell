@@ -88,6 +88,53 @@
     ],
     "upload_space_used": 571946
   },
+  "get-drafts": {
+    "result": "success",
+    "msg": "",
+    "count": 3,
+    "drafts": [
+      {
+        "id": 1,
+        "type": "stream",
+        "to": [
+          3
+        ],
+        "topic": "sync drafts",
+        "content": "Let's add backend support for syncing drafts.",
+        "timestamp": 1595479019
+      },
+      {
+        "id": 2,
+        "type": "private",
+        "to": [
+          4
+        ],
+        "topic": "",
+        "content": "What if we made it possible to sync drafts in Zulip?",
+        "timestamp": 1595479019
+      },
+      {
+        "id": 3,
+        "type": "private",
+        "to": [
+          4,
+          10
+        ],
+        "topic": "",
+        "content": "What if we made it possible to sync drafts in Zulip?",
+        "timestamp": 1595479019
+      }
+    ]
+  },
+  "create-drafts": {
+    "result": "success",
+    "msg": "",
+    "ids": [
+      1,
+      2,
+      3
+    ]
+  },
   "get-reminders": {
     "result": "success",
     "msg": "",

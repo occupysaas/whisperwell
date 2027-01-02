@@ -692,6 +692,8 @@
   "typing.many": "Più persone stanno scrivendo",
   "preferences.seesTyping": "Mostrare quando gli altri stanno scrivendo",
   "preferences.typing": "Mostrare agli altri quando si sta scrivendo",
+  "preferences.drafts": "Mostrare ciò che ho iniziato a scrivere su tutti i miei dispositivi",
+  "preferences.draftsHint": "Altrimenti, le bozze restano nel browser in cui sono state scritte.",
   "profile.badLink": "Inserire un indirizzo completo, come https://example.com.",
   "profile.change": "Cambia profilo",
   "profile.closed": "Solo gli amministratori possono cambiarlo.",

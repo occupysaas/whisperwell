@@ -1180,6 +1180,246 @@
         ]
       }
     },
+    "/api/v1/drafts": {
+      "get": {
+        "operationId": "get-drafts",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetDraftsResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotSupportedError"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "basicAuth": []
+          }
+        ],
+        "x-whisperwell-session": true,
+        "x-source": "zerver/openapi/zulip.yaml (get-drafts), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
+        "x-whisperwell-items": [
+          "M10"
+        ]
+      },
+      "post": {
+        "operationId": "create-drafts",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "drafts": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/Draft"
+                    }
+                  }
+                }
+              },
+              "encoding": {
+                "drafts": {
+                  "contentType": "application/json"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateDraftsResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/CodedError"
+                    },
+                    {}
+                  ]
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotSupportedError"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "basicAuth": []
+          }
+        ],
+        "x-whisperwell-session": true,
+        "x-source": "zerver/openapi/zulip.yaml (create-drafts), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
+        "x-whisperwell-items": [
+          "M10"
+        ]
+      }
+    },
+    "/api/v1/drafts/{draft_id}": {
+      "patch": {
+        "operationId": "edit-draft",
+        "parameters": [
+          {
+            "name": "draft_id",
+            "in": "path",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "draft": {
+                    "allOf": [
+                      {
+                        "$ref": "#/components/schemas/Draft"
+                      },
+                      {}
+                    ]
+                  }
+                },
+                "required": [
+                  "draft"
+                ]
+              },
+              "encoding": {
+                "draft": {
+                  "contentType": "application/json"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EditDraftResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/CodedError"
+                    },
+                    {}
+                  ]
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "basicAuth": []
+          }
+        ],
+        "x-whisperwell-session": true,
+        "x-source": "zerver/openapi/zulip.yaml (edit-draft), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
+        "x-whisperwell-items": [
+          "M10"
+        ]
+      },
+      "delete": {
+        "operationId": "delete-draft",
+        "parameters": [
+          {
+            "name": "draft_id",
+            "in": "path",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteDraftResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/CodedError"
+                    },
+                    {}
+                  ]
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "basicAuth": []
+          }
+        ],
+        "x-whisperwell-session": true,
+        "x-source": "zerver/openapi/zulip.yaml (delete-draft), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
+        "x-whisperwell-items": [
+          "M10"
+        ]
+      }
+    },
     "/api/v1/events": {
       "get": {
         "operationId": "get-events",
@@ -13843,6 +14083,33 @@
           }
         }
       },
+      "CreateDraftsResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "result",
+          "msg"
+        ],
+        "properties": {
+          "result": {
+            "enum": [
+              "success"
+            ]
+          },
+          "msg": {
+            "type": "string"
+          },
+          "ignored_parameters_unsupported": {
+            "$ref": "#/components/schemas/IgnoredParametersUnsupported"
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          }
+        }
+      },
       "CreateInviteLinkResponse": {
         "type": "object",
         "additionalProperties": false,
@@ -14226,6 +14493,27 @@
           }
         }
       },
+      "DeleteDraftResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "result",
+          "msg"
+        ],
+        "properties": {
+          "result": {
+            "enum": [
+              "success"
+            ]
+          },
+          "msg": {
+            "type": "string"
+          },
+          "ignored_parameters_unsupported": {
+            "$ref": "#/components/schemas/IgnoredParametersUnsupported"
+          }
+        }
+      },
       "DeleteMessageResponse": {
         "type": "object",
         "additionalProperties": false,
@@ -14394,6 +14682,27 @@
           "topic",
           "content"
         ]
+      },
+      "EditDraftResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "result",
+          "msg"
+        ],
+        "properties": {
+          "result": {
+            "enum": [
+              "success"
+            ]
+          },
+          "msg": {
+            "type": "string"
+          },
+          "ignored_parameters_unsupported": {
+            "$ref": "#/components/schemas/IgnoredParametersUnsupported"
+          }
+        }
       },
       "EmailAddressVisibility": {
         "type": "integer"
@@ -14812,6 +15121,36 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/CustomProfileField"
+            }
+          }
+        }
+      },
+      "GetDraftsResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "result",
+          "msg"
+        ],
+        "properties": {
+          "result": {
+            "enum": [
+              "success"
+            ]
+          },
+          "msg": {
+            "type": "string"
+          },
+          "ignored_parameters_unsupported": {
+            "$ref": "#/components/schemas/IgnoredParametersUnsupported"
+          },
+          "count": {
+            "type": "integer"
+          },
+          "drafts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Draft"
             }
           }
         }

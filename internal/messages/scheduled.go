@@ -30,6 +30,9 @@ import (
 // latest is how many seconds after its time a message is still sent.
 const latest = 10 * 60
 
+// lastTime is the end of the year 9999, in seconds. Programs can't show later ones.
+const lastTime = 253402300799
+
 var (
 	errNotLater     = zulipapi.Fail("Scheduled delivery time must be in the future.")
 	errTooFar       = zulipapi.Fail("Scheduled delivery time is too far in the future.")
@@ -41,7 +44,7 @@ func ahead(at int64) error {
 	if at <= time.Now().Unix() {
 		return errNotLater
 	}
-	if at > 253402300799 { // the end of the year 9999
+	if at > lastTime {
 		return errTooFar
 	}
 	return nil

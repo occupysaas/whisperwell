@@ -596,6 +596,8 @@
   "typing.many": "Several people are typing",
   "preferences.seesTyping": "Show when others are typing",
   "preferences.typing": "Show others when you are typing",
+  "preferences.drafts": "Show what I began to write on all my devices",
+  "preferences.draftsHint": "Otherwise drafts stay in the browser where you wrote them.",
   "profile.badLink": "Enter a complete address, such as https://example.com.",
   "profile.change": "Change profile",
   "profile.closed": "Only administrators can change this.",

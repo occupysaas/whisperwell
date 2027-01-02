@@ -692,6 +692,8 @@
   "typing.many": "Práve píše viacero ľudí",
   "preferences.seesTyping": "Zobrazovať, kedy píšu ostatní",
   "preferences.typing": "Ukazovať ostatným, kedy píšete",
+  "preferences.drafts": "Zobrazovať rozpísané správy na všetkých mojich zariadeniach",
+  "preferences.draftsHint": "Inak koncepty zostanú v prehliadači, v ktorom ste ich napísali.",
   "profile.badLink": "Zadajte celú adresu, napríklad https://example.com.",
   "profile.change": "Zmeniť profil",
   "profile.closed": "Toto môžu meniť iba správcovia.",

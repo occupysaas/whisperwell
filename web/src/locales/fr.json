@@ -692,6 +692,8 @@
   "typing.many": "Plusieurs personnes sont en train d’écrire",
   "preferences.seesTyping": "Afficher quand les autres écrivent",
   "preferences.typing": "Montrer aux autres quand vous écrivez",
+  "preferences.drafts": "Afficher ce que j’ai commencé à écrire sur tous mes appareils",
+  "preferences.draftsHint": "Sinon, les brouillons restent dans le navigateur où vous les avez écrits.",
   "profile.badLink": "Saisissez une adresse complète, comme https://example.com.",
   "profile.change": "Modifier le profil",
   "profile.closed": "Seuls les administrateurs peuvent modifier ceci.",

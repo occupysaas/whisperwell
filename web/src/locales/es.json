@@ -692,6 +692,8 @@
   "typing.many": "Varias personas están escribiendo",
   "preferences.seesTyping": "Mostrar cuándo escriben los demás",
   "preferences.typing": "Mostrar a los demás cuándo está escribiendo",
+  "preferences.drafts": "Mostrar lo que empecé a escribir en todos mis dispositivos",
+  "preferences.draftsHint": "De lo contrario, los borradores se quedan en el navegador donde los escribió.",
   "profile.badLink": "Introduzca una dirección completa, como https://example.com.",
   "profile.change": "Cambiar perfil",
   "profile.closed": "Solo los administradores pueden cambiar esto.",

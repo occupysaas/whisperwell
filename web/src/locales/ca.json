@@ -692,6 +692,8 @@
   "typing.many": "Diverses persones estan escrivint",
   "preferences.seesTyping": "Mostra quan els altres estan escrivint",
   "preferences.typing": "Mostra als altres quan esteu escrivint",
+  "preferences.drafts": "Mostra el que he començat a escriure a tots els meus dispositius",
+  "preferences.draftsHint": "Si no, els esborranys es queden al navegador on els heu escrit.",
   "profile.badLink": "Introduïu una adreça sencera, com ara https://example.com.",
   "profile.change": "Canvia el perfil",
   "profile.closed": "Només els administradors poden canviar això.",

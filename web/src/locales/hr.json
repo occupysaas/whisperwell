@@ -692,6 +692,8 @@
   "typing.many": "Nekoliko osoba piše",
   "preferences.seesTyping": "Prikaži kada drugi pišu",
   "preferences.typing": "Pokaži drugima kada pišete",
+  "preferences.drafts": "Prikaži moje započete poruke na svim mojim uređajima",
+  "preferences.draftsHint": "Inače skice ostaju u pregledniku u kojem ste ih napisali.",
   "profile.badLink": "Unesite cijelu adresu, na primjer https://example.com.",
   "profile.change": "Promijeni profil",
   "profile.closed": "Samo administratori mogu ovo promijeniti.",

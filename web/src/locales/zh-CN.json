@@ -692,6 +692,8 @@
   "typing.many": "多人正在输入",
   "preferences.seesTyping": "显示其他人正在输入的状态",
   "preferences.typing": "让其他人看到您正在输入",
+  "preferences.drafts": "在我的所有设备上显示我未写完的消息",
+  "preferences.draftsHint": "否则，草稿只保留在您撰写它们的浏览器中。",
   "profile.badLink": "请输入完整地址，例如 https://example.com。",
   "profile.change": "更改个人资料",
   "profile.closed": "只有管理员可以更改此项。",

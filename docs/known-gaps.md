@@ -12,8 +12,7 @@ another answer than from Zulip is in [decisions](compat/decisions.md).
 - **Desktop:** only the web app, in a browser.
 - **Voice and video calls.**
 - **Slack:** no import, and programs made for Slack's API don't work. Only its incoming webhooks do.
-- **Writing later:** no scheduled messages or reminders, and a draft stays in the browser where you wrote it,
-  for 30 days and up to 100 of them. Signing out deletes drafts.
+- **Messages that repeat,** such as one for each Monday.
 - **Previews of links** to other sites.
 - **Bots that are told of messages** at an address of theirs. They can ask for messages through the API.
 - **Webhooks** other than GitHub's and Slack's format. GitHub's signature isn't checked, so keep the address secret.

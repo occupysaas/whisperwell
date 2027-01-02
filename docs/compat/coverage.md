@@ -3,7 +3,7 @@
 Written by `api/extract.mjs`. Don't edit it: `api/built.txt` says what is built.
 
 Whisperwell follows the API of the Zulip version in [upstream.md](../upstream.md).
-127 of the 127 operations planned so far work. The others, and those left out,
+131 of the 131 operations planned so far work. The others, and those left out,
 answer 404 with the code `NOT_SUPPORTED`.
 
 ## Planned
@@ -19,6 +19,10 @@ answer 404 with the code `NOT_SUPPORTED`.
 | `POST /mark_topic_as_read` | yes | M5 | `/api/v1` and `/json` |
 | `GET /attachments` | yes | M8, W4 | `/api/v1` and `/json` |
 | `DELETE /attachments/{attachment_id}` | yes | M8 | `/api/v1` and `/json` |
+| `GET /drafts` | yes | M10 | `/api/v1` and `/json` |
+| `POST /drafts` | yes | M10 | `/api/v1` and `/json` |
+| `PATCH /drafts/{draft_id}` | yes | M10 | `/api/v1` and `/json` |
+| `DELETE /drafts/{draft_id}` | yes | M10 | `/api/v1` and `/json` |
 | `GET /reminders` | yes | M10 | `/api/v1` and `/json` |
 | `POST /reminders` | yes | M10 | `/api/v1` and `/json` |
 | `DELETE /reminders/{reminder_id}` | yes | M10 | `/api/v1` and `/json` |
@@ -148,10 +152,6 @@ answer 404 with the code `NOT_SUPPORTED`.
 | `GET /bot_storage` | for Zulip's own bots that run on the server |
 | `PUT /bot_storage` | for Zulip's own bots that run on the server |
 | `DELETE /bot_storage` | for Zulip's own bots that run on the server |
-| `GET /drafts` | M10, after 0.1.0 |
-| `POST /drafts` | M10, after 0.1.0 |
-| `PATCH /drafts/{draft_id}` | M10, after 0.1.0 |
-| `DELETE /drafts/{draft_id}` | M10, after 0.1.0 |
 | `GET /navigation_views` | W3 leaves out custom layouts |
 | `POST /navigation_views` | W3 leaves out custom layouts |
 | `PATCH /navigation_views/{fragment}` | W3 leaves out custom layouts |

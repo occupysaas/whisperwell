@@ -692,6 +692,8 @@
   "typing.many": "Nhiều người đang nhập",
   "preferences.seesTyping": "Hiển thị khi người khác đang nhập",
   "preferences.typing": "Cho người khác biết khi bạn đang nhập",
+  "preferences.drafts": "Hiển thị những gì tôi đã bắt đầu viết trên mọi thiết bị của tôi",
+  "preferences.draftsHint": "Nếu không, bản nháp sẽ được lưu trong trình duyệt mà bạn đã dùng để viết tin nhắn.",
   "profile.badLink": "Nhập địa chỉ đầy đủ, chẳng hạn như https://example.com.",
   "profile.change": "Thay đổi hồ sơ",
   "profile.closed": "Chỉ quản trị viên mới có thể thay đổi mục này.",

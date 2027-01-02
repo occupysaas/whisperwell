@@ -453,6 +453,8 @@
   "typing.many": "Above the message box, instead of names, when more than three people are writing.",
   "preferences.seesTyping": "Checkbox in the preferences: this person sees that others are writing.",
   "preferences.typing": "Checkbox in the preferences: others see that this person is writing a message.",
+  "preferences.drafts": "Switch in the preferences. When on, a message that the person began to write also appears in their other browsers and devices.",
+  "preferences.draftsHint": "Below the switch: what happens when it is off.",
   "profile.badLink": "Below a text field for a link or for an account on another site.",
   "profile.change": "Button in a profile. Opens the form in the same dialog.",
   "profile.closed": "Hint below a field of one’s profile that is turned off.",

@@ -1,0 +1,283 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "invite_only": "true",
+        "name": "Tea",
+        "subscribers": "[]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Tea",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/drafts as Mei",
+      "values": {
+        "drafts": "[{\"type\":\"stream\",\"to\":[],\"topic\":\"Plan\",\"content\":\"x\",\"timestamp\":1000}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Must specify exactly 1 channel ID for channel messages",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/drafts as Mei",
+      "values": {
+        "drafts": "[{\"type\":\"stream\",\"to\":[{{Tea}}],\"topic\":\"Plan\",\"content\":\"x\",\"timestamp\":1000}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid channel ID",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/drafts as Mei",
+      "values": {
+        "drafts": "[{\"type\":\"stream\",\"to\":[999999999],\"topic\":\"Plan\",\"content\":\"x\",\"timestamp\":1000}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid channel ID",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/drafts as Mei",
+      "values": {
+        "drafts": "[{\"type\":\"private\",\"to\":[999999999],\"topic\":\"\",\"content\":\"x\",\"timestamp\":1000}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid user ID 999999999",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/drafts as Mei",
+      "values": {
+        "drafts": "[{\"type\":\"\",\"to\":[],\"topic\":\"\",\"content\":\" \",\"timestamp\":1000}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "drafts[0][\"content\"] cannot be blank",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/drafts as Mei",
+      "values": {
+        "drafts": "[{\"type\":\"\",\"to\":[],\"topic\":\"\",\"content\":\"a\\u0000b\",\"timestamp\":1000}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Message must not contain null bytes",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/drafts as Mei",
+      "values": {
+        "drafts": "[{\"type\":\"\",\"to\":[],\"topic\":\"\",\"content\":\"x\",\"timestamp\":-10.5}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Timestamp must not be negative.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/drafts as Mei",
+      "values": {
+        "drafts": "[{\"type\":\"odd\",\"to\":[],\"topic\":\"\",\"content\":\"x\",\"timestamp\":1000}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Invalid drafts[0][\"type\"]",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/drafts as Mei",
+      "values": {
+        "drafts": "[{\"type\":\"\",\"to\":[],\"topic\":\"\",\"content\":\"x\",\"timestamp\":1000,\"more\":1}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Argument \"more\" at drafts[0][\"more\"] is unexpected",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/drafts as Mei",
+      "values": {
+        "drafts": "[{\"type\":\"\",\"to\":[],\"topic\":\"\"}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "drafts[0][\"content\"] field is missing: Field required",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/drafts as Mei",
+      "values": {
+        "drafts": "[{\"type\":\"\",\"to\":\"x\",\"topic\":\"\",\"content\":\"x\"}]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "drafts[0][\"to\"] is not a list",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/drafts as Mei",
+      "values": {
+        "drafts": "{}"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "drafts is not a list",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/drafts as Mei",
+      "values": {
+        "drafts": "[{\"type\":\"\",\"to\":[],\"topic\":\"\",\"content\":\"x\",\"timestamp\":1000}]"
+      },
+      "status": 200,
+      "body": {
+        "ids": [
+          "draft one"
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/drafts/{one} as Mei",
+      "values": {
+        "draft": "{\"type\":\"stream\",\"to\":[],\"topic\":\"Plan\",\"content\":\"x\",\"timestamp\":1000}"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Must specify exactly 1 channel ID for channel messages",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/drafts/{one} as Ada",
+      "values": {
+        "draft": "{\"type\":\"\",\"to\":[],\"topic\":\"\",\"content\":\"y\",\"timestamp\":1000}"
+      },
+      "status": 404,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Draft does not exist",
+        "result": "error"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/drafts/{one} as Ada",
+      "status": 404,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "Draft does not exist",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/settings as Mei",
+      "values": {
+        "enable_drafts_synchronization": "false"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/drafts as Mei",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "User has disabled synchronizing drafts.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "POST /api/v1/drafts as Mei",
+      "values": {
+        "drafts": "[]"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "User has disabled synchronizing drafts.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/drafts/{one} as Mei",
+      "values": {
+        "draft": "{\"type\":\"\",\"to\":[],\"topic\":\"\",\"content\":\"y\",\"timestamp\":1000}"
+      },
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "User has disabled synchronizing drafts.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "DELETE /api/v1/drafts/{one} as Mei",
+      "status": 400,
+      "body": {
+        "code": "BAD_REQUEST",
+        "msg": "User has disabled synchronizing drafts.",
+        "result": "error"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/settings as Mei",
+      "values": {
+        "enable_drafts_synchronization": "true"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/drafts as Mei",
+      "status": 200,
+      "body": {
+        "count": 0,
+        "drafts": [],
+        "msg": "",
+        "result": "success"
+      }
+    }
+  ]
+}

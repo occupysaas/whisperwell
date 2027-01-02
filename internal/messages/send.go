@@ -63,6 +63,10 @@ func (s *Service) Messages(a *zulipapi.API) {
 	a.Handle("get-reminders", s.listReminders)
 	a.Handle("create-message-reminder", s.remind)
 	a.Handle("delete-reminder", s.unremind)
+	a.Handle("get-drafts", s.listDrafts)
+	a.Handle("create-drafts", s.addDrafts)
+	a.Handle("edit-draft", s.changeDraft)
+	a.Handle("delete-draft", s.deleteDraft)
 	a.Handle("set-typing-status", s.typing)
 	a.Handle("set-typing-status-for-message-edit", s.typingEdit)
 	a.Handle("get-messages", s.list)
@@ -137,6 +141,7 @@ func (s *Service) Live(live *events.Service) {
 	s.liveTopics(live)
 	liveScheduled(live)
 	liveReminders(live)
+	liveDrafts(live)
 	live.State("message", func(ctx context.Context, tx pgx.Tx, c *zulipapi.Call, _ events.Wishes, state map[string]any) error {
 		var newest *int64
 		if err := tx.QueryRow(ctx, "SELECT newest_received($1)", c.User.ID).Scan(&newest); err != nil {

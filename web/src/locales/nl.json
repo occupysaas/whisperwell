@@ -692,6 +692,8 @@
   "typing.many": "Meerdere personen zijn aan het typen",
   "preferences.seesTyping": "Tonen wanneer anderen typen",
   "preferences.typing": "Anderen tonen wanneer u typt",
+  "preferences.drafts": "Wat ik ben begonnen te schrijven op al mijn apparaten tonen",
+  "preferences.draftsHint": "Anders blijven concepten in de browser waarin u ze hebt geschreven.",
   "profile.badLink": "Voer een volledig adres in, zoals https://example.com.",
   "profile.change": "Profiel wijzigen",
   "profile.closed": "Alleen beheerders kunnen dit wijzigen.",

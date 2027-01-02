@@ -13,6 +13,7 @@ create-bot
 create-channel
 create-channel-folder
 create-custom-profile-field
+create-drafts
 create-invite-link
 create-message-reminder
 create-scheduled-message
@@ -25,12 +26,14 @@ deactivate-user
 deactivate-user-group
 delete-avatar
 delete-custom-profile-field
+delete-draft
 delete-message
 delete-queue
 delete-realm-export
 delete-reminder
 delete-scheduled-message
 delete-topic
+edit-draft
 export-realm
 fetch-api-key
 get-alert-words
@@ -40,6 +43,7 @@ get-bots
 get-channel-folders
 get-custom-emoji
 get-custom-profile-fields
+get-drafts
 get-events
 get-file-temporary-url
 get-invites

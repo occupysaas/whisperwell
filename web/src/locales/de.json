@@ -692,6 +692,8 @@
   "typing.many": "Mehrere Personen schreiben gerade",
   "preferences.seesTyping": "Anzeigen, wann andere schreiben",
   "preferences.typing": "Anderen anzeigen, wann Sie schreiben",
+  "preferences.drafts": "Angefangene Nachrichten auf allen meinen Geräten anzeigen",
+  "preferences.draftsHint": "Sonst bleiben Entwürfe in dem Browser, in dem Sie sie geschrieben haben.",
   "profile.badLink": "Geben Sie eine vollständige Adresse ein, zum Beispiel https://example.com.",
   "profile.change": "Profil ändern",
   "profile.closed": "Nur Administratoren können das ändern.",

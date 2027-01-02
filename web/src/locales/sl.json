@@ -692,6 +692,8 @@
   "typing.many": "Več oseb piše",
   "preferences.seesTyping": "Pokaži, kdaj pišejo drugi",
   "preferences.typing": "Pokaži drugim, kdaj pišete",
+  "preferences.drafts": "Prikaži začeta sporočila na vseh mojih napravah",
+  "preferences.draftsHint": "Sicer osnutki ostanejo v brskalniku, v katerem ste jih napisali.",
   "profile.badLink": "Vnesite celoten naslov, na primer https://example.com.",
   "profile.change": "Spremeni profil",
   "profile.closed": "To lahko spremenijo samo skrbniki.",
