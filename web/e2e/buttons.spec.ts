@@ -12,6 +12,8 @@ let place: string
 const clicks: Click[] = []
 /** What the program does with the next things that it hears, in order. */
 const answers: ((said: Record<string, unknown>) => unknown)[] = []
+/** While this waits, the program doesn't confirm what it heard. */
+let slow: Promise<void> | undefined
 const name = `Releases ${unique()}`
 const slack = async (who: APIRequestContext, method: string, data: unknown = {}) => {
   const out = await (await who.post(`/slack/api/${method}`, { data })).json() as { ok: boolean; url: string; ts: string; error?: string }
@@ -30,11 +32,12 @@ test.beforeAll(async ({ baseURL }) => {
   const keys = await (await ada.post(`/whisperwell/1/bots/${made.user_id as number}/slack`, { data: { events: [] } })).json() as { appToken: string }
   const app = await as(keys.appToken)
   socket = new WebSocket((await slack(app, 'apps.connections.open')).url)
-  socket.onmessage = ({ data }) => {
+  socket.onmessage = async ({ data }) => {
     const e = JSON.parse(data as string) as { type: string; envelope_id: string; payload: Click }
     if (e.type !== 'interactive') return
     clicks.push(e.payload)
     const payload = answers.shift()?.(e.payload as unknown as Record<string, unknown>)
+    await slow
     socket.send(JSON.stringify({ envelope_id: e.envelope_id, payload }))
   }
   await new Promise((done) => { socket.onopen = done })
@@ -110,6 +113,7 @@ test('a question before a click is about what stands there', async ({ page, base
   const blocks = (version: string) => [{ type: 'section', text: { type: 'mrkdwn', text: `Release ${version}` } }, { type: 'actions', block_id: 'b', elements: [
     { type: 'button', action_id: 'go', text: text('Approve'), value: version, confirm },
     { type: 'button', action_id: 'see', text: text('See it'), url: `${baseURL!}/healthz`, confirm },
+    { type: 'checkboxes', action_id: 'n', options: ['One', 'Two', 'Three'].map((n) => ({ text: text(n), value: n })) },
   ] }]
   await open(page, `/channel/${channel}`)
   const sent = await slack(bot, 'chat.postMessage', { channel: place, blocks: blocks('21') })
@@ -122,6 +126,21 @@ test('a question before a click is about what stands there', async ({ page, base
   await expect(message).toContainText('Release 22')
   await expect(question).toBeHidden()
   expect(clicks).toHaveLength(before)
+
+  // Clicks while the program is busy aren't lost.
+  const many = clicks.length
+  let goOn = () => {}
+  slow = new Promise((done) => { goOn = done })
+  await message.getByRole('checkbox', { name: 'One' }).check()
+  await expect.poll(() => clicks.length).toBe(many + 1)
+  await message.getByRole('checkbox', { name: 'Two' }).check()
+  await message.getByRole('checkbox', { name: 'Three' }).check()
+  await message.getByRole('button', { name: 'Approve' }).click()
+  await question.getByRole('button', { name: 'Do it' }).click()
+  goOn()
+  slow = undefined
+  await expect.poll(() => clicks.slice(many).map((c) => c.actions[0]!.action_id)).toEqual(['n', 'n', 'go'])
+  for (const one of ['One', 'Two', 'Three']) expect(JSON.stringify(clicks.at(-1)!.state.values)).toContain(`"value":"${one}"`)
 
   // A page opens only after a yes.
   let opened = 0

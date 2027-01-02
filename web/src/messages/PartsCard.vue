@@ -22,6 +22,7 @@ watch(() => JSON.stringify(props.parts), () => {
   const next = startOf(props.parts)
   chosen.value = props.view ? carryOver(start, chosen.value, props.parts) : next
   start = next
+  // A button may mean something else now.
   for (const key of later.keys()) if (!(key in next)) later.delete(key)
   problem.value = undefined
   asking.value = false // the question may be about something else now
@@ -44,13 +45,9 @@ function use(control: Control, values: string[]) {
   if (silent) return
   tell(control, values)
 }
-// What changes in a form while the program is busy is told afterwards, each field once.
-const later = new Map<string, Control>()
+// What someone clicks while the program is busy is told afterwards, each control once.
+const later = new Map<string, { control: Control; values: string[]; before?: string[] }>()
 function tell(control: Control, values: string[]) {
-  if (busy.value !== undefined) {
-    if (control.field && !control.confirm) later.set(keyOf(control), control)
-    return
-  }
   if (!control.confirm) return void send(control, values)
   asked.value = { control, values }
   asking.value = true
@@ -62,9 +59,14 @@ function accept() {
   if (url) window.open(url, '_blank', 'noopener,noreferrer')
   void send(control, values)
 }
-async function send(control: Control, values: string[]) {
+async function send(control: Control, values: string[], before = chosen.value[keyOf(control)]) {
   const key = keyOf(control)
-  const before = chosen.value[key]
+  if (busy.value !== undefined) {
+    if (busy.value === key && !before) return // the same button twice
+    later.set(key, { control, values, before: later.get(key)?.before ?? before })
+    if (before) chosen.value[key] = values
+    return
+  }
   busy.value = key
   problem.value = undefined
   if (before) chosen.value[key] = values
@@ -77,7 +79,7 @@ async function send(control: Control, values: string[]) {
   const [next] = later
   if (next) {
     later.delete(next[0])
-    return tell(next[1], chosen.value[next[0]] ?? [])
+    return send(next[1].control, next[1].values, next[1].before)
   }
   // A link has opened anyway.
   if (status === 204 || control.url) return
