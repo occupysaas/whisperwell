@@ -131,6 +131,7 @@ Not asked:
 | Case | State | From |
 |---|---|---|
 | Making bots, what is refused, changing them, and who hears about it | differs on purpose in 15 places | `test_bots.py: BotTest.test_add_bot`, `test_bots.py: BotTest.test_patch_bot_full_name`, `test_bots.py: BotTest.test_patch_bot_to_stream` |
+| A bot that answers from another server: what it needs, its address, and who hears about it | differs on purpose in 20 places | `test_bots.py: BotTest.test_create_outgoing_webhook_bot`, `test_bots.py: BotTest.test_patch_outgoing_webhook_bot`, `test_bots.py: BotTest.test_outgoing_webhook_invalid_interface` |
 | A bot gets another owner and another key, and is turned off and on | differs on purpose in 5 places | `test_bots.py: BotTest.test_patch_bot_owner`, `test_bots.py: BotTest.test_deactivate_bot`, `test_users.py: ActivateTest` |
 | The key of a bot for incoming webhooks only sends messages, also without naming a channel | differs on purpose in 2 places | `test_decorators.py: TestValidateApiKey.test_validate_api_key_if_profile_is_incoming_webhook_and_is_webhook_endpoint`, `test_message_send.py: MessagePOSTTest` |
 

@@ -2,7 +2,6 @@ package previews
 
 import (
 	"bytes"
-	"fmt"
 	"image"
 	"image/png"
 	"net/http"
@@ -12,19 +11,9 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
-)
 
-func TestReadSites(t *testing.T) {
-	sites, err := ReadSites(" https://Issues.example.com/, http://10.0.0.5:8080 ,")
-	if err != nil || fmt.Sprint(sites) != "[https://issues.example.com:443 http://10.0.0.5:8080]" {
-		t.Errorf("%v %v", sites, err)
-	}
-	for _, bad := range []string{"issues.example.com", "ftp://example.com", "https://example.com/path", "https://me@example.com", "https://", "https://example.com?x"} {
-		if _, err := ReadSites(bad); err == nil {
-			t.Errorf("%q was accepted", bad)
-		}
-	}
-}
+	"github.com/occupysaas/whisperwell/internal/outbound"
+)
 
 func TestRead(t *testing.T) {
 	for _, tt := range []struct{ name, page, title, text, picture string }{
@@ -90,7 +79,7 @@ func pages(t *testing.T) (site *httptest.Server, asked *atomic.Int32) {
 
 func TestOpen(t *testing.T) {
 	site, _ := pages(t)
-	sites, err := ReadSites(site.URL)
+	sites, err := outbound.ReadSites(site.URL)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -123,7 +112,7 @@ func TestStaysOut(t *testing.T) {
 	inside, asked := pages(t)
 	entry, _ := pages(t)
 	at, _ := url.Parse(inside.URL)
-	sites, err := ReadSites(entry.URL)
+	sites, err := outbound.ReadSites(entry.URL)
 	if err != nil {
 		t.Fatal(err)
 	}

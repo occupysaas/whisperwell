@@ -79,7 +79,7 @@ func TestBots(t *testing.T) {
 	for _, wrong := range []struct{ says, short, name, more string }{
 		{"Bad name or username", " ", "X", ""}, {"Bad name or username", "a b", "X", ""}, {"Bad name or username", strings.Repeat("a", 250), "X", ""},
 		{"Name must not be empty!", "x", " ", ""}, {"Invalid characters in name!", "x", "*", ""}, {"Email is already in use.", "Build", "X", ""},
-		{"Name is already in use.", "x", "Build", ""}, {"Invalid bot type", "x", "X", "bot_type=3"}, {"Invalid bot type", "x", "X", "bot_type=4"}, {"Invalid bot type", "x", "X", "bot_type=0"},
+		{"Name is already in use.", "x", "Build", ""}, {"Invalid bot type", "x", "X", "bot_type=4"}, {"Invalid bot type", "x", "X", "bot_type=0"},
 		{"Invalid channel name 'Hidden'", "x", "X", "default_sending_stream=Hidden"}, {"Invalid channel name 'None'", "x", "X", "default_events_register_stream=None"},
 	} {
 		mei.refused(wrong.says, "POST", botsPath, form("short_name", wrong.short, "full_name", wrong.name)+"&"+wrong.more)

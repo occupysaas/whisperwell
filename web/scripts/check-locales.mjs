@@ -55,7 +55,7 @@ function wording(language, key, original, text) {
 
 function frenchSpacing(text) {
   // A URL has its own punctuation.
-  const prose = text.replace(/https?:\/\/[^\s«»]+/gu, 'URL')
+  const prose = text.replace(/https?:\/\/[^\s«»]*/gu, 'URL')
   return !/(?<!\u202f)[;!?]|(?<!\u00a0)[:»]|«(?!\u00a0)|\s\s[;!?:»]|«\s\s/u.test(prose)
 }
 

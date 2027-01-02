@@ -79,7 +79,7 @@ const needsTopic = computed(() => policy.value === 'disable_empty_topic' && prop
 const topicMissing = ref(false)
 watch([topic, place], () => (topicMissing.value = false))
 
-const { cursor, dismissed, token, suggestions, pick } = useSuggestions(text, area, () => props.view.kind === 'channel')
+const { cursor, dismissed, token, suggestions, pick } = useSuggestions(text, area, () => props.view.kind === 'channel', true)
 
 // Changes by buttons and keys.
 const choosing = ref(false)

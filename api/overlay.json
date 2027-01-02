@@ -1,28 +1,102 @@
 {
-  "renameSchemas": {"User": "ZulipUser"},
+  "renameSchemas": {
+    "User": "ZulipUser"
+  },
   "examples": {
-    "fetch-api-key": {"result": "success", "msg": "", "api_key": "whisperwell_example", "email": "mei@example.com", "user_id": 9},
-    "get-bots": {"result": "success", "msg": "", "bots": [{"user_id": 21, "username": "build-bot@example.com", "full_name": "Build", "avatar_url": "/user_avatars/1/user-21.png", "default_sending_stream": null, "default_events_register_stream": null, "default_all_public_streams": false}]},
-    "create-bot": {"result": "success", "msg": "", "user_id": 21, "api_key": "example", "avatar_url": "/user_avatars/1/user-21.png", "default_sending_stream": null, "default_events_register_stream": null, "default_all_public_streams": false},
-    "update-bot": {"result": "success", "msg": "", "full_name": "Build", "avatar_url": "/user_avatars/1/user-21.png", "service_interface": 1, "service_payload_url": null, "config_data": null, "bot_owner": "mei@example.com", "default_sending_stream": null, "default_events_register_stream": null, "default_all_public_streams": false}
+    "fetch-api-key": {
+      "result": "success",
+      "msg": "",
+      "api_key": "whisperwell_example",
+      "email": "mei@example.com",
+      "user_id": 9
+    },
+    "get-bots": {
+      "result": "success",
+      "msg": "",
+      "bots": [
+        {
+          "user_id": 21,
+          "username": "build-bot@example.com",
+          "full_name": "Build",
+          "avatar_url": "/user_avatars/1/user-21.png",
+          "default_sending_stream": null,
+          "default_events_register_stream": null,
+          "default_all_public_streams": false
+        }
+      ]
+    },
+    "create-bot": {
+      "result": "success",
+      "msg": "",
+      "user_id": 21,
+      "api_key": "example",
+      "avatar_url": "/user_avatars/1/user-21.png",
+      "default_sending_stream": null,
+      "default_events_register_stream": null,
+      "default_all_public_streams": false
+    },
+    "update-bot": {
+      "result": "success",
+      "msg": "",
+      "full_name": "Build",
+      "avatar_url": "/user_avatars/1/user-21.png",
+      "service_interface": 1,
+      "service_payload_url": null,
+      "config_data": null,
+      "bot_owner": "mei@example.com",
+      "default_sending_stream": null,
+      "default_events_register_stream": null,
+      "default_all_public_streams": false
+    }
   },
   "required": {
-    "create-message-reminder": ["message_id", "scheduled_delivery_timestamp"]
+    "create-message-reminder": [
+      "message_id",
+      "scheduled_delivery_timestamp"
+    ]
   },
   "responseProperties": {
     "get-server-settings": {
-      "whisperwell_version": {"type": "string"}
+      "whisperwell_version": {
+        "type": "string"
+      }
+    },
+    "regenerate-bot-api-key": {
+      "token": {
+        "type": "string",
+        "description": "Whisperwell's own. What each request of a bot of type 3 has, shown only now"
+      },
+      "signing_secret": {
+        "type": "string",
+        "description": "Whisperwell's own. What signs each request of a bot of type 3, shown only now"
+      }
     }
   },
   "schemas": {
     "NotSupportedError": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["result", "msg", "code"],
+      "required": [
+        "result",
+        "msg",
+        "code"
+      ],
       "properties": {
-        "result": {"type": "string", "enum": ["error"]},
-        "msg": {"type": "string"},
-        "code": {"type": "string", "enum": ["NOT_SUPPORTED"]}
+        "result": {
+          "type": "string",
+          "enum": [
+            "error"
+          ]
+        },
+        "msg": {
+          "type": "string"
+        },
+        "code": {
+          "type": "string",
+          "enum": [
+            "NOT_SUPPORTED"
+          ]
+        }
       }
     }
   },
@@ -297,7 +371,7 @@
                   },
                   "bot_type": {
                     "type": "integer",
-                    "description": "1 for one that uses the whole API, 2 for one that can only send messages"
+                    "description": "1 for one that uses the whole API, 2 for one that can only send messages, 3 for one that passes messages on to another server"
                   },
                   "default_sending_stream": {
                     "type": "string"
@@ -307,6 +381,18 @@
                   },
                   "default_all_public_streams": {
                     "type": "boolean"
+                  },
+                  "payload_url": {
+                    "type": "string",
+                    "description": "Where to send the messages that are for the bot. Only for bots of type 3, which need it"
+                  },
+                  "interface_type": {
+                    "type": "integer",
+                    "description": "1 for Zulip's format, 2 for that of Slack's outgoing webhooks"
+                  },
+                  "command": {
+                    "type": "string",
+                    "description": "Whisperwell's own. A message in a channel that begins with / and this word is for the bot. Empty for none"
                   },
                   "file": {
                     "type": "string",
@@ -323,6 +409,12 @@
                   "contentType": "application/json"
                 },
                 "default_all_public_streams": {
+                  "contentType": "application/json"
+                },
+                "payload_url": {
+                  "contentType": "application/json"
+                },
+                "interface_type": {
                   "contentType": "application/json"
                 }
               }
@@ -372,6 +464,14 @@
                     },
                     "default_all_public_streams": {
                       "type": "boolean"
+                    },
+                    "token": {
+                      "type": "string",
+                      "description": "Whisperwell's own. What each request of a bot of type 3 has, shown only now"
+                    },
+                    "signing_secret": {
+                      "type": "string",
+                      "description": "Whisperwell's own. What signs each request of a bot of type 3, shown only now"
                     }
                   },
                   "required": [
@@ -433,6 +533,18 @@
                   "default_all_public_streams": {
                     "type": "boolean"
                   },
+                  "service_payload_url": {
+                    "type": "string",
+                    "description": "Where to send the messages that are for the bot. Only for bots of type 3"
+                  },
+                  "service_interface": {
+                    "type": "integer",
+                    "description": "1 for Zulip's format, 2 for that of Slack's outgoing webhooks. As in Zulip, it only counts together with service_payload_url, and is 1 if it's missing"
+                  },
+                  "command": {
+                    "type": "string",
+                    "description": "Whisperwell's own. A message in a channel that begins with / and this word is for the bot. Empty for none"
+                  },
                   "file": {
                     "type": "string",
                     "format": "binary"
@@ -447,6 +559,12 @@
                   "contentType": "application/json"
                 },
                 "default_all_public_streams": {
+                  "contentType": "application/json"
+                },
+                "service_payload_url": {
+                  "contentType": "application/json"
+                },
+                "service_interface": {
                   "contentType": "application/json"
                 }
               }

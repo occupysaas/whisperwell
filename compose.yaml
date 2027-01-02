@@ -25,6 +25,8 @@ services:
       WHISPERWELL_PROXIES: ${WHISPERWELL_PROXIES:-}
       # Sites in your own network whose links can have previews.
       WHISPERWELL_PREVIEW_SITES: ${WHISPERWELL_PREVIEW_SITES:-}
+      # Sites in your own network that bots can send messages to.
+      WHISPERWELL_WEBHOOK_SITES: ${WHISPERWELL_WEBHOOK_SITES:-}
       # Sign-in with an OpenID Connect provider. It also needs WHISPERWELL_URL.
       WHISPERWELL_OIDC_ISSUER: ${WHISPERWELL_OIDC_ISSUER:-}
       WHISPERWELL_OIDC_CLIENT_ID: ${WHISPERWELL_OIDC_CLIENT_ID:-}

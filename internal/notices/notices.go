@@ -15,6 +15,7 @@ import (
 	h "html"
 	"maps"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -153,6 +154,21 @@ func BotRefused(ctx context.Context, tx pgx.Tx, to int64, bot Person, channel st
 func BotUnread(ctx context.Context, tx pgx.Tx, to int64, bot Person, tool string) error {
 	return tell(ctx, tx, to, to, func(language string) string {
 		return mail.Phrase{Key: "notice.botUnread", Values: both(bot.as("bot"), map[string]string{"tool": tool})}.In(language)
+	})
+}
+
+// BotFailed tells the owner of a bot why it got no answer from the server behind it. key is
+// the text, and status what that server answered, if the text has a place for it.
+func BotFailed(ctx context.Context, tx pgx.Tx, to int64, bot Person, key string, status int) error {
+	return tell(ctx, tx, to, to, func(language string) string {
+		return mail.Phrase{Key: key, Values: both(bot.as("bot"), map[string]string{"status": strconv.Itoa(status)})}.In(language)
+	})
+}
+
+// BotAddress tells the owner of a bot that by changed where it sends what people ask it.
+func BotAddress(ctx context.Context, tx pgx.Tx, to int64, by, bot Person, site string) error {
+	return tell(ctx, tx, to, to, func(language string) string {
+		return mail.Phrase{Key: "notice.botAddress", Values: both(both(by.values(), bot.as("bot")), map[string]string{"site": "`" + strings.ReplaceAll(site, "`", "") + "`"})}.In(language)
 	})
 }
 

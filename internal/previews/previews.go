@@ -29,6 +29,7 @@ import (
 	"github.com/occupysaas/whisperwell/internal/auth"
 	"github.com/occupysaas/whisperwell/internal/httpapi"
 	"github.com/occupysaas/whisperwell/internal/markup"
+	"github.com/occupysaas/whisperwell/internal/outbound"
 )
 
 const (
@@ -55,8 +56,8 @@ type Service struct {
 	Auth *auth.Service
 	// Site is this server's own address. Its pages have no previews.
 	Site string
-	// Sites can be in a local network. See ReadSites.
-	Sites   []string
+	// Sites can be in a local network.
+	Sites   outbound.Sites
 	Version string
 
 	once  sync.Once
@@ -159,7 +160,7 @@ func (s *Service) page(ctx context.Context, link string) (shownPage, error) {
 	if err != nil {
 		return shownPage{}, nil
 	}
-	if own, err := url.Parse(s.Site); err == nil && strings.EqualFold(own.Hostname(), u.Hostname()) && origin(own) == origin(u) {
+	if own, err := url.Parse(s.Site); err == nil && strings.EqualFold(own.Hostname(), u.Hostname()) && outbound.Site(own) == outbound.Site(u) {
 		return shownPage{}, nil
 	}
 	u.Fragment, u.RawFragment = "", ""

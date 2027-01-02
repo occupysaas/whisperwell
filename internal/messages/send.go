@@ -292,6 +292,9 @@ func (m *message) save(ctx context.Context, tx pgx.Tx) error {
 	if err == nil && len(r.Links) > 0 {
 		err = previews.Want(ctx, tx, m.id, r.Links)
 	}
+	if err == nil {
+		err = m.askBots(ctx, tx, slices.Collect(maps.Keys(r.People)))
+	}
 	return err
 }
 

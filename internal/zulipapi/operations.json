@@ -4955,6 +4955,26 @@
         ],
         "json": true
       },
+      "payload_url": {
+        "in": "multipart",
+        "types": [
+          "string"
+        ],
+        "json": true
+      },
+      "interface_type": {
+        "in": "multipart",
+        "types": [
+          "integer"
+        ],
+        "json": true
+      },
+      "command": {
+        "in": "multipart",
+        "types": [
+          "string"
+        ]
+      },
       "file": {
         "in": "multipart",
         "types": [
@@ -5020,6 +5040,26 @@
           "boolean"
         ],
         "json": true
+      },
+      "service_payload_url": {
+        "in": "multipart",
+        "types": [
+          "string"
+        ],
+        "json": true
+      },
+      "service_interface": {
+        "in": "multipart",
+        "types": [
+          "integer"
+        ],
+        "json": true
+      },
+      "command": {
+        "in": "multipart",
+        "types": [
+          "string"
+        ]
       },
       "file": {
         "in": "multipart",

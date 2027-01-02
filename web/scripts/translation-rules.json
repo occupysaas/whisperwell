@@ -16,7 +16,7 @@
       "Bots",
       "Bot",
       "Export"
-    ],
+    , "Format", "Token"],
     "fr": [
       "Note",
       "Question",
@@ -35,7 +35,7 @@
       "Bot",
       "Bots",
       "Export"
-    ],
+    , "Format"],
     "pt-BR": [
       "Spoiler",
       "Emoji",
@@ -46,19 +46,19 @@
       "Site",
       "Bot",
       "Bots"
-    ],
+    , "Token"],
     "he": [],
     "es": [
       "Spoiler",
       "Emoji",
       "Bot",
       "Bots"
-    ],
+    , "Token"],
     "ca": [
       "Emoji",
       "Bot",
       "Bots"
-    ],
+    , "Format", "Token"],
     "it": [
       "Email",
       "Home",
@@ -68,7 +68,7 @@
       "Link",
       "Online",
       "Bot"
-    ],
+    , "Token"],
     "ro": [
       "Administrator",
       "Moderator",
@@ -79,7 +79,7 @@
       "Site",
       "Bot",
       "Export"
-    ],
+    , "Format", "Token"],
     "nl": [
       "Moderator",
       "Spoiler",
@@ -93,7 +93,7 @@
       "Bot",
       "Bots",
       "Export"
-    ],
+    , "Token"],
     "da": [
       "Note",
       "Person",
@@ -111,10 +111,10 @@
       "Online",
       "Bot",
       "Bots"
-    ],
+    , "Format", "Token"],
     "fi": [
       "Emoji"
-    ],
+    , "Token"],
     "nb": [
       "Person",
       "Administrator",
@@ -124,7 +124,7 @@
       "Send",
       "Status: {text}",
       "Bot"
-    ],
+    , "Format", "Token"],
     "sv": [
       "Person",
       "Administration",
@@ -135,12 +135,12 @@
       "Online",
       "Bot",
       "Export"
-    ],
+    , "Format", "Token"],
     "hu": [
       "Spoiler",
       "Online",
       "Bot"
-    ],
+    , "Token"],
     "bg": [],
     "hr": [
       "API token",
@@ -149,7 +149,7 @@
       "Emoji",
       "Status: {text}",
       "Bot"
-    ],
+    , "Format", "Token"],
     "cs": [
       "Role",
       "Spoiler",
@@ -157,7 +157,7 @@
       "Online",
       "Bot",
       "Export"
-    ],
+    , "Token"],
     "pl": [
       "Administrator",
       "Moderator",
@@ -167,14 +167,14 @@
       "Status: {text}",
       "Online",
       "Bot"
-    ],
+    , "Format", "Token"],
     "sk": [
       "Spoiler",
       "Emoji",
       "Online",
       "Bot",
       "Export"
-    ],
+    , "Token"],
     "sl": [
       "Moderator",
       "Emoji",
@@ -187,7 +187,7 @@
       "Email",
       "Spoiler",
       "Bot"
-    ],
+    , "Token"],
     "ko": [],
     "th": [],
     "el": [
@@ -207,7 +207,7 @@
       "Online",
       "Bot",
       "Edit bot"
-    ],
+    , "Format", "Token"],
     "tr": [
       "Spoiler",
       "Emoji",

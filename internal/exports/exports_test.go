@@ -106,6 +106,9 @@ func everything(t *testing.T, db *pgxpool.Pool) []string {
 		if name == "user_pictures" {
 			drop += ",name" // random
 		}
+		if name == "bot_services" {
+			drop += ",token,secret" // new ones, as the old ones are secrets
+		}
 		rows, err := db.Query(t.Context(), fmt.Sprintf(`SELECT (to_jsonb(t) - '{%s}'::text[])::text FROM %s t ORDER BY 1`, drop, pgx.Identifier{name}.Sanitize()))
 		if err != nil {
 			t.Fatal(err)
@@ -146,7 +149,13 @@ func TestThereAndBack(t *testing.T) {
 	run(t, first, `UPDATE users SET email_visibility = 5, settings = settings || '{"resolved_topic_notice_auto_read_policy": "never", "allow_private_data_export": true}',
 		edited_settings = ARRAY(SELECT unnest(edited_settings || '{resolved_topic_notice_auto_read_policy,allow_private_data_export,default_language,starred_message_counts}') ORDER BY 1) WHERE user_id = $1`, noam)
 	run(t, first, "UPDATE users SET language = 'pl' WHERE user_id = $1", noam)
-	folder, _ := give(t, first, Full)
+	// A bot like this comes along turned off.
+	run(t, first, `WITH bot AS (UPDATE users SET bot_type = 3, bot_owner_id = $1 WHERE user_id = (SELECT min(user_id) FROM users WHERE NOT active AND email NOT LIKE '%whisperwell.invalid') RETURNING user_id)
+		INSERT INTO bot_services SELECT user_id, 'https://tools.example.com/hook', 2, NULL, 'token words', 'secret words' FROM bot`, noam)
+	folder, text := give(t, first, Full)
+	if strings.Contains(text, "token words") || strings.Contains(text, "secret words") {
+		t.Error("the export has the secrets of a bot")
+	}
 	second := take(t, folder)
 	before, after := everything(t, first), everything(t, second)
 	if len(before) < 200 {

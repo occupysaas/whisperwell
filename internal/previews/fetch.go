@@ -18,7 +18,6 @@ import (
 	"net/http"
 	"net/netip"
 	"net/url"
-	"slices"
 	"strings"
 	"time"
 	"unicode"
@@ -50,38 +49,14 @@ type page struct {
 
 var errRefused = errors.New("the server doesn't open this address")
 
-// ReadSites reads a list of sites such as https://issues.example.com,http://10.0.0.5:8080.
-func ReadSites(text string) (sites []string, err error) {
-	for part := range strings.SplitSeq(text, ",") {
-		if part = strings.TrimSpace(part); part == "" {
-			continue
-		}
-		u, err := url.Parse(part)
-		if err != nil || u.Scheme != "http" && u.Scheme != "https" || u.Hostname() == "" || u.User != nil || strings.Trim(u.Path, "/") != "" || u.RawQuery != "" || u.Fragment != "" {
-			return nil, fmt.Errorf("%q is not a site such as https://issues.example.com", part)
-		}
-		sites = append(sites, origin(u))
-	}
-	return sites, nil
-}
-
-// origin is the site of an address, always written the same way.
-func origin(u *url.URL) string {
-	port := u.Port()
-	if port == "" {
-		port = map[string]string{"http": "80", "https": "443"}[u.Scheme]
-	}
-	return u.Scheme + "://" + strings.TrimSuffix(strings.ToLower(u.Hostname()), ".") + ":" + port
-}
-
 // fetcher opens pages without signing in anywhere.
 type fetcher struct {
-	sites            []string // can be in a local network
+	sites            outbound.Sites // can be in a local network
 	listed, internet http.RoundTripper
 	version          string
 }
 
-func newFetcher(sites []string, version string) *fetcher {
+func newFetcher(sites outbound.Sites, version string) *fetcher {
 	return &fetcher{
 		sites:    sites,
 		listed:   outbound.Transport(func(netip.AddrPort) error { return nil }),
@@ -102,7 +77,7 @@ func (f *fetcher) RoundTrip(r *http.Request) (*http.Response, error) {
 	switch {
 	case r.URL.Scheme != "http" && r.URL.Scheme != "https" || r.URL.User != nil:
 		return nil, errRefused
-	case slices.Contains(f.sites, origin(r.URL)):
+	case f.sites.Has(r.URL):
 		return f.listed.RoundTrip(r)
 	}
 	return f.internet.RoundTrip(r)

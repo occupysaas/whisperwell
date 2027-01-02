@@ -267,13 +267,16 @@ var times = map[string]when{
 var secrets = map[string]*regexp.Regexp{
 	"queue_id": regexp.MustCompile(`^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$|^\d+:\d+$|^[A-Za-z0-9]{16,}$`),
 	"api_key":  regexp.MustCompile(`^[A-Za-z0-9_-]{32,}$`),
+	// Of a bot that answers from another server. Empty where we don't show it.
+	"token":          regexp.MustCompile(`^[A-Za-z0-9_-]{32,}$`),
+	"signing_secret": regexp.MustCompile(`^whsec_[A-Za-z0-9+/]{32}$`),
 	// The page of an invitation. Zulip has the secret in the path.
 	"invite_link": regexp.MustCompile(`^https?://[^/]+/join(/|#)[A-Za-z0-9]{20,}/?$`),
 	"link_url":    regexp.MustCompile(`^https?://[^/]+/join(/|#)[A-Za-z0-9]{20,}/?$`),
 }
 
 // sets are lists whose order means nothing.
-var sets = []string{"allowed_methods", "members", "subgroups", "direct_members", "direct_subgroups", "direct_subgroup_ids", "supergroup_ids", "errors", "invites", "subscribers", "subscribed_channel_ids", "removed", "not_removed", "user_ids", "stream_ids", "realm_users", "realm_non_active_users", "default_streams", "realm_default_streams", "pms", "huddles", "user_topics", "ignored_because_not_subscribed_channels", "export_consents"}
+var sets = []string{"allowed_methods", "members", "subgroups", "direct_members", "direct_subgroups", "direct_subgroup_ids", "supergroup_ids", "errors", "invites", "subscribers", "subscribed_channel_ids", "removed", "not_removed", "user_ids", "stream_ids", "realm_users", "realm_non_active_users", "realm_bots", "default_streams", "realm_default_streams", "pms", "huddles", "user_topics", "ignored_because_not_subscribed_channels", "export_consents"}
 
 // ours are fields that only Whisperwell has.
 var ours = []string{"whisperwell_version"}
@@ -608,7 +611,7 @@ func hideFiles(value string) string {
 }
 
 func (c cleaner) text(at, value string) (any, error) {
-	if form, ok := rule(secrets, at); ok {
+	if form, ok := rule(secrets, at); ok && value != "" {
 		if !form.MatchString(value) {
 			return nil, fmt.Errorf("%s has the wrong form", at)
 		}

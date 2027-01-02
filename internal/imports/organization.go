@@ -15,10 +15,12 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
+	"github.com/occupysaas/whisperwell/internal/auth"
 	places "github.com/occupysaas/whisperwell/internal/channels"
 	"github.com/occupysaas/whisperwell/internal/files"
 	"github.com/occupysaas/whisperwell/internal/markup"
 	"github.com/occupysaas/whisperwell/internal/people"
+	"github.com/occupysaas/whisperwell/internal/webhooks"
 )
 
 // person is what the steps need of someone in the export.
@@ -52,15 +54,15 @@ type base struct {
 
 const noticesBot = "notification-bot"
 
-// unbuilt says whether it's a bot that Zulip sends messages to, or that runs inside of it. We
-// have neither yet, so they are turned off.
-func unbuilt(kind *int64) bool { return kind != nil && *kind > 2 }
+// paused says whether it's a bot that Zulip sends messages to, or that runs inside of it. The
+// first need a new token in their service, and we don't have the others, so they are turned off.
+func paused(kind *int64) bool { return kind != nil && *kind > auth.WebhookBot }
 
 func (i *Import) learn() error {
 	b := base{people: map[int64]*person{}, bots: map[int64]string{}, places: map[int64]place{}, inside: map[int64][]int64{}, programs: map[int64]string{}}
 	joined, days := map[int64]time.Time{}, int64(0)
 	one := func(r row) error {
-		p := &person{id: r.id("id"), email: strings.ToLower(r.text("delivery_email")), active: r.yes("is_active") && !unbuilt(maybe[int64](r, "bot_type")), emoticons: r.yes("translate_emoticons")}
+		p := &person{id: r.id("id"), email: strings.ToLower(r.text("delivery_email")), active: r.yes("is_active") && !paused(maybe[int64](r, "bot_type")), emoticons: r.yes("translate_emoticons")}
 		if r.yes("long_term_idle") {
 			p.away = maybe[int64](r, "last_active_message_id")
 			if p.away == nil {
@@ -263,9 +265,13 @@ func (i *Import) savePeople(ctx context.Context, tx pgx.Tx, password string) err
 			if *kind < 1 || *kind > 4 {
 				r.fail("bot_type", "is unknown")
 			}
-			if unbuilt(kind) && active {
+			if paused(kind) && active {
 				active = false
-				i.state.leave("bots of a kind that isn't built yet. They are turned off", 1)
+				if *kind == auth.OutgoingBot {
+					i.state.leave("bots that answer from another server. They are turned off until they are turned on and their service has a new token", 1)
+				} else {
+					i.state.leave("bots of a kind that isn't built yet. They are turned off", 1)
+				}
 			}
 		}
 		roles[id] = r.id("role")
@@ -285,9 +291,21 @@ func (i *Import) savePeople(ctx context.Context, tx pgx.Tx, password string) err
 	if err := i.x.each("realm", map[string]func(row) error{"zerver_userprofile": one, "zerver_userprofile_mirrordummy": one}); err != nil {
 		return err
 	}
+	services := into("bot_services", "user_id address format token secret")
+	if err := i.x.each("realm", map[string]func(row) error{"zerver_service": func(r row) error {
+		format := r.id("interface")
+		if format != 2 {
+			format = 1
+		}
+		token, secret := webhooks.NewSecrets()
+		services.add(r.id("user_profile"), r.text("base_url"), format, token, secret)
+		return nil
+	}}); err != nil {
+		return err
+	}
 	i.state.leave("settings of people with a value that doesn't exist here", unknown)
 	i.state.Saved["people and bots"] = int64(len(users.rows))
-	if err := saveAll(ctx, tx, users, readers); err != nil {
+	if err := saveAll(ctx, tx, users, readers, services); err != nil {
 		return err
 	}
 	// A bot never has a higher role than its owner here.

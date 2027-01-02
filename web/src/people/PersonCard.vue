@@ -15,6 +15,7 @@ import LoadingSpinner from '../ui/LoadingSpinner.vue'
 import NameButton from '../ui/NameButton.vue'
 import PersonOnline from './PersonOnline.vue'
 import BotMark from '../bots/BotMark.vue'
+import { kinds as botKinds } from '../bots/bots'
 import PersonPicture from './PersonPicture.vue'
 import PersonStatus from './PersonStatus.vue'
 import { choicesOf, kinds, leadsTo, peopleOf, shownPerson, type ProfileField, type Said } from './profile'
@@ -22,7 +23,7 @@ import ProfileForm from './ProfileForm.vue'
 import { roleName } from './roles'
 
 // Shows someone's profile. They can change it here, and administrators everyone's.
-interface Person { role: number; is_active: boolean; is_bot: boolean; delivery_email: string | null; profile_data?: Record<string, Said> }
+interface Person { role: number; is_active: boolean; is_bot: boolean; bot_type?: number | null; delivery_email: string | null; profile_data?: Record<string, Said> }
 const { t } = useI18n()
 const router = useRouter()
 const live = useLiveStore()
@@ -128,6 +129,7 @@ async function write() {
           <PersonPicture :id="id" :name="name" class="size-24 shrink-0 text-4xl" />
           <div class="min-w-0 grow basis-40 wrap-anywhere">
             <p><template v-if="found.user.is_bot"><BotMark :id="id" /> </template>{{ t(roleName(found.user.role)) }}<template v-if="!found.user.is_active"> · {{ t('people.inactive') }}</template></p>
+            <p v-if="found.user.bot_type === botKinds.outgoing" class="text-muted">{{ t('bots.leaves') }}</p>
             <p v-if="live.online.has(id)" class="flex items-center gap-2"><PersonOnline :id="id" /><span aria-hidden="true">{{ t('presence.online') }}</span></p>
             <p v-else-if="seen" class="text-muted">{{ t('presence.seen', { when: formatTime(new Date(seen * 1000).toISOString()) }) }}</p>
             <p v-if="found.user.delivery_email"><a :href="`mailto:${found.user.delivery_email}`" class="underline"><bdi>{{ found.user.delivery_email }}</bdi></a></p>

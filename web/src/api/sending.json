@@ -14,6 +14,12 @@
     ],
     "POST /channels/create": [
       "topics_policy"
+    ],
+    "POST /bots": [
+      "payload_url"
+    ],
+    "PATCH /bots/{bot_id}": [
+      "service_payload_url"
     ]
   },
   "query": {

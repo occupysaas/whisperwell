@@ -1476,6 +1476,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/whisperwell/1/bots/{botId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The server behind a bot for outgoing webhooks. For its owner and administrators. */
+        get: operations["getBotServer"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/whisperwell/1/commands": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The commands of bots that are on, for suggestions. */
+        get: operations["listBotCommands"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/whisperwell/1/email": {
         parameters: {
             query?: never;
@@ -2137,8 +2171,24 @@ export interface components {
             default_all_public_streams?: unknown;
             services?: unknown;
         };
+        BotCommand: {
+            /** @description Without the slash. */
+            command: string;
+            /** Format: int64 */
+            bot: number;
+        };
+        BotCommands: {
+            commands: components["schemas"]["BotCommand"][];
+        };
         BotConfiguration: {
             [key: string]: string;
+        };
+        BotServer: {
+            address: string;
+            /** @description 1 for Zulip's format, 2 for that of Slack's outgoing webhooks. */
+            format: number;
+            /** @description Without the slash. */
+            command?: string;
         };
         CanAdministerChannelGroup: components["schemas"]["GroupSettingValue"] & unknown;
         CanCreateTopicGroup: components["schemas"]["GroupSettingValue"] & unknown;
@@ -2203,6 +2253,8 @@ export interface components {
             default_sending_stream: string | null;
             default_events_register_stream: string | null;
             default_all_public_streams: boolean;
+            token?: string;
+            signing_secret?: string;
         };
         CreateChannelFolderResponse: {
             /** @enum {unknown} */
@@ -4198,6 +4250,8 @@ export interface components {
             msg: string;
             ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
             api_key?: string;
+            token?: string;
+            signing_secret?: string;
         };
         RegisterQueueResponse: {
             /** @enum {unknown} */
@@ -5423,6 +5477,9 @@ export interface operations {
                     default_sending_stream?: string;
                     default_events_register_stream?: string;
                     default_all_public_streams?: boolean;
+                    payload_url?: string;
+                    interface_type?: number;
+                    command?: string;
                     /** Format: binary */
                     file?: string;
                 };
@@ -5499,6 +5556,9 @@ export interface operations {
                     default_sending_stream?: string;
                     default_events_register_stream?: string;
                     default_all_public_streams?: boolean;
+                    service_payload_url?: string;
+                    service_interface?: number;
+                    command?: string;
                     /** Format: binary */
                     file?: string;
                 };
@@ -10690,6 +10750,75 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    getBotServer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                botId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BotServer"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    listBotCommands: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BotCommands"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
                 };
             };
         };

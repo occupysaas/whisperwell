@@ -1,4 +1,5 @@
 import type { Schemas } from '../api/client'
+import { formats } from '../bots/bots'
 import { systemGroupName } from '../people/groups'
 import { permissionLabels } from '../people/permissions'
 import { roleName } from '../people/roles'
@@ -31,13 +32,13 @@ const fields: Record<string, string> = {
   allow_message_editing: 'messageSettings.edit', message_content_edit_limit_seconds: 'messageSettings.editLimit', message_content_delete_limit_seconds: 'messageSettings.deleteLimit',
   move_messages_within_stream_limit_seconds: 'messageSettings.within', move_messages_between_streams_limit_seconds: 'messageSettings.between',
   allow_private_data_export: 'preferences.export', message_edit_history_visibility_policy: 'messageSettings.versions', message_content_allowed_in_email_notifications: 'messageSettings.emailText',
-  inline_url_embed_preview: 'messageSettings.links',
+  inline_url_embed_preview: 'messageSettings.links', address: 'bots.service', format: 'bots.format', command: 'bots.command',
   passwords: 'signIn.allow', administrator_groups: 'signIn.admins', groups_provider: 'signIn.decides', provider_group: 'signIn.providerGroup',
 }
 /** Those that a channel has too, with the same meaning. */
 const inChannels = ['can_resolve_topics_group', 'can_delete_any_message_group', 'can_delete_own_message_group']
 /** Texts that people chose, which can also be the word "true". */
-const chosen = ['name', 'description', 'provider_group', 'groups_provider', 'administrator_groups', 'provider', 'url', 'pattern']
+const chosen = ['name', 'description', 'provider_group', 'groups_provider', 'administrator_groups', 'provider', 'url', 'pattern', 'command']
 function labelOf(type: string, field: string) {
   if (type === 'presence_settings') return 'permissions.presence'
   if (type === 'permissions' || inChannels.includes(field)) return permissionLabels[field] ?? 'history.other'
@@ -55,6 +56,7 @@ function valueName(type: string, field: string, value: Value, t: (key: string) =
     return list.length ? new Intl.ListFormat(locale, { type: 'unit' }).format(list) : t('groups.nobody')
   }
   if ((text === 'true' || text === 'false') && !chosen.includes(field)) return t(text === 'true' ? 'history.on' : 'history.off')
+  if (field === 'format') return formats.find((f) => f.value === text)?.label
   if (field === 'role') return t(roleName(Number(text)))
   if (field === 'message_retention_days') return Number(text) < 0 ? t(forever!) : daysName(Number(text), locale)
   if (forever) return limitName(Number(text), locale)

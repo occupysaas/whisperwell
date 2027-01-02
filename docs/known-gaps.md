@@ -15,7 +15,8 @@ another answer than from Zulip is in [decisions](compat/decisions.md).
 - **Messages that repeat,** such as one for each Monday.
 - **Previews of links** while you write, and hiding one. An administrator has to turn previews on, and pages that need
   signing in have none.
-- **Bots that are told of messages** at an address of theirs. They can ask for messages through the API.
+- **Bots that hear every message** of a channel at an address of theirs. [They get those that mention them](outgoing-webhooks.md)
+  or begin with their command, and can ask for all others through the API.
 - **Webhooks** other than GitHub's and Slack's format. GitHub's signature isn't checked, so keep the address secret.
 
 ## Good to know

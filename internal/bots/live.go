@@ -48,7 +48,11 @@ func (s *Service) Live(live *events.Service) {
 	live.Kind("realm_bot", func(ctx context.Context, tx pgx.Tx, to *events.Reader, c events.Change) ([]map[string]any, error) {
 		bot := map[string]any{"user_id": c.Object}
 		if c.Op == "add" {
-			bot["services"] = []any{}
+			all, err := services(ctx, tx, []int64{c.Object})
+			if err != nil {
+				return nil, err
+			}
+			bot["services"] = append([]any{}, all[c.Object]...)
 		}
 		if c.Note != "" {
 			var values map[string]any
@@ -75,12 +79,26 @@ func (s *Service) Live(live *events.Service) {
 		if err != nil {
 			return err
 		}
-		state["realm_bots"], err = pgx.CollectRows(rows, func(row pgx.CollectableRow) (map[string]any, error) {
+		list, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (map[string]any, error) {
 			var id int64
 			var d defaults
 			err := row.Scan(append([]any{&id}, d.fields()...)...)
 			return d.in(map[string]any{"user_id": id, "services": []any{}}), err
 		})
+		if err != nil {
+			return err
+		}
+		ids := make([]int64, len(list))
+		for i, one := range list {
+			ids[i] = one["user_id"].(int64)
+		}
+		all, err := services(ctx, tx, ids)
+		for i, id := range ids {
+			if all[id] != nil {
+				list[i]["services"] = all[id]
+			}
+		}
+		state["realm_bots"] = list
 		return err
 	})
 }
