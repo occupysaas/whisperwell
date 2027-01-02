@@ -358,14 +358,15 @@ func TestSlackFiles(t *testing.T) {
 	}
 	plan := upload("plan.txt", "application/octet-stream", "the plan")
 	note := upload("note.txt", "multipart/form-data; boundary=x", "--x\r\nContent-Disposition: form-data; name=\"file\"; filename=\"other.txt\"\r\nContent-Type: text/plain\r\n\r\na note\r\n--x--\r\n")
-	done := bot.ok("files.completeUploadExternal", "files", `[{"id":"`+plan+`","title":"The [plan]"},{"id":"`+note+`"}]`, "channel_id", place, "initial_comment", "*Here*")
-	equal(t, "files", eachOf(done.at("files"), "id"), plan+" | "+note)
+	// In the order that the program wants, and not the one in which they came.
+	done := bot.ok("files.completeUploadExternal", "files", `[{"id":"`+note+`"},{"id":"`+plan+`","title":"The [plan]"}]`, "channel_id", place, "initial_comment", "*Here*")
+	equal(t, "files", eachOf(done.at("files"), "id"), note+" | "+plan)
 	text := s.one("SELECT content FROM messages ORDER BY message_id DESC LIMIT 1")
-	if !strings.HasPrefix(text, "**Here**\n[The ") || !strings.Contains(text, "/plan.txt)\n[note.txt](/user_uploads/") {
+	if !strings.HasPrefix(text, "**Here**\n[note.txt](/user_uploads/") || !strings.Contains(text, "/note.txt)\n[The ") {
 		t.Error(text)
 	}
 	message := bot.ok("conversations.history", "channel", place).at("messages", 0)
-	equal(t, "in the message", eachOf(message.(map[string]any)["files"], "name"), "plan.txt | note.txt")
+	equal(t, "in the message", eachOf(message.(map[string]any)["files"], "name"), "note.txt | plan.txt")
 	info := bot.ok("files.info", "file", plan).at("file").(map[string]any)
 	equal(t, "where", fmt.Sprint(info["channels"], info["is_public"], info["size"]), "["+place+"] true 8")
 	equal(t, "list", eachOf(bot.ok("files.list", "channel", place, "types", "all").at("files"), "id"), note+" | "+plan)
