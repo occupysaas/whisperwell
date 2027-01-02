@@ -24,7 +24,8 @@ Slack, and the libraries skip them.
 | `channel_created`, `channel_rename`, `channel_archive`, `channel_unarchive` | Only for channels that the bot may know of |
 | `team_join`, `user_change` | |
 
-A move to another topic is no event, since Slack has none. Commands and buttons belong to S4.
+Private channels have `group_rename`, `group_archive` and `group_unarchive`, as in Slack. A move to another topic is no event, since Slack has none. A text that is changed in the
+same step as a move isn't one either, and neither is deleting a whole topic or old messages by rule. Commands and buttons belong to S4.
 
 ## Where events come from
 
@@ -39,6 +40,7 @@ nor written twice. `clean_events` removes what every queue has read after 15 min
 
 ## By web request
 
+- Slack's libraries check the signature of the very first request. So the keys are made first, and the address is saved in a second step.
 - When an address is saved, we send `url_verification`. The address is only accepted if the `challenge` comes back.
 - Addresses follow the rules of outgoing webhooks (B2): HTTPS on the internet, or sites that whoever runs the server lists. No redirects.
 - `X-Slack-Signature` is `v0=` and the HMAC-SHA256 of `v0:TIMESTAMP:BODY` with the signing secret, and `X-Slack-Request-Timestamp` has the time. The secret is shown once.

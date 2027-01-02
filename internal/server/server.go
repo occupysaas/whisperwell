@@ -58,6 +58,8 @@ type Config struct {
 	Live *events.Service
 	// WebhookSites are those in a local network that bots can send messages to.
 	WebhookSites outbound.Sites
+	// Work gets what has to run beside the handler.
+	Work func(run func(context.Context))
 }
 
 // New returns the handler for the whole site.
@@ -154,7 +156,11 @@ func New(c Config) (http.Handler, error) {
 	(&previews.Service{DB: c.DB, Auth: accounts}).Routes(mux)
 	exporting.Routes(mux)
 	(&webhooks.Service{People: everyone, Posts: posts}).Routes(mux)
-	(&slack.Service{DB: c.DB, Auth: accounts, API: zulip, Posts: posts, Files: stored}).Routes(mux)
+	programs := &slack.Service{DB: c.DB, Auth: accounts, API: zulip, Posts: posts, Files: stored, Sites: c.WebhookSites, Site: c.URL, Version: c.Version}
+	programs.Routes(mux)
+	if c.Work != nil {
+		c.Work(programs.Run)
+	}
 	serveEmoji(mux)
 	mux.Handle("/api/", zulip)
 	mux.Handle("/json/", zulip)

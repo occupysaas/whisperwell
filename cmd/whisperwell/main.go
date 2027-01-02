@@ -315,9 +315,10 @@ func run(ctx context.Context, ready func(address string)) error {
 	}
 	stored := &files.Service{DB: db, Store: bucket, KeepDays: keep, MaxMiB: maxFile, QuotaMiB: quota}
 	live := &events.Service{DB: db, Version: version}
+	var beside []func(context.Context)
 	handler, err := server.New(server.Config{
 		Live: live, Files: stored,
-		App: web.Dist(), DB: db, URL: site, Mail: sender, OIDC: providers, S3: bucket, Proxies: proxies, Version: version, WebhookSites: hooks,
+		App: web.Dist(), DB: db, URL: site, Mail: sender, OIDC: providers, S3: bucket, Proxies: proxies, Version: version, WebhookSites: hooks, Work: func(run func(context.Context)) { beside = append(beside, run) },
 	})
 	if err != nil {
 		return err
@@ -351,6 +352,9 @@ func run(ctx context.Context, ready func(address string)) error {
 		}
 	})
 	work.Go(func() { live.Run(working) })
+	for _, run := range beside {
+		work.Go(func() { run(working) })
+	}
 	accounts := &auth.Service{DB: db, Origin: func(*http.Request) string { return site }, Mail: sender, Committed: live.Saved}
 	posts := &messages.Service{DB: db, People: &people.Service{DB: db, Auth: accounts}, Files: stored}
 	work.Go(func() { posts.Run(working) })

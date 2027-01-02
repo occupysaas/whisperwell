@@ -13,6 +13,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 	"unicode/utf8"
 
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -21,6 +22,7 @@ import (
 	"github.com/occupysaas/whisperwell/internal/files"
 	"github.com/occupysaas/whisperwell/internal/httpapi"
 	"github.com/occupysaas/whisperwell/internal/messages"
+	"github.com/occupysaas/whisperwell/internal/outbound"
 	"github.com/occupysaas/whisperwell/internal/zulipapi"
 )
 
@@ -31,6 +33,14 @@ type Service struct {
 	API   *zulipapi.API // whose operations do the work, with its checks
 	Posts *messages.Service
 	Files *files.Service
+	// Sites can be in a local network, and programs there hear of events.
+	Sites outbound.Sites
+	// Site is this server's own address.
+	Site    string
+	Version string
+
+	once   sync.Once
+	client *http.Client
 }
 
 // Address is where the methods are.
@@ -72,6 +82,7 @@ func (s *Service) Routes(mux *http.ServeMux) {
 	mux.HandleFunc(Address+"{method}", s.serve)
 	mux.HandleFunc("POST "+uploads+"{token}", s.receive)
 	mux.HandleFunc("GET /slack/files/{file}/{name}", s.download)
+	s.appRoutes(mux)
 }
 
 func (s *Service) serve(w http.ResponseWriter, r *http.Request) {

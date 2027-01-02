@@ -21,7 +21,6 @@ import (
 	"log/slog"
 	"net"
 	"net/http"
-	"net/netip"
 	"net/url"
 	"strconv"
 	"strings"
@@ -261,38 +260,16 @@ func (s *Asker) fail(ctx context.Context, c call, bot auth.User, asked messages.
 	return nil
 }
 
-var errClosed = errors.New("webhooks: the server doesn't open this address")
-
 func (s *Asker) http() *http.Client {
 	s.once.Do(func() {
 		timeout := s.Timeout
 		if timeout == 0 {
 			timeout = 10 * time.Second
 		}
-		listed := outbound.Transport(func(netip.AddrPort) error { return nil })
-		internet := outbound.Transport(func(to netip.AddrPort) error {
-			if !(outbound.Networks{}).Allows(to.Addr()) {
-				return errClosed
-			}
-			return nil
-		})
-		s.client = &http.Client{
-			Timeout: timeout,
-			Transport: roundTrip(func(r *http.Request) (*http.Response, error) {
-				if s.Sites.Has(r.URL) {
-					return listed.RoundTrip(r)
-				}
-				return internet.RoundTrip(r)
-			}),
-			CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
-		}
+		s.client = s.Sites.Client(timeout)
 	})
 	return s.client
 }
-
-type roundTrip func(*http.Request) (*http.Response, error)
-
-func (f roundTrip) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
 
 // post asks the service once, and returns what the bot is to say. That can be nothing.
 func (s *Asker) post(ctx context.Context, c call, bot auth.User, to service, asked messages.Asked) (string, *problemOf) {
@@ -326,7 +303,7 @@ func (s *Asker) post(ctx context.Context, c call, bot auth.User, to service, ask
 	}
 	var slow net.Error
 	switch {
-	case errors.Is(err, errClosed):
+	case errors.Is(err, outbound.ErrClosed):
 		return "", &problemOf{key: "notice.askClosed"}
 	case errors.As(err, &slow) && slow.Timeout():
 		return "", &problemOf{key: "notice.askSlow", again: true}

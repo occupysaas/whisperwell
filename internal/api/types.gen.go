@@ -9543,6 +9543,29 @@ type SignedOut struct {
 	Url string `json:"url"`
 }
 
+// SlackApp defines model for SlackApp.
+type SlackApp struct {
+	// Address Without one, the program opens a connection.
+	Address *string `json:"address,omitempty"`
+
+	// Events Slack's names, such as message.channels.
+	Events []string `json:"events"`
+
+	// Possible The events that there are.
+	Possible []string `json:"possible"`
+
+	// SigningSecret Only when it's new. It isn't shown again.
+	SigningSecret *string `json:"signingSecret,omitempty"`
+}
+
+// SlackAppChange defines model for SlackAppChange.
+type SlackAppChange struct {
+	Address *string `json:"address,omitempty"`
+
+	// Events Slack's names, such as message.channels.
+	Events []string `json:"events"`
+}
+
 // SubscribeResponse defines model for SubscribeResponse.
 type SubscribeResponse struct {
 	AlreadySubscribed            *map[string][]string          `json:"already_subscribed,omitempty"`
@@ -12616,6 +12639,9 @@ type UpdateUserFormdataRequestBody UpdateUserFormdataBody
 
 // UpdateStatusForUserFormdataRequestBody defines body for UpdateStatusForUser for application/x-www-form-urlencoded ContentType.
 type UpdateStatusForUserFormdataRequestBody UpdateStatusForUserFormdataBody
+
+// SetSlackAppJSONRequestBody defines body for SetSlackApp for application/json ContentType.
+type SetSlackAppJSONRequestBody = SlackAppChange
 
 // EmailPasswordLinkJSONRequestBody defines body for EmailPasswordLink for application/json ContentType.
 type EmailPasswordLinkJSONRequestBody = PasswordLink
