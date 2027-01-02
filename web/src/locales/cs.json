@@ -607,6 +607,8 @@
   "messageSettings.versionsMoves": "Jen to, kde byla před přesunutím",
   "messageSettings.versionsNone": "Nic",
   "messageSettings.within": "Jak dlouho lze přesouvat zprávy v rámci kanálu",
+  "messageSettings.links": "Zobrazovat náhledy odkazovaných stránek",
+  "messageSettings.linksHint": "Tento server otevře každou stránku, na kterou lidé odkážou, a nepřihlašuje se na ni. Web to může vidět a odkaz, který funguje jen jednou, se tím spotřebuje.",
   "retention.count": "Nová doba uchovávání: {time}. Zprávy, které jsou už teď starší: {count}",
   "retention.forever": "Navždy",
   "retention.hint": "Platí i pro přímé zprávy. Kanál může mít vlastní dobu uchovávání zpráv.",

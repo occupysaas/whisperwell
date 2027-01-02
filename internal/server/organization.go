@@ -82,7 +82,6 @@ var absent = map[string]object{
 		"realm_default_language":                         "en",
 		"realm_enable_guest_user_dm_warning":             true,
 		"realm_enable_guest_user_indicator":              true,
-		"realm_inline_url_embed_preview":                 false,
 		"realm_logo_source":                              "D",
 		"realm_media_preview_size":                       100,
 		"realm_name_changes_disabled":                    false,
@@ -90,7 +89,6 @@ var absent = map[string]object{
 		"realm_send_channel_events_messages":             false,
 		"realm_send_welcome_emails":                      false,
 		"realm_welcome_message_custom_text":              "",
-		"server_inline_url_embed_preview":                false,
 		"server_name_changes_disabled":                   false,
 		"server_needs_upgrade":                           false,
 	},
@@ -114,7 +112,7 @@ func organization(a *zulipapi.API, everyone *people.Service, live *events.Servic
 	live.Kind("realm", func(ctx context.Context, tx pgx.Tx, _ *events.Reader, c events.Change) ([]map[string]any, error) {
 		var value any
 		switch c.Property {
-		case "message_content_delete_limit_seconds", "message_edit_history_visibility_policy", "message_content_allowed_in_email_notifications", "message_retention_days":
+		case "message_content_delete_limit_seconds", "message_edit_history_visibility_policy", "message_content_allowed_in_email_notifications", "message_retention_days", "inline_url_embed_preview":
 			settings, err := messageSettings(ctx, tx)
 			return []object{{"op": "update", "property": c.Property, "value": settings[c.Property]}}, err
 		case "move_messages_within_stream_limit_seconds", "move_messages_between_streams_limit_seconds", "allow_message_editing", "message_content_edit_limit_seconds":
@@ -259,6 +257,7 @@ func realm(ctx context.Context, tx pgx.Tx, accounts *auth.Service, c *zulipapi.C
 	state["realm_avatar_changes_disabled"], state["server_avatar_changes_disabled"] = false, false
 	state["max_file_upload_size_mib"] = stored.FileMiB()
 	state["server_inline_image_preview"], state["realm_inline_image_preview"] = true, true
+	state["server_inline_url_embed_preview"] = true
 	state["server_thumbnail_formats"] = files.PreviewFormats()
 	state["realm_upload_quota_mib"] = stored.UploadQuota()
 	// Longer than any request waits.
@@ -303,6 +302,7 @@ func changeMessageSettings(accounts *auth.Service, c *zulipapi.Call) (any, error
 		Own          *people.Change      `json:"can_delete_own_message_group"`
 		Allow        *bool               `json:"allow_message_editing"`
 		InEmails     *bool               `json:"message_content_allowed_in_email_notifications"`
+		Links        *bool               `json:"inline_url_embed_preview"`
 		Policy       *string             `json:"message_edit_history_visibility_policy"`
 		Edit         json.RawMessage     `json:"message_content_edit_limit_seconds"`
 		Delete       json.RawMessage     `json:"message_content_delete_limit_seconds"`
@@ -331,6 +331,9 @@ func changeMessageSettings(accounts *auth.Service, c *zulipapi.Call) (any, error
 		}
 		if in.InEmails != nil {
 			values["message_content_allowed_in_email_notifications"] = *in.InEmails
+		}
+		if in.Links != nil {
+			values["inline_url_embed_preview"] = *in.Links
 		}
 		if in.Policy != nil {
 			values["message_edit_history_visibility_policy"] = *in.Policy

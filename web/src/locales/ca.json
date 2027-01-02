@@ -607,6 +607,8 @@
   "messageSettings.versionsMoves": "Només on era abans que el moguessin",
   "messageSettings.versionsNone": "Res",
   "messageSettings.within": "Durant quant de temps es poden moure missatges dins d’un canal",
+  "messageSettings.links": "Mostra previsualitzacions de les pàgines enllaçades",
+  "messageSettings.linksHint": "Aquest servidor obre cada pàgina que la gent enllaça, sense iniciar-hi la sessió. El lloc web ho pot veure i els enllaços d’un sol ús deixen de funcionar.",
   "retention.count": "Termini nou: {time}. Missatges que ara són més antics: {count}",
   "retention.forever": "Per sempre",
   "retention.hint": "També per als missatges directes. Un canal pot tenir el seu propi termini.",

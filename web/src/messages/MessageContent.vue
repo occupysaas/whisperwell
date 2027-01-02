@@ -6,6 +6,7 @@ import { useDates } from '../app/dates'
 import { emojiAt } from '../writing/emoji'
 import { fromZulip } from './addresses'
 import { markWords } from './alerts'
+import { forPage } from './embeds'
 import { picture, pictureAt, preparePictures } from './pictures'
 
 const props = defineProps<{ html: string; me: number; words?: readonly string[] }>()
@@ -66,6 +67,8 @@ watchPostEffect(() => {
     button.textContent = t('messages.spoiler')
   }
   preparePictures(root.value)
+  // Someone may have deleted it, or the session ended.
+  for (const img of root.value.querySelectorAll<HTMLImageElement>('.message_embed_image img')) img.onerror = () => img.parentElement?.remove()
   scrolls?.disconnect()
   for (const one of root.value.querySelectorAll('pre, table, .katex-display')) scrolls?.observe(one)
   if (root.value.querySelector('math')) scrolls?.observe(root.value)
@@ -91,7 +94,7 @@ function follow(event: MouseEvent) {
 </script>
 
 <template>
-  <div ref="root" class="content wrap-anywhere" dir="auto" @click="follow" v-html="html.replaceAll('<img ', '<img loading=&quot;lazy&quot; ')" />
+  <div ref="root" class="content wrap-anywhere" dir="auto" @click="follow" v-html="forPage(html)" />
 </template>
 
 <style scoped>
@@ -146,6 +149,14 @@ function follow(event: MouseEvent) {
 .content :deep(.missing img) { display: none; }
 .content :deep(.missing::after) { content: attr(aria-label); }
 .content :deep(.message_inline_image .missing) { display: none; }
+/* What a linked page is about. */
+.content :deep(.message_embed) { display: flex; gap: 0.75rem; max-width: 36rem; padding-inline-start: 0.75rem; border-inline-start: 3px solid var(--muted); }
+.content :deep(.message_embed_image) { flex: none; width: 5rem; height: 5rem; }
+.content :deep(.message_embed_image img) { width: 100%; height: 100%; object-fit: cover; border-radius: 0.25rem; background: var(--tag); }
+.content :deep(.data-container) { min-width: 0; }
+.content :deep(:is(.message_embed_title, .message_embed_description)) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.content :deep(.message_embed_title) { font-weight: 600; }
+.content :deep(.message_embed_description) { color: var(--muted); }
 .content :deep(.emoji) { font-size: 1.15em; }
 .content :deep(img.emoji) { display: inline; height: 1.5em; vertical-align: text-bottom; }
 </style>

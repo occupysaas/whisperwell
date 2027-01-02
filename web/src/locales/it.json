@@ -607,6 +607,8 @@
   "messageSettings.versionsMoves": "Solo dove si trovava prima di uno spostamento",
   "messageSettings.versionsNone": "Niente",
   "messageSettings.within": "Per quanto tempo si possono spostare i messaggi all’interno di un canale",
+  "messageSettings.links": "Mostrare le anteprime delle pagine collegate",
+  "messageSettings.linksHint": "Questo server apre ogni pagina di cui qualcuno inserisce il link, senza effettuare l’accesso. Il sito può vederlo, e un link che funziona una sola volta risulta già usato.",
   "retention.count": "Nuova durata: {time}. Messaggi ora più vecchi: {count}",
   "retention.forever": "Per sempre",
   "retention.hint": "Anche per i messaggi diretti. Un canale può avere una durata propria.",

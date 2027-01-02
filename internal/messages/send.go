@@ -30,6 +30,7 @@ import (
 	"github.com/occupysaas/whisperwell/internal/files"
 	"github.com/occupysaas/whisperwell/internal/markup"
 	"github.com/occupysaas/whisperwell/internal/people"
+	"github.com/occupysaas/whisperwell/internal/previews"
 	"github.com/occupysaas/whisperwell/internal/store"
 	"github.com/occupysaas/whisperwell/internal/zulipapi"
 )
@@ -287,6 +288,9 @@ func (m *message) save(ctx context.Context, tx pgx.Tx) error {
 	}
 	if err == nil {
 		err = m.savePoll(ctx, tx)
+	}
+	if err == nil && len(r.Links) > 0 {
+		err = previews.Want(ctx, tx, m.id, r.Links)
 	}
 	return err
 }

@@ -607,6 +607,8 @@
   "messageSettings.versionsMoves": "Doar unde se afla înainte de mutare",
   "messageSettings.versionsNone": "Nimic",
   "messageSettings.within": "Cât timp pot fi mutate mesajele în cadrul unui canal",
+  "messageSettings.links": "Afișează previzualizări ale paginilor din linkuri",
+  "messageSettings.linksHint": "Acest server deschide fiecare pagină către care cineva pune un link, fără a se conecta la un cont. Site-ul poate vedea acest lucru, iar linkurile de unică folosință nu mai funcționează după aceea.",
   "retention.count": "Durată nouă: {time}. Mesaje care sunt acum mai vechi: {count}",
   "retention.forever": "Pentru totdeauna",
   "retention.hint": "Se aplică și mesajelor directe. Fiecare canal poate avea propria durată de păstrare a mesajelor.",

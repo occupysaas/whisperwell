@@ -102,14 +102,28 @@ func withPicture(ctx context.Context, src io.ReadSeeker, use func(*picture) erro
 // makePreview reads a picture. It returns nil if that isn't possible: then the file is
 // only a file. An error means that ctx ended.
 func makePreview(ctx context.Context, src io.ReadSeeker) (*preview, error) {
+	return smaller(ctx, src, image.Pt(previewWidth, previewHeight))
+}
+
+// Smaller reads a picture from elsewhere and writes it again, to fit into a size. The data
+// is nil if it isn't a picture.
+func Smaller(ctx context.Context, src io.ReadSeeker, most image.Point) (data []byte, kind string, err error) {
+	made, err := smaller(ctx, src, most)
+	if made == nil {
+		return nil, "", err
+	}
+	return made.data, made.kind, nil
+}
+
+func smaller(ctx context.Context, src io.ReadSeeker, limit image.Point) (*preview, error) {
 	made := &preview{}
 	err := withPicture(ctx, src, func(p *picture) error {
 		size := p.image.Bounds().Size()
 		made.width, made.height = size.X, size.Y
-		most := image.Pt(previewWidth, previewHeight)
+		most := limit
 		if p.turned >= 5 {
 			made.width, made.height = size.Y, size.X
-			most = image.Pt(previewHeight, previewWidth)
+			most = image.Pt(limit.Y, limit.X)
 		}
 		small := turn(shrink(p.image, p.image.Bounds(), fit(size.X, size.Y, most)), p.turned)
 		var b bytes.Buffer

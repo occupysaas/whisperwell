@@ -139,7 +139,7 @@ Without either, all come. An empty list asks for none of them.
 | `realm_icon_url` | `realm` | The value |
 | `realm_incoming_webhook_bots` | `realm_incoming_webhook_bots` | None: `[]` |
 | `realm_inline_image_preview` | `realm` | The value |
-| `realm_inline_url_embed_preview` | `realm` | None: `false` |
+| `realm_inline_url_embed_preview` | `realm` | The value |
 | `realm_invite_required` | `realm` | The value |
 | `realm_jitsi_server_url` | `realm` | None: `null` |
 | `realm_linkifiers` | `realm_linkifiers` | The value |
@@ -200,7 +200,7 @@ Without either, all come. An empty list asks for none of them.
 | `server_generation` | `realm` | The value |
 | `server_google_meet_app_internal` | `realm` | None: `false` |
 | `server_inline_image_preview` | `realm` | The value |
-| `server_inline_url_embed_preview` | `realm` | None: `false` |
+| `server_inline_url_embed_preview` | `realm` | The value |
 | `server_jitsi_server_url` | `realm` | None: `null` |
 | `server_max_deactivated_realm_deletion_days` | `realm` | Left out: only for Zulip Cloud |
 | `server_min_deactivated_realm_deletion_days` | `realm` | Left out: only for Zulip Cloud |

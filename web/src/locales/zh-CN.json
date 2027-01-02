@@ -607,6 +607,8 @@
   "messageSettings.versionsMoves": "仅移动前的位置",
   "messageSettings.versionsNone": "不显示",
   "messageSettings.within": "可以在频道内移动消息的时限",
+  "messageSettings.links": "显示所链接网页的预览",
+  "messageSettings.linksHint": "此服务器会打开人们链接的每个网页，但不会登录。对方网站可以看到这次访问，而只能使用一次的链接会因此失效。",
   "retention.count": "新期限：{time}。目前已超过期限的消息：{count}",
   "retention.forever": "永久",
   "retention.hint": "也适用于私信。每个频道可以有自己的期限。",

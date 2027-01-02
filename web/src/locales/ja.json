@@ -607,6 +607,8 @@
   "messageSettings.versionsMoves": "移動前の場所のみ",
   "messageSettings.versionsNone": "なし",
   "messageSettings.within": "チャンネル内でメッセージを移動できる期間",
+  "messageSettings.links": "リンク先のページのプレビューを表示する",
+  "messageSettings.linksHint": "このサーバーは、リンクされた各ページをログインせずに開きます。リンク先のサイトはそれを知ることができ、一度しか使えないリンクは使用済みになります。",
   "retention.count": "新しい期間：{time}。現在これより古いメッセージ：{count}",
   "retention.forever": "無期限",
   "retention.hint": "ダイレクトメッセージにも適用されます。チャンネルごとに期間を設定できます。",

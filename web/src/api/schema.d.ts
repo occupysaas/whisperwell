@@ -7362,6 +7362,7 @@ export interface operations {
                 "application/x-www-form-urlencoded": {
                     allow_message_editing?: boolean;
                     message_content_allowed_in_email_notifications?: boolean;
+                    inline_url_embed_preview?: boolean;
                     /** @enum {string} */
                     message_edit_history_visibility_policy?: "all" | "moves" | "none";
                     move_messages_within_stream_limit_seconds?: number | null;

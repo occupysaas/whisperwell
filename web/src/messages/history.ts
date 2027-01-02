@@ -160,6 +160,10 @@ export function useHistory(load: Load) {
   function edit(id: number, content: string, flags: string[], time: number) {
     change((m) => (m.id === id ? { ...m, content, flags, last_edit_timestamp: time } : m))
   }
+  /** Shows a message with the previews of its links. Nobody edited it. */
+  function redraw(id: number, content: string) {
+    change((m) => (m.id === id ? { ...m, content } : m))
+  }
   function move(ids: Set<number>, channel: number, name: string, topic: string, time?: number) {
     change((m) => ids.has(m.id) ? { ...m, stream_id: channel, display_recipient: name, subject: topic,
       last_moved_timestamp: time ?? m.last_moved_timestamp } : m)
@@ -198,5 +202,5 @@ export function useHistory(load: Load) {
       ? { ...m, flags: on ? [...m.flags, name] : m.flags.filter((f) => f !== name) } : m)
   }
 
-  return { messages, status, oldest, newest, busy, stuck, firstUnread, empty: computed(() => status.value === 'ready' && !messages.value.length), reset, open, refresh, more, retry, arrive, flag, react, submit, answers, edit, move, remove }
+  return { messages, status, oldest, newest, busy, stuck, firstUnread, empty: computed(() => status.value === 'ready' && !messages.value.length), reset, open, refresh, more, retry, arrive, flag, react, submit, answers, edit, redraw, move, remove }
 }

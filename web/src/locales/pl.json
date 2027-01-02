@@ -607,6 +607,8 @@
   "messageSettings.versionsMoves": "Tylko to, gdzie była przed przeniesieniem",
   "messageSettings.versionsNone": "Nic",
   "messageSettings.within": "Jak długo można przenosić wiadomości w obrębie kanału",
+  "messageSettings.links": "Pokazuj podgląd stron, do których prowadzą linki",
+  "messageSettings.linksHint": "Ten serwer otwiera każdą stronę, do której ktoś poda link, bez logowania się na niej. Witryna może to zobaczyć, a link działający tylko raz zostaje zużyty.",
   "retention.count": "Nowy okres: {time}. Wiadomości, które są teraz starsze: {count}",
   "retention.forever": "Na zawsze",
   "retention.hint": "Dotyczy też wiadomości bezpośrednich. Każdy kanał może mieć własny okres przechowywania wiadomości.",

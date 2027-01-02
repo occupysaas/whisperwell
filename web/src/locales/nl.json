@@ -607,6 +607,8 @@
   "messageSettings.versionsMoves": "Alleen waar het stond voordat het werd verplaatst",
   "messageSettings.versionsNone": "Niets",
   "messageSettings.within": "Hoelang berichten binnen een kanaal kunnen worden verplaatst",
+  "messageSettings.links": "Voorbeelden van gelinkte pagina’s tonen",
+  "messageSettings.linksHint": "Deze server opent elke pagina waarnaar iemand linkt, zonder in te loggen. De site kan dat zien, en een link die maar één keer werkt, is dan gebruikt.",
   "retention.count": "Nieuwe termijn: {time}. Berichten die nu ouder zijn: {count}",
   "retention.forever": "Voor altijd",
   "retention.hint": "Ook voor directe berichten. Een kanaal kan een eigen termijn hebben.",

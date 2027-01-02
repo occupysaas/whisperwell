@@ -369,6 +369,8 @@
   "messageSettings.versions": "Label of a list. The answers are messageSettings.versionsAll, versionsMoves and versionsNone.",
   "messageSettings.versionsMoves": "Which channel or topic the message was in before someone moved it, but not its old text.",
   "messageSettings.within": "Label of a list of times, such as 10 minutes or 1 week.",
+  "messageSettings.links": "Checkbox of an administrator, for everyone: whether messages show the title, a few words and a picture of the pages that they link to.",
+  "messageSettings.linksHint": "Below that checkbox: what it means. The server opens the pages, not the readers. A link that works only once is, for example, one that confirms something.",
   "retention.count": "In a question before old messages are deleted by a new rule. {time} is a duration such as “30 days” or “1 year”, and stands after a colon so that it needs no case. {count} is a number.",
   "retention.forever": "An option of “How long messages are kept”: messages are never deleted.",
   "retention.hint": "Hint below the organization’s choice of how long messages are kept.",

@@ -31,6 +31,7 @@ const fields: Record<string, string> = {
   allow_message_editing: 'messageSettings.edit', message_content_edit_limit_seconds: 'messageSettings.editLimit', message_content_delete_limit_seconds: 'messageSettings.deleteLimit',
   move_messages_within_stream_limit_seconds: 'messageSettings.within', move_messages_between_streams_limit_seconds: 'messageSettings.between',
   allow_private_data_export: 'preferences.export', message_edit_history_visibility_policy: 'messageSettings.versions', message_content_allowed_in_email_notifications: 'messageSettings.emailText',
+  inline_url_embed_preview: 'messageSettings.links',
   passwords: 'signIn.allow', administrator_groups: 'signIn.admins', groups_provider: 'signIn.decides', provider_group: 'signIn.providerGroup',
 }
 /** Those that a channel has too, with the same meaning. */

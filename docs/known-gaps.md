@@ -13,7 +13,8 @@ another answer than from Zulip is in [decisions](compat/decisions.md).
 - **Voice and video calls.**
 - **Slack:** no import, and programs made for Slack's API don't work. Only its incoming webhooks do.
 - **Messages that repeat,** such as one for each Monday.
-- **Previews of links** to other sites.
+- **Previews of links** while you write, and hiding one. An administrator has to turn previews on, and pages that need
+  signing in have none.
 - **Bots that are told of messages** at an address of theirs. They can ask for messages through the API.
 - **Webhooks** other than GitHub's and Slack's format. GitHub's signature isn't checked, so keep the address secret.
 

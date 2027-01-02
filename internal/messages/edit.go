@@ -19,6 +19,7 @@ import (
 	"github.com/occupysaas/whisperwell/internal/audit"
 	"github.com/occupysaas/whisperwell/internal/events"
 	"github.com/occupysaas/whisperwell/internal/markup"
+	"github.com/occupysaas/whisperwell/internal/previews"
 	"github.com/occupysaas/whisperwell/internal/store"
 	"github.com/occupysaas/whisperwell/internal/zulipapi"
 )
@@ -215,6 +216,9 @@ func (s *Service) edit(c *zulipapi.Call) (any, error) {
 		if err = place(m.topic); err != nil {
 			return err
 		}
+		if err = previews.Want(ctx, tx, id, r.Links); err != nil {
+			return err
+		}
 		origin := ""
 		if s.People.Auth.Origin != nil {
 			origin = s.People.Auth.Origin(c.Request)
@@ -288,6 +292,9 @@ func readEdit(ctx context.Context, tx pgx.Tx, to *events.Reader, c events.Change
 	if len(c.About) > 1 {
 		return readMove(ctx, tx, to, c)
 	}
+	if len(c.About) == 0 {
+		return readPreviews(ctx, tx, to, c)
+	}
 	ids, err := access.Readable(ctx, tx, to.ID, []int64{c.Object})
 	if err != nil || len(ids) == 0 {
 		return nil, err
@@ -323,6 +330,31 @@ func readEdit(ctx context.Context, tx pgx.Tx, to *events.Reader, c events.Change
 		body["stream_id"], body["stream_name"] = channel, name
 	}
 	return []map[string]any{body}, nil
+}
+
+// readPreviews says that a message got previews of its links. Nobody changed it.
+func readPreviews(ctx context.Context, tx pgx.Tx, to *events.Reader, c events.Change) ([]map[string]any, error) {
+	ids, err := access.Readable(ctx, tx, to.ID, []int64{c.Object})
+	if err != nil || len(ids) == 0 {
+		return nil, err
+	}
+	mine, err := flags(ctx, tx, to.ID, ids)
+	if err != nil {
+		return nil, err
+	}
+	var stamp int64
+	var version int32
+	var text, page string
+	err = tx.QueryRow(ctx, `SELECT floor(extract(epoch FROM clock_timestamp()))::bigint, content, coalesce(rendered_content, ''), coalesce(rendered_content_version, 0)
+		FROM messages WHERE message_id = $1`, c.Object).Scan(&stamp, &text, &page, &version)
+	if err != nil {
+		return nil, err
+	}
+	if version == 0 || slices.Contains(markup.Unsafe, version) {
+		return nil, nil // it's shown as plain text
+	}
+	return []map[string]any{{"user_id": nil, "edit_timestamp": stamp, "message_id": c.Object, "message_ids": ids, "content": text, "rendered_content": page,
+		"flags": mine[c.Object], "rendering_only": true}}, nil
 }
 
 func (s *Service) history(c *zulipapi.Call) (any, error) {
@@ -378,7 +410,7 @@ func (s *Service) history(c *zulipapi.Call) (any, error) {
 					row["prev_stream"], row["stream"] = h.PrevStream, h.Stream
 				}
 				if h.Content != "" {
-					row["prev_content"], row["prev_rendered_content"], row["content_html_diff"] = h.Content, h.HTML, htmlDiff(h.HTML, page)
+					row["prev_content"], row["prev_rendered_content"], row["content_html_diff"] = h.Content, h.HTML, htmlDiff(markup.WithoutEmbeds(h.HTML), markup.WithoutEmbeds(page))
 					text, page = h.Content, h.HTML
 				}
 			}

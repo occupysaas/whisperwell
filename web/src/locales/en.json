@@ -388,6 +388,8 @@
   "messageSettings.between": "How long people can move messages between channels",
   "messageSettings.emailText": "Emails can show the text of messages",
   "messageSettings.within": "How long people can move messages within a channel",
+  "messageSettings.links": "Show previews of linked pages",
+  "messageSettings.linksHint": "This server opens each page that people link to, without signing in. The site can see that, and a link that works only once is used up.",
   "retention.count": "New retention period: {time}. Messages already older than that: {count}",
   "retention.forever": "Forever",
   "retention.hint": "Also applies to direct messages. Each channel can have its own retention period.",

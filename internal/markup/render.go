@@ -59,6 +59,7 @@ type Result struct {
 	HTML, Text                          string
 	People, Groups, Channels            map[int]bool
 	StreamWildcard, TopicWildcard, Safe bool
+	Links                               []string // those to other sites that can have a preview
 }
 
 type node struct {
@@ -156,6 +157,7 @@ func render(ctx context.Context, s string, o Options, q *Requests) (out Result, 
 	p.line = 1
 	p.blocks(root, p.prepare(s), 0)
 	p.showPictures(root)
+	p.result.Links = outside(root)
 	var b, t strings.Builder
 	p.write(root, "", 0, false, false, &b, &t)
 	p.check(0)

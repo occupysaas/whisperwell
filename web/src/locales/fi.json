@@ -607,6 +607,8 @@
   "messageSettings.versionsMoves": "Vain missä se oli ennen siirtoa",
   "messageSettings.versionsNone": "Ei mitään",
   "messageSettings.within": "Kuinka kauan viestejä voi siirtää kanavan sisällä",
+  "messageSettings.links": "Näytä linkitettyjen sivujen esikatselut",
+  "messageSettings.linksHint": "Tämä palvelin avaa jokaisen sivun, johon joku linkittää, kirjautumatta sisään. Sivusto voi nähdä sen, ja vain kerran toimiva linkki tulee käytetyksi.",
   "retention.count": "Uusi säilytysaika: {time}. Tätä vanhempia viestejä tällä hetkellä: {count}",
   "retention.forever": "Ikuisesti",
   "retention.hint": "Koskee myös yksityisviestejä. Kanavalla voi olla oma säilytysaikansa.",

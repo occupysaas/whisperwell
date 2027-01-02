@@ -607,6 +607,8 @@
   "messageSettings.versionsMoves": "Yalnızca taşınmadan önce nerede olduğunu",
   "messageSettings.versionsNone": "Hiçbir şeyi",
   "messageSettings.within": "Kişiler mesajları bir kanal içinde ne kadar süre taşıyabilir",
+  "messageSettings.links": "Bağlantı verilen sayfaların önizlemelerini göster",
+  "messageSettings.linksHint": "Bu sunucu, birinin bağlantı verdiği her sayfayı oturum açmadan açar. Site bunu görebilir ve yalnızca bir kez çalışan bir bağlantı kullanılmış olur.",
   "retention.count": "Yeni süre: {time}. Şu anda daha eski olan mesajlar: {count}",
   "retention.forever": "Süresiz",
   "retention.hint": "Doğrudan mesajlar için de geçerlidir. Bir kanalın kendi süresi olabilir.",

@@ -607,6 +607,8 @@
   "messageSettings.versionsMoves": "Chỉ vị trí của tin nhắn trước khi được chuyển",
   "messageSettings.versionsNone": "Không thấy gì",
   "messageSettings.within": "Có thể chuyển tin nhắn trong một kênh trong bao lâu",
+  "messageSettings.links": "Hiển thị bản xem trước của các trang được liên kết",
+  "messageSettings.linksHint": "Máy chủ này mở từng trang mà mọi người chia sẻ liên kết đến mà không đăng nhập vào trang đó. Trang web có thể nhận biết lượt truy cập này và các liên kết dùng một lần sẽ không còn sử dụng được nữa.",
   "retention.count": "Thời hạn mới: {time}. Số tin nhắn hiện đã cũ hơn: {count}",
   "retention.forever": "Mãi mãi",
   "retention.hint": "Áp dụng cho cả tin nhắn trực tiếp. Mỗi kênh có thể có thời hạn riêng.",

@@ -573,12 +573,14 @@ func (i *Import) settings(ctx context.Context, tx pgx.Tx) error {
 				r.fail("message_edit_history_visibility_policy", "is unknown")
 				return nil
 			}
+			// Our own exports from before there were previews don't have this.
+			links := r.fields["inline_url_embed_preview"] != nil && r.yes("inline_url_embed_preview")
 			if _, err := tx.Exec(ctx, `UPDATE message_settings SET allow_message_editing = $1, message_content_edit_limit_seconds = $2,
 				message_content_delete_limit_seconds = $3, message_edit_history_visibility_policy = $4, move_messages_within_stream_limit_seconds = $5,
-				move_messages_between_streams_limit_seconds = $6, message_content_allowed_in_email_notifications = $7, message_retention_days = $8`,
+				move_messages_between_streams_limit_seconds = $6, message_content_allowed_in_email_notifications = $7, message_retention_days = $8, inline_url_embed_preview = $9`,
 				r.yes("allow_message_editing"), limit(r, "message_content_edit_limit_seconds"), limit(r, "message_content_delete_limit_seconds"), history,
 				limit(r, "move_messages_within_stream_limit_seconds"), limit(r, "move_messages_between_streams_limit_seconds"),
-				r.yes("message_content_allowed_in_email_notifications"), limit(r, "message_retention_days")); err != nil {
+				r.yes("message_content_allowed_in_email_notifications"), limit(r, "message_retention_days"), links); err != nil {
 				return err
 			}
 			if r.id("waiting_period_threshold") > 0 {

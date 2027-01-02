@@ -607,6 +607,8 @@
   "messageSettings.versionsMoves": "Seulement son emplacement avant un déplacement",
   "messageSettings.versionsNone": "Rien",
   "messageSettings.within": "Délai pour déplacer des messages dans un canal",
+  "messageSettings.links": "Afficher un aperçu des pages liées",
+  "messageSettings.linksHint": "Ce serveur ouvre chaque page vers laquelle quelqu’un met un lien, sans s’y connecter. Le site peut le voir, et un lien qui ne fonctionne qu’une fois est alors utilisé.",
   "retention.count": "Nouvelle durée : {time}. Messages déjà plus anciens : {count}",
   "retention.forever": "Pour toujours",
   "retention.hint": "Aussi pour les messages directs. Un canal peut avoir sa propre durée.",

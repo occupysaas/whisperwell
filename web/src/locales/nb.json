@@ -607,6 +607,8 @@
   "messageSettings.versionsMoves": "Bare hvor den var før den ble flyttet",
   "messageSettings.versionsNone": "Ingenting",
   "messageSettings.within": "Hvor lenge man kan flytte meldinger innenfor en kanal",
+  "messageSettings.links": "Vis forhåndsvisninger av sider det lenkes til",
+  "messageSettings.linksHint": "Denne serveren åpner hver side noen lenker til, uten å logge inn. Nettstedet kan se det, og en lenke som bare virker én gang, blir brukt opp.",
   "retention.count": "Ny periode: {time}. Meldinger som er eldre nå: {count}",
   "retention.forever": "For alltid",
   "retention.hint": "Også for direktemeldinger. En kanal kan ha sin egen periode.",
