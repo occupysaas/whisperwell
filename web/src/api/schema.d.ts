@@ -4074,6 +4074,10 @@ export interface components {
                 url?: string;
             }[];
             type?: string;
+            whisperwell_parts?: {
+                html?: string;
+                controls?: Record<string, never>[];
+            }[];
         };
         MessagesEvent: components["schemas"]["MessagesBase"] & {
             avatar_url?: unknown;

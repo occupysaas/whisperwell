@@ -7285,6 +7285,10 @@ type GetMessageResponse struct {
 		Timestamp          any       `json:"timestamp,omitempty"`
 		TopicLinks         any       `json:"topic_links,omitempty"`
 		Type               any       `json:"type,omitempty"`
+		WhisperwellParts   *[]struct {
+			Controls *[]map[string]any `json:"controls,omitempty"`
+			Html     *string           `json:"html,omitempty"`
+		} `json:"whisperwell_parts,omitempty"`
 	} `json:"message,omitempty"`
 	Msg        string  `json:"msg"`
 	RawContent *string `json:"raw_content,omitempty"`
@@ -7325,6 +7329,10 @@ type GetMessagesResponse struct {
 		Timestamp          any       `json:"timestamp,omitempty"`
 		TopicLinks         any       `json:"topic_links,omitempty"`
 		Type               any       `json:"type,omitempty"`
+		WhisperwellParts   *[]struct {
+			Controls *[]map[string]any `json:"controls,omitempty"`
+			Html     *string           `json:"html,omitempty"`
+		} `json:"whisperwell_parts,omitempty"`
 	} `json:"messages"`
 	Msg    string `json:"msg"`
 	Result any    `json:"result"`
@@ -8052,7 +8060,11 @@ type MessagesBase struct {
 		Text *string `json:"text,omitempty"`
 		Url  *string `json:"url,omitempty"`
 	} `json:"topic_links,omitempty"`
-	Type *string `json:"type,omitempty"`
+	Type             *string `json:"type,omitempty"`
+	WhisperwellParts *[]struct {
+		Controls *[]map[string]any `json:"controls,omitempty"`
+		Html     *string           `json:"html,omitempty"`
+	} `json:"whisperwell_parts,omitempty"`
 }
 
 // MessagesBaseDisplayRecipient0 defines model for MessagesBase.DisplayRecipient.0.
@@ -8095,6 +8107,10 @@ type MessagesEvent struct {
 	Timestamp          any `json:"timestamp,omitempty"`
 	TopicLinks         any `json:"topic_links,omitempty"`
 	Type               any `json:"type,omitempty"`
+	WhisperwellParts   *[]struct {
+		Controls *[]map[string]any `json:"controls,omitempty"`
+		Html     *string           `json:"html,omitempty"`
+	} `json:"whisperwell_parts,omitempty"`
 }
 
 // ModernPresenceFormat defines model for ModernPresenceFormat.

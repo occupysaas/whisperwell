@@ -193,13 +193,13 @@ func TestSlackMessages(t *testing.T) {
 	equal(t, "me", last(), "/me waves | Slack API")
 
 	bot.fails("no_text", "chat.postMessage", "channel", place)
-	bot.fails("no_text", "chat.postMessage", "channel", place, "blocks", `[{"type":"actions","elements":[]}]`)
+	bot.fails("invalid_blocks", "chat.postMessage", "channel", place, "blocks", `[{"type":"actions","elements":[]}]`)
 	bot.fails("invalid_blocks", "chat.postMessage", "channel", place, "blocks", `{`)
 	bot.fails("msg_too_long", "chat.postMessage", "channel", place, "text", strings.Repeat("x", 40_001))
 	before := s.count("SELECT count(*) FROM messages")
 	bot.ok("chat.postMessage", "channel", place, "text", strings.Repeat("word ", 5_000))
 	equal(t, "several", s.count("SELECT count(*) FROM messages")-before, 3)
-	bot.ok("chat.postMessage", "channel", place, "blocks", `[{"type":"section","text":{"type":"mrkdwn","text":"*a*"}},{"type":"actions","elements":[]}]`)
+	bot.ok("chat.postMessage", "channel", place, "blocks", `[{"type":"section","text":{"type":"mrkdwn","text":"*a*"}},{"type":"video"}]`)
 	equal(t, "blocks", last(), "**a** | Slack API")
 
 	// Channels that have only topics, or none.
@@ -532,9 +532,9 @@ func TestSlackCareful(t *testing.T) {
 	post("text", strings.Repeat("x", 9900))
 	equal(t, "one message", s.count("SELECT count(*) FROM messages"), before+1)
 
-	// Buttons don't vanish without a word.
-	sent := bot.ok("chat.postMessage", "channel", place, "blocks", `[{"type":"section","text":{"type":"mrkdwn","text":"Deploy?"},"accessory":{"type":"button","text":{"type":"plain_text","text":"Yes"}}}]`)
-	if got := fmt.Sprint(sent.at("response_metadata", "warnings")); !strings.Contains(got, "beside a section") {
+	// Pictures don't vanish without a word.
+	sent := bot.ok("chat.postMessage", "channel", place, "blocks", `[{"type":"section","text":{"type":"mrkdwn","text":"Deploy?"},"accessory":{"type":"image","image_url":"https://example.com/a.png","alt_text":"a"}}]`)
+	if got := fmt.Sprint(sent.at("response_metadata", "warnings")); !strings.Contains(got, "of the type image") {
 		t.Error(got)
 	}
 

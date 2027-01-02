@@ -20,11 +20,14 @@ Whisperwell, and work with a keyboard, a screen reader and from right to left. I
 | Only text, with the buttons below it | In a list with a button for each line, nobody would know which button is for what |
 | **The text as now, and beside it the parts in their order** (chosen) | Everything else goes on working with the text. Only our message view reads the parts |
 
-`messages.content` stays what it is today. A new table `message_blocks` has the parts of a message that has something to click: a piece of text, rendered by the same renderer as messages,
+`messages.content` stays what it is today. A new table `message_parts` has the parts of a message that has something to click: a piece of text, rendered by the same renderer as messages,
 or a row of controls. The order is that of the blocks, and a control beside a section stands right after its text. Messages without controls get no row.
 
 - `chat.update` replaces the parts with the text. Without `blocks`, they go, as in Slack.
-- If a person changes the text, which only happens to messages of their own, or a topic is moved, the parts stay as they are. They go with the message.
+- Any other change of the text removes them too, as they would say something else than the text. Moving a topic doesn't. They go with the message.
+- A message with parts can't be divided, so a text that is too long for one message is refused.
+- Messages with files and scheduled messages have no parts. A warning says so.
+- The value of a button is only for its program, so readers don't get it.
 - Limits are Slack's: 50 blocks in a message and 100 in a form. What is above that is refused with `invalid_blocks`.
 
 **Controls:** buttons, lists (of fixed choices, people, channels, or from the program), several choices, checkboxes, radio buttons, the overflow menu, date, time, and in forms also text, number, email and address fields.

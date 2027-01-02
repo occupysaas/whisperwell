@@ -315,6 +315,7 @@ type shown struct {
 	Reactions   votes              `json:"reactions"`
 	Submessages []submessage       `json:"submessages"` // of a poll
 	TopicLinks  []markup.TopicLink `json:"topic_links"`
+	Parts       []Part             `json:"whisperwell_parts,omitempty"`
 
 	raw string
 }
@@ -354,6 +355,7 @@ type post struct {
 	mutedBy               []int64
 	reactions             votes
 	submessages           []submessage
+	parts                 []Part
 }
 
 func (p *post) htmlSize() int {
@@ -417,6 +419,13 @@ func fetch(ctx context.Context, tx pgx.Tx, ids []int64) ([]post, error) {
 		err = loadPolls(ctx, tx, ids, all)
 	}
 	if err == nil {
+		var parts map[int64][]Part
+		parts, err = loadParts(ctx, tx, ids)
+		for i := range all {
+			all[i].parts = parts[all[i].id]
+		}
+	}
+	if err == nil {
 		err = topicLinks(ctx, tx, all)
 	}
 	if err != nil || len(conversations) == 0 {
@@ -447,7 +456,7 @@ func (p *post) show(f format) shown {
 		History: p.history, LastEdit: p.lastEdit, LastMove: p.lastMove,
 		ID: p.id, SenderID: p.sender.id, SenderName: p.sender.name, SenderEmail: people.Address(f.Domain, p.sender.id, p.sender.email, p.sender.everyone),
 		Type: "private", ChannelID: p.channel, Topic: p.topic, Content: p.content, ContentType: "text/x-markdown", IsMe: strings.HasPrefix(p.content, "/me "),
-		Timestamp: p.sent, Client: p.client, Reactions: p.reactions, Submessages: p.submessages, TopicLinks: p.links, raw: p.content,
+		Timestamp: p.sent, Client: p.client, Reactions: p.reactions, Submessages: p.submessages, TopicLinks: p.links, Parts: p.parts, raw: p.content,
 	}
 	// Also for programs that would ask Gravatar themselves.
 	picture := people.Picture(p.sender.id, p.picture, false)

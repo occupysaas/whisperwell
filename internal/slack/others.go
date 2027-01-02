@@ -397,6 +397,7 @@ func schedule(c *call) (answer, error) {
 	if err != nil {
 		return nil, err
 	}
+	c.withoutParts()
 	p, in, err := c.draft(content)
 	if err != nil {
 		return nil, err

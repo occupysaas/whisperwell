@@ -9,6 +9,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	"github.com/occupysaas/whisperwell/internal/messages"
 	"github.com/occupysaas/whisperwell/internal/mrkdwn"
 )
 
@@ -18,45 +19,6 @@ const (
 	mostOptions  = 100 // in a list, and fewer where all of them are in view
 	mostInView   = 10
 )
-
-// part is a piece of a message in the order of its blocks: a text in Slack's format, or controls.
-type part struct {
-	Text     string    `json:"text,omitempty"`
-	Controls []control `json:"controls,omitempty"`
-}
-
-// control is something to click or choose. Kind is Slack's name for it.
-type control struct {
-	Kind    string   `json:"kind"`
-	Block   string   `json:"block"`
-	Action  string   `json:"action"`
-	Text    string   `json:"text,omitempty"` // on a button, or while nothing is chosen
-	Label   string   `json:"label,omitempty"`
-	Value   string   `json:"value,omitempty"`
-	URL     string   `json:"url,omitempty"`
-	Style   string   `json:"style,omitempty"`
-	Options []option `json:"options,omitempty"`
-	Chosen  []string `json:"chosen,omitempty"` // values, identifiers, a date or a time
-	Most    int      `json:"most,omitempty"`   // that can be chosen
-	Confirm *confirm `json:"confirm,omitempty"`
-}
-
-type option struct {
-	Text  string `json:"text"`
-	Hint  string `json:"hint,omitempty"`
-	Value string `json:"value"`
-	Group string `json:"group,omitempty"`
-	URL   string `json:"url,omitempty"`
-}
-
-// confirm is a question before a click counts.
-type confirm struct {
-	Title string `json:"title"`
-	Text  string `json:"text"`
-	Yes   string `json:"yes"`
-	No    string `json:"no"`
-	Style string `json:"style,omitempty"`
-}
 
 type words struct{ Text string }
 
@@ -109,9 +71,9 @@ func wrongBlock(format string, args ...any) error {
 	return failure{"invalid_blocks", fmt.Sprintf(format, args...)}
 }
 
-// readParts reads the blocks of a message. Without controls there are no parts, as the text
+// readParts reads the blocks of a message, with texts in Slack's format. Without controls there are no parts, as the text
 // says it all. Kinds of controls that aren't there are in lost.
-func readParts(blocks string) (parts []part, lost []string, err error) {
+func readParts(blocks string) (parts []messages.Part, lost []string, err error) {
 	var raw []json.RawMessage
 	if blocks == "" {
 		return nil, nil, nil
@@ -145,7 +107,7 @@ func readParts(blocks string) (parts []part, lost []string, err error) {
 			if last := len(parts) - 1; last >= 0 && parts[last].Controls == nil {
 				parts[last].Text += "\n\n" + text
 			} else {
-				parts = append(parts, part{Text: text})
+				parts = append(parts, messages.Part{Text: text})
 			}
 		}
 		var elements []json.RawMessage
@@ -157,7 +119,7 @@ func readParts(blocks string) (parts []part, lost []string, err error) {
 		case b.Type == "section" && len(b.Accessory) > 0 && string(b.Accessory) != "null":
 			elements = []json.RawMessage{b.Accessory}
 		}
-		var controls []control
+		var controls []messages.Control
 		actions := map[string]bool{}
 		for _, data := range elements {
 			var e rawElement
@@ -182,7 +144,7 @@ func readParts(blocks string) (parts []part, lost []string, err error) {
 		}
 		if controls != nil {
 			any = true
-			parts = append(parts, part{Controls: controls})
+			parts = append(parts, messages.Part{Controls: controls})
 		}
 	}
 	if !any {
@@ -197,8 +159,8 @@ func webAddress(s string) bool {
 	return err == nil && (u.Scheme == "https" || u.Scheme == "http") && u.Host != "" && len(s) <= 3000
 }
 
-func (e rawElement) control(block string) (control, error) {
-	c := control{Kind: e.Type, Block: block, Action: e.ActionID, Text: e.Text.Text, Label: e.Label, Value: e.Value, URL: e.URL, Style: e.Style, Most: e.Most}
+func (e rawElement) control(block string) (messages.Control, error) {
+	c := messages.Control{Kind: e.Type, Block: block, Action: e.ActionID, Text: e.Text.Text, Label: e.Label, Value: e.Value, URL: e.URL, Style: e.Style, Most: e.Most}
 	if c.Action == "" {
 		c.Action = rand.Text()[:8]
 	}
@@ -233,7 +195,7 @@ func (e rawElement) control(block string) (control, error) {
 	}
 	e.chosen(&c)
 	if e.Confirm != nil {
-		c.Confirm = &confirm{Title: e.Confirm.Title.Text, Text: e.Confirm.Text.Text, Yes: e.Confirm.Confirm.Text, No: e.Confirm.Deny.Text}
+		c.Confirm = &messages.Confirm{Title: e.Confirm.Title.Text, Text: e.Confirm.Text.Text, Yes: e.Confirm.Confirm.Text, No: e.Confirm.Deny.Text}
 		if e.Confirm.Style == "danger" {
 			c.Confirm.Style = "danger"
 		}
@@ -244,11 +206,11 @@ func (e rawElement) control(block string) (control, error) {
 	return c, nil
 }
 
-func (e rawElement) options(c *control, most int) error {
+func (e rawElement) options(c *messages.Control, most int) error {
 	values := map[string]bool{}
 	add := func(all []rawOption, group string) error {
 		for _, o := range all {
-			one := option{Text: o.Text.Text, Hint: o.Description.Text, Value: o.Value, Group: group}
+			one := messages.Option{Text: o.Text.Text, Hint: o.Description.Text, Value: o.Value, Group: group}
 			if c.Kind == "overflow" && o.URL != "" {
 				if !webAddress(o.URL) {
 					return fmt.Errorf("the url of an option has to begin with https:// or http://")
@@ -281,7 +243,7 @@ func (e rawElement) options(c *control, most int) error {
 }
 
 // chosen takes what is chosen from the start, if it can be.
-func (e rawElement) chosen(c *control) {
+func (e rawElement) chosen(c *messages.Control) {
 	var all []string
 	switch c.Kind {
 	case "static_select", "radio_buttons", "external_select":
@@ -310,7 +272,7 @@ func (e rawElement) chosen(c *control) {
 		all = []string{e.Time}
 	}
 	for _, one := range all {
-		known := c.Options == nil || slices.ContainsFunc(c.Options, func(o option) bool { return o.Value == one })
+		known := c.Options == nil || slices.ContainsFunc(c.Options, func(o messages.Option) bool { return o.Value == one })
 		if one != "" && known && !slices.Contains(c.Chosen, one) {
 			c.Chosen = append(c.Chosen, one)
 		}

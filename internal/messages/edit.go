@@ -190,6 +190,10 @@ func (s *Service) edit(c *zulipapi.Call) (any, error) {
 		if err == nil && !moving {
 			err = store.IndexMessage(ctx, tx, id, m.topic, m.html)
 		}
+		if err == nil {
+			parts, _ := ctx.Value(partsKey{}).(Parts)
+			err = parts.save(ctx, tx, id, m.sender, m.content)
+		}
 		if err != nil {
 			return err
 		}
@@ -323,6 +327,13 @@ func readEdit(ctx context.Context, tx pgx.Tx, to *events.Reader, c events.Change
 		page = AsHTML(text)
 	}
 	body := map[string]any{"user_id": editor, "edit_timestamp": stamp, "message_id": c.Object, "message_ids": ids, "content": text, "rendered_content": page, "is_me_message": strings.HasPrefix(text, "/me "), "flags": mine[c.Object], "rendering_only": false}
+	parts, err := loadParts(ctx, tx, []int64{c.Object})
+	if err != nil {
+		return nil, err
+	}
+	if len(parts) > 0 {
+		body["whisperwell_parts"] = parts[c.Object]
+	}
 	if shown {
 		body["orig_content"], body["orig_rendered_content"] = old, before
 	}

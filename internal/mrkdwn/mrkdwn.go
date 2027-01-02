@@ -161,6 +161,9 @@ func marks(text string, mark rune, with string) string {
 	return out.String()
 }
 
+// Escape writes a text so that Slack's format takes it as it is.
+func Escape(text string) string { return escape.Replace(text) }
+
 var escape = strings.NewReplacer("&", "&amp;", "<", "&lt;", ">", "&gt;")
 
 // slack writes a formatted text in Slack's older format, which text reads.
@@ -259,6 +262,13 @@ func (m *Message) blocks() (parts []string, app, other bool) {
 	return parts, app, other
 }
 
+// What Lost says of blocks with something to click.
+const (
+	lostBlocks  = "blocks of the type "
+	LostActions = lostBlocks + "actions"
+	LostBeside  = "buttons and pictures beside a section"
+)
+
 // Lost names what Whole leaves out, each kind once, and not more than twenty.
 func (m *Message) Lost() (all []string) {
 	add := func(what string) {
@@ -271,10 +281,10 @@ func (m *Message) Lost() (all []string) {
 			switch b.Type {
 			case "rich_text", "header", "section", "markdown", "context", "image", "divider":
 			default:
-				add("blocks of the type " + b.Type)
+				add(lostBlocks + b.Type)
 			}
 			if len(b.Accessory) > 0 && string(b.Accessory) != "null" {
-				add("buttons and pictures beside a section")
+				add(LostBeside)
 			}
 			for _, e := range b.Elements {
 				var words string
