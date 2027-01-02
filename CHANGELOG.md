@@ -53,9 +53,20 @@ What is new since the preview, `0.1.0-rc.1`:
   [Moving to another Whisperwell](docs/moving.md).
 - Guests no longer get the organization's permissions to delete any message and to move messages to
   other channels when they are in a group that has them. A channel can still give them these.
+- Send a message later, and have yourself reminded of one. Choose the clock beside **Send**, or **Remind me later** in a
+  message's menu.
+- What you began to write is there on all your devices.
+- Previews of linked pages, if an administrator turns them on. The server opens the page for that, so links that work
+  only once get used up.
+- Bots can [answer from another server](docs/outgoing-webhooks.md), and have a command such as `/weather`.
+- [Messages from Gidora and Jira](docs/integrations/README.md). Never tried with a real one of either.
+- [Move from Slack](docs/import-from-slack.md) into an empty server, with what Slack's export has. Never tried with
+  a real export.
+- [Programs made for Slack](docs/slack-programs.md) can read and write here, and hear what happens. Tried only with
+  Slack's library for Node.
 - A mention inside a quote no longer notifies anybody when hidden characters stand before it.
-- A [security review](docs/security/review-0.1.0.md) by AI found four problems, which are fixed. No
-  person has reviewed the code yet.
+- A [security review](docs/security/review-0.1.0.md) by AI found four problems, which are fixed. It didn't
+  cover the seven points above from sending later to programs made for Slack. No person has reviewed the code yet.
 
 **Before you upgrade** from 0.1.0-rc.1, [copy the data](README.md#upgrade). Who signs in through a provider has to
 sign in once more.

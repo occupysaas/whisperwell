@@ -1,6 +1,11 @@
 # Security review for 0.1.0
 
-Item [L2](../paths/l2-security-review.md). On 2026-12-31, Grok read the whole code in four parts,
+**Not all of 0.1.0 was read.** On 2027-01-02 more features came into the release, after this review: scheduled messages,
+reminders and drafts on the server, link previews, bots that answer from another server, messages from Gidora and
+Jira, the import from Slack, and the interface for programs made for Slack. Another AI looked for mistakes in each, but none of
+them had a security review like this one.
+
+Item [L2](../paths/l2-security-review.md). On 2026-12-31, Grok read the whole code of that day in four parts,
 and Claude checked each finding in the code and fixed what was real. Grok then read the fixes,
 and found that two of them left a gap. Claude closed those. Codex read that last change only for
 whether it does what it should, not for security, and Grok hasn't read it. On 2027-01-01 Claude read all
