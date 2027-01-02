@@ -50,7 +50,7 @@ CREATE TABLE slack_deleted (
     channel_id      bigint,
     conversation_id bigint,
     sent_at         timestamptz NOT NULL,
-    told            bigint NOT NULL, -- the event about it: moving a message makes some that look the same
+    told            bigint NOT NULL UNIQUE, -- the event about it: moving a message makes some that look the same
     deleted_at      timestamptz NOT NULL DEFAULT clock_timestamp()
 );
 CREATE INDEX slack_deleted_old ON slack_deleted (deleted_at);
@@ -62,6 +62,7 @@ BEGIN
         INSERT INTO slack_deleted (message_id, channel_id, conversation_id, sent_at, told)
         SELECT g.message_id, g.channel_id, g.conversation_id, g.sent_at, max(e.row_id)
         FROM gone g JOIN events e ON e.place IS NULL AND e.kind = 'delete_message' AND e.op IS NULL AND e.object_id = g.message_id
+            AND e.about[1] IS NOT DISTINCT FROM g.channel_id -- a move names the channel that it left
         GROUP BY g.message_id, g.channel_id, g.conversation_id, g.sent_at ON CONFLICT DO NOTHING;
     END IF;
     RETURN NULL;

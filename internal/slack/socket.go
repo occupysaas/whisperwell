@@ -286,6 +286,9 @@ func (s *Service) over(ctx context.Context, bot int64, key []byte, say func(answ
 			}
 		}
 	}
+	if e.tries > len(pauses) {
+		sent.Delete(e.id) // it was the last try
+	}
 	// The connection may have ended, and another one goes on.
 	return ctx.Err() == nil, s.later(context.WithoutCancel(ctx), e, why)
 }
