@@ -262,3 +262,11 @@ All other settings round-trip through state and events. Their effects belong to 
 - Guests see their own presence and that of people with whom they share a current channel or a direct conversation. Zulip makes this restriction optional. A person outside that set looks like an unknown user.
 - The server accepts `new_user_input` without keeping an activity history. The only times it needs are the last connection and the last activity.
 - A queued event reads the current presence when delivered, like other events here. This lets the server check visibility again and omit someone who switched off.
+
+## Messages sent later
+
+| What | Zulip | Whisperwell | Why |
+|---|---|---|---|
+| A message whose time came | The server keeps a row of it, and a change says "Scheduled message was already sent" | The row goes, and a change says that it doesn't exist | Nothing needs the row any more |
+| Changing only the topic | It isn't checked before the message is sent | It's checked at once, like every other change of the place | The person is still there to choose another |
+| `rendered_content` | As it was when the message was planned | As it would look now | Names and links in it can change |

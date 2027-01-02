@@ -88,6 +88,31 @@
     ],
     "upload_space_used": 571946
   },
+  "get-scheduled-messages": {
+    "result": "success",
+    "msg": "",
+    "scheduled_messages": [
+      {
+        "scheduled_message_id": 27,
+        "to": 14,
+        "type": "stream",
+        "content": "Hi",
+        "rendered_content": "<p>Hi</p>",
+        "topic": "Introduction",
+        "scheduled_delivery_timestamp": 1681662420,
+        "failed": false
+      }
+    ]
+  },
+  "create-scheduled-message": {
+    "msg": "",
+    "scheduled_message_id": 42,
+    "result": "success"
+  },
+  "update-scheduled-message": {
+    "result": "success",
+    "msg": ""
+  },
   "get-messages": {
     "anchor": 21,
     "found_newest": true,

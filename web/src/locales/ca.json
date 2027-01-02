@@ -284,6 +284,7 @@
   "notice.exportFailed": "La vostra exportació ha fallat. Qui gestiona aquest servidor en pot trobar el motiu al registre.",
   "notice.exportPublic": "{actor} ha iniciat una exportació de les dades d’aquest servidor, només amb els canals públics.",
   "notice.exportReady": "La vostra exportació està a punt. [Baixeu-la]({link}) abans de 7 dies.",
+  "notice.notSent": "El vostre missatge programat per a {time} no s’ha enviat. El motiu:",
   "oidc.about": "Quan el compte estigui vinculat, també podreu iniciar la sessió amb aquest proveïdor.",
   "oidc.adminWarning": "Això suprimeix les vinculacions del compte amb tots els proveïdors d’inici de sessió i tanca totes les sessions d’aquesta persona. És possible que necessiti un enllaç per definir la contrasenya. El pròxim inici de sessió amb un proveïdor pot tornar a vincular el compte mitjançant el correu electrònic. També se suprimeixen els tokens d’API d’aquesta persona.",
   "oidc.desktop": "Aquest servidor no admet iniciar la sessió des d’un navegador extern. Inicieu la sessió a l’aplicació d’escriptori.",

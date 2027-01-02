@@ -284,6 +284,7 @@
   "notice.exportFailed": "Az exportálás nem sikerült. A szerver üzemeltetője a naplóban találja meg az okát.",
   "notice.exportPublic": "{actor} elindította a szerver adatainak exportálását, csak a nyilvános csatornákkal.",
   "notice.exportReady": "Az export elkészült. [Töltse le]({link}) 7 napon belül.",
+  "notice.notSent": "Nem sikerült elküldeni a következő időpontra ütemezett üzenetét: {time}. Az ok:",
   "oidc.about": "A fiók összekapcsolása után ezen a szolgáltatón keresztül is bejelentkezhet.",
   "oidc.adminWarning": "Ez megszünteti a fiók kapcsolatát az összes bejelentkezési szolgáltatóval, és lezárja a felhasználó összes munkamenetét. A felhasználónak jelszóbeállító hivatkozásra lehet szüksége. A szolgáltatón keresztüli következő bejelentkezéskor az e-mail-cím alapján újra létrejöhet a kapcsolat a fiókkal. A felhasználó API-tokenjei is törlődnek.",
   "oidc.desktop": "Ez a szerver nem támogatja a külső böngészőből történő bejelentkezést. Jelentkezzen be az asztali alkalmazásban.",

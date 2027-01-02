@@ -285,7 +285,7 @@ func (c *Call) Read(into any) error {
 			if c.operation.ID == "update-presence" && name == "status" {
 				return Fail("Invalid status: " + text)
 			}
-			if slices.Contains(f.Types, "integer") {
+			if slices.Contains(f.Types, "integer") || name == "type" && strings.HasSuffix(c.operation.ID, "-scheduled-message") {
 				return Fail("Invalid " + name + ": Value error, Not in the list of possible values")
 			}
 			return Fail("Invalid " + name)

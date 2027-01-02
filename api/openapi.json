@@ -5325,6 +5325,350 @@
         ]
       }
     },
+    "/api/v1/scheduled_messages": {
+      "get": {
+        "operationId": "get-scheduled-messages",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetScheduledMessagesResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotSupportedError"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "basicAuth": []
+          }
+        ],
+        "x-whisperwell-session": true,
+        "x-source": "zerver/openapi/zulip.yaml (get-scheduled-messages), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
+        "x-whisperwell-items": [
+          "M10"
+        ]
+      },
+      "post": {
+        "operationId": "create-scheduled-message",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "direct",
+                      "channel",
+                      "stream",
+                      "private"
+                    ]
+                  },
+                  "to": {
+                    "oneOf": [
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "integer"
+                        },
+                        "minLength": 1
+                      }
+                    ]
+                  },
+                  "content": {
+                    "$ref": "#/components/schemas/RequiredContent"
+                  },
+                  "topic": {
+                    "type": "string"
+                  },
+                  "scheduled_delivery_timestamp": {
+                    "type": "integer"
+                  },
+                  "read_by_sender": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "type",
+                  "to",
+                  "content",
+                  "scheduled_delivery_timestamp"
+                ]
+              },
+              "encoding": {
+                "to": {
+                  "contentType": "application/json"
+                },
+                "scheduled_delivery_timestamp": {
+                  "contentType": "application/json"
+                },
+                "read_by_sender": {
+                  "contentType": "application/json"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateScheduledMessageResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/NonExistingChannelIdError"
+                        },
+                        {}
+                      ]
+                    },
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/CodedError"
+                        },
+                        {}
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotSupportedError"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "basicAuth": []
+          }
+        ],
+        "x-whisperwell-session": true,
+        "x-source": "zerver/openapi/zulip.yaml (create-scheduled-message), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
+        "x-whisperwell-items": [
+          "M10"
+        ]
+      }
+    },
+    "/api/v1/scheduled_messages/{scheduled_message_id}": {
+      "patch": {
+        "operationId": "update-scheduled-message",
+        "parameters": [
+          {
+            "name": "scheduled_message_id",
+            "in": "path",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "direct",
+                      "channel",
+                      "stream",
+                      "private"
+                    ]
+                  },
+                  "to": {
+                    "oneOf": [
+                      {
+                        "type": "integer"
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "integer"
+                        },
+                        "minLength": 1
+                      }
+                    ]
+                  },
+                  "content": {
+                    "type": "string"
+                  },
+                  "topic": {
+                    "type": "string"
+                  },
+                  "scheduled_delivery_timestamp": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "encoding": {
+                "to": {
+                  "contentType": "application/json"
+                },
+                "scheduled_delivery_timestamp": {
+                  "contentType": "application/json"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateScheduledMessageResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/NonExistingChannelIdError"
+                        },
+                        {}
+                      ]
+                    },
+                    {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/CodedError"
+                        },
+                        {}
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/CodedError"
+                    },
+                    {}
+                  ]
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "basicAuth": []
+          }
+        ],
+        "x-whisperwell-session": true,
+        "x-source": "zerver/openapi/zulip.yaml (update-scheduled-message), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
+        "x-whisperwell-items": [
+          "M10"
+        ]
+      },
+      "delete": {
+        "operationId": "delete-scheduled-message",
+        "parameters": [
+          {
+            "name": "scheduled_message_id",
+            "in": "path",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteScheduledMessageResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/CodedError"
+                    },
+                    {}
+                  ]
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "basicAuth": []
+          }
+        ],
+        "x-whisperwell-session": true,
+        "x-source": "zerver/openapi/zulip.yaml (delete-scheduled-message), Zulip commit 64fa112d55f151116fdddbfc2d11c62925195c46",
+        "x-whisperwell-items": [
+          "M10"
+        ]
+      }
+    },
     "/api/v1/server_settings": {
       "get": {
         "operationId": "get-server-settings",
@@ -13312,6 +13656,30 @@
           }
         }
       },
+      "CreateScheduledMessageResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "result",
+          "msg"
+        ],
+        "properties": {
+          "result": {
+            "enum": [
+              "success"
+            ]
+          },
+          "msg": {
+            "type": "string"
+          },
+          "ignored_parameters_unsupported": {
+            "$ref": "#/components/schemas/IgnoredParametersUnsupported"
+          },
+          "scheduled_message_id": {
+            "type": "integer"
+          }
+        }
+      },
       "CreateUserGroupResponse": {
         "type": "object",
         "additionalProperties": false,
@@ -13666,6 +14034,27 @@
         }
       },
       "DeleteRealmExportResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "result",
+          "msg"
+        ],
+        "properties": {
+          "result": {
+            "enum": [
+              "success"
+            ]
+          },
+          "msg": {
+            "type": "string"
+          },
+          "ignored_parameters_unsupported": {
+            "$ref": "#/components/schemas/IgnoredParametersUnsupported"
+          }
+        }
+      },
+      "DeleteScheduledMessageResponse": {
         "type": "object",
         "additionalProperties": false,
         "required": [
@@ -18769,6 +19158,33 @@
           }
         }
       },
+      "GetScheduledMessagesResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "result",
+          "msg"
+        ],
+        "properties": {
+          "result": {
+            "enum": [
+              "success"
+            ]
+          },
+          "msg": {
+            "type": "string"
+          },
+          "ignored_parameters_unsupported": {
+            "$ref": "#/components/schemas/IgnoredParametersUnsupported"
+          },
+          "scheduled_messages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScheduledMessage"
+            }
+          }
+        }
+      },
       "GetServerSettingsResponse": {
         "type": "object",
         "additionalProperties": false,
@@ -20411,6 +20827,24 @@
             "description": "Current password unless signed in through a provider in the last ten minutes."
           }
         }
+      },
+      "NonExistingChannelIdError": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/CodedErrorBase"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "result": {},
+              "msg": {},
+              "code": {},
+              "stream_id": {
+                "type": "integer"
+              }
+            }
+          }
+        ]
       },
       "NonExistingChannelNameError": {
         "allOf": [
@@ -24085,6 +24519,27 @@
         "properties": {}
       },
       "UpdateRealmUserSettingsDefaultsResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "result",
+          "msg"
+        ],
+        "properties": {
+          "result": {
+            "enum": [
+              "success"
+            ]
+          },
+          "msg": {
+            "type": "string"
+          },
+          "ignored_parameters_unsupported": {
+            "$ref": "#/components/schemas/IgnoredParametersUnsupported"
+          }
+        }
+      },
+      "UpdateScheduledMessageResponse": {
         "type": "object",
         "additionalProperties": false,
         "required": [

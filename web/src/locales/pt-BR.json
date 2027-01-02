@@ -325,6 +325,7 @@
   "notice.exportFailed": "Sua exportação falhou. Quem administra este servidor pode encontrar o motivo no log.",
   "notice.exportPublic": "{actor} iniciou uma exportação dos dados deste servidor, somente com canais públicos.",
   "notice.exportReady": "Sua exportação está pronta. [Baixe-a]({link}) em até 7 dias.",
+  "notice.notSent": "Sua mensagem agendada para {time} não foi enviada. O motivo:",
   "oidc.about": "Depois de vincular a conta, você também poderá entrar por este provedor.",
   "oidc.adminWarning": "A conta será desvinculada de todos os provedores de acesso e todas as sessões dessa pessoa serão encerradas. Ela pode precisar de um link para definir a senha. No próximo acesso por um provedor, a conta poderá ser vinculada novamente pelo e-mail. Os tokens de API dessa pessoa também serão excluídos.",
   "oidc.desktop": "Este servidor não permite entrar por um navegador externo. Entre pelo aplicativo para computador.",

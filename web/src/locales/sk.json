@@ -284,6 +284,7 @@
   "notice.exportFailed": "Váš export sa nepodaril. Prevádzkovateľ tohto servera nájde dôvod v jeho protokole.",
   "notice.exportPublic": "{actor} spúšťa export údajov tohto servera, iba s verejnými kanálmi.",
   "notice.exportReady": "Váš export je pripravený. [Stiahnite si ho]({link}) do 7 dní.",
+  "notice.notSent": "Vaša správa naplánovaná na {time} nebola odoslaná. Dôvod:",
   "oidc.about": "Po prepojení účtu sa môžete prihlasovať aj cez tohto poskytovateľa.",
   "oidc.adminWarning": "Odstránia sa tým prepojenia účtu so všetkými poskytovateľmi prihlásenia a ukončia sa všetky relácie tejto osoby. Možno bude potrebovať odkaz na nastavenie hesla. Pri ďalšom prihlásení cez poskytovateľa sa účet môže znova prepojiť podľa e-mailu. Odstránia sa aj tokeny API tejto osoby.",
   "oidc.desktop": "Tento server nepodporuje prihlásenie cez externý prehliadač. Prihláste sa v počítačovej aplikácii.",

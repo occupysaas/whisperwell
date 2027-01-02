@@ -284,6 +284,7 @@
   "notice.exportFailed": "Vientisi epäonnistui. Tästä palvelimesta vastaava henkilö löytää syyn palvelimen lokista.",
   "notice.exportPublic": "{actor} aloitti tämän palvelimen tietojen viennin, jossa on vain julkiset kanavat.",
   "notice.exportReady": "Vientisi on valmis. [Lataa se]({link}) 7 päivän kuluessa.",
+  "notice.notSent": "Viestiäsi, joka oli ajastettu ajankohtaan {time}, ei lähetetty. Syy:",
   "oidc.about": "Kun tili on yhdistetty, voit kirjautua sisään myös tämän palvelun kautta.",
   "oidc.adminWarning": "Tämä poistaa tilin yhteydet kaikkiin kirjautumispalveluihin ja päättää kaikki tämän henkilön istunnot. Hän voi tarvita salasanalinkin. Seuraava kirjautuminen kirjautumispalvelun kautta voi yhdistää tilin uudelleen sähköpostiosoitteen perusteella. Myös henkilön API-tokenit poistetaan.",
   "oidc.desktop": "Tämä palvelin ei tue kirjautumista ulkoisella selaimella. Kirjaudu työpöytäsovelluksessa.",

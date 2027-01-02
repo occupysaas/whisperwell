@@ -3708,6 +3708,54 @@ func (e RegisterQueueFormdataBodyIncludeSubscribers) Valid() bool {
 	}
 }
 
+// Defines values for CreateScheduledMessageFormdataBodyType.
+const (
+	CreateScheduledMessageFormdataBodyTypeChannel CreateScheduledMessageFormdataBodyType = "channel"
+	CreateScheduledMessageFormdataBodyTypeDirect  CreateScheduledMessageFormdataBodyType = "direct"
+	CreateScheduledMessageFormdataBodyTypePrivate CreateScheduledMessageFormdataBodyType = "private"
+	CreateScheduledMessageFormdataBodyTypeStream  CreateScheduledMessageFormdataBodyType = "stream"
+)
+
+// Valid indicates whether the value is a known member of the CreateScheduledMessageFormdataBodyType enum.
+func (e CreateScheduledMessageFormdataBodyType) Valid() bool {
+	switch e {
+	case CreateScheduledMessageFormdataBodyTypeChannel:
+		return true
+	case CreateScheduledMessageFormdataBodyTypeDirect:
+		return true
+	case CreateScheduledMessageFormdataBodyTypePrivate:
+		return true
+	case CreateScheduledMessageFormdataBodyTypeStream:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateScheduledMessageFormdataBodyType.
+const (
+	UpdateScheduledMessageFormdataBodyTypeChannel UpdateScheduledMessageFormdataBodyType = "channel"
+	UpdateScheduledMessageFormdataBodyTypeDirect  UpdateScheduledMessageFormdataBodyType = "direct"
+	UpdateScheduledMessageFormdataBodyTypePrivate UpdateScheduledMessageFormdataBodyType = "private"
+	UpdateScheduledMessageFormdataBodyTypeStream  UpdateScheduledMessageFormdataBodyType = "stream"
+)
+
+// Valid indicates whether the value is a known member of the UpdateScheduledMessageFormdataBodyType enum.
+func (e UpdateScheduledMessageFormdataBodyType) Valid() bool {
+	switch e {
+	case UpdateScheduledMessageFormdataBodyTypeChannel:
+		return true
+	case UpdateScheduledMessageFormdataBodyTypeDirect:
+		return true
+	case UpdateScheduledMessageFormdataBodyTypePrivate:
+		return true
+	case UpdateScheduledMessageFormdataBodyTypeStream:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for UpdateSettingsFormdataBodyAutomaticallyFollowTopicsPolicy.
 const (
 	UpdateSettingsFormdataBodyAutomaticallyFollowTopicsPolicyN1 UpdateSettingsFormdataBodyAutomaticallyFollowTopicsPolicy = 1
@@ -4610,6 +4658,14 @@ type CreateInviteLinkResponse struct {
 	Result                       any                           `json:"result"`
 }
 
+// CreateScheduledMessageResponse defines model for CreateScheduledMessageResponse.
+type CreateScheduledMessageResponse struct {
+	IgnoredParametersUnsupported *IgnoredParametersUnsupported `json:"ignored_parameters_unsupported,omitempty"`
+	Msg                          string                        `json:"msg"`
+	Result                       any                           `json:"result"`
+	ScheduledMessageId           *int                          `json:"scheduled_message_id,omitempty"`
+}
+
 // CreateUserGroupResponse defines model for CreateUserGroupResponse.
 type CreateUserGroupResponse struct {
 	GroupId                      int                           `json:"group_id"`
@@ -4745,6 +4801,13 @@ type DeleteQueueResponse struct {
 
 // DeleteRealmExportResponse defines model for DeleteRealmExportResponse.
 type DeleteRealmExportResponse struct {
+	IgnoredParametersUnsupported *IgnoredParametersUnsupported `json:"ignored_parameters_unsupported,omitempty"`
+	Msg                          string                        `json:"msg"`
+	Result                       any                           `json:"result"`
+}
+
+// DeleteScheduledMessageResponse defines model for DeleteScheduledMessageResponse.
+type DeleteScheduledMessageResponse struct {
 	IgnoredParametersUnsupported *IgnoredParametersUnsupported `json:"ignored_parameters_unsupported,omitempty"`
 	Msg                          string                        `json:"msg"`
 	Result                       any                           `json:"result"`
@@ -7238,6 +7301,14 @@ type GetRealmExportsResponse struct {
 	Result                       any                           `json:"result"`
 }
 
+// GetScheduledMessagesResponse defines model for GetScheduledMessagesResponse.
+type GetScheduledMessagesResponse struct {
+	IgnoredParametersUnsupported *IgnoredParametersUnsupported `json:"ignored_parameters_unsupported,omitempty"`
+	Msg                          string                        `json:"msg"`
+	Result                       any                           `json:"result"`
+	ScheduledMessages            *[]ScheduledMessage           `json:"scheduled_messages,omitempty"`
+}
+
 // GetServerSettingsResponse defines model for GetServerSettingsResponse.
 type GetServerSettingsResponse struct {
 	AuthenticationMethods *struct {
@@ -7960,6 +8031,14 @@ type NewApiToken struct {
 	// Current Current password unless signed in through a provider in the last ten minutes.
 	Current *string `json:"current,omitempty"`
 	Name    string  `json:"name"`
+}
+
+// NonExistingChannelIdError defines model for NonExistingChannelIdError.
+type NonExistingChannelIdError struct {
+	Code     any  `json:"code"`
+	Msg      any  `json:"msg"`
+	Result   any  `json:"result"`
+	StreamId *int `json:"stream_id,omitempty"`
 }
 
 // NonExistingChannelNameError defines model for NonExistingChannelNameError.
@@ -9558,6 +9637,13 @@ type UpdateRealmUserSettingsDefaultsResponse struct {
 	Result                       any                           `json:"result"`
 }
 
+// UpdateScheduledMessageResponse defines model for UpdateScheduledMessageResponse.
+type UpdateScheduledMessageResponse struct {
+	IgnoredParametersUnsupported *IgnoredParametersUnsupported `json:"ignored_parameters_unsupported,omitempty"`
+	Msg                          string                        `json:"msg"`
+	Result                       any                           `json:"result"`
+}
+
 // UpdateSettingsResponse defines model for UpdateSettingsResponse.
 type UpdateSettingsResponse struct {
 	IgnoredParametersUnsupported *IgnoredParametersUnsupported `json:"ignored_parameters_unsupported,omitempty"`
@@ -10709,6 +10795,93 @@ type RegisterQueueFormdataBody_IdleQueueTimeout struct {
 
 // RegisterQueueFormdataBodyIncludeSubscribers defines model for RegisterQueueFormdataBody.IncludeSubscribers.
 type RegisterQueueFormdataBodyIncludeSubscribers string
+
+// CreateScheduledMessageFormdataBody defines body for CreateScheduledMessage for application/x-www-form-urlencoded ContentType.
+type CreateScheduledMessageFormdataBody struct {
+	Content                    RequiredContent                        `form:"content" json:"content"`
+	ReadBySender               *bool                                  `form:"read_by_sender,omitempty" json:"read_by_sender,omitempty"`
+	ScheduledDeliveryTimestamp int                                    `form:"scheduled_delivery_timestamp" json:"scheduled_delivery_timestamp"`
+	To                         CreateScheduledMessageFormdataBody_To  `form:"to" json:"to"`
+	Topic                      *string                                `form:"topic,omitempty" json:"topic,omitempty"`
+	Type                       CreateScheduledMessageFormdataBodyType `form:"type" json:"type"`
+}
+
+// CreateScheduledMessageFormdataBodyTo0 defines model for CreateScheduledMessageFormdataBody.To.0.
+type CreateScheduledMessageFormdataBodyTo0 = int
+
+// CreateScheduledMessageFormdataBodyTo1 defines model for CreateScheduledMessageFormdataBody.To.1.
+type CreateScheduledMessageFormdataBodyTo1 = []int
+
+// CreateScheduledMessageFormdataBody_To defines model for CreateScheduledMessageFormdataBody.To.
+type CreateScheduledMessageFormdataBody_To struct {
+	union json.RawMessage
+}
+
+// CreateScheduledMessageFormdataBodyType defines model for CreateScheduledMessageFormdataBody.Type.
+type CreateScheduledMessageFormdataBodyType string
+
+// CreateScheduledMessage400JSONResponseBody0 defines model for CreateScheduledMessage400JSONResponseBody.0.
+type CreateScheduledMessage400JSONResponseBody0 struct {
+	Code     any  `json:"code"`
+	Msg      any  `json:"msg"`
+	Result   any  `json:"result"`
+	StreamId *int `json:"stream_id,omitempty"`
+}
+
+// CreateScheduledMessage400JSONResponseBody1 defines model for CreateScheduledMessage400JSONResponseBody.1.
+type CreateScheduledMessage400JSONResponseBody1 struct {
+	Code   any `json:"code"`
+	Msg    any `json:"msg"`
+	Result any `json:"result"`
+}
+
+// CreateScheduledMessage400JSONResponseBody defines the 400 response body for CreateScheduledMessage for application/json ContentType.
+type CreateScheduledMessage400JSONResponseBody struct {
+	union json.RawMessage
+}
+
+// UpdateScheduledMessageFormdataBody defines body for UpdateScheduledMessage for application/x-www-form-urlencoded ContentType.
+type UpdateScheduledMessageFormdataBody struct {
+	Content                    *string                                 `form:"content,omitempty" json:"content,omitempty"`
+	ScheduledDeliveryTimestamp *int                                    `form:"scheduled_delivery_timestamp,omitempty" json:"scheduled_delivery_timestamp,omitempty"`
+	To                         *UpdateScheduledMessageFormdataBody_To  `form:"to,omitempty" json:"to,omitempty"`
+	Topic                      *string                                 `form:"topic,omitempty" json:"topic,omitempty"`
+	Type                       *UpdateScheduledMessageFormdataBodyType `form:"type,omitempty" json:"type,omitempty"`
+}
+
+// UpdateScheduledMessageFormdataBodyTo0 defines model for UpdateScheduledMessageFormdataBody.To.0.
+type UpdateScheduledMessageFormdataBodyTo0 = int
+
+// UpdateScheduledMessageFormdataBodyTo1 defines model for UpdateScheduledMessageFormdataBody.To.1.
+type UpdateScheduledMessageFormdataBodyTo1 = []int
+
+// UpdateScheduledMessageFormdataBody_To defines model for UpdateScheduledMessageFormdataBody.To.
+type UpdateScheduledMessageFormdataBody_To struct {
+	union json.RawMessage
+}
+
+// UpdateScheduledMessageFormdataBodyType defines model for UpdateScheduledMessageFormdataBody.Type.
+type UpdateScheduledMessageFormdataBodyType string
+
+// UpdateScheduledMessage400JSONResponseBody0 defines model for UpdateScheduledMessage400JSONResponseBody.0.
+type UpdateScheduledMessage400JSONResponseBody0 struct {
+	Code     any  `json:"code"`
+	Msg      any  `json:"msg"`
+	Result   any  `json:"result"`
+	StreamId *int `json:"stream_id,omitempty"`
+}
+
+// UpdateScheduledMessage400JSONResponseBody1 defines model for UpdateScheduledMessage400JSONResponseBody.1.
+type UpdateScheduledMessage400JSONResponseBody1 struct {
+	Code   any `json:"code"`
+	Msg    any `json:"msg"`
+	Result any `json:"result"`
+}
+
+// UpdateScheduledMessage400JSONResponseBody defines the 400 response body for UpdateScheduledMessage for application/json ContentType.
+type UpdateScheduledMessage400JSONResponseBody struct {
+	union json.RawMessage
+}
 
 // UpdateSettingsFormdataBody defines body for UpdateSettings for application/x-www-form-urlencoded ContentType.
 type UpdateSettingsFormdataBody struct {
@@ -12204,6 +12377,12 @@ type UpdateRealmUserSettingsDefaultsFormdataRequestBody UpdateRealmUserSettingsD
 
 // RegisterQueueFormdataRequestBody defines body for RegisterQueue for application/x-www-form-urlencoded ContentType.
 type RegisterQueueFormdataRequestBody RegisterQueueFormdataBody
+
+// CreateScheduledMessageFormdataRequestBody defines body for CreateScheduledMessage for application/x-www-form-urlencoded ContentType.
+type CreateScheduledMessageFormdataRequestBody CreateScheduledMessageFormdataBody
+
+// UpdateScheduledMessageFormdataRequestBody defines body for UpdateScheduledMessage for application/x-www-form-urlencoded ContentType.
+type UpdateScheduledMessageFormdataRequestBody UpdateScheduledMessageFormdataBody
 
 // UpdateSettingsFormdataRequestBody defines body for UpdateSettings for application/x-www-form-urlencoded ContentType.
 type UpdateSettingsFormdataRequestBody UpdateSettingsFormdataBody
@@ -23394,6 +23573,254 @@ func (t RegisterQueueFormdataBody_IdleQueueTimeout) MarshalJSON() ([]byte, error
 }
 
 func (t *RegisterQueueFormdataBody_IdleQueueTimeout) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsCreateScheduledMessageFormdataBodyTo0 returns the union data inside the CreateScheduledMessageFormdataBody_To as a CreateScheduledMessageFormdataBodyTo0
+func (t CreateScheduledMessageFormdataBody_To) AsCreateScheduledMessageFormdataBodyTo0() (CreateScheduledMessageFormdataBodyTo0, error) {
+	var body CreateScheduledMessageFormdataBodyTo0
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCreateScheduledMessageFormdataBodyTo0 overwrites any union data inside the CreateScheduledMessageFormdataBody_To as the provided CreateScheduledMessageFormdataBodyTo0
+func (t *CreateScheduledMessageFormdataBody_To) FromCreateScheduledMessageFormdataBodyTo0(v CreateScheduledMessageFormdataBodyTo0) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeCreateScheduledMessageFormdataBodyTo0 performs a merge with any union data inside the CreateScheduledMessageFormdataBody_To, using the provided CreateScheduledMessageFormdataBodyTo0
+func (t *CreateScheduledMessageFormdataBody_To) MergeCreateScheduledMessageFormdataBodyTo0(v CreateScheduledMessageFormdataBodyTo0) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsCreateScheduledMessageFormdataBodyTo1 returns the union data inside the CreateScheduledMessageFormdataBody_To as a CreateScheduledMessageFormdataBodyTo1
+func (t CreateScheduledMessageFormdataBody_To) AsCreateScheduledMessageFormdataBodyTo1() (CreateScheduledMessageFormdataBodyTo1, error) {
+	var body CreateScheduledMessageFormdataBodyTo1
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCreateScheduledMessageFormdataBodyTo1 overwrites any union data inside the CreateScheduledMessageFormdataBody_To as the provided CreateScheduledMessageFormdataBodyTo1
+func (t *CreateScheduledMessageFormdataBody_To) FromCreateScheduledMessageFormdataBodyTo1(v CreateScheduledMessageFormdataBodyTo1) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeCreateScheduledMessageFormdataBodyTo1 performs a merge with any union data inside the CreateScheduledMessageFormdataBody_To, using the provided CreateScheduledMessageFormdataBodyTo1
+func (t *CreateScheduledMessageFormdataBody_To) MergeCreateScheduledMessageFormdataBodyTo1(v CreateScheduledMessageFormdataBodyTo1) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t CreateScheduledMessageFormdataBody_To) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *CreateScheduledMessageFormdataBody_To) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsCreateScheduledMessage400JSONResponseBody0 returns the union data inside the CreateScheduledMessage400JSONResponseBody as a CreateScheduledMessage400JSONResponseBody0
+func (t CreateScheduledMessage400JSONResponseBody) AsCreateScheduledMessage400JSONResponseBody0() (CreateScheduledMessage400JSONResponseBody0, error) {
+	var body CreateScheduledMessage400JSONResponseBody0
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCreateScheduledMessage400JSONResponseBody0 overwrites any union data inside the CreateScheduledMessage400JSONResponseBody as the provided CreateScheduledMessage400JSONResponseBody0
+func (t *CreateScheduledMessage400JSONResponseBody) FromCreateScheduledMessage400JSONResponseBody0(v CreateScheduledMessage400JSONResponseBody0) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeCreateScheduledMessage400JSONResponseBody0 performs a merge with any union data inside the CreateScheduledMessage400JSONResponseBody, using the provided CreateScheduledMessage400JSONResponseBody0
+func (t *CreateScheduledMessage400JSONResponseBody) MergeCreateScheduledMessage400JSONResponseBody0(v CreateScheduledMessage400JSONResponseBody0) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsCreateScheduledMessage400JSONResponseBody1 returns the union data inside the CreateScheduledMessage400JSONResponseBody as a CreateScheduledMessage400JSONResponseBody1
+func (t CreateScheduledMessage400JSONResponseBody) AsCreateScheduledMessage400JSONResponseBody1() (CreateScheduledMessage400JSONResponseBody1, error) {
+	var body CreateScheduledMessage400JSONResponseBody1
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCreateScheduledMessage400JSONResponseBody1 overwrites any union data inside the CreateScheduledMessage400JSONResponseBody as the provided CreateScheduledMessage400JSONResponseBody1
+func (t *CreateScheduledMessage400JSONResponseBody) FromCreateScheduledMessage400JSONResponseBody1(v CreateScheduledMessage400JSONResponseBody1) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeCreateScheduledMessage400JSONResponseBody1 performs a merge with any union data inside the CreateScheduledMessage400JSONResponseBody, using the provided CreateScheduledMessage400JSONResponseBody1
+func (t *CreateScheduledMessage400JSONResponseBody) MergeCreateScheduledMessage400JSONResponseBody1(v CreateScheduledMessage400JSONResponseBody1) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t CreateScheduledMessage400JSONResponseBody) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *CreateScheduledMessage400JSONResponseBody) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsUpdateScheduledMessageFormdataBodyTo0 returns the union data inside the UpdateScheduledMessageFormdataBody_To as a UpdateScheduledMessageFormdataBodyTo0
+func (t UpdateScheduledMessageFormdataBody_To) AsUpdateScheduledMessageFormdataBodyTo0() (UpdateScheduledMessageFormdataBodyTo0, error) {
+	var body UpdateScheduledMessageFormdataBodyTo0
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateScheduledMessageFormdataBodyTo0 overwrites any union data inside the UpdateScheduledMessageFormdataBody_To as the provided UpdateScheduledMessageFormdataBodyTo0
+func (t *UpdateScheduledMessageFormdataBody_To) FromUpdateScheduledMessageFormdataBodyTo0(v UpdateScheduledMessageFormdataBodyTo0) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateScheduledMessageFormdataBodyTo0 performs a merge with any union data inside the UpdateScheduledMessageFormdataBody_To, using the provided UpdateScheduledMessageFormdataBodyTo0
+func (t *UpdateScheduledMessageFormdataBody_To) MergeUpdateScheduledMessageFormdataBodyTo0(v UpdateScheduledMessageFormdataBodyTo0) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateScheduledMessageFormdataBodyTo1 returns the union data inside the UpdateScheduledMessageFormdataBody_To as a UpdateScheduledMessageFormdataBodyTo1
+func (t UpdateScheduledMessageFormdataBody_To) AsUpdateScheduledMessageFormdataBodyTo1() (UpdateScheduledMessageFormdataBodyTo1, error) {
+	var body UpdateScheduledMessageFormdataBodyTo1
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateScheduledMessageFormdataBodyTo1 overwrites any union data inside the UpdateScheduledMessageFormdataBody_To as the provided UpdateScheduledMessageFormdataBodyTo1
+func (t *UpdateScheduledMessageFormdataBody_To) FromUpdateScheduledMessageFormdataBodyTo1(v UpdateScheduledMessageFormdataBodyTo1) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateScheduledMessageFormdataBodyTo1 performs a merge with any union data inside the UpdateScheduledMessageFormdataBody_To, using the provided UpdateScheduledMessageFormdataBodyTo1
+func (t *UpdateScheduledMessageFormdataBody_To) MergeUpdateScheduledMessageFormdataBodyTo1(v UpdateScheduledMessageFormdataBodyTo1) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t UpdateScheduledMessageFormdataBody_To) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *UpdateScheduledMessageFormdataBody_To) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsUpdateScheduledMessage400JSONResponseBody0 returns the union data inside the UpdateScheduledMessage400JSONResponseBody as a UpdateScheduledMessage400JSONResponseBody0
+func (t UpdateScheduledMessage400JSONResponseBody) AsUpdateScheduledMessage400JSONResponseBody0() (UpdateScheduledMessage400JSONResponseBody0, error) {
+	var body UpdateScheduledMessage400JSONResponseBody0
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateScheduledMessage400JSONResponseBody0 overwrites any union data inside the UpdateScheduledMessage400JSONResponseBody as the provided UpdateScheduledMessage400JSONResponseBody0
+func (t *UpdateScheduledMessage400JSONResponseBody) FromUpdateScheduledMessage400JSONResponseBody0(v UpdateScheduledMessage400JSONResponseBody0) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateScheduledMessage400JSONResponseBody0 performs a merge with any union data inside the UpdateScheduledMessage400JSONResponseBody, using the provided UpdateScheduledMessage400JSONResponseBody0
+func (t *UpdateScheduledMessage400JSONResponseBody) MergeUpdateScheduledMessage400JSONResponseBody0(v UpdateScheduledMessage400JSONResponseBody0) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateScheduledMessage400JSONResponseBody1 returns the union data inside the UpdateScheduledMessage400JSONResponseBody as a UpdateScheduledMessage400JSONResponseBody1
+func (t UpdateScheduledMessage400JSONResponseBody) AsUpdateScheduledMessage400JSONResponseBody1() (UpdateScheduledMessage400JSONResponseBody1, error) {
+	var body UpdateScheduledMessage400JSONResponseBody1
+	err := runtime.JSONUnmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateScheduledMessage400JSONResponseBody1 overwrites any union data inside the UpdateScheduledMessage400JSONResponseBody as the provided UpdateScheduledMessage400JSONResponseBody1
+func (t *UpdateScheduledMessage400JSONResponseBody) FromUpdateScheduledMessage400JSONResponseBody1(v UpdateScheduledMessage400JSONResponseBody1) error {
+	b, err := runtime.JSONMarshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateScheduledMessage400JSONResponseBody1 performs a merge with any union data inside the UpdateScheduledMessage400JSONResponseBody, using the provided UpdateScheduledMessage400JSONResponseBody1
+func (t *UpdateScheduledMessage400JSONResponseBody) MergeUpdateScheduledMessage400JSONResponseBody1(v UpdateScheduledMessage400JSONResponseBody1) error {
+	b, err := runtime.JSONMarshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t UpdateScheduledMessage400JSONResponseBody) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *UpdateScheduledMessage400JSONResponseBody) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }

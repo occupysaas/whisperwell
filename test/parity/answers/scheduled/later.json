@@ -1,0 +1,560 @@
+{
+  "steps": [
+    {
+      "request": "POST /api/v1/channels/create as Ada",
+      "values": {
+        "name": "Tea",
+        "subscribers": "[{{Ada}},{{Mei}}]"
+      },
+      "status": 200,
+      "body": {
+        "id": "channel Tea",
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Mei",
+      "values": {
+        "event_types": "[\"scheduled_messages\",\"message\"]",
+        "fetch_event_types": "[]"
+      },
+      "status": 200,
+      "body": {
+        "idle_queue_timeout_secs": 600,
+        "last_event_id": "a place",
+        "msg": "",
+        "queue_id": "secret",
+        "result": "success",
+        "zulip_feature_level": 517,
+        "zulip_merge_base": "",
+        "zulip_version": "13.5"
+      }
+    },
+    {
+      "request": "POST /api/v1/scheduled_messages as Mei",
+      "values": {
+        "content": "Hello **all**",
+        "scheduled_delivery_timestamp": "4102444800",
+        "to": "{{Tea}}",
+        "topic": "Plan",
+        "type": "channel"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "scheduled_message_id": "scheduled first"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "op": "add",
+            "scheduled_messages": [
+              {
+                "content": "Hello **all**",
+                "failed": false,
+                "rendered_content": "<p>Hello <strong>all</strong></p>",
+                "scheduled_delivery_timestamp": 4102444800,
+                "scheduled_message_id": "scheduled first",
+                "to": "channel Tea",
+                "topic": "Plan",
+                "type": "stream"
+              }
+            ],
+            "type": "scheduled_messages"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/scheduled_messages as Mei",
+      "values": {
+        "content": "Hello",
+        "scheduled_delivery_timestamp": "4102444800",
+        "to": "[{{Ada}},{{Mei}}]",
+        "type": "direct"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "scheduled_message_id": "scheduled second"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "op": "add",
+            "scheduled_messages": [
+              {
+                "content": "Hello",
+                "failed": false,
+                "rendered_content": "<p>Hello</p>",
+                "scheduled_delivery_timestamp": 4102444800,
+                "scheduled_message_id": "scheduled second",
+                "to": [
+                  "person Ada"
+                ],
+                "type": "private"
+              }
+            ],
+            "type": "scheduled_messages"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "POST /api/v1/scheduled_messages as Mei",
+      "values": {
+        "content": "To me",
+        "scheduled_delivery_timestamp": "4102444800",
+        "to": "[{{Mei}}]",
+        "type": "private"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "scheduled_message_id": "scheduled third"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "op": "add",
+            "scheduled_messages": [
+              {
+                "content": "To me",
+                "failed": false,
+                "rendered_content": "<p>To me</p>",
+                "scheduled_delivery_timestamp": 4102444800,
+                "scheduled_message_id": "scheduled third",
+                "to": [
+                  "person Mei"
+                ],
+                "type": "private"
+              }
+            ],
+            "type": "scheduled_messages"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/scheduled_messages as Mei",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "scheduled_messages": [
+          {
+            "content": "Hello **all**",
+            "failed": false,
+            "rendered_content": "<p>Hello <strong>all</strong></p>",
+            "scheduled_delivery_timestamp": 4102444800,
+            "scheduled_message_id": "scheduled first",
+            "to": "channel Tea",
+            "topic": "Plan",
+            "type": "stream"
+          },
+          {
+            "content": "Hello",
+            "failed": false,
+            "rendered_content": "<p>Hello</p>",
+            "scheduled_delivery_timestamp": 4102444800,
+            "scheduled_message_id": "scheduled second",
+            "to": [
+              "person Ada"
+            ],
+            "type": "private"
+          },
+          {
+            "content": "To me",
+            "failed": false,
+            "rendered_content": "<p>To me</p>",
+            "scheduled_delivery_timestamp": 4102444800,
+            "scheduled_message_id": "scheduled third",
+            "to": [
+              "person Mei"
+            ],
+            "type": "private"
+          }
+        ]
+      }
+    },
+    {
+      "request": "PATCH /api/v1/scheduled_messages/{first} as Mei",
+      "values": {
+        "to": "[{{Ada}}]",
+        "type": "direct"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "op": "update",
+            "scheduled_message": {
+              "content": "Hello **all**",
+              "failed": false,
+              "rendered_content": "<p>Hello <strong>all</strong></p>",
+              "scheduled_delivery_timestamp": 4102444800,
+              "scheduled_message_id": "scheduled first",
+              "to": [
+                "person Ada"
+              ],
+              "type": "private"
+            },
+            "type": "scheduled_messages"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/scheduled_messages/{first} as Mei",
+      "values": {
+        "topic": "Ignored"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "op": "update",
+            "scheduled_message": {
+              "content": "Hello **all**",
+              "failed": false,
+              "rendered_content": "<p>Hello <strong>all</strong></p>",
+              "scheduled_delivery_timestamp": 4102444800,
+              "scheduled_message_id": "scheduled first",
+              "to": [
+                "person Ada"
+              ],
+              "type": "private"
+            },
+            "type": "scheduled_messages"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/scheduled_messages/{first} as Mei",
+      "values": {
+        "to": "{{Tea}}",
+        "topic": "Other",
+        "type": "stream"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "op": "update",
+            "scheduled_message": {
+              "content": "Hello **all**",
+              "failed": false,
+              "rendered_content": "<p>Hello <strong>all</strong></p>",
+              "scheduled_delivery_timestamp": 4102444800,
+              "scheduled_message_id": "scheduled first",
+              "to": "channel Tea",
+              "topic": "Other",
+              "type": "stream"
+            },
+            "type": "scheduled_messages"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/scheduled_messages/{first} as Mei",
+      "values": {
+        "content": "Changed",
+        "scheduled_delivery_timestamp": "4102448400"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "op": "update",
+            "scheduled_message": {
+              "content": "Changed",
+              "failed": false,
+              "rendered_content": "<p>Changed</p>",
+              "scheduled_delivery_timestamp": 4102448400,
+              "scheduled_message_id": "scheduled first",
+              "to": "channel Tea",
+              "topic": "Other",
+              "type": "stream"
+            },
+            "type": "scheduled_messages"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "PATCH /api/v1/scheduled_messages/{first} as Mei",
+      "values": {
+        "topic": "Last"
+      },
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "op": "update",
+            "scheduled_message": {
+              "content": "Changed",
+              "failed": false,
+              "rendered_content": "<p>Changed</p>",
+              "scheduled_delivery_timestamp": 4102448400,
+              "scheduled_message_id": "scheduled first",
+              "to": "channel Tea",
+              "topic": "Last",
+              "type": "stream"
+            },
+            "type": "scheduled_messages"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/scheduled_messages as Mei",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "scheduled_messages": [
+          {
+            "content": "Hello",
+            "failed": false,
+            "rendered_content": "<p>Hello</p>",
+            "scheduled_delivery_timestamp": 4102444800,
+            "scheduled_message_id": "scheduled second",
+            "to": [
+              "person Ada"
+            ],
+            "type": "private"
+          },
+          {
+            "content": "To me",
+            "failed": false,
+            "rendered_content": "<p>To me</p>",
+            "scheduled_delivery_timestamp": 4102444800,
+            "scheduled_message_id": "scheduled third",
+            "to": [
+              "person Mei"
+            ],
+            "type": "private"
+          },
+          {
+            "content": "Changed",
+            "failed": false,
+            "rendered_content": "<p>Changed</p>",
+            "scheduled_delivery_timestamp": 4102448400,
+            "scheduled_message_id": "scheduled first",
+            "to": "channel Tea",
+            "topic": "Last",
+            "type": "stream"
+          }
+        ]
+      }
+    },
+    {
+      "request": "POST /api/v1/register as Mei",
+      "values": {
+        "event_types": "[]",
+        "fetch_event_types": "[\"scheduled_messages\"]"
+      },
+      "status": 200,
+      "body": {
+        "scheduled_messages": [
+          {
+            "content": "Hello",
+            "failed": false,
+            "rendered_content": "<p>Hello</p>",
+            "scheduled_delivery_timestamp": 4102444800,
+            "scheduled_message_id": "scheduled second",
+            "to": [
+              "person Ada"
+            ],
+            "type": "private"
+          },
+          {
+            "content": "To me",
+            "failed": false,
+            "rendered_content": "<p>To me</p>",
+            "scheduled_delivery_timestamp": 4102444800,
+            "scheduled_message_id": "scheduled third",
+            "to": [
+              "person Mei"
+            ],
+            "type": "private"
+          },
+          {
+            "content": "Changed",
+            "failed": false,
+            "rendered_content": "<p>Changed</p>",
+            "scheduled_delivery_timestamp": 4102448400,
+            "scheduled_message_id": "scheduled first",
+            "to": "channel Tea",
+            "topic": "Last",
+            "type": "stream"
+          }
+        ]
+      }
+    },
+    {
+      "request": "DELETE /api/v1/scheduled_messages/{second} as Mei",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/events as Mei",
+      "values": {
+        "dont_block": "true"
+      },
+      "status": 200,
+      "body": {
+        "events": [
+          {
+            "id": "a place",
+            "op": "remove",
+            "scheduled_message_id": "scheduled second",
+            "type": "scheduled_messages"
+          }
+        ],
+        "msg": "",
+        "result": "success"
+      }
+    },
+    {
+      "request": "GET /api/v1/scheduled_messages as Mei",
+      "status": 200,
+      "body": {
+        "msg": "",
+        "result": "success",
+        "scheduled_messages": [
+          {
+            "content": "To me",
+            "failed": false,
+            "rendered_content": "<p>To me</p>",
+            "scheduled_delivery_timestamp": 4102444800,
+            "scheduled_message_id": "scheduled third",
+            "to": [
+              "person Mei"
+            ],
+            "type": "private"
+          },
+          {
+            "content": "Changed",
+            "failed": false,
+            "rendered_content": "<p>Changed</p>",
+            "scheduled_delivery_timestamp": 4102448400,
+            "scheduled_message_id": "scheduled first",
+            "to": "channel Tea",
+            "topic": "Last",
+            "type": "stream"
+          }
+        ]
+      }
+    }
+  ]
+}

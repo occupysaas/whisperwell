@@ -740,6 +740,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/scheduled_messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get-scheduled-messages"];
+        put?: never;
+        post: operations["create-scheduled-message"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/scheduled_messages/{scheduled_message_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["delete-scheduled-message"];
+        options?: never;
+        head?: never;
+        patch: operations["update-scheduled-message"];
+        trace?: never;
+    };
     "/api/v1/server_settings": {
         parameters: {
             query?: never;
@@ -2119,6 +2151,13 @@ export interface components {
             ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
             invite_link?: string;
         };
+        CreateScheduledMessageResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            scheduled_message_id?: number;
+        };
         CreateUserGroupResponse: {
             /** @enum {unknown} */
             result: "success";
@@ -2222,6 +2261,12 @@ export interface components {
             ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
         };
         DeleteRealmExportResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+        };
+        DeleteScheduledMessageResponse: {
             /** @enum {unknown} */
             result: "success";
             msg: string;
@@ -3382,6 +3427,13 @@ export interface components {
             ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
             exports?: components["schemas"]["RealmExport"][];
         };
+        GetScheduledMessagesResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+            scheduled_messages?: components["schemas"]["ScheduledMessage"][];
+        };
         GetServerSettingsResponse: {
             /** @enum {unknown} */
             result: "success";
@@ -3857,6 +3909,12 @@ export interface components {
             name: string;
             /** @description Current password unless signed in through a provider in the last ten minutes. */
             current?: string;
+        };
+        NonExistingChannelIdError: components["schemas"]["CodedErrorBase"] & {
+            result?: unknown;
+            msg?: unknown;
+            code?: unknown;
+            stream_id?: number;
         };
         NonExistingChannelNameError: components["schemas"]["CodedErrorBase"] & {
             result?: unknown;
@@ -4902,6 +4960,12 @@ export interface components {
         };
         UpdateRealmResponse: Record<string, never>;
         UpdateRealmUserSettingsDefaultsResponse: {
+            /** @enum {unknown} */
+            result: "success";
+            msg: string;
+            ignored_parameters_unsupported?: components["schemas"]["IgnoredParametersUnsupported"];
+        };
+        UpdateScheduledMessageResponse: {
             /** @enum {unknown} */
             result: "success";
             msg: string;
@@ -7728,6 +7792,167 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "get-scheduled-messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetScheduledMessagesResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "create-scheduled-message": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    /** @enum {string} */
+                    type: "direct" | "channel" | "stream" | "private";
+                    to: number | number[];
+                    content: components["schemas"]["RequiredContent"];
+                    topic?: string;
+                    scheduled_delivery_timestamp: number;
+                    read_by_sender?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreateScheduledMessageResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": (components["schemas"]["NonExistingChannelIdError"] & unknown) | (components["schemas"]["CodedError"] & unknown);
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSupportedError"];
+                };
+            };
+        };
+    };
+    "delete-scheduled-message": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scheduled_message_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeleteScheduledMessageResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodedError"] & unknown;
+                };
+            };
+        };
+    };
+    "update-scheduled-message": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scheduled_message_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    /** @enum {string} */
+                    type?: "direct" | "channel" | "stream" | "private";
+                    to?: number | number[];
+                    content?: string;
+                    topic?: string;
+                    scheduled_delivery_timestamp?: number;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UpdateScheduledMessageResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": (components["schemas"]["NonExistingChannelIdError"] & unknown) | (components["schemas"]["CodedError"] & unknown);
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodedError"] & unknown;
                 };
             };
         };

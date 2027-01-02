@@ -443,6 +443,7 @@
   "notice.exportFailed": "Your export failed. Whoever runs this server can find the reason in its log.",
   "notice.exportPublic": "{actor} started an export of this server’s data, with public channels only.",
   "notice.exportReady": "Your export is ready. [Download it]({link}) within 7 days.",
+  "notice.notSent": "Your message that was scheduled for {time} was not sent. The reason:",
   "notifications.all": "All channel messages",
   "notifications.allowed": "This browser shows notifications.",
   "notifications.blocked": "This browser blocks notifications from this site. You can allow them in its settings.",
