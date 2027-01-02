@@ -210,8 +210,10 @@ func (c *call) showFile(f file) answer {
 
 // attached are the files of messages that the user may read, in a shorter form.
 func (c *call) attached(tx pgx.Tx, ids []int64) (map[int64][]answer, error) {
+	// In the order of the text. The folder in a path is random, and stands in the address as it is.
 	rows, err := tx.Query(c.r.Context(), `SELECT mf.message_id, f.id, f.uploaded_by, f.size, extract(epoch FROM f.created_at)::bigint, f.name, f.mime_type, f.path
-		FROM message_files mf JOIN files f ON f.id = mf.file_id WHERE mf.message_id = ANY($1) AND f.path IS NOT NULL AND f.created_at IS NOT NULL ORDER BY f.id`, ids)
+		FROM message_files mf JOIN files f ON f.id = mf.file_id JOIN messages m USING (message_id) WHERE mf.message_id = ANY($1) AND f.path IS NOT NULL AND f.created_at IS NOT NULL
+		ORDER BY nullif(strpos(m.content, regexp_replace(f.path, '[^/]*$', '')), 0), f.id`, ids)
 	if err != nil {
 		return nil, err
 	}
