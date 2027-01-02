@@ -4,6 +4,7 @@ import { computed, onScopeDispose, ref, shallowRef, triggerRef, watch } from 'vu
 import { zulip, ZulipError } from '../api/zulip'
 import { narrowOf, others, viewOf, type View } from '../messages/addresses'
 import { isRead, type Message } from '../messages/message'
+import { forgetPrograms, hearPrograms } from '../messages/programs'
 import { inOrder, reminderOf, scheduledOf, type RawReminder, type RawScheduled, type Reminder, type Scheduled } from '../scheduled/scheduled'
 import type { RawDraft } from '../writing/sync'
 import { statusAfter, type RawStatus, type Status } from './statuses'
@@ -75,7 +76,7 @@ export interface Listener {
 /** The messages that an event says are gone. */
 export const deletedIn = (event: LiveEvent) => (event.message_ids as number[] | undefined) ?? [event.message_id as number]
 
-const kinds = ['realm', 'realm_user_groups', 'user_group', 'message', 'update_message_flags', 'subscription', 'stream', 'realm_user', 'user_topic', 'recent_private_conversations', 'user_settings', 'reaction', 'submessage', 'realm_emoji', 'update_message', 'delete_message', 'default_streams', 'alert_words', 'user_status', 'custom_profile_fields', 'muted_users', 'realm_export', 'realm_export_consent', 'typing', 'scheduled_messages', 'reminders', 'drafts']
+const kinds = ['realm', 'realm_user_groups', 'user_group', 'message', 'update_message_flags', 'subscription', 'stream', 'realm_user', 'user_topic', 'recent_private_conversations', 'user_settings', 'reaction', 'submessage', 'realm_emoji', 'update_message', 'delete_message', 'default_streams', 'alert_words', 'user_status', 'custom_profile_fields', 'muted_users', 'realm_export', 'realm_export_consent', 'typing', 'scheduled_messages', 'reminders', 'drafts', 'whisperwell_slack']
 
 /** What the server says as it happens, for the whole app. */
 export const useLiveStore = defineStore('live', () => {
@@ -413,6 +414,7 @@ export const useLiveStore = defineStore('live', () => {
     if (event.type === 'typing') hearTyping(event)
     if (event.type === 'scheduled_messages') hearScheduled(event)
     if (event.type === 'reminders') hearReminders(event)
+    if (event.type === 'whisperwell_slack') hearPrograms(event)
     void renewReminders(event)
     if (event.type === 'user_status') changeStatus(event.user_id as number, event as RawStatus)
     if (event.type === 'alert_words') alertWords.value = event.alert_words as string[]
@@ -520,6 +522,7 @@ export const useLiveStore = defineStore('live', () => {
     ownEmoji.value = {}
     scheduled.value = []
     reminders.value = []
+    forgetPrograms()
     drafts.value = undefined
     settings.value = {}
     own.start(settings.value)

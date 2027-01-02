@@ -84,14 +84,16 @@ func (s *Service) edit(c *zulipapi.Call) (any, error) {
 		var version int32
 		err := tx.QueryRow(ctx, `SELECT m.sender_id, m.channel_id, m.conversation_id, m.topic, m.content,
 			coalesce(m.rendered_content, ''), coalesce(m.rendered_content_version, 0),
-			allow_message_editing,
+			allow_message_editing OR p.late,
 			has_permission($2, 'can_delete_any_message_group') OR coalesce(is_in_group($2, c.can_delete_any_message_group), false),
 			(m.sender_id = $2 OR (u.bot_type IS NOT NULL AND u.bot_owner_id IS NOT DISTINCT FROM $2)) AND
 			(has_permission($2, 'can_delete_own_message_group') OR coalesce(is_in_group($2, c.can_delete_own_message_group), false)),
-			coalesce(extract(epoch FROM clock_timestamp() - sent_at) > message_content_edit_limit_seconds::bigint + 20, false),
-			coalesce(extract(epoch FROM clock_timestamp() - sent_at) > message_content_delete_limit_seconds, false)
+			-- A bot shows what came of a click, which can be much later.
+			coalesce(extract(epoch FROM clock_timestamp() - sent_at) > message_content_edit_limit_seconds::bigint + 20, false) AND NOT p.late,
+			coalesce(extract(epoch FROM clock_timestamp() - sent_at) > message_content_delete_limit_seconds, false) AND NOT p.late
 			FROM messages m JOIN users u ON u.user_id = m.sender_id LEFT JOIN channels c USING(channel_id)
-			CROSS JOIN message_settings WHERE message_id = $1`, id, user).Scan(&m.sender, &m.channel, &m.conversation, &m.topic, &old, &html, &version, &enabled, &anyMessage, &own, &lateEdit, &lateDelete)
+			CROSS JOIN message_settings CROSS JOIN LATERAL (SELECT m.sender_id = $2 AND u.bot_type IS NOT NULL AND EXISTS (SELECT FROM message_parts p WHERE p.message_id = m.message_id) AS late) p
+			WHERE message_id = $1`, id, user).Scan(&m.sender, &m.channel, &m.conversation, &m.topic, &old, &html, &version, &enabled, &anyMessage, &own, &lateEdit, &lateDelete)
 		if err != nil {
 			return err
 		}
@@ -189,6 +191,10 @@ func (s *Service) edit(c *zulipapi.Call) (any, error) {
 		_, err = tx.Exec(ctx, "UPDATE messages SET content = $2, rendered_content = $3, rendered_content_version = $4, last_edit_timestamp = $5 WHERE message_id = $1", id, m.content, m.html, markup.Version, stamp)
 		if err == nil && !moving {
 			err = store.IndexMessage(ctx, tx, id, m.topic, m.html)
+		}
+		if err == nil {
+			parts, _ := ctx.Value(partsKey{}).(Parts)
+			err = parts.save(ctx, tx, id, m.sender, m.content)
 		}
 		if err != nil {
 			return err
@@ -323,6 +329,13 @@ func readEdit(ctx context.Context, tx pgx.Tx, to *events.Reader, c events.Change
 		page = AsHTML(text)
 	}
 	body := map[string]any{"user_id": editor, "edit_timestamp": stamp, "message_id": c.Object, "message_ids": ids, "content": text, "rendered_content": page, "is_me_message": strings.HasPrefix(text, "/me "), "flags": mine[c.Object], "rendering_only": false}
+	parts, err := loadParts(ctx, tx, []int64{c.Object})
+	if err != nil {
+		return nil, err
+	}
+	if len(parts) > 0 {
+		body["whisperwell_parts"] = parts[c.Object]
+	}
 	if shown {
 		body["orig_content"], body["orig_rendered_content"] = old, before
 	}

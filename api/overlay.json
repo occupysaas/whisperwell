@@ -72,6 +72,22 @@
       }
     }
   },
+  "schemaProperties": {
+    "MessagesBase": {
+      "whisperwell_parts": {
+        "type": "array",
+        "description": "Whisperwell's own. What a message from a program for Slack shows instead of its content, in order: HTML, or controls to click. Absent without controls",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "html": {"type": "string"},
+            "controls": {"type": "array", "items": {"type": "object"}}
+          }
+        }
+      }
+    }
+  },
   "schemas": {
     "NotSupportedError": {
       "type": "object",

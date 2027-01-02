@@ -231,6 +231,17 @@ func (s *Service) clean(ctx context.Context) error {
 	if _, err := s.DB.Exec(ctx, "DELETE FROM slack_deleted WHERE deleted_at < statement_timestamp() - interval '1 hour'"); err != nil {
 		return err
 	}
+	if _, err := s.DB.Exec(ctx, "DELETE FROM slack_asks WHERE made_at < statement_timestamp() - interval '1 minute'"); err != nil {
+		return err
+	}
+	if _, err := s.DB.Exec(ctx, "DELETE FROM slack_answers WHERE made_at < statement_timestamp() - interval '30 minutes'"); err != nil {
+		return err
+	}
+	for table, life := range map[string]string{"slack_triggers": "1 minute", "slack_views": "1 day", "slack_offers": "1 day", "slack_notes": "1 hour"} {
+		if _, err := s.DB.Exec(ctx, "DELETE FROM "+table+" WHERE made_at < statement_timestamp() - $1::interval", life); err != nil {
+			return err
+		}
+	}
 	rows, err := s.DB.Query(ctx, `WITH late AS (DELETE FROM slack_events WHERE happened_at <= statement_timestamp() - interval '1 hour' RETURNING bot_id)
 		SELECT DISTINCT bot_id FROM late`)
 	if err != nil {

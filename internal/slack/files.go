@@ -262,6 +262,7 @@ func completeUpload(c *call) (answer, error) {
 		if err != nil {
 			return nil, err
 		}
+		c.withoutParts()
 		content = strings.TrimSpace(content + "\n" + strings.Join(links, "\n"))
 		for i, id := range places {
 			c.args["channel"] = id

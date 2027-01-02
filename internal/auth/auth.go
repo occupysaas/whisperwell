@@ -260,6 +260,18 @@ func (s *Service) userByToken(ctx context.Context, email, token string) (User, b
 	return user, now.OK, err
 }
 
+// Bot is a bot as if it had just sent a request with the key that it has now. Without a key,
+// it can't change anything.
+func (s *Service) Bot(ctx context.Context, id int64) (User, bool, error) {
+	var user User
+	err := s.DB.QueryRow(ctx, `SELECT `+Columns+`, (SELECT token_hash FROM api_tokens t WHERE t.user_id = u.user_id AND NOT t.program LIMIT 1)
+		FROM users u WHERE u.user_id = $1 AND u.bot_type IS NOT NULL AND u.active`, id).Scan(append(user.Fields(), &user.key)...)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return User{}, false, nil
+	}
+	return user, err == nil, err
+}
+
 // Columns are the columns of users, as u, that ScanUser reads.
 const Columns = `u.user_id, u.email::text, u.display_name, u.role, u.active, u.time_zone,
 	u.created_at, coalesce(u.bot_type, 0), coalesce(u.bot_owner_id, 0), u.can_create_users, u.can_change_emails`

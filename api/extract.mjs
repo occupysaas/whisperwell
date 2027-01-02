@@ -36,6 +36,8 @@ for (const [from, to] of Object.entries(overlay.renameSchemas)) {
   all[to] = all[from]
   delete all[from]
 }
+// Our own fields in Zulip's objects.
+for (const [name, properties] of Object.entries(overlay.schemaProperties)) Object.assign(zulip.components.schemas[name].properties, properties)
 const seen = new Set()
 ;(function renameRefs(node) {
   if (!node || typeof node !== 'object' || seen.has(node)) return

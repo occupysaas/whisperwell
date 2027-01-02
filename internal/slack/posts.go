@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 
@@ -153,10 +154,22 @@ func (c *call) content() (string, error) {
 			return "", fail("invalid_" + arg.name)
 		}
 	}
+	parts, blocks, lost, err := readParts(c.args["blocks"], false)
+	if err != nil {
+		return "", err
+	}
+	for _, kind := range lost {
+		c.warned = append(c.warned, "elements of the type "+markup.Cut(kind, 60, "…")+" aren't shown on this server")
+	}
 	if len(m.Attachments) > 100 {
 		return "", fail("too_many_attachments")
 	}
-	for _, lost := range m.Lost() {
+	// readParts has looked at what can be clicked in the blocks.
+	left := m.Lost()
+	if len(m.Attachments) == 0 {
+		left = slices.DeleteFunc(left, func(s string) bool { return s == mrkdwn.LostActions || s == mrkdwn.LostBeside })
+	}
+	for _, lost := range left {
 		c.warned = append(c.warned, markup.Cut(lost, 60, "…")+" aren't shown on this server")
 	}
 	c.without(looks...)
@@ -173,11 +186,75 @@ func (c *call) content() (string, error) {
 		c.warned = append(c.warned, "text is always formatted on this server")
 	}
 	text := m.Whole()
+	if strings.TrimSpace(text) == "" {
+		text = labels(parts, false)
+	} else if open := labels(parts, true); open != "" {
+		text += "\n\n" + open
+	}
 	if len([]rune(text)) > mostText {
 		return "", fail("msg_too_long")
 	}
 	ours, err := c.markdown(text)
+	if err != nil {
+		return "", err
+	}
+	c.parts.Blocks = blocks
+	c.parts.All, err = c.ourParts(parts, &m)
 	return strings.TrimSpace(ours), err
+}
+
+// labels are the texts of controls, in Slack's format: those that open a page, as links, for apps
+// that don't show controls. The others are only for a message that has nothing else to read.
+func labels(parts []messages.Part, links bool) string {
+	var all []string
+	add := func(text, address string) {
+		switch {
+		case address != "":
+			all = append(all, "<"+mrkdwn.Escape(strings.ReplaceAll(address, "|", "%7C"))+"|"+mrkdwn.Escape(text)+">")
+		case text != "" && !links:
+			all = append(all, mrkdwn.Escape(text))
+		}
+	}
+	for _, p := range parts {
+		for _, c := range p.Controls {
+			add(mrkdwn.OrElse(c.Text, c.Label), c.URL)
+			for _, o := range c.Options {
+				if o.URL != "" {
+					add(o.Text, o.URL)
+				}
+			}
+		}
+	}
+	return strings.Join(all, ", ")
+}
+
+// ourParts writes the texts of parts as ours. Attachments stand below the blocks.
+func (c *call) ourParts(parts []messages.Part, m *mrkdwn.Message) ([]messages.Part, error) {
+	if parts == nil {
+		return nil, nil
+	}
+	shown := slices.DeleteFunc(slices.Clone(m.Attachments), func(a mrkdwn.Attachment) bool { return a.Preview(m.Text) })
+	if below := (&mrkdwn.Message{Attachments: shown}).Whole(); below != "" {
+		parts = append(parts, messages.Part{Text: below})
+	}
+	for i := range parts {
+		if parts[i].Text != "" {
+			text, err := c.markdown(parts[i].Text)
+			if err != nil {
+				return nil, err
+			}
+			parts[i].Text = strings.TrimSpace(text)
+		}
+	}
+	return parts, nil
+}
+
+// withoutParts drops them where only a text can go.
+func (c *call) withoutParts() {
+	if c.parts.All != nil {
+		c.parts = messages.Parts{}
+		c.warned = append(c.warned, "buttons and lists aren't shown with files or in scheduled messages on this server")
+	}
 }
 
 // ours is markdown for a short text. A problem with the database shows up right after it.
@@ -304,6 +381,9 @@ func (c *call) post(content string) (answer, error) {
 	if err != nil {
 		return nil, err
 	}
+	if in.Parts = c.parts; in.Parts.All != nil && len([]rune(content)) > in.Most() {
+		return nil, fail("msg_too_long") // the parts can't be divided
+	}
 	id, err := c.Posts.Post(c.r, c.user, in)
 	if err != nil {
 		return nil, unsent(err)
@@ -349,11 +429,12 @@ func updateMessage(c *call) (answer, error) {
 	if err := c.DB.QueryRow(c.r.Context(), "SELECT content FROM messages WHERE message_id = $1", id).Scan(&before); err != nil {
 		return nil, err
 	}
+	r := c.r.WithContext(messages.WithParts(c.r.Context(), messages.Parts{Text: content, All: c.parts.All, Blocks: c.parts.Blocks}))
 	content = mrkdwn.Answering(before) + content
 	if len([]rune(content)) > markup.MaxContent {
 		return nil, fail("msg_too_long")
 	}
-	if err := c.do("update-message", map[string]string{"message_id": num(id)}, map[string]string{"content": content}, nil); err != nil {
+	if _, err := c.API.Run(c.w, r, c.user, "update-message", map[string]string{"message_id": num(id)}, map[string]string{"content": content}); err != nil {
 		var refused *zulipapi.Error
 		if errors.As(err, &refused) && strings.HasPrefix(refused.Message, "The time limit") {
 			return nil, failure{"edit_window_closed", refused.Message}

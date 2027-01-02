@@ -355,5 +355,15 @@ What a program for Slack gets here, where Slack does something else. [The guide]
 | A deleted message | | Only programs whose bot could read it hear of it | Its time alone would say that it was there |
 | A message that moves to another topic | Can't happen | No event, also if the text changes in the same step | Slack has no word for it |
 | A topic that is deleted, and deleting old messages by rule | | No events | It can be thousands |
-| `response_url`, `trigger_id` and answers in the confirmation | Used by buttons and commands | Aren't there | S4 |
 | A connection | Renewed every few hours | Lasts until the server stops or the keys change | No need |
+
+## Slack's buttons and forms (S4)
+
+| What | Slack | Whisperwell | Why |
+|---|---|---|---|
+| Messages with buttons in Zulip's format | | The text stays as it was. The buttons stand beside it in `whisperwell_parts`, which Zulip's apps ignore | Search, email and exports need only the text |
+| Changing and deleting them | Bots always can | Only the bot itself, also after the time limits. Nobody else gets more time | An approval can come after days |
+| `trigger_id` | 3 seconds | 10 seconds | An answer over a slow line counts from the click |
+| A form for a window that was closed | Isn't shown | The same, and the program isn't told | The server doesn't know which windows are open |
+| Messages for one person | Can have buttons | Only text, with a warning | They aren't saved, so there is nothing to check a click against |
+| `views.publish` | The Home tab | `unknown_method` | Bots have no page here |

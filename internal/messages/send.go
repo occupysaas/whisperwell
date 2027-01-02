@@ -104,7 +104,7 @@ func (s *Service) Live(live *events.Service) {
 			// Reactions and edits since then have events of their own.
 			p.reactions, p.history = votes{}, nil
 			p.submessages = slices.Clone(p.submessages[:min(1, len(p.submessages))])
-			size := len(p.content) + p.htmlSize()
+			size := len(p.content) + p.htmlSize() + size(p.parts)
 			for _, one := range p.submessages {
 				size += len(one.Content) + 64
 			}
@@ -313,6 +313,7 @@ type message struct {
 	resolution            bool    // a notice that the topic was resolved or not
 	report                *Report // another tool says it about a record
 	thread                *thread // it comes from a program for Slack
+	parts                 Parts
 }
 
 // claim ties the files that the message links to, to it.
@@ -346,6 +347,9 @@ func (m *message) save(ctx context.Context, tx pgx.Tx) error {
 	}
 	if err == nil {
 		err = m.savePoll(ctx, tx)
+	}
+	if err == nil && len(m.parts.All) > 0 {
+		err = m.parts.save(ctx, tx, m.id, m.sender, m.content)
 	}
 	if err == nil && len(r.Links) > 0 {
 		err = previews.Want(ctx, tx, m.id, r.Links)
