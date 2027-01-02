@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"log/slog"
 	"net/http"
 	"slices"
 	"strings"
@@ -38,12 +39,16 @@ type querier interface {
 
 var errNoBot = httpapi.Fail(http.StatusNotFound, "No such bot")
 
-// bot finds an ordinary bot that u may change.
+// appBot finds an ordinary bot that u may change. Whoever has the keys of its program reads
+// what it reads, so the rules are those for its API key.
 func appBot(ctx context.Context, db querier, u auth.User, id int64) (bot auth.User, err error) {
-	err = db.QueryRow(ctx, "SELECT user_id, display_name, coalesce(bot_owner_id, 0) FROM users WHERE user_id = $1 AND bot_type = 1 AND server_bot IS NULL AND active AND ($3 OR bot_owner_id = $2)",
-		id, u.ID, u.Administrator()).Scan(&bot.ID, &bot.DisplayName, &bot.BotOwner)
-	if errors.Is(err, pgx.ErrNoRows) {
+	err = db.QueryRow(ctx, "SELECT user_id, display_name, coalesce(bot_owner_id, 0), role FROM users WHERE user_id = $1 AND bot_type = 1 AND server_bot IS NULL AND active AND ($3 OR bot_owner_id = $2)",
+		id, u.ID, u.Administrator()).Scan(&bot.ID, &bot.DisplayName, &bot.BotOwner, &bot.Role)
+	switch {
+	case errors.Is(err, pgx.ErrNoRows):
 		err = errNoBot
+	case err == nil && (u.Role == auth.Guest || u.BotType != 0 || !u.MayEnter(bot)):
+		err = httpapi.Fail(http.StatusForbidden, "You aren't allowed to change this bot.")
 	}
 	return bot, err
 }
@@ -127,6 +132,9 @@ func (s *Service) setApp(w http.ResponseWriter, r *http.Request, u auth.User) er
 			if tag.RowsAffected() == 0 {
 				return httpapi.Fail(http.StatusConflict, "Someone else just changed this.")
 			}
+			if err := keysMade(ctx, tx, u, bot); err != nil {
+				return err
+			}
 		} else {
 			// The address was checked with this secret.
 			tag, err := tx.Exec(ctx, "UPDATE slack_apps SET address = $2, events = $3 WHERE user_id = $1 AND secret = $4", bot.ID, in.Address, in.Events, secret)
@@ -154,6 +162,52 @@ func (s *Service) setApp(w http.ResponseWriter, r *http.Request, u auth.User) er
 	}
 	httpapi.JSON(w, http.StatusOK, out)
 	return nil
+}
+
+// keysMade tells the owner of a bot, as with its API key, also if it was themselves.
+func keysMade(ctx context.Context, tx pgx.Tx, by, bot auth.User) error {
+	if bot.BotOwner == 0 {
+		return nil
+	}
+	return notices.BotListens(ctx, tx, bot.BotOwner, notices.Person{ID: by.ID, Name: by.DisplayName}, notices.Person{ID: bot.ID, Name: bot.DisplayName})
+}
+
+// warn tells the owner of a bot that its program doesn't take events, at most once an hour.
+func (s *Service) warn(ctx context.Context, id int64) {
+	err := s.Auth.Begin(ctx, func(tx pgx.Tx) error {
+		if err := auth.LockAdministration(ctx, tx); err != nil {
+			return err
+		}
+		var bot auth.User
+		err := tx.QueryRow(ctx, "SELECT u.user_id, display_name, bot_owner_id FROM users u JOIN slack_apps USING (user_id) WHERE u.user_id = $1 AND active AND bot_owner_id IS NOT NULL", id).
+			Scan(&bot.ID, &bot.DisplayName, &bot.BotOwner)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		if due, err := notices.Due(ctx, tx, bot.ID, bot.BotOwner); err != nil || !due {
+			return err
+		}
+		return notices.BotDeaf(ctx, tx, bot.BotOwner, notices.Person{ID: bot.ID, Name: bot.DisplayName})
+	})
+	if err != nil && ctx.Err() == nil {
+		slog.Error("the owner of a bot wasn't told about a problem", "error", err)
+	}
+}
+
+// warnLate tells owners whose programs have taken nothing for almost an hour. After that, events are dropped.
+func (s *Service) warnLate(ctx context.Context) error {
+	rows, err := s.DB.Query(ctx, "SELECT DISTINCT bot_id FROM slack_events WHERE happened_at < clock_timestamp() - interval '55 minutes'")
+	if err != nil {
+		return err
+	}
+	late, err := pgx.CollectRows(rows, pgx.RowTo[int64])
+	for _, bot := range late {
+		s.warn(ctx, bot)
+	}
+	return err
 }
 
 func (s *Service) endApp(w http.ResponseWriter, r *http.Request, u auth.User) error {
@@ -185,8 +239,10 @@ func (s *Service) renewKeys(w http.ResponseWriter, r *http.Request, u auth.User)
 		if _, err := tx.Exec(ctx, "UPDATE slack_apps SET secret = $2, key_hash = $3 WHERE user_id = $1", bot.ID, secret, hash); err != nil {
 			return err
 		}
-		out, _, err = readApp(ctx, tx, bot.ID)
-		return err
+		if out, _, err = readApp(ctx, tx, bot.ID); err != nil {
+			return err
+		}
+		return keysMade(ctx, tx, u, bot)
 	})
 	if err != nil {
 		return err

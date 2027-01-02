@@ -35,7 +35,7 @@ var pauses = []time.Duration{time.Second, time.Minute, 5 * time.Minute}
 func (s *Service) Run(ctx context.Context) {
 	var all sync.WaitGroup
 	wake := make(chan struct{}, senders)
-	again := func(every time.Duration, do func(context.Context) error) {
+	again := func(every time.Duration, wake <-chan struct{}, do func(context.Context) error) {
 		ticker := time.NewTicker(every)
 		defer ticker.Stop()
 		for {
@@ -76,8 +76,9 @@ func (s *Service) Run(ctx context.Context) {
 		}
 	})
 	for range senders {
-		all.Go(func() { again(time.Second, s.Deliver) })
+		all.Go(func() { again(time.Second, wake, s.Deliver) })
 	}
+	all.Go(func() { again(time.Minute, nil, s.warnLate) })
 	<-ctx.Done()
 	s.closeSockets()
 	all.Wait()
@@ -185,6 +186,7 @@ func (s *Service) tell(ctx context.Context, e happened) error {
 		why = "http_error"
 	}
 	if errors.Is(err, outbound.ErrClosed) {
+		s.warn(ctx, e.bot)
 		return s.told(ctx, e)
 	}
 	return s.later(ctx, e, why)
@@ -193,6 +195,7 @@ func (s *Service) tell(ctx context.Context, e happened) error {
 // later tries an event again, if it wasn't tried often enough.
 func (s *Service) later(ctx context.Context, e happened, why string) error {
 	if e.tries > len(pauses) {
+		s.warn(ctx, e.bot)
 		return s.told(ctx, e)
 	}
 	_, err := s.DB.Exec(ctx, "UPDATE slack_events SET taken_at = NULL, reason = $3, next_at = clock_timestamp() + make_interval(secs => $4) WHERE event_id = $1 AND tries = $2",

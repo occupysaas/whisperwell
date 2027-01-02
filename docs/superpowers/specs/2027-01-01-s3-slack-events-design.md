@@ -77,3 +77,10 @@ each retry; a restart. Slack's libraries for Node, unchanged: `@slack/socket-mod
 1. Settings, keys, the reader of the log, web requests.
 2. The socket.
 3. The app, the guide, the check with Slack's library.
+
+## Changed while building
+
+- The settings are a dialog of their own beside the bot, not a part of the form for its name. It has no button for new keys: turning it off and on does that.
+- Who may change them is the same as for the bot's API key, since the keys let a program read what the bot reads. The owner gets a message about
+  new keys, and the audit log has the first 8 characters of the connection key's hash.
+- The owner also hears when events are lost, at most once an hour together with the other warnings about the bot.

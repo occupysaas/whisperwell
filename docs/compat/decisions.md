@@ -340,3 +340,18 @@ What a program for Slack gets here, where Slack does something else. [The guide]
 | A name for the workspace | Its own | Whisperwell | Organizations have no name here |
 | `is_general` | One channel | Each channel that new people are added to | |
 | The text of a message with files | Without them | With links to them | They are part of the text here |
+
+## Slack's events (S3)
+
+| What | Slack | Whisperwell | Why |
+|---|---|---|---|
+| Who sets it up | The app's settings at Slack | The bot's owner and administrators, in the bot's settings | There are no apps here |
+| Tries | After a moment, a minute and 5 minutes | After a second, a minute and 5 minutes | The same |
+| A program that often fails | Is turned off | Stays on. Its bot's owner gets a message | Nobody has to turn it on again after an outage |
+| Events that wait | | Are dropped after an hour | Old news helps nobody, and the list can't grow without end |
+| What a program may hear | What was so when it happened | What is so when it's sent | Who was removed hears no more |
+| `message_changed` | Has the old text too | Without it | The bot may not be allowed to see old versions |
+| A message that moves to another topic | Can't happen | No event, also if the text changes in the same step | Slack has no word for it |
+| A topic that is deleted, and deleting old messages by rule | | No events | It can be thousands |
+| `response_url`, `trigger_id` and answers in the confirmation | Used by buttons and commands | Aren't there | S4 |
+| A connection | Renewed every few hours | Lasts until the server stops or the keys change | No need |

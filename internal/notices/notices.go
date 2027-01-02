@@ -181,6 +181,27 @@ func both(a, b map[string]string) map[string]string {
 	return a
 }
 
+// BotListens tells the owner of a bot that by made keys with which a program hears what the bot hears.
+func BotListens(ctx context.Context, tx pgx.Tx, to int64, by, bot Person) error {
+	return tell(ctx, tx, to, to, func(language string) string {
+		return mail.Phrase{Key: "notice.botListens", Values: both(by.values(), bot.as("bot"))}.In(language)
+	})
+}
+
+// BotDeaf tells the owner of a bot that its program doesn't take what it's told.
+func BotDeaf(ctx context.Context, tx pgx.Tx, to int64, bot Person) error {
+	return tell(ctx, tx, to, to, func(language string) string {
+		return mail.Phrase{Key: "notice.botDeaf", Values: bot.as("bot")}.In(language)
+	})
+}
+
+// Due says whether the owner of a bot may hear about a problem now: at most once an hour.
+func Due(ctx context.Context, tx pgx.Tx, bot, owner int64) (bool, error) {
+	tag, err := tx.Exec(ctx, `INSERT INTO bot_warnings AS w (user_id, warned_at) SELECT user_id, clock_timestamp() FROM users WHERE user_id = $1 AND active AND bot_owner_id = $2
+		ON CONFLICT (user_id) DO UPDATE SET warned_at = clock_timestamp() WHERE w.warned_at <= clock_timestamp() - interval '1 hour'`, bot, owner)
+	return err == nil && tag.RowsAffected() > 0, err
+}
+
 // Export tells an administrator that by exports data, and whether private data is in it.
 func Export(ctx context.Context, tx pgx.Tx, to int64, by Person, private bool) error {
 	key := "notice.exportPublic"

@@ -76,7 +76,7 @@ END;
 $$;
 CREATE TRIGGER start_slack_log BEFORE INSERT ON slack_apps FOR EACH ROW EXECUTE FUNCTION start_slack_log();
 
--- Changes are in the audit log, without the secret.
+-- Changes are in the audit log, without the secret. The start of the hash shows that keys are new.
 CREATE FUNCTION tell_slack_app() RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE
     one slack_apps := CASE WHEN TG_OP = 'DELETE' THEN OLD ELSE NEW END;
@@ -84,8 +84,8 @@ DECLARE
 BEGIN
     IF who IS NOT NULL AND nullif(current_setting('whisperwell.origin', true), '') IS NOT NULL THEN
         PERFORM append_audit('people', 'users', 'UPDATE',
-            CASE WHEN TG_OP = 'INSERT' THEN who ELSE who || jsonb_build_object('slack_address', OLD.address, 'slack_events', to_jsonb(OLD.events)) END,
-            CASE WHEN TG_OP = 'DELETE' THEN who ELSE who || jsonb_build_object('slack_address', NEW.address, 'slack_events', to_jsonb(NEW.events)) END, NULL, NULL);
+            CASE WHEN TG_OP = 'INSERT' THEN who ELSE who || jsonb_build_object('slack_address', OLD.address, 'slack_events', to_jsonb(OLD.events), 'slack_keys', left(encode(OLD.key_hash, 'hex'), 8)) END,
+            CASE WHEN TG_OP = 'DELETE' THEN who ELSE who || jsonb_build_object('slack_address', NEW.address, 'slack_events', to_jsonb(NEW.events), 'slack_keys', left(encode(NEW.key_hash, 'hex'), 8)) END, NULL, NULL);
     END IF;
     RETURN NULL;
 END;

@@ -252,9 +252,7 @@ func (s *Service) warn(ctx context.Context, bot auth.User, text notice) {
 		if err := auth.LockAdministration(ctx, tx); err != nil {
 			return err
 		}
-		tag, err := tx.Exec(ctx, `INSERT INTO bot_warnings AS w (user_id, warned_at) SELECT user_id, clock_timestamp() FROM users WHERE user_id = $1 AND active AND bot_owner_id = $2
-			ON CONFLICT (user_id) DO UPDATE SET warned_at = clock_timestamp() WHERE w.warned_at <= clock_timestamp() - interval '1 hour'`, bot.ID, bot.BotOwner)
-		if err != nil || tag.RowsAffected() == 0 {
+		if due, err := notices.Due(ctx, tx, bot.ID, bot.BotOwner); err != nil || !due {
 			return err
 		}
 		return text(ctx, tx)

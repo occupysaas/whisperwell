@@ -10,6 +10,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"testing/fstest"
 	"time"
@@ -116,6 +117,9 @@ func TestSlackEvents(t *testing.T) {
 	mei.want(400, "PUT", at, with("/"))
 	mei.want(400, "PUT", at, `{"events":["nonsense"]}`)
 	p.secret = mei.want(200, "PUT", at, `{"events":[]}`).at("signingSecret").(string)
+	if got := mei.notices(); len(got) == 0 || !strings.Contains(got[len(got)-1], "created keys for") {
+		t.Error("Mei doesn't know of the keys", got)
+	}
 	mei.want(400, "PUT", at, with("/deaf"))
 	mei.want(400, "PUT", at, `{"address":"http://10.0.0.1/","events":[]}`)
 	if got, _ := mei.want(200, "PUT", at, with("/")).body.(map[string]any); got["signingSecret"] != nil || got["address"] != behind.URL+"/" {
@@ -228,6 +232,49 @@ func TestSlackEvents(t *testing.T) {
 		time.Sleep(50 * time.Millisecond)
 	}
 	equal(t, "nothing waits", s.count("SELECT count(*) FROM slack_events"), 0)
+
+	// Mei hears once an hour that the program takes nothing.
+	s.exec("UPDATE subscriptions SET active = true WHERE user_id = $1", botID)
+	event("member_joined_channel") // itself
+	s.exec("DELETE FROM bot_warnings")
+	for n := range 2 {
+		for range 4 {
+			p.answer <- 500
+		}
+		mei.say(open, "Topic", fmt.Sprint("lost ", n))
+		for range 4 {
+			event("message")
+			now()
+			time.Sleep(200 * time.Millisecond)
+			now()
+		}
+	}
+	for range 100 {
+		if s.count("SELECT count(*) FROM slack_events") == 0 {
+			break
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+	lost := 0
+	for _, text := range mei.notices() {
+		if strings.Contains(text, "lost events") {
+			lost++
+		}
+	}
+	equal(t, "warnings", lost, 1)
+
+	// From here it hears only of direct messages, and not of each change below.
+	s.exec("UPDATE slack_apps SET events = '{message.im}'")
+
+	// Who is a guest, or may not change an owner, gets no keys.
+	s.exec("UPDATE users SET role = 100 WHERE user_id = $1", s.mei) // a bot is at most what its owner is
+	s.exec("UPDATE users SET role = 100 WHERE user_id = $1", botID)
+	s.exec("UPDATE users SET role = 200 WHERE user_id = $1", noamID)
+	noam.want(403, "POST", at+"/keys", "")
+	s.exec("UPDATE users SET role = 400 WHERE user_id = $1", botID)
+	s.exec("UPDATE users SET role = 600 WHERE user_id = $1", s.mei)
+	mei.want(403, "GET", at, "")
+	s.exec("UPDATE users SET role = 400 WHERE user_id = $1", s.mei)
 
 	// New keys, and the end.
 	p.secret = mei.want(200, "POST", at+"/keys", "").at("signingSecret").(string)
