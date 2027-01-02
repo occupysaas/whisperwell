@@ -54,10 +54,14 @@ The table `slack_threads` has the message in general chat, and the channel and t
 `thread_ts` looks there while the channel is locked, so two first answers at the same time get one topic. Moving messages changes it
 in the same transaction. The rules are S1's.
 
-A scheduled answer gets its topic when it's scheduled, and doesn't follow after that.
+A scheduled answer remembers its message, and its topic is settled when it's sent. So taking it back leaves nothing behind. If the message is
+gone by then, the answer goes to the topic that it would have begun. If the sender chooses another topic in the app, it goes there.
 
-`conversations.history` goes from topic to topic in the index instead of through all messages. So its time depends on the number of
-topics: 77 ms for 500 topics with 100,000 messages.
+Messages are read again in one snapshot before they're shown, with the check of who may read them, so one that moves to a private channel meanwhile isn't shown.
+
+`conversations.history` goes from topic to topic in the index instead of through all messages. So finding them depends on the number of
+topics. Counting the answers to those on the page depends on how many there are. With 300,000 messages, of which 200,000 are in one topic, a whole
+request takes 0.1 to 0.2 seconds.
 
 ## Files
 

@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"regexp"
-	"slices"
 	"strings"
 	"time"
 
@@ -157,10 +156,8 @@ func (c *call) content() (string, error) {
 	if len(m.Attachments) > 100 {
 		return "", fail("too_many_attachments")
 	}
-	for _, b := range m.Blocks {
-		if !slices.Contains([]string{"rich_text", "header", "section", "markdown", "context", "image", "divider"}, b.Type) {
-			c.warned = append(c.warned, "blocks of the type "+markup.Cut(b.Type, 40, "…")+" aren't shown on this server")
-		}
+	for _, lost := range m.Lost() {
+		c.warned = append(c.warned, markup.Cut(lost, 60, "…")+" aren't shown on this server")
 	}
 	c.without(looks...)
 	if ours := c.args["markdown_text"]; ours != "" {
@@ -482,7 +479,7 @@ func history(c *call) (answer, error) {
 }
 
 // channelSQL finds what stands in a channel: general chat, and the beginning of each topic that
-// isn't for a message there. It goes from one topic to the next in the index, as a topic can have
+// isn't for a message there that they may read. It goes from one topic to the next in the index, as a topic can have
 // a million messages.
 const channelSQL = `WITH RECURSIVE mine AS MATERIALIZED (SELECT * FROM readable($1) WHERE channel_id = $2), topics(name) AS (
 		SELECT ''
@@ -492,9 +489,10 @@ const channelSQL = `WITH RECURSIVE mine AS MATERIALIZED (SELECT * FROM readable(
 		(SELECT m.message_id, m.sent_at FROM messages m JOIN mine r ON m.arrival > r.after AND (r.until IS NULL OR m.arrival <= r.until)
 			WHERE m.channel_id = $2 AND lower(m.topic) = ''%[1]s ORDER BY m.message_id DESC LIMIT %[2]d)
 		UNION ALL
-		SELECT f.message_id, f.sent_at FROM topics t CROSS JOIN mine r CROSS JOIN LATERAL (SELECT m.message_id, m.sent_at FROM messages m
-			WHERE m.channel_id = $2 AND lower(m.topic) = t.name AND m.arrival > r.after AND (r.until IS NULL OR m.arrival <= r.until) ORDER BY m.message_id LIMIT 1) f
-		WHERE t.name <> '' AND NOT EXISTS (SELECT FROM slack_threads s WHERE s.channel_id = $2 AND lower(s.topic) = t.name)
+		SELECT f.message_id, f.sent_at FROM topics t CROSS JOIN LATERAL (SELECT m.message_id, m.sent_at FROM messages m
+			WHERE m.channel_id = $2 AND lower(m.topic) = t.name AND EXISTS (SELECT FROM mine r WHERE m.arrival > r.after AND (r.until IS NULL OR m.arrival <= r.until)) ORDER BY m.message_id LIMIT 1) f
+		WHERE t.name <> '' AND NOT EXISTS (SELECT FROM slack_threads s JOIN messages m USING (message_id) JOIN mine r ON m.arrival > r.after AND (r.until IS NULL OR m.arrival <= r.until)
+			WHERE s.channel_id = $2 AND lower(s.topic) = t.name)
 	) m WHERE true%[1]s ORDER BY m.message_id DESC`
 
 // list1 shows the messages that a question finds, and says where the next page begins.
@@ -537,20 +535,28 @@ func replies(c *call) (answer, error) {
 	if err != nil {
 		return nil, err
 	}
-	sql := "SELECT m.message_id FROM messages m WHERE $1::bigint IS NOT NULL AND $2::bigint IS NOT NULL AND m.message_id = $3"
-	n := len(values) + 3
-	values = append(values, id)
+	// Its topic, and the message before that topic.
+	about, topic := []int64{id}, ""
 	if p.people == nil {
-		sql = "SELECT m.message_id FROM " + readable + fmt.Sprintf(` WHERE m.channel_id = $2 AND (m.message_id = $%d
-			OR m.topic <> '' AND lower(m.topic) = (SELECT lower(CASE WHEN a.topic = '' THEN t.topic ELSE a.topic END) FROM messages a LEFT JOIN slack_threads t USING (message_id) WHERE a.message_id = $%[1]d)
-			OR m.message_id = (SELECT t.message_id FROM messages a JOIN slack_threads t ON t.channel_id = a.channel_id AND lower(t.topic) = lower(a.topic) WHERE a.message_id = $%[1]d))`, n) + span
-	} else {
-		sql = strings.Replace(sql, "$3", fmt.Sprintf("$%d", n), 1) + span
+		if err := c.DB.QueryRow(c.r.Context(), `SELECT lower(CASE WHEN a.topic = '' THEN coalesce(t.topic, '') ELSE a.topic END),
+				ARRAY(SELECT t.message_id FROM slack_threads t WHERE t.channel_id = a.channel_id AND lower(t.topic) = lower(a.topic) UNION SELECT a.message_id)
+			FROM messages a LEFT JOIN slack_threads t USING (message_id) WHERE a.message_id = $1`, id).Scan(&topic, &about); err != nil {
+			return nil, err
+		}
 	}
 	if from > 0 {
 		values = append(values, from)
-		sql += fmt.Sprintf(" AND m.message_id > $%d", len(values)+2)
+		span += fmt.Sprintf(" AND m.message_id > $%d", len(values)+2)
 	}
+	values = append(values, about, topic)
+	sql := "SELECT m.message_id FROM messages m WHERE $1::bigint IS NOT NULL AND m.conversation_id = $2 AND m.message_id = ANY($%[1]d) AND $%[2]d = ''"
+	if p.people == nil {
+		sql = `SELECT m.message_id FROM ((SELECT m.message_id FROM ` + readable + ` WHERE m.channel_id = $2 AND m.message_id = ANY($%[1]d)%[3]s)
+			UNION (SELECT m.message_id FROM ` + readable + ` WHERE m.channel_id = $2 AND $%[2]d <> '' AND lower(m.topic) = $%[2]d%[3]s ORDER BY m.message_id LIMIT %[4]d)) m`
+	} else {
+		sql += "%[3]s AND %[4]d > 0"
+	}
+	sql = fmt.Sprintf(sql, len(values)+1, len(values)+2, span, limit+1)
 	out, next, err := c.list1(p, sql+" ORDER BY m.message_id", limit, values)
 	if err != nil {
 		return nil, err

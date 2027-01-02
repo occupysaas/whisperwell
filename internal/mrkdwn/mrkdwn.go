@@ -12,6 +12,7 @@ import (
 	"encoding/json"
 	"html"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"unicode"
@@ -258,6 +259,41 @@ func (m *Message) blocks() (parts []string, app, other bool) {
 	return parts, app, other
 }
 
+// Lost names what Whole leaves out, each kind once.
+func (m *Message) Lost() (all []string) {
+	add := func(what string) {
+		if !slices.Contains(all, what) {
+			all = append(all, what)
+		}
+	}
+	look := func(blocks []Block) {
+		for _, b := range blocks {
+			switch b.Type {
+			case "rich_text", "header", "section", "markdown", "context", "image", "divider":
+			default:
+				add("blocks of the type " + b.Type)
+			}
+			if len(b.Accessory) > 0 && string(b.Accessory) != "null" {
+				add("buttons and pictures beside a section")
+			}
+			for _, e := range b.Elements {
+				var words string
+				if b.Type == "context" && !jsonText(e, &words) {
+					add("pictures in a context block")
+				}
+			}
+		}
+	}
+	look(m.Blocks)
+	for _, a := range m.Attachments {
+		look(a.Blocks)
+		if len(a.Actions) > 0 {
+			add("buttons of attachments")
+		}
+	}
+	return all
+}
+
 // Whole is a message with its blocks and attachments, in Slack's format.
 func (m *Message) Whole() string {
 	var parts []string
@@ -380,6 +416,8 @@ type Block struct {
 	Elements []json.RawMessage `json:"elements"`
 	ImageURL string            `json:"image_url"`
 	AltText  string            `json:"alt_text"`
+	// Accessory is a button or picture beside the text.
+	Accessory json.RawMessage `json:"accessory"`
 }
 
 // Attachment is an older one.
@@ -393,7 +431,9 @@ type Attachment struct {
 	Blocks    []Block `json:"blocks"`
 	Shared    bool    `json:"is_share"` // a message that someone passed on
 	ImageURL  string  `json:"image_url"`
-	Fields    []struct {
+	// Actions are older buttons.
+	Actions []json.RawMessage `json:"actions"`
+	Fields  []struct {
 		Title string          `json:"title"`
 		Value json.RawMessage `json:"value"`
 	} `json:"fields"`

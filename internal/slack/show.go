@@ -21,19 +21,19 @@ type root struct {
 	id      int64
 	sent    time.Time
 	sender  int64
-	count   int
+	count   int // for those that are shown; for others only whether there are any
 	last    int64
 	lastAt  time.Time
 	writers []int64
 }
 
-// show1 writes messages of a place in Slack's form, in the order of ids. Whoever calls it knows
-// that the user may read them.
+// show1 writes messages of a place in Slack's form, in the order of ids. It leaves out what
+// the user may not read there, or not any more, besides their own.
 func (c *call) show1(p place, ids []int64) ([]answer, error) {
 	all, err := c.byID(p, ids)
 	out := []answer{}
 	for _, id := range ids {
-		if m := all[id]; m != nil { // or it was just deleted
+		if m := all[id]; m != nil { // or it was just deleted or moved
 			out = append(out, m)
 		}
 	}
@@ -45,11 +45,18 @@ func (c *call) byID(p place, ids []int64) (map[int64]answer, error) {
 	if len(ids) == 0 {
 		return out, nil
 	}
-	rows, err := c.DB.Query(ctx, `SELECT m.message_id, m.sender_id, u.bot_type IS NOT NULL, u.display_name, m.sent_at, m.content, coalesce(m.topic, ''),
-			(SELECT t.topic FROM slack_threads t WHERE t.message_id = m.message_id), h.editor, h.edited
-		FROM messages m JOIN users u ON u.user_id = m.sender_id
+	// All of it is from one moment, so that nobody reads what just moved elsewhere.
+	tx, err := c.DB.BeginTx(ctx, pgx.TxOptions{IsoLevel: pgx.RepeatableRead, AccessMode: pgx.ReadOnly})
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+	rows, err := tx.Query(ctx, `SELECT m.message_id, m.sender_id, u.bot_type IS NOT NULL, u.display_name, m.sent_at, m.content, coalesce(m.topic, ''),
+			(SELECT t.topic FROM slack_threads t WHERE t.message_id = m.message_id), CASE WHEN h.editor = m.sender_id OR s.message_edit_history_visibility_policy = 'all' THEN h.editor END, h.edited
+		FROM messages m JOIN users u ON u.user_id = m.sender_id CROSS JOIN message_settings s
 		LEFT JOIN LATERAL (SELECT editor, edited FROM message_history h WHERE h.message_id = m.message_id AND h.changed_content ORDER BY revision DESC LIMIT 1) h ON true
-		WHERE m.message_id = ANY($1)`, ids)
+		WHERE m.message_id = ANY($1) AND CASE WHEN $4 THEN m.channel_id ELSE m.conversation_id END = $3
+			AND (m.sender_id = $2 OR m.message_id IN (SELECT may_read($2, $1)))`, ids, c.user.ID, p.ID, p.people == nil)
 	if err != nil {
 		return nil, err
 	}
@@ -69,7 +76,9 @@ func (c *call) byID(p place, ids []int64) (map[int64]answer, error) {
 		return nil, err
 	}
 	var topics, texts []string
+	ids = nil
 	for _, l := range lines {
+		ids = append(ids, l.id)
 		if l.topic != "" {
 			topics = append(topics, strings.ToLower(l.topic))
 		} else if l.answers != nil {
@@ -77,19 +86,22 @@ func (c *call) byID(p place, ids []int64) (map[int64]answer, error) {
 		}
 		texts = append(texts, strings.TrimPrefix(l.content, "/me "))
 	}
+	roots, err := c.roots(tx, p, topics, ids)
+	if err != nil {
+		return nil, err
+	}
+	reactions, err := c.reactions(tx, ids)
+	if err != nil {
+		return nil, err
+	}
+	attached, err := c.attached(tx, ids)
+	if err != nil {
+		return nil, err
+	}
+	if err := tx.Commit(ctx); err != nil { // the names need a connection too
+		return nil, err
+	}
 	if texts, err = c.slack(texts); err != nil {
-		return nil, err
-	}
-	roots, err := c.roots(p, topics)
-	if err != nil {
-		return nil, err
-	}
-	reactions, err := c.reactions(ids)
-	if err != nil {
-		return nil, err
-	}
-	attached, err := c.attached(ids)
-	if err != nil {
 		return nil, err
 	}
 	for i, l := range lines {
@@ -101,7 +113,11 @@ func (c *call) byID(p place, ids []int64) (map[int64]answer, error) {
 			one["subtype"] = "me_message"
 		}
 		if l.edited != nil {
-			one["edited"] = answer{"user": ID(Person, *l.editor), "ts": TS(time.Unix(*l.edited, 0), 0)}
+			edited := answer{"ts": TS(time.Unix(*l.edited, 0), 0)}
+			if l.editor != nil {
+				edited["user"] = ID(Person, *l.editor)
+			}
+			one["edited"] = edited
 		}
 		if all := attached[l.id]; all != nil {
 			one["files"] = all
@@ -131,21 +147,25 @@ func (c *call) byID(p place, ids []int64) (map[int64]answer, error) {
 	return out, nil
 }
 
-// roots finds the message that each topic answers, as far as the user may read.
-func (c *call) roots(p place, topics []string) (map[string]*root, error) {
+// roots finds the message that each topic answers, as far as the user may read. It counts the
+// answers only to those that are shown, as a topic can have a million.
+func (c *call) roots(tx pgx.Tx, p place, topics []string, shown []int64) (map[string]*root, error) {
 	all := map[string]*root{}
 	if p.people != nil || len(topics) == 0 {
 		return all, nil
 	}
-	rows, err := c.DB.Query(c.r.Context(), `SELECT w.topic, f.message_id, f.sent_at, f.sender_id, s.n, l.message_id, l.sent_at, s.writers
+	const may = `EXISTS (SELECT FROM mine r WHERE m.arrival > r.after AND (r.until IS NULL OR m.arrival <= r.until))`
+	rows, err := tx.Query(c.r.Context(), `WITH mine AS MATERIALIZED (SELECT * FROM readable($1) WHERE channel_id = $2)
+		SELECT w.topic, f.message_id, f.sent_at, f.sender_id, coalesce(s.n, x.answered::int), coalesce(s.last, 0), coalesce(l.sent_at, f.sent_at), coalesce(s.writers, '{}')
 		FROM (SELECT DISTINCT unnest($3::text[]) AS topic) w
-		LEFT JOIN LATERAL (SELECT t.message_id FROM slack_threads t WHERE t.channel_id = $2 AND lower(t.topic) = w.topic
-			AND EXISTS (SELECT FROM may_read($1, ARRAY[t.message_id]))) t ON true
-		CROSS JOIN LATERAL (SELECT count(*) AS n, min(m.message_id) AS first, max(m.message_id) AS last FROM `+readable+` WHERE m.channel_id = $2 AND lower(m.topic) = w.topic) a
-		JOIN messages f ON f.message_id = coalesce(t.message_id, a.first)
-		JOIN messages l ON l.message_id = a.last
-		CROSS JOIN LATERAL (SELECT a.n - CASE WHEN t.message_id IS NULL THEN 1 ELSE 0 END AS n, ARRAY(SELECT m.sender_id FROM `+readable+`
-			WHERE m.channel_id = $2 AND lower(m.topic) = w.topic AND m.message_id <> f.message_id GROUP BY m.sender_id ORDER BY min(m.message_id)) AS writers) s`, c.user.ID, p.ID, topics)
+		LEFT JOIN LATERAL (SELECT m.message_id FROM slack_threads t JOIN messages m USING (message_id) WHERE t.channel_id = $2 AND lower(t.topic) = w.topic AND `+may+`) t ON true
+		LEFT JOIN LATERAL (SELECT m.message_id FROM messages m WHERE t.message_id IS NULL AND m.channel_id = $2 AND lower(m.topic) = w.topic AND `+may+` ORDER BY m.message_id LIMIT 1) a ON true
+		JOIN messages f ON f.message_id = coalesce(t.message_id, a.message_id)
+		CROSS JOIN LATERAL (SELECT EXISTS (SELECT FROM messages m WHERE m.channel_id = $2 AND lower(m.topic) = w.topic AND m.message_id <> f.message_id AND `+may+`) AS answered) x
+		CROSS JOIN LATERAL (SELECT sum(g.n)::bigint AS n, max(g.last) AS last, array_agg(g.sender_id ORDER BY g.first) AS writers
+			FROM (SELECT m.sender_id, count(*) AS n, min(m.message_id) AS first, max(m.message_id) AS last FROM messages m
+				WHERE f.message_id = ANY($4) AND m.channel_id = $2 AND lower(m.topic) = w.topic AND m.message_id <> f.message_id AND `+may+` GROUP BY m.sender_id) g) s
+		LEFT JOIN messages l ON l.message_id = s.last`, c.user.ID, p.ID, topics, shown)
 	if err != nil {
 		return nil, err
 	}
@@ -160,8 +180,8 @@ func (c *call) roots(p place, topics []string) (map[string]*root, error) {
 	return all, err
 }
 
-func (c *call) reactions(ids []int64) (map[int64][]answer, error) {
-	rows, err := c.DB.Query(c.r.Context(), `SELECT message_id, (array_agg(emoji_name ORDER BY reaction_id))[1], emoji_code, reaction_type, array_agg(user_id ORDER BY reaction_id)
+func (c *call) reactions(tx pgx.Tx, ids []int64) (map[int64][]answer, error) {
+	rows, err := tx.Query(c.r.Context(), `SELECT message_id, (array_agg(emoji_name ORDER BY reaction_id))[1], emoji_code, reaction_type, array_agg(user_id ORDER BY reaction_id)
 		FROM reactions WHERE message_id = ANY($1) GROUP BY message_id, emoji_code, reaction_type ORDER BY min(reaction_id)`, ids)
 	if err != nil {
 		return nil, err

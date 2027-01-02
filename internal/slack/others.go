@@ -10,7 +10,6 @@ import (
 	"strings"
 
 	"github.com/jackc/pgx/v5"
-	"github.com/occupysaas/whisperwell/internal/markup"
 	"github.com/occupysaas/whisperwell/internal/mrkdwn"
 	"github.com/occupysaas/whisperwell/internal/zulipapi"
 )
@@ -395,12 +394,12 @@ func schedule(c *call) (answer, error) {
 	if err != nil {
 		return nil, err
 	}
-	if len([]rune(content)) > markup.MaxContent-1500 { // with the link to what it answers
-		return nil, fail("msg_too_long")
-	}
 	p, in, err := c.draft(content)
 	if err != nil {
 		return nil, err
+	}
+	if len([]rune(content)) > in.Most() {
+		return nil, fail("msg_too_long")
 	}
 	id, err := c.Posts.PostLater(c.r, c.user, in, at)
 	var refused *zulipapi.Error

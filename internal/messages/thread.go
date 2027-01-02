@@ -33,10 +33,18 @@ var ErrNoThread = errors.New("messages: nothing to answer there")
 // linkRoom is for the link to the message that is answered, with the numbers of a hundred people.
 const linkRoom = 1500
 
+// Most is how many characters one message of it can have.
+func (in Post) Most() int {
+	if in.Answers != 0 {
+		return markup.MaxContent - linkRoom
+	}
+	return markup.MaxContent
+}
+
 // Post sends one, and returns the number of its first message.
 func (s *Service) Post(r *http.Request, user auth.User, in Post) (first int64, err error) {
 	c := &zulipapi.Call{Request: r, User: user}
-	texts := mrkdwn.PiecesOf(in.Text, markup.MaxContent-linkRoom)
+	texts := mrkdwn.PiecesOf(in.Text, in.Most())
 	err = s.People.Auth.Begin(r.Context(), func(tx pgx.Tx) error {
 		first = 0 // it may run again
 		t := &thread{about: in.Answers}
@@ -83,8 +91,7 @@ func (in Post) direct(ctx context.Context, tx pgx.Tx, text string) (string, erro
 	return mrkdwn.AnswerTo("dm/"+strings.ReplaceAll(strings.Trim(fmt.Sprint(to), "[]"), " ", ","), in.Answers) + text, err
 }
 
-// PostLater sends one at a time in seconds, and returns the number of the scheduled message. What
-// it answers gets its topic now.
+// PostLater sends one at a time in seconds, and returns the number of the scheduled message.
 func (s *Service) PostLater(r *http.Request, user auth.User, in Post, at int64) (id int64, err error) {
 	if err := ahead(at); err != nil {
 		return 0, err
@@ -93,20 +100,10 @@ func (s *Service) PostLater(r *http.Request, user auth.User, in Post, at int64) 
 	err = s.People.Auth.Begin(ctx, func(tx pgx.Tx) error {
 		m := scheduled{Person: user.ID, Content: in.Text, Client: in.Client, Read: readBySender(in.Client), At: at, People: in.People}
 		if in.Channel != 0 {
-			// In the order of toChannel, which check calls.
-			if _, err := tx.Exec(ctx, `SELECT FROM users WHERE user_id = $1 OR user_id = (SELECT bot_owner_id FROM users WHERE user_id = $1)
-				ORDER BY user_id FOR SHARE`, user.ID); err != nil {
-				return err
+			m.Channel, m.slack = &in.Channel, true
+			if in.Answers != 0 {
+				m.Answers = &in.Answers
 			}
-			if _, err := tx.Exec(ctx, "SELECT FROM channels WHERE channel_id = $1 FOR SHARE", in.Channel); err != nil {
-				return err
-			}
-			one := message{content: in.Text}
-			topic, err := (&thread{about: in.Answers, text: in.Text}).place(ctx, tx, &one, in.Channel)
-			if err != nil {
-				return err
-			}
-			m.Channel, m.Topic, m.Content = &in.Channel, &topic, one.content
 		} else {
 			to, err := json.Marshal(in.People)
 			if err != nil {
@@ -134,6 +131,9 @@ type thread struct {
 	about int64
 	text  string // the first part
 	topic *string
+	link  string // to what it answers, if that is in the message
+	// instead is the topic if the message to answer is gone. Without it, that is an error.
+	instead *string
 }
 
 // place finds the topic for m, and begins it if there is none. The channel is locked.
@@ -142,11 +142,15 @@ func (t *thread) place(ctx context.Context, tx pgx.Tx, m *message, channel int64
 		return *t.topic, nil // the next part
 	}
 	topic, link, err := t.find(ctx, tx, channel)
+	if errors.Is(err, ErrNoThread) && t.instead != nil {
+		topic, link, err = *t.instead, false, nil
+	}
 	if err != nil {
 		return "", err
 	}
 	if link {
-		if m.content, err = cleanContent(mrkdwn.AnswerTo(fmt.Sprintf("channel/%d/topic/", channel), t.about) + m.content); err != nil {
+		t.link = mrkdwn.AnswerTo(fmt.Sprintf("channel/%d/topic/", channel), t.about)
+		if m.content, err = cleanContent(t.link + m.content); err != nil {
 			return "", err
 		}
 	}

@@ -12,6 +12,9 @@ import (
 	"time"
 
 	slackapi "github.com/occupysaas/whisperwell/api/slack"
+	"github.com/occupysaas/whisperwell/internal/auth"
+	"github.com/occupysaas/whisperwell/internal/messages"
+	"github.com/occupysaas/whisperwell/internal/people"
 	"github.com/occupysaas/whisperwell/internal/slack"
 )
 
@@ -463,7 +466,9 @@ func TestSlackOthers(t *testing.T) {
 	bot.fails("invalid_time", "chat.scheduleMessage", "channel", place, "text", "x", "post_at", "soon")
 	equal(t, "scheduled", eachOf(bot.ok("chat.scheduledMessages.list").at("scheduled_messages"), "text"), "*later* | answer | direct")
 	equal(t, "in one channel", eachOf(bot.ok("chat.scheduledMessages.list", "channel", place, "limit", "1").at("scheduled_messages"), "text"), "*later*")
-	equal(t, "topic", s.one("SELECT topic FROM scheduled_messages WHERE content LIKE '%answer'"), s.one("SELECT topic FROM slack_threads"))
+	if topic := s.one("SELECT topic FROM scheduled_messages WHERE content = 'answer'"); !strings.HasSuffix(topic, "needle one") {
+		t.Error(topic)
+	}
 	bot.ok("chat.deleteScheduledMessage", "channel", place, "scheduled_message_id", one.at("scheduled_message_id").(string))
 	bot.fails("invalid_scheduled_message_id", "chat.deleteScheduledMessage", "channel", place, "scheduled_message_id", one.at("scheduled_message_id").(string))
 
@@ -476,4 +481,82 @@ func TestSlackOthers(t *testing.T) {
 	equal(t, "not yet", bot.ok("auth.revoke", "test", "1").at("revoked"), false)
 	equal(t, "revoked", bot.ok("auth.revoke").at("revoked"), true)
 	bot.fails("invalid_auth", "auth.test")
+}
+
+// What another model found when it read this.
+func TestSlackCareful(t *testing.T) {
+	t.Parallel()
+	s, ada, mei, bot, botID := newSlack(t)
+	open := s.newChannel(ada, "Open")
+	s.putIn(open, s.ada, s.mei, botID)
+	place := slackID(slack.Channel, open)
+	post := func(more ...string) string {
+		t.Helper()
+		return bot.ok("chat.postMessage", append([]string{"channel", place}, more...)...).at("ts").(string)
+	}
+
+	// A scheduled answer that is taken back leaves nothing, and a later one still says what it answers.
+	first := post("text", "first")
+	later := fmt.Sprint(time.Now().Add(time.Hour).Unix())
+	plan := bot.ok("chat.scheduleMessage", "channel", place, "text", "planned", "post_at", later, "thread_ts", first)
+	equal(t, "no thread yet", s.count("SELECT count(*) FROM slack_threads"), 0)
+	bot.ok("chat.deleteScheduledMessage", "channel", place, "scheduled_message_id", plan.at("scheduled_message_id").(string))
+	// Of two answers that wait, the first one begins the topic, wherever that is by then.
+	bot.ok("chat.scheduleMessage", "channel", place, "text", "one", "post_at", later, "thread_ts", first)
+	bot.ok("chat.scheduleMessage", "channel", place, "text", "two", "post_at", later, "thread_ts", first)
+	accounts := &auth.Service{DB: s.db, Origin: func(*http.Request) string { return s.url }}
+	posts := &messages.Service{DB: s.db, People: &people.Service{DB: s.db, Auth: accounts}}
+	deliver := func() {
+		t.Helper()
+		s.exec("UPDATE scheduled_messages SET send_at = extract(epoch FROM now())::bigint - 1")
+		if err := posts.SendDue(t.Context(), s.url); err != nil {
+			t.Fatal(err)
+		}
+		equal(t, "all sent", s.count("SELECT count(*) FROM scheduled_messages"), 0)
+	}
+	deliver()
+	thread := bot.ok("conversations.replies", "channel", place, "ts", first).at("messages")
+	equal(t, "answers", eachOf(thread, "text"), "first | one | two")
+	equal(t, "links", s.count("SELECT count(*) FROM messages WHERE content LIKE '[↩]%'"), 1)
+	// The message may be gone by then.
+	second := post("text", "second")
+	bot.ok("chat.scheduleMessage", "channel", place, "text", "late", "post_at", later, "thread_ts", second)
+	bot.ok("chat.delete", "channel", place, "ts", second)
+	deliver()
+	equal(t, "its own topic", s.count("SELECT count(*) FROM messages WHERE content = 'late' AND topic LIKE '%second'"), 1)
+
+	// Only what is really too long is divided.
+	before := s.count("SELECT count(*) FROM messages")
+	post("text", strings.Repeat("x", 9900))
+	equal(t, "one message", s.count("SELECT count(*) FROM messages"), before+1)
+
+	// Buttons don't vanish without a word.
+	sent := bot.ok("chat.postMessage", "channel", place, "blocks", `[{"type":"section","text":{"type":"mrkdwn","text":"Deploy?"},"accessory":{"type":"button","text":{"type":"plain_text","text":"Yes"}}}]`)
+	if got := fmt.Sprint(sent.at("response_metadata", "warnings")); !strings.Contains(got, "beside a section") {
+		t.Error(got)
+	}
+
+	// Someone who came later, left and came back reads an answer without its question, and a
+	// topic once.
+	hidden := s.newChannel(ada, "Closed", "invite_only", "true", "history_public_to_subscribers", "false", "subscribers", "["+s.ada+"]")
+	ada.say(hidden, "", "question")
+	question := s.one("SELECT max(message_id) FROM messages")
+	s.exec("INSERT INTO slack_threads (message_id, channel_id, topic) VALUES (" + question + ", " + hidden + ", 'answers')")
+	s.putIn(hidden, botID)
+	ada.say(hidden, "answers", "answer")
+	ada.say(hidden, "A", "a1")
+	out := form("subscriptions", `["Closed"]`, "principals", "["+botID+"]")
+	ada.zulip(200, "DELETE", "/users/me/subscriptions", out)
+	ada.say(hidden, "A", "unseen")
+	s.putIn(hidden, botID)
+	ada.say(hidden, "A", "a2")
+	seen := bot.ok("conversations.history", "channel", slackID(slack.Channel, hidden)).at("messages").([]any)
+	var texts []string
+	for _, m := range seen {
+		if m := m.(map[string]any); m["subtype"] == nil && m["user"] == slackID(slack.Person, s.ada) {
+			texts = append(texts, fmt.Sprint(m["text"], " ", m["reply_count"]))
+		}
+	}
+	equal(t, "history", strings.Join(texts, " | "), "a1 1 | answer <nil>")
+	_ = mei
 }

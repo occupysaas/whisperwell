@@ -17,6 +17,7 @@ import (
 	"net/url"
 	"slices"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -62,9 +63,11 @@ type scheduled struct {
 	Read    bool
 	At      int64
 	Failed  *string
+	Answers *int64 // what it answers, if it comes from a program for Slack
+	slack   bool   // it's checked for such a program, and has no topic yet
 }
 
-const scheduledColumns = "scheduled_id, user_id, channel_id, topic, people, content, client, read_by_sender, send_at, failed"
+const scheduledColumns = "scheduled_id, user_id, channel_id, topic, people, content, client, read_by_sender, send_at, failed, answers"
 
 // to says where it goes, as in a request.
 func (m *scheduled) to(channel bool, raw json.RawMessage) error {
@@ -100,7 +103,15 @@ func (s *Service) sendNow(c *zulipapi.Call, tx pgx.Tx, m *scheduled) (message, e
 		if err != nil {
 			return one, err
 		}
-		_, _, err = s.toChannel(c, tx, &one, raw, m.Topic, m.Content)
+		topic := m.Topic
+		if m.Answers != nil || m.slack {
+			one.thread = &thread{text: m.Content, instead: m.Topic}
+			if m.Answers != nil {
+				one.thread.about = *m.Answers
+			}
+			topic = new(string)
+		}
+		_, _, err = s.toChannel(c, tx, &one, raw, topic, m.Content)
 		return one, err
 	}
 	raw, err := json.Marshal(m.People)
@@ -125,6 +136,9 @@ func (s *Service) check(c *zulipapi.Call, tx pgx.Tx, m *scheduled) error {
 	}
 	if refused == nil {
 		m.Topic, m.Content = sent.topic, sent.content
+		if sent.thread != nil {
+			m.Content = strings.TrimPrefix(m.Content, sent.thread.link) // it gets that when it's sent
+		}
 	}
 	return refused
 }
@@ -168,8 +182,8 @@ func (s *Service) schedule(c *zulipapi.Call) (any, error) {
 }
 
 func (m *scheduled) save(ctx context.Context, tx pgx.Tx) error {
-	if err := tx.QueryRow(ctx, `INSERT INTO scheduled_messages (user_id, channel_id, topic, people, content, client, read_by_sender, send_at)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING scheduled_id`, m.Person, m.Channel, m.Topic, m.People, m.Content, m.Client, m.Read, m.At).Scan(&m.ID); err != nil {
+	if err := tx.QueryRow(ctx, `INSERT INTO scheduled_messages (user_id, channel_id, topic, people, content, client, read_by_sender, send_at, answers)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING scheduled_id`, m.Person, m.Channel, m.Topic, m.People, m.Content, m.Client, m.Read, m.At, m.Answers).Scan(&m.ID); err != nil {
 		return err
 	}
 	return noteScheduled(ctx, tx, "add", m.ID, m.Person)
@@ -217,6 +231,9 @@ func (s *Service) reschedule(c *zulipapi.Call) (any, error) {
 		if m.Failed != nil && in.At == nil {
 			return errNotLater
 		}
+		if in.To != nil || in.Topic != nil && (m.Topic == nil || *in.Topic != *m.Topic) {
+			m.Answers = nil // it goes where they say
+		}
 		channel := m.Channel != nil
 		if in.Type != nil {
 			channel = isChannel(*in.Type)
@@ -241,8 +258,8 @@ func (s *Service) reschedule(c *zulipapi.Call) (any, error) {
 				return err
 			}
 		}
-		if _, err := tx.Exec(ctx, `UPDATE scheduled_messages SET channel_id = $2, topic = $3, people = $4, content = $5, client = $6, send_at = $7, failed = NULL
-			WHERE scheduled_id = $1`, m.ID, m.Channel, m.Topic, m.People, m.Content, m.Client, m.At); err != nil {
+		if _, err := tx.Exec(ctx, `UPDATE scheduled_messages SET channel_id = $2, topic = $3, people = $4, content = $5, client = $6, send_at = $7, answers = $8, failed = NULL
+			WHERE scheduled_id = $1`, m.ID, m.Channel, m.Topic, m.People, m.Content, m.Client, m.At, m.Answers); err != nil {
 			return err
 		}
 		return noteScheduled(ctx, tx, "update", m.ID, m.Person)
