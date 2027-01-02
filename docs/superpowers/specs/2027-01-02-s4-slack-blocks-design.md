@@ -78,7 +78,7 @@ is open, nobody sees it. They never count as unread and aren't searched or expor
 - Tests for each control, wrong and made-up values, people who can't read the message, a program that is slow, gone or answers with nonsense, two servers, each answer to a form, and addresses that are used up.
 - Browser tests with a program that we write: a decision in a message, a form with an error, with keyboard only, from right to left, and on a small window.
 - Slack's library for Node, unchanged, in CI: a button over the connection, which opens a form, and its answer.
-- Not tried: Bolt, Slack's framework for such programs. PORTING.md doesn't list it, so it needs the maintainer's permission.
+- A small program made with Bolt (`@slack/bolt`, MIT), Slack's framework for such programs, unchanged, in CI. The maintainer allowed this on 2027-01-01. It's only installed there: we don't read or adapt its code.
 
 ## Steps
 
