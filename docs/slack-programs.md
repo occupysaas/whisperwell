@@ -69,7 +69,7 @@ They need the connection or the address from [Events](#events), also if the prog
   has to be allowed to post there.
 
 The program has 3 seconds to confirm a click, and there is no second try. The person is told if it doesn't, except for
-buttons that open a page.
+buttons that open a page. They can send a form again then, so a slow program can get it twice.
 
 A bot can change or delete its message with buttons at any time, also after the time limits for everyone else. **Zulip's phone app** shows only the text, and
 buttons that just open a page as links. So say in the text what the message is about.

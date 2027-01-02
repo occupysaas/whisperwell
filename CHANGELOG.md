@@ -62,8 +62,8 @@ What is new since the preview, `0.1.0-rc.1`:
 - [Messages from Gidora and Jira](docs/integrations/README.md). Never tried with a real one of either.
 - [Move from Slack](docs/import-from-slack.md) into an empty server, with what Slack's export has. Never tried with
   a real export.
-- [Programs made for Slack](docs/slack-programs.md) can read and write here, and hear what happens. Tried only with
-  Slack's library for Node.
+- [Programs made for Slack](docs/slack-programs.md) can read and write here, hear what happens, and ask with buttons and
+  forms. Tried only with Slack's libraries for Node, among them Bolt.
 - A mention inside a quote no longer notifies anybody when hidden characters stand before it.
 - A [security review](docs/security/review-0.1.0.md) by AI found four problems, which are fixed. It didn't
   cover the seven points above from sending later to programs made for Slack. No person has reviewed the code yet.

@@ -22,6 +22,7 @@ watch(() => JSON.stringify(props.parts), () => {
   const next = startOf(props.parts)
   chosen.value = props.view ? carryOver(start, chosen.value, props.parts) : next
   start = next
+  for (const key of later.keys()) if (!(key in next)) later.delete(key)
   problem.value = undefined
   asking.value = false // the question may be about something else now
 })
@@ -37,14 +38,19 @@ async function find(control: Control, text: string) {
 const grouped = (c: Control) => c.kind === 'checkboxes' || c.kind === 'multi_static_select' || /(users|channels|conversations|external)_select$/.test(c.kind)
 function use(control: Control, values: string[]) {
   const written = control.kind.endsWith('_input')
-  if (control.field && !control.confirm) chosen.value[keyOf(control)] = values
-  if (control.field && (!control.field.tells || written)) return
+  // Only what the program hears at once has a question first.
+  const silent = control.field && (!control.field.tells || written)
+  if (control.field && (silent || !control.confirm)) chosen.value[keyOf(control)] = values
+  if (silent) return
   tell(control, values)
 }
-// What changes in a form while the program is busy is told afterwards.
-let later: (() => void) | undefined
+// What changes in a form while the program is busy is told afterwards, each field once.
+const later = new Map<string, Control>()
 function tell(control: Control, values: string[]) {
-  if (busy.value !== undefined) return void (later = control.field && !control.confirm ? () => tell(control, chosen.value[keyOf(control)] ?? []) : undefined)
+  if (busy.value !== undefined) {
+    if (control.field && !control.confirm) later.set(keyOf(control), control)
+    return
+  }
   if (!control.confirm) return void send(control, values)
   asked.value = { control, values }
   asking.value = true
@@ -68,9 +74,11 @@ async function send(control: Control, values: string[]) {
     : api.POST('/whisperwell/1/messages/{messageId}/actions', { params: { path: { messageId: props.message! } }, body }))
     .then(({ response }) => response.status, () => 0)
   busy.value = undefined
-  const next = later
-  later = undefined
-  if (next) return next()
+  const [next] = later
+  if (next) {
+    later.delete(next[0])
+    return tell(next[1], chosen.value[next[0]] ?? [])
+  }
   // A link has opened anyway.
   if (status === 204 || control.url) return
   if (before && !control.field && !severalIn(control)) chosen.value[key] = before

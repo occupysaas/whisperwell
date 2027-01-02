@@ -89,7 +89,7 @@ gh issue list -R occupysaas/whisperwell --label path --state open --limit 100
 | [S1 Slack API contract](s1-slack-contract.md) | Large | B1 | yes | [#36](https://github.com/occupysaas/whisperwell/issues/36) |
 | [S2 Slack's main methods](s2-slack-methods.md) | Large | S1, M6, M8 | yes | [#37](https://github.com/occupysaas/whisperwell/issues/37) |
 | [S3 Slack events and socket mode](s3-slack-events.md) | Large | S2 | yes | [#38](https://github.com/occupysaas/whisperwell/issues/38) |
-| [S4 Slack's buttons and forms](s4-slack-blocks.md) | Large | S3 | later | [#39](https://github.com/occupysaas/whisperwell/issues/39) |
+| [S4 Slack's buttons and forms](s4-slack-blocks.md) | Large | S3 | yes | [#39](https://github.com/occupysaas/whisperwell/issues/39) |
 
 ### Moving in
 

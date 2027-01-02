@@ -144,6 +144,7 @@ test('a form of a program', async ({ page }) => {
     input('what', 'Thing', { type: 'plain_text_input', max_length: 20 }, { hint: text('Be exact') }),
     input('why', 'Reason', { type: 'plain_text_input', multiline: true }, { optional: true }),
     input('note', 'Note', { type: 'plain_text_input' }, { optional: true, dispatch_action: true }),
+    input('size', 'Size', { type: 'static_select', confirm: { title: text('Sure?'), text: text('x'), confirm: text('Yes'), deny: text('No') }, options: [{ text: text('Small'), value: 's' }, { text: text('Large'), value: 'l' }] }, { optional: true }),
     input('n', 'How many', { type: 'number_input', min_value: '1' }),
     input('when', 'Moment', { type: 'datetimepicker' }, { optional: true }),
     input('shop', 'Shop', { type: 'external_select', placeholder: text('Find a shop') }),
@@ -172,6 +173,9 @@ test('a form of a program', async ({ page }) => {
   const remark = dialog.getByLabel('Note')
   await remark.pressSequentially('no sugar', { delay: 20 })
   expect(clicks).toHaveLength(before)
+  await dialog.getByLabel('Size').selectOption('Large')
+  await expect(dialog.getByLabel('Size')).toHaveValue('l')
+  await remark.focus()
   await remark.press('Tab')
   await expect.poll(() => JSON.stringify(clicks.at(-1))).toContain('"value":"no sugar"')
   await dialog.getByLabel('How many').fill('3')
@@ -202,7 +206,7 @@ test('a form of a program', async ({ page }) => {
   await expect(dialog).toBeHidden()
   await expect(button).toBeFocused()
   const sent = JSON.stringify((clicks.at(-1) as unknown as { view: { state: unknown } }).view.state)
-  for (const one of ['"value":"Coffee"', '"value":"3"', '"value":"sugar"', 'Market hall']) expect(sent).toContain(one)
+  for (const one of ['"value":"Coffee"', '"value":"l"', '"value":"3"', '"value":"sugar"', 'Market hall']) expect(sent).toContain(one)
 
   // Something that only Ada sees. It isn't a message.
   const me = (await call(ada, 'get', '/users/me', {})).user_id as number
