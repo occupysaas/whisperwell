@@ -94,6 +94,15 @@ func TestSlackEvents(t *testing.T) {
 	open, hidden := s.newChannel(ada, "Open"), s.newChannel(ada, "Hidden", "invite_only", "true", "subscribers", "["+s.ada+"]")
 	s.putIn(open, s.ada, s.mei, botID)
 
+	// Nobody hears of what was before.
+	mei.say(open, "Topic", "too early")
+	for range 100 {
+		if s.count("SELECT count(*) FROM events WHERE place IS NULL") == 0 {
+			break
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+
 	// Who may set it up, and in which order.
 	at := "/whisperwell/1/bots/" + botID + "/slack"
 	every := `"message.channels","message.groups","message.im","app_mention","reaction_added","reaction_removed","member_joined_channel","member_left_channel","channel_created","channel_rename","channel_archive","user_change"`

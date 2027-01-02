@@ -56,15 +56,24 @@ END;
 $$;
 CREATE TRIGGER note_slack_deleted AFTER DELETE ON messages REFERENCING OLD TABLE AS gone FOR EACH STATEMENT EXECUTE FUNCTION note_slack_deleted();
 
--- The first one begins at the end of the log. Changes are in the audit log, without the secret.
+-- The first one begins at the end of the log. This runs before each row, so it's also right if
+-- several are added at once.
+CREATE FUNCTION start_slack_log() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+    IF NOT EXISTS (SELECT FROM slack_apps) THEN
+        UPDATE slack_log SET place = (SELECT last FROM event_log);
+    END IF;
+    RETURN NEW;
+END;
+$$;
+CREATE TRIGGER start_slack_log BEFORE INSERT ON slack_apps FOR EACH ROW EXECUTE FUNCTION start_slack_log();
+
+-- Changes are in the audit log, without the secret.
 CREATE FUNCTION tell_slack_app() RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE
     one slack_apps := CASE WHEN TG_OP = 'DELETE' THEN OLD ELSE NEW END;
     who jsonb := (SELECT jsonb_build_object('id', user_id, 'name', display_name) FROM users WHERE user_id = one.user_id);
 BEGIN
-    IF TG_OP = 'INSERT' AND NOT EXISTS (SELECT FROM slack_apps WHERE user_id <> NEW.user_id) THEN
-        UPDATE slack_log SET place = (SELECT last FROM event_log);
-    END IF;
     IF who IS NOT NULL AND nullif(current_setting('whisperwell.origin', true), '') IS NOT NULL THEN
         PERFORM append_audit('people', 'users', 'UPDATE',
             CASE WHEN TG_OP = 'INSERT' THEN who ELSE who || jsonb_build_object('slack_address', OLD.address, 'slack_events', to_jsonb(OLD.events)) END,
